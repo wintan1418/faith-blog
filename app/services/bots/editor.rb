@@ -16,13 +16,21 @@ module Bots
     # Job/course red flags: paying to apply is a scam on any continent.
     SCAMMY = /\b(?:application\s+fee|registration\s+fee|pay\s+(?:to|before)\s+(?:apply|start)|processing\s+fee|mlm|network\s+marketing|commission[-\s]only)\b/i
 
+    # Shopping posts ("Cyber Monday deals", "gift guide") on the learning and
+    # wellbeing beats, where outlets mix them in with real pieces.
+    SHOPPING = /\b(?:cyber\s+monday|black\s+friday|prime\s+day|deals?|on\s+sale|sale\s+(?:is|happening)|\d+%\s+off|discount\w*|coupons?|promo\s+codes?|gift\s+guides?|best\s+[\w\s-]{0,30}\s+to\s+buy|shop\s+(?:now|the)|the\s+\d+\s+best)\b/i
+    SHOPPING_BEATS = %w[health food fitness tech work courses].freeze
+
     BEATS = {
       "news" => "global general news: world affairs, politics, technology and AI, science and discoveries, health, business, food and faith. Prefer stories of wide international interest; keep a balance of regions and topics, never several picks about the same story.",
       "sports" => "general sport worldwide: football, basketball, cricket, tennis, athletics, rugby, F1 and more. Prefer results, big moments and inspiring stories; avoid transfer gossip and rumour.",
       "jobs" => "remote jobs open to people around the world. Prefer roles open to any country, with a clear employer and role. Skip roles that are only for one country unless clearly remote-friendly.",
       "work" => "the world of work for professionals everywhere: careers, workplace trends, leadership and management, productivity, hiring, the future of work, entrepreneurship and small business, and African business and startups. Prefer practical, thoughtful pieces a working professional would learn from. Skip sales pitches, listicles of products, get-rich stories, celebrity CEO gossip, stock tips and pieces that are only about markets or share prices.",
       "courses" => "free learning: free courses, free certificates, scholarships, fellowships and grants open internationally. Skip paid-only courses and anything that is just a news article about education.",
-      "tech" => "free ways to learn technology: coding tutorials and beginner guides, web and mobile development, cyber security, AI and data, cloud and IT, and free courses or certificates. Prefer practical how-to pieces a learner can follow today. Skip product launches, company news, funding rounds, opinion and paid-only courses."
+      "tech" => "free ways to learn technology: coding tutorials and beginner guides, web and mobile development, cyber security, AI and data, cloud and IT, and free courses or certificates. Prefer practical how-to pieces a learner can follow today. Skip product launches, company news, funding rounds, opinion and paid-only courses.",
+      "health" => "trusted health information for adults and families everywhere: everyday health and prevention, mental health, women's, men's and children's health, and new research explained plainly. Prefer reputable sources and practical advice. Skip miracle cures, diet pills, supplement or product promotion, anything that tells people to stop prescribed treatment, sensational scare stories, sexual health pieces that are explicit, and astrology, crystals, energy healing or spiritual practices from other religions.",
+      "food" => "healthy eating: healthy, affordable recipes, African and Caribbean dishes, and nutrition explained plainly. Prefer home cooking with everyday ingredients. Skip alcohol and cocktail recipes, diet pills and detox cleanses, crash diets, product round-ups, sponsored posts and anything that shames bodies.",
+      "fitness" => "exercise for everyday people: workouts at home or at the gym, walking and running, strength, stretching, and the science of staying active, for beginners and the already fit, young and old. Skip steroids and performance drugs, supplement promotion, extreme or crash weight-loss plans, body shaming, product round-ups and sexualised content."
     }.freeze
 
     SYSTEM_PROMPT = <<~PROMPT.freeze
@@ -87,6 +95,7 @@ module Bots
     def unfit?(candidate)
       text = "#{candidate.title} #{candidate.text}"
       text.match?(BLOCKED) || (%w[jobs courses].include?(@bot) && text.match?(SCAMMY)) ||
+        (SHOPPING_BEATS.include?(@bot) && candidate.title.match?(SHOPPING)) ||
         CleanLanguage.offensive?(candidate.title)
     end
 

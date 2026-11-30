@@ -7,7 +7,7 @@ module Bots
     PER_SOURCE = 12             # freshest unseen entries per source per run
     CHUNK = 8                   # candidates per AI call (its answer is capped at ~600 tokens)
     # Most one hourly run may add, so a big batch arrives spread over the day.
-    PER_RUN = { "news" => 60, "sports" => 25, "jobs" => 25, "work" => 12, "courses" => 15, "tech" => 10, "screen" => 0, "music" => 0 }.freeze
+    PER_RUN = { "news" => 60, "sports" => 25, "jobs" => 25, "work" => 12, "courses" => 15, "tech" => 10, "health" => 8, "food" => 6, "fitness" => 6, "screen" => 0, "music" => 0 }.freeze
     KEEP_SKIPPED_FOR = 7.days   # long enough that old links aren't reconsidered
     KEEP_LIVE_FOR = 45.days
 

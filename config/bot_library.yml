@@ -260,3 +260,139 @@ tech:
     topic: security
     kind: Certificate
     summary: "Complete free video courses for CompTIA A+, Network+ and Security+, the IT certificates employers ask for."
+
+health:
+  - title: "Know your blood pressure numbers"
+    url: "https://www.heart.org/en/health-topics/high-blood-pressure/understanding-blood-pressure-readings"
+    topic: everyday
+    kind: Guide
+    summary: "What the two numbers mean and when to see a doctor. High blood pressure often has no symptoms, so check yours."
+  - title: "MedlinePlus: plain answers on 1,000+ health topics"
+    url: "https://medlineplus.gov/healthtopics.html"
+    topic: everyday
+    kind: Guide
+    summary: "Trusted, easy-to-read information from the US National Library of Medicine, free and without adverts."
+  - title: "Diabetes: the facts"
+    url: "https://www.who.int/news-room/fact-sheets/detail/diabetes"
+    topic: everyday
+    kind: Guide
+    summary: "The signs, the risks and how to prevent type 2 diabetes, from the World Health Organization."
+  - title: "Mental health matters"
+    url: "https://www.who.int/news-room/fact-sheets/detail/mental-health-strengthening-our-response"
+    topic: mind
+    kind: Guide
+    summary: "What mental health is, why it matters, and how communities can help. It's okay to ask for help."
+  - title: "Malaria: prevent, spot and treat it"
+    url: "https://www.who.int/news-room/fact-sheets/detail/malaria"
+    topic: everyday
+    kind: Guide
+    summary: "How malaria spreads, the symptoms to watch for and how nets and quick testing save lives."
+  - title: "Hypertension: the silent risk"
+    url: "https://www.who.int/news-room/fact-sheets/detail/hypertension"
+    topic: everyday
+    kind: Guide
+    summary: "Why high blood pressure is called silent, who is at risk, and simple steps that lower it."
+  - title: "Learn first aid free"
+    url: "https://www.redcross.org.uk/first-aid/learn-first-aid"
+    topic: everyday
+    kind: Course
+    summary: "Short, free first aid lessons from the Red Cross. Ten minutes could help you save a life."
+  - title: "WHO fact sheets on every major health topic"
+    url: "https://www.who.int/news-room/fact-sheets"
+    topic: research
+    kind: Guide
+    summary: "Clear, trusted summaries from the World Health Organization, from anaemia to vaccines."
+
+food:
+  - title: "The Healthy Eating Plate"
+    url: "https://www.hsph.harvard.edu/nutritionsource/healthy-eating-plate/"
+    topic: nutrition
+    kind: Guide
+    summary: "Harvard's simple picture of a balanced meal: half vegetables and fruit, a quarter whole grains, a quarter protein."
+  - title: "What a healthy diet looks like"
+    url: "https://www.who.int/news-room/fact-sheets/detail/healthy-diet"
+    topic: nutrition
+    kind: Guide
+    summary: "The World Health Organization on salt, sugar, fats and fresh food, for every age."
+  - title: "The Eatwell Guide"
+    url: "https://www.nhs.uk/live-well/eat-well/food-guidelines-and-food-labels/the-eatwell-guide/"
+    topic: nutrition
+    kind: Guide
+    summary: "The NHS guide to getting the balance right across a day, with tips on reading food labels."
+  - title: "Healthy eating for children"
+    url: "https://www.hsph.harvard.edu/nutritionsource/kids-healthy-eating-plate/"
+    topic: nutrition
+    kind: Guide
+    summary: "A kids' version of the Healthy Eating Plate, for packing lunches and planning family meals."
+  - title: "Budget Bytes: delicious recipes on a budget"
+    url: "https://www.budgetbytes.com/"
+    topic: recipes
+    kind: Recipes
+    summary: "Hundreds of tasty, affordable recipes with the cost per serving worked out for you."
+  - title: "Precious Core: Nigerian recipes step by step"
+    url: "https://www.preciouscore.com/"
+    topic: african
+    kind: Recipes
+    summary: "Jollof, egusi, moi moi and more, with clear steps and lighter, healthier twists."
+  - title: "Immaculate Bites: African and Caribbean cooking"
+    url: "https://www.africanbites.com/"
+    topic: african
+    kind: Recipes
+    summary: "Flavourful recipes from across Africa and the Caribbean, made simple for any kitchen."
+  - title: "Love and Lemons: fresh, vegetable-forward meals"
+    url: "https://www.loveandlemons.com/"
+    topic: recipes
+    kind: Recipes
+    summary: "Colourful, simple recipes that put vegetables at the centre of the plate."
+
+fitness:
+  - title: "Couch to 5K: from zero to running in 9 weeks"
+    url: "https://www.nhs.uk/better-health/get-active/get-running-with-couch-to-5k/"
+    topic: running
+    kind: Plan
+    summary: "The free NHS plan that has got millions of beginners running. Three short runs a week. Who's starting?"
+  - title: "Free workout videos from the NHS"
+    url: "https://www.nhs.uk/conditions/nhs-fitness-studio/"
+    topic: workouts
+    kind: Videos
+    summary: "Aerobics, strength, pilates-style and dance workouts you can follow at home, free."
+  - title: "Darebee: 2,000+ free workouts, no equipment"
+    url: "https://darebee.com/workouts.html"
+    topic: workouts
+    kind: Workouts
+    summary: "Simple illustrated workouts for every level. No gym, no sign-up, no cost."
+  - title: "Fitness Blender: free full-length workouts"
+    url: "https://www.fitnessblender.com/videos"
+    topic: workouts
+    kind: Videos
+    summary: "Hundreds of free workout videos filtered by time, level and focus. Pick one and press play."
+  - title: "How much exercise do we really need?"
+    url: "https://www.who.int/news-room/fact-sheets/detail/physical-activity"
+    topic: research
+    kind: Guide
+    summary: "The World Health Organization's simple targets for adults, children and older people."
+  - title: "A beginner bodyweight workout"
+    url: "https://www.nerdfitness.com/blog/beginner-body-weight-workout-burn-fat-build-muscle/"
+    topic: workouts
+    kind: Workout
+    summary: "Squats, push-ups, lunges and planks: a first routine you can do in your living room today."
+  - title: "Walking for health"
+    url: "https://www.nhs.uk/live-well/exercise/walking-for-health/"
+    topic: running
+    kind: Guide
+    summary: "Walking is the easiest exercise there is. How to start, how far to go and how to make it a habit."
+  - title: "Strength exercises you can do at home"
+    url: "https://www.nhs.uk/live-well/exercise/strength-exercises/"
+    topic: workouts
+    kind: Workout
+    summary: "Simple moves to build strength in your legs, arms and back, with or without weights."
+  - title: "Flexibility exercises for every day"
+    url: "https://www.nhs.uk/live-well/exercise/flexibility-exercises/"
+    topic: workouts
+    kind: Workout
+    summary: "Gentle stretches to keep you moving freely, at your desk or before bed."
+  - title: "PE with Joe: family workouts"
+    url: "https://www.youtube.com/@TheBodyCoachTV"
+    topic: workouts
+    kind: Videos
+    summary: "Fun, upbeat workouts the whole family can do together, kids included."

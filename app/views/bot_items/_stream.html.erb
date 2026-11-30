@@ -11,7 +11,7 @@
 </div>
 
 <% topics = @bot_filter && Bots::Catalog.fetch(@bot_filter).topics %>
-<% if topics.present? && %w[news screen music tech].include?(@bot_filter) %>
+<% if topics.present? && %w[news screen music tech health food fitness].include?(@bot_filter) %>
   <div class="fc-bot-filters is-topics" role="navigation" aria-label="<%= @bot_filter == "news" ? "News topics" : "Categories" %>">
     <%= link_to (@bot_filter == "news" ? "All topics" : "All picks"), feed_updates_path(bot: @bot_filter), class: "fc-bot-chip is-small#{' is-active' unless @topic_filter}",
           data: { turbo_frame: "feed_stream", turbo_action: "advance" } %>
@@ -26,6 +26,8 @@
   <p class="fc-screen-credit">Every pick is checked by the Brethreign team. Film data and posters from TMDB.</p>
 <% elsif @bot_filter == "music" %>
   <p class="fc-screen-credit">New songs every morning from artists our team chose, plus free lessons. Previews from Apple Music.</p>
+<% elsif @bot_filter == "health" %>
+  <p class="fc-screen-credit">General information from trusted sources, not medical advice. See a doctor about anything that worries you.</p>
 <% elsif @bot_filter == "tech" %>
   <p class="fc-screen-credit">Free ways to learn coding, cyber security, AI and cloud. Never pay anyone to "unlock" a free course.</p>
 <% end %>

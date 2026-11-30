@@ -14,6 +14,10 @@
 
   <%= render "bot_items/body", item: item %>
 
+  <% if item.bot == "health" %>
+    <p class="fc-bot-safety"><%= render_icon("shield", classes: "h-4 w-4") %> General information, not medical advice. See a doctor about anything that worries you.</p>
+  <% end %>
+
   <footer class="fc-breath-actions">
     <%= render "bot_items/reactions", item: item, my_reaction: my_reaction %>
     <button type="button" class="fc-breath-action"

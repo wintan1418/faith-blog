@@ -182,8 +182,11 @@ class FeedController < ApplicationController
     { bot: "music", fresh: 7.days },
     { bot: "news", topic: "tech", fresh: 2.days },
     { bot: "tech", fresh: 7.days },
+    { bot: "health", fresh: 7.days },
     { bot: "courses", fresh: 14.days },
-    { bot: "screen", fresh: 30.days }
+    { bot: "food", fresh: 14.days },
+    { bot: "screen", fresh: 30.days },
+    { bot: "fitness", fresh: 7.days }
   ].freeze
   # Breaths between pieces, repeating: 2, then 3, then 2, then 3…
   # Members' breaths always lead the feed.
