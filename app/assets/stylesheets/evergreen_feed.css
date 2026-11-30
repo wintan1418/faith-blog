@@ -1316,3 +1316,14 @@ html[data-xmas] nav.eg-topbar::after {
 }
 html[data-xmas="christmas"] nav.eg-topbar::after { height: 6px; bottom: -6px; background: repeating-linear-gradient(90deg, #c8102e 0 18px, #fffdf7 18px 24px); opacity: 1; }
 .br-logo .br-logo-hat { pointer-events: none; }
+
+/* Christmas strip at the top of the feed in the apps (shared/_christmas_strip). */
+.xmas-strip { position: relative; display: flex; align-items: center; gap: 14px; margin: 10px 12px 4px; padding: 18px 16px 16px 20px; border-radius: 18px; overflow: hidden;
+  background: radial-gradient(120% 140% at 0% 0%, #134a35, #0b2a1e 60%), #0b2a1e; color: #f5f1e6; }
+.xmas-strip::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 5px;
+  background: repeating-linear-gradient(90deg, #c8102e 0 12px, transparent 12px 22px, #e9b44c 22px 30px, transparent 30px 42px, #3cdb9d 42px 50px, transparent 50px 64px); }
+.xmas-strip-mark { flex: none; width: 34px; height: 52px; margin-top: 10px; }
+.xmas-strip-mark svg { width: 100%; height: 100%; overflow: visible; }
+.xmas-strip-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+html body .xmas-strip-text strong { font: 400 italic 22px/1.1 "Instrument Serif", Georgia, serif; color: #f6d58e !important; }
+html body .xmas-strip-text small { font-size: 13px; color: rgba(245, 241, 230, .78) !important; }
