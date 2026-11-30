@@ -2,14 +2,15 @@
 
 module Bots
   # Brethreign Music: each day, a few gospel and worship songs from a hand-picked
-  # list of artists (well-loved names, African gospel and deeper cuts), found
+  # list of artists (well-loved names, classics, deeper cuts and African gospel), found
   # on Apple's free iTunes Search API (no key). Each card has a 30-second
   # preview and links to Apple Music, Spotify and YouTube. The artist list is
   # the gate: only artists below are ever posted. Admins can hide any song.
   class MusicScout
     SEARCH = "https://itunes.apple.com/search"
     SITE = "https://music.apple.com/"
-    PER_DAY = 3
+    PER_DAY = 4
+    TURNS = %w[worship classics gems africa].freeze
 
     ARTISTS = {
       "worship" => [
@@ -18,6 +19,13 @@ module Bots
         "Brooke Ligertwood", "Cody Carnes", "Brandon Lake", "Jesus Culture", "Planetshakers", "Matt Redman",
         "Travis Greene", "Tauren Wells", "for KING & COUNTRY", "Kirk Franklin", "Jonathan McReynolds",
         "Chandler Moore", "Naomi Raine", "Hillsong Young & Free", "Passion"
+      ],
+      "classics" => [
+        "Ron Kenoly", "Steve Fry", "Don Moen", "Kent Henry", "Darlene Zschech", "Alvin Slaughter",
+        "Lenny LeBlanc", "Bob Fitts", "Twila Paris", "Keith Green", "Andraé Crouch", "Paul Baloche",
+        "Michael W. Smith", "Rich Mullins", "Fernando Ortega", "Brian Doerksen", "Vineyard Worship",
+        "Integrity's Hosanna! Music", "Delirious?", "Matt Maher", "Israel & New Breed", "Fred Hammond",
+        "Marvin Sapp", "Donnie McClurkin", "Hezekiah Walker", "The Brooklyn Tabernacle Choir"
       ],
       "africa" => [
         "Nathaniel Bassey", "Dunsin Oyekan", "Sinach", "Moses Bliss", "Mercy Chinwo", "Tim Godfrey",
@@ -44,6 +52,11 @@ module Bots
         "From the African gospel scene: %{song} by %{artist}. Turn it up! What's your favourite song from them?",
         "%{song} by %{artist}. The kind of worship that fills a room. Have you sung this in church?",
         "Gospel from home 🎵 %{song} by %{artist}. Who introduced you to their music?"
+      ],
+      "classics" => [
+        "A classic that never gets old: %{song} by %{artist}. Who remembers singing this in church?",
+        "Throwback worship 🎵 %{song} by %{artist}. What memories does it bring back?",
+        "%{song} by %{artist}. They don't write them like this anymore. Still on your playlist?"
       ],
       "gems" => [
         "A hidden gem: %{song} by %{artist}. Have you heard it before?",
@@ -99,9 +112,10 @@ module Bots
 
     private
 
-    # Topics take turns, artists shuffled within each, so a day mixes all three.
+    # Topics take turns (worship, classics, gems, African gospel), artists
+    # shuffled within each, so a day mixes them all.
     def queue
-      lists = ARTISTS.map { |topic, artists| artists.shuffle.map { |a| [ topic, a ] } }
+      lists = TURNS.map { |topic| ARTISTS.fetch(topic).shuffle.map { |a| [ topic, a ] } }
       lists.first.zip(*lists.drop(1)).flatten(1).compact
     end
 

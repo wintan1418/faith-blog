@@ -34,10 +34,11 @@ module Bots
     }.freeze
 
     MUSIC_TOPICS = {
-      "worship" => "Worship",
-      "africa"  => "African gospel",
-      "gems"    => "Hidden gems",
-      "learn"   => "Learn music"
+      "worship"  => "Worship",
+      "classics" => "Classics",
+      "gems"     => "Hidden gems",
+      "africa"   => "African gospel",
+      "learn"    => "Learn music"
     }.freeze
 
     TECH_TOPICS = {
