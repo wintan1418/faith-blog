@@ -45,6 +45,9 @@ class JobQueuesTest < ActiveSupport::TestCase
     [ ActiveStorage::AnalyzeJob, ActiveStorage::PurgeJob ].each do |job|
       assert_includes queues, job.new.queue_name
     end
+    # Recurring "command:" tasks run as SolidQueue::RecurringJob. Unpolled, the
+    # hourly finished-jobs cleanup sat unrun from 19 Nov (254 waiting).
+    assert_includes queues, SolidQueue::RecurringJob.new.queue_name
   end
 
   test "recurring tasks use their job's own queue" do
