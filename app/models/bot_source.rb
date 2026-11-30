@@ -2,7 +2,7 @@
 
 # A feed one of the Updates bots reads (a news site's RSS, a job board's API).
 class BotSource < ApplicationRecord
-  FORMATS = %w[rss remotive himalayas].freeze
+  FORMATS = %w[rss remotive himalayas tmdb curated].freeze
 
   has_many :bot_items, dependent: :destroy
 

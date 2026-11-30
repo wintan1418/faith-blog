@@ -10,15 +10,20 @@
   <% end %>
 </div>
 
-<% if @bot_filter == "news" %>
-  <div class="fc-bot-filters is-topics" role="navigation" aria-label="News topics">
-    <%= link_to "All topics", feed_updates_path(bot: "news"), class: "fc-bot-chip is-small#{' is-active' unless @topic_filter}",
+<% topics = @bot_filter && Bots::Catalog.fetch(@bot_filter).topics %>
+<% if topics.present? && %w[news screen].include?(@bot_filter) %>
+  <div class="fc-bot-filters is-topics" role="navigation" aria-label="<%= @bot_filter == "screen" ? "Screen categories" : "News topics" %>">
+    <%= link_to (@bot_filter == "screen" ? "All picks" : "All topics"), feed_updates_path(bot: @bot_filter), class: "fc-bot-chip is-small#{' is-active' unless @topic_filter}",
           data: { turbo_frame: "feed_stream", turbo_action: "advance" } %>
-    <% Bots::Catalog::NEWS_TOPICS.each do |key, label| %>
-      <%= link_to label, feed_updates_path(bot: "news", topic: key), class: "fc-bot-chip is-small#{' is-active' if @topic_filter == key}",
+    <% topics.each do |key, label| %>
+      <%= link_to label, feed_updates_path(bot: @bot_filter, topic: key), class: "fc-bot-chip is-small#{' is-active' if @topic_filter == key}",
             data: { turbo_frame: "feed_stream", turbo_action: "advance" } %>
     <% end %>
   </div>
+<% end %>
+
+<% if @bot_filter == "screen" %>
+  <p class="fc-screen-credit">Every pick is checked by the Brethreign team. Film data and posters from TMDB.</p>
 <% end %>
 
 <details class="fc-bot-choose">

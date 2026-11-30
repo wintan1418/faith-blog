@@ -7,7 +7,8 @@ class BotItem < ApplicationRecord
   belongs_to :bot_source
   has_many :likes, as: :likeable, dependent: :destroy
 
-  enum :status, { live: 0, hidden: 1, skipped: 2 }
+  # pending: waiting for an admin to approve it (Brethreign Screen picks).
+  enum :status, { live: 0, hidden: 1, skipped: 2, pending: 3 }
 
   validates :title, :url, :url_digest, :published_at, presence: true
   validates :url_digest, uniqueness: true
@@ -45,4 +46,16 @@ class BotItem < ApplicationRecord
   end
 
   def visible_to?(_user) = live?
+
+  # Brethreign Screen picks keep their film facts and our notes in details.
+  def screen? = bot == "screen"
+
+  # "Film · 2024 · PG-13 · Tyler Perry"
+  def screen_meta
+    [ details["kind"], details["year"], details["rating"], details["by"] ].compact_blank.join(" · ").presence
+  end
+
+  def where_to_watch = details["where"].presence
+  def content_notes = details["content_notes"].presence
+  def discernment = details["discernment"].presence
 end

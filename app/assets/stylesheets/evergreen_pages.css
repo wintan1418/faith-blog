@@ -126,6 +126,7 @@ html.theme-dark .fc-notifrow-badge:is(.is-heart) { background: #f06595; color: #
 .fc-bot-avatar.is-sports  { background: var(--fc-gold-soft); color: var(--fc-gold); }
 .fc-bot-avatar.is-jobs    { background: color-mix(in srgb, #2557d6 12%, var(--fc-surface)); color: #2557d6; }
 .fc-bot-avatar.is-courses { background: color-mix(in srgb, #7c3aed 12%, var(--fc-surface)); color: #6d28d9; }
+.fc-bot-avatar.is-screen  { background: #1d1a14; color: #f2c25e; }
 .fc-bot-avatar.is-work    { background: color-mix(in srgb, #0d9488 12%, var(--fc-surface)); color: #0f766e; }
 html.theme-dark .fc-bot-avatar.is-jobs    { background: rgba(110, 150, 255, 0.14); color: #a9c1ff; }
 html.theme-dark .fc-bot-avatar.is-courses { background: rgba(180, 140, 255, 0.14); color: #cdb4ff; }
