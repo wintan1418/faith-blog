@@ -59,6 +59,7 @@
     <% admin_nav_items = [
       ["Dashboard", admin_root_path, "dashboard", current_page?(admin_root_path)],
       ["The Office", admin_office_path, "compose", request.path.start_with?("/admin/office")],
+      ["Brethreign today", admin_trailer_path, "film", request.path.start_with?("/admin/trailer")],
       ["Users", admin_users_path, "users", request.path.include?("/admin/users")],
       ["Posts", admin_posts_path, "filetext", request.path.include?("/admin/posts")],
       ["Rooms", admin_rooms_path, "users", request.path.include?("/admin/rooms")],

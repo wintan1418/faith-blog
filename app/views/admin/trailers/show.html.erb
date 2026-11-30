@@ -1,0 +1,48 @@
+<% content_for(:page_title) { "Brethreign today" } %>
+<% payload = @trailer.as_json %>
+
+<div data-controller="admin-trailer" class="trailer-admin">
+  <script type="application/json" data-admin-trailer-target="data"><%= raw json_escape(payload.to_json) %></script>
+
+  <p class="mb-4 max-w-3xl text-sm text-[var(--fc-muted)]">
+    A short vertical video of the best of Brethreign right now, for WhatsApp and Instagram status, TikTok, X and LinkedIn.
+    Tick the cards you want, choose light or dark, and make the video. Only public, signed breaths are offered.
+  </p>
+
+  <ul class="fc-cms-list mb-4" data-action="change->admin-trailer#updateCount">
+    <% payload[:slides].each do |slide| %>
+      <li class="fc-cms-row">
+        <label class="fc-cms-body flex items-start gap-3 cursor-pointer">
+          <input type="checkbox" name="slide" value="<%= slide[:id] %>" <%= "checked" if slide[:checked] %> class="mt-1 h-5 w-5">
+          <span>
+            <span class="block text-xs font-extrabold uppercase tracking-wider text-[var(--fc-accent-2)]"><%= { "verse" => "Verse", "breath" => "Breath", "screen" => "Screen", "piece" => "Updates", "stats" => "Numbers" }[slide[:type]] %></span>
+            <span class="block text-base font-bold text-[var(--fc-ink)]"><%= slide[:label] %></span>
+          </span>
+        </label>
+      </li>
+    <% end %>
+  </ul>
+
+  <div class="mb-4 flex flex-wrap items-center gap-3">
+    <label class="text-sm font-bold" for="trailer_theme">Look</label>
+    <select id="trailer_theme" data-admin-trailer-target="theme" class="rounded-lg border p-2">
+      <option value="light">Light</option>
+      <option value="dark">Dark</option>
+    </select>
+    <button type="button" class="fc-btn fc-btn-primary" data-admin-trailer-target="make" data-action="admin-trailer#make">Make the video</button>
+  </div>
+
+  <div data-admin-trailer-target="progress" hidden class="mb-4 max-w-xl">
+    <div class="h-2 overflow-hidden rounded-full bg-[var(--fc-surface-2)]"><div data-admin-trailer-target="bar" class="h-full bg-[var(--fc-accent)]" style="width:0%"></div></div>
+    <p data-admin-trailer-target="status" class="mt-2 text-sm text-[var(--fc-muted)]" aria-live="polite"></p>
+  </div>
+
+  <div data-admin-trailer-target="result" hidden class="flex flex-wrap items-start gap-6">
+    <video data-admin-trailer-target="video" controls playsinline style="width: 270px; height: 480px; border-radius: 18px; background: #000"></video>
+    <div class="flex flex-col gap-3">
+      <a data-admin-trailer-target="download" class="fc-btn fc-btn-primary" href="#">Download the video</a>
+      <button type="button" data-admin-trailer-target="share" data-action="admin-trailer#share" class="fc-btn" hidden>Share to an app…</button>
+      <p class="max-w-xs text-sm text-[var(--fc-muted)]">On a phone, "Share to an app" opens WhatsApp, Instagram, TikTok and the rest directly.</p>
+    </div>
+  </div>
+</div>

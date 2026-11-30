@@ -412,6 +412,7 @@ Rails.application.routes.draw do
     end
     get "online", to: "online#index", as: :online
     get "bots", to: "bots#index", as: :bots
+    get "trailer", to: "trailers#show", as: :trailer
     get "search-insights", to: "search_insights#show", as: :search_insights
     resource :seo, only: :show, controller: "seo", path: "seo" do
       post :refresh
