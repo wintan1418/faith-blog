@@ -5,7 +5,9 @@
 #   moderation — AI moderation of posts, comments, profiles, portfolios
 #   default    — everything small (badges, welcome notes, scheduled posts, Office)
 #   mailers    — ActionMailer deliver_later (config.action_mailer.deliver_later_queue_name)
-#   bulk       — fan-outs (digest, broadcasts, breaths), bots, quiz pool, cleanup
+#   bulk       — fan-outs (digest, broadcasts, breaths), bots, quiz pool, cleanup,
+#                and recurring "command:" tasks (Solid Queue runs those on
+#                solid_queue_recurring, e.g. the hourly finished-jobs cleanup)
 #
 # Every job's queue must be listed below (test/jobs/job_queues_test.rb checks).
 # Sized for one shared server: 9 threads over 5 worker processes.
@@ -30,7 +32,7 @@ default: &default
       threads: 1
       processes: 1
       polling_interval: 1
-    - queues: [ bulk ]
+    - queues: [ bulk, solid_queue_recurring ]
       threads: 1
       processes: 1
       polling_interval: 1
