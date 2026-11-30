@@ -1305,3 +1305,14 @@ html.theme-dark body a.eg-give { background: #3a2e12; color: #f6d58e; box-shadow
 @media (max-width: 420px) { html body a.eg-give { padding: 0; width: 40px; min-height: 40px; justify-content: center; } .eg-give-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); } }
 html body a.welcome-give { margin-top: 14px; align-self: center; }
 @media (max-width: 420px) { html .eg-guest-theme { display: none; } }
+
+/* Christmas (ChristmasHelper): a row of red, gold and mint sprinkles under the
+   top bar all December, a deeper red one on Christmas Day. */
+html[data-xmas] nav.eg-topbar { position: sticky; }
+html[data-xmas] nav.eg-topbar::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -4px; height: 4px; pointer-events: none;
+  background: repeating-linear-gradient(90deg, #c8102e 0 12px, transparent 12px 22px, #e9b44c 22px 30px, transparent 30px 42px, #3cdb9d 42px 50px, transparent 50px 64px);
+  opacity: .85;
+}
+html[data-xmas="christmas"] nav.eg-topbar::after { height: 6px; bottom: -6px; background: repeating-linear-gradient(90deg, #c8102e 0 18px, #fffdf7 18px 24px); opacity: 1; }
+.br-logo .br-logo-hat { pointer-events: none; }
