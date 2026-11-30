@@ -5,13 +5,14 @@
     puts the card away until tomorrow.
     Locals: habit (BibleHabit), readers (members who read today),
     offer_prayer (optional: open "Pray it" straight after "I've read it"). %>
-<% if habit.card_hidden_today? %>
+<% if habit.card_hidden_today? || habit.feed_card_off? %>
   <div id="daily_bible_card" hidden></div>
 <% else %>
   <% portion = habit.portion %>
   <% streak = habit.streak %>
   <% read = habit.read_today? %>
-  <% state = read ? "is-done" : (habit.card_collapsed_today? ? "is-folded" : "is-open") %>
+  <% small = habit.card_small_today? %>
+  <% state = read ? "is-done" : (small ? "is-folded" : "is-open") %>
   <section id="daily_bible_card" class="db-card <%= state %>" aria-label="Daily Bible"
            data-controller="daily-bible"
            data-daily-bible-zone-value="<%= habit.time_zone %>"
@@ -57,19 +58,27 @@
           <% end %>
         </div>
       </div>
-    <% elsif habit.card_collapsed_today? %>
+    <% elsif small %>
       <div class="db-mini">
         <span class="db-tile" aria-hidden="true"><%= render_icon("bookopen", classes: "db-i18") %></span>
         <% if portion %>
           <%= link_to scripture_page_path(portion.first.slug), class: "db-mini-text" do %>
-            <strong>Have you read your Bible today?</strong>
-            <span><%= portion.label %></span>
+            <strong>Today's reading</strong>
+            <span><%= portion.label %><% if streak > 1 %> · <%= daily_bible_streak_text(streak) %><% end %></span>
+          <% end %>
+          <%= button_to daily_bible_read_path, params: { source: "card" }, class: "db-icon-btn db-mini-read", form_class: "db-inline-form",
+                aria: { label: "I've read it" }, title: "I've read it" do %>
+            <%= render_icon("check", classes: "db-i16") %>
           <% end %>
         <% else %>
-          <p class="db-mini-text"><strong>Have you read your Bible today?</strong></p>
+          <p class="db-mini-text"><strong>Today's reading</strong><span>Pick what to read next</span></p>
         <% end %>
+        <button type="button" class="db-icon-btn" data-action="daily-bible#openSheet"
+                aria-label="Daily Bible settings" title="Settings, or turn this off">
+          <%= render_icon("settings", classes: "db-i16") %>
+        </button>
         <%= button_to daily_bible_card_path, params: { state: "open" }, class: "db-icon-btn", form_class: "db-inline-form",
-              aria: { label: "Open the Daily Bible card" }, title: "Open" do %>
+              aria: { label: "Open the full Daily Bible card" }, title: "Open" do %>
           <%= render_icon("chevrondown", classes: "db-i16") %>
         <% end %>
       </div>

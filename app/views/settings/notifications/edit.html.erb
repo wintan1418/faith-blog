@@ -38,7 +38,7 @@
 
     <div class="mystic-panel-strong overflow-hidden mb-6" id="daily-bible-reminder">
       <div class="border-b border-faith-green/10 p-6">
-        <h2 class="text-xl font-bold text-faith-dark">Daily Bible reminder</h2>
+        <h2 class="text-xl font-bold text-faith-dark">Daily Bible</h2>
         <p class="mystic-copy text-sm">“Have you read your Bible today?” One gentle nudge a day, at your time, and only if you haven't read yet.</p>
       </div>
       <div class="p-6">
@@ -58,7 +58,14 @@
             </span>
             <%= select_tag "reminder_time", options_for_select(daily_bible_reminder_options(@bible_habit), @bible_habit.reminder_time_label), id: "settings_bible_reminder_time", class: "rounded-xl border-faith-green/20" %>
           </label>
-          <%= submit_tag "Save reminder", class: "btn btn-primary" %>
+          <label class="mystic-panel flex items-center justify-between gap-4 p-4">
+            <span>
+              <span class="block font-bold text-faith-dark">On my feed</span>
+              <span class="text-sm text-faith-muted">"Today's reading" as a small bar, the full card, or off.</span>
+            </span>
+            <%= select_tag "feed_card", options_for_select(BibleHabit::FEED_CARDS.invert, @bible_habit.feed_card), id: "settings_bible_feed_card", class: "rounded-xl border-faith-green/20" %>
+          </label>
+          <%= submit_tag "Save", class: "btn btn-primary" %>
         <% end %>
       </div>
     </div>

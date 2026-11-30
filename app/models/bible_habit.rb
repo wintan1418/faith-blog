@@ -13,7 +13,11 @@ class BibleHabit < ApplicationRecord
   belongs_to :user
   has_many :notifications, as: :notifiable, dependent: :delete_all
 
+  # How the Daily Bible shows on the feed: a small bar, the full card, or off.
+  FEED_CARDS = { "compact" => "Small bar", "full" => "Full card", "off" => "Off" }.freeze
+
   validates :plan_slug, inclusion: { in: ->(_) { DailyBible::Plan.slugs } }
+  validates :feed_card, inclusion: { in: FEED_CARDS.keys }
   validates :time_zone, inclusion: { in: ->(_) { BibleHabit.zone_names } }
   validates :reminder_minute, numericality: { only_integer: true, in: 0...(24 * 60) }
 
@@ -154,6 +158,16 @@ class BibleHabit < ApplicationRecord
 
   def card_collapsed_today? = card_collapsed_on.present? && card_collapsed_on >= today
   def card_hidden_today? = card_hidden_on.present? && card_hidden_on >= today
+  def card_expanded_today? = card_expanded_on.present? && card_expanded_on >= today
+  def feed_card_off? = feed_card == "off"
+
+  # The one-line bar instead of the full card: always in "Small bar" mode
+  # unless opened for today, and in "Full card" mode once folded for today.
+  def card_small_today?
+    return card_collapsed_today? if feed_card == "full"
+
+    !card_expanded_today? || card_collapsed_today?
+  end
 
   # Would a minute on `chapter` count for anything today?
   def dwell_counts?(chapter)

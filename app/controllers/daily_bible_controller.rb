@@ -31,7 +31,7 @@ class DailyBibleController < ApplicationController
     respond_with_card(notice: "Amen.")
   end
 
-  # The settings sheet: plan, reminder, streak on profile.
+  # The settings sheet: plan, reminder, streak on profile, how it shows on the feed.
   def update
     sync_zone
     attrs = {}
@@ -39,6 +39,7 @@ class DailyBibleController < ApplicationController
     attrs[:reminder_enabled] = boolean(:reminder_enabled) if params.key?(:reminder_enabled)
     attrs[:reminder_time] = params[:reminder_time] if params[:reminder_time].present?
     attrs[:show_streak] = boolean(:show_streak) if params.key?(:show_streak)
+    attrs[:feed_card] = params[:feed_card] if BibleHabit::FEED_CARDS.key?(params[:feed_card])
     @habit.update!(attrs)
     @chapter = chapter_param
     respond_with_card(notice: "Daily Bible settings saved.")
@@ -47,8 +48,8 @@ class DailyBibleController < ApplicationController
   # Fold the card down, open it again, or put it away for today.
   def card
     case params[:state]
-    when "collapsed" then @habit.update!(card_collapsed_on: @habit.today)
-    when "open" then @habit.update!(card_collapsed_on: nil)
+    when "collapsed" then @habit.update!(card_collapsed_on: @habit.today, card_expanded_on: nil)
+    when "open" then @habit.update!(card_collapsed_on: nil, card_expanded_on: @habit.today)
     when "hidden" then @habit.update!(card_hidden_on: @habit.today)
     end
     respond_with_card
