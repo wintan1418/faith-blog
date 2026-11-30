@@ -53,7 +53,7 @@ class GivingTest < ActionDispatch::IntegrationTest
     end
     assert_select ".gv-copy-all", count: 4
     assert_match "founder's own accounts", response.body
-    assert_select ".gv-goal-amount", text: "$27,500"
+    assert_select ".gv-goal-amount", text: "$30,000"
     assert_select ".gv-goal-label", text: /Audio Bible, Reels, and Multilingual/
     assert_select ".gv-stage", count: 3
     assert_select ".gv-stage.is-next .gv-next-item", count: 3

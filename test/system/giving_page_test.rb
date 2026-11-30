@@ -15,7 +15,7 @@ class GivingPageTest < ApplicationSystemTestCase
     visit root_path(browse: 1)
     find("a.eg-give", match: :first).click
     assert_current_path donation_path
-    assert_selector ".gv-goal-amount", text: "$27,500"
+    assert_selector ".gv-goal-amount", text: "$30,000"
 
     find("#gv-tab-gbp").click
     assert_selector "#gv-panel-gbp", visible: true, text: "04-13-07"
