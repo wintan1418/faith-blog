@@ -13,11 +13,16 @@ module BrandHelper
   ].freeze
 
   # The mark as inline SVG in currentColor (or `color`). Decorative.
-  def brand_mark_svg(classes = nil, color: nil)
+  # season: true dresses it for Christmas in December (the top bar's mark).
+  def brand_mark_svg(classes = nil, color: nil, season: false)
     paths = MARK_PATHS.map do |opacity, d|
       tag.path(d: d, "fill-opacity": (opacity unless opacity == 1.0))
     end
+    dressed = season && christmas_stage
+    color = ChristmasHelper::RED if dressed && %i[suit christmas].include?(christmas_stage)
+    paths << christmas_logo_dress(scale: ChristmasHelper::MARK_SCALE) if dressed
     tag.svg(safe_join(paths), class: classes, viewBox: MARK_VIEWBOX, xmlns: "http://www.w3.org/2000/svg",
-            fill: color.presence || "currentColor", "aria-hidden": "true", focusable: "false")
+            fill: color.presence || "currentColor", "aria-hidden": "true", focusable: "false",
+            style: ("overflow: visible" if dressed))
   end
 end
