@@ -121,6 +121,9 @@ application.register("gif-picker", GifPickerController)
 import GiveAccountsController from "./give_accounts_controller"
 application.register("give-accounts", GiveAccountsController)
 
+import GiveTrackController from "./give_track_controller"
+application.register("give-track", GiveTrackController)
+
 import GivingController from "./giving_controller"
 application.register("giving", GivingController)
 
