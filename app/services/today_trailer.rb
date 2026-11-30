@@ -78,13 +78,12 @@ class TodayTrailer
   end
 
   def stats_slide
-    since = 24.hours.ago
     lines = [
+      [ Ahoy::Event.where(name: "$view").count, "pages viewed" ],
       [ User.count, "members" ],
-      [ Post.published.where(published_at: since..).count, "breaths today" ],
-      [ Comment.where(created_at: since..).count + Message.where(created_at: since..).count, "conversations today" ]
+      [ Comment.count + Message.count, "conversations" ]
     ].select { |n, _| n.positive? }
-    Slide.new(id: "stats", type: "stats", label: "Today in numbers", checked: true,
+    Slide.new(id: "stats", type: "stats", label: "Brethreign in numbers (all time)", checked: true,
               data: { lines: lines.map { |n, words| { number: ActiveSupport::NumberHelper.number_to_delimited(n), words: words } } })
   end
 

@@ -18,6 +18,17 @@
 
   <%= render "admin/dashboard/members", stats: s %>
 
+  <h2 class="adash-section">All time</h2>
+  <section class="adash-kpis" aria-label="All-time numbers">
+    <% s.all_time.each do |k| %>
+      <div class="adash-kpi">
+        <p class="adash-kpi__label"><%= k.label %></p>
+        <p class="adash-kpi__value"><%= number_with_delimiter(k.value) %></p>
+        <p class="adash-kpi__note"><%= k.note %></p>
+      </div>
+    <% end %>
+  </section>
+
   <h2 class="adash-section">This period</h2>
 
   <section class="adash-kpis" aria-label="Headline numbers">
