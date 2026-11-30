@@ -44,8 +44,35 @@ shared:
         - [ "SWIFT / BIC", "CLJUGB21XXX" ]
         - [ "Bank", "Clear Junction Limited" ]
         - [ "Bank address", "4th Floor Imperial House, 15 Kingsway, London WC2B 6UN" ]
-  # What we're raising for (US dollars).
-  projects:
-    - [ "Audio Bible", 5150, "Every chapter read aloud in a natural voice." ]
-    - [ "Reels", 7000, "Short, safe videos, checked before they spread." ]
-    - [ "French & Portuguese", 15350, "Brethreign for believers across Africa, Brazil and Europe." ]
+  # The urgent next features: one total, not split per feature (US dollars).
+  next:
+    total: 27500
+    features:
+      - [ "Audio Bible", "Every chapter read aloud in a natural voice." ]
+      - [ "Reels", "Short, safe videos, checked before they spread." ]
+      - [ "Multilingual", "Brethreign in French and Portuguese, then more." ]
+  # Everything it takes to get Brethreign where it should be.
+  vision:
+    total: 350000
+    months: 18
+    split:
+      - [ "A small paid team", 73 ]
+      - [ "Growth and outreach", 16 ]
+      - [ "Servers, storage and AI", 5 ]
+      - [ "Legal and compliance", 3 ]
+      - [ "Tools and events", 3 ]
+  roadmap:
+    live:
+      - "Web and iPhone apps"
+      - "Daily Bible and prayer"
+      - "Rooms and private messages"
+      - "Pages for churches and businesses"
+      - "Work, films and free courses"
+      - "AI moderation and safety"
+    later:
+      - "Android app (in review)"
+      - "Voice and video calls"
+      - "Events and meetups"
+      - "Job board and mentorship"
+      - "Podcasts and live streams"
+      - "A paid team"

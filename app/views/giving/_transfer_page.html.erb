@@ -1,0 +1,153 @@
+<%# /give while card payments aren't set up: give by bank transfer. Data: config/giving.yml %>
+<% t = Donation.transfer %>
+<% nxt = t["next"] %>
+<% vision = t["vision"] %>
+<% roadmap = t["roadmap"] %>
+<% flags = { "ngn" => "🇳🇬", "usd" => "🇺🇸", "gbp" => "🇬🇧", "eur" => "🇪🇺" } %>
+<% short = { "ngn" => "Naira", "usd" => "Dollars", "gbp" => "Pounds", "eur" => "Euros" } %>
+<% icons = [ "music", "film", "globe" ] %>
+<% bar_colors = %w[#0e5c43 #3cdb9d #e9b44c #7aa7ff #c29af2] %>
+<% c = t["contact"] %>
+
+<section class="gv-hero">
+  <div class="gv-hero-inner">
+    <span class="gv-kicker"><%= render_icon("hand_heart", classes: "h-4 w-4") %> Support Brethreign</span>
+    <h1 class="gv-title">Help us build a safe home <em>for believers.</em></h1>
+    <p class="gv-lede">No ads. No selling your data. Just a calm place to talk about faith, work and life. Your gift keeps it free, and builds what our members keep asking for.</p>
+    <div class="gv-goal">
+      <span class="gv-goal-amount">$<%= number_with_delimiter(nxt["total"]) %></span>
+      <span class="gv-goal-label">for our next features: <%= nxt["features"].map(&:first).to_sentence %></span>
+    </div>
+    <div class="gv-hero-actions">
+      <a href="#give-transfer" class="gv-btn gv-btn-light"><%= render_icon("heart", classes: "h-5 w-5") %> Give now</a>
+      <a href="#give-projects" class="gv-btn gv-btn-ghost">See what you're funding</a>
+    </div>
+  </div>
+</section>
+
+<section id="give-projects" class="gv-section" aria-labelledby="gv-projects-title">
+  <h2 id="gv-projects-title" class="gv-h2">Where Brethreign is going</h2>
+  <ol class="gv-road">
+    <li class="gv-stage is-live">
+      <p class="gv-stage-tag"><%= render_icon("checkcircle", classes: "h-4 w-4") %> Live today</p>
+      <h3>What we've built</h3>
+      <ul>
+        <% roadmap["live"].each do |item| %><li><%= render_icon("check", classes: "h-4 w-4") %> <%= item %></li><% end %>
+      </ul>
+    </li>
+    <li class="gv-stage is-next">
+      <p class="gv-stage-tag"><%= render_icon("sparkles", classes: "h-4 w-4") %> Urgent · next</p>
+      <h3>$<%= number_with_delimiter(nxt["total"]) %> to build</h3>
+      <div class="gv-next">
+        <% nxt["features"].each_with_index do |(name, line), i| %>
+          <div class="gv-next-item">
+            <span class="gv-next-icon"><%= render_icon(icons[i] || "sparkles", classes: "h-5 w-5") %></span>
+            <span><strong><%= name %></strong><small><%= line %></small></span>
+          </div>
+        <% end %>
+      </div>
+      <a href="#give-transfer" class="gv-next-cta">Help build these <%= render_icon("arrowright", classes: "h-4 w-4") %></a>
+    </li>
+    <li class="gv-stage is-later">
+      <p class="gv-stage-tag"><%= render_icon("globe", classes: "h-4 w-4") %> The full vision</p>
+      <h3>Where we're heading</h3>
+      <ul>
+        <% roadmap["later"].each do |item| %><li><span class="gv-dot" aria-hidden="true"></span> <%= item %></li><% end %>
+      </ul>
+    </li>
+  </ol>
+
+  <div class="gv-vision">
+    <div class="gv-vision-head">
+      <div>
+        <p class="gv-stage-tag">The full picture</p>
+        <h3>About $<%= number_with_delimiter(vision["total"]) %> over <%= vision["months"] %> months</h3>
+        <p>What it takes to get Brethreign where it should be: a small paid team building full-time, reaching new countries, and keeping it safe, fast and free.</p>
+      </div>
+    </div>
+    <div class="gv-bar" role="img" aria-label="<%= vision["split"].map { |n, pct| "#{n} #{pct}%" }.join(", ") %>">
+      <% vision["split"].each_with_index do |(name, pct), i| %>
+        <span style="width: <%= pct %>%; background: <%= bar_colors[i] %>" title="<%= name %>: <%= pct %>%"></span>
+      <% end %>
+    </div>
+    <ul class="gv-legend">
+      <% vision["split"].each_with_index do |(name, pct), i| %>
+        <li><span class="gv-swatch" style="background: <%= bar_colors[i] %>" aria-hidden="true"></span><%= name %> <b><%= pct %>%</b></li>
+      <% end %>
+    </ul>
+  </div>
+</section>
+
+<section id="give-transfer" class="gv-section" aria-labelledby="gv-transfer-title" data-controller="give-accounts">
+  <h2 id="gv-transfer-title" class="gv-h2">Give by bank transfer</h2>
+  <ol class="gv-steps">
+    <li><span>1</span>Choose your currency</li>
+    <li><span>2</span>Send with the reference <strong>Brethreign</strong></li>
+    <li><span>3</span>Message us for your receipt</li>
+  </ol>
+
+  <div class="gv-tabs" role="tablist" aria-label="Currency">
+    <% t["accounts"].each_with_index do |account, i| %>
+      <button type="button" role="tab" id="gv-tab-<%= account["id"] %>" class="gv-tab" data-give-accounts-target="tab"
+              data-account="<%= account["id"] %>" aria-controls="gv-panel-<%= account["id"] %>" aria-selected="<%= i.zero? %>"
+              tabindex="<%= i.zero? ? 0 : -1 %>" data-action="give-accounts#select keydown->give-accounts#key">
+        <span class="gv-flag" aria-hidden="true"><%= flags[account["id"]] %></span><%= short[account["id"]] || account["title"] %>
+      </button>
+    <% end %>
+  </div>
+
+  <% t["accounts"].each_with_index do |account, i| %>
+    <% all = account["fields"].map { |label, value| "#{label}: #{value}" }.join("\n") %>
+    <div class="gv-account" role="tabpanel" id="gv-panel-<%= account["id"] %>" aria-labelledby="gv-tab-<%= account["id"] %>"
+         data-give-accounts-target="panel" data-account="<%= account["id"] %>" <%= "hidden" unless i.zero? %>>
+      <div class="gv-account-head">
+        <div>
+          <h3><span aria-hidden="true"><%= flags[account["id"]] %></span> <%= account["title"] %></h3>
+          <p><%= account["note"] %></p>
+        </div>
+        <span data-controller="copy-text" data-copy-text-text-value="<%= all %>">
+          <button type="button" class="gv-copy-all" data-copy-text-target="button" data-action="copy-text#copy"><%= render_icon("copy", classes: "h-4 w-4") %> Copy all details</button>
+        </span>
+      </div>
+      <dl class="gv-fields">
+        <% account["fields"].each do |label, value| %>
+          <div class="gv-field" data-controller="copy-text" data-copy-text-text-value="<%= value %>">
+            <dt><%= label %></dt>
+            <dd>
+              <span class="gv-value"><%= value %></span>
+              <button type="button" class="gv-copy" data-copy-text-target="button" data-action="copy-text#copy" aria-label="Copy <%= label.downcase %>">Copy</button>
+            </dd>
+          </div>
+        <% end %>
+      </dl>
+    </div>
+  <% end %>
+
+  <% unless t["registered"] %>
+    <p class="gv-note"><%= render_icon("shieldcheck", classes: "h-5 w-5") %><span>These are the founder's own accounts, used until Brethreign's registered business account is ready. Every gift is recorded, thanked and receipted, and goes to the work above.</span></p>
+  <% end %>
+</section>
+
+<div class="gv-section gv-two">
+  <section class="gv-card" aria-labelledby="gv-contact-title">
+    <h2 id="gv-contact-title" class="gv-h3"><%= render_icon("chat", classes: "h-5 w-5") %> Questions, receipts or partnership?</h2>
+    <p class="gv-muted">Talk to Juwon Oluwadare, the founder.</p>
+    <ul class="gv-contacts">
+      <li><span class="gv-contact-label">On Brethreign</span><%= link_to "@#{c['username']}", user_path(c["username"]), class: "gv-link" %></li>
+      <li data-controller="copy-text" data-copy-text-text-value="<%= c['email'] %>"><span class="gv-contact-label">Email</span><span class="gv-value"><%= c["email"] %></span>
+        <button type="button" class="gv-copy" data-copy-text-target="button" data-action="copy-text#copy" aria-label="Copy email">Copy</button></li>
+      <li><span class="gv-contact-label">LinkedIn</span><%= link_to c["linkedin"].sub(%r{\Ahttps?://(www\.)?}, ""), c["linkedin"], target: "_blank", rel: "noopener", class: "gv-link" %></li>
+    </ul>
+  </section>
+  <section class="gv-card" aria-labelledby="gv-where-title">
+    <h2 id="gv-where-title" class="gv-h3"><%= render_icon("shield", classes: "h-5 w-5") %> Our promise</h2>
+    <ul class="gv-promises">
+      <li><%= render_icon("check", classes: "h-4 w-4") %> Free for everyone. No ads, no paywall, no selling data. Ever.</li>
+      <li><%= render_icon("check", classes: "h-4 w-4") %> A safe community, with moderation against scams and abuse.</li>
+      <li><%= render_icon("check", classes: "h-4 w-4") %> Fair pay for the people behind it. Our developers, moderators and media team serve as volunteers today.</li>
+      <li><%= render_icon("check", classes: "h-4 w-4") %> You'll hear back from us: every giver gets an update on what their gift built.</li>
+    </ul>
+  </section>
+</div>
+
+<blockquote class="gv-verse">“Each of you should give what you have decided in your heart to give, not reluctantly or under compulsion, for God loves a cheerful giver.”<cite>2 Corinthians 9:7</cite></blockquote>
