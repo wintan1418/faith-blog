@@ -174,28 +174,57 @@ class FeedController < ApplicationController
     end
   end
 
-  # Work bot pieces shown on the main feed, between members' breaths.
-  FEED_BOTS = %w[work screen].freeze
-  FEED_BOT_EVERY = 8 # once in a while: one piece after every eight breaths
-  FEED_BOT_FRESH = 3.days
+  # Updates pieces mixed into the main feed, taking turns so it never feels like
+  # one bot: a work piece, then tech & AI news, then a free course, then a film
+  # pick. Each entry: bot (and topic), and how far back it may reach.
+  FEED_BOT_TURNS = [
+    { bot: "work", fresh: 3.days },
+    { bot: "news", topic: "tech", fresh: 2.days },
+    { bot: "courses", fresh: 14.days },
+    { bot: "screen", fresh: 30.days }
+  ].freeze
+  # Breaths between pieces, repeating: 2, then 3, then 2, then 3…
+  # Members' breaths always lead the feed.
+  FEED_BOT_GAPS = [ 2, 3 ].freeze
 
-  # Newest first, from this visit's snapshot, unless the member hid that bot.
+  # Newest first per turn, from this visit's snapshot, minus bots the member hid.
   def feed_bot_items
-    bots = FEED_BOTS - current_user.hidden_bots
-    return if bots.empty?
+    turns = FEED_BOT_TURNS.reject { |t| current_user.hidden_bots.include?(t[:bot]) }
+    return if turns.empty?
 
-    BotItem.live.where(bot: bots, published_at: (feed_as_of - FEED_BOT_FRESH)..feed_as_of)
-           .order(published_at: :desc, id: :desc).limit(POSTS_BUFFER / FEED_BOT_EVERY)
+    per_turn = POSTS_BUFFER / FEED_BOT_GAPS.min / turns.size + 1
+    turns.map do |t|
+      scope = BotItem.live.where(bot: t[:bot], published_at: (feed_as_of - t[:fresh])..feed_as_of)
+      scope = scope.where(topic: t[:topic]) if t[:topic]
+      scope.order(published_at: :desc, id: :desc).limit(per_turn).pluck(:id, :published_at)
+    end
   end
 
-  # One bot piece after every FEED_BOT_EVERY entries, so breaths always lead.
-  def interleave_bot_items(entries, bot_items)
-    queue = bot_items.pluck(:id, :published_at).map { |id, at| { kind: :bot, id: id, at: at, author_id: "bot" } }
-    return entries if queue.empty?
+  # Breaths first, then one piece after every 2 or 3 breaths, the bots taking turns.
+  def interleave_bot_items(entries, bot_lists)
+    queues = bot_lists.map { |list| list.map { |id, at| { kind: :bot, id: id, at: at, author_id: "bot" } } }
+    return entries if queues.all?(&:empty?)
 
-    entries.each_slice(FEED_BOT_EVERY).flat_map do |slice|
-      slice.size == FEED_BOT_EVERY && queue.any? ? slice + [ queue.shift ] : slice
+    out = []
+    turn = 0
+    gap_index = 0
+    rest = entries.dup
+    until rest.empty?
+      gap = FEED_BOT_GAPS[gap_index % FEED_BOT_GAPS.size]
+      slice = rest.shift(gap)
+      out.concat(slice)
+      break if slice.size < gap
+
+      piece = nil
+      queues.size.times do
+        piece = queues[turn % queues.size].shift
+        turn += 1
+        break if piece
+      end
+      out << piece if piece
+      gap_index += 1
     end
+    out
   end
 
   # The moment this visit's feed was cut. Times travel in URLs as whole
