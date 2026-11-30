@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_30_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_30_110000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -187,6 +187,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_100000) do
     t.date "last_reminded_on"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "feed_card", default: "compact", null: false
+    t.date "card_expanded_on"
     t.index ["last_read_on"], name: "index_bible_habits_on_last_read_on"
     t.index ["next_reminder_at"], name: "index_bible_habits_on_next_reminder_at", where: "reminder_enabled"
     t.index ["user_id"], name: "index_bible_habits_on_user_id", unique: true

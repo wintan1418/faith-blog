@@ -311,3 +311,14 @@ html body .db-guest-text { flex: 1 1 220px; margin: 0; font: 500 14px/1.45 var(-
   html body .db-end .db-end-actions > * { flex: 1; }
   html body .db-end .db-end-actions .db-btn { width: 100%; }
 }
+
+/* "On my feed": small bar / full card / off */
+.db-feed-card { border: 0; margin: 0; display: grid; gap: 6px; }
+.db-feed-card legend { padding: 0; margin-bottom: 2px; }
+.db-segment { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 4px; }
+.db-segment-option { position: relative; cursor: pointer; }
+.db-segment-option input { position: absolute; opacity: 0; pointer-events: none; }
+.db-segment-option span { display: block; text-align: center; padding: 9px 6px; border-radius: 12px; border: 1.5px solid var(--fc-line); font: 600 14px/1.2 var(--fc-sans); color: var(--fc-ink); }
+.db-segment-option input:checked + span { border-color: var(--fc-accent); background: color-mix(in oklch, var(--fc-accent) 12%, var(--fc-surface)); color: var(--fc-accent); }
+.db-segment-option input:focus-visible + span { outline: 2px solid var(--fc-accent); outline-offset: 2px; }
+.db-mini-read { color: var(--fc-accent); }

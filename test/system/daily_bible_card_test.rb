@@ -21,19 +21,22 @@ class DailyBibleCardTest < ApplicationSystemTestCase
     habit.update_columns(current_streak: 4, longest_streak: 4, last_read_on: habit.today - 1)
 
     visit feed_path
-    within("#daily_bible_card") do
-      assert_text "Have you read your Bible today?"
+    within("#daily_bible_card.is-folded") do
+      assert_text "Today's reading"
       assert_text "John 1"
       assert_text "4-day streak"
-      click_on "Reading plan and reminder"
+      find("button[aria-label='Daily Bible settings']").click
     end
 
     within("dialog.db-sheet[open]") do
       find("label.db-plan", text: "The Gospels in 89 days").click
       click_on "Save"
     end
-    assert_selector "#daily_bible_card .db-passage-ref", text: "Matthew 1"
+    assert_selector "#daily_bible_card .db-mini-text", text: "Matthew 1"
     assert_equal "gospels-89", habit.reload.plan_slug
+
+    within("#daily_bible_card") { find("button[aria-label='Open the full Daily Bible card']").click }
+    assert_selector "#daily_bible_card.is-open .db-passage-ref", text: "Matthew 1"
 
     within("#daily_bible_card") { click_on "I've read it" }
     assert_selector "#daily_bible_card.is-done", text: "Read today"
@@ -74,7 +77,10 @@ class DailyBibleCardTest < ApplicationSystemTestCase
       assert_selector "li.db-point", count: 3
       find("a.db-point-ref", text: "John 1:5").click
     end
-    assert_equal "#v5", page.evaluate_script("window.location.hash")
+    # The jump is a same-page anchor; give the browser a moment to update the hash.
+    hash = nil
+    10.times { hash = page.evaluate_script("window.location.hash"); break if hash == "#v5"; sleep 0.1 }
+    assert_equal "#v5", hash
 
     within("#daily_bible_bar_end") { click_on "Share what I read" }
     within("dialog.db-share-sheet[open]") do
@@ -89,5 +95,18 @@ class DailyBibleCardTest < ApplicationSystemTestCase
 
     find("a[data-testid=reading-card-read]").click
     assert_current_path scripture_page_path("john-1")
+  end
+
+  test "turn the Daily Bible off on the feed from its settings" do
+    visit feed_path
+    within("#daily_bible_card") { find("button[aria-label='Daily Bible settings']").click }
+    within("dialog.db-sheet[open]") do
+      find("label.db-segment-option", text: "Off").click
+      click_on "Save"
+    end
+    assert_no_selector ".db-card"
+    visit feed_path
+    assert_no_selector ".db-card"
+    assert_equal "off", BibleHabit.for(@member.reload).feed_card
   end
 end

@@ -36,10 +36,23 @@ class DailyBibleTest < ActionDispatch::IntegrationTest
                           themes: [ "The Word made flesh", "Light and darkness" ], body: JOHN_ONE[:prayer], generated_at: Time.current)
   end
 
-  test "the feed shows today's reading with Read and I've read it" do
+  test "the feed shows today's reading as a small bar by default" do
     sign_in @member
     get feed_path
     assert_response :success
+    assert_select "#daily_bible_card.is-folded" do
+      assert_select ".db-mini-text[href=?]", scripture_page_path("john-1"), text: /Today's reading\s*John 1/
+      assert_select "form[action=?] button[aria-label=?]", daily_bible_read_path, "I've read it"
+      assert_select "form[action=?] input[name=state][value=open]", daily_bible_card_path
+      assert_select "dialog.db-sheet input[name=feed_card]", count: 3
+    end
+    assert_select ".db-title", count: 0
+  end
+
+  test "opening the small bar shows the full card for today, with Read and I've read it" do
+    sign_in @member
+    post daily_bible_card_path, params: { state: "open" }
+    get feed_path
     assert_select "#daily_bible_card.is-open" do
       assert_select ".db-title", text: "Have you read your Bible today?"
       assert_select ".db-passage-ref", text: "John 1"
@@ -48,6 +61,21 @@ class DailyBibleTest < ActionDispatch::IntegrationTest
       assert_select ".db-foot", text: /Be the first of the brethren to read today/
       assert_select "dialog.db-sheet input[name=plan_slug]", count: DailyBible::Plan.all.size
     end
+  end
+
+  test "members can show the full card every day, or turn it off on the feed" do
+    sign_in @member
+    patch daily_bible_path, params: { feed_card: "full" }
+    get feed_path
+    assert_select "#daily_bible_card.is-open .db-title", text: "Have you read your Bible today?"
+
+    patch daily_bible_path, params: { feed_card: "off" }
+    assert_equal "off", habit.reload.feed_card
+    get feed_path
+    assert_select ".db-card", count: 0
+
+    patch daily_bible_path, params: { feed_card: "sideways" }
+    assert_equal "off", habit.reload.feed_card, "unknown values are ignored"
   end
 
   test "I've read it turns the card into the done state, with seeds, and other readers are counted, never named" do

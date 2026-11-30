@@ -8,6 +8,19 @@
     <h2 class="db-sheet-title" id="db-sheet-title">Your daily reading</h2>
     <p class="db-sheet-sub">Missed a day? Nothing is lost. Today's reading is always the next one you haven't read.</p>
 
+    <fieldset class="db-setting db-feed-card">
+      <legend class="db-setting-name">On my feed</legend>
+      <span class="db-setting-note">Show "Today's reading" as a small bar, the full card, or not at all. You can always read from the Bible tab.</span>
+      <div class="db-segment">
+        <% BibleHabit::FEED_CARDS.each do |value, label| %>
+          <label class="db-segment-option">
+            <%= radio_button_tag "feed_card", value, habit.feed_card == value, id: "db_feed_card_#{value}" %>
+            <span><%= label %></span>
+          </label>
+        <% end %>
+      </div>
+    </fieldset>
+
     <fieldset class="db-plans">
       <legend class="db-label">Reading plan</legend>
       <% DailyBible::Plan.all.each do |plan| %>
@@ -50,6 +63,7 @@
         </span>
       </label>
     </div>
+
 
     <%= hidden_field_tag "time_zone", habit.time_zone, id: nil, data: { daily_bible_target: "zoneField" } %>
     <button type="submit" class="db-btn db-btn-primary db-sheet-save">Save</button>
