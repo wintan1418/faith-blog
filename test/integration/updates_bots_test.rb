@@ -210,6 +210,27 @@ class UpdatesBotsTest < ActionDispatch::IntegrationTest
     assert_select ".fc-bot-read", text: /Read the piece/
   end
 
+  test "now and then a Work piece appears in the main feed, between breaths" do
+    work = BotSource.create!(bot: "work", topic: "careers", name: "Example Work", url: "https://work.example.org/rss")
+    item_for(work, title: "Five habits of calm teams")
+    author = User.create!(username: "breath_writer", email: "bw@example.com", password: @pass, password_confirmation: @pass)
+    10.times do |i|
+      Post.create!(user: author, content: "Breath number #{i}", status: :published, kind: :breath,
+                   moderation_status: :approved, published_at: (i + 1).minutes.ago)
+    end
+    sign_in @ada
+
+    get feed_path
+    assert_select "#feed_list .fc-bot-card .fc-bot-title", text: "Five habits of calm teams"
+    cards = css_select("#feed_list > article")
+    position = cards.index { |c| c["class"].to_s.include?("fc-bot-card") }
+    assert_equal FeedController::FEED_BOT_EVERY, position, "the piece comes after eight breaths, never at the top"
+
+    @ada.update_column(:hidden_bots, [ "work" ])
+    get feed_path
+    assert_select "#feed_list .fc-bot-card", count: 0
+  end
+
   test "members choose which bots they see" do
     item_for(@news, title: "Water on a distant moon")
     item_for(@jobs, title: "Support Engineer")
