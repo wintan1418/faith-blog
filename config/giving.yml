@@ -1,0 +1,33 @@
+# How to give by bank transfer, shown on /give. These are the founder's
+# personal accounts until Brethreign's registered business account is ready;
+# swap them here when it is (and set registered: true).
+shared:
+  registered: false
+  contact:
+    username: wintan
+    email: wintan1418@gmail.com
+    linkedin: https://www.linkedin.com/in/oluwintan
+  accounts:
+    - id: ngn
+      title: Nigeria (Naira)
+      note: Instant from Nigeria, and from abroad through LemFi or Remitly.
+      fields:
+        - [ "Account name", "Oluwadare Juwon" ]
+        - [ "Account number", "0241384038" ]
+        - [ "Bank", "Union Bank" ]
+    - id: usd
+      title: United States (US dollars)
+      note: ACH or wire transfer. Can take 1 to 3 business days.
+      fields:
+        - [ "Account name", "Juwon Joshua Oluwadare" ]
+        - [ "Account number", "214576492569" ]
+        - [ "ACH routing", "101019644" ]
+        - [ "Wire routing", "101019644" ]
+        - [ "Account type", "Checking" ]
+        - [ "Bank", "Lead Bank" ]
+        - [ "Bank address", "1801 Main St., Kansas City, MO 64108" ]
+  # What we're raising for (US dollars).
+  projects:
+    - [ "Audio Bible", 5150, "Every chapter read aloud in a natural voice." ]
+    - [ "Reels", 7000, "Short, safe videos, checked before they spread." ]
+    - [ "French & Portuguese", 15350, "Brethreign for believers across Africa, Brazil and Europe." ]

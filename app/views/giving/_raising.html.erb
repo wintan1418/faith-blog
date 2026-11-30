@@ -1,0 +1,10 @@
+<% projects = Donation.transfer["projects"] %>
+<% total = projects.sum { |_, amount, _| amount } %>
+<section class="give-raising" aria-labelledby="give-raising-title">
+  <h2 id="give-raising-title" class="give-where-title">What we're raising for: $<%= number_with_delimiter(total) %></h2>
+  <ul class="give-projects">
+    <% projects.each do |name, amount, line| %>
+      <li><strong><%= name %></strong><span class="give-project-amount">$<%= number_with_delimiter(amount) %></span><span class="give-project-line"><%= line %></span></li>
+    <% end %>
+  </ul>
+</section>

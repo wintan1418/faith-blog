@@ -21,7 +21,8 @@ class GivingTest < ActionDispatch::IntegrationTest
     %w[DONATIONS_PUBLIC PAYSTACK_SECRET_KEY].each { |k| @env.key?(k) ? ENV[k] = @env[k] : ENV.delete(k) }
   end
 
-  test "hidden from visitors and members until it's made public" do
+  test "hidden from visitors and members when switched off" do
+    ENV["DONATIONS_PUBLIC"] = "0"
     get give_path
     assert_response :not_found
     sign_in @member
@@ -30,11 +31,26 @@ class GivingTest < ActionDispatch::IntegrationTest
   end
 
   test "admins see the preview with giving switched off" do
+    ENV["DONATIONS_PUBLIC"] = "0"
     sign_in @admin
     get give_path
     assert_response :success
     assert_match "only admins can see this page", response.body
-    assert_select "button.give-submit[disabled]", text: /Giving opens soon/
+  end
+
+  test "open to everyone by default: bank transfer, what we're raising for, and who to contact" do
+    get give_path
+    assert_response :success
+    assert_no_match "only admins can see", response.body
+    assert_select "button.give-submit", count: 0 # no Paystack key: no card form
+    assert_select ".give-account h3", text: "Nigeria (Naira)"
+    assert_select ".give-account h3", text: "United States (US dollars)"
+    assert_select ".give-account-row dd span", text: "0241384038"
+    assert_select ".give-account-row dd span", text: "101019644"
+    assert_match "founder's own accounts", response.body
+    assert_select ".give-raising h2", text: /\$27,500/
+    assert_select ".give-contact a[href=?]", user_path("wintan")
+    assert_select ".give-contact", text: /wintan1418@gmail.com/
   end
 
   test "everyone can see it once public" do

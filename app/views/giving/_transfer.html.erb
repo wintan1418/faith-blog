@@ -1,0 +1,27 @@
+<%# Giving by bank transfer, from config/giving.yml. %>
+<% t = Donation.transfer %>
+<section class="give-transfer" aria-labelledby="give-transfer-title">
+  <h2 id="give-transfer-title" class="give-where-title">Give by bank transfer</h2>
+  <% unless t["registered"] %>
+    <p class="give-transfer-note"><%= render_icon("shield", classes: "h-4 w-4") %> These are the founder's own accounts, used until Brethreign's registered business account is ready. Every gift is recorded and goes to the work below.</p>
+  <% end %>
+  <div class="give-accounts">
+    <% t["accounts"].each do |account| %>
+      <article class="give-account">
+        <h3><%= account["title"] %></h3>
+        <dl>
+          <% account["fields"].each do |label, value| %>
+            <div class="give-account-row" data-controller="copy-text" data-copy-text-text-value="<%= value %>">
+              <dt><%= label %></dt>
+              <dd><span><%= value %></span>
+                <button type="button" class="give-copy" data-copy-text-target="button" data-action="copy-text#copy" aria-label="Copy <%= label.downcase %>">Copy</button>
+              </dd>
+            </div>
+          <% end %>
+        </dl>
+        <p class="give-account-note"><%= account["note"] %></p>
+      </article>
+    <% end %>
+  </div>
+  <p class="give-transfer-tip">Please use <strong>Brethreign</strong> as the reference. Then send a short message with your name and amount, so we can thank you and send a receipt.</p>
+</section>

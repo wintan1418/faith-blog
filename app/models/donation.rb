@@ -23,8 +23,12 @@ class Donation < ApplicationRecord
 
   scope :paid, -> { where(status: "paid") }
 
-  # Whether visitors (not just admins) can see the giving page.
-  def self.public? = ENV["DONATIONS_PUBLIC"] == "1"
+  # Whether visitors (not just admins) can see the giving page: open to all
+  # since bank-transfer giving went live (Nov 2026); DONATIONS_PUBLIC=0 hides it.
+  def self.public? = ENV["DONATIONS_PUBLIC"] != "0"
+
+  # Bank accounts, contacts and projects for giving by transfer (config/giving.yml).
+  def self.transfer = @transfer ||= Rails.application.config_for(:giving).deep_stringify_keys
 
   # Payments work once the business account's Paystack key is set.
   def self.payments_open? = Paystack.configured?
