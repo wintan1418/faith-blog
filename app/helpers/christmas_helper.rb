@@ -38,7 +38,7 @@ module ChristmasHelper
       end
   end
 
-  # The three words under the start screen's mark this season.
+  # The seasonal line that fades in under "breathe breathe breathe".
   def christmas_splash_words
     date = Time.current.in_time_zone("Africa/Lagos").to_date
     if christmas_stage == :christmas then %w[Merry Christmas family]
