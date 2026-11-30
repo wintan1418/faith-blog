@@ -38,6 +38,16 @@ module ChristmasHelper
       end
   end
 
+  # The three words under the start screen's mark this season.
+  def christmas_splash_words
+    date = Time.current.in_time_zone("Africa/Lagos").to_date
+    if christmas_stage == :christmas then %w[Merry Christmas family]
+    elsif date.month == 1 then %w[Happy New Year]
+    elsif date.month == 12 && date.day > 25 then [ "Joy", "to the", "world" ]
+    else [ "Santa", "came", "early" ]
+    end
+  end
+
   # Red for the B from the 20th, and for the word too on Christmas Day.
   def christmas_mark_style = (%(style="color: #{RED}").html_safe if %i[suit christmas].include?(christmas_stage))
   def christmas_word_style = (%(style="color: #{RED}").html_safe if christmas_stage == :christmas)
