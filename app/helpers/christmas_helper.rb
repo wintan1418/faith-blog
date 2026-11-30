@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 # Christmas on Brethreign: the logo dresses up as the season goes on.
-#   1–19 December   :hat        a Santa hat on the B
+#   30 Nov – 19 Dec :hat        a Santa hat on the B (from the eve of December)
 #   20–24 December  :suit       hat plus the suit: red B, black belt, gold buckle, fur trim
 #   25 December     :christmas  the whole logo in Christmas red, hat and suit on
 #   26 Dec – 6 Jan  :hat        back to the hat until Epiphany
@@ -16,6 +16,7 @@ module ChristmasHelper
 
   def self.stage_on(date)
     return :hat if date.month == 1 && date.day <= 6
+    return :hat if date.month == 11 && date.day == 30 # Santa came early
     return unless date.month == 12
 
     case date.day
