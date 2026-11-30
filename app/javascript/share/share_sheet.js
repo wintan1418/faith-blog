@@ -4,6 +4,7 @@
 // navigator.share with files), or a download (one PNG, or a ZIP of a thread).
 // A thread can also go out as one short video (share/thread_video.js).
 import { FORMATS, renderCard, loadAssets, canvasToBlob, plainText } from "./card_renderer"
+import { sendVideoToApp } from "./native_video"
 import { makeZip } from "./zip"
 
 const MAX_REPLIES = 4
@@ -11,9 +12,6 @@ const STORE_KEY = "br-share-card"
 // The video maker (and its MP4 muxer) loads only when a thread sheet opens.
 let videoModule
 const loadVideo = () => (videoModule ||= import("./thread_video").catch((error) => { videoModule = null; throw error }))
-// Bytes per bridge call when handing a video to the app (a multiple of 3, so
-// every piece is whole base64).
-const BRIDGE_CHUNK = 3 * 256 * 1024
 
 const remember = (value) => { try { localStorage.setItem(STORE_KEY, JSON.stringify(value)) } catch { /* private mode */ } }
 const recall = () => { try { return JSON.parse(localStorage.getItem(STORE_KEY) || "{}") || {} } catch { return {} } }
@@ -450,25 +448,8 @@ class ShareSheet {
     }
   }
 
-  // The app's bridge takes strings: in pieces when it can (shareVideoChunk),
-  // or as one base64 string.
   async sendVideoToApp(video) {
-    const text = this.data.share_text
-    const asBase64 = (blob) => new Promise((resolve, reject) => {
-      const reader = new FileReader()
-      reader.onload = () => resolve(String(reader.result).split("base64,").pop())
-      reader.onerror = () => reject(reader.error)
-      reader.readAsDataURL(blob)
-    })
-    if (this.native.shareVideoChunk) {
-      const { blob } = video
-      for (let i = 0, at = 0; at < blob.size; i++, at += BRIDGE_CHUNK) {
-        this.native.shareVideoChunk(i, await asBase64(blob.slice(at, at + BRIDGE_CHUNK)))
-      }
-      this.native.shareVideo("", video.type, text)
-    } else {
-      this.native.shareVideo(await asBase64(video.blob), video.type, text)
-    }
+    await sendVideoToApp(video.blob, video.type, this.data.share_text)
   }
 
   async downloadAll() {
