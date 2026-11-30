@@ -253,3 +253,27 @@ html.theme-dark .fc-bot-avatar.is-work    { background: rgba(45, 212, 191, 0.14)
 .give-promise { margin: 0 0 18px; padding: 16px 18px; border-radius: 14px; background: var(--fc-surface); border: 1px solid var(--fc-line); }
 .give-promise h3 { display: flex; gap: 8px; align-items: center; margin: 0 0 6px; font-size: 15px; font-weight: 700; color: var(--fc-accent); }
 .give-promise p { margin: 0; font-size: 14px; line-height: 1.55; color: var(--fc-soft); }
+
+/* Giving by bank transfer, projects and contact */
+.give-raising { max-width: 1040px; margin: 0 auto 24px; padding: 18px 20px; border-radius: 18px; background: var(--fc-surface); border: 1px solid var(--fc-line); }
+.give-projects { list-style: none; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.give-projects li { display: grid; gap: 2px; padding: 12px 14px; border-radius: 14px; background: var(--fc-accent-soft); min-width: 0; }
+.give-project-amount { font-family: var(--fc-display); font-size: 24px; font-weight: 700; color: var(--fc-accent); }
+.give-project-line { font-size: 14px; color: var(--fc-muted); }
+.give-transfer-note { display: flex; gap: 8px; align-items: flex-start; margin: 8px 0 14px; padding: 10px 12px; border-radius: 12px; background: var(--fc-gold-soft); border: 1px solid var(--fc-gold-line); font-size: 14px; color: var(--fc-ink); }
+.give-accounts { display: grid; gap: 14px; }
+.give-account { border: 1px solid var(--fc-line); border-radius: 16px; padding: 14px 16px; }
+.give-account h3 { margin: 0 0 8px; font-size: 17px; font-weight: 800; }
+.give-account dl { margin: 0; display: grid; gap: 6px; }
+.give-account-row { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 10px; align-items: center; }
+.give-account-row dt { font-size: 13px; color: var(--fc-muted); }
+.give-account-row dd { margin: 0; display: flex; gap: 8px; align-items: center; justify-content: space-between; min-width: 0; }
+.give-account-row dd span { font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; user-select: all; }
+.give-copy { flex: none; font: 600 12.5px var(--fc-sans); padding: 5px 10px; border-radius: 8px; border: 1px solid var(--fc-line); background: var(--fc-surface); color: var(--fc-accent); cursor: pointer; }
+.give-account-note, .give-transfer-tip { margin: 10px 0 0; font-size: 13.5px; color: var(--fc-muted); }
+.give-contact { margin: 16px 0; padding: 14px 16px; border-radius: 14px; border: 1px solid var(--fc-line); }
+.give-contact h3 { display: flex; gap: 6px; align-items: center; margin: 0 0 6px; font-size: 15px; }
+.give-contact p { margin: 0 0 6px; font-size: 14px; color: var(--fc-muted); }
+.give-contact ul { margin: 0; padding-left: 18px; font-size: 14px; display: grid; gap: 4px; }
+.give-select { user-select: all; font-weight: 600; }
+@media (max-width: 720px) { .give-projects { grid-template-columns: minmax(0, 1fr); } .give-account-row { grid-template-columns: minmax(0, 1fr); gap: 2px; } }

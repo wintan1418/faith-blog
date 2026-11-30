@@ -1,0 +1,10 @@
+<% c = Donation.transfer["contact"] %>
+<section class="give-contact" aria-labelledby="give-contact-title">
+  <h3 id="give-contact-title"><%= render_icon("chat", classes: "h-4 w-4") %> Questions, receipts or partnership?</h3>
+  <p>Talk to Juwon Oluwadare, the founder:</p>
+  <ul>
+    <li>On Brethreign: <%= link_to "@#{c['username']}", user_path(c["username"]) %> (send a message)</li>
+    <li>Email: <span class="give-select"><%= c["email"] %></span></li>
+    <li>LinkedIn: <%= link_to c["linkedin"].sub(%r{\Ahttps?://(www\.)?}, ""), c["linkedin"], target: "_blank", rel: "noopener" %></li>
+  </ul>
+</section>
