@@ -420,7 +420,13 @@ class Scene {
 // Makes the video. options: { theme, assets, replies, onProgress(0..1), signal }
 // Returns { blob, type, ext, duration, method }.
 export async function makeThreadVideo(data, options) {
-  const scene = new Scene(data, options)
+  return encodeScene(new Scene(data, options), options)
+}
+
+// Encodes any scene with { canvas (W x H), duration (s), draw(t), release() }:
+// WebCodecs MP4 when the browser can, else real-time MediaRecorder.
+// Used by the thread video and the admin's "Brethreign today" trailer.
+export async function encodeScene(scene, options = {}) {
   try {
     const codec = await supportedCodec()
     if (codec) {

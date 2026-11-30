@@ -15,7 +15,8 @@ module Bots
 
     module_function
 
-    def get(url, accept: "*/*", redirects: MAX_REDIRECTS, headers: {})
+    # binary: true returns the raw bytes (images) instead of UTF-8 text.
+    def get(url, accept: "*/*", redirects: MAX_REDIRECTS, headers: {}, binary: false)
       uri = URI.parse(url)
       raise Error, "not https: #{url}" unless uri.is_a?(URI::HTTPS)
       raise Error, "private host: #{uri.host}" if private_host?(uri.host)
@@ -35,7 +36,7 @@ module Bots
         case response
         when Net::HTTPRedirection
           raise Error, "too many redirects" if redirects.zero?
-          return get(URI.join(url, response["location"]).to_s, accept: accept, redirects: redirects - 1, headers: headers)
+          return get(URI.join(url, response["location"]).to_s, accept: accept, redirects: redirects - 1, headers: headers, binary: binary)
         when Net::HTTPSuccess
           response.read_body do |chunk|
             body << chunk
@@ -45,6 +46,8 @@ module Bots
           raise Error, "HTTP #{response.code}"
         end
       end
+      return body.force_encoding(Encoding::BINARY) if binary
+
       body.force_encoding(Encoding::UTF_8)
       body.valid_encoding? ? body : body.encode(Encoding::UTF_8, Encoding::BINARY, invalid: :replace, undef: :replace)
     rescue URI::InvalidURIError, SocketError, SystemCallError, Timeout::Error, OpenSSL::SSL::SSLError, Net::HTTPBadResponse, Zlib::Error => e
