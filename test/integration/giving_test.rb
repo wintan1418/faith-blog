@@ -47,6 +47,10 @@ class GivingTest < ActionDispatch::IntegrationTest
     assert_select ".give-account h3", text: "United States (US dollars)"
     assert_select ".give-account-row dd span", text: "0241384038"
     assert_select ".give-account-row dd span", text: "101019644"
+    assert_select ".give-account h3", text: "United Kingdom (British pounds)"
+    assert_select ".give-account-row dd span", text: "04-13-07"
+    assert_select ".give-account h3", text: "Europe (Euros)"
+    assert_select ".give-account-row dd span", text: "GB82CLJU04130735348916"
     assert_match "founder's own accounts", response.body
     assert_select ".give-raising h2", text: /\$27,500/
     assert_select ".give-contact a[href=?]", user_path("wintan")

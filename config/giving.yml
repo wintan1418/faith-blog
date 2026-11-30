@@ -26,6 +26,24 @@ shared:
         - [ "Account type", "Checking" ]
         - [ "Bank", "Lead Bank" ]
         - [ "Bank address", "1801 Main St., Kansas City, MO 64108" ]
+    - id: gbp
+      title: United Kingdom (British pounds)
+      note: UK bank transfer, usually within minutes.
+      fields:
+        - [ "Account name", "Juwon Joshua Oluwadare" ]
+        - [ "Account number", "35348916" ]
+        - [ "Sort code", "04-13-07" ]
+        - [ "Bank", "Clear Junction Limited" ]
+        - [ "Bank address", "4th Floor Imperial House, 15 Kingsway, London WC2B 6UN" ]
+    - id: eur
+      title: Europe (Euros)
+      note: SEPA or international transfer using the IBAN and SWIFT code.
+      fields:
+        - [ "Account name", "Juwon Joshua Oluwadare" ]
+        - [ "IBAN", "GB82CLJU04130735348916" ]
+        - [ "SWIFT / BIC", "CLJUGB21XXX" ]
+        - [ "Bank", "Clear Junction Limited" ]
+        - [ "Bank address", "4th Floor Imperial House, 15 Kingsway, London WC2B 6UN" ]
   # What we're raising for (US dollars).
   projects:
     - [ "Audio Bible", 5150, "Every chapter read aloud in a natural voice." ]
