@@ -92,11 +92,27 @@ class AdminDashboardStats
     unknown.positive? ? list + [ [ "Not known yet", unknown ] ] : list
   end
 
+  # ── All time ──────────────────────────────────────────────────────
+
+  AllTime = Data.define(:label, :value, :note)
+
+  def all_time
+    [
+      AllTime.new(label: "Visits", value: Ahoy::Visit.count, note: "since #{first_visit_at&.in_time_zone('Africa/Lagos')&.strftime('%-d %b %Y') || 'tracking began'}, search engines included"),
+      AllTime.new(label: "Pages viewed", value: Ahoy::Event.where(name: "$view").count, note: "on the site and in the apps"),
+      AllTime.new(label: "Members", value: User.count, note: "accounts created"),
+      AllTime.new(label: "Breaths", value: Post.published.count, note: "posts and threads"),
+      AllTime.new(label: "Conversations", value: Comment.count + Message.count, note: "comments and chat messages"),
+      AllTime.new(label: "Reactions", value: Like.count, note: "likes and reactions"),
+      AllTime.new(label: "Prayed along", value: PrayerIntercession.count, note: "times someone prayed for another")
+    ]
+  end
+
   # ── Headline numbers ──────────────────────────────────────────────
 
   def kpis
     [
-      Kpi.new(label: "Visitors", value: visitors(period), previous: tracked_before?(prev_from) ? visitors(previous_period) : nil,
+      Kpi.new(label: "Visitors", value: all_visitors(period), previous: tracked_before?(prev_from) ? all_visitors(previous_period) : nil,
               note: visitors_note),
       Kpi.new(label: "New members", value: User.where(created_at: period).count, previous: User.where(created_at: previous_period).count, note: "#{User.count} members in total"),
       Kpi.new(label: "Active members", value: User.where(last_seen_at: 7.days.ago..).count, previous: nil, note: "seen in the last 7 days · #{User.where(last_seen_at: Time.current.beginning_of_day..).count} today"),
@@ -281,10 +297,11 @@ class AdminDashboardStats
   def people_visits(range) = Ahoy::Visit.where(started_at: range).where(HUMAN_VISIT_SQL)
   def visitors(range) = people_visits(range).distinct.count(:visitor_token)
 
+  # Everyone who reached the site or app, search engines and crawlers included.
+  def all_visitors(range) = Ahoy::Visit.where(started_at: range).distinct.count(:visitor_token)
+
   def visitors_note
-    others = Ahoy::Visit.where(started_at: period).count - people_visits(period).count
-    note = "people signed in or viewing 2+ pages"
-    note += " · #{ActiveSupport::NumberHelper.number_to_delimited(others)} one-page visits, mostly search crawlers, not counted" if others.positive?
+    note = "includes search engines and crawlers · #{ActiveSupport::NumberHelper.number_to_delimited(visitors(period))} people browsing"
     tracking_from = first_visit_at
     note += " · counting since #{tracking_from.in_time_zone('Africa/Lagos').strftime('%-d %b')}" if tracking_from && tracking_from > prev_from
     note

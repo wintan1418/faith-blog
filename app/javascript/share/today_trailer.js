@@ -225,7 +225,7 @@ class TrailerScene {
   }
 
   paintStats(ctx, d) {
-    this.chip(ctx, "Today on Brethreign", 380)
+    this.chip(ctx, "Brethreign so far", 380)
     ctx.textAlign = "center"
     ctx.textBaseline = "alphabetic"
     const lines = d.lines || []

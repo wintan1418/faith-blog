@@ -60,7 +60,7 @@ class AdminDashboardTest < ActionDispatch::IntegrationTest
     assert_select "svg[aria-label^='Visitors per day']"
   end
 
-  test "visitors counts real people, not one-page crawler hits" do
+  test "visitors count everyone, crawlers included, and say how many were people" do
     2.times { get root_path, headers: { "User-Agent" => BROWSER } } # a person: two pages, one visit
     reset!
     3.times do |i|
@@ -71,10 +71,14 @@ class AdminDashboardTest < ActionDispatch::IntegrationTest
 
     stats = AdminDashboardStats.new(30)
     visitors = stats.kpis.find { |k| k.label == "Visitors" }
-    assert_equal 1, visitors.value
-    assert_match "3 one-page visits", visitors.note
+    assert_equal 4, visitors.value, "everyone counts, crawlers included"
+    assert_match "includes search engines and crawlers · 1 people browsing", visitors.note
     assert_nil visitors.previous, "no comparison before tracking began"
     assert_match "counting since", visitors.note
+
+    all_time = stats.all_time.index_by(&:label)
+    assert_equal 4, all_time["Visits"].value
+    assert_equal 5, all_time["Pages viewed"].value, "two pages by the person, one each by three crawlers"
   end
 
   test "members can't open the dashboard" do
