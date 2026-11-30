@@ -56,6 +56,15 @@ class BotItem < ApplicationRecord
   end
 
   def where_to_watch = details["where"].presence
+
+  # Brethreign Music songs: the artist, a 30-second preview and where to listen.
+  def song? = bot == "music" && details["artist"].present?
+  def song_meta = [ details["artist"], details["album"].presence, details["year"] ].compact_blank.uniq.join(" · ")
+  def preview_url = details["preview_url"].to_s[%r{\Ahttps://[^\s]+\z}]
+  def listen_links
+    { "Apple Music" => safe_url, "Spotify" => details["spotify_url"], "YouTube" => details["youtube_url"] }
+      .select { |_, url| url.to_s.match?(%r{\Ahttps://[^\s]+\z}) }
+  end
   def content_notes = details["content_notes"].presence
   def discernment = details["discernment"].presence
 end

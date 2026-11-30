@@ -176,10 +176,12 @@ class FeedController < ApplicationController
 
   # Updates pieces mixed into the main feed, taking turns so it never feels like
   # one bot: a work piece, then tech & AI news, then a free course, then a film
-  # pick. Each entry: bot (and topic), and how far back it may reach.
+  # pick, with songs and tech learning in the rotation. Each entry: bot (and topic), and how far back it may reach.
   FEED_BOT_TURNS = [
     { bot: "work", fresh: 3.days },
+    { bot: "music", fresh: 7.days },
     { bot: "news", topic: "tech", fresh: 2.days },
+    { bot: "tech", fresh: 7.days },
     { bot: "courses", fresh: 14.days },
     { bot: "screen", fresh: 30.days }
   ].freeze

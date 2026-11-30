@@ -7,7 +7,7 @@ module Bots
     PER_SOURCE = 12             # freshest unseen entries per source per run
     CHUNK = 8                   # candidates per AI call (its answer is capped at ~600 tokens)
     # Most one hourly run may add, so a big batch arrives spread over the day.
-    PER_RUN = { "news" => 60, "sports" => 25, "jobs" => 25, "work" => 12, "courses" => 15, "screen" => 0 }.freeze
+    PER_RUN = { "news" => 60, "sports" => 25, "jobs" => 25, "work" => 12, "courses" => 15, "tech" => 10, "screen" => 0, "music" => 0 }.freeze
     KEEP_SKIPPED_FOR = 7.days   # long enough that old links aren't reconsidered
     KEEP_LIVE_FOR = 45.days
 
@@ -55,8 +55,8 @@ module Bots
     # Old items go so the tables stay small.
     def self.prune!
       BotItem.skipped.where(created_at: ...KEEP_SKIPPED_FOR.ago).delete_all
-      # Screen picks are evergreen and chosen by hand; they stay.
-      old = BotItem.where.not(status: :skipped).where.not(bot: "screen").where(published_at: ...KEEP_LIVE_FOR.ago)
+      # Screen and Music picks are evergreen and chosen with care; they stay.
+      old = BotItem.where.not(status: :skipped).where.not(bot: %w[screen music]).where(published_at: ...KEEP_LIVE_FOR.ago)
       Like.where(likeable_type: "BotItem", likeable_id: old.select(:id)).delete_all
       old.delete_all
     end
@@ -85,7 +85,7 @@ module Bots
     end
 
     def gather(errors)
-      BotSource.active.where(bot: @bot.key).flat_map do |source|
+      BotSource.active.where(bot: @bot.key, format: BotSource::READ_FORMATS).flat_map do |source|
         entries = Reader.call(source)
         source.update_columns(last_fetched_at: Time.current, last_error: nil)
         fresh = entries.select { |c| c.published_at.between?(@bot.fresh_for.ago, 1.hour.from_now) }

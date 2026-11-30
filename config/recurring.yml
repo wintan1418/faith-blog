@@ -50,6 +50,11 @@ production:
     class: ScreenScoutJob
     schedule: every monday at 9am
 
+  # Brethreign Music songs and lessons, Brethreign Tech free courses.
+  daily_picks:
+    class: DailyPicksJob
+    schedule: every day at 6am Africa/Lagos
+
   moderation_backlog_sweep:
     class: ModerationBacklogSweepJob
     schedule: every 5 minutes
