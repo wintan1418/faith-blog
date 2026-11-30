@@ -14,6 +14,9 @@ module Settings
       # An unticked box sends nothing; that means "off" (nil crashed the NOT NULL column).
       current_user.update(email_notifications_enabled: ActiveModel::Type::Boolean.new.cast(params[:email_notifications_enabled]) == true)
 
+      if params.key?(:email_messages_enabled)
+        current_user.update(email_messages_enabled: ActiveModel::Type::Boolean.new.cast(params[:email_messages_enabled]) == true)
+      end
       update_feedback_surveys if params.key?(:feedback_surveys)
 
       current_user.room_memberships.find_each do |membership|

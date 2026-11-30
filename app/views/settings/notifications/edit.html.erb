@@ -88,6 +88,15 @@
 
           <label class="mystic-panel flex items-center justify-between gap-4 p-4">
             <span>
+              <span class="block font-bold text-faith-dark">Emails about new messages</span>
+              <span class="text-sm text-faith-muted">An email when someone sends you a private message. Turn this off to see messages only in the app.</span>
+            </span>
+            <%= hidden_field_tag "email_messages_enabled", "0", id: nil %>
+            <%= check_box_tag "email_messages_enabled", "1", current_user.email_messages_enabled, class: "h-4 w-4 rounded border-faith-green/20 text-faith-green focus:ring-faith-green" %>
+          </label>
+
+          <label class="mystic-panel flex items-center justify-between gap-4 p-4">
+            <span>
               <span class="block font-bold text-faith-dark">Feedback surveys</span>
               <span class="text-sm text-faith-muted">Now and then, a 30-second question about how Brethreign is working for you.</span>
             </span>
