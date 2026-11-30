@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
+import { inApp, nativeVideo, sendVideoToApp } from "../share/native_video"
 
 // /admin/trailer: tick the cards, choose light or dark, make the video, then
 // download it or share it straight to an app.
@@ -52,9 +53,16 @@ export default class extends Controller {
       this.videoTarget.src = this.url
       this.downloadTarget.href = this.url
       this.downloadTarget.download = this.file.name
-      this.shareTarget.hidden = !(navigator.canShare && navigator.canShare({ files: [this.file] }))
+      this.result = result
+      const webShare = !!(navigator.canShare && navigator.canShare({ files: [this.file] }))
+      // In the app a blob: link can't download: the app's share sheet saves or sends it instead.
+      this.downloadTarget.hidden = inApp()
+      this.shareTarget.hidden = !(nativeVideo() || webShare)
+      this.shareTarget.textContent = inApp() ? "Save or share the video…" : "Share to an app…"
       this.resultTarget.hidden = false
-      this.statusTarget.textContent = `Ready: ${Math.round(result.duration)} seconds, ${result.ext.toUpperCase()}.`
+      this.statusTarget.textContent = inApp() && !nativeVideo()
+        ? "Update the Brethreign app to save videos, or open this page in your phone's browser."
+        : `Ready: ${Math.round(result.duration)} seconds, ${result.ext.toUpperCase()}.`
     } catch (error) {
       this.statusTarget.textContent = error?.name === "AbortError" ? "Stopped." : `Couldn't make the video: ${error?.message || error}`
     } finally {
@@ -65,6 +73,12 @@ export default class extends Controller {
 
   async share() {
     try {
+      if (nativeVideo()) {
+        this.statusTarget.textContent = "Opening the share sheet…"
+        await sendVideoToApp(this.result.blob, this.result.type, "Join the conversation on Brethreign · brethreign.com")
+        this.statusTarget.textContent = "Choose Save Video to keep it, or pick an app to post it."
+        return
+      }
       await navigator.share({ files: [this.file], title: "Today on Brethreign", text: "Join the conversation on Brethreign · brethreign.com" })
     } catch (error) {
       if (error?.name !== "AbortError") this.statusTarget.textContent = "Sharing didn't work here. Download the video instead."

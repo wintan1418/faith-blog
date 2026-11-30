@@ -30,4 +30,28 @@ class TodayTrailerVideoTest < ApplicationSystemTestCase
       page.save_screenshot(Rails.root.join("tmp/trailer_#{ENV['TRAILER_SHOT']}.png"))
     end
   end
+
+  test "in the Brethreign app the video goes to the app's own share sheet" do
+    admin = create_member("trailer_app_admin", role: :admin, welcomed_at: Time.current, tour_completed_at: Time.current,
+                                               onboarding_dismissed_at: Time.current, seen_release_id: Announcement.maximum(:id).to_i)
+    BibleVerse.create!(text: "Be still, and know that I am God.", reference: "Psalm 46:10", active: true)
+    login_as admin, scope: :user
+    visit admin_trailer_path
+    # The app's bridge, as the iPhone and Android apps provide it.
+    page.execute_script(<<~JS)
+      window.bridgeCalls = []
+      window.BrethreignNative = {
+        shareVideoChunk(i, b64) { window.bridgeCalls.push(["chunk", i, b64.length]) },
+        shareVideo(b64, type, text) { window.bridgeCalls.push(["video", type, text]) }
+      }
+    JS
+    click_on "Make the video"
+    assert_text "Ready:", wait: 120
+    click_on "Share to an app…"
+    assert_text "Choose Save Video", wait: 20
+    calls = page.evaluate_script("window.bridgeCalls")
+    assert calls.count { |c| c[0] == "chunk" } >= 1, "the video is handed over in pieces"
+    assert_equal "video", calls.last[0]
+    assert_match %r{video/(mp4|webm)}, calls.last[1]
+  end
 end
