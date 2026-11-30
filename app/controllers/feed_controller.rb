@@ -33,7 +33,7 @@ class FeedController < ApplicationController
     reshares = Reshare.order(created_at: :desc)
     # Posts newer than the last visit come first and get a small "New" dot.
     @feed_fresh_after = snapshot? ? param_time(:seen) : current_user.feed_seen_at
-    @items = paged_feed(posts: posts, reshares: reshares, fresh_after: @feed_fresh_after)
+    @items = paged_feed(posts: posts, reshares: reshares, fresh_after: @feed_fresh_after, bot_items: feed_bot_items)
     # They've now seen the top of the feed (written at most once a minute).
     current_user.mark_feed_seen!(feed_as_of) unless params[:page].to_i > 1
     respond_to_feed
@@ -134,7 +134,7 @@ class FeedController < ApplicationController
   # `as_of` (the time page one was built), mixed with the same seed. So paging
   # never repeats or skips a card even while new posts arrive; those wait for
   # the New posts pill. FeedMix spreads out runs from one author.
-  def paged_feed(posts:, reshares: nil, keep_order: false, fresh_after: nil)
+  def paged_feed(posts:, reshares: nil, keep_order: false, fresh_after: nil, bot_items: nil)
     # Nothing from people you've blocked (or who blocked you), nor their reposts.
     if (blocked = current_user.blocked_user_ids).any?
       posts = posts.where.not(user_id: blocked)
@@ -151,6 +151,7 @@ class FeedController < ApplicationController
     end
     entries = FeedMix.call(entries, seed: "#{current_user.id}:#{feed_as_of.to_date}",
                                     fresh_after: fresh_after, keep_order: keep_order)
+    entries = interleave_bot_items(entries, bot_items) if bot_items
 
     @pagy, page = pagy_array(entries, items: PER_PAGE)
 
@@ -158,13 +159,42 @@ class FeedController < ApplicationController
     reshare_ids = page.filter_map { |e| e[:id] if e[:kind] == :reshare }
     cards     = Post.includes(feed_post_includes).where(id: post_ids).index_by(&:id)
     reshared  = Reshare.includes(:user, post: feed_post_includes).where(id: reshare_ids).index_by(&:id)
+    bot_ids   = page.filter_map { |e| e[:id] if e[:kind] == :bot }
+    bots      = bot_ids.any? ? BotItem.live.includes(:bot_source).where(id: bot_ids).index_by(&:id) : {}
+    @my_bot_reactions = bot_ids.any? ? current_user.likes.where(likeable_type: "BotItem", likeable_id: bot_ids).index_by(&:likeable_id) : {}
 
     page.filter_map do |e|
-      if e[:kind] == :post
+      if e[:kind] == :bot
+        bots[e[:id]] && FeedItem.from_bot_item(bots[e[:id]])
+      elsif e[:kind] == :post
         cards[e[:id]] && FeedItem.from_post(cards[e[:id]])
       else
         reshared[e[:id]]&.post&.readable_by?(current_user) && FeedItem.from_reshare(reshared[e[:id]])
       end
+    end
+  end
+
+  # Work bot pieces shown on the main feed, between members' breaths.
+  FEED_BOTS = %w[work].freeze
+  FEED_BOT_EVERY = 8 # once in a while: one piece after every eight breaths
+  FEED_BOT_FRESH = 3.days
+
+  # Newest first, from this visit's snapshot, unless the member hid that bot.
+  def feed_bot_items
+    bots = FEED_BOTS - current_user.hidden_bots
+    return if bots.empty?
+
+    BotItem.live.where(bot: bots, published_at: (feed_as_of - FEED_BOT_FRESH)..feed_as_of)
+           .order(published_at: :desc, id: :desc).limit(POSTS_BUFFER / FEED_BOT_EVERY)
+  end
+
+  # One bot piece after every FEED_BOT_EVERY entries, so breaths always lead.
+  def interleave_bot_items(entries, bot_items)
+    queue = bot_items.pluck(:id, :published_at).map { |id, at| { kind: :bot, id: id, at: at, author_id: "bot" } }
+    return entries if queue.empty?
+
+    entries.each_slice(FEED_BOT_EVERY).flat_map do |slice|
+      slice.size == FEED_BOT_EVERY && queue.any? ? slice + [ queue.shift ] : slice
     end
   end
 
@@ -195,6 +225,8 @@ class FeedController < ApplicationController
 
   # Posted since the member's last visit (not by them): gets a small "New" dot.
   def feed_fresh?(item)
+    return false if item.bot?
+
     @feed_fresh_after.present? && item.timestamp > @feed_fresh_after && item.post.user_id != current_user.id
   end
 
