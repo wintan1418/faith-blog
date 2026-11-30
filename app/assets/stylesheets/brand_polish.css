@@ -538,3 +538,30 @@ html.theme-dark {
 :where(.br-logo) { display: block; height: 1em; width: auto; overflow: visible; }
 .br-logo .br-logo-mark { color: var(--br-logo-mark); }
 .br-logo .br-logo-word { color: var(--br-logo-word); }
+
+/* Christmas start screen (ChristmasHelper): the Santa B in soft falling snow,
+   on evergreen with a warm red glow, and the season's words in gold. */
+#fc-splash.is-xmas {
+  background:
+    radial-gradient(ellipse 60rem 40rem at 50% 38%, rgba(200, 16, 46, 0.28), transparent 62%),
+    radial-gradient(ellipse 30rem 20rem at 50% 85%, rgba(233, 180, 76, 0.12), transparent 60%),
+    #0b2a1e !important;
+  --fc-accent: #f6d58e; --fc-accent-2: #ffe7b0; --fc-accent-soft: rgba(246, 213, 142, 0.18); --fc-accent-glow: rgba(255, 138, 154, 0.45);
+}
+#fc-splash.is-xmas .fc-splash-word { color: #f6d58e; }
+#fc-splash.is-xmas .fc-splash-mark svg { overflow: visible; }
+#fc-splash.is-xmas::before,
+#fc-splash.is-xmas::after {
+  content: ""; position: absolute; inset: -20% 0 0; pointer-events: none;
+  background-image:
+    radial-gradient(3px 3px at 8% 12%, #fffdf7 50%, transparent 52%), radial-gradient(2px 2px at 22% 38%, #fffdf7 50%, transparent 52%),
+    radial-gradient(4px 4px at 35% 8%, #fffdf7 50%, transparent 52%), radial-gradient(2px 2px at 48% 26%, #fffdf7 50%, transparent 52%),
+    radial-gradient(3px 3px at 62% 14%, #fffdf7 50%, transparent 52%), radial-gradient(2px 2px at 74% 40%, #fffdf7 50%, transparent 52%),
+    radial-gradient(4px 4px at 88% 18%, #fffdf7 50%, transparent 52%), radial-gradient(3px 3px at 94% 52%, #fffdf7 50%, transparent 52%),
+    radial-gradient(2px 2px at 15% 66%, #fffdf7 50%, transparent 52%), radial-gradient(3px 3px at 40% 74%, #fffdf7 50%, transparent 52%),
+    radial-gradient(2px 2px at 68% 70%, #fffdf7 50%, transparent 52%), radial-gradient(3px 3px at 84% 86%, #fffdf7 50%, transparent 52%);
+  opacity: .7; animation: fc-xmas-snow 9s linear infinite;
+}
+#fc-splash.is-xmas::after { background-size: 140% 140%; opacity: .4; animation-duration: 14s; }
+@keyframes fc-xmas-snow { from { transform: translateY(-10%); } to { transform: translateY(18%); } }
+@media (prefers-reduced-motion: reduce) { #fc-splash.is-xmas::before, #fc-splash.is-xmas::after { animation: none; } }

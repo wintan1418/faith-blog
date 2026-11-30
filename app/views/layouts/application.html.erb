@@ -132,21 +132,22 @@
         Accent-tinted background, brand mark with orbital rings, and a
         3D "breathe breathe breathe" stagger. Only renders on full HTML
         loads, not Turbo navigations (Turbo's progress bar handles those). %>
-    <%# The apps have their own native launch animation, so no web splash inside them. %>
-    <% unless hotwire_native_app? %>
-    <div id="fc-splash" aria-hidden="true" data-turbo-temporary>
+    <%# The apps have their own native launch animation, so no web splash inside them,
+        except at Christmas: then the festive splash greets app members once a day. %>
+    <% if !hotwire_native_app? || christmas_stage %>
+    <div id="fc-splash" aria-hidden="true" data-turbo-temporary<%= ' class="is-xmas"'.html_safe if christmas_stage %><%= ' data-once-a-day'.html_safe if hotwire_native_app? %>>
       <div class="fc-splash-stage">
         <span class="fc-splash-orbit fc-splash-orbit--1"></span>
         <span class="fc-splash-orbit fc-splash-orbit--2"></span>
         <span class="fc-splash-orbit fc-splash-orbit--3"></span>
         <div class="fc-splash-mark">
-          <%= render "shared/logomark", color: "#3cdb9d" %>
+          <%= render "shared/logomark", color: "#3cdb9d", season: true %>
         </div>
       </div>
       <div class="fc-splash-words">
-        <span class="fc-splash-word" style="--i: 0">breathe</span>
-        <span class="fc-splash-word" style="--i: 1">breathe</span>
-        <span class="fc-splash-word" style="--i: 2">breathe</span>
+        <% (christmas_stage ? christmas_splash_words : %w[breathe breathe breathe]).each_with_index do |word, i| %>
+          <span class="fc-splash-word" style="--i: <%= i %>"><%= word %></span>
+        <% end %>
       </div>
     </div>
     <script>
@@ -156,8 +157,13 @@
         // Once per visit: Turbo re-runs this on every page, and a cached page must never bring it back.
         if (window.__fcSplashShown) { splash.remove(); return; }
         window.__fcSplashShown = true;
+        // In the apps the Christmas splash is a once-a-day greeting.
+        if (splash.hasAttribute('data-once-a-day')) {
+          var key = 'xmasSplash:' + new Date().toDateString();
+          try { if (localStorage.getItem(key)) { splash.remove(); return; } localStorage.setItem(key, '1'); } catch (e) {}
+        }
         var startedAt = Date.now();
-        var MIN_VISIBLE = 400;
+        var MIN_VISIBLE = splash.classList.contains('is-xmas') ? 1400 : 400;
         var done = false;
         var hide = function() {
           if (done) return;
