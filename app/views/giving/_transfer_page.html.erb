@@ -1,10 +1,12 @@
 <%# /give while card payments aren't set up: give by bank transfer. Data: config/giving.yml %>
 <% t = Donation.transfer %>
-<% projects = t["projects"] %>
-<% total = projects.sum { |_, amount, _| amount } %>
+<% nxt = t["next"] %>
+<% vision = t["vision"] %>
+<% roadmap = t["roadmap"] %>
 <% flags = { "ngn" => "🇳🇬", "usd" => "🇺🇸", "gbp" => "🇬🇧", "eur" => "🇪🇺" } %>
 <% short = { "ngn" => "Naira", "usd" => "Dollars", "gbp" => "Pounds", "eur" => "Euros" } %>
 <% icons = [ "music", "film", "globe" ] %>
+<% bar_colors = %w[#0e5c43 #3cdb9d #e9b44c #7aa7ff #c29af2] %>
 <% c = t["contact"] %>
 
 <section class="gv-hero">
@@ -13,8 +15,8 @@
     <h1 class="gv-title">Help us build a safe home <em>for believers.</em></h1>
     <p class="gv-lede">No ads. No selling your data. Just a calm place to talk about faith, work and life. Your gift keeps it free, and builds what our members keep asking for.</p>
     <div class="gv-goal">
-      <span class="gv-goal-amount">$<%= number_with_delimiter(total) %></span>
-      <span class="gv-goal-label">to build three new features</span>
+      <span class="gv-goal-amount">$<%= number_with_delimiter(nxt["total"]) %></span>
+      <span class="gv-goal-label">for our next features: <%= nxt["features"].map(&:first).to_sentence %></span>
     </div>
     <div class="gv-hero-actions">
       <a href="#give-transfer" class="gv-btn gv-btn-light"><%= render_icon("heart", classes: "h-5 w-5") %> Give now</a>
@@ -24,16 +26,55 @@
 </section>
 
 <section id="give-projects" class="gv-section" aria-labelledby="gv-projects-title">
-  <h2 id="gv-projects-title" class="gv-h2">What your gift builds</h2>
-  <div class="gv-projects">
-    <% projects.each_with_index do |(name, amount, line), i| %>
-      <article class="gv-project">
-        <span class="gv-project-icon"><%= render_icon(icons[i] || "sparkles", classes: "h-6 w-6") %></span>
-        <h3><%= name %></h3>
-        <p class="gv-project-amount">$<%= number_with_delimiter(amount) %></p>
-        <p class="gv-project-line"><%= line %></p>
-      </article>
-    <% end %>
+  <h2 id="gv-projects-title" class="gv-h2">Where Brethreign is going</h2>
+  <ol class="gv-road">
+    <li class="gv-stage is-live">
+      <p class="gv-stage-tag"><%= render_icon("checkcircle", classes: "h-4 w-4") %> Live today</p>
+      <h3>What we've built</h3>
+      <ul>
+        <% roadmap["live"].each do |item| %><li><%= render_icon("check", classes: "h-4 w-4") %> <%= item %></li><% end %>
+      </ul>
+    </li>
+    <li class="gv-stage is-next">
+      <p class="gv-stage-tag"><%= render_icon("sparkles", classes: "h-4 w-4") %> Urgent · next</p>
+      <h3>$<%= number_with_delimiter(nxt["total"]) %> to build</h3>
+      <div class="gv-next">
+        <% nxt["features"].each_with_index do |(name, line), i| %>
+          <div class="gv-next-item">
+            <span class="gv-next-icon"><%= render_icon(icons[i] || "sparkles", classes: "h-5 w-5") %></span>
+            <span><strong><%= name %></strong><small><%= line %></small></span>
+          </div>
+        <% end %>
+      </div>
+      <a href="#give-transfer" class="gv-next-cta">Help build these <%= render_icon("arrowright", classes: "h-4 w-4") %></a>
+    </li>
+    <li class="gv-stage is-later">
+      <p class="gv-stage-tag"><%= render_icon("globe", classes: "h-4 w-4") %> The full vision</p>
+      <h3>Where we're heading</h3>
+      <ul>
+        <% roadmap["later"].each do |item| %><li><span class="gv-dot" aria-hidden="true"></span> <%= item %></li><% end %>
+      </ul>
+    </li>
+  </ol>
+
+  <div class="gv-vision">
+    <div class="gv-vision-head">
+      <div>
+        <p class="gv-stage-tag">The full picture</p>
+        <h3>About $<%= number_with_delimiter(vision["total"]) %> over <%= vision["months"] %> months</h3>
+        <p>What it takes to get Brethreign where it should be: a small paid team building full-time, reaching new countries, and keeping it safe, fast and free.</p>
+      </div>
+    </div>
+    <div class="gv-bar" role="img" aria-label="<%= vision["split"].map { |n, pct| "#{n} #{pct}%" }.join(", ") %>">
+      <% vision["split"].each_with_index do |(name, pct), i| %>
+        <span style="width: <%= pct %>%; background: <%= bar_colors[i] %>" title="<%= name %>: <%= pct %>%"></span>
+      <% end %>
+    </div>
+    <ul class="gv-legend">
+      <% vision["split"].each_with_index do |(name, pct), i| %>
+        <li><span class="gv-swatch" style="background: <%= bar_colors[i] %>" aria-hidden="true"></span><%= name %> <b><%= pct %>%</b></li>
+      <% end %>
+    </ul>
   </div>
 </section>
 

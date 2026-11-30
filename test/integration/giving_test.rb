@@ -54,7 +54,12 @@ class GivingTest < ActionDispatch::IntegrationTest
     assert_select ".gv-copy-all", count: 4
     assert_match "founder's own accounts", response.body
     assert_select ".gv-goal-amount", text: "$27,500"
-    assert_select ".gv-project", count: 3
+    assert_select ".gv-goal-label", text: /Audio Bible, Reels, and Multilingual/
+    assert_select ".gv-stage", count: 3
+    assert_select ".gv-stage.is-next .gv-next-item", count: 3
+    assert_select ".gv-stage.is-next", text: /\$5,150|\$7,000|\$15,350/, count: 0 # one total, not split
+    assert_select ".gv-vision h3", text: /\$350,000 over 18 months/
+    assert_select ".gv-bar span", count: 5
     assert_select ".gv-contacts a[href=?]", user_path("wintan")
     assert_select ".gv-contacts [data-copy-text-text-value=?]", "wintan1418@gmail.com"
   end
