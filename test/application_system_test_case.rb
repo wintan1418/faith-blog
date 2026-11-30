@@ -44,4 +44,16 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
     super
     assert_no_selector "#fc-splash:not(.is-leaving)", visible: :all, wait: 5
   end
+
+  # Hover can land before the page is ready on a slow CI machine: move away
+  # and hover again until what it reveals is visible.
+  def hover_until(target, revealed, tries: 4)
+    tries.times do
+      find(target).hover
+      return find(revealed, visible: true, wait: 2)
+    rescue Capybara::ElementNotFound
+      find("body").hover
+    end
+    find(revealed, visible: true)
+  end
 end
