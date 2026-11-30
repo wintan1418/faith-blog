@@ -20,7 +20,7 @@ class AddHealthFoodFitnessSources < ActiveRecord::Migration[8.1]
     [ "food", "african", "Precious Core", "https://www.preciouscore.com/feed/" ],
     [ "fitness", "workouts", "Nerd Fitness", "https://www.nerdfitness.com/blog/feed/" ],
     [ "fitness", "running", "Runner's World", "https://www.runnersworld.com/rss/all.xml/" ],
-    [ "fitness", "research", "ScienceDaily Fitness", "https://www.sciencedaily.com/rss/health_medicine/fitness.xml" ],
+    [ "fitness", "research", "ScienceDaily Fitness", "https://www.sciencedaily.com/rss/health_medicine/fitness.xml" ]
   ].freeze
 
   def up
