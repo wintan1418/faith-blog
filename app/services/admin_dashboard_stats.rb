@@ -96,7 +96,8 @@ class AdminDashboardStats
 
   def kpis
     [
-      Kpi.new(label: "Visitors", value: visitors(period), previous: visitors(previous_period), note: "unique people on the site or app"),
+      Kpi.new(label: "Visitors", value: visitors(period), previous: tracked_before?(prev_from) ? visitors(previous_period) : nil,
+              note: visitors_note),
       Kpi.new(label: "New members", value: User.where(created_at: period).count, previous: User.where(created_at: previous_period).count, note: "#{User.count} members in total"),
       Kpi.new(label: "Active members", value: User.where(last_seen_at: 7.days.ago..).count, previous: nil, note: "seen in the last 7 days · #{User.where(last_seen_at: Time.current.beginning_of_day..).count} today"),
       Kpi.new(label: "Breaths", value: Post.where(created_at: period).count, previous: Post.where(created_at: previous_period).count, note: "posts and threads"),
@@ -107,7 +108,7 @@ class AdminDashboardStats
 
   # ── Daily series ──────────────────────────────────────────────────
 
-  def visitors_by_day = fill(Ahoy::Visit.where(started_at: period).group(day_sql("ahoy_visits", "started_at")).distinct.count(:visitor_token))
+  def visitors_by_day = fill(people_visits(period).group(day_sql("ahoy_visits", "started_at")).distinct.count(:visitor_token))
   def page_views_by_day = daily(Ahoy::Event.where(name: "$view"), :time)
   def signups_by_day = daily(User.all)
 
@@ -125,14 +126,14 @@ class AdminDashboardStats
   def page_views = Ahoy::Event.where(name: "$view", time: period).count
 
   def sources
-    rows = Ahoy::Visit.where(started_at: period).group(:utm_source, :referring_domain).count
+    rows = people_visits(period).group(:utm_source, :referring_domain).count
     tally = Hash.new(0)
     rows.each { |(utm, domain), n| tally[source_name(utm, domain)] += n }
     top(tally)
   end
 
   def landing_pages
-    rows = Ahoy::Visit.where(started_at: period).where.not(landing_page: nil).group(:landing_page).order(count_all: :desc).limit(300).count
+    rows = people_visits(period).where.not(landing_page: nil).group(:landing_page).order(count_all: :desc).limit(300).count
     tally = Hash.new(0)
     rows.each { |url, n| tally[url_path(url)] += n }
     top(tally)
@@ -143,11 +144,11 @@ class AdminDashboardStats
   end
 
   def countries
-    top(Ahoy::Visit.where(started_at: period).group(Arel.sql("COALESCE(country, '??')")).count)
+    top(people_visits(period).group(Arel.sql("COALESCE(country, '??')")).count)
   end
 
   def devices
-    rows = Ahoy::Visit.where(started_at: period).group(:platform, :device_type).count
+    rows = people_visits(period).group(:platform, :device_type).count
     tally = Hash.new(0)
     rows.each do |(platform, device), n|
       label = case platform
@@ -269,7 +270,29 @@ class AdminDashboardStats
 
   private
 
-  def visitors(range) = Ahoy::Visit.where(started_at: range).distinct.count(:visitor_token)
+  # Real people, not crawlers: a visit counts when the person is signed in or
+  # looked at two or more pages. Search and AI crawlers read one Bible verse
+  # page per visit (tens of thousands a day), which made "Visitors" meaningless.
+  HUMAN_VISIT_SQL = <<~SQL.squish.freeze
+    ahoy_visits.user_id IS NOT NULL OR
+    (SELECT COUNT(*) FROM ahoy_events e WHERE e.visit_id = ahoy_visits.id AND e.name = '$view') >= 2
+  SQL
+
+  def people_visits(range) = Ahoy::Visit.where(started_at: range).where(HUMAN_VISIT_SQL)
+  def visitors(range) = people_visits(range).distinct.count(:visitor_token)
+
+  def visitors_note
+    others = Ahoy::Visit.where(started_at: period).count - people_visits(period).count
+    note = "people signed in or viewing 2+ pages"
+    note += " · #{ActiveSupport::NumberHelper.number_to_delimited(others)} one-page visits, mostly search crawlers, not counted" if others.positive?
+    tracking_from = first_visit_at
+    note += " · counting since #{tracking_from.in_time_zone('Africa/Lagos').strftime('%-d %b')}" if tracking_from && tracking_from > prev_from
+    note
+  end
+
+  # The previous period only compares fairly once tracking had started by then.
+  def tracked_before?(time) = (first = first_visit_at).present? && first <= time
+  def first_visit_at = (@first_visit_at ||= [ Ahoy::Visit.minimum(:started_at) ]).first
   def prayers(range) = Post.where(created_at: range).where.not(prayer_status: :not_a_prayer).count
   def talk(range) = Comment.where(created_at: range).count + Message.where(created_at: range).count
 
