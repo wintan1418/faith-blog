@@ -12,61 +12,7 @@
     </div>
   </header>
 
-  <% if item.screen? %>
-    <div class="fc-screen">
-      <% if item.image_url.present? %>
-        <img class="fc-screen-poster" src="<%= item.image_url %>" alt="Poster for <%= item.title %>" loading="lazy" referrerpolicy="no-referrer">
-      <% else %>
-        <div class="fc-screen-poster is-blank" aria-hidden="true"><span><%= item.title %></span></div>
-      <% end %>
-      <div class="fc-screen-facts">
-        <h3 class="fc-bot-title"><%= item.title %></h3>
-        <% if item.screen_meta %><p class="fc-screen-meta"><%= item.screen_meta %></p><% end %>
-        <% if item.where_to_watch %><p class="fc-screen-where">Watch on <%= item.where_to_watch %></p><% end %>
-        <% if item.content_notes %><p class="fc-screen-notes"><%= item.content_notes %></p><% end %>
-      </div>
-    </div>
-    <% if item.summary.present? %><p class="fc-bot-summary"><%= item.summary %></p><% end %>
-    <% if item.discernment %>
-      <div class="fc-screen-think"><p class="fc-screen-think-label">Think about</p><p><%= item.discernment %></p></div>
-    <% end %>
-    <%= link_to item.safe_url, class: "fc-screen-watch", target: "_blank", rel: "noopener noreferrer nofollow" do %>Where to watch ↗<% end %>
-  <% elsif item.song? %>
-    <div class="fc-song">
-      <% if item.image_url.present? %>
-        <img class="fc-song-art" src="<%= item.image_url %>" alt="Cover of <%= item.details["album"].presence || item.title %>" loading="lazy" referrerpolicy="no-referrer">
-      <% end %>
-      <div class="fc-song-facts">
-        <h3 class="fc-bot-title"><%= item.title %></h3>
-        <p class="fc-song-meta"><%= item.song_meta %></p>
-        <% if item.preview_url %>
-          <audio class="fc-song-preview" controls preload="none" src="<%= item.preview_url %>" aria-label="30-second preview of <%= item.title %>"></audio>
-        <% end %>
-      </div>
-    </div>
-    <% if item.summary.present? %><p class="fc-bot-summary"><%= item.summary %></p><% end %>
-    <div class="fc-song-links">
-      <% item.listen_links.each do |name, url| %>
-        <%= link_to url, class: "fc-song-link", target: "_blank", rel: "noopener noreferrer nofollow" do %><%= render_icon("play", classes: "h-4 w-4") %> <%= name %><% end %>
-      <% end %>
-    </div>
-  <% else %>
-  <%= link_to item.safe_url, class: "fc-bot-link", target: "_blank", rel: "noopener noreferrer nofollow" do %>
-    <% if item.image_url.present? %>
-      <img class="fc-bot-image<%= ' is-logo' if item.bot == 'jobs' %>" src="<%= item.image_url %>" alt=""
-           loading="lazy" referrerpolicy="no-referrer">
-    <% end %>
-    <h3 class="fc-bot-title"><%= item.title %></h3>
-    <% if item.details["free"] %><p class="fc-bot-details"><span class="fc-free-tag">Free</span> <%= item.details["kind"] %></p><% end %>
-    <% if item.detail_line %><p class="fc-bot-details"><%= item.detail_line %></p><% end %>
-    <% if item.summary.present? %><p class="fc-bot-summary"><%= item.summary %></p><% end %>
-    <span class="fc-bot-read"><%= item.bot == "jobs" ? "View the job" : item.bot == "courses" ? "See the details" : %w[music tech].include?(item.bot) && item.details["free"] ? "Start learning free" : item.bot == "work" ? "Read the piece" : "Read the story" %> ↗</span>
-  <% end %>
-  <% end %>
-
-  <% if %w[jobs courses].include?(item.bot) || (item.bot == "tech" && item.details["free"]) %>
-    <p class="fc-bot-safety"><%= render_icon("shield", classes: "h-4 w-4") %> Never pay to apply. Brethreign will never ask you for money.</p>
-  <% end %>
+  <%= render "bot_items/body", item: item %>
 
   <footer class="fc-breath-actions">
     <%= render "bot_items/reactions", item: item, my_reaction: my_reaction %>
@@ -77,5 +23,6 @@
       <%= render_icon("message_circle", classes: "h-5 w-5") %>
       <span>Discuss</span>
     </button>
+    <%= render "bot_items/share_button", item: item %>
   </footer>
 </article>

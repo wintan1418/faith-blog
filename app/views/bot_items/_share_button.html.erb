@@ -1,0 +1,33 @@
+<%# Share a bot pick (a song, film, course or story). The link opens its own
+    Brethreign page (/picks/:id) and carries ?ref= so a friend who joins from it
+    counts as the sharer's invite. Local: item %>
+<%
+  ref = ShareReferral.ref_for(user_signed_in? ? current_user : nil, nil)
+  share_url = bot_item_page_url(item, ref: ref)
+  who = item.song? ? "#{item.details['artist']}" : item.bot_info.name
+  snippet = [ item.summary.presence, (item.song_meta if item.song?), item.screen_meta ].compact.uniq.join("\n\n").truncate(1200)
+%>
+<div class="fc-share" data-controller="share"
+     data-share-url-value="<%= share_url %>"
+     data-share-title-value="<%= item.song? ? "#{item.title} · #{who}" : item.title %>"
+     data-share-author-value="<%= item.bot_info.name %>"
+     data-share-snippet-value="<%= snippet %>"
+     data-share-image-value="">
+  <button type="button" class="fc-breath-action" data-action="click->share#toggle" aria-label="Share this" title="Share">
+    <%= render_icon("send", classes: "h-5 w-5") %>
+    <span>Share</span>
+  </button>
+
+  <div data-share-target="menu" class="fc-share-menu hidden" role="menu">
+    <button type="button" data-action="click->share#nativeShare" role="menuitem" class="hidden" data-share-target="nativeItem">Share to WhatsApp, X, more…</button>
+    <button type="button" data-action="click->share#copyLink" role="menuitem">Copy link</button>
+    <button type="button" data-action="click->share#whatsapp" role="menuitem" data-share-target="webItem">Send to WhatsApp</button>
+    <button type="button" data-action="click->share#twitter"  role="menuitem" data-share-target="webItem">Share on X</button>
+    <button type="button" data-action="click->share#linkedin" role="menuitem" data-share-target="webItem">Share on LinkedIn</button>
+    <button type="button" data-action="click->share#email"    role="menuitem" data-share-target="webItem">Email</button>
+    <hr class="fc-share-divider">
+    <button type="button" data-action="click->share#snapshot" role="menuitem" class="fc-share-snap">Snapshot for status</button>
+  </div>
+
+  <div data-share-target="toast" class="fc-share-toast hidden"></div>
+</div>
