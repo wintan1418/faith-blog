@@ -31,18 +31,18 @@ class MusicTechBotsTest < ActionDispatch::IntegrationTest
   end
 
   test "songs come only from the chosen artists, once each, with preview and listen links" do
-    songs = scout(3)
-    assert_equal 3, songs.size
+    songs = scout(4)
+    assert_equal 4, songs.size
     song = songs.first
     assert song.live?
     assert_equal "Yahweh Sabaoth", song.title
-    assert_equal 3, songs.map { |s| s.details["artist"] }.uniq.size
-    assert_equal %w[africa gems worship], songs.map(&:topic).sort
+    assert_equal 4, songs.map { |s| s.details["artist"] }.uniq.size
+    assert_equal %w[worship classics gems africa], songs.map(&:topic)
     assert_equal "https://is1-ssl.mzstatic.com/image/thumb/a/600x600bb.jpg", song.image_url
     assert_not_includes song.url, "uo="
     assert_equal [ "Apple Music", "Spotify", "YouTube" ], song.listen_links.keys
     assert songs.none? { |s| s.title.include?("Instrumental") }
-    assert_equal Bots::MusicScout::ARTISTS.values.flatten.size, scout(500).size + 3, "one song per artist, never repeated"
+    assert_equal Bots::MusicScout::ARTISTS.values.flatten.size, scout(500).size + 4, "one song per artist, never repeated"
   end
 
   test "a song card plays a preview and links out; it appears in Updates › Music" do
@@ -77,7 +77,7 @@ class MusicTechBotsTest < ActionDispatch::IntegrationTest
 
   test "the daily job posts songs, a lesson and tech courses; the hourly refresh never reads them" do
     Bots::Http.stub(:get, ->(url, **) { itunes(CGI.parse(URI(url).query)["term"].first) }) { DailyPicksJob.perform_now }
-    assert_equal 3, BotItem.where(bot: "music", topic: %w[worship africa gems]).count
+    assert_equal 4, BotItem.where(bot: "music", topic: %w[worship classics gems africa]).count
     assert_equal 1, BotItem.where(bot: "music", topic: "learn").count
     assert_equal 2, BotItem.where(bot: "tech").count
     assert_not_includes Bots::Catalog.feed_keys, "music"
