@@ -231,7 +231,8 @@ class UpdatesBotsTest < ActionDispatch::IntegrationTest
     bots = cards.each_index.select { |i| cards[i]["class"].to_s.include?("fc-bot-card") }
     assert_equal [ 2, 6, 9, 13 ], bots, "breath, breath, piece, then three breaths, piece, two breaths, piece…"
     titles = bots.map { |i| cards[i].at_css(".fc-bot-title").text.strip }
-    assert_equal [ "Five habits of calm teams", "A new AI model for doctors", "Free course: Intro to Python", "The Six Triple Eight" ], titles
+    # Turn order (FEED_BOT_TURNS): health, music, fitness, work, food, tech news, tech, screen, courses; empty turns are skipped.
+    assert_equal [ "Five habits of calm teams", "A new AI model for doctors", "The Six Triple Eight", "Free course: Intro to Python" ], titles
     assert_select "#feed_list .fc-bot-title", text: "Water on a distant moon", count: 0
 
     @ada.update_column(:hidden_bots, %w[work news courses screen])
