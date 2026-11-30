@@ -46,7 +46,7 @@ module ShareReferral
   def capture(cookies:, post:, ref:, ip:)
     sharer = sharer_for(ref)
     return unless sharer
-    return if post.anonymous? && post.user_id == sharer.id
+    return if post&.anonymous? && post.user_id == sharer.id
 
     remember(cookies, sharer, ip)
     sharer

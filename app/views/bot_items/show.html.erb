@@ -1,0 +1,54 @@
+<%# A shared bot pick on its own page: the card, more like it, and a way in. %>
+<% bot = @item.bot_info %>
+<% title = @item.song? ? "#{@item.title} · #{@item.details['artist']}" : @item.title %>
+<% description = (@item.summary.presence || bot.tagline).truncate(200) %>
+<% content_for(:title) { "#{title} · #{bot.name}" } %>
+<% content_for(:meta_description) { description } %>
+<% content_for(:og_title) { title } %>
+<% content_for(:og_description) { description } %>
+<% content_for(:og_url) { bot_item_page_url(@item) } %>
+<% content_for(:canonical) { bot_item_page_url(@item) } %>
+<% content_for(:og_image) { @item.image_url } if @item.image_url.to_s.start_with?("https://") %>
+
+<div class="fc-pick-page" data-guest-gate-allow>
+  <% if @sharer %>
+    <p class="fc-pick-invite"><strong><%= @sharer.display_name.presence || @sharer.username %></strong> shared this with you on Brethreign.</p>
+  <% end %>
+
+  <article class="fc-breath fc-bot-card">
+    <header class="fc-bot-head">
+      <span class="fc-bot-avatar is-<%= @item.bot %>" aria-hidden="true"><%= render_icon(bot.icon, classes: "h-5 w-5") %></span>
+      <div class="fc-bot-who">
+        <p class="fc-bot-name"><%= bot.name %></p>
+        <p class="fc-bot-meta"><% if @item.topic_label %><span class="fc-bot-topic"><%= @item.topic_label %></span> · <% end %><%= bot.tagline %></p>
+      </div>
+    </header>
+    <%= render "bot_items/body", item: @item %>
+    <% if user_signed_in? %>
+      <footer class="fc-breath-actions"><%= render "bot_items/share_button", item: @item %></footer>
+    <% end %>
+  </article>
+
+  <% unless user_signed_in? %>
+    <section class="fc-pick-join">
+      <h2><%= @item.bot == "music" ? "A new song every morning." : @item.bot == "tech" ? "Free tech learning, every day." : "More like this, every day." %></h2>
+      <p>Brethreign is a calm, ad-free community for faith, work and life. Join free for songs, films, free courses and kind conversations.</p>
+      <div class="fc-pick-actions">
+        <%= link_to "Join free", new_user_registration_path, class: "fc-btn fc-btn-primary" %>
+        <%= link_to "Sign in", new_user_session_path, class: "fc-btn" %>
+      </div>
+    </section>
+  <% end %>
+
+  <% if @more.any? %>
+    <h2 class="fc-pick-more-title">More from <%= bot.name %></h2>
+    <ul class="fc-pick-more">
+      <% @more.each do |m| %>
+        <li><%= link_to bot_item_page_path(m) do %>
+          <% if m.image_url.present? %><img src="<%= m.image_url %>" alt="" loading="lazy" referrerpolicy="no-referrer"><% end %>
+          <span><strong><%= m.title %></strong><small><%= m.song? ? m.details["artist"] : m.topic_label %></small></span>
+        <% end %></li>
+      <% end %>
+    </ul>
+  <% end %>
+</div>

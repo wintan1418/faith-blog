@@ -84,4 +84,25 @@ class MusicTechBotsTest < ActionDispatch::IntegrationTest
     assert_includes Bots::Catalog.feed_keys, "tech"
     assert_empty BotSource.where(bot: "tech", format: BotSource::READ_FORMATS).where(format: "curated")
   end
+
+  test "every pick has a Share menu linking to its own page, which guests can open and join from" do
+    song = scout(1).first
+    sign_in @member
+    get feed_updates_path(bot: "music")
+    assert_select "##{ActionView::RecordIdentifier.dom_id(song)} [data-controller=share][data-share-url-value=?]",
+                  bot_item_page_url(song, ref: @member.username)
+    sign_out @member
+
+    get bot_item_page_path(song, ref: @member.username)
+    assert_response :success
+    assert_select "h1, .fc-song .fc-bot-title", text: "Yahweh Sabaoth"
+    assert_select "audio.fc-song-preview"
+    assert_select ".fc-pick-invite", text: /shared this with you/
+    assert_select ".fc-pick-join a[href=?]", new_user_registration_path
+    assert_select "meta[property='og:title'][content*='Yahweh Sabaoth']"
+
+    song.update!(status: :hidden)
+    get bot_item_page_path(song)
+    assert_response :not_found
+  end
 end
