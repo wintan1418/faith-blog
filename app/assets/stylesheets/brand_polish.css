@@ -548,7 +548,16 @@ html.theme-dark {
     #0b2a1e !important;
   --fc-accent: #f6d58e; --fc-accent-2: #ffe7b0; --fc-accent-soft: rgba(246, 213, 142, 0.18); --fc-accent-glow: rgba(255, 138, 154, 0.45);
 }
-#fc-splash.is-xmas .fc-splash-word { color: #f6d58e; }
+/* "Santa came early": a quick gold line that slides up and fades in after the breathe words. */
+html body #fc-splash .fc-splash-season {
+  display: block; color: #f6d58e !important;
+  margin: 22px 0 0; text-align: center;
+  font: 400 italic 30px/1.2 "Instrument Serif", Georgia, serif; color: #f6d58e; letter-spacing: .01em;
+  text-shadow: 0 0 24px rgba(255, 138, 154, .45);
+  opacity: 0; transform: translateY(14px); animation: fc-xmas-line .6s ease-out .55s forwards;
+}
+@keyframes fc-xmas-line { to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { #fc-splash .fc-splash-season { animation: none; opacity: 1; transform: none; } }
 #fc-splash.is-xmas .fc-splash-mark svg { overflow: visible; }
 #fc-splash.is-xmas::before,
 #fc-splash.is-xmas::after {

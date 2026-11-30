@@ -56,7 +56,8 @@ class ChristmasLogoTest < ActionDispatch::IntegrationTest
   test "the start screen says Santa came early in December, and greets app members once a day" do
     travel_to Time.zone.local(2026, 12, 3, 12) do
       get root_path
-      assert_select "#fc-splash.is-xmas .fc-splash-word", text: "Santa"
+      assert_select "#fc-splash.is-xmas .fc-splash-word", text: "breathe", count: 3
+      assert_select "#fc-splash .fc-splash-season", text: "Santa came early"
       assert_select "#fc-splash .br-logo-hat"
       assert_select "#fc-splash[data-once-a-day]", count: 0
 
@@ -65,11 +66,12 @@ class ChristmasLogoTest < ActionDispatch::IntegrationTest
     end
     travel_to Time.zone.local(2026, 12, 25, 12) do
       get root_path
-      assert_select "#fc-splash .fc-splash-word", text: "Christmas"
+      assert_select "#fc-splash .fc-splash-season", text: "Merry Christmas family"
     end
     travel_to Time.zone.local(2026, 11, 30, 12) do
       get root_path
       assert_select "#fc-splash .fc-splash-word", text: "breathe", count: 3
+      assert_select "#fc-splash .fc-splash-season", count: 0
       get root_path, headers: { "User-Agent" => "Brethreign/1.0.13 Hotwire Native iOS" }
       assert_select "#fc-splash", count: 0
     end

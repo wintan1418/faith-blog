@@ -145,10 +145,13 @@
         </div>
       </div>
       <div class="fc-splash-words">
-        <% (christmas_stage ? christmas_splash_words : %w[breathe breathe breathe]).each_with_index do |word, i| %>
-          <span class="fc-splash-word" style="--i: <%= i %>"><%= word %></span>
-        <% end %>
+        <span class="fc-splash-word" style="--i: 0">breathe</span>
+        <span class="fc-splash-word" style="--i: 1">breathe</span>
+        <span class="fc-splash-word" style="--i: 2">breathe</span>
       </div>
+      <% if christmas_stage %>
+        <span class="fc-splash-season"><%= christmas_splash_words.join(" ") %></span>
+      <% end %>
     </div>
     <script>
       (function() {
