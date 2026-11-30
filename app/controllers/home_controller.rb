@@ -9,6 +9,7 @@ class HomeController < ApplicationController
       redirect_to feed_path
     elsif !hotwire_native_app? && params[:browse].blank?
       # Always the web page: bots and link checkers sometimes ask "/" for JSON.
+      load_landing
       render :welcome, formats: :html, content_type: "text/html"
     else
       @rooms = Room.public_rooms.ordered.limit(8)
@@ -29,5 +30,22 @@ class HomeController < ApplicationController
                             .limit(4)
       @resources = Resource.approved.featured.includes(:resource_category).recent.limit(4)
     end
+  end
+
+  private
+
+  # The welcome page's live numbers, Rooms and film picks (cached: it's the busiest page).
+  def load_landing
+    @landing_stats = Rails.cache.fetch("landing/stats", expires_in: 1.hour) do
+      { members: User.count, breaths: Post.published.count, conversations: Comment.count + Message.count,
+        pages: Ahoy::Event.where(name: "$view").count }
+    end
+    @landing_rooms = Room.public_rooms.ordered.limit(16).to_a
+    @landing_films = BotItem.live.where(bot: "screen").where.not(image_url: [ nil, "" ]).order(published_at: :desc).limit(4).to_a
+  rescue StandardError => e
+    Rails.logger.warn("[welcome] landing data failed: #{e.class}: #{e.message}")
+    @landing_stats ||= {}
+    @landing_rooms ||= []
+    @landing_films ||= []
   end
 end

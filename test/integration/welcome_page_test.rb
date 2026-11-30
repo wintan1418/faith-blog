@@ -17,40 +17,33 @@ class WelcomePageTest < ActionDispatch::IntegrationTest
     get root_path
 
     assert_response :success
-    assert_select "h1", text: "Faith at the centre. Everyone welcome."
-    assert_select ".welcome-sub", text: "Sane, kind conversations about everything."
-    assert_select "a[href=?]", new_user_registration_path, text: "Create account"
+    assert_select "h1", text: "Faith, work and life, talked about kindly."
+    assert_select ".lp-lede", text: /calm community/
+    assert_select "a[href=?]", new_user_registration_path, text: /Create your free account/
     assert_select "a[href=?]", new_user_session_path, text: "Sign in"
     assert_select "a[href=?]", root_path(browse: 1), text: "Look around first"
-    assert_select ".welcome-footer a[href=?]", about_path
-    assert_select ".welcome-footer a[href=?]", privacy_path
-    assert_select ".welcome-footer a[href=?]", terms_path
-    assert_select ".welcome-footer a[href=?]", child_safety_path
+    assert_select ".lp-nav a.eg-give[href=?]", donation_path
+    assert_select ".lp-feature", count: 6
+    assert_select ".lp-footer a[href=?]", about_path
+    assert_select ".lp-footer a[href=?]", privacy_path
+    assert_select ".lp-footer a[href=?]", terms_path
+    assert_select ".lp-footer a[href=?]", child_safety_path
     assert_select ".home-feed-card", false
     assert_select "nav.fc-topbar", false
     # Link previews still work on "/".
     assert_select "meta[property='og:title'][content*=?]", "Brethreign"
-    assert_select "meta[property='og:description'][content*=?]", "Faith at the centre"
+    assert_select "meta[property='og:description'][content*=?]", "calm, ad-free community"
     assert_select "meta[property='og:image']"
   end
 
-  test "the welcome page shows the new look: the B rises at dawn, the logo beside it" do
+  test "the welcome page shows real app screens, live numbers and Rooms" do
     get root_path
 
-    assert_select ".welcome-brand figure.dawn-wrap" do
-      assert_select ".dawn[role=img][aria-label=?]", "The new Brethreign logo rises like the sun at dawn."
-      assert_select ".dawn-moon", count: 0 # the old mark is retired
-      assert_select ".dawn-sun svg.dawn-mark path", count: 3 # the B: two halos and the B
-      assert_select ".dawn-sun svg.dawn-mark path[fill-opacity='0.2']"
-      assert_select ".dawn-sun svg.dawn-mark path[fill-opacity='0.6']"
-      assert_select "figcaption .dawn-eyebrow", text: "Our new look is here"
-      assert_select "figcaption", text: /A new dawn for Brethreign\./
-    end
-    # The logo is the brand pack artwork (mark + wordmark paths), not typed text.
-    assert_select ".welcome-brand svg.br-logo.welcome-logo" do
-      assert_select "g.br-logo-mark path", count: 3
-      assert_select "g.br-logo-word path", count: 10
-    end
+    assert_select ".lp-nav svg.br-logo"
+    assert_select ".lp-hero-art .lp-phone img", count: 3
+    assert_select ".lp-stats b", minimum: 4
+    assert_select ".lp-chips a[href=?]", room_path(Room.find_by!(name: "Welcome Room")), text: "Welcome Room"
+    assert_select "[data-guest-gate-allow].lp"
   end
 
   test "the welcome page has Get the app: coming-soon badges and the waitlist form" do
@@ -80,8 +73,7 @@ class WelcomePageTest < ActionDispatch::IntegrationTest
   test "the welcome page reuses the Google button when Google sign-in is set up" do
     with_env("GOOGLE_CLIENT_ID" => "id", "GOOGLE_CLIENT_SECRET" => "secret") do
       get root_path
-      assert_select ".welcome .google-auth-button", text: /Continue with Google/
-      assert_select ".welcome .auth-divider", text: "or"
+      assert_select ".lp-google .google-auth-button", text: /Continue with Google/
     end
   end
 
@@ -89,7 +81,7 @@ class WelcomePageTest < ActionDispatch::IntegrationTest
     get root_path(browse: 1)
 
     assert_response :success
-    assert_select ".welcome", false
+    assert_select ".lp", false
     assert_select ".home-feed-card", minimum: 1
     assert_select "a[href=?]", post_path(@post)
     # The guest Feed links keep the visitor in the feed, not back at the welcome page.
@@ -106,7 +98,7 @@ class WelcomePageTest < ActionDispatch::IntegrationTest
     get root_path, headers: { "User-Agent" => APP_UA }
 
     assert_response :success
-    assert_select ".welcome", false
+    assert_select ".lp", false
     assert_select ".home-feed-card", minimum: 1
   end
 
