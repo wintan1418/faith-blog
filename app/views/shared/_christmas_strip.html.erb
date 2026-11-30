@@ -1,0 +1,6 @@
+<%# Christmas in the apps: the native top bar keeps its own logo, so the feed
+    opens with the Santa B, the season's line and a row of sprinkles. %>
+<div class="xmas-strip" role="note" aria-label="<%= christmas_splash_words.join(' ') %>">
+  <span class="xmas-strip-mark"><%= render "shared/logomark", color: "#3cdb9d", season: true %></span>
+  <span class="xmas-strip-text"><strong><%= christmas_splash_words.join(" ") %></strong><small><%= christmas_stage == :christmas ? "Emmanuel, God with us." : "Christmas has started on Brethreign." %></small></span>
+</div>
