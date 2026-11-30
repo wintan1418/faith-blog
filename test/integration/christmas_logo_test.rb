@@ -9,7 +9,8 @@ class ChristmasLogoTest < ActionDispatch::IntegrationTest
 
   test "the stage follows the calendar" do
     stage = ->(m, d) { ChristmasHelper.stage_on(Date.new(m == 1 ? 2027 : 2026, m, d)) }
-    assert_nil stage.(11, 30)
+    assert_nil stage.(11, 29)
+    assert_equal :hat, stage.(11, 30)
     assert_equal :hat, stage.(12, 1)
     assert_equal :hat, stage.(12, 19)
     assert_equal :suit, stage.(12, 20)
@@ -21,7 +22,7 @@ class ChristmasLogoTest < ActionDispatch::IntegrationTest
   end
 
   test "pages show the hat in December, the suit from the 20th, and nothing in November" do
-    travel_to Time.zone.local(2026, 11, 30, 12) do
+    travel_to Time.zone.local(2026, 11, 29, 12) do
       get root_path
       assert_select ".br-logo-hat", count: 0
       assert_select "html[data-xmas]", count: 0
@@ -46,7 +47,7 @@ class ChristmasLogoTest < ActionDispatch::IntegrationTest
 
   test "only admins can preview a stage" do
     member = User.create!(username: "xmas_member", email: "xm@example.com", password: SecureRandom.base58(16))
-    travel_to Time.zone.local(2026, 11, 30, 12) do
+    travel_to Time.zone.local(2026, 11, 29, 12) do
       sign_in member
       get feed_path(xmas: "christmas")
       assert_select "html[data-xmas]", count: 0
@@ -68,7 +69,7 @@ class ChristmasLogoTest < ActionDispatch::IntegrationTest
       get root_path
       assert_select "#fc-splash .fc-splash-season", text: "Merry Christmas family"
     end
-    travel_to Time.zone.local(2026, 11, 30, 12) do
+    travel_to Time.zone.local(2026, 11, 29, 12) do
       get root_path
       assert_select "#fc-splash .fc-splash-word", text: "breathe", count: 3
       assert_select "#fc-splash .fc-splash-season", count: 0
