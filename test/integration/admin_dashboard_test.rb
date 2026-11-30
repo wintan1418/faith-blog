@@ -38,9 +38,12 @@ class AdminDashboardTest < ActionDispatch::IntegrationTest
   end
 
   test "the dashboard shows traffic, members, activity and safety for each period" do
+    # Two pages each: real people browse; one-page crawler hits aren't counted.
     get root_path, headers: { "User-Agent" => BROWSER, "Referer" => "https://www.instagram.com/", "CF-IPCountry" => "GH" }
+    get rooms_path, headers: { "User-Agent" => BROWSER, "CF-IPCountry" => "GH" }
     reset!
     get root_path(utm_source: "whatsapp"), headers: { "User-Agent" => BROWSER.sub("18_0", "17_0") }
+    get rooms_path, headers: { "User-Agent" => BROWSER.sub("18_0", "17_0") }
     @member.posts.create!(content: "Grateful today.", status: :published, published_at: Time.current)
 
     sign_in @admin
@@ -55,6 +58,23 @@ class AdminDashboardTest < ActionDispatch::IntegrationTest
     assert_select ".adash-list__label", text: /Ghana/
     assert_select ".adash-safety__item", 5
     assert_select "svg[aria-label^='Visitors per day']"
+  end
+
+  test "visitors counts real people, not one-page crawler hits" do
+    2.times { get root_path, headers: { "User-Agent" => BROWSER } } # a person: two pages, one visit
+    reset!
+    3.times do |i|
+      reset!
+      get root_path, headers: { "User-Agent" => BROWSER.sub("18_0", "1#{i}_0"), "Referer" => "https://brethreign.com/" } # crawler-like: one page each
+    end
+    assert_equal 4, Ahoy::Visit.count
+
+    stats = AdminDashboardStats.new(30)
+    visitors = stats.kpis.find { |k| k.label == "Visitors" }
+    assert_equal 1, visitors.value
+    assert_match "3 one-page visits", visitors.note
+    assert_nil visitors.previous, "no comparison before tracking began"
+    assert_match "counting since", visitors.note
   end
 
   test "members can't open the dashboard" do
