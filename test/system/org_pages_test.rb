@@ -28,7 +28,7 @@ class OrgPagesSystemTest < ApplicationSystemTestCase
     fill_in "Page name", with: "Hope Fellowship"
     find("label.pg-kind", text: "Fellowship").click
     click_on "Next"
-    assert_equal "hopefellowship", find_field("page_handle").value, "suggested from the name"
+    assert_field "page_handle", with: "hopefellowship", wait: 5 # suggested from the name (looked up as you go)
     fill_in "page_handle", with: "support"
     assert_selector ".pg-hint-text.is-bad", text: /reserved/, wait: 5
     fill_in "page_handle", with: "hopefellowship"

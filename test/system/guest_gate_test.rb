@@ -39,7 +39,7 @@ class GuestGateSystemTest < ApplicationSystemTestCase
     assert_no_selector "dialog.guest-gate[open]"
 
     visit root_path
-    within(".welcome-footer") { click_link "Privacy" }
+    within(".lp-footer") { click_link "Privacy" }
     assert_current_path privacy_path
   end
 

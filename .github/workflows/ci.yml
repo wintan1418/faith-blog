@@ -102,6 +102,9 @@ jobs:
         env:
           RAILS_ENV: test
           DATABASE_URL: postgres://postgres:postgres@localhost:5432
+          # One browser at a time: parallel Chrome windows race each other and
+          # fail at random (all 65 pass serially in about 3.5 minutes).
+          PARALLEL_WORKERS: 1
         run: bin/rails db:test:prepare test:system
 
       - name: Keep screenshots from failed system tests
