@@ -46,11 +46,11 @@ shared:
         - [ "Bank address", "4th Floor Imperial House, 15 Kingsway, London WC2B 6UN" ]
   # The urgent next features: one total, not split per feature (US dollars).
   next:
-    total: 27500
+    total: 30000
     features:
       - [ "Audio Bible", "Every chapter read aloud in a natural voice." ]
       - [ "Reels", "Short, safe videos, checked before they spread." ]
-      - [ "Multilingual", "Brethreign in French and Portuguese, then more." ]
+      - [ "Multilingual", "Brethreign in Spanish, French and Portuguese." ]
   # Everything it takes to get Brethreign where it should be.
   vision:
     total: 350000
