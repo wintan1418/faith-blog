@@ -27,6 +27,9 @@ export default class extends Controller {
 
   openPopup() {
     if (!this.element.isConnected || this.element.open) return
+    // Wait for the start screen (longer at Christmas) so the greeting isn't
+    // opened, and counted as seen, behind it.
+    if (document.getElementById("fc-splash")) { this.openTimer = setTimeout(() => this.openPopup(), 300); return }
     if (document.querySelector("dialog[open]")) return
     rememberDismissal(this.popupKeyValue)
     if (this.element.showModal) this.element.showModal()

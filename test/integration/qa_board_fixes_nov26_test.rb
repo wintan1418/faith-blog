@@ -132,7 +132,8 @@ class QaBoardFixesNov26Test < ActionDispatch::IntegrationTest
   test "the strip leaves Bible reading to the Daily Bible card while that card is open" do
     sign_in @ben
     habit = BibleHabit.for(@ben)
-    habit.update_columns(last_read_on: habit.today - 1, current_streak: 5)
+    # The full card (the default is now the small bar).
+    habit.update_columns(last_read_on: habit.today - 1, current_streak: 5, feed_card: "full")
 
     get feed_path
     assert_select "#daily_bible_card.is-open"

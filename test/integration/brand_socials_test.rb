@@ -29,9 +29,9 @@ class BrandSocialsTest < ActionDispatch::IntegrationTest
     get root_path
     assert_response :success
     URLS.each_value do |url|
-      assert_select ".welcome-footer a.sx-link[href=?][target=_blank][rel~=noopener]", url
+      assert_select ".lp-footer a.sx-link[href=?][target=_blank][rel~=noopener]", url
     end
-    assert_select ".welcome-footer a.sx-link[href=?]", "mailto:social@brethreign.com"
+    assert_select ".lp-footer a.sx-link[href=?]", "mailto:social@brethreign.com"
 
     ld = css_select("script[type='application/ld+json']").map { |s| JSON.parse(s.text) }
     org = ld.flat_map { |d| Array(d["@graph"]) }.find { |n| n["@type"] == "Organization" }

@@ -130,11 +130,9 @@ class QaNov26DesktopTest < ApplicationSystemTestCase
       assert_selector(dark ? "html.theme-dark" : "html:not(.theme-dark)")
       emoji = dark ? "😂" : "❤️"
 
-      find("##{dom_id(@short)} .msg-body").hover
-      react = find("##{dom_id(@short)} .msg-actions .msg-action--react", visible: true)
+      react = hover_until("##{dom_id(@short)} .msg-body", "##{dom_id(@short)} .msg-actions .msg-action--react")
       assert_no_selector "##{dom_id(@short)} .msg-react-pill", visible: true
-      react.hover
-      pill = find("##{dom_id(@short)} .msg-react-pill", visible: true)
+      pill = hover_until("##{dom_id(@short)} .msg-actions .msg-action--react", "##{dom_id(@short)} .msg-react-pill")
       assert_equal "true", react["aria-expanded"]
       shot("desktop-zchl-react-pill-#{dark ? 'dark' : 'light'}")
       pill.find(".msg-react-quick", text: emoji).click
