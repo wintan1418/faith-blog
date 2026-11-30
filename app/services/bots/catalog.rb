@@ -48,6 +48,24 @@ module Bots
       "cloud"    => "Cloud & IT"
     }.freeze
 
+    HEALTH_TOPICS = {
+      "everyday" => "Everyday health",
+      "mind"     => "Mental health",
+      "research" => "News & research"
+    }.freeze
+
+    FOOD_TOPICS = {
+      "recipes"   => "Healthy recipes",
+      "african"   => "African kitchen",
+      "nutrition" => "Nutrition"
+    }.freeze
+
+    FITNESS_TOPICS = {
+      "workouts" => "Workouts",
+      "running"  => "Walking & running",
+      "research" => "Tips & science"
+    }.freeze
+
     ALL = [
       Bot.new(key: "news", name: "Brethreign News", emoji: "📰", icon: "newspaper",
               tagline: "The day's stories from around the world",
@@ -72,7 +90,16 @@ module Bots
               daily_cap: 12, fresh_for: 3650.days, topics: MUSIC_TOPICS, scouted: true),
       Bot.new(key: "tech", name: "Brethreign Tech", emoji: "💻", icon: "laptop",
               tagline: "Free ways to learn coding, cyber security, AI and cloud",
-              daily_cap: 20, fresh_for: 14.days, topics: TECH_TOPICS)
+              daily_cap: 20, fresh_for: 14.days, topics: TECH_TOPICS),
+      Bot.new(key: "health", name: "Brethreign Health", emoji: "🩺", icon: "stethoscope",
+              tagline: "Trusted health news and everyday ways to stay well",
+              daily_cap: 20, fresh_for: 10.days, topics: HEALTH_TOPICS),
+      Bot.new(key: "food", name: "Brethreign Kitchen", emoji: "🥗", icon: "utensils",
+              tagline: "Healthy recipes, African dishes and good nutrition",
+              daily_cap: 15, fresh_for: 30.days, topics: FOOD_TOPICS),
+      Bot.new(key: "fitness", name: "Brethreign Fitness", emoji: "💪", icon: "dumbbell",
+              tagline: "Free workouts, walking and running, and staying strong",
+              daily_cap: 15, fresh_for: 14.days, topics: FITNESS_TOPICS)
     ].freeze
 
     BY_KEY = ALL.index_by(&:key).freeze

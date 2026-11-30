@@ -47,7 +47,7 @@
     <% if item.details["free"] %><p class="fc-bot-details"><span class="fc-free-tag">Free</span> <%= item.details["kind"] %></p><% end %>
     <% if item.detail_line %><p class="fc-bot-details"><%= item.detail_line %></p><% end %>
     <% if item.summary.present? %><p class="fc-bot-summary"><%= item.summary %></p><% end %>
-    <span class="fc-bot-read"><%= item.bot == "jobs" ? "View the job" : item.bot == "courses" ? "See the details" : %w[music tech].include?(item.bot) && item.details["free"] ? "Start learning free" : item.bot == "work" ? "Read the piece" : "Read the story" %> ↗</span>
+    <span class="fc-bot-read"><%= item.bot == "jobs" ? "View the job" : item.bot == "courses" ? "See the details" : item.bot == "food" ? (item.topic == "nutrition" ? "Read more" : "Get the recipe") : item.bot == "fitness" && item.details["free"] ? "Start moving" : item.bot == "health" ? "Read more" : %w[music tech].include?(item.bot) && item.details["free"] ? "Start learning free" : item.bot == "work" ? "Read the piece" : "Read the story" %> ↗</span>
   <% end %>
   <% end %>
 

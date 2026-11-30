@@ -279,3 +279,9 @@ html body .fc-pick-more a { display: flex; gap: 12px; align-items: center; paddi
 .fc-pick-more span { display: grid; min-width: 0; }
 .fc-pick-more strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fc-pick-more small { color: var(--fc-muted); }
+.fc-bot-avatar.is-health  { background: #fde8ec; color: #b3122e; }
+.fc-bot-avatar.is-food    { background: #fff1db; color: #b4630b; }
+.fc-bot-avatar.is-fitness { background: #e3f6ee; color: #0e7a52; }
+html.theme-dark .fc-bot-avatar.is-health  { background: rgba(255,120,140,.16); color: #ffb3c0; }
+html.theme-dark .fc-bot-avatar.is-food    { background: rgba(255,180,90,.16); color: #ffd29a; }
+html.theme-dark .fc-bot-avatar.is-fitness { background: rgba(60,219,157,.16); color: #8ef0c6; }
