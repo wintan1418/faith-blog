@@ -5,8 +5,9 @@ module Bots
   # much each may post in a day so the tab never floods.
   module Catalog
     # reviewed: nothing goes live until an admin approves it (Brethreign Screen).
-    Bot = Data.define(:key, :name, :emoji, :icon, :tagline, :daily_cap, :fresh_for, :topics, :reviewed) do
-      def initialize(reviewed: false, **rest) = super(reviewed: reviewed, **rest)
+    # scouted: filled by its own daily scout, not by reading feeds (Music).
+    Bot = Data.define(:key, :name, :emoji, :icon, :tagline, :daily_cap, :fresh_for, :topics, :reviewed, :scouted) do
+      def initialize(reviewed: false, scouted: false, **rest) = super(reviewed: reviewed, scouted: scouted, **rest)
     end
 
     NEWS_TOPICS = {
@@ -32,6 +33,20 @@ module Bots
       "discernment" => "Discernment"
     }.freeze
 
+    MUSIC_TOPICS = {
+      "worship" => "Worship",
+      "africa"  => "African gospel",
+      "gems"    => "Hidden gems",
+      "learn"   => "Learn music"
+    }.freeze
+
+    TECH_TOPICS = {
+      "coding"   => "Coding",
+      "security" => "Cyber security",
+      "ai"       => "AI & data",
+      "cloud"    => "Cloud & IT"
+    }.freeze
+
     ALL = [
       Bot.new(key: "news", name: "Brethreign News", emoji: "📰", icon: "newspaper",
               tagline: "The day's stories from around the world",
@@ -50,7 +65,13 @@ module Bots
               daily_cap: 10, fresh_for: 3650.days, topics: SCREEN_TOPICS, reviewed: true),
       Bot.new(key: "courses", name: "Brethreign Learn", emoji: "🎓", icon: "graduationcap",
               tagline: "Free courses, scholarships and fellowships",
-              daily_cap: 50, fresh_for: 30.days, topics: {})
+              daily_cap: 50, fresh_for: 30.days, topics: {}),
+      Bot.new(key: "music", name: "Brethreign Music", emoji: "🎵", icon: "music",
+              tagline: "Gospel and worship songs worth hearing, and free lessons to play them",
+              daily_cap: 12, fresh_for: 3650.days, topics: MUSIC_TOPICS, scouted: true),
+      Bot.new(key: "tech", name: "Brethreign Tech", emoji: "💻", icon: "laptop",
+              tagline: "Free ways to learn coding, cyber security, AI and cloud",
+              daily_cap: 20, fresh_for: 14.days, topics: TECH_TOPICS)
     ].freeze
 
     BY_KEY = ALL.index_by(&:key).freeze
@@ -60,7 +81,8 @@ module Bots
     def keys = BY_KEY.keys
     def find(key) = BY_KEY[key.to_s]
     def fetch(key) = BY_KEY.fetch(key.to_s)
-    # Bots that read feeds every hour (Brethreign Screen is suggested weekly and reviewed by hand).
-    def feed_keys = ALL.reject(&:reviewed).map(&:key)
+    # Bots that read feeds every hour (Screen is suggested weekly and reviewed by
+    # hand; Music is scouted once a day).
+    def feed_keys = ALL.reject { |b| b.reviewed || b.scouted }.map(&:key)
   end
 end

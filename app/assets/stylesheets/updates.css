@@ -245,3 +245,20 @@ html body a.fc-screen-watch, html body a.fc-screen-watch:visited { display: inli
 html body a.fc-screen-watch:hover, html body a.fc-screen-watch:focus-visible { background: var(--fc-fill-hover); color: var(--fc-on-fill); }
 html.theme-dark .fc-screen-notes { color: #f6d58e; }
 .fc-screen-credit { margin: 4px 0 10px; font-size: 12.5px; color: var(--fc-muted); }
+
+/* Brethreign Music: a song with a preview and where to listen; Brethreign Tech */
+.fc-bot-avatar.is-music { background: #2a1640; color: #f0b6ff; }
+.fc-bot-avatar.is-tech  { background: #0b2033; color: #7fd4ff; }
+.fc-bot-choice-icon.is-music { color: #a24ad6; }
+.fc-bot-choice-icon.is-tech  { color: #1c8ad1; }
+.fc-song { display: flex; gap: 12px; margin-top: 10px; align-items: flex-start; }
+.fc-song-art { width: 112px; height: 112px; flex: none; border-radius: 12px; object-fit: cover; background: var(--fc-surface-2); box-shadow: 0 10px 24px -14px rgba(0,0,0,.6); }
+.fc-song-facts { display: flex; flex-direction: column; gap: 6px; min-width: 0; flex: 1; }
+.fc-song-facts .fc-bot-title { margin: 0; }
+.fc-song-meta { margin: 0; font-size: 13px; color: var(--fc-muted); }
+.fc-song-preview { width: 100%; max-width: 320px; height: 36px; margin-top: 2px; }
+.fc-song-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+html body a.fc-song-link, html body a.fc-song-link:visited { display: inline-flex; gap: 6px; align-items: center; padding: 7px 12px; border-radius: 999px; border: 1px solid var(--fc-line); background: var(--fc-surface); color: var(--fc-ink); font-weight: 600; font-size: 13.5px; text-decoration: none; }
+html body a.fc-song-link:hover, html body a.fc-song-link:focus-visible { border-color: var(--fc-accent); color: var(--fc-accent); }
+.fc-free-tag { display: inline-block; padding: 1px 8px; border-radius: 999px; background: color-mix(in srgb, var(--fc-accent) 14%, var(--fc-surface)); color: var(--fc-accent); font-size: 11.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+@media (max-width: 420px) { .fc-song-art { width: 88px; height: 88px; } }

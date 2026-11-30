@@ -10,6 +10,10 @@ class BotsRefreshJob < ApplicationJob
       Bots::ScreenScout.call
       return
     end
+    if bot == "music"
+      DailyPicksJob.perform_now(tech: 0)
+      return
+    end
 
     keys = bot ? [ bot ] : Bots::Catalog.feed_keys
     keys.each do |key|

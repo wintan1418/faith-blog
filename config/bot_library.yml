@@ -1,0 +1,262 @@
+# Free learning the Music and Tech bots share, a few a day, in this order.
+# Every link was checked when added. Keep it free: no paid-only courses.
+# topic must be one of Bots::Catalog::MUSIC_TOPICS / TECH_TOPICS keys.
+
+music:
+  - title: "Learn guitar free with JustinGuitar"
+    url: "https://www.justinguitar.com/"
+    topic: learn
+    kind: Guitar
+    summary: "One of the best free guitar courses anywhere: step-by-step lessons from your first chord to playing songs. Who's starting with us?"
+  - title: "Free music theory lessons at musictheory.net"
+    url: "https://www.musictheory.net/lessons"
+    topic: learn
+    kind: Theory
+    summary: "Short, clear lessons on notes, scales, chords and keys, plus ear and note-reading exercises. Great for keyboardists and choir members."
+  - title: "Hear and Play: gospel piano lessons"
+    url: "https://www.youtube.com/@HearandPlay"
+    topic: learn
+    kind: Keyboard
+    summary: "Free videos on gospel and worship piano: chord progressions, passing chords and playing by ear. Perfect for church keyboardists."
+  - title: "Andy Guitar: beginner lessons and worship songs"
+    url: "https://www.youtube.com/@AndyGuitar"
+    topic: learn
+    kind: Guitar
+    summary: "Friendly, slow-paced guitar lessons for complete beginners, including easy versions of popular songs."
+  - title: "Berklee's Developing Your Musicianship (free to audit)"
+    url: "https://www.coursera.org/learn/develop-your-musicianship"
+    topic: learn
+    kind: Course
+    summary: "A free course from Berklee College of Music on scales, chords and rhythm. Audit it at no cost on Coursera."
+  - title: "Cheryl Porter: free singing lessons"
+    url: "https://www.youtube.com/@CherylPorterVocalCoach"
+    topic: learn
+    kind: Singing
+    summary: "Vocal warm-ups, breathing and technique from a gospel-trained vocal coach. For worship leaders and anyone who loves to sing."
+  - title: "Fundamentals of Music Theory (University of Edinburgh)"
+    url: "https://www.coursera.org/learn/edinburgh-music-theory"
+    topic: learn
+    kind: Course
+    summary: "A free-to-audit university course on reading music, rhythm, harmony and form."
+  - title: "Marty Music: learn songs on guitar"
+    url: "https://www.youtube.com/@MartyMusic"
+    topic: learn
+    kind: Guitar
+    summary: "Thousands of free song tutorials, broken down chord by chord. Look up your favourite worship songs."
+  - title: "Scott's Bass Lessons (free videos)"
+    url: "https://www.youtube.com/@ScottsBassLessons"
+    topic: learn
+    kind: Bass
+    summary: "Free bass guitar lessons: grooves, technique and theory. Every worship band needs a good bassist."
+  - title: "Introduction to Guitar from Berklee (free to audit)"
+    url: "https://www.coursera.org/learn/guitar"
+    topic: learn
+    kind: Course
+    summary: "A structured beginner guitar course from Berklee: chords, strumming, technique and reading music."
+  - title: "Eric Arceneaux: vocal technique"
+    url: "https://www.youtube.com/@EricArceneaux"
+    topic: learn
+    kind: Singing
+    summary: "Free lessons on range, runs and riffs, breath support and keeping your voice healthy."
+  - title: "Tone Dear: free ear training"
+    url: "https://tonedear.com/"
+    topic: learn
+    kind: Ear training
+    summary: "Train your ear to hear intervals, chords and progressions. The skill behind playing by ear in church."
+  - title: "MuseScore: write and read sheet music free"
+    url: "https://musescore.org/"
+    topic: learn
+    kind: Tool
+    summary: "Free software to write sheet music, arrange for your choir and hear it played back."
+  - title: "Chrome Music Lab: play with music in your browser"
+    url: "https://musiclab.chromeexperiments.com/"
+    topic: learn
+    kind: For kids
+    summary: "Fun, free experiments on rhythm, melody and sound. Lovely for children and curious beginners."
+  - title: "Hoffman Academy: free piano for kids"
+    url: "https://www.hoffmanacademy.com/"
+    topic: learn
+    kind: For kids
+    summary: "Free video piano lessons designed for children, with songs and games along the way."
+  - title: "Audacity: record your voice and instruments free"
+    url: "https://www.audacityteam.org/"
+    topic: learn
+    kind: Tool
+    summary: "Free recording and editing software. Record a song, a choir rehearsal or a podcast at home."
+  - title: "BandLab: make music free on your phone"
+    url: "https://www.bandlab.com/"
+    topic: learn
+    kind: Tool
+    summary: "Record, mix and collaborate on songs from your phone or browser, completely free."
+  - title: "Open Music Theory: a free textbook"
+    url: "https://viva.pressbooks.pub/openmusictheory/"
+    topic: learn
+    kind: Theory
+    summary: "A complete, free online music theory textbook, from basics to advanced harmony."
+
+tech:
+  - title: "freeCodeCamp: learn to code free, with certificates"
+    url: "https://www.freecodecamp.org/learn"
+    topic: coding
+    kind: Course
+    summary: "Thousands of hours of free lessons in web development, Python, data and more, with free certifications."
+  - title: "Google Cybersecurity Certificate (financial aid on Coursera)"
+    url: "https://www.coursera.org/professional-certificates/google-cybersecurity"
+    topic: security
+    kind: Certificate
+    summary: "Google's beginner path into cyber security. Audit the courses free or apply for financial aid for the certificate."
+  - title: "CS50: Harvard's Introduction to Computer Science"
+    url: "https://cs50.harvard.edu/x/"
+    topic: coding
+    kind: Course
+    summary: "The world's most famous free intro to programming. Start from zero and finish building real projects."
+  - title: "Elements of AI: understand AI, no maths needed"
+    url: "https://www.elementsofai.com/"
+    topic: ai
+    kind: Course
+    summary: "A free course from the University of Helsinki on what AI is and isn't, for complete beginners."
+  - title: "TryHackMe: learn hacking and defence hands-on"
+    url: "https://tryhackme.com/"
+    topic: security
+    kind: Practice
+    summary: "Free guided rooms that teach cyber security by doing: networks, the web, Linux and defending systems."
+  - title: "The Odin Project: full-stack web development"
+    url: "https://www.theodinproject.com/"
+    topic: coding
+    kind: Course
+    summary: "A free, open-source path from beginner to job-ready web developer, project by project."
+  - title: "Microsoft Learn: free cloud and IT training"
+    url: "https://learn.microsoft.com/en-us/training/"
+    topic: cloud
+    kind: Course
+    summary: "Free self-paced paths on Azure, security, AI and data, many leading to certifications."
+  - title: "PortSwigger Web Security Academy"
+    url: "https://portswigger.net/web-security"
+    topic: security
+    kind: Practice
+    summary: "Free, world-class labs on web security from the makers of Burp Suite. Learn how sites get hacked and how to stop it."
+  - title: "CS50 Python from Harvard"
+    url: "https://cs50.harvard.edu/python/"
+    topic: coding
+    kind: Course
+    summary: "Learn Python, the most popular first language, free from Harvard. Great for automation and data."
+  - title: "Kaggle Learn: free data science micro-courses"
+    url: "https://www.kaggle.com/learn"
+    topic: ai
+    kind: Course
+    summary: "Short, practical courses on Python, pandas, machine learning and data visualisation, all in your browser."
+  - title: "OverTheWire Bandit: learn Linux by playing"
+    url: "https://overthewire.org/wargames/bandit/"
+    topic: security
+    kind: Practice
+    summary: "A free game that teaches the Linux command line, level by level. A classic first step in cyber security."
+  - title: "AWS Skill Builder: free cloud courses"
+    url: "https://skillbuilder.aws/"
+    topic: cloud
+    kind: Course
+    summary: "Hundreds of free courses on Amazon Web Services, from cloud basics to preparing for certification."
+  - title: "Full Stack Open (University of Helsinki)"
+    url: "https://fullstackopen.com/en/"
+    topic: coding
+    kind: Course
+    summary: "A free university course on modern web apps: React, Node.js, APIs, testing and more."
+  - title: "CS50 Cybersecurity from Harvard"
+    url: "https://cs50.harvard.edu/cybersecurity/"
+    topic: security
+    kind: Course
+    summary: "Free lectures on keeping accounts, data, systems and software secure, for everyone, not just coders."
+  - title: "Google's Machine Learning Crash Course"
+    url: "https://developers.google.com/machine-learning/crash-course"
+    topic: ai
+    kind: Course
+    summary: "Google's free, fast introduction to machine learning with videos, visuals and hands-on exercises."
+  - title: "Google Cloud Skills Boost"
+    url: "https://www.cloudskillsboost.google/"
+    topic: cloud
+    kind: Course
+    summary: "Free learning paths and labs on Google Cloud, data and AI."
+  - title: "MDN: learn web development"
+    url: "https://developer.mozilla.org/en-US/docs/Learn_web_development"
+    topic: coding
+    kind: Guide
+    summary: "Mozilla's free, trusted guide to HTML, CSS and JavaScript, the building blocks of every website."
+  - title: "picoCTF: free cyber security challenges"
+    url: "https://picoctf.org/"
+    topic: security
+    kind: Practice
+    summary: "Carnegie Mellon's free hacking challenges, made for students and beginners. Great for teens too."
+  - title: "Practical Deep Learning by fast.ai"
+    url: "https://course.fast.ai/"
+    topic: ai
+    kind: Course
+    summary: "A free, hands-on course that gets you building AI models from the first lesson."
+  - title: "Introduction to Linux (Linux Foundation)"
+    url: "https://training.linuxfoundation.org/training/introduction-to-linux/"
+    topic: cloud
+    kind: Course
+    summary: "A free course on Linux, the system that runs most of the internet and the cloud."
+  - title: "roadmap.sh: what to learn next"
+    url: "https://roadmap.sh/"
+    topic: coding
+    kind: Guide
+    summary: "Free step-by-step roadmaps for frontend, backend, DevOps, cyber security, AI and more. Pick a path and follow it."
+  - title: "OWASP Top 10: the web's biggest security risks"
+    url: "https://owasp.org/www-project-top-ten/"
+    topic: security
+    kind: Guide
+    summary: "The free, industry-standard list of the most critical web security risks. Every developer should know it."
+  - title: "Hugging Face: free AI courses"
+    url: "https://huggingface.co/learn"
+    topic: ai
+    kind: Course
+    summary: "Free courses on language models, AI agents and more, from the home of open-source AI."
+  - title: "Google IT Support Certificate (financial aid on Coursera)"
+    url: "https://www.coursera.org/professional-certificates/google-it-support"
+    topic: cloud
+    kind: Certificate
+    summary: "A beginner path into IT jobs: troubleshooting, networking and systems. Audit free or apply for financial aid."
+  - title: "The Missing Semester (MIT)"
+    url: "https://missing.csail.mit.edu/"
+    topic: coding
+    kind: Course
+    summary: "MIT's free lessons on the tools every programmer needs: the command line, Git, editors and debugging."
+  - title: "Hack The Box Academy (free modules)"
+    url: "https://academy.hackthebox.com/"
+    topic: security
+    kind: Course
+    summary: "Structured cyber security modules with free tiers covering networking, Linux and penetration testing basics."
+  - title: "CS50 AI from Harvard"
+    url: "https://cs50.harvard.edu/ai/"
+    topic: ai
+    kind: Course
+    summary: "Free Harvard course on the ideas behind modern AI, with projects in Python."
+  - title: "Exercism: practise coding with free mentors"
+    url: "https://exercism.org/"
+    topic: coding
+    kind: Practice
+    summary: "Free coding exercises in 70+ languages, with feedback from volunteer mentors."
+  - title: "Cisco Introduction to Cybersecurity"
+    url: "https://www.netacad.com/courses/introduction-to-cybersecurity"
+    topic: security
+    kind: Course
+    summary: "A free beginner course from Cisco Networking Academy, with a badge when you finish."
+  - title: "GitHub Skills: learn Git and GitHub hands-on"
+    url: "https://skills.github.com/"
+    topic: coding
+    kind: Practice
+    summary: "Free interactive courses that run right inside GitHub. Learn the tool every developer uses."
+  - title: "Android Basics with Compose (Google)"
+    url: "https://developer.android.com/courses/android-basics-compose/course"
+    topic: coding
+    kind: Course
+    summary: "Google's free course to build your first Android apps, no experience needed."
+  - title: "Develop in Swift (Apple)"
+    url: "https://developer.apple.com/tutorials/develop-in-swift"
+    topic: coding
+    kind: Course
+    summary: "Apple's free tutorials to build iPhone apps with Swift and SwiftUI."
+  - title: "Professor Messer: free Security+ and A+ videos"
+    url: "https://www.professormesser.com/"
+    topic: security
+    kind: Certificate
+    summary: "Complete free video courses for CompTIA A+, Network+ and Security+, the IT certificates employers ask for."
