@@ -6,10 +6,21 @@ class GivingController < ApplicationController
   skip_forgery_protection only: :webhook
   before_action :ensure_visible, only: %i[show create]
   member_rate_limit to: 10, within: 10.minutes, only: :create, name: "give", per: :ip
+  member_rate_limit to: 60, within: 10.minutes, only: :track, name: "give-track", per: :ip
+
+  TRACKED = %w[copy copy_all tab contact].freeze
 
   def show
     @donation = Donation.new(currency: params[:currency].presence_in(Donation::CURRENCIES.keys) || "NGN",
                              frequency: "one_time", email: current_user&.email, name: current_user&.display_name)
+  end
+
+  # What people copy or tap on the transfer page ("copy" "usd: Account number"),
+  # as Ahoy events "Give: copy" etc., read in the admin analytics. Never the values.
+  def track
+    event = params[:event].to_s.presence_in(TRACKED)
+    ahoy.track("Give: #{event}", label: params[:label].to_s.squish.first(60)) if event
+    head :no_content
   end
 
   def create

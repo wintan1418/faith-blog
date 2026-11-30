@@ -90,7 +90,7 @@
     <% t["accounts"].each_with_index do |account, i| %>
       <button type="button" role="tab" id="gv-tab-<%= account["id"] %>" class="gv-tab" data-give-accounts-target="tab"
               data-account="<%= account["id"] %>" aria-controls="gv-panel-<%= account["id"] %>" aria-selected="<%= i.zero? %>"
-              tabindex="<%= i.zero? ? 0 : -1 %>" data-action="give-accounts#select keydown->give-accounts#key">
+              tabindex="<%= i.zero? ? 0 : -1 %>" data-action="give-accounts#select keydown->give-accounts#key give-track#send" data-give-track-event-param="tab" data-give-track-label-param="<%= account["id"] %>">
         <span class="gv-flag" aria-hidden="true"><%= flags[account["id"]] %></span><%= short[account["id"]] || account["title"] %>
       </button>
     <% end %>
@@ -106,7 +106,7 @@
           <p><%= account["note"] %></p>
         </div>
         <span data-controller="copy-text" data-copy-text-text-value="<%= all %>">
-          <button type="button" class="gv-copy-all" data-copy-text-target="button" data-action="copy-text#copy"><%= render_icon("copy", classes: "h-4 w-4") %> Copy all details</button>
+          <button type="button" class="gv-copy-all" data-copy-text-target="button" data-action="copy-text#copy give-track#send" data-give-track-event-param="copy_all" data-give-track-label-param="<%= account["id"] %>"><%= render_icon("copy", classes: "h-4 w-4") %> Copy all details</button>
         </span>
       </div>
       <dl class="gv-fields">
@@ -115,7 +115,7 @@
             <dt><%= label %></dt>
             <dd>
               <span class="gv-value"><%= value %></span>
-              <button type="button" class="gv-copy" data-copy-text-target="button" data-action="copy-text#copy" aria-label="Copy <%= label.downcase %>">Copy</button>
+              <button type="button" class="gv-copy" data-copy-text-target="button" data-action="copy-text#copy give-track#send" data-give-track-event-param="copy" data-give-track-label-param="<%= account["id"] %>: <%= label %>" aria-label="Copy <%= label.downcase %>">Copy</button>
             </dd>
           </div>
         <% end %>
@@ -133,10 +133,10 @@
     <h2 id="gv-contact-title" class="gv-h3"><%= render_icon("chat", classes: "h-5 w-5") %> Questions, receipts or partnership?</h2>
     <p class="gv-muted">Talk to Juwon Oluwadare, the founder.</p>
     <ul class="gv-contacts">
-      <li><span class="gv-contact-label">On Brethreign</span><%= link_to "@#{c['username']}", user_path(c["username"]), class: "gv-link" %></li>
+      <li><span class="gv-contact-label">On Brethreign</span><%= link_to "@#{c['username']}", user_path(c["username"]), class: "gv-link", data: { action: "give-track#send", give_track_event_param: "contact", give_track_label_param: "Brethreign profile" } %></li>
       <li data-controller="copy-text" data-copy-text-text-value="<%= c['email'] %>"><span class="gv-contact-label">Email</span><span class="gv-value"><%= c["email"] %></span>
-        <button type="button" class="gv-copy" data-copy-text-target="button" data-action="copy-text#copy" aria-label="Copy email">Copy</button></li>
-      <li><span class="gv-contact-label">LinkedIn</span><%= link_to c["linkedin"].sub(%r{\Ahttps?://(www\.)?}, ""), c["linkedin"], target: "_blank", rel: "noopener", class: "gv-link" %></li>
+        <button type="button" class="gv-copy" data-copy-text-target="button" data-action="copy-text#copy give-track#send" data-give-track-event-param="contact" data-give-track-label-param="email copied" aria-label="Copy email">Copy</button></li>
+      <li><span class="gv-contact-label">LinkedIn</span><%= link_to c["linkedin"].sub(%r{\Ahttps?://(www\.)?}, ""), c["linkedin"], target: "_blank", rel: "noopener", class: "gv-link", data: { action: "give-track#send", give_track_event_param: "contact", give_track_label_param: "LinkedIn" } %></li>
     </ul>
   </section>
   <section class="gv-card" aria-labelledby="gv-where-title">

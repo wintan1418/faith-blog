@@ -3,7 +3,7 @@
 <% open = Donation.payments_open? %>
 <% cur = @donation.currency %>
 
-<div class="give-page" data-guest-gate-allow<% if open %> data-controller="giving" data-giving-currencies-value="<%= Donation::CURRENCIES.to_json %>"<% end %>>
+<div class="give-page" data-guest-gate-allow data-controller="give-track<%= ' giving' if open %>" data-give-track-url-value="<%= give_track_path %>"<% if open %> data-giving-currencies-value="<%= Donation::CURRENCIES.to_json %>"<% end %>>
   <% unless Donation.public? %>
     <p class="give-preview"><%= render_icon("shield", classes: "h-4 w-4") %> Preview: only admins can see this page.</p>
   <% end %>

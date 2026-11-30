@@ -152,4 +152,16 @@ class GivingTest < ActionDispatch::IntegrationTest
     assert_match "serve as volunteers today", response.body
     assert_match "hear back from us", response.body
   end
+
+  test "what visitors copy or tap is counted (the label, never the value)" do
+    browser = { "User-Agent" => "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/130 Safari/537.36" }
+    post give_track_path, params: { event: "copy", label: "usd: Account number" }, headers: browser
+    assert_response :no_content
+    event = Ahoy::Event.where(name: "Give: copy").last
+    assert_equal "usd: Account number", event&.properties&.dig("label")
+
+    post give_track_path, params: { event: "anything_else", label: "x" }
+    assert_response :no_content
+    assert_equal 0, Ahoy::Event.where(name: "Give: anything_else").count
+  end
 end
