@@ -17,6 +17,12 @@ module Bots
       "faith"    => "Faith"
     }.freeze
 
+    WORK_TOPICS = {
+      "careers"    => "Careers & workplace",
+      "leadership" => "Leadership",
+      "business"   => "Startups & business"
+    }.freeze
+
     ALL = [
       Bot.new(key: "news", name: "Brethreign News", emoji: "📰", icon: "newspaper",
               tagline: "The day's stories from around the world",
@@ -27,6 +33,9 @@ module Bots
       Bot.new(key: "jobs", name: "Brethreign Jobs", emoji: "💼", icon: "briefcase",
               tagline: "Remote jobs open to people anywhere",
               daily_cap: 100, fresh_for: 14.days, topics: {}),
+      Bot.new(key: "work", name: "Brethreign Work", emoji: "📈", icon: "briefcase",
+              tagline: "Careers, leadership and the world of work",
+              daily_cap: 40, fresh_for: 4.days, topics: WORK_TOPICS),
       Bot.new(key: "courses", name: "Brethreign Learn", emoji: "🎓", icon: "graduationcap",
               tagline: "Free courses, scholarships and fellowships",
               daily_cap: 50, fresh_for: 30.days, topics: {})

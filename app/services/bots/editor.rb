@@ -20,6 +20,7 @@ module Bots
       "news" => "global general news: world affairs, politics, technology and AI, science and discoveries, health, business, food and faith. Prefer stories of wide international interest; keep a balance of regions and topics, never several picks about the same story.",
       "sports" => "general sport worldwide: football, basketball, cricket, tennis, athletics, rugby, F1 and more. Prefer results, big moments and inspiring stories; avoid transfer gossip and rumour.",
       "jobs" => "remote jobs open to people around the world. Prefer roles open to any country, with a clear employer and role. Skip roles that are only for one country unless clearly remote-friendly.",
+      "work" => "the world of work for professionals everywhere: careers, workplace trends, leadership and management, productivity, hiring, the future of work, entrepreneurship and small business, and African business and startups. Prefer practical, thoughtful pieces a working professional would learn from. Skip sales pitches, listicles of products, get-rich stories, celebrity CEO gossip, stock tips and pieces that are only about markets or share prices.",
       "courses" => "free learning: free courses, free certificates, scholarships, fellowships and grants open internationally. Skip paid-only courses and anything that is just a news article about education."
     }.freeze
 

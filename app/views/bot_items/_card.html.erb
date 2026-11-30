@@ -20,7 +20,7 @@
     <h3 class="fc-bot-title"><%= item.title %></h3>
     <% if item.detail_line %><p class="fc-bot-details"><%= item.detail_line %></p><% end %>
     <% if item.summary.present? %><p class="fc-bot-summary"><%= item.summary %></p><% end %>
-    <span class="fc-bot-read"><%= item.bot == "jobs" ? "View the job" : item.bot == "courses" ? "See the details" : "Read the story" %> ↗</span>
+    <span class="fc-bot-read"><%= item.bot == "jobs" ? "View the job" : item.bot == "courses" ? "See the details" : item.bot == "work" ? "Read the piece" : "Read the story" %> ↗</span>
   <% end %>
 
   <% if %w[jobs courses].include?(item.bot) %>
