@@ -32,6 +32,9 @@
         <%= link_to "Sign in", new_user_session_path, class: "welcome-btn welcome-btn-outline" %>
 
         <%= link_to "Look around first", root_path(browse: 1), class: "welcome-browse", data: { guest_gate_allow: true } %>
+        <%= link_to donation_path, class: "eg-give welcome-give", data: { guest_gate_allow: true } do %>
+          <%= render_icon("heart", classes: "eg-give-ico") %><span>Give to Brethreign</span>
+        <% end %>
       </div>
 
       <%= render "home/get_the_app" %>

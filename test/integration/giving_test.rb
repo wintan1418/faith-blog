@@ -43,18 +43,20 @@ class GivingTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_no_match "only admins can see", response.body
     assert_select "button.give-submit", count: 0 # no Paystack key: no card form
-    assert_select ".give-account h3", text: "Nigeria (Naira)"
-    assert_select ".give-account h3", text: "United States (US dollars)"
-    assert_select ".give-account-row dd span", text: "0241384038"
-    assert_select ".give-account-row dd span", text: "101019644"
-    assert_select ".give-account h3", text: "United Kingdom (British pounds)"
-    assert_select ".give-account-row dd span", text: "04-13-07"
-    assert_select ".give-account h3", text: "Europe (Euros)"
-    assert_select ".give-account-row dd span", text: "GB82CLJU04130735348916"
+    assert_select ".gv-tab", count: 4
+    assert_select ".gv-account h3", text: /Nigeria \(Naira\)/
+    assert_select ".gv-account h3", text: /United States \(US dollars\)/
+    assert_select ".gv-account h3", text: /United Kingdom \(British pounds\)/
+    assert_select ".gv-account h3", text: /Europe \(Euros\)/
+    %w[0241384038 214576492569 101019644 04-13-07 GB82CLJU04130735348916 CLJUGB21XXX].each do |value|
+      assert_select ".gv-field[data-copy-text-text-value=?] .gv-value", value, text: value
+    end
+    assert_select ".gv-copy-all", count: 4
     assert_match "founder's own accounts", response.body
-    assert_select ".give-raising h2", text: /\$27,500/
-    assert_select ".give-contact a[href=?]", user_path("wintan")
-    assert_select ".give-contact", text: /wintan1418@gmail.com/
+    assert_select ".gv-goal-amount", text: "$27,500"
+    assert_select ".gv-project", count: 3
+    assert_select ".gv-contacts a[href=?]", user_path("wintan")
+    assert_select ".gv-contacts [data-copy-text-text-value=?]", "wintan1418@gmail.com"
   end
 
   test "everyone can see it once public" do
