@@ -33,7 +33,7 @@
       <div class="lp-hero-copy">
         <p class="lp-eyebrow"><span></span>Free · No ads · Kind by design</p>
         <h1 id="lp-title" class="lp-title">Faith, work and life, <em>talked about kindly.</em></h1>
-        <p class="lp-lede">A calm community for believers and everyone who's curious. Read the Bible every day with a short prayer, talk about your work, family and wellbeing in Rooms, follow your church, and grow alongside people who share your values.</p>
+        <p class="lp-lede">A calm community for real conversations about work, family, money, wellbeing and faith. Join Rooms, grow in your career, discover good films and free courses, follow the communities you belong to, and read the Bible daily if you'd like.</p>
         <div class="lp-cta-row">
           <%= link_to new_user_registration_path, class: "lp-btn lp-btn-primary" do %>Create your free account <%= render_icon("arrowright", classes: "h-5 w-5") %><% end %>
           <%= link_to "Look around first", root_path(browse: 1), class: "lp-btn lp-btn-ghost" %>
@@ -59,7 +59,7 @@
       <div class="lp-hero-art" aria-hidden="true">
         <div class="lp-glow"></div>
         <div class="lp-phone lp-phone-back lp-phone-left"><%= image_tag "landing/scripture.jpg", alt: "" %></div>
-        <div class="lp-phone lp-phone-back lp-phone-right"><%= image_tag "landing/pray.jpg", alt: "" %></div>
+        <div class="lp-phone lp-phone-back lp-phone-right"><%= image_tag "landing/directory.jpg", alt: "" %></div>
         <div class="lp-phone lp-phone-front"><%= image_tag "landing/feed.jpg", alt: "" %></div>
       </div>
     </div>
@@ -79,11 +79,11 @@
   <section id="features" class="lp-section" aria-labelledby="lp-features-title">
     <div class="lp-wrap">
       <p class="lp-kicker">Everything in one kind place</p>
-      <h2 id="lp-features-title" class="lp-h2">Built for the whole of you, <em>not just Sunday.</em></h2>
+      <h2 id="lp-features-title" class="lp-h2">Built for the <em>whole of you.</em></h2>
       <div class="lp-features">
-        <article class="lp-feature"><span class="lp-feature-icon"><%= render_icon("breathe", classes: "h-6 w-6") %></span><h3>Breaths &amp; Rooms</h3><p>Share what's on your heart, ask honest questions, and join Rooms on work, family, money, wellbeing, sport and faith.</p></article>
-        <article class="lp-feature"><span class="lp-feature-icon"><%= render_icon("bookopen", classes: "h-6 w-6") %></span><h3>Bible &amp; prayer</h3><p>A chapter a day on the plan you choose, with a short prayer drawn from what you read and a streak to keep you going.</p></article>
-        <article class="lp-feature"><span class="lp-feature-icon"><%= render_icon("building", classes: "h-6 w-6") %></span><h3>Your church, close</h3><p>Follow churches, ministries and campus fellowships. Their news, events and prayer nights arrive in your feed.</p></article>
+        <article class="lp-feature"><span class="lp-feature-icon"><%= render_icon("breathe", classes: "h-6 w-6") %></span><h3>Breaths &amp; Rooms</h3><p>Share what's on your mind, ask honest questions, and join Rooms on work, family, money, wellbeing, sport and world news.</p></article>
+        <article class="lp-feature"><span class="lp-feature-icon"><%= render_icon("bookopen", classes: "h-6 w-6") %></span><h3>A daily reading habit</h3><p>A chapter a day on the plan you choose, with a short reflection and prayer, and a streak to keep you going.</p></article>
+        <article class="lp-feature"><span class="lp-feature-icon"><%= render_icon("building", classes: "h-6 w-6") %></span><h3>Your communities</h3><p>Follow the churches, businesses, campus groups and causes you belong to. Their news and events arrive in your feed.</p></article>
         <article class="lp-feature"><span class="lp-feature-icon"><%= render_icon("briefcase", classes: "h-6 w-6") %></span><h3>Grow at work</h3><p>A professional profile among believers, remote jobs, free courses and careers pieces from trusted sources.</p></article>
         <article class="lp-feature"><span class="lp-feature-icon"><%= render_icon("film", classes: "h-6 w-6") %></span><h3>Films worth watching</h3><p>Picks for families and for discernment, each with honest content notes and a question to think about.</p></article>
         <article class="lp-feature"><span class="lp-feature-icon"><%= render_icon("shieldcheck", classes: "h-6 w-6") %></span><h3>Safe by design</h3><p>No ads, no outrage algorithm, and every post checked by moderation. We never sell your data.</p></article>
@@ -129,9 +129,9 @@
   <section class="lp-section lp-band" aria-labelledby="lp-church-title">
     <div class="lp-wrap lp-split lp-split-rev">
       <div class="lp-split-copy">
-        <p class="lp-kicker">For churches, ministries and businesses</p>
-        <h2 id="lp-church-title" class="lp-h2">A home for your church, <em>free.</em></h2>
-        <p class="lp-text">Create a Page for your church, ministry, fellowship or business. Post as the Page, share events and prayer nights, and let your members find each other between Sundays. Verified Pages show a badge members can trust.</p>
+        <p class="lp-kicker">For businesses, churches and communities</p>
+        <h2 id="lp-church-title" class="lp-h2">A home for your community, <em>free.</em></h2>
+        <p class="lp-text">Create a Page for your business, church, school, campus group or cause. Post as the Page, share news and events, and let your people find each other all week. Verified Pages show a badge people can trust.</p>
         <%= link_to new_user_registration_path, class: "lp-link" do %>Create a free Page <%= render_icon("arrowright", classes: "h-4 w-4") %><% end %>
       </div>
       <div class="lp-split-art" aria-hidden="true">
@@ -173,13 +173,16 @@
     </div>
   </section>
 
-  <section class="lp-section" aria-labelledby="lp-faith-title">
-    <div class="lp-wrap lp-faith">
-      <p class="lp-kicker">What we believe</p>
-      <h2 id="lp-faith-title" class="lp-quote">“For the word of God, and for the testimony of Jesus Christ.”</h2>
-      <p class="lp-quote-ref">Revelation 1:9</p>
-      <p class="lp-text lp-center">Brethreign stands on the Bible as God's Word and on Jesus Christ, the Son of God and Eternal Life. Honest questions and people still seeking are welcome, because Jesus welcomed them too.</p>
-      <%= link_to about_path, class: "lp-link" do %>About Brethreign <%= render_icon("arrowright", classes: "h-4 w-4") %><% end %>
+  <section class="lp-section" aria-labelledby="lp-values-title">
+    <div class="lp-wrap">
+      <p class="lp-kicker">What we stand for</p>
+      <h2 id="lp-values-title" class="lp-h2">A better kind of <em>social network.</em></h2>
+      <div class="lp-values">
+        <div><h3>Kindness first</h3><p>Disagree with ideas, not people. Insults, hate and pile-ons don't belong here.</p></div>
+        <div><h3>Real over viral</h3><p>No outrage algorithm and no endless scroll. Your feed shows what you follow and what helps.</p></div>
+        <div><h3>Faith at the centre, everyone welcome</h3><p>Brethreign is built on Christian values, and anyone who joins the conversation kindly is welcome.</p></div>
+      </div>
+      <p class="lp-center lp-values-link"><%= link_to about_path, class: "lp-link" do %>About Brethreign <%= render_icon("arrowright", classes: "h-4 w-4") %><% end %></p>
     </div>
   </section>
 
