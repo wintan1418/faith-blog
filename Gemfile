@@ -106,3 +106,5 @@ gem "rqrcode", "~> 2.2" # QR codes on the digital business card
 gem "rotp", "~> 6.3" # authenticator-app codes for two-step sign-in
 
 gem "ahoy_matey", "~> 5.5"
+
+gem "rack-attack", "~> 6.8"

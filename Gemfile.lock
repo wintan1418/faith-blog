@@ -329,6 +329,8 @@ GEM
     raabro (1.4.0)
     racc (1.8.1)
     rack (3.2.8)
+    rack-attack (6.8.0)
+      rack (>= 1.0, < 4)
     rack-protection (4.2.2)
       base64 (>= 0.1.0)
       logger (>= 1.6.0)
@@ -534,6 +536,7 @@ DEPENDENCIES
   pg_search (~> 2.3)
   propshaft
   puma (>= 5.0)
+  rack-attack (~> 6.8)
   rails (~> 8.1.0)
   rotp (~> 6.3)
   rqrcode (~> 2.2)

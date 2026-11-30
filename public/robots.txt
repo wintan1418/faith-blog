@@ -11,8 +11,31 @@ Disallow: /circles
 Disallow: /users/password
 Disallow: /rails/
 
-# OpenAI's training crawler. OAI-SearchBot (ChatGPT search) is still allowed above.
+# AI training crawlers and SEO scrapers. Search engines that send people here
+# (Googlebot, Bingbot, DuckDuckBot, OAI-SearchBot for ChatGPT search) are still allowed above.
 User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: anthropic-ai
+User-agent: CCBot
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: Bytespider
+User-agent: Amazonbot
+User-agent: meta-externalagent
+User-agent: cohere-ai
+User-agent: AI2Bot
+User-agent: Diffbot
+User-agent: ImagesiftBot
+User-agent: Timpibot
+User-agent: omgili
+User-agent: PetalBot
+User-agent: AhrefsBot
+User-agent: SemrushBot
+User-agent: MJ12bot
+User-agent: DotBot
+User-agent: DataForSeoBot
+User-agent: BLEXBot
+User-agent: Barkrowler
 Disallow: /
 
 Sitemap: https://brethreign.com/sitemap.xml
