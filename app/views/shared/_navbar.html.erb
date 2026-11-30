@@ -92,6 +92,9 @@
           <% end %>
         </button>
 
+        <%= link_to donation_path, class: "eg-give#{' is-active' if request.path.in?(%w[/donation /give])}", title: "Give to Brethreign", aria: { label: "Give to Brethreign" }, data: { guest_gate_allow: true } do %>
+          <%= render_icon("heart", classes: "eg-give-ico") %><span class="eg-give-label">Give</span>
+        <% end %>
         <button type="button"
                 class="eg-breathe fc-compose-btn"
                 data-native-action="compose"
@@ -222,10 +225,13 @@
           </div>
         </div>
       <% else %>
-        <button type="button" class="eg-round" title="Toggle dark mode" aria-label="Toggle dark mode" data-controller="theme" data-action="theme#toggle" data-guest-gate-allow>
+        <button type="button" class="eg-round eg-guest-theme" title="Toggle dark mode" aria-label="Toggle dark mode" data-controller="theme" data-action="theme#toggle" data-guest-gate-allow>
           <span data-theme-target="lightIcon"><%= render_icon("moon", classes: "eg-round-ico") %></span>
           <span data-theme-target="darkIcon" class="hidden"><%= render_icon("sun", classes: "eg-round-ico") %></span>
         </button>
+        <%= link_to donation_path, class: "eg-give#{' is-active' if request.path.in?(%w[/donation /give])}", title: "Give to Brethreign", aria: { label: "Give to Brethreign" }, data: { guest_gate_allow: true } do %>
+          <%= render_icon("heart", classes: "eg-give-ico") %><span class="eg-give-label">Give</span>
+        <% end %>
         <%= link_to "Sign In", new_user_session_path, class: "eg-signin" %>
         <%= link_to "Join", new_user_registration_path, class: "eg-breathe eg-join" %>
       <% end %>

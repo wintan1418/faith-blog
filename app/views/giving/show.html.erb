@@ -3,21 +3,19 @@
 <% open = Donation.payments_open? %>
 <% cur = @donation.currency %>
 
-<div class="give-page" data-controller="giving" data-giving-currencies-value="<%= Donation::CURRENCIES.to_json %>">
+<div class="give-page" data-guest-gate-allow<% if open %> data-controller="giving" data-giving-currencies-value="<%= Donation::CURRENCIES.to_json %>"<% end %>>
   <% unless Donation.public? %>
     <p class="give-preview"><%= render_icon("shield", classes: "h-4 w-4") %> Preview: only admins can see this page.</p>
   <% end %>
 
+  <% if open %>
   <header class="give-hero">
     <span class="give-kicker"><%= render_icon("handheart", classes: "h-4 w-4") %> Support Brethreign</span>
     <h1 class="give-title">Keep this a safe home for believers</h1>
     <p class="give-lede">Brethreign has no ads and never sells your data. Your gift keeps it that way, and keeps it free for every brother and sister who needs a place to pray, share and be encouraged.</p>
   </header>
 
-  <%= render "giving/raising" %>
-
   <div class="give-grid">
-    <% if open %>
     <%= form_with model: @donation, url: give_path, method: :post, class: "give-card", data: { turbo: false } do |f| %>
       <% if @donation.errors.any? %>
         <div class="give-errors" role="alert"><%= @donation.errors.full_messages.to_sentence %></div>
@@ -71,9 +69,6 @@
       </button>
       <p class="give-secure"><%= render_icon("shield", classes: "h-4 w-4") %> Payments are processed securely by Paystack. We never see your card.</p>
     <% end %>
-    <% else %>
-      <div class="give-card"><%= render "giving/transfer" %></div>
-    <% end %>
 
     <aside class="give-where">
       <h2 class="give-where-title">Where your gift goes</h2>
@@ -84,7 +79,6 @@
         <li><span class="give-list-icon"><%= render_icon("handheart", classes: "h-5 w-5") %></span><span><strong>The people behind it.</strong> Our developers, moderators and media team serve as volunteers today. Your gift helps us pay them fairly for their work.</span></li>
         <li><span class="give-list-icon"><%= render_icon("users", classes: "h-5 w-5") %></span><span><strong>Free for everyone.</strong> No ads, no paywall, no selling your data. Ever.</span></li>
       </ul>
-      <%= render "giving/contact" %>
       <div class="give-promise">
         <h3><%= render_icon("mail", classes: "h-4 w-4") %> You'll hear back from us</h3>
         <p>Every gift is thanked and receipted. Givers also receive a short update on what their gifts made possible: what we built, who we paid, and what's next.</p>
@@ -92,4 +86,7 @@
       <blockquote class="give-verse">"Each of you should give what you have decided in your heart to give, not reluctantly or under compulsion, for God loves a cheerful giver."<cite>2 Corinthians 9:7</cite></blockquote>
     </aside>
   </div>
+  <% else %>
+    <%= render "giving/transfer_page" %>
+  <% end %>
 </div>

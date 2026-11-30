@@ -37,6 +37,7 @@ Rails.application.routes.draw do
   # Static pages
   get "about", to: "pages#about"
   get "give", to: "giving#show", as: :give
+  get "donation", to: "giving#show", as: :donation # the same page; the header's Give button links here
   post "give", to: "giving#create"
   get "give/thanks", to: "giving#thanks", as: :give_thanks
   post "give/webhook", to: "giving#webhook", as: :give_webhook

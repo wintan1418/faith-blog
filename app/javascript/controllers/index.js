@@ -118,6 +118,9 @@ application.register("frame-refresh", FrameRefreshController)
 import GifPickerController from "./gif_picker_controller"
 application.register("gif-picker", GifPickerController)
 
+import GiveAccountsController from "./give_accounts_controller"
+application.register("give-accounts", GiveAccountsController)
+
 import GivingController from "./giving_controller"
 application.register("giving", GivingController)
 
