@@ -75,7 +75,9 @@ module Bots
       results = d.dig("watch/providers", "results") || {}
       REGIONS.each do |region|
         names = Array(results.dig(region, "flatrate")).map { |p| p["provider_name"] }
-                     .reject { |n| n.match?(/with ads|channel|amazon channel/i) }.uniq.first(2)
+                     .reject { |n| n.match?(/with ads|channel|amazon channel/i) }.uniq
+        # "Paramount Plus" and "Paramount Plus Premium" are one service.
+        names = names.reject { |n| names.any? { |other| other != n && n.start_with?(other) } }.first(2)
         return names.join(", ") if names.any?
       end
       nil
