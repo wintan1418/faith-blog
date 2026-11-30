@@ -8,6 +8,47 @@
   <%= button_to "Fetch now", admin_refresh_bots_path(bot: @bot_filter), class: "fc-btn fc-btn-primary" %>
 </div>
 
+<section id="screen-queue" class="mb-8">
+  <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+    <h2 class="text-base font-extrabold text-[var(--fc-ink)]">🎬 Screen picks waiting for review (<%= @screen_queue.size %>)</h2>
+    <%= button_to "Find new picks", admin_refresh_bots_path(bot: "screen"), class: "fc-btn" %>
+  </div>
+  <% unless Bots::Tmdb.configured? %>
+    <p class="mb-3 text-sm admin-inline-alert">TMDB isn't set up yet: add TMDB_READ_TOKEN to the app's environment.</p>
+  <% end %>
+  <details class="mb-3">
+    <summary class="cursor-pointer text-sm font-bold">Add a title by name</summary>
+    <%= form_with url: admin_add_screen_pick_path, class: "mt-2 grid gap-2 sm:grid-cols-2" do %>
+      <%= text_field_tag :name, nil, placeholder: "e.g. The Six Triple Eight", required: true, class: "rounded-lg border p-2", "aria-label": "Title" %>
+      <%= text_field_tag :year, nil, placeholder: "Year (optional)", class: "rounded-lg border p-2", "aria-label": "Year" %>
+      <%= select_tag :kind, options_for_select([ [ "Film", "movie" ], [ "Series", "tv" ] ]), class: "rounded-lg border p-2", "aria-label": "Film or series" %>
+      <%= select_tag :topic, options_for_select(Bots::Catalog::SCREEN_TOPICS.invert), class: "rounded-lg border p-2", "aria-label": "Category" %>
+      <%= text_area_tag :summary, nil, placeholder: "Post text (optional, you can edit it in review)", rows: 2, class: "rounded-lg border p-2 sm:col-span-2", "aria-label": "Post text" %>
+      <%= submit_tag "Look up and add", class: "fc-btn fc-btn-primary sm:col-span-2" %>
+    <% end %>
+  </details>
+  <ul class="fc-cms-list">
+    <% @screen_queue.each do |item| %>
+      <li class="fc-cms-row" style="align-items:flex-start">
+        <% if item.image_url.present? %><img src="<%= item.image_url %>" alt="" width="70" height="105" style="border-radius:8px;object-fit:cover;flex:none" loading="lazy" referrerpolicy="no-referrer"><% end %>
+        <%= form_with url: admin_review_bot_item_path(item), method: :patch, class: "fc-cms-body grid gap-2" do %>
+          <p class="text-base font-extrabold text-[var(--fc-ink)]"><%= link_to item.title, https_href(item.url), target: "_blank", rel: "noopener noreferrer" %></p>
+          <p class="fc-cms-meta"><%= [ item.screen_meta, item.where_to_watch ].compact.join(" · ") %></p>
+          <%= select_tag :topic, options_for_select(Bots::Catalog::SCREEN_TOPICS.invert, item.topic), class: "rounded-lg border p-2", id: "topic_#{item.id}", "aria-label": "Category" %>
+          <%= text_area_tag :summary, item.summary, rows: 3, class: "rounded-lg border p-2", id: "summary_#{item.id}", "aria-label": "Post text" %>
+          <%= text_area_tag :content_notes, item.content_notes, rows: 2, placeholder: "Content notes", class: "rounded-lg border p-2", id: "notes_#{item.id}", "aria-label": "Content notes" %>
+          <%= text_area_tag :discernment, item.discernment, rows: 2, placeholder: "Think about…", class: "rounded-lg border p-2", id: "think_#{item.id}", "aria-label": "Discernment note" %>
+          <div class="flex gap-2">
+            <%= button_tag "Approve and post", name: :decision, value: "approve", class: "fc-btn fc-btn-primary" %>
+            <%= button_tag "Skip", name: :decision, value: "skip", class: "fc-btn" %>
+          </div>
+        <% end %>
+      </li>
+    <% end %>
+    <% if @screen_queue.empty? %><li class="fc-cms-row"><p class="fc-cms-text">Nothing waiting. Find new picks or add a title by name.</p></li><% end %>
+  </ul>
+</section>
+
 <h2 class="mb-2 text-base font-extrabold text-[var(--fc-ink)]">Sources</h2>
 <ul class="fc-cms-list mb-8">
   <% @sources.each do |s| %>

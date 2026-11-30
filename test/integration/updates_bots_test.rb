@@ -237,7 +237,7 @@ class UpdatesBotsTest < ActionDispatch::IntegrationTest
     sign_in @ada
 
     patch settings_updates_path, params: { bots: %w[jobs courses] }
-    assert_equal %w[news sports work], @ada.reload.hidden_bots
+    assert_equal %w[news sports work screen], @ada.reload.hidden_bots
     follow_redirect!
     assert_select ".fc-bot-title", text: "Support Engineer"
     assert_select ".fc-bot-title", text: "Water on a distant moon", count: 0

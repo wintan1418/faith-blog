@@ -46,6 +46,10 @@ production:
     class: BotsRefreshJob
     schedule: every hour at minute 7
 
+  screen_scout:
+    class: ScreenScoutJob
+    schedule: every monday at 9am
+
   moderation_backlog_sweep:
     class: ModerationBacklogSweepJob
     schedule: every 5 minutes

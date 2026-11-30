@@ -99,7 +99,7 @@ class FeedController < ApplicationController
     current_user.dismiss_card!("updates-intro") # they've found it; the banner can go
     @pinned_posts = []
     @bot_filter = Bots::Catalog.find(params[:bot])&.key
-    @topic_filter = params[:topic] if @bot_filter == "news" && Bots::Catalog::NEWS_TOPICS.key?(params[:topic])
+    @topic_filter = params[:topic] if @bot_filter && Bots::Catalog.fetch(@bot_filter).topics.key?(params[:topic])
 
     scope = BotItem.live.includes(:bot_source).newest
     scope = @bot_filter ? scope.where(bot: @bot_filter) : scope.where.not(bot: current_user.hidden_bots)
@@ -175,7 +175,7 @@ class FeedController < ApplicationController
   end
 
   # Work bot pieces shown on the main feed, between members' breaths.
-  FEED_BOTS = %w[work].freeze
+  FEED_BOTS = %w[work screen].freeze
   FEED_BOT_EVERY = 8 # once in a while: one piece after every eight breaths
   FEED_BOT_FRESH = 3.days
 

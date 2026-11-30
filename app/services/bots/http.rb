@@ -15,7 +15,7 @@ module Bots
 
     module_function
 
-    def get(url, accept: "*/*", redirects: MAX_REDIRECTS)
+    def get(url, accept: "*/*", redirects: MAX_REDIRECTS, headers: {})
       uri = URI.parse(url)
       raise Error, "not https: #{url}" unless uri.is_a?(URI::HTTPS)
       raise Error, "private host: #{uri.host}" if private_host?(uri.host)
@@ -28,13 +28,14 @@ module Bots
       request = Net::HTTP::Get.new(uri)
       request["User-Agent"] = USER_AGENT
       request["Accept"] = accept
+      headers.each { |name, value| request[name] = value }
 
       body = +""
       http.request(request) do |response|
         case response
         when Net::HTTPRedirection
           raise Error, "too many redirects" if redirects.zero?
-          return get(URI.join(url, response["location"]).to_s, accept: accept, redirects: redirects - 1)
+          return get(URI.join(url, response["location"]).to_s, accept: accept, redirects: redirects - 1, headers: headers)
         when Net::HTTPSuccess
           response.read_body do |chunk|
             body << chunk

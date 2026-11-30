@@ -426,6 +426,8 @@ Rails.application.routes.draw do
     post "bots/refresh", to: "bots#refresh", as: :refresh_bots
     patch "bots/sources/:id/toggle", to: "bots#toggle_source", as: :toggle_bot_source
     patch "bots/items/:id/toggle", to: "bots#toggle_item", as: :toggle_bot_item
+    patch "bots/items/:id/review", to: "bots#review", as: :review_bot_item
+    post "bots/screen", to: "bots#add_screen", as: :add_screen_pick
     resources :users do
       member do
         post :suspend
