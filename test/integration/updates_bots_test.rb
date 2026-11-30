@@ -210,9 +210,15 @@ class UpdatesBotsTest < ActionDispatch::IntegrationTest
     assert_select ".fc-bot-read", text: /Read the piece/
   end
 
-  test "now and then a Work piece appears in the main feed, between breaths" do
+  test "the main feed mixes in a piece every 2 or 3 breaths, the bots taking turns" do
     work = BotSource.create!(bot: "work", topic: "careers", name: "Example Work", url: "https://work.example.org/rss")
+    tech = BotSource.create!(bot: "news", topic: "tech", name: "Example Tech", url: "https://tech.example.org/rss")
+    screen = BotSource.create!(bot: "screen", name: "TMDB", url: "https://api.themoviedb.org/3/", format: "tmdb")
     item_for(work, title: "Five habits of calm teams")
+    item_for(tech, title: "A new AI model for doctors")
+    item_for(@learn, title: "Free course: Intro to Python")
+    item_for(screen, title: "The Six Triple Eight")
+    item_for(@news, title: "Water on a distant moon") # science news stays in Updates only
     author = User.create!(username: "breath_writer", email: "bw@example.com", password: @pass, password_confirmation: @pass)
     10.times do |i|
       Post.create!(user: author, content: "Breath number #{i}", status: :published, kind: :breath,
@@ -221,12 +227,14 @@ class UpdatesBotsTest < ActionDispatch::IntegrationTest
     sign_in @ada
 
     get feed_path
-    assert_select "#feed_list .fc-bot-card .fc-bot-title", text: "Five habits of calm teams"
-    cards = css_select("#feed_list > article")
-    position = cards.index { |c| c["class"].to_s.include?("fc-bot-card") }
-    assert_equal FeedController::FEED_BOT_EVERY, position, "the piece comes after eight breaths, never at the top"
+    cards = css_select("#feed_list > article").to_a
+    bots = cards.each_index.select { |i| cards[i]["class"].to_s.include?("fc-bot-card") }
+    assert_equal [ 2, 6, 9, 13 ], bots, "breath, breath, piece, then three breaths, piece, two breaths, piece…"
+    titles = bots.map { |i| cards[i].at_css(".fc-bot-title").text.strip }
+    assert_equal [ "Five habits of calm teams", "A new AI model for doctors", "Free course: Intro to Python", "The Six Triple Eight" ], titles
+    assert_select "#feed_list .fc-bot-title", text: "Water on a distant moon", count: 0
 
-    @ada.update_column(:hidden_bots, [ "work" ])
+    @ada.update_column(:hidden_bots, %w[work news courses screen])
     get feed_path
     assert_select "#feed_list .fc-bot-card", count: 0
   end
