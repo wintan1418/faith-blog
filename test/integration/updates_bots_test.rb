@@ -199,13 +199,24 @@ class UpdatesBotsTest < ActionDispatch::IntegrationTest
     assert_select ".fc-bot-card", 0
   end
 
+  test "the Work bot posts careers and leadership pieces in Updates" do
+    work = BotSource.create!(bot: "work", topic: "leadership", name: "Example Business School", url: "https://work.example.org/rss")
+    item_for(work, title: "How good managers run calm Monday meetings")
+    sign_in @ada
+
+    get feed_updates_path(bot: "work")
+    assert_select ".fc-bot-name", text: /Brethreign Work/
+    assert_select ".fc-bot-topic", text: "Leadership"
+    assert_select ".fc-bot-read", text: /Read the piece/
+  end
+
   test "members choose which bots they see" do
     item_for(@news, title: "Water on a distant moon")
     item_for(@jobs, title: "Support Engineer")
     sign_in @ada
 
     patch settings_updates_path, params: { bots: %w[jobs courses] }
-    assert_equal %w[news sports], @ada.reload.hidden_bots
+    assert_equal %w[news sports work], @ada.reload.hidden_bots
     follow_redirect!
     assert_select ".fc-bot-title", text: "Support Engineer"
     assert_select ".fc-bot-title", text: "Water on a distant moon", count: 0
