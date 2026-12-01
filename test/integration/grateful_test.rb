@@ -85,11 +85,23 @@ class GratefulTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "the feed shows today's prompt in December" do
+  test "the feed's Happening now row: Grateful waits for you, then shows a tick" do
     travel_to Time.zone.local(2026, 12, 2, 12) do
       sign_in @me
       get feed_path
-      assert_select "[data-testid=grateful-feed-card]", text: /What are you grateful for today/
+      assert_select "[data-testid=happening-now]" do
+        assert_select "a.hn-item.is-grateful.is-todo[href=?]", grateful_path(anchor: "today")
+        assert_select "a.hn-item.is-grateful .hn-sub", text: "Day 2"
+        assert_select "a.hn-item.is-advent[href=?]", advent_path(day: 2)
+        assert_select "a.hn-item.is-give"
+      end
+      GratitudeEntry.post!(user: @me, day: 2, body: "family")
+      get feed_path
+      assert_select "a.hn-item.is-grateful:not(.is-todo) .hn-check"
+    end
+    travel_to Time.zone.local(2027, 1, 3, 12) do
+      get feed_path
+      assert_select "[data-testid=happening-now]", count: 0
     end
   end
 end
