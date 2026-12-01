@@ -19,6 +19,17 @@ class EmojiPickerPhoneTest < ApplicationSystemTestCase
 
   teardown { Warden.test_reset! }
 
+  # login_as signs in on the browser's next request; a stray request left over
+  # from the previous test (a poll, a stream) can take it first and leave this
+  # one signed out. Sign in again if the page asked for it.
+  def visit_signed_in(path)
+    visit path
+    return unless page.has_current_path?(new_user_session_path, wait: 0)
+
+    login_as @me, scope: :user
+    visit path
+  end
+
   def picker_rect(scope)
     page.evaluate_script("(() => { const r = document.querySelector('#{scope} [data-emoji-picker-target=\"picker\"]').getBoundingClientRect(); return [r.left, r.right, r.top, r.bottom, window.innerWidth] })()")
   end
@@ -28,7 +39,7 @@ class EmojiPickerPhoneTest < ApplicationSystemTestCase
   end
 
   test "Breath composer: the picker is fully on screen, and tapping the text box closes it" do
-    visit feed_path
+    visit_signed_in feed_path
     first("[data-action='click->composer-modal#open']", visible: :all).execute_script("this.click()")
     scope = ".eg-cmp-scope"
     find("#{scope} [data-emoji-picker-target='button']").click
@@ -43,7 +54,7 @@ class EmojiPickerPhoneTest < ApplicationSystemTestCase
 
   test "Inbox composer: tapping the message box closes the picker" do
     chat = Conversation.find_or_create_between!(@me, create_member("emoji_friend"))
-    visit conversation_path(chat)
+    visit_signed_in conversation_path(chat)
     scope = ".msg-compose"
     find("#{scope} [data-emoji-picker-target='button']").click
     assert_selector "#{scope} [data-emoji-picker-target='picker']:not(.hidden)", visible: :all
