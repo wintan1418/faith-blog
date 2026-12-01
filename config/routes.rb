@@ -415,6 +415,7 @@ Rails.application.routes.draw do
       end
     end
     get "online", to: "online#index", as: :online
+    get "joins", to: "joins#index", as: :joins # where new members join from
     get "bots", to: "bots#index", as: :bots
     get "trailer", to: "trailers#show", as: :trailer
     get "search-insights", to: "search_insights#show", as: :search_insights
