@@ -55,6 +55,7 @@ Rails.application.routes.draw do
   get "feed/threads",   to: "feed#threads"
   get "feed/updates",   to: "feed#updates"
   get "picks/:id", to: "bot_items#show", as: :bot_item_page # a shared bot pick
+  get "advent", to: "advent#show", as: :advent # Advent on Brethreign, a door a day in December
   get "feed/new_posts", to: "feed#new_posts", as: :feed_new_posts
 
   # Feedback surveys (Admin → Feedback): the survey page from the alert, and
