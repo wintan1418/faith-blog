@@ -55,6 +55,11 @@ production:
     class: DailyPicksJob
     schedule: every day at 6am Africa/Lagos
 
+  # Topic of the day from the official Brethreign page.
+  daily_topic:
+    class: DailyTopicJob
+    schedule: every day at 10am Africa/Lagos
+
   moderation_backlog_sweep:
     class: ModerationBacklogSweepJob
     schedule: every 5 minutes
