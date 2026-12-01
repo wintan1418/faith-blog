@@ -385,9 +385,15 @@ class ShareSheet {
     return Promise.all(this.canvases.map(async (canvas, i) => new File([await canvasToBlob(canvas)], this.fileName(i), { type: "image/png" })))
   }
 
+  // What goes with a shared picture: never undefined (the Android bridge turns
+  // a missing value into the word "undefined").
+  shareText() {
+    return this.data.share_text || [ plainText(this.data.title || ""), this.data.link ].filter(Boolean).join("\n")
+  }
+
   async shareAll() {
     if (this.videoMode) return this.shareVideo()
-    const text = this.data.share_text
+    const text = this.shareText()
     try {
       if (this.native?.shareImage) {
         if (this.canvases.length > 1 && this.native.shareImages) {
@@ -415,9 +421,9 @@ class ShareSheet {
     const canvas = this.canvases[i]
     if (!canvas) return
     try {
-      if (this.native?.shareImage) return this.native.shareImage(canvas.toDataURL("image/png"), this.data.share_text)
+      if (this.native?.shareImage) return this.native.shareImage(canvas.toDataURL("image/png"), this.shareText())
       const file = new File([await canvasToBlob(canvas)], this.fileName(i), { type: "image/png" })
-      if (this.canShareFiles([file])) return await navigator.share({ files: [file], text: this.data.share_text })
+      if (this.canShareFiles([file])) return await navigator.share({ files: [file], text: this.shareText() })
       this.save(file, file.name)
     } catch (error) {
       if (error?.name !== "AbortError") this.setStatus("Couldn't share that card.")
@@ -427,7 +433,7 @@ class ShareSheet {
   async shareVideo() {
     const video = this.video
     if (!video) return
-    const text = this.data.share_text
+    const text = this.shareText()
     try {
       if (this.nativeVideo) {
         this.setStatus("Opening the share sheet…")
@@ -449,7 +455,7 @@ class ShareSheet {
   }
 
   async sendVideoToApp(video) {
-    await sendVideoToApp(video.blob, video.type, this.data.share_text)
+    await sendVideoToApp(video.blob, video.type, this.shareText())
   }
 
   async downloadAll() {

@@ -178,6 +178,9 @@ export default class extends Controller {
       author: anonymous ? { anonymous: true, name: "Anonymous" } : { anonymous: false, name: author, username: author, initial: author.charAt(0).toUpperCase() },
       title: this.titleValue,
       text: this.snippetValue,
+      // The words that go with the picture (without them the Android app's
+      // share bridge received undefined and shared the word "undefined").
+      share_text: [ this.titleValue, this.urlValue ].filter(Boolean).join("\n"),
       truncated: false,
       image: this.imageValue ? { fallback: this.imageValue } : null,
       counts: null,
