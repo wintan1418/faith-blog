@@ -491,11 +491,10 @@ html body a.hn-item, html body a.hn-item:visited { flex: none; width: 72px; disp
 .hn-ring { position: relative; width: 62px; height: 62px; border-radius: 50%; padding: 3px; background: var(--hn-ring, var(--fc-line)); }
 .hn-face { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%; border: 3px solid var(--fc-bg, #fff); background: var(--hn-face, var(--fc-surface)); color: var(--hn-ink, var(--fc-ink)); }
 .hn-num { font-family: "Instrument Serif", Fraunces, Georgia, serif; font-size: 26px; line-height: 1; font-weight: 400; }
-.hn-emoji { font-size: 24px; line-height: 1; }
 .hn-check { position: absolute; right: -2px; bottom: -2px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: #0e5c43; color: #fffdf7; font-size: 12px; font-weight: 900; border: 2px solid var(--fc-bg, #fff); }
 .hn-item.is-todo .hn-ring::after { content: ""; position: absolute; right: 1px; top: 1px; width: 13px; height: 13px; border-radius: 50%; background: #b3122e; border: 2px solid var(--fc-bg, #fff); }
 html body .hn-label { font-size: 12.5px; font-weight: 800; line-height: 1.1; color: var(--fc-ink) !important; }
 html body .hn-sub { font-size: 11px; line-height: 1.1; color: var(--fc-muted) !important; white-space: nowrap; }
 .hn-item.is-advent { --hn-ring: conic-gradient(#b3122e, #e9b44c, #3cdb9d, #b3122e); --hn-face: #b3122e; --hn-ink: #fffdf7; }
-.hn-item.is-grateful { --hn-ring: conic-gradient(#e9b44c, #ffd27a, #d99a2b, #e9b44c); --hn-face: #0b2a1e; }
+.hn-item.is-grateful { --hn-ring: conic-gradient(#e9b44c, #ffd27a, #d99a2b, #e9b44c); --hn-face: #0b2a1e; --hn-ink: #e9b44c; }
 .hn-item.is-give { --hn-ring: linear-gradient(135deg, #f6d58e, #e9b44c); --hn-face: #fff6e2; --hn-ink: #8a5a12; }
