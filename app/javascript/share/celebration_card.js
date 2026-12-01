@@ -401,7 +401,8 @@ export class CardSheet {
 
   async share() {
     if (!this.canvas) return
-    const text = this.data.share_text
+    // Never undefined: the Android bridge would share the word "undefined".
+    const text = this.data.share_text || [ this.data.title, this.data.link ].filter(Boolean).join("\n")
     try {
       if (this.native?.shareImage) return this.native.shareImage(this.canvas.toDataURL("image/png"), text)
       const file = new File([await canvasToBlob(this.canvas)], this.fileName(), { type: "image/png" })

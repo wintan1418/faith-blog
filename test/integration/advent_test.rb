@@ -56,6 +56,7 @@ class AdventTest < ActionDispatch::IntegrationTest
       assert_equal 2, card["day"]
       assert_equal "23 days to Christmas", card["countdown"]
       assert_includes card["link"], "ref=advent_ref"
+      assert_match(/\AAdvent door 2 .*Today's kind act: .*ref=advent_ref\z/m, card["share_text"])
     end
     assert File.exist?(Rails.root.join("public/og/advent/door-24.jpg"))
   end
