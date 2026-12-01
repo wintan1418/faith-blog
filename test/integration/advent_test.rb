@@ -1,0 +1,48 @@
+# frozen_string_literal: true
+
+require "test_helper"
+
+# Advent on Brethreign: one door a day from 1 December, each with a verse,
+# a carol and a kind act; future doors stay shut.
+class AdventTest < ActionDispatch::IntegrationTest
+  include Devise::Test::IntegrationHelpers
+
+  test "24 doors, each complete" do
+    assert_equal 24, Advent.doors.size
+    assert Advent.doors.all? { |d| d.ref.present? && d.verse.present? && d.carol.present? && d.act.present? }
+    assert_equal "John 3:16", Advent.door(24).ref
+  end
+
+  test "doors open one a day; later doors can't be peeked at" do
+    travel_to Time.zone.local(2026, 12, 3, 12) do
+      get advent_path
+      assert_response :success
+      assert_select "a.adv-door", count: 3
+      assert_select "span.adv-door.is-locked", count: 21
+      assert_select ".adv-badge", text: /Door 3/
+      assert_select ".adv-row", text: /O Little Town of Bethlehem/
+
+      get advent_path(day: 1)
+      assert_select ".adv-verse", text: /For unto us a child is born/
+
+      get advent_path(day: 20)
+      assert_select ".adv-badge", text: /Door 3/, msg: "a future door shows today's instead"
+    end
+  end
+
+  test "the feed opens with today's door on the web, and the app strip links to it" do
+    member = User.create!(username: "advent_member", email: "adv@example.com", password: SecureRandom.base58(16))
+    sign_in member
+    travel_to Time.zone.local(2026, 12, 5, 12) do
+      get feed_path
+      assert_select "a.adv-feed[href=?]", advent_path(day: 5)
+      get feed_path, headers: { "User-Agent" => "Brethreign/1.0.14; Hotwire Native Android; Turbo Native Android" }
+      assert_select "a.adv-feed", count: 0
+      assert_select "a.xmas-strip[href=?]", advent_path(day: 5)
+    end
+    travel_to Time.zone.local(2026, 12, 26, 12) do
+      get feed_path
+      assert_select "a.adv-feed", count: 0
+    end
+  end
+end
