@@ -189,8 +189,7 @@
         </div>
       </section>
 
-      <%= render "advent/feed_card" unless hotwire_native_app? %>
-      <%= render "grateful/feed_card" %>
+      <%= render "feed/happening" %>
       <%= render "daily_bible/card", habit: @bible_habit, readers: @bible_readers if @bible_habit %>
 
       <%# Phones and the apps: the left rail's "Your walk" as a strip (hidden on computers). %>

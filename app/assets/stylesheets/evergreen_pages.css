@@ -386,15 +386,6 @@ html body .adv-share, html body a.adv-share:visited { display: inline-flex; gap:
 html body .adv-share.is-ghost, html body a.adv-share.is-ghost:visited { background: transparent; color: var(--fc-accent); border: 1.5px solid var(--fc-accent); }
 @media (max-width: 420px) { .adv-door { font-size: 16px; } .adv-verse { font-size: 21px; } }
 
-html body a.adv-feed, html body a.adv-feed:visited { display: flex; align-items: center; gap: 12px; margin: 0 0 10px; padding: 12px 14px; border-radius: 18px; background: linear-gradient(120deg, #0b2a1e, #134a35); color: #f5f1e6; text-decoration: none; }
-.adv-feed-door { flex: none; width: 48px; height: 54px; border-radius: 11px; background: #b3122e; border: 2px dashed #f6d58e; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #fffdf7; }
-.adv-feed-door small { font: 700 9px ui-monospace, monospace; letter-spacing: .1em; }
-.adv-feed-door b { font-size: 22px; line-height: 1; }
-.adv-feed-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; flex: 1; }
-html body .adv-feed-text small { font: 700 10px ui-monospace, monospace; letter-spacing: .14em; color: #e9b44c !important; }
-html body .adv-feed-text strong { font-size: 16px; color: #f5f1e6 !important; }
-html body .adv-feed-text span { font-size: 13px; color: rgba(245, 241, 230, .75) !important; }
-.adv-feed-go { font-size: 28px; color: #f6d58e; }
 html body a.xmas-strip, html body a.xmas-strip:visited { text-decoration: none; color: #f5f1e6; }
 
 /* Admin → Where members join from */
@@ -480,16 +471,6 @@ html body a.gr-note-text, html body a.gr-note-text:visited { color: var(--fc-ink
 .gr-give a { color: var(--fc-accent); font-weight: 700; }
 @media (max-width: 420px) { .gr-days { gap: 5px; } html body .gr-day { font-size: 13px; } .gr-prompt { font-size: 24px; } }
 
-html body a.gr-feed, html body a.gr-feed:visited { display: flex; align-items: center; gap: 12px; margin: 0 0 10px; padding: 12px 14px; border-radius: 18px; text-decoration: none; color: #2a1c05;
-  background: radial-gradient(120% 140% at 100% 100%, #ffd27a, #e9b44c 55%, #d99a2b); }
-.gr-feed-day { flex: none; width: 48px; height: 54px; border-radius: 12px; background: #0b2a1e; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #e9b44c; }
-.gr-feed-day small { font: 700 9px ui-monospace, monospace; letter-spacing: .1em; }
-.gr-feed-day b { font-size: 22px; line-height: 1; color: #fffdf7; }
-.gr-feed-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; flex: 1; }
-html body .gr-feed-text small { font: 800 10px ui-monospace, monospace; letter-spacing: .12em; color: #0b2a1e !important; }
-html body .gr-feed-text strong { font-size: 16px; color: #2a1c05 !important; }
-html body .gr-feed-text span { font-size: 13px; color: rgba(42, 28, 5, .78) !important; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.gr-feed-go { font-size: 28px; color: #0b2a1e; }
 /* The site's global heading/paragraph colours must not win inside the hero. */
 html body .gr-hero h1, html body .gr-hero h1 span { color: #fffdf7 !important; }
 html body .gr-hero h1 em { color: #e9b44c !important; }
@@ -500,3 +481,20 @@ html body .gr-hero .gr-stats dd { color: rgba(255, 253, 247, .78) !important; }
 html body .gr-prompt, html body .gr-wall h2 { color: var(--fc-ink) !important; }
 @media (min-width: 600px) { .gr-days { grid-template-columns: repeat(16, minmax(0, 1fr)); gap: 6px; } html body .gr-day { font-size: 13px; } }
 @media (max-width: 599px) { .gr-days { grid-template-columns: repeat(8, minmax(0, 1fr)); } html body .gr-day { aspect-ratio: auto; height: 40px; border-radius: 12px; } }
+
+/* Feed → "Happening now": the season's challenges as a row of circles. */
+.hn { margin: 0 0 12px; }
+html body .hn-title { margin: 0 0 8px; font: 800 11px/1 Inter, sans-serif; letter-spacing: .16em; text-transform: uppercase; color: var(--fc-muted) !important; }
+.hn-row { display: flex; gap: 14px; overflow-x: auto; scrollbar-width: none; padding: 2px 2px 4px; }
+.hn-row::-webkit-scrollbar { display: none; }
+html body a.hn-item, html body a.hn-item:visited { flex: none; width: 72px; display: flex; flex-direction: column; align-items: center; gap: 3px; text-decoration: none; color: var(--fc-ink); }
+.hn-ring { position: relative; width: 62px; height: 62px; border-radius: 50%; padding: 3px; background: var(--hn-ring, var(--fc-line)); }
+.hn-face { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%; border: 3px solid var(--fc-bg, #fff); background: var(--hn-face, var(--fc-surface)); color: var(--hn-ink, var(--fc-ink)); }
+.hn-num { font-family: "Instrument Serif", Fraunces, Georgia, serif; font-size: 26px; line-height: 1; font-weight: 400; }
+.hn-check { position: absolute; right: -2px; bottom: -2px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: #0e5c43; color: #fffdf7; font-size: 12px; font-weight: 900; border: 2px solid var(--fc-bg, #fff); }
+.hn-item.is-todo .hn-ring::after { content: ""; position: absolute; right: 1px; top: 1px; width: 13px; height: 13px; border-radius: 50%; background: #b3122e; border: 2px solid var(--fc-bg, #fff); }
+html body .hn-label { font-size: 12.5px; font-weight: 800; line-height: 1.1; color: var(--fc-ink) !important; }
+html body .hn-sub { font-size: 11px; line-height: 1.1; color: var(--fc-muted) !important; white-space: nowrap; }
+.hn-item.is-advent { --hn-ring: conic-gradient(#b3122e, #e9b44c, #3cdb9d, #b3122e); --hn-face: #b3122e; --hn-ink: #fffdf7; }
+.hn-item.is-grateful { --hn-ring: conic-gradient(#e9b44c, #ffd27a, #d99a2b, #e9b44c); --hn-face: #0b2a1e; --hn-ink: #e9b44c; }
+.hn-item.is-give { --hn-ring: linear-gradient(135deg, #f6d58e, #e9b44c); --hn-face: #fff6e2; --hn-ink: #8a5a12; }

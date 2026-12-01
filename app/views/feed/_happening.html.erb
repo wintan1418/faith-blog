@@ -1,0 +1,32 @@
+<%# "Happening now": the season's challenges as one compact row of circles
+    (Advent, #31DaysOfGrateful, and whatever comes next) instead of a card each.
+    A tick shows when you've done today's; a dot when it's waiting for you. %>
+<% items = [] %>
+<% if Advent.live? %>
+  <% door = Advent.opened_through %>
+  <% items << { key: "advent", href: advent_path(day: door), label: "Advent", sub: "Door #{door}",
+                face: tag.span(door, class: "hn-num"), aria: "Advent: open door #{door}" } %>
+<% end %>
+<% if Gratitude.live? %>
+  <% gday = Gratitude.day_today %>
+  <% gdone = user_signed_in? && GratitudeEntry.exists?(user: current_user, year: Gratitude.year, day: gday) %>
+  <% items << { key: "grateful", href: grateful_path(anchor: "today"), label: "Grateful", sub: "Day #{gday}",
+                face: render_icon("pray", classes: "h-6 w-6"), done: gdone, todo: user_signed_in? && !gdone,
+                aria: gdone ? "#31DaysOfGrateful: day #{gday} done, share your card" : "#31DaysOfGrateful: what are you grateful for today?" } %>
+<% end %>
+<% if items.any? %>
+  <% items << { key: "give", href: give_path, label: "Give", sub: "Support us",
+                face: render_icon("heart", classes: "h-6 w-6"), aria: "Support Brethreign" } %>
+  <section class="hn" aria-label="Happening now" data-testid="happening-now">
+    <p class="hn-title">Happening now</p>
+    <div class="hn-row">
+      <% items.each do |item| %>
+        <%= link_to item[:href], class: "hn-item is-#{item[:key]}#{' is-todo' if item[:todo]}", "aria-label": item[:aria], data: { testid: "happening-#{item[:key]}" } do %>
+          <span class="hn-ring"><span class="hn-face"><%= item[:face] %></span><% if item[:done] %><span class="hn-check" aria-hidden="true"><%= render_icon("check", classes: "h-3 w-3") %></span><% end %></span>
+          <span class="hn-label"><%= item[:label] %></span>
+          <span class="hn-sub"><%= item[:sub] %></span>
+        <% end %>
+      <% end %>
+    </div>
+  </section>
+<% end %>

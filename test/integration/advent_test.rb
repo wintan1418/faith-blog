@@ -30,19 +30,19 @@ class AdventTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "the feed opens with today's door on the web, and the app strip links to it" do
+  test "the feed's Happening now row opens today's door, and the app strip links to it" do
     member = User.create!(username: "advent_member", email: "adv@example.com", password: SecureRandom.base58(16))
     sign_in member
     travel_to Time.zone.local(2026, 12, 5, 12) do
       get feed_path
-      assert_select "a.adv-feed[href=?]", advent_path(day: 5)
+      assert_select "a.hn-item.is-advent[href=?]", advent_path(day: 5)
       get feed_path, headers: { "User-Agent" => "Brethreign/1.0.14; Hotwire Native Android; Turbo Native Android" }
-      assert_select "a.adv-feed", count: 0
+      assert_select "a.hn-item.is-advent[href=?]", advent_path(day: 5)
       assert_select "a.xmas-strip[href=?]", advent_path(day: 5)
     end
     travel_to Time.zone.local(2026, 12, 26, 12) do
       get feed_path
-      assert_select "a.adv-feed", count: 0
+      assert_select "a.hn-item.is-advent", count: 0
     end
   end
 
