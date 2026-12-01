@@ -153,7 +153,11 @@ class QaNov26DesktopTest < ApplicationSystemTestCase
     shot("desktop-s79j-viewer-save-dark")
     find(".fc-lightbox-close").click
 
-    # And Download is in the hover menu.
+    # And Download is in the hover menu (it's in the page everywhere; it only
+    # shows where the machine can hover).
+    assert_selector "##{dom_id(@photo)} .msg-actions a.msg-action--download[href*='/files/']", visible: :all
+    return unless can_hover
+
     find("##{dom_id(@photo)} img.msg-image").hover
     assert_selector "##{dom_id(@photo)} .msg-actions a.msg-action--download[href*='/files/']", visible: true
   end
