@@ -1,0 +1,126 @@
+<%# #31DaysOfGrateful: one thing you're grateful for, every day of December. %>
+<% content_for(:title) { "#31DaysOfGrateful on Brethreign" } %>
+<% content_for(:meta_description) { "One thing you're grateful for, every day of December. Anyone, anywhere. Join the challenge on Brethreign." } %>
+<% content_for(:og_title) { "#31DaysOfGrateful: one thanks a day, all December" } %>
+<% content_for(:og_description) { "Every day of December, share one thing you're grateful for. Day #{[ @today, 1 ].max}: #{Gratitude.prompt([ @today, 1 ].max)}." } %>
+<% content_for(:og_image) { "#{request.base_url}/og/grateful/grateful.jpg" } %>
+<% ref = ShareReferral.ref_for(user_signed_in? ? current_user : nil, nil) %>
+
+<div class="gr-page" data-guest-gate-allow>
+  <header class="gr-hero">
+    <p class="gr-kicker"><%= @today.positive? ? "Day #{@today} of 31 · December" : "December #{@year}" %></p>
+    <h1><span>#31Days</span>Of<em>Grateful</em></h1>
+    <p class="gr-lede">One thing you're grateful for, every day of December. Big or small, anyone, anywhere.</p>
+    <dl class="gr-stats">
+      <% if @people_today %><div><dt><%= @people_today %></dt><dd>grateful today</dd></div><% end %>
+      <div><dt><%= @people %></dt><dd><%= @people == 1 ? "person" : "people" %> taking part</dd></div>
+      <div><dt><%= @thanks %></dt><dd>thanks shared</dd></div>
+    </dl>
+  </header>
+
+  <ol class="gr-days" aria-label="The 31 days">
+    <% 1.upto(Gratitude::DAYS) do |d| %>
+      <% classes = [ "gr-day" ]
+         classes << "is-done" if @mine[d]
+         classes << "is-current" if d == @day
+         classes << "is-locked" if d > @open_through %>
+      <li>
+        <% if d > @open_through %>
+          <span class="<%= classes.join(' ') %>" aria-label="Day <%= d %>, opens <%= d %> December"><%= d %></span>
+        <% else %>
+          <%= link_to grateful_path(day: d, anchor: "today"), class: classes.join(" "), "aria-label": "Day #{d}#{', done' if @mine[d]}", "aria-current": (d == @day ? "true" : nil) do %>
+            <%= @mine[d] ? "✓" : d %>
+          <% end %>
+        <% end %>
+      </li>
+    <% end %>
+  </ol>
+
+  <% if user_signed_in? && @mine.any? %>
+    <div class="gr-progress">
+      <span class="gr-pill">🔥 <%= pluralize(@streak, "day") %> in a row</span>
+      <span class="gr-pill"><%= @mine.size %> of 31 days</span>
+      <span class="gr-pill is-goal"><%= @mine.size >= 31 ? "🎄 Grateful Heart earned" : "#{31 - @mine.size} to the 🎄 Grateful Heart badge" %></span>
+    </div>
+  <% end %>
+
+  <article class="gr-card" id="today">
+    <div class="gr-card-top">
+      <span class="gr-badge">Day <%= @day %><%= " · today" if @day == @today %></span>
+      <span class="gr-tag">#31DaysOfGrateful</span>
+    </div>
+    <p class="gr-prompt-label">Today's prompt <small>(or anything you're thankful for)</small></p>
+    <h2 class="gr-prompt"><%= Gratitude.prompt(@day) %></h2>
+
+    <% if @entry %>
+      <blockquote class="gr-mine">I'm grateful for <%= @entry.body.sub(/\A(i'?m |i am )?grateful for /i, "") %></blockquote>
+      <% card = { day: @day, body: @entry.body.sub(/\A(i'?m |i am )?grateful for /i, ""), prompt: Gratitude.prompt(@day),
+                  days: @mine.keys.sort, streak: @streak, name: current_user.display_name, username: current_user.username,
+                  link: grateful_url(ref: ref) } %>
+      <% card[:share_text] = "Day #{@day} of #31DaysOfGrateful 🙏 I'm grateful for #{card[:body]}\n\nWhat are you grateful for today? Join me: #{card[:link]}" %>
+      <div class="gr-actions" data-controller="grateful-share" data-grateful-share-card-value="<%= card.to_json %>"
+           data-grateful-share-auto-value="<%= params[:posted].present? %>">
+        <button type="button" class="gr-btn is-gold" data-action="grateful-share#open" data-testid="grateful-share-picture">
+          <%= render_icon("image", classes: "h-4 w-4") %> Share my card
+        </button>
+        <%= link_to "See it in the feed", post_path(@entry.post), class: "gr-btn is-ghost" if @entry.post %>
+        <p class="gr-error" data-grateful-share-error hidden>Couldn't open the picture maker. Please try again.</p>
+      </div>
+    <% elsif user_signed_in? %>
+      <%= form_with url: grateful_path, method: :post, class: "gr-form", data: { turbo: false, testid: "grateful-form" } do %>
+        <%= hidden_field_tag :day, @day %>
+        <label class="gr-label" for="gr-body">I'm grateful for…</label>
+        <textarea id="gr-body" name="body" maxlength="280" rows="3" required class="gr-input"
+                  placeholder="my mum's voice notes, a new job, waking up today…"></textarea>
+        <div class="gr-form-foot">
+          <small>It's posted to the feed with #31DaysOfGrateful, then you get a card to share.</small>
+          <button type="submit" class="gr-btn is-gold">Post my thanks</button>
+        </div>
+      <% end %>
+    <% else %>
+      <div class="gr-join">
+        <p>Join free to take part, keep your streak and get your daily card to share.</p>
+        <%= link_to "Join Brethreign free", new_user_registration_path(ref: params[:ref].presence), class: "gr-btn is-gold" %>
+        <%= link_to "Sign in", new_user_session_path, class: "gr-btn is-ghost" %>
+      </div>
+    <% end %>
+  </article>
+
+  <section class="gr-wall" aria-labelledby="gr-wall-h">
+    <h2 id="gr-wall-h">From the brethren</h2>
+    <% if @wall.any? %>
+      <ul>
+        <% @wall.each do |e| %>
+          <li class="gr-note">
+            <%= avatar_for(e.user, size: :small) %>
+            <div>
+              <p class="gr-note-who"><b><%= e.user.display_name %></b> <span>· Day <%= e.day %></span></p>
+              <%= link_to post_path(e.post), class: "gr-note-text" do %>Grateful for <%= e.body.sub(/\A(i'?m |i am )?grateful for /i, "") %><% end %>
+            </div>
+          </li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p class="gr-empty">Be the first to share today. 🙏</p>
+    <% end %>
+  </section>
+
+  <footer class="gr-foot">
+    <div class="fc-share" data-controller="share"
+         data-share-url-value="<%= grateful_url(ref: ref) %>"
+         data-share-title-value="#31DaysOfGrateful: one thanks a day, all December"
+         data-share-author-value="Brethreign"
+         data-share-snippet-value="Every day of December, share one thing you're grateful for. Join me on Brethreign."
+         data-share-image-value="">
+      <button type="button" class="gr-btn is-ghost" data-action="click->share#toggle"><%= render_icon("send", classes: "h-4 w-4") %> Invite a friend to the challenge</button>
+      <div data-share-target="menu" class="fc-share-menu hidden" role="menu">
+        <button type="button" data-action="click->share#nativeShare" role="menuitem" class="hidden" data-share-target="nativeItem">Share to WhatsApp, X, more…</button>
+        <button type="button" data-action="click->share#copyLink" role="menuitem">Copy link</button>
+        <button type="button" data-action="click->share#whatsapp" role="menuitem" data-share-target="webItem">Send to WhatsApp</button>
+        <button type="button" data-action="click->share#twitter" role="menuitem" data-share-target="webItem">Share on X</button>
+      </div>
+      <div data-share-target="toast" class="fc-share-toast hidden"></div>
+    </div>
+    <p class="gr-give">Grateful for Brethreign? <%= link_to "Help us build what's next", give_path %>.</p>
+  </footer>
+</div>

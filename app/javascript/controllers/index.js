@@ -16,6 +16,9 @@ application.register("admin-trailer", AdminTrailerController)
 import AdventShareController from "./advent_share_controller"
 application.register("advent-share", AdventShareController)
 
+import GratefulShareController from "./grateful_share_controller"
+application.register("grateful-share", GratefulShareController)
+
 import AroundHelloController from "./around_hello_controller"
 application.register("around-hello", AroundHelloController)
 

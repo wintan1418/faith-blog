@@ -77,6 +77,16 @@ class UserBadge < ApplicationRecord
       blurb: "A full year of reading the Bible every day",
       earned: ->(u) { u.bible_habit&.longest_streak.to_i >= 365 }
     },
+    "grateful_7" => {
+      name: "A Week of Thanks", emoji: "🙏", icon: "pray",
+      blurb: "Seven days of #31DaysOfGrateful",
+      earned: ->(u) { GratitudeEntry.where(user: u).group(:year).having("COUNT(*) >= 7").exists? }
+    },
+    "grateful_31" => {
+      name: "Grateful Heart", emoji: "🎄", icon: "sparkles",
+      blurb: "Finished all 31 days of #31DaysOfGrateful",
+      earned: ->(u) { GratitudeEntry.where(user: u).group(:year).having("COUNT(*) >= 31").exists? }
+    },
     "gatherer" => {
       name: "Gatherer", emoji: "🤝", icon: "handshake",
       blurb: "Someone you invited joined the brethren",

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_30_180000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_180000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -711,6 +711,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_180000) do
     t.datetime "updated_at", null: false
     t.index ["active"], name: "index_golden_breaths_on_active"
     t.index ["position"], name: "index_golden_breaths_on_position"
+  end
+
+  create_table "gratitude_entries", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "post_id"
+    t.integer "year", null: false
+    t.integer "day", null: false
+    t.string "body", limit: 280, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["post_id"], name: "index_gratitude_entries_on_post_id"
+    t.index ["user_id", "year", "day"], name: "index_gratitude_entries_on_user_id_and_year_and_day", unique: true
+    t.index ["user_id"], name: "index_gratitude_entries_on_user_id"
+    t.index ["year", "day", "created_at"], name: "index_gratitude_entries_on_year_and_day_and_created_at"
   end
 
   create_table "indexing_pending_urls", force: :cascade do |t|
@@ -1619,6 +1633,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_180000) do
   add_foreign_key "follows", "users", column: "follower_id"
   add_foreign_key "follows", "users", column: "following_id"
   add_foreign_key "game_attempts", "users"
+  add_foreign_key "gratitude_entries", "posts", on_delete: :nullify
+  add_foreign_key "gratitude_entries", "users"
   add_foreign_key "invitations", "users", column: "invited_user_id"
   add_foreign_key "invitations", "users", column: "inviter_id"
   add_foreign_key "likes", "users"
