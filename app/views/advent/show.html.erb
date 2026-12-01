@@ -42,6 +42,7 @@
       <% card = { day: @door.day, verse: @door.verse, reference: @door.ref, act: @door.act,
                   countdown: Advent.countdown_label(@door.day), username: ref,
                   link: advent_url(day: @door.day, ref: ref) } %>
+      <% card[:share_text] = "Advent door #{@door.day} 🎄 \"#{@door.verse}\" (#{@door.ref})\n\nToday's kind act: #{@door.act}\n\nOpen today's door on Brethreign: #{card[:link]}" %>
       <div class="adv-actions" data-controller="advent-share" data-advent-share-card-value="<%= card.to_json %>">
         <button type="button" class="adv-share is-picture" data-action="advent-share#open" data-testid="advent-share-picture">
           <%= render_icon("image", classes: "h-4 w-4") %> Share as a picture
