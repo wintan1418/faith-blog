@@ -497,4 +497,3 @@ html body .hn-label { font-size: 12.5px; font-weight: 800; line-height: 1.1; col
 html body .hn-sub { font-size: 11px; line-height: 1.1; color: var(--fc-muted) !important; white-space: nowrap; }
 .hn-item.is-advent { --hn-ring: conic-gradient(#b3122e, #e9b44c, #3cdb9d, #b3122e); --hn-face: #b3122e; --hn-ink: #fffdf7; }
 .hn-item.is-grateful { --hn-ring: conic-gradient(#e9b44c, #ffd27a, #d99a2b, #e9b44c); --hn-face: #0b2a1e; --hn-ink: #e9b44c; }
-.hn-item.is-give { --hn-ring: linear-gradient(135deg, #f6d58e, #e9b44c); --hn-face: #fff6e2; --hn-ink: #8a5a12; }

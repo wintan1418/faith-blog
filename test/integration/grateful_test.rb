@@ -93,7 +93,7 @@ class GratefulTest < ActionDispatch::IntegrationTest
         assert_select "a.hn-item.is-grateful.is-todo[href=?]", grateful_path(anchor: "today")
         assert_select "a.hn-item.is-grateful .hn-sub", text: "Day 2"
         assert_select "a.hn-item.is-advent[href=?]", advent_path(day: 2)
-        assert_select "a.hn-item.is-give"
+        assert_select "a.hn-item.is-give", count: 0, msg: "giving lives in the top bar, not here"
       end
       GratitudeEntry.post!(user: @me, day: 2, body: "family")
       get feed_path

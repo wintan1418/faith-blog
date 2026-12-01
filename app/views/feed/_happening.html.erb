@@ -1,5 +1,5 @@
 <%# "Happening now": the season's challenges as one compact row of circles
-    (Advent, #31DaysOfGrateful, and whatever comes next) instead of a card each.
+    (Advent, #31DaysOfGrateful, and whatever comes next; giving stays in the top bar, and out of the apps) instead of a card each.
     A tick shows when you've done today's; a dot when it's waiting for you. %>
 <% items = [] %>
 <% if Advent.live? %>
@@ -15,8 +15,6 @@
                 aria: gdone ? "#31DaysOfGrateful: day #{gday} done, share your card" : "#31DaysOfGrateful: what are you grateful for today?" } %>
 <% end %>
 <% if items.any? %>
-  <% items << { key: "give", href: give_path, label: "Give", sub: "Support us",
-                face: render_icon("heart", classes: "h-6 w-6"), aria: "Support Brethreign" } %>
   <section class="hn" aria-label="Happening now" data-testid="happening-now">
     <p class="hn-title">Happening now</p>
     <div class="hn-row">
