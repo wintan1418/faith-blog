@@ -44,6 +44,19 @@ class BibleQuiz::QuoteCheckTest < ActiveSupport::TestCase
     assert_not_includes r.explanation, "repentance"
   end
 
+  test "a quote that runs across two verses is still found (the lost sheep)" do
+    r = check(kind: "reference", prompt: "What is the chapter:verse for 'And he spake this parable unto them, saying, What man of you, having an hundred sheep, if he lose one of them, doth not leave the ninety and nine in the wilderness, and go after that which is lost, until he find it?'",
+              choices: [ "Matthew 18:12", "Luke 15:4", "John 10:11", "Mark 10:14" ], correct_index: 0, reference: "Matthew 18:12")
+    assert_equal :fixed, r.status
+    assert_equal "Luke 15:4", r.reference
+  end
+
+  test "words found in several places, none of them the marked one, retire the question rather than guess" do
+    r = check(kind: "reference", prompt: "Where is 'The just shall live by faith'?",
+              choices: [ "Romans 1:17", "Habakkuk 1:1", "James 2:20", "Acts 2:38" ], correct_index: 3, reference: "Acts 2:38")
+    assert_equal :wrong, r.status
+  end
+
   test "a correct question passes untouched" do
     r = check(kind: "reference", prompt: "Where is 'I can do all things through Christ which strengtheneth me'?",
               choices: [ "Philippians 4:13", "Romans 8:28", "John 3:16", "Isaiah 40:31" ], correct_index: 0,
@@ -67,6 +80,18 @@ class BibleQuiz::QuoteCheckTest < ActiveSupport::TestCase
     q.reload
     assert_equal "Ephesians 5:8", q.choices[q.correct_index]
     assert_equal "Ephesians 5:8", q.reference
+    assert_not report.reload.pending?
+  end
+
+  test "reports on a question retired earlier are closed too" do
+    reporter = User.create!(username: "quote_rep2", email: "quote_rep2@example.com", password: SecureRandom.base58(16))
+    q = BibleQuizQuestion.new(kind: "what_does", difficulty: "easy", theme: "faith", prompt: "What does it mean?",
+                              choices: %w[a b c d], correct_index: 0, reference: "Genesis 1:1", explanation: "x")
+    q.fingerprint = SecureRandom.hex(20)
+    q.save!(validate: false)
+    q.retire!
+    report = Report.create!(reporter: reporter, reportable: q, reason: "Quiz question: Unclear question.")
+    BibleQuiz::Audit.new(apply: true, out: StringIO.new).call
     assert_not report.reload.pending?
   end
 end

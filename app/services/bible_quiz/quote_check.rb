@@ -44,6 +44,7 @@ module BibleQuiz
       return unknown("no quote in the prompt") if quote.blank?
 
       found = located(quote)
+      found = located_in_part(quote) if found.empty?
       return unknown("quote not found in the KJV") if found.empty?
 
       case @kind
@@ -69,11 +70,28 @@ module BibleQuiz
 
     def check_reference(found)
       return verified(found) if found.any? { |m| at?(marked, m) }
+      # The words are in several places and none is the marked one: we can't
+      # tell which the writer meant, so the question goes.
+      return wrong("the quote is in #{found.map { |m| label(m) }.uniq.join(', ')}, not #{@reference}") if found.map { |m| [ m.book, m.chapter, m.verse ] }.uniq.size > 1
 
       hits = @choices.each_index.select { |i| (r = parse(@choices[i])) && found.any? { |m| at?(r, m) } }
       return wrong("the quote is #{label(found.first)}, not #{@reference}") unless hits.size == 1
 
       fixed(hits.first, @choices[hits.first], "the quote is #{label(found.first)}, not #{@reference}")
+    end
+
+    # A quote that runs across two verses ("…saying, What man of you, having
+    # an hundred sheep…") matches neither whole: try its larger halves.
+    def located_in_part(quote)
+      words = quote.split
+      return [] if words.size < MIN_WORDS * 3
+
+      size = (words.size * 0.6).ceil
+      [ words.last(size), words.first(size) ].each do |part|
+        found = located(part.join(" "))
+        return found if found.any?
+      end
+      []
     end
 
     def check_book(found)

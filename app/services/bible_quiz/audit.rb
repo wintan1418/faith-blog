@@ -159,8 +159,10 @@ module BibleQuiz
       end
     end
 
+    # Reports on questions fixed or retired now, or retired before (whose
+    # reports were left open).
     def resolve_reports
-      done = @retired.to_a + @fixed.to_a
+      done = @retired.to_a + @fixed.to_a + BibleQuizQuestion.where.not(id: BibleQuizQuestion.trusted.select(:id)).pluck(:id)
       return if done.empty?
 
       pending = Report.pending.where(reportable_type: "BibleQuizQuestion", reportable_id: done)

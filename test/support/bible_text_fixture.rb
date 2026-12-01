@@ -37,6 +37,10 @@ module BibleTextFixture
       "Now it is clear that no one is justified before God by the law, because, \"The righteous will live by faith.\"" ],
     [ 58, 10, 38, "Now the just shall live by faith: but if any man draw back, my soul shall have no pleasure in him.",
       "But the righteous will live by faith.", "But My righteous one will live by faith." ],
+    [ 42, 15, 3, "And he spake this parable unto them, saying,", "He told them this parable.", "So Jesus told them this parable:" ],
+    [ 42, 15, 4, "What man of you, having an hundred sheep, if he lose one of them, doth not leave the ninety and nine in the wilderness, and go after that which is lost, until he find it?",
+      "Which of you men, if you had one hundred sheep, and lost one of them, wouldn't leave the ninety-nine in the wilderness, and go after the one that was lost, until he found it?",
+      "What man among you, if he has a hundred sheep and loses one of them, does not leave the ninety-nine in the open pasture and go after the one that is lost until he finds it?" ],
     [ 14, 30, 9, "For if ye turn again unto the LORD, your brethren and your children shall find compassion before them that lead them captive, so that they shall come again into this land: for the LORD your God is gracious and merciful, and will not turn away his face from you, if ye return unto him.",
       "For if you turn again to Yahweh, your brothers and your children will find compassion.", "For if you return to the LORD, your brothers and sons will receive compassion." ]
   ].freeze
