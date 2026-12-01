@@ -421,3 +421,5 @@ html body a.jn-chip.is-on { background: var(--fc-fill); color: var(--fc-on-fill)
 .jn-table th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--fc-muted); padding: 8px 10px; border-bottom: 1px solid var(--fc-line); }
 .jn-table td { padding: 9px 10px; border-bottom: 1px solid var(--fc-line); vertical-align: top; color: var(--fc-ink); }
 .jn-table code { font-size: 12px; }
+html body .adv-share.is-picture { background: #b3122e; color: #fffdf7; }
+.adv-share-error { margin: 0; flex-basis: 100%; color: #b3122e; font-size: 13px; }

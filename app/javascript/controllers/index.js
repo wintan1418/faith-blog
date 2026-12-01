@@ -13,6 +13,9 @@ application.register("ad-consent", AdConsentController)
 import AdminTrailerController from "./admin_trailer_controller"
 application.register("admin-trailer", AdminTrailerController)
 
+import AdventShareController from "./advent_share_controller"
+application.register("advent-share", AdventShareController)
+
 import AroundHelloController from "./around_hello_controller"
 application.register("around-hello", AroundHelloController)
 

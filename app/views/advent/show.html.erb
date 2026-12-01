@@ -3,6 +3,8 @@
 <% content_for(:meta_description) { "A door a day until Christmas: a verse, a carol and one small act of kindness." } %>
 <% content_for(:og_title) { @door ? "Advent door #{@door.day}: #{@door.ref}" : "Advent on Brethreign" } %>
 <% content_for(:og_description) { @door ? "\"#{@door.verse}\" Today's kind act: #{@door.act}" : "A door a day until Christmas." } %>
+<%# The door's own picture (public/og/advent/door-N.jpg, 1200x630) so a pasted link shows the door. %>
+<% content_for(:og_image) { "#{request.base_url}/og/advent/door-#{@door.day}.jpg" } if @door %>
 
 <div class="adv-page" data-guest-gate-allow>
   <header class="adv-head">
@@ -37,21 +39,26 @@
         <span><b>Kind act:</b> <%= @door.act %></span>
       </div>
       <% ref = ShareReferral.ref_for(user_signed_in? ? current_user : nil, nil) %>
-      <div class="adv-actions">
+      <% card = { day: @door.day, verse: @door.verse, reference: @door.ref, act: @door.act,
+                  countdown: Advent.countdown_label(@door.day), username: ref,
+                  link: advent_url(day: @door.day, ref: ref) } %>
+      <div class="adv-actions" data-controller="advent-share" data-advent-share-card-value="<%= card.to_json %>">
+        <button type="button" class="adv-share is-picture" data-action="advent-share#open" data-testid="advent-share-picture">
+          <%= render_icon("image", classes: "h-4 w-4") %> Share as a picture
+        </button>
+        <p class="adv-share-error" data-advent-share-error hidden>Couldn't open the picture maker. Please try again.</p>
         <div class="fc-share" data-controller="share"
              data-share-url-value="<%= advent_url(day: @door.day, ref: ref) %>"
              data-share-title-value="Advent door <%= @door.day %>: <%= @door.ref %>"
              data-share-author-value="Brethreign"
              data-share-snippet-value="<%= "\"#{@door.verse}\" (#{@door.ref})\n\nToday's kind act: #{@door.act}" %>"
              data-share-image-value="">
-          <button type="button" class="adv-share" data-action="click->share#toggle"><%= render_icon("send", classes: "h-4 w-4") %> Share today's door</button>
+          <button type="button" class="adv-share is-ghost" data-action="click->share#toggle"><%= render_icon("send", classes: "h-4 w-4") %> Share the link</button>
           <div data-share-target="menu" class="fc-share-menu hidden" role="menu">
             <button type="button" data-action="click->share#nativeShare" role="menuitem" class="hidden" data-share-target="nativeItem">Share to WhatsApp, X, more…</button>
             <button type="button" data-action="click->share#copyLink" role="menuitem">Copy link</button>
             <button type="button" data-action="click->share#whatsapp" role="menuitem" data-share-target="webItem">Send to WhatsApp</button>
             <button type="button" data-action="click->share#twitter" role="menuitem" data-share-target="webItem">Share on X</button>
-            <hr class="fc-share-divider">
-            <button type="button" data-action="click->share#snapshot" role="menuitem" class="fc-share-snap">Snapshot for status</button>
           </div>
           <div data-share-target="toast" class="fc-share-toast hidden"></div>
         </div>
