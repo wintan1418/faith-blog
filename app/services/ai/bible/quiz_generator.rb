@@ -220,12 +220,27 @@ module Ai
       def checked_answer(question)
         result = BibleQuiz::AnswerCheck.call(kind: question.kind, choices: question.choices,
                                              correct_index: question.correct_index, reference: question.reference)
-        case result.status
+        question = case result.status
         when :ok then question
         when :fixed then question.tap { |q| q.correct_index = result.correct_index }
         when :wrong then nil
         else question.kind == "fill_blank" ? nil : question
         end
+        question && checked_quote(question)
+      end
+
+      # The quoted verse must really be where the question says
+      # (BibleQuiz::QuoteCheck): fix the place and the explanation, or drop it.
+      def checked_quote(question)
+        result = BibleQuiz::QuoteCheck.call(kind: question.kind, prompt: question.prompt, choices: question.choices,
+                                            correct_index: question.correct_index, reference: question.reference,
+                                            explanation: question.explanation)
+        return nil if result.status == :wrong
+
+        question.correct_index = result.correct_index
+        question.reference = result.reference
+        question.explanation = result.explanation
+        question
       end
 
       def user_prompt

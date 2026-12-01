@@ -20,8 +20,9 @@
 module BibleQuiz
   class Audit
     Summary = Struct.new(:keys_backfilled, :giveaways, :phrases_wrong, :phrases_fixed, :phrases_unchecked,
+                         :quotes_wrong, :quotes_fixed, :explanations_fixed,
                          :duplicates, :duplicate_groups, :explicit, :reports_resolved, keyword_init: true) do
-      def retired = giveaways + phrases_wrong + duplicates + explicit
+      def retired = giveaways + phrases_wrong + quotes_wrong + duplicates + explicit
     end
 
     NOTE = "Retired by bible_quiz:audit"
@@ -33,13 +34,16 @@ module BibleQuiz
       @phrases = phrases
       @retired = Set.new
       @summary = Summary.new(keys_backfilled: 0, giveaways: 0, phrases_wrong: 0, phrases_fixed: 0, phrases_unchecked: 0,
+                             quotes_wrong: 0, quotes_fixed: 0, explanations_fixed: 0,
                              duplicates: 0, duplicate_groups: 0, explicit: 0, reports_resolved: 0)
+      @fixed = Set.new
     end
 
     def call
       backfill_keys
       audit_giveaways
       audit_phrases
+      audit_quotes
       audit_explicit
       audit_duplicates
       resolve_reports
@@ -95,6 +99,34 @@ module BibleQuiz
       @out.puts "  (Bible text not loaded — true_phrase questions not checked)" unless phrases
     end
 
+    # Quoted verses that aren't where the question says (BibleQuiz::QuoteCheck).
+    def audit_quotes
+      return @out.puts("  (Bible text not loaded — quotes not checked)") unless PhraseCheck.available?
+
+      phrases = PhraseCheck.new(translations: [ "kjv" ])
+      live.where(kind: QuoteCheck::KINDS).find_each do |q|
+        r = QuoteCheck.call(kind: q.kind, prompt: q.prompt, choices: q.choices, correct_index: q.correct_index,
+                            reference: q.reference, explanation: q.explanation, phrases: phrases)
+        case r.status
+        when :wrong
+          @summary.quotes_wrong += 1
+          retire(q, "quote: #{r.reason}")
+        when :fixed
+          @summary.quotes_fixed += 1
+          @fixed << q.id
+          @out.puts "  fix     ##{q.id} #{q.kind}: #{r.reason} → #{q.choices[r.correct_index].inspect}"
+          q.update_columns(correct_index: r.correct_index, reference: r.reference, explanation: r.explanation, updated_at: Time.current) if @apply
+        when :ok
+          next if r.explanation == q.explanation.to_s
+
+          @summary.explanations_fixed += 1
+          @fixed << q.id
+          @out.puts "  explain ##{q.id} #{q.reference}: explanation now quotes the KJV"
+          q.update_columns(explanation: r.explanation, updated_at: Time.current) if @apply
+        end
+      end
+    end
+
     def phrase_problem(q, phrases)
       decoys = q.choices.each_with_index.filter_map do |c, i|
         next if i == q.correct_index
@@ -128,9 +160,10 @@ module BibleQuiz
     end
 
     def resolve_reports
-      return if @retired.empty?
+      done = @retired.to_a + @fixed.to_a
+      return if done.empty?
 
-      pending = Report.pending.where(reportable_type: "BibleQuizQuestion", reportable_id: @retired.to_a)
+      pending = Report.pending.where(reportable_type: "BibleQuizQuestion", reportable_id: done)
       @summary.reports_resolved = pending.count
       return unless @apply
 

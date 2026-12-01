@@ -44,6 +44,16 @@ module BibleQuiz
 
     def biblical?(phrase) = !match(phrase).nil?
 
+    # Every verse the phrase matches, best first (a saying can be in several
+    # places: "The just shall live by faith" is Romans 1:17, Galatians 3:11
+    # and Hebrews 10:38).
+    def matches(phrase)
+      words = self.class.stems(phrase)
+      return [] if words.empty?
+
+      candidates(phrase).filter_map { |verse| scored(words, verse) }.sort_by { |m| -m.score }
+    end
+
     # "Love covereth the multitude!" → ["lov", "cover", "the", "multitude"]
     def self.stems(text)
       BibleQuizQuestion.normalize_text(text).delete(":").split.map { |w| stem(w) }

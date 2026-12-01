@@ -120,7 +120,7 @@ namespace :bible_quiz do
   desc "Retire giveaway / non-biblical true_phrase / duplicate quiz questions (dry run; APPLY=1 to change; RETIRE_IDS=937,1074)"
   task audit: :environment do
     apply = ENV["APPLY"] == "1"
-    ids = ENV.fetch("RETIRE_IDS", "937,1074").split(",").map(&:strip).reject(&:empty?)
+    ids = ENV.fetch("RETIRE_IDS", "937,1074,2398").split(",").map(&:strip).reject(&:empty?)
     puts apply ? "APPLYING changes." : "Dry run — nothing will change (APPLY=1 to apply)."
     s = BibleQuiz::Audit.new(apply: apply, retire_ids: ids).call
     puts ""
@@ -128,6 +128,7 @@ namespace :bible_quiz do
     puts "  keys backfilled          #{s.keys_backfilled}"
     puts "  answer given away        #{s.giveaways} retired"
     puts "  true_phrase failing      #{s.phrases_wrong} retired, #{s.phrases_fixed} answer fixed, #{s.phrases_unchecked} unchecked"
+    puts "  quoted verse elsewhere   #{s.quotes_wrong} retired, #{s.quotes_fixed} answer fixed, #{s.explanations_fixed} explanations now quote the KJV"
     puts "  #{"listed (#{ids.join(',')})".ljust(24)} #{s.explicit} retired"
     puts "  duplicates               #{s.duplicates} retired across #{s.duplicate_groups} groups (one kept per group)"
     puts "  total retired            #{s.retired}"
