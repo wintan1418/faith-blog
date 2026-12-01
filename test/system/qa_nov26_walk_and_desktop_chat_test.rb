@@ -124,7 +124,12 @@ class QaNov26DesktopTest < ApplicationSystemTestCase
   end
 
   test "desktop: hover a message, hover React, pick an emoji; the photo opens in the viewer with Save" do
-    [ false, true ].each do |dark|
+    visit conversation_path(@chat)
+    # Hover-only controls exist only where the machine can hover: a CI runner
+    # with no pointing device reports `hover: none` and rightly hides them, so
+    # the hover steps run where hovering is possible (every developer machine).
+    can_hover = page.evaluate_script("matchMedia('(hover: hover)').matches")
+    [ false, true ].select { can_hover }.each do |dark|
       dark ? go_dark : go_light
       visit conversation_path(@chat)
       assert_selector(dark ? "html.theme-dark" : "html:not(.theme-dark)")
@@ -139,7 +144,7 @@ class QaNov26DesktopTest < ApplicationSystemTestCase
       assert_selector "##{dom_id(@short)} .msg-reactions .msg-reaction.is-mine", text: emoji
       shot("desktop-zchl-reaction-shown-#{dark ? 'dark' : 'light'}")
     end
-    assert_equal "😂", @short.likes.find_by(user: @ben).reaction_emoji
+    assert_equal "😂", @short.likes.find_by(user: @ben).reaction_emoji if can_hover
 
     # Media: no download button on the photo; click opens the viewer with Save.
     assert_no_selector "##{dom_id(@photo)} .msg-image-wrap a"
