@@ -21,12 +21,11 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
   # Every driven_by needs its own driver name: Capybara keeps one browser per
   # name, so classes sharing :selenium got whichever browser (user agent,
   # screen size) was set up first.
-  # Headless Chrome on a CI machine (no mouse) reports `hover: none`, so
-  # hover-only controls (a chat message's React button) never showed there
-  # and the desktop tests failed only on CI. Tell it it has a mouse.
-  driven_by :selenium, using: :headless_chrome, screen_size: [ 1400, 1400 ], options: { name: :desktop_chrome } do |options|
-    options.add_argument("--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4")
-  end
+  # (A CI runner has no mouse: Chrome reports `hover: none` there, and tests
+  # with hover-only steps check matchMedia first. Faking a mouse with
+  # blink-settings made matchMedia say "hover" while real hovering still
+  # failed, so it was removed.)
+  driven_by :selenium, using: :headless_chrome, screen_size: [ 1400, 1400 ], options: { name: :desktop_chrome }
 
   # A service worker registered by an earlier test stays in the browser and,
   # on the next visit, fetches /service-worker.js, /feed and /offline itself.
