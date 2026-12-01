@@ -26,6 +26,7 @@ export default class extends Controller {
     if (this.boundCloseOnOutside) {
       document.removeEventListener("click", this.boundCloseOnOutside)
     }
+    this.fieldForClose?.removeEventListener("pointerdown", this.boundCloseOnField)
     this.releaseRoom()
     this.unfreeSheet()
   }
@@ -53,6 +54,15 @@ export default class extends Controller {
       setTimeout(() => {
         document.addEventListener("click", this.boundCloseOnOutside = this.closeOnOutside.bind(this))
       }, 100)
+      // …and when you tap back into the text box to keep typing (it's inside
+      // this composer, so the outside click doesn't count). A real tap only:
+      // inserting an emoji focuses the box on a computer, which mustn't close it.
+      const field = this.field()
+      if (field) {
+        this.fieldForClose = field
+        this.boundCloseOnField = () => this.hide()
+        field.addEventListener("pointerdown", this.boundCloseOnField)
+      }
     }
   }
 
@@ -65,6 +75,8 @@ export default class extends Controller {
       if (this.boundCloseOnOutside) {
         document.removeEventListener("click", this.boundCloseOnOutside)
       }
+      this.fieldForClose?.removeEventListener("pointerdown", this.boundCloseOnField)
+      this.fieldForClose = null
     }
   }
 
@@ -170,7 +182,8 @@ export default class extends Controller {
         textarea.dispatchEvent(new Event("input", { bubbles: true }))
       }
     }
-    // Stay open so several emoji can go in; the button or a tap outside closes it.
+    // Stay open so several emoji can go in; the button, a tap outside or a tap
+    // in the text box closes it.
   }
 
   // On a phone, focusing the box after each emoji pops the keyboard up over

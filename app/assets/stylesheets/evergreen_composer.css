@@ -831,7 +831,9 @@ dialog.fc-composer-dialog .eg-cmp-cancel { display: none; }
   .eg-cmp-actions .eg-cmp-text-btn { padding: 0 12px; }
   .eg-cmp-actions .eg-cmp-cancel { margin-right: auto; padding-left: 4px; }
   .eg-cmp-breathe { padding: 0 20px 0 16px; }
-  .eg-cmp-emoji .fc-emoji-popover { right: auto; }
+  /* Phones: the picker is a sheet across the screen (application.tailwind.css),
+     so keep both its edges; "right: auto" alone left it half off the screen. */
+  .eg-cmp-emoji .fc-emoji-popover { left: 8px; right: 8px; }
   .eg-cmp-schedule-picker { padding-left: 0; }
 }
 
