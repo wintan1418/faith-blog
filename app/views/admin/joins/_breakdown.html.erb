@@ -1,0 +1,18 @@
+<%# One "by …" list with bars. Locals: title, rows ([[label, count], …]), total %>
+<section class="jn-card">
+  <h2 class="jn-h2"><%= title %></h2>
+  <% if rows.empty? %>
+    <p class="jn-muted">No members joined in this period.</p>
+  <% else %>
+    <ol class="jn-bars">
+      <% rows.each do |label, count| %>
+        <% pct = total.zero? ? 0 : (count * 100.0 / total) %>
+        <li>
+          <span class="jn-label"><%= label %></span>
+          <span class="jn-track" aria-hidden="true"><span style="width: <%= pct.round(1) %>%"></span></span>
+          <span class="jn-num"><%= count %> <small><%= pct.round %>%</small></span>
+        </li>
+      <% end %>
+    </ol>
+  <% end %>
+</section>

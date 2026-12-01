@@ -1,0 +1,43 @@
+<% content_for(:page_title) { "Where members join from" } %>
+<% total = @rows.size %>
+
+<div class="jn-head">
+  <div>
+    <p class="jn-big"><%= total %> <span>new <%= "member".pluralize(total) %> <%= @period == "all" ? "since launch" : "in the last #{@period} days" %></span></p>
+    <p class="jn-muted">Traced from each member's very first visit: where they came from, the page they landed on, and whether they used the web or an app.</p>
+  </div>
+  <nav class="jn-periods" aria-label="Period">
+    <% { "7" => "7 days", "30" => "30 days", "90" => "90 days", "all" => "All time" }.each do |key, label| %>
+      <%= link_to label, admin_joins_path(period: key), class: "jn-chip#{' is-on' if @period == key}" %>
+    <% end %>
+  </nav>
+</div>
+
+<div class="jn-grid">
+  <%= render "breakdown", title: "By country", rows: @countries, total: total %>
+  <%= render "breakdown", title: "By where they came from", rows: @channels, total: total %>
+  <%= render "breakdown", title: "By platform", rows: @platforms, total: total %>
+  <%= render "breakdown", title: "First page they saw", rows: @landings, total: total %>
+</div>
+
+<section class="jn-card" style="margin-top: 16px">
+  <h2 class="jn-h2">Newest members</h2>
+  <div class="jn-table-wrap">
+    <table class="jn-table">
+      <thead><tr><th>Member</th><th>Joined</th><th>Country</th><th>Came from</th><th>Platform</th><th>First page</th></tr></thead>
+      <tbody>
+        <% @rows.first(150).each do |r| %>
+          <tr>
+            <td><%= link_to "@#{r.user.username}", admin_user_path(r.user) %></td>
+            <td><%= r.joined_at.in_time_zone("Africa/Lagos").strftime("%-d %b, %H:%M") %></td>
+            <td><%= AdminDashboardStats.country_label(r.country) %></td>
+            <td><%= r.channel %><% if r.detail %><br><small class="jn-muted"><%= r.detail %></small><% end %></td>
+            <td><%= r.platform %></td>
+            <td><code><%= r.landing || "—" %></code></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+  <p class="jn-muted" style="margin-top: 10px">Tip: add <code>?ref=fb</code>, <code>?ref=ig</code>, <code>?ref=li</code> or <code>?ref=wa</code> to links you post, so joins from them are counted by channel. WhatsApp and Telegram usually hide where a click came from, so those often show as "Direct or chat app".</p>
+</section>

@@ -1,0 +1,49 @@
+# frozen_string_literal: true
+
+require "test_helper"
+
+# Admin → Where members join from: each new member traced to their first visit.
+class AdminJoinsTest < ActionDispatch::IntegrationTest
+  include Devise::Test::IntegrationHelpers
+
+  def member(name, **attrs) = User.create!(username: name, email: "#{name}@example.com", password: SecureRandom.base58(16), **attrs)
+
+  def visit_for(user, token:, at:, **attrs)
+    Ahoy::Visit.create!(visit_token: SecureRandom.uuid, visitor_token: token, user: user, started_at: at, **attrs)
+  end
+
+  setup do
+    @admin = member("joins_admin", role: :admin, created_at: 1.year.ago)
+
+    fb = member("from_fb")
+    visit_for(nil, token: "t-fb", at: 2.days.ago, landing_page: "https://brethreign.com/?ref=fb", country: "US")
+    visit_for(fb, token: "t-fb", at: 1.day.ago, landing_page: "https://brethreign.com/users/sign_up", country: "US")
+
+    google = member("from_google")
+    visit_for(google, token: "t-g", at: 1.day.ago, referring_domain: "www.google.com", landing_page: "https://brethreign.com/scripture/john-3-16", country: "NG")
+
+    member("invited_one", invited_by: @admin)
+
+    app = member("from_app")
+    visit_for(app, token: "t-app", at: 1.hour.ago, platform: "ios_app", landing_page: "https://brethreign.com/", country: "GB")
+  end
+
+  test "admins see countries, channels, platforms and first pages; members can't" do
+    sign_in @admin
+    get admin_joins_path
+    assert_response :success
+    assert_select ".jn-big", text: /4\s+new members/
+    assert_select ".jn-label", text: "Facebook"
+    assert_select ".jn-label", text: "Google search"
+    assert_select ".jn-label", text: "Invited by a member"
+    assert_select ".jn-label", text: "iPhone app"
+    assert_select ".jn-label", text: /United States/
+    assert_select ".jn-label", text: "/scripture/john-3-16"
+    assert_select ".jn-table td", text: "@from_fb"
+
+    sign_out @admin
+    sign_in member("plain_member")
+    get admin_joins_path
+    assert_response :redirect
+  end
+end

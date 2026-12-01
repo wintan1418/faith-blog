@@ -279,7 +279,9 @@ class AdminDashboardStats
   COUNTRY_NAMES = {
     "NG" => "Nigeria", "GH" => "Ghana", "KE" => "Kenya", "ZA" => "South Africa", "US" => "United States",
     "GB" => "United Kingdom", "CA" => "Canada", "IE" => "Ireland", "DE" => "Germany", "FR" => "France",
-    "NL" => "Netherlands", "IN" => "India", "AE" => "UAE", "AU" => "Australia", "BR" => "Brazil",
+    "NL" => "Netherlands", "NP" => "Nepal", "ES" => "Spain", "ID" => "Indonesia", "IT" => "Italy", "PT" => "Portugal",
+    "SA" => "Saudi Arabia", "QA" => "Qatar", "EG" => "Egypt", "ET" => "Ethiopia", "SN" => "Senegal", "CI" => "Côte d'Ivoire",
+    "BJ" => "Benin", "TG" => "Togo", "MX" => "Mexico", "JM" => "Jamaica", "NZ" => "New Zealand", "SE" => "Sweden", "NO" => "Norway", "IN" => "India", "AE" => "UAE", "AU" => "Australia", "BR" => "Brazil",
     "PH" => "Philippines", "KR" => "South Korea", "CN" => "China", "UG" => "Uganda", "RW" => "Rwanda",
     "CM" => "Cameroon", "TZ" => "Tanzania", "ZM" => "Zambia", "ZW" => "Zimbabwe", "SG" => "Singapore"
   }.freeze
