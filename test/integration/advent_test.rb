@@ -45,4 +45,18 @@ class AdventTest < ActionDispatch::IntegrationTest
       assert_select "a.adv-feed", count: 0
     end
   end
+
+  test "a shared door link previews as that door's picture, and the card carries the sharer's invite" do
+    member = User.create!(username: "advent_ref", email: "advent_ref@example.com", password: SecureRandom.base58(16))
+    sign_in member
+    travel_to Time.zone.local(2026, 12, 3, 12) do
+      get advent_path(day: 2)
+      assert_select "meta[property='og:image'][content$='/og/advent/door-2.jpg']"
+      card = JSON.parse(css_select("[data-controller=advent-share]").first["data-advent-share-card-value"])
+      assert_equal 2, card["day"]
+      assert_equal "23 days to Christmas", card["countdown"]
+      assert_includes card["link"], "ref=advent_ref"
+    end
+    assert File.exist?(Rails.root.join("public/og/advent/door-24.jpg"))
+  end
 end

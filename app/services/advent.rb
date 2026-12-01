@@ -28,5 +28,12 @@ module Advent
   end
 
   def live?(date = today) = date.month == 12 && date.day <= 24
+
+  # "23 days to Christmas" for door 2, "Christmas Eve" for door 24.
+  def countdown_label(day)
+    left = 25 - day.to_i
+    return "Christmas Eve" if left == 1
+    "#{left} days to Christmas"
+  end
   def days_to_christmas(date = today) = (Date.new(date.year, 12, 25) - date).to_i
 end

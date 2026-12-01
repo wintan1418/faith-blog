@@ -289,9 +289,13 @@ async function loadQR(link) {
   } catch { return null }
 }
 
-class CelebrationSheet {
-  constructor(data) {
+// The share sheet for a designed card (a celebration, an Advent door…):
+// Story or Square, light or dark, then Share / Download. `kind` describes
+// the card: { render(data, opts), title, sub, label, file(data, format), testid }.
+export class CardSheet {
+  constructor(data, kind = CELEBRATION) {
     const saved = recall()
+    this.kind = kind
     this.data = data
     this.format = CARD_FORMATS[saved.format] ? saved.format : "story"
     this.theme = saved.theme === "dark" || saved.theme === "light" ? saved.theme : (document.documentElement.dataset.theme === "dark" ? "dark" : "light")
@@ -310,8 +314,9 @@ class CelebrationSheet {
   close() { this.dialog?.close?.(); this.dialog?.remove() }
 
   build() {
+    const id = this.kind.testid
     this.status = el("p", { class: "share-sheet-status", role: "status", "aria-live": "polite" })
-    this.stage = el("div", { class: "share-sheet-stage", "data-testid": "celebration-card-stage" }, [
+    this.stage = el("div", { class: "share-sheet-stage", "data-testid": `${id}-stage` }, [
       el("div", { class: "share-sheet-loading" }, [el("span", { class: "share-sheet-spinner", "aria-hidden": "true" }), el("span", { text: "Drawing your card…" })])
     ])
     this.formatButtons = Object.entries(CARD_FORMATS).map(([key, f]) =>
@@ -322,14 +327,14 @@ class CelebrationSheet {
     this.themeButtons = ["light", "dark"].map(key =>
       el("button", { type: "button", class: "share-chip", role: "radio", "data-theme-choice": key, "aria-checked": String(key === this.theme), onclick: () => this.set({ theme: key }) },
         [el("span", { class: `share-chip-dot is-${key}`, "aria-hidden": "true" }), key === "light" ? "Light" : "Dark"]))
-    this.shareButton = el("button", { type: "button", class: "share-btn share-btn-primary", "data-testid": "celebration-card-share", disabled: true, onclick: () => this.share() }, "Share")
-    this.downloadButton = el("button", { type: "button", class: "share-btn", "data-testid": "celebration-card-download", disabled: true, onclick: () => this.download() }, "Download")
+    this.shareButton = el("button", { type: "button", class: "share-btn share-btn-primary", "data-testid": `${id}-share`, disabled: true, onclick: () => this.share() }, "Share")
+    this.downloadButton = el("button", { type: "button", class: "share-btn", "data-testid": `${id}-download`, disabled: true, onclick: () => this.download() }, "Download")
 
     const panel = el("div", { class: "share-sheet-panel" }, [
       el("header", { class: "share-sheet-head" }, [
         el("div", {}, [
-          el("h2", { class: "share-sheet-title", text: "Share a celebration card" }),
-          el("p", { class: "share-sheet-sub", text: "For your status, stories and feeds, signed with your name. The QR code brings people to Brethreign." })
+          el("h2", { class: "share-sheet-title", text: this.kind.title }),
+          el("p", { class: "share-sheet-sub", text: this.kind.sub })
         ]),
         el("button", { type: "button", class: "share-sheet-close", "aria-label": "Close", onclick: () => this.close() }, "×")
       ]),
@@ -343,7 +348,7 @@ class CelebrationSheet {
       ]),
       el("footer", { class: "share-sheet-foot" }, [this.status, el("div", { class: "share-sheet-actions" }, [this.downloadButton, this.shareButton])])
     ])
-    this.dialog = el("dialog", { class: "share-sheet cel-card-sheet", "aria-label": "Share a celebration card" }, panel)
+    this.dialog = el("dialog", { class: `share-sheet ${this.kind.sheetClass}`, "aria-label": this.kind.title }, panel)
     this.dialog.addEventListener("click", (e) => { if (e.target === this.dialog) this.close() })
     this.dialog.addEventListener("close", () => this.dialog.remove())
   }
@@ -365,15 +370,15 @@ class CelebrationSheet {
 
   render() {
     try {
-      this.canvas = renderCelebrationCard(this.data, { format: this.format, theme: this.theme, art: this.art })
+      this.canvas = this.kind.render(this.data, { format: this.format, theme: this.theme, art: this.art })
     } catch {
       this.stage.replaceChildren(el("p", { class: "share-sheet-error", text: "Couldn't draw the card on this device." }))
       return
     }
     this.canvas.className = "share-sheet-canvas"
     this.canvas.setAttribute("role", "img")
-    this.canvas.setAttribute("aria-label", `${this.data.title} card`)
-    this.canvas.dataset.testid = "celebration-card-canvas"
+    this.canvas.setAttribute("aria-label", this.kind.label(this.data))
+    this.canvas.dataset.testid = `${this.kind.testid}-canvas`
     this.stage.dataset.previewFormat = this.format
     this.stage.dataset.previewTheme = this.theme
     this.stage.replaceChildren(el("figure", { class: "share-slide" }, this.canvas))
@@ -392,7 +397,7 @@ class CelebrationSheet {
     } catch { return false }
   }
 
-  fileName() { return `brethreign-celebrates-${this.data.id}-${this.format}.png` }
+  fileName() { return this.kind.file(this.data, this.format) }
 
   async share() {
     if (!this.canvas) return
@@ -427,8 +432,18 @@ class CelebrationSheet {
   }
 }
 
+const CELEBRATION = {
+  render: (data, opts) => renderCelebrationCard(data, opts),
+  title: "Share a celebration card",
+  sub: "For your status, stories and feeds, signed with your name. The QR code brings people to Brethreign.",
+  label: (data) => `${data.title} card`,
+  file: (data, format) => `brethreign-celebrates-${data.id}-${format}.png`,
+  testid: "celebration-card",
+  sheetClass: "cel-card-sheet"
+}
+
 export function openCelebrationCard(data) {
-  const sheet = new CelebrationSheet(data)
+  const sheet = new CardSheet(data, CELEBRATION)
   sheet.open()
   return sheet
 }
