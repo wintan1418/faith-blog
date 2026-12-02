@@ -14,5 +14,4 @@ class HomeUntitledPostsTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select ".home-prayer-row strong", text: /Please pray for my mother/
   end
-
 end
