@@ -1,0 +1,142 @@
+# Career Compass: "green" career paths, ones still growing where beginners
+# aren't yet crowding the door (CareerCompassJob, Mon/Wed/Sat 1pm Lagos).
+# Every resource here is free (or free to audit) and was checked before
+# adding. Posted in order; starts again after the last.
+- title: "Cloud Security"
+  field: "Cybersecurity"
+  why: "Companies moved to the cloud faster than they trained people to protect it. Many security teams know classic networks well but are still learning AWS, Azure and Google Cloud, so people who can secure cloud setups are in short supply."
+  work: "You check that cloud accounts, storage and apps are set up safely, control who can access what, watch for unusual activity and help developers fix risky settings before attackers find them."
+  skills: [ "Cloud basics on one platform (AWS or Azure)", "Identity and access management", "Networking fundamentals", "Reading security alerts and logs", "Basic scripting (Python or PowerShell)" ]
+  start:
+    - [ "AWS Skill Builder: Cloud Practitioner Essentials", "https://skillbuilder.aws" ]
+    - [ "Microsoft Learn: Security, compliance and identity concepts (SC-900)", "https://learn.microsoft.com/en-us/training/paths/describe-concepts-of-security-compliance-identity/" ]
+    - [ "Cisco Networking Academy: Introduction to Cybersecurity", "https://www.netacad.com/courses/introduction-to-cybersecurity" ]
+  roles: [ "Cloud Security Analyst", "Cloud Security Engineer", "Security Operations (Cloud)" ]
+  fit: "You like puzzles, are careful with detail and enjoy the idea of protecting people quietly in the background."
+  step: "Create a free AWS or Azure account, finish the first module of a fundamentals course, and turn on multi-factor authentication for your own accounts."
+
+- title: "Governance, Risk and Compliance (GRC)"
+  field: "Cybersecurity"
+  why: "Every bank, fintech, hospital and growing startup now has to prove it handles data safely for regulators and big clients. It's one of the few security roles you can enter without deep coding, and fewer beginners know it exists."
+  work: "You map how a company protects information against a framework, find the gaps, write clear policies, prepare for audits and help leaders understand risk in plain language."
+  skills: [ "A security framework such as the NIST Cybersecurity Framework or ISO 27001", "Risk assessment", "Clear business writing", "Basic security concepts", "Spreadsheets and organisation" ]
+  start:
+    - [ "NIST Cybersecurity Framework (free, official)", "https://www.nist.gov/cyberframework" ]
+    - [ "Microsoft Learn: Security, compliance and identity concepts (SC-900)", "https://learn.microsoft.com/en-us/training/paths/describe-concepts-of-security-compliance-identity/" ]
+    - [ "Cisco Networking Academy: Introduction to Cybersecurity", "https://www.netacad.com/courses/introduction-to-cybersecurity" ]
+  roles: [ "GRC Analyst", "IT Risk Analyst", "Compliance Analyst (Information Security)", "IT Auditor" ]
+  fit: "You're organised, write well and like turning messy situations into clear plans. Great for people coming from audit, admin, law or HR."
+  step: "Read the NIST Cybersecurity Framework overview and write one page on how a small business you know could use its five functions."
+
+- title: "Data Engineering"
+  field: "Data"
+  why: "Many people chased \"data scientist\", but companies discovered they first need someone to build the pipelines that move and clean the data. Data engineering is less crowded and often pays better at entry level."
+  work: "You build the systems that collect data from apps and websites, clean it and store it so analysts and AI models can use it, and you keep those pipelines reliable every day."
+  skills: [ "SQL (very important)", "Python", "Data modelling", "A cloud data warehouse (BigQuery, Snowflake or Redshift)", "Workflow tools such as Airflow or dbt" ]
+  start:
+    - [ "DataTalksClub Data Engineering Zoomcamp (free, project-based)", "https://github.com/DataTalksClub/data-engineering-zoomcamp" ]
+    - [ "dbt Learn: free courses on data transformation", "https://learn.getdbt.com" ]
+    - [ "Kaggle Learn: free SQL and Python micro-courses", "https://www.kaggle.com/learn" ]
+  roles: [ "Data Engineer", "Analytics Engineer", "ETL Developer" ]
+  fit: "You enjoy building things that just work, like order and don't need the spotlight."
+  step: "Do Kaggle's \"Intro to SQL\" and write five queries on a public dataset this week."
+
+- title: "MLOps and AI Operations"
+  field: "AI"
+  why: "Lots of people learn to build AI models; far fewer can put them into real products and keep them working. As every company adds AI, people who can deploy, monitor and maintain models are hard to find."
+  work: "You take AI models from a notebook to a live service, set up testing and monitoring, track versions and make sure the model stays accurate and affordable over time."
+  skills: [ "Python", "Machine learning basics", "Docker and APIs", "Cloud deployment", "Monitoring and testing" ]
+  start:
+    - [ "Google Machine Learning Crash Course", "https://developers.google.com/machine-learning/crash-course" ]
+    - [ "Made With ML: building production ML systems", "https://madewithml.com" ]
+    - [ "DataTalksClub MLOps Zoomcamp (free)", "https://github.com/DataTalksClub/mlops-zoomcamp" ]
+  roles: [ "MLOps Engineer", "Machine Learning Engineer", "AI Platform Engineer" ]
+  fit: "You already code a little and love the practical side of AI more than the maths papers."
+  step: "Finish the first two modules of Google's Machine Learning Crash Course."
+
+- title: "DevOps and Site Reliability (SRE)"
+  field: "Cloud"
+  why: "Software now runs around the clock, and every outage costs money. Teams need people who automate deployments and keep systems up, and good DevOps and SRE people stay in demand even when general developer hiring slows."
+  work: "You automate how code is tested and released, manage cloud servers with code, set up alerts and dashboards, and lead the calm response when something breaks at 2am."
+  skills: [ "Linux and the command line", "Git", "CI/CD pipelines", "Docker and Kubernetes", "Infrastructure as code (Terraform)", "Monitoring" ]
+  start:
+    - [ "roadmap.sh: DevOps roadmap (free, step by step)", "https://roadmap.sh/devops" ]
+    - [ "Google's SRE books (free to read online)", "https://sre.google/books/" ]
+    - [ "Microsoft Learn: Azure fundamentals, cloud concepts", "https://learn.microsoft.com/en-us/training/paths/microsoft-azure-fundamentals-describe-cloud-concepts/" ]
+  roles: [ "DevOps Engineer", "Site Reliability Engineer", "Cloud Engineer", "Platform Engineer" ]
+  fit: "You like fixing things, automating boring tasks and staying calm under pressure."
+  step: "Install Linux (or use a free online terminal) and learn ten everyday commands from the roadmap."
+
+- title: "QA Automation (Test Engineering)"
+  field: "Software"
+  why: "As companies ship faster, they need people who write code that tests the code. Fewer beginners aim for testing, so the door is wider, and it's a strong route into software engineering."
+  work: "You write automated tests that click through apps like a user would, catch bugs before customers do, and help the team release with confidence."
+  skills: [ "JavaScript or Python basics", "A test framework such as Playwright or Cypress", "API testing", "Writing clear bug reports", "Git" ]
+  start:
+    - [ "Test Automation University (free courses)", "https://testautomationu.applitools.com" ]
+    - [ "Playwright documentation: getting started", "https://playwright.dev/docs/intro" ]
+    - [ "freeCodeCamp: JavaScript basics", "https://www.freecodecamp.org/learn" ]
+  roles: [ "QA Automation Engineer", "Software Development Engineer in Test (SDET)", "Test Engineer" ]
+  fit: "You notice details others miss and enjoy breaking things to make them better."
+  step: "Take Test Automation University's \"Setting a Foundation for Successful Test Automation\" course."
+
+- title: "Technical Writing"
+  field: "Software"
+  why: "Every API, app and AI tool needs clear documentation, and good writers who understand tech are rare. It's a calm, well-paid path for strong writers, with few people competing for it."
+  work: "You write guides, tutorials and API documentation that help developers and customers use a product, working closely with engineers."
+  skills: [ "Clear, simple writing", "Markdown and basic HTML", "Reading code at a basic level", "Docs tools such as Git", "Interviewing experts" ]
+  start:
+    - [ "Google Technical Writing courses (free)", "https://developers.google.com/tech-writing" ]
+    - [ "Write the Docs: beginner's guide", "https://www.writethedocs.org/guide/" ]
+    - [ "freeCodeCamp: HTML basics", "https://www.freecodecamp.org/learn" ]
+  roles: [ "Technical Writer", "Documentation Engineer", "Developer Educator" ]
+  fit: "You love explaining things simply. Teachers, journalists and writers often shine here."
+  step: "Do Google's \"Technical Writing One\" course, then rewrite the instructions of an app you use, more clearly."
+
+- title: "Salesforce Administration"
+  field: "Business tech"
+  why: "Thousands of companies run sales and customer service on Salesforce and need admins to set it up and look after it. Salesforce's own training is free, and remote roles are common."
+  work: "You set up the system for a company's teams, create reports and dashboards, automate routine steps and train colleagues to use it well."
+  skills: [ "Salesforce setup and data", "Reports and dashboards", "Process automation (Flows)", "Understanding how sales and support teams work", "Communication" ]
+  start:
+    - [ "Salesforce Trailhead (free, with badges)", "https://trailhead.salesforce.com" ]
+  roles: [ "Salesforce Administrator", "CRM Administrator", "Salesforce Business Analyst" ]
+  fit: "You like systems and people, and enjoy making a team's work smoother. No coding background needed."
+  step: "Create a free Trailhead account and earn your first three badges this week."
+
+- title: "Customer Success (SaaS)"
+  field: "Business tech"
+  why: "Software companies now earn from subscriptions, so keeping customers happy is as important as winning them. Customer success roles are growing, value people skills, and are often remote."
+  work: "You help business customers get real value from a software product: onboarding them, checking in, solving problems early and spotting chances to grow the account."
+  skills: [ "Communication and empathy", "Product knowledge", "Customer relationship tools (CRMs)", "Basic data and reporting", "Problem solving" ]
+  start:
+    - [ "HubSpot Academy (free courses and certificates)", "https://academy.hubspot.com" ]
+    - [ "Salesforce Trailhead: customer service basics", "https://trailhead.salesforce.com" ]
+  roles: [ "Customer Success Manager", "Customer Success Associate", "Onboarding Specialist", "Account Manager (SaaS)" ]
+  fit: "You're a people person who also likes solving problems. Great for anyone with customer service, teaching or sales experience."
+  step: "Finish a free HubSpot Academy course and add the certificate to your Brethreign profile."
+
+- title: "Digital Accessibility"
+  field: "Design and software"
+  why: "More laws now require websites and apps to work for people with disabilities, and many companies are just catching up. Accessibility specialists are few, and the work genuinely helps people."
+  work: "You test websites and apps with screen readers and keyboards, find barriers for people with disabilities, and show designers and developers how to fix them."
+  skills: [ "WCAG accessibility guidelines", "HTML basics", "Screen readers and testing tools", "Clear reporting", "Empathy for users" ]
+  start:
+    - [ "W3C: Introduction to Web Accessibility", "https://www.w3.org/WAI/fundamentals/accessibility-intro/" ]
+    - [ "W3Cx on edX: Introduction to Web Accessibility (free to audit)", "https://www.edx.org/learn/web-accessibility/the-world-wide-web-consortium-w3c-introduction-to-web-accessibility" ]
+    - [ "WebAIM: Introduction to accessibility", "https://webaim.org/intro/" ]
+  roles: [ "Accessibility Specialist", "Accessibility Tester", "Accessible UX Designer" ]
+  fit: "You care about fairness and including everyone, and you notice when something is hard to use."
+  step: "Try using your favourite website with only the keyboard for ten minutes, and note every place you get stuck."
+
+- title: "Web Analytics and Product Analytics"
+  field: "Data"
+  why: "Every business with a website or app wants to know what users actually do. Analytics skills are in demand across marketing and product teams, and the main tools offer free training and certificates."
+  work: "You set up tracking, build dashboards and turn numbers into simple recommendations, such as why people leave a checkout page."
+  skills: [ "Google Analytics 4", "Spreadsheets", "SQL basics", "Data visualisation", "Explaining findings simply" ]
+  start:
+    - [ "Google Skillshop: Google Analytics certification (free)", "https://skillshop.withgoogle.com" ]
+    - [ "Kaggle Learn: free SQL and data visualisation", "https://www.kaggle.com/learn" ]
+  roles: [ "Web Analyst", "Product Analyst", "Marketing Analyst", "Growth Analyst" ]
+  fit: "You're curious about why people do what they do, and you like numbers that tell a story."
+  step: "Start the Google Analytics course on Skillshop and explore its free demo account."

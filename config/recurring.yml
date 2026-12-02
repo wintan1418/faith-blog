@@ -79,6 +79,12 @@ production:
     args: [ "words" ]
     schedule: every day at 8am Africa/Lagos
 
+  # Career Compass: a green career path every Monday, Wednesday and Saturday.
+  career_compass:
+    class: BotWriterJob
+    args: [ "careers" ]
+    schedule: "0 13 * * 1,3,6 Africa/Lagos"
+
   # Book Club: a chapter of Principles of Management every Monday and Thursday.
   book_club_management:
     class: BotWriterJob

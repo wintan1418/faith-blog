@@ -81,11 +81,11 @@ class Ai::Office::RunnerTest < ActiveSupport::TestCase
   end
 
   test "breaths go out from OFFICE_POST_AS when it names a staff account" do
-    official = create_member("brethreign_#{SecureRandom.hex(2)}", role: :super_admin)
+    official = create_member("brethreign_office", role: :super_admin)
     ENV["OFFICE_POST_AS"] = official.username
     assert_equal official, Ai::Office::BreathPublisher.author_for(@admin)
 
-    member = create_member("member_#{SecureRandom.hex(2)}")
+    member = create_member("plain_member")
     ENV["OFFICE_POST_AS"] = member.username
     assert_equal @admin, Ai::Office::BreathPublisher.author_for(@admin), "a non-staff account is never used"
   end
