@@ -40,6 +40,8 @@ class WritingBotsTest < ActiveSupport::TestCase
                sections: [ { key: "us", bullets: [ { id: 1, text: "Congress passed the budget." } ] },
                            { key: "nigeria", bullets: [ { id: 2, text: "Lagos opened a new rail line." } ] },
                            { key: "world", bullets: [ { id: 3, text: "Leaders met on climate." }, { id: 99, text: "Made up." } ] } ] }.to_json
+    # As the client really answers: a message with a text part.
+    answer = { "model" => "test", "content" => [ { "type" => "text", "text" => answer } ] }
     travel_to @now + 1.hour do
       post = Ai::Moderation::Client.stub(:stub?, false) do
         Ai::Moderation::Client.stub(:call, answer) { Bots::Digest.post!(:briefing) }
@@ -50,9 +52,15 @@ class WritingBotsTest < ActiveSupport::TestCase
       html = post.content.body.to_html
       assert_includes html, "Budget news leads today."
       assert_includes html, "United States"
-      assert_includes html, "Nigeria"
+      assert_includes html, "Nigeria &amp; Africa"
       assert_includes html, %(href="#{@ng.url}")
       assert_not_includes html, "Made up.", "a bullet must point at a real story"
+      assert post.images.attached?, "the digest carries its banner"
+      banner = post.images.first
+      assert_equal "image/jpeg", banner.content_type
+      meta = Vips::Image.new_from_buffer(banner.download, "")
+      assert_equal [ 1600, 900 ], [ meta.width, meta.height ]
+      assert_equal 1, post.images.count, "just the banner: no loose news photos"
       assert_nil Bots::Digest.post!(:briefing), "not twice within six hours"
     end
   end
@@ -76,6 +84,11 @@ class WritingBotsTest < ActiveSupport::TestCase
       assert_equal "sportsroundup", post.page.handle
       assert_equal "Sports Roundup · Thursday 3 December", post.title
       assert_includes post.content.to_plain_text, "Super Eagles name their squad"
+      html = post.content.body.to_html
+      football = html[/Football: Premier League, Champions League and more<\/strong><\/div><ul>(.*?)<\/ul>/m, 1].to_s
+      basketball = html[/Basketball<\/strong><\/div><ul>(.*?)<\/ul>/m, 1].to_s
+      assert_includes football, "Super Eagles"
+      assert_includes basketball, "Lakers", "the NBA goes under Basketball, whatever the AI says"
     end
   end
 
