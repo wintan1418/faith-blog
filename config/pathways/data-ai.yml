@@ -1,0 +1,36 @@
+slug: "data-ai"
+title: "Data and AI"
+icon: "dashboard"
+tagline: "Turn data into decisions, and learn how AI really works."
+why: "Every organisation collects data and now wants to use AI. People who can clean data, find insights and build simple models are needed in banks, hospitals, retailers and startups alike."
+roles: [ "Data Analyst", "Analytics Engineer", "Junior Data Scientist", "Junior ML Engineer" ]
+months: "8 to 12 months at about an hour a day"
+stages:
+  - title: "Foundations"
+    weeks: "6 to 8 weeks"
+    goal: "Get comfortable with spreadsheets, SQL and Python, and think like an analyst."
+    resources:
+      - [ "Kaggle Learn: Python, SQL and Pandas", "https://www.kaggle.com/learn", "Short, practical micro-courses." ]
+      - [ "Google Data Analytics Certificate (free to audit)", "https://www.coursera.org/professional-certificates/google-data-analytics", "The whole analyst workflow." ]
+      - [ "roadmap.sh: Data Analyst roadmap", "https://roadmap.sh/data-analyst", "Every skill in order." ]
+  - title: "Core skills"
+    weeks: "10 to 12 weeks"
+    goal: "Visualise data, run statistics and build your first machine learning models."
+    resources:
+      - [ "Google Machine Learning Crash Course", "https://developers.google.com/machine-learning/crash-course", "Google's own ML introduction." ]
+      - [ "Harvard CS50 AI", "https://cs50.harvard.edu/ai/", "How AI works, with Python projects." ]
+      - [ "fast.ai: Practical Deep Learning", "https://course.fast.ai", "Build real AI models from lesson one." ]
+  - title: "Build and prove it"
+    weeks: "6 to 8 weeks"
+    goal: "Publish three data projects that answer real questions."
+    project: "Analyse a public dataset from your country (prices, health or transport), build a dashboard, and train a simple prediction model, explaining each in plain English."
+    resources:
+      - [ "Kaggle datasets and competitions", "https://www.kaggle.com/learn", "Real data and friendly competitions." ]
+      - [ "DataTalksClub Data Engineering Zoomcamp", "https://github.com/DataTalksClub/data-engineering-zoomcamp", "Build real data pipelines." ]
+  - title: "Job-ready"
+    weeks: "4 to 6 weeks"
+    goal: "Tell the story of your projects and prepare for analyst interviews."
+    tips: [ "Lead each project with the question and the answer, then the method", "Practise SQL questions every day", "Show your dashboards on your Brethreign portfolio", "Data engineering and analytics engineering are less crowded than data science" ]
+    resources:
+      - [ "roadmap.sh: AI and Data Scientist roadmap", "https://roadmap.sh/ai-data-scientist", "Check your skills against the market." ]
+

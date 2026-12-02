@@ -1,0 +1,66 @@
+<% content_for(:title) { "#{@pathway.title} pathway · Tech Bro" } %>
+<% content_for(:meta_description) { "#{@pathway.tagline} Four stages with free resources, projects and job tips." } %>
+<div class="tb-page" data-guest-gate-allow>
+  <%= link_to "← All pathways", pathways_path, class: "tb-back" %>
+  <header class="tb-hero">
+    <div class="tb-hero-text">
+      <p class="tb-kicker">Tech Bro pathway</p>
+      <h1><%= @pathway.title %></h1>
+      <p class="tb-lede"><%= @pathway.tagline %></p>
+      <p class="tb-meta"><%= render_icon("clock", classes: "h-4 w-4") %> <%= @pathway.months %></p>
+    </div>
+    <span class="tb-hero-icon"><%= render_icon(@pathway.icon, classes: "h-10 w-10") %></span>
+  </header>
+
+  <section class="tb-why">
+    <h2>Why this path</h2>
+    <p><%= @pathway.why %></p>
+    <p class="tb-roles"><strong>Roles it leads to:</strong> <%= @pathway.roles.join(" · ") %></p>
+  </section>
+
+  <% if user_signed_in? %>
+    <div class="tb-progress-bar" aria-label="<%= @done.size %> of 4 stages done"><span style="width: <%= @done.size * 25 %>%"></span></div>
+    <p class="tb-progress-text"><%= @done.size.zero? ? "Start with stage 1 and tick it off when you're done." : (@done.size == 4 ? "You finished the whole pathway. You're job-ready! 🚀" : "#{@done.size} of 4 stages done. Keep going!") %></p>
+  <% end %>
+
+  <ol class="tb-stages">
+    <% @pathway.stages.each do |stage| %>
+      <% done = @done.include?(stage.number) %>
+      <li class="tb-stage<%= ' is-done' if done %>" id="stage-<%= stage.number %>">
+        <div class="tb-stage-head">
+          <span class="tb-stage-num"><%= done ? render_icon("check", classes: "h-5 w-5") : stage.number %></span>
+          <div>
+            <h2><%= stage.title %></h2>
+            <p class="tb-meta"><%= stage.weeks %></p>
+          </div>
+        </div>
+        <p class="tb-goal"><strong>By the end:</strong> <%= stage.goal %></p>
+        <ul class="tb-resources">
+          <% stage.resources.each do |r| %>
+            <li>
+              <a href="<%= r.url %>" target="_blank" rel="noopener noreferrer"><%= r.name %> ↗</a>
+              <span><%= r.note %></span>
+            </li>
+          <% end %>
+        </ul>
+        <% if stage.project.present? %>
+          <div class="tb-project"><strong>Build this:</strong> <%= stage.project %></div>
+        <% end %>
+        <% if stage.tips.any? %>
+          <ul class="tb-tips"><% stage.tips.each do |t| %><li><%= t %></li><% end %></ul>
+        <% end %>
+        <% if user_signed_in? %>
+          <%= button_to (done ? "Done ✓ (undo)" : "Mark stage #{stage.number} done"), pathway_stage_path(@pathway.slug, stage.number),
+                        class: "tb-btn#{' is-done' if done}", form: { data: { turbo: false } }, data: { testid: "pathway-stage-#{stage.number}" } %>
+        <% end %>
+      </li>
+    <% end %>
+  </ol>
+
+  <% unless user_signed_in? %>
+    <div class="tb-join">
+      <p>Join Brethreign free to track your progress and earn the Job-ready badge.</p>
+      <%= link_to "Join free", new_user_registration_path, class: "tb-btn" %>
+    </div>
+  <% end %>
+</div>

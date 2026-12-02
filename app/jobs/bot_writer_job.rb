@@ -13,6 +13,7 @@ class BotWriterJob < ApplicationJob
     when "sports" then Bots::Digest.post!(:sports)
     when "words" then Wordsmith.post!
     when "careers" then CareerCompass.post!
+    when "techbro" then TechBro.post!
     when /\Abook:(.+)\z/ then BookClub.post_next!(Regexp.last_match(1))
     end
     Rails.logger.info("[bot writer] #{kind}: #{post ? "posted ##{post.id}" : 'nothing to post'}")

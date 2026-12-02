@@ -1,0 +1,35 @@
+slug: "cloud-devops"
+title: "Cloud and DevOps"
+icon: "globe"
+tagline: "Run software in the cloud, and automate everything."
+why: "Almost every company now runs on AWS, Azure or Google Cloud, and needs people who can set up, automate and keep those systems running. It's a field where certificates and hands-on labs open doors."
+roles: [ "Cloud Support Associate", "Junior Cloud Engineer", "DevOps Engineer", "Site Reliability Engineer" ]
+months: "8 to 10 months at about an hour a day"
+stages:
+  - title: "Foundations"
+    weeks: "6 to 8 weeks"
+    goal: "Understand Linux, networking and what the cloud is, and use one cloud provider confidently."
+    resources:
+      - [ "AWS Skill Builder: Cloud Practitioner Essentials", "https://skillbuilder.aws", "Free official AWS training." ]
+      - [ "Microsoft Learn: Azure fundamentals", "https://learn.microsoft.com/en-us/training/paths/microsoft-azure-fundamentals-describe-cloud-concepts/", "Cloud concepts with a recognised exam (AZ-900)." ]
+      - [ "Google Cloud Skills Boost", "https://www.cloudskillsboost.google", "Hands-on Google Cloud labs." ]
+  - title: "Core skills"
+    weeks: "10 to 12 weeks"
+    goal: "Use Git, Docker and CI/CD, and manage infrastructure with code."
+    resources:
+      - [ "roadmap.sh: DevOps roadmap", "https://roadmap.sh/devops", "Every DevOps skill in order." ]
+      - [ "Docker: Get started", "https://docs.docker.com/get-started/", "Containers, step by step." ]
+      - [ "Kubernetes basics (official tutorial)", "https://kubernetes.io/docs/tutorials/kubernetes-basics/", "Run containers at scale." ]
+  - title: "Build and prove it"
+    weeks: "6 to 8 weeks"
+    goal: "Deploy real projects with automation and monitoring."
+    project: "Containerise a small web app, deploy it to the cloud with a CI/CD pipeline, define the setup with Terraform, and add a dashboard that alerts you when it breaks."
+    resources:
+      - [ "Google's SRE books (free)", "https://sre.google/books/", "How the best teams keep systems running." ]
+  - title: "Job-ready"
+    weeks: "4 to 6 weeks"
+    goal: "Show your deployments, take a fundamentals exam and apply."
+    tips: [ "Take one fundamentals exam (AWS Cloud Practitioner or AZ-900) if you can", "Write a short post explaining each project's architecture with a diagram", "Cloud support roles are a great first step", "Keep your cloud bills at zero: use free tiers and delete what you don't need" ]
+    resources:
+      - [ "Microsoft Learn: career paths", "https://learn.microsoft.com/en-us/training/career-paths/", "Role-based learning paths with exams." ]
+

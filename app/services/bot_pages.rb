@@ -21,6 +21,10 @@ module BotPages
                tagline: "Career paths that are still green: growing, not crowded, and free to start.",
                about: "Three times a week, a career path that is still growing and not yet crowded: why it's green, what the " \
                       "work is like, the skills to build, where to start for free and the job titles to search for." },
+    techbro: { handle: "techbro", name: "Tech Bro", category: "community",
+               tagline: "Free pathways from beginner to job-ready: software, cyber security, data, cloud, design and HR.",
+               about: "Tech Bro turns the mess of free courses online into clear pathways: four stages from beginner to " \
+                      "job-ready, with hand-picked free resources, real projects and job tips. Follow along at brethreign.com/pathways." },
     books: { handle: "bookclub", name: "Brethreign Book Club", category: "community",
              tagline: "Great books, one chapter at a time.",
              about: "We read a book together, one chapter at a time: what it says, why it matters and questions " \

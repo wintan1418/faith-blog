@@ -1,0 +1,31 @@
+<% content_for(:title) { "Career pathways with Tech Bro" } %>
+<% content_for(:meta_description) { "Step-by-step pathways from beginner to job-ready in software, cyber security, data and AI, cloud, design and HR, using only free resources." } %>
+<div class="tb-page" data-guest-gate-allow>
+  <header class="tb-hero">
+    <div class="tb-hero-text">
+      <p class="tb-kicker">Tech Bro · Career pathways</p>
+      <h1>From beginner to <em>job-ready</em>, for free.</h1>
+      <p class="tb-lede">Pick a field. Follow four clear stages with hand-picked free courses, real projects and job tips. Tick off each stage as you go.</p>
+    </div>
+    <%= image_tag "/og/pathways/techbro.png", class: "tb-hero-avatar", alt: "", width: 120, height: 120 %>
+  </header>
+
+  <div class="tb-grid">
+    <% @pathways.each do |p| %>
+      <% done = @progress[p.slug].to_i %>
+      <%= link_to pathway_path(p.slug), class: "tb-tile", data: { testid: "pathway-#{p.slug}" } do %>
+        <span class="tb-tile-icon"><%= render_icon(p.icon, classes: "h-6 w-6") %></span>
+        <strong><%= p.title %></strong>
+        <span class="tb-tile-tag"><%= p.tagline %></span>
+        <span class="tb-tile-meta"><%= p.months %></span>
+        <span class="tb-tile-roles"><%= p.roles.first(2).join(" · ") %></span>
+        <% if done.positive? %>
+          <span class="tb-tile-progress"><span style="width: <%= (done * 25).clamp(0, 100) %>%"></span></span>
+          <span class="tb-tile-meta"><%= done %> of 4 stages done</span>
+        <% end %>
+      <% end %>
+    <% end %>
+  </div>
+
+  <p class="tb-note">Every resource is free, or free to audit. Links are checked by our team. Want a field added? Tell Tech Bro in the comments on his posts.</p>
+</div>

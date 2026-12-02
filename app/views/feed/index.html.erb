@@ -41,6 +41,10 @@
           <%= render_icon("answered", classes: "eg-ico is-green") %>
           Answered Prayers
         <% end %>
+        <%= link_to pathways_path, class: "fc-rail-link eg-shortcut" do %>
+          <%= render_icon("rocket", classes: "eg-ico is-blue") %>
+          Career pathways
+        <% end %>
         <%= link_to bookmarks_path, class: "fc-rail-link eg-shortcut" do %>
           <%= render_icon("bookmark", classes: "eg-ico is-blue") %>
           Bookmarks
@@ -453,6 +457,9 @@
         <% end %>
         <%= link_to answered_prayers_path, class: "eg-quicklink" do %>
           <%= render_icon("answered", classes: "eg-ico is-green") %> Answered Prayers
+        <% end %>
+        <%= link_to pathways_path, class: "eg-quicklink" do %>
+          <%= render_icon("rocket", classes: "eg-ico is-blue") %> Career pathways
         <% end %>
         <%= link_to bookmarks_path, class: "eg-quicklink" do %>
           <%= render_icon("bookmark", classes: "eg-ico is-blue") %> Bookmarks

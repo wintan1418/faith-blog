@@ -87,6 +87,11 @@ class UserBadge < ApplicationRecord
       blurb: "Finished all 31 days of #31DaysOfGrateful",
       earned: ->(u) { GratitudeEntry.where(user: u).group(:year).having("COUNT(*) >= 31").exists? }
     },
+    "job_ready" => {
+      name: "Job-ready", emoji: "🚀", icon: "rocket",
+      blurb: "Finished all four stages of a Tech Bro pathway",
+      earned: ->(u) { Pathways.job_ready?(u) }
+    },
     "gatherer" => {
       name: "Gatherer", emoji: "🤝", icon: "handshake",
       blurb: "Someone you invited joined the brethren",

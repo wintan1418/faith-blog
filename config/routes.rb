@@ -57,6 +57,10 @@ Rails.application.routes.draw do
   get "picks/:id", to: "bot_items#show", as: :bot_item_page # a shared bot pick
   get "advent", to: "advent#show", as: :advent # Advent on Brethreign, a door a day in December
   get "grateful", to: "grateful#show", as: :grateful # #31DaysOfGrateful, one thanks a day in December
+  # Tech Bro's pathways: beginner to job-ready, with free resources.
+  get "pathways", to: "pathways#index", as: :pathways
+  get "pathways/:slug", to: "pathways#show", as: :pathway
+  post "pathways/:slug/stages/:number", to: "pathways#stage", as: :pathway_stage
   post "grateful", to: "grateful#create"
   get "feed/new_posts", to: "feed#new_posts", as: :feed_new_posts
 

@@ -1,0 +1,37 @@
+slug: "software-engineering"
+title: "Software Engineering"
+icon: "laptop"
+tagline: "From your first line of code to a job-ready web developer."
+why: "Software runs every business, and good developers who can build and ship real projects are still hired everywhere. The beginner market is busy, so this pathway focuses on what makes you stand out: real projects, clean code and teamwork with Git."
+roles: [ "Junior Web Developer", "Frontend Developer", "Backend Developer", "Full-Stack Developer" ]
+months: "9 to 12 months at about an hour a day"
+stages:
+  - title: "Foundations"
+    weeks: "6 to 8 weeks"
+    goal: "Understand how computers, the web and programming work, and write small programs with confidence."
+    resources:
+      - [ "Harvard CS50x: Introduction to Computer Science", "https://cs50.harvard.edu/x/", "The best start there is. Free, deep and fun." ]
+      - [ "MDN Learn web development", "https://developer.mozilla.org/en-US/docs/Learn", "The web's own textbook for HTML, CSS and JavaScript." ]
+      - [ "freeCodeCamp: Responsive Web Design", "https://www.freecodecamp.org/learn", "Hands-on practice with a free certificate." ]
+  - title: "Core skills"
+    weeks: "10 to 14 weeks"
+    goal: "Build interactive websites with JavaScript, work with a framework and a database, and use Git every day."
+    resources:
+      - [ "The Odin Project (Full Stack JavaScript)", "https://www.theodinproject.com", "A complete, project-based curriculum." ]
+      - [ "Full Stack Open (University of Helsinki)", "https://fullstackopen.com/en/", "React, Node.js and testing, taught like a real job." ]
+      - [ "roadmap.sh: Frontend and Backend roadmaps", "https://roadmap.sh/frontend", "See every skill in order, and what to skip." ]
+  - title: "Build and prove it"
+    weeks: "6 to 8 weeks"
+    goal: "Ship three real projects that show you can build, test and deploy software."
+    project: "Build a site for a real small business or church near you, a full-stack app with sign-in (like a prayer request board), and one clone of an app you use."
+    resources:
+      - [ "Frontend Mentor: real design challenges", "https://www.frontendmentor.io/challenges", "Build from professional designs." ]
+      - [ "Project-based learning (huge free list)", "https://github.com/practical-tutorials/project-based-learning", "Step-by-step project tutorials in every language." ]
+  - title: "Job-ready"
+    weeks: "4 to 6 weeks"
+    goal: "Present your work well, practise interviews and start applying with confidence."
+    tips: [ "Put your three projects on your Brethreign portfolio with a short story for each", "Practise explaining one project out loud in two minutes", "Apply to junior and internship roles every week, and ask for feedback", "Contribute one small fix to an open-source project" ]
+    resources:
+      - [ "freeCodeCamp: Coding interview prep", "https://www.freecodecamp.org/learn", "Algorithms and data structures practice." ]
+      - [ "roadmap.sh: Backend roadmap", "https://roadmap.sh/backend", "Check your skills against what employers expect." ]
+
