@@ -1,0 +1,22 @@
+<%# A gentle, funny nudge for members without a profile photo: once a month at
+    most, never on top of another pop-up, and gone once they add one. %>
+<dialog class="pn-popup" aria-labelledby="pn-title" data-turbo-temporary
+        data-controller="photo-nudge" data-photo-nudge-key-value="<%= photo_nudge_key %>" data-testid="photo-nudge">
+  <div class="pn-card">
+    <button type="button" class="pn-close" data-action="photo-nudge#close" aria-label="Close"><%= render_icon("x", classes: "h-4 w-4") %></button>
+    <div class="pn-art" aria-hidden="true">
+      <span class="pn-face"><span class="pn-q">?</span></span>
+      <span class="pn-emoji pn-e1">😄</span>
+      <span class="pn-emoji pn-e2">📸</span>
+      <span class="pn-emoji pn-e3">🌸</span>
+    </div>
+    <h2 class="pn-title" id="pn-title">Hey <%= current_user.display_name.to_s.split.first.presence || "brethren" %>, can we see your face? 😄</h2>
+    <p class="pn-text">If you don't mind, put a photo on your profile. After all, are we not brethren? 🤗</p>
+    <p class="pn-text">No force, no push. It just makes the garden more beautiful. 🌸 Your choice, always.</p>
+    <div class="pn-actions">
+      <%= link_to "Add my photo 📸", edit_settings_profile_path, class: "pn-btn is-main", data: { action: "photo-nudge#close", turbo_frame: "_top" } %>
+      <button type="button" class="pn-btn is-ghost" data-action="photo-nudge#close">Maybe later</button>
+    </div>
+    <p class="pn-small">Not comfortable with a photo? A picture of something you love works too.</p>
+  </div>
+</dialog>

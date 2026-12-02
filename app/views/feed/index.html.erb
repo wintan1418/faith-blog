@@ -41,10 +41,6 @@
           <%= render_icon("answered", classes: "eg-ico is-green") %>
           Answered Prayers
         <% end %>
-        <%= link_to pathways_path, class: "fc-rail-link eg-shortcut" do %>
-          <%= render_icon("rocket", classes: "eg-ico is-blue") %>
-          Career pathways
-        <% end %>
         <%= link_to bookmarks_path, class: "fc-rail-link eg-shortcut" do %>
           <%= render_icon("bookmark", classes: "eg-ico is-blue") %>
           Bookmarks
@@ -59,6 +55,10 @@
           <%= link_to around_path, class: "fc-rail-link eg-shortcut" do %>
             <%= render_icon("mappin", classes: "eg-ico is-green") %>
             Breathers around you
+          <% end %>
+          <%= link_to pathways_path, class: "fc-rail-link eg-shortcut" do %>
+            <%= render_icon("rocket", classes: "eg-ico is-blue") %>
+            Career pathways
           <% end %>
           <%= link_to pages_directory_path, class: "fc-rail-link eg-shortcut" do %>
             <%= render_icon("building", classes: "eg-ico is-green") %>
