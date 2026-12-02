@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 # The Pages the writing bots post as: Brethreign Briefing (news digests),
-# Sports Roundup, Wordsmith (a word a day), Career Compass and the Book Club. Made on first
+# Sports Roundup, Wordsmith (a word a day), Career Compass, the Book Club and the Fix Log. Made on first
 # use, verified, and run by the owner of the official Brethreign page.
 module BotPages
   SPECS = {
@@ -25,6 +25,10 @@ module BotPages
                tagline: "Free pathways from beginner to job-ready: software, cyber security, data, cloud, design and HR.",
                about: "Tech Bro turns the mess of free courses online into clear pathways: four stages from beginner to " \
                       "job-ready, with hand-picked free resources, real projects and job tips. Follow along at brethreign.com/pathways." },
+    fixes: { handle: "fixlog", name: "Brethreign Fix Log", category: "community",
+             tagline: "What went wrong, what we fixed, and when. Building Brethreign in the open.",
+             about: "When something on Brethreign breaks, we say so here: what happened, who it affected and what we did " \
+                    "to fix it. If you spot something that isn't working, tell us in Settings → Send feedback." },
     books: { handle: "bookclub", name: "Brethreign Book Club", category: "community",
              tagline: "Great books, one chapter at a time.",
              about: "We read a book together, one chapter at a time: what it says, why it matters and questions " \
