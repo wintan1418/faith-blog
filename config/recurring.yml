@@ -79,6 +79,12 @@ production:
     args: [ "words" ]
     schedule: every day at 8am Africa/Lagos
 
+  # Book Club: a chapter of Principles of Management every Monday and Thursday.
+  book_club_management:
+    class: BotWriterJob
+    args: [ "book:principles-of-management" ]
+    schedule: "0 17 * * 1,4 Africa/Lagos"
+
   moderation_backlog_sweep:
     class: ModerationBacklogSweepJob
     schedule: every 5 minutes
