@@ -169,8 +169,8 @@
               <%= link_to post_path(post), class: "home-prayer-row" do %>
                 <span><%= post.anonymous? || post.user.blank? ? "A" : post.user.username.first.upcase %></span>
                 <div>
-                  <strong><%= post.title.truncate(42) %></strong>
-                  <small><%= post.content.to_plain_text.truncate(58) %></small>
+                  <strong><%= (post.display_title || post.content.to_plain_text).to_s.squish.truncate(42) %></strong>
+                  <small><%= post.content.to_plain_text.to_s.squish.truncate(58) %></small>
                 </div>
               <% end %>
             <% end %>
@@ -189,7 +189,7 @@
           <% @trending_posts.first(4).each do |post| %>
             <%= link_to post_path(post), class: "home-trend-row" do %>
               <small><%= post.room ? post.room.name : "Open feed" %></small>
-              <strong><%= post.title.truncate(58) %></strong>
+              <strong><%= (post.display_title || post.content.to_plain_text).to_s.squish.truncate(58) %></strong>
               <span><%= pluralize(post.comments_count, "comment") %></span>
             <% end %>
           <% end %>
@@ -207,7 +207,7 @@
               <%= link_to resources_root_path, class: "home-resource-row" do %>
                 <span><%= render_icon(resource.type_icon, classes: "h-4 w-4") %></span>
                 <div>
-                  <strong><%= resource.title.truncate(44) %></strong>
+                  <strong><%= resource.title.to_s.truncate(44) %></strong>
                   <small><%= resource.resource_category.name %></small>
                 </div>
               <% end %>
