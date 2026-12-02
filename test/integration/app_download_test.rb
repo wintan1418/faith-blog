@@ -21,4 +21,12 @@ class AppDownloadTest < ActionDispatch::IntegrationTest
     assert_select "[data-testid=download-android][href=?]", AppDownloadsController::PLAY
     assert_select "[data-testid=download-ios][href=?]", AppDownloadsController::APP_STORE
   end
+
+  test "inside the app it says you already have it, with a review link and sharing" do
+    get app_download_path(ref: "announce"), headers: { "User-Agent" => "Brethreign/1.0.14; Hotwire Native Android; Turbo Native Android; Android 14" }
+    assert_response :success
+    assert_select "[data-testid=download-in-app]", text: /You have the Brethreign app/
+    assert_select "[data-testid=download-rate][href=?]", AppDownloadsController::PLAY
+    assert_select "[data-testid=download-share]"
+  end
 end

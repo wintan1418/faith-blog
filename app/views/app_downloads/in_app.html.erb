@@ -1,0 +1,18 @@
+<% content_for(:title) { "You have the Brethreign app" } %>
+<% store = request.user_agent.to_s.match?(/iPhone|iPad|iOS/i) ? [ "App Store", AppDownloadsController::APP_STORE ] : [ "Google Play", AppDownloadsController::PLAY ] %>
+<div class="dl-page">
+  <div class="dl-card" data-testid="download-in-app">
+    <p class="dl-kicker">You're already here 🎉</p>
+    <h1>You have the Brethreign app</h1>
+    <p class="dl-lede">Thank you for being part of the family. Two small things help Brethreign grow:</p>
+    <div class="dl-buttons">
+      <a class="dl-btn" href="<%= store.last %>" target="_blank" rel="noopener noreferrer" data-testid="download-rate">
+        <%= render_icon("star", classes: "h-5 w-5") %><span><small>Leave a review on</small><%= store.first %></span>
+      </a>
+      <%= link_to invite_friends_path, class: "dl-btn", data: { testid: "download-share" } do %>
+        <%= render_icon("send", classes: "h-5 w-5") %><span><small>Help us grow</small>Share the app</span>
+      <% end %>
+    </div>
+    <p class="dl-note"><%= link_to "Back to the feed", feed_path %></p>
+  </div>
+</div>
