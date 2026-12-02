@@ -1,0 +1,19 @@
+<%# Once: "What has Brethreign meant to you?" for the homepage testimonials. %>
+<dialog class="pn-popup" aria-labelledby="sa-title" data-turbo-temporary data-testid="story-ask"
+        data-controller="photo-nudge" data-photo-nudge-key-value="<%= CelebrationsHelper::STORY_ASK_KEY %>">
+  <div class="pn-card">
+    <button type="button" class="pn-close" data-action="photo-nudge#close" aria-label="Close"><%= render_icon("x", classes: "h-4 w-4") %></button>
+    <div class="pn-art" aria-hidden="true">
+      <span class="pn-face"><%= render_icon("quote", classes: "h-9 w-9") %></span>
+      <span class="pn-emoji pn-e1">💬</span>
+      <span class="pn-emoji pn-e2">💚</span>
+      <span class="pn-emoji pn-e3">✨</span>
+    </div>
+    <h2 class="pn-title" id="sa-title">What has Brethreign meant to you?</h2>
+    <p class="pn-text">We're putting real words from members on our homepage, to help new people find a kind place online. Would you share a sentence or two?</p>
+    <div class="pn-actions">
+      <%= link_to "Share my story", testimonial_path, class: "pn-btn is-main", data: { action: "photo-nudge#close", testid: "story-ask-open" } %>
+      <button type="button" class="pn-btn is-ghost" data-action="photo-nudge#close">Maybe later</button>
+    </div>
+  </div>
+</dialog>

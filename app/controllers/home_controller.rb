@@ -41,11 +41,13 @@ class HomeController < ApplicationController
         pages: Ahoy::Event.where(name: "$view").count }
     end
     @landing_rooms = Room.public_rooms.ordered.limit(16).to_a
+    @landing_testimonials = Testimonial.for_homepage
     @landing_films = BotItem.live.where(bot: "screen").where.not(image_url: [ nil, "" ]).order(published_at: :desc).limit(4).to_a
   rescue StandardError => e
     Rails.logger.warn("[welcome] landing data failed: #{e.class}: #{e.message}")
     @landing_stats ||= {}
     @landing_rooms ||= []
     @landing_films ||= []
+    @landing_testimonials ||= []
   end
 end

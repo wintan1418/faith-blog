@@ -1,0 +1,37 @@
+<% content_for(:page_title) { "Testimonials" } %>
+<div class="space-y-6">
+  <div class="rounded-xl border border-[var(--fc-line-strong)] bg-[var(--fc-surface)] p-6">
+    <h2 class="text-lg font-bold text-[var(--fc-ink)]">What members say</h2>
+    <p class="mt-1 text-sm text-[var(--fc-muted)]">Members write these at <%= link_to testimonial_url, testimonial_url, class: "underline" %>. Approved ones scroll on the homepage once there are at least <%= Testimonial::HOMEPAGE_MINIMUM %> (featured first). Editing an approved one sends it back here.</p>
+    <p class="mt-3 text-sm font-bold text-[var(--fc-ink)]" data-testid="testimonials-live"><%= @live.positive? ? "#{@live} showing on the homepage" : "Not on the homepage yet: #{@approved.size} of #{Testimonial::HOMEPAGE_MINIMUM} approved" %></p>
+  </div>
+
+  <% [ [ "Waiting for review", @pending ], [ "Approved", @approved ], [ "Hidden", @hidden ] ].each do |title, list| %>
+    <section class="rounded-xl border border-[var(--fc-line-strong)] bg-[var(--fc-surface)] p-6">
+      <h3 class="text-base font-bold text-[var(--fc-ink)]"><%= title %> (<%= list.size %>)</h3>
+      <% if list.empty? %>
+        <p class="mt-2 text-sm text-[var(--fc-muted)]">None.</p>
+      <% end %>
+      <ul class="mt-3 divide-y divide-[var(--fc-line)]">
+        <% list.each do |t| %>
+          <li class="flex flex-wrap items-start gap-4 py-4" data-testimonial="<%= t.id %>">
+            <%= avatar_for(t.user, size: :medium) %>
+            <div class="min-w-0 flex-1">
+              <p class="text-[15px] text-[var(--fc-ink)]">"<%= t.body %>"</p>
+              <p class="mt-1 text-sm text-[var(--fc-muted)]"><%= link_to t.user.display_name, user_path(t.user.username), class: "font-bold" %><%= " · #{t.byline}" if t.byline %> · <%= time_ago_in_words(t.updated_at) %> ago<%= " · Featured" if t.featured? %></p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <% unless t.approved? %><%= button_to "Approve", admin_testimonial_path(t, decision: "approve"), method: :patch, class: "fc-btn fc-btn-primary" %><% end %>
+              <% if t.featured? %>
+                <%= button_to "Unfeature", admin_testimonial_path(t, decision: "unfeature"), method: :patch, class: "fc-btn" %>
+              <% else %>
+                <%= button_to "Feature", admin_testimonial_path(t, decision: "feature"), method: :patch, class: "fc-btn" %>
+              <% end %>
+              <% unless t.hidden? %><%= button_to "Hide", admin_testimonial_path(t, decision: "hide"), method: :patch, class: "fc-btn" %><% end %>
+            </div>
+          </li>
+        <% end %>
+      </ul>
+    </section>
+  <% end %>
+</div>

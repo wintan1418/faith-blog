@@ -97,6 +97,7 @@ module SweepWorld
     @mod_log = ModerationLog.create!(moderator: @admin, target: @post, action: "hold")
     @bible_verse = BibleVerse.create!(text: "Jesus wept.", reference: "John 11:35")
     @golden_breath = GoldenBreath.create!(text: "Grace upon grace.")
+    @testimonial = Testimonial.create!(user: @other, body: "A calm, kind place to talk about faith and work.")
     @feedback_campaign = FeedbackCampaign.create!(title: "How is Brethreign working for you?", created_by: @admin)
     @feedback_campaign.launch!
     @celebration = Celebration.create!(name: "Christmas", greeting_title: "Merry Christmas", starts_at: 1.hour.ago,
@@ -186,6 +187,7 @@ module SweepWorld
     in [ "admin/broadcasts", "id" ] then @broadcast.id
     in [ "admin/feedback_campaigns" | "feedback", "id" ] then @feedback_campaign.id
     in [ "admin/celebrations", "id" ] then @celebration.id
+    in [ "admin/testimonials", "id" ] then @testimonial.id
     in [ "admin/office/conversations", "id" ] then @office_conversation.id
     in [ "admin/office/cards", "id" ] then @office_card.id
     in [ "email_unsubscribes", "token" ] then "not-a-real-token"

@@ -16,9 +16,6 @@ application.register("admin-trailer", AdminTrailerController)
 import AdventShareController from "./advent_share_controller"
 application.register("advent-share", AdventShareController)
 
-import GratefulShareController from "./grateful_share_controller"
-application.register("grateful-share", GratefulShareController)
-
 import AroundHelloController from "./around_hello_controller"
 application.register("around-hello", AroundHelloController)
 
@@ -136,6 +133,9 @@ application.register("giving", GivingController)
 import GoldenCarouselController from "./golden_carousel_controller"
 application.register("golden-carousel", GoldenCarouselController)
 
+import GratefulShareController from "./grateful_share_controller"
+application.register("grateful-share", GratefulShareController)
+
 import GuestGateController from "./guest_gate_controller"
 application.register("guest-gate", GuestGateController)
 
@@ -157,8 +157,14 @@ application.register("inbox-typing", InboxTypingController)
 import InfiniteScrollController from "./infinite_scroll_controller"
 application.register("infinite-scroll", InfiniteScrollController)
 
+import InviteFlyerController from "./invite_flyer_controller"
+application.register("invite-flyer", InviteFlyerController)
+
 import InviteLinkController from "./invite_link_controller"
 application.register("invite-link", InviteLinkController)
+
+import LandingController from "./landing_controller"
+application.register("landing", LandingController)
 
 import LightboxController from "./lightbox_controller"
 application.register("lightbox", LightboxController)
@@ -210,6 +216,9 @@ application.register("password-field", PasswordFieldController)
 
 import PasteImagesController from "./paste_images_controller"
 application.register("paste-images", PasteImagesController)
+
+import PhotoNudgeController from "./photo_nudge_controller"
+application.register("photo-nudge", PhotoNudgeController)
 
 import PostAsController from "./post_as_controller"
 application.register("post-as", PostAsController)
@@ -318,9 +327,3 @@ application.register("walk-strip", WalkStripController)
 
 import WhatsNewController from "./whats_new_controller"
 application.register("whats-new", WhatsNewController)
-
-import PhotoNudgeController from "./photo_nudge_controller"
-application.register("photo-nudge", PhotoNudgeController)
-
-import InviteFlyerController from "./invite_flyer_controller"
-application.register("invite-flyer", InviteFlyerController)

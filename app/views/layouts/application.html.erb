@@ -227,6 +227,7 @@
         <%= render "celebrations/popup", celebration: current_celebration if celebration_popup?(current_celebration, release_showing: unseen_release.present?) %>
         <%= render "shared/photo_nudge" if photo_nudge?(release_showing: unseen_release.present?) %>
         <%= render "shared/share_news" if share_news_popup?(release_showing: unseen_release.present?) %>
+        <%= render "shared/story_ask" if story_ask_popup?(release_showing: unseen_release.present?) %>
       <% end %>
 
       <%= render "shared/reactors_modal" %>
