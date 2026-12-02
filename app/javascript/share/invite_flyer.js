@@ -86,7 +86,7 @@ const INVITE = {
   render: (data, opts) => renderInviteFlyer(data, opts),
   title: "Share the news",
   sub: "Your own flyer: anyone who scans it joins Brethreign as your invite.",
-  label: () => "Brethreign is on Google Play, personal invite flyer",
+  label: () => "Brethreign is on Android and iPhone, personal invite flyer",
   file: (data, format) => `brethreign-invite-${data.username}-${format}.png`,
   testid: "invite-flyer",
   sheetClass: "cel-card-sheet adv-card-sheet"
