@@ -25,9 +25,14 @@ class WaitlistMailer < ApplicationMailer
     mail to: @entry.email, subject: "Brethreign is now on #{@store[:store]}"
   end
 
+  # Both apps are live, so each has its store link even when the env is unset.
+  DEFAULT_URLS = { "ios" => "https://apps.apple.com/app/id6835821959",
+                   "android" => "https://play.google.com/store/apps/details?id=com.brethreign.app" }.freeze
+
   def self.store_url(platform)
     env = STORES.dig(platform.to_s, :env)
-    env && ENV[env].presence
+    return nil unless env
+    ENV[env].presence || DEFAULT_URLS[platform.to_s]
   end
 
   def self.live?(platform) = store_url(platform).present?

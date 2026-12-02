@@ -131,12 +131,13 @@ class AppWaitlistTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "[data-testid=get-app-play]"
   end
-  test "store badges turn into download links once the store URL is set" do
+  test "both store badges are download links (an env link overrides the default)" do
     ENV["IOS_STORE_URL"] = "https://apps.apple.com/app/brethreign/id6835821959"
     get join_waitlist_path
     assert_select "a.app-badge-get[href='https://apps.apple.com/app/brethreign/id6835821959']"
+    assert_select "a.app-badge-get[href=?]", AppDownloadsController::PLAY
     assert_select "meta[name='apple-itunes-app'][content='app-id=6835821959']"
-    assert_select ".app-badge-soon", text: "Coming soon", count: 1
+    assert_select ".app-badge-soon", text: "Coming soon", count: 0
   ensure
     ENV.delete("IOS_STORE_URL")
   end
