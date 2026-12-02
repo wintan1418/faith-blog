@@ -1,0 +1,22 @@
+# The Fix Log (FixLog, posted by the Brethreign Fix Log page): add one entry
+# with every fix that members could have noticed. Plain words, no jargon.
+# Entries post in order, once each, within half an hour of the deploy.
+#   title:  short, what is fixed now (shown as "Fixed: <title>")
+#   when:   when it happened and was fixed
+#   what:   what went wrong, as a member saw it
+#   who:    who it affected (optional)
+#   fix:    what we did
+#   action: what members need to do (optional; default: nothing)
+
+- title: The Christmas start animation in the apps
+  when: Found and fixed on 2 December 2026
+  what: The festive "Santa came early" greeting was playing hidden behind the app's own start animation, so app members never saw it.
+  who: Members using the Android and iPhone apps.
+  fix: The app's start animation now wears the Santa hat itself, with the seasonal greeting under the logo. It's in Android 1.0.16, and the iPhone update is with Apple for review.
+  action: Update the app from Google Play or the App Store, then reopen it.
+
+- title: The public feed showed an error page
+  when: The evening of 2 December 2026, for under an hour
+  what: A prayer request posted without a title made the "Look around first" feed fail to load. The apps showed the same error to anyone not signed in.
+  who: Visitors who weren't signed in, on the website and in the apps. Signed-in members weren't affected.
+  fix: Breaths without a title now show their opening words instead, and we added a check so this can't happen again.

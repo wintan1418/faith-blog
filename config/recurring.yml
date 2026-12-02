@@ -90,6 +90,12 @@ production:
     args: [ "techbro" ]
     schedule: "0 15 * * 1,3,5 Africa/Lagos"
 
+  # Fix Log: posts the next new entry in config/fix_log.yml, if any (8am to 10pm Lagos).
+  fix_log:
+    class: BotWriterJob
+    args: [ "fixes" ]
+    schedule: "*/30 8-21 * * * Africa/Lagos"
+
   # Book Club: a chapter of Principles of Management every Monday and Thursday.
   book_club_management:
     class: BotWriterJob
