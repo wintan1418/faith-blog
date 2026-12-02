@@ -262,8 +262,10 @@ module ApplicationHelper
 
   # Store links switch the "Coming soon" badges to Download once the env var is set
   # (IOS_STORE_URL / ANDROID_STORE_URL on Hatchbox).
+  # Both apps are live: the env can override a link, but never hides one.
   def app_store_url(platform)
-    ENV[platform == :ios ? "IOS_STORE_URL" : "ANDROID_STORE_URL"].presence
+    ENV[platform == :ios ? "IOS_STORE_URL" : "ANDROID_STORE_URL"].presence ||
+      (platform == :ios ? AppDownloadsController::APP_STORE : AppDownloadsController::PLAY)
   end
 
   # Safari's Smart App Banner, only once the App Store link is set.

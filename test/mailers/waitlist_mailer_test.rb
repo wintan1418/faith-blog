@@ -15,17 +15,14 @@ class WaitlistMailerTest < ActionMailer::TestCase
     ENV["IOS_STORE_URL"], ENV["ANDROID_STORE_URL"] = old
   end
 
-  test "joined, app not out yet: you're on the list, with a leave link" do
+  test "joined: both apps are out, so the download links straight away, with a leave link" do
     entry = AppWaitlistEntry.create!(email: "ada@example.com", platform: "android")
-    with_stores(ios: IOS) do
-      mail = WaitlistMailer.with(entry: entry).joined
-      assert_equal [ "ada@example.com" ], mail.to
-      assert_equal "You're on the Brethreign app waitlist", mail.subject
-      assert_includes mail.text_part.body.to_s, "as soon as Brethreign is on Android"
-      assert_not_includes mail.text_part.body.to_s, IOS
-      assert_includes mail.html_part.body.to_s, "/waitlist/leave/"
-      assert mail.header["List-Unsubscribe"].to_s.include?("/waitlist/leave/")
-    end
+    mail = WaitlistMailer.with(entry: entry).joined
+    assert_equal [ "ada@example.com" ], mail.to
+    assert_equal "You're on the list, and Brethreign is ready for you", mail.subject
+    assert_includes mail.text_part.body.to_s, WaitlistMailer::DEFAULT_URLS["android"]
+    assert_includes mail.html_part.body.to_s, "/waitlist/leave/"
+    assert mail.header["List-Unsubscribe"].to_s.include?("/waitlist/leave/")
   end
 
   test "joined when their app is already out: the download link straight away" do
@@ -34,7 +31,7 @@ class WaitlistMailerTest < ActionMailer::TestCase
       mail = WaitlistMailer.with(entry: entry).joined
       assert_equal "You're on the list, and Brethreign is ready for you", mail.subject
       assert_includes mail.text_part.body.to_s, IOS
-      assert_includes mail.text_part.body.to_s, "on Android too"
+      assert_includes mail.text_part.body.to_s, WaitlistMailer::DEFAULT_URLS["android"]
     end
   end
 
@@ -44,7 +41,7 @@ class WaitlistMailerTest < ActionMailer::TestCase
       mail = WaitlistMailer.with(entry: entry, platform: "ios").launched
       assert_equal "Brethreign is now on the App Store", mail.subject
       assert_includes mail.html_part.body.to_s, IOS
-      assert_includes mail.text_part.body.to_s, "On Android too?"
+      assert_not_includes mail.text_part.body.to_s, "On Android too?", "Android is out too"
     end
   end
 end

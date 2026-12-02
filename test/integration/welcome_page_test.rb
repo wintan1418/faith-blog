@@ -46,7 +46,7 @@ class WelcomePageTest < ActionDispatch::IntegrationTest
     assert_select "[data-guest-gate-allow].lp"
   end
 
-  test "the welcome page has Get the app: coming-soon badges and the waitlist form" do
+  test "the welcome page has Get the app: both store links live, and the waitlist form" do
     get root_path
 
     assert_select "section#get-the-app[data-guest-gate-allow]" do
@@ -54,8 +54,9 @@ class WelcomePageTest < ActionDispatch::IntegrationTest
       assert_select ".app-badge", count: 2
       assert_select ".app-badge", text: /App Store/
       assert_select ".app-badge", text: /Google Play/
-      assert_select ".app-badge .app-badge-soon", text: "Coming soon", count: 2
-      assert_select ".app-badge a", false # not links yet
+      assert_select ".app-badge-soon", text: "Coming soon", count: 0 # both apps are out
+      assert_select "a.app-badge-get[href=?]", AppDownloadsController::PLAY
+      assert_select "a.app-badge-get[href=?]", AppDownloadsController::APP_STORE
       assert_select "form[action=?][method=post]", waitlist_path do
         assert_select "label[for=waitlist_email]"
         assert_select "input#waitlist_email[type=email][autocomplete=email]"
