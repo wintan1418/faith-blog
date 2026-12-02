@@ -581,3 +581,31 @@ html body a.dl-btn, html body a.dl-btn:visited { display: flex; align-items: cen
 .dl-btn small { font-size: 11px; font-weight: 600; letter-spacing: .04em; color: #4a5a53; }
 html body .dl-note { margin: 18px 0 0; font-size: 14px; color: rgba(255, 253, 247, .75) !important; }
 html body .dl-note a { color: #3cdb9d; font-weight: 700; }
+
+/* "Get the app" (shared/_get_app): always there on the website. */
+.ga-card { margin: 0 0 12px; padding: 14px; border-radius: 18px; background: linear-gradient(150deg, #134a35, #0b2a1e); color: #fffdf7; }
+html body .ga-title { margin: 0 0 10px; font-size: 14px; font-weight: 800; color: #fffdf7 !important; }
+.ga-buttons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+html body a.ga-btn, html body a.ga-btn:visited { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 10px; border-radius: 12px; background: #fffdf7; color: #0b2a1e; text-decoration: none; font-weight: 800; font-size: 13.5px; line-height: 1.05; }
+.ga-btn span { display: flex; flex-direction: column; min-width: 0; }
+.ga-btn small { font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: #4a5a53; }
+.ga-strip { display: none; }
+@media (max-width: 899px) {
+  .ga-card { display: none; }
+  .ga-strip { display: block; margin: 0 0 10px; padding: 8px; border-radius: 16px; background: linear-gradient(150deg, #134a35, #0b2a1e); }
+}
+
+/* Invite page → Help us spread the word */
+.sa { margin: 0 0 24px; padding: 20px; border-radius: 24px; background: var(--fc-surface); border: 1px solid var(--fc-line); display: grid; gap: 14px; }
+html body .sa-head h2 { margin: 6px 0 4px; font-size: 24px; font-weight: 800; color: var(--fc-ink) !important; }
+.sa-head p { margin: 0; color: var(--fc-muted); line-height: 1.5; }
+.sa-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+html body a.sa-btn, html body a.sa-btn:visited { display: inline-flex; align-items: center; gap: 6px; min-height: 42px; padding: 0 16px; border-radius: 12px; border: 1.5px solid var(--fc-line); color: var(--fc-ink); font-weight: 700; text-decoration: none; }
+html body a.sa-btn.is-wa { background: #25d366; border-color: #25d366; color: #fff; }
+.sa-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; align-items: start; }
+@media (max-width: 700px) { .sa-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.sa-flyer { margin: 0; display: grid; gap: 6px; }
+.sa-flyer img { width: 100%; border-radius: 12px; box-shadow: 0 8px 20px rgba(0, 0, 0, .12); }
+.sa-flyer figcaption { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 12.5px; color: var(--fc-muted); }
+html body a.sa-save { font-weight: 800; color: var(--fc-accent); text-decoration: none; }
+.sa-tip { margin: 0; font-size: 13px; color: var(--fc-muted); }

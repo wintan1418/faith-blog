@@ -193,6 +193,7 @@
         </div>
       </section>
 
+      <%= render "shared/get_app", variant: :strip %>
       <%= render "feed/happening" %>
       <%= render "daily_bible/card", habit: @bible_habit, readers: @bible_readers if @bible_habit %>
 
@@ -446,6 +447,7 @@
         <span>Discover</span>
         <button type="button" class="fc-discover-close" data-action="click->discover#close" aria-label="Close">×</button>
       </header>
+      <%= render "shared/get_app", variant: :card %>
 
       <%# Phones have no left column: its shortcuts and walk live in this sheet. %>
       <nav class="eg-card eg-quicklinks" aria-label="Quick links">
