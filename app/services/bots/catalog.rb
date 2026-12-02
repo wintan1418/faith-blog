@@ -12,6 +12,8 @@ module Bots
 
     NEWS_TOPICS = {
       "world"    => "World",
+      "us"       => "United States",
+      "nigeria"  => "Nigeria & Africa",
       "politics" => "Politics",
       "tech"     => "Tech & AI",
       "science"  => "Science & discoveries",
