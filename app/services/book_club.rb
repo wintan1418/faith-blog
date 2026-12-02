@@ -3,7 +3,8 @@
 # Brethreign Book Club: we read a book together, one chapter at a time. Each
 # book is a JSON file in config/book_club/ (its details and a review of every
 # chapter: the big idea, key ideas, a tool worth knowing, how to apply it,
-# a faith-at-work reflection, takeaways and questions to talk about). Each
+# a faith-at-work reflection, takeaways and questions to talk about; a book
+# may rename those headings with "labels", e.g. "Key scripture"). Each
 # chapter is posted by the Book Club page as a part of the book's series.
 module BookClub
   TAG = "Book Club"
@@ -38,8 +39,11 @@ module BookClub
     post
   end
 
+  LABELS = { "framework" => "A tool worth knowing", "in_practice" => "Try it this week", "faith_at_work" => "Faith at work" }.freeze
+
   def html(meta, c, first: false)
     esc = ->(t) { ERB::Util.html_escape(t.to_s) }
+    label = ->(k) { meta.dig("labels", k).presence || LABELS[k] }
     br = "<div><br></div>"
     out = []
     out << "<div><em>#{esc.(meta['intro'])}</em></div>#{br}" if first && meta["intro"].present?
@@ -48,10 +52,10 @@ module BookClub
     out << "<div><strong>Key ideas</strong></div>"
     Array(c["key_ideas"]).each { |k| out << "<div><strong>#{esc.(k['heading'])}.</strong> #{esc.(k['text'])}</div>#{br}" }
     if c["framework"].present?
-      out << "<div><strong>A tool worth knowing: #{esc.(c.dig('framework', 'name'))}</strong></div><div>#{esc.(c.dig('framework', 'text'))}</div>#{br}"
+      out << "<div><strong>#{esc.(label.('framework'))}: #{esc.(c.dig('framework', 'name'))}</strong></div><div>#{esc.(c.dig('framework', 'text'))}</div>#{br}"
     end
-    out << "<div><strong>Try it this week</strong></div><div>#{esc.(c['in_practice'])}</div>#{br}"
-    out << "<div><strong>Faith at work</strong></div><div>#{esc.(c['faith_at_work'])}</div>#{br}" if c["faith_at_work"].present?
+    out << "<div><strong>#{esc.(label.('in_practice'))}</strong></div><div>#{esc.(c['in_practice'])}</div>#{br}"
+    out << "<div><strong>#{esc.(label.('faith_at_work'))}</strong></div><div>#{esc.(c['faith_at_work'])}</div>#{br}" if c["faith_at_work"].present?
     out << "<div><strong>Takeaways</strong></div><ul>#{Array(c['takeaways']).map { |t| "<li>#{esc.(t)}</li>" }.join}</ul>"
     out << "<div><strong>Let's talk</strong></div><ol>#{Array(c['questions']).map { |q| "<li>#{esc.(q)}</li>" }.join}</ol>"
     out << "#{br}<div><em>#{esc.(meta['credit'])}</em> <a href=\"#{esc.(meta['link'])}\">#{esc.(meta['link_label'] || 'Read the book')}</a></div>"

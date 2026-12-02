@@ -23,6 +23,20 @@ class BookClubTest < ActiveSupport::TestCase
     end
   end
 
+  test "Growing Up, Spiritually: 13 chapters, with its own headings and a link to get the book" do
+    book = BookClub.book("growing-up-spiritually")
+    assert_equal (1..13).to_a, book["chapters"].map { |c| c["chapter"] }
+    post = BookClub.post_next!("growing-up-spiritually")
+    assert_equal "Growing Up, Spiritually · Chapter 1: Locating Yourself", post.title
+    text = post.content.to_plain_text
+    assert_includes text, "Key scripture:"
+    assert_includes text, "Living it out this week"
+    assert_includes text, "A prayer"
+    assert_not_includes text, "A tool worth knowing"
+    assert_includes text, "we warmly encourage you to read it in full"
+    assert_equal "Book Club: Growing Up, Spiritually", post.series.title
+  end
+
   test "chapters go out in order, one at a time, as parts of the series" do
     first = BookClub.post_next!("principles-of-management")
     assert_equal "bookclub", first.page.handle
