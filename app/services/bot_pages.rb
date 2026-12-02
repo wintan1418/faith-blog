@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 # The Pages the writing bots post as: Brethreign Briefing (news digests),
-# Sports Roundup, Wordsmith (a word a day) and the Book Club. Made on first
+# Sports Roundup, Wordsmith (a word a day), Career Compass and the Book Club. Made on first
 # use, verified, and run by the owner of the official Brethreign page.
 module BotPages
   SPECS = {
@@ -17,6 +17,10 @@ module BotPages
              tagline: "A new English word every day, and a tip to speak and write better.",
              about: "One word a day: what it means, how to say it, how to use it, and a short English tip. " \
                     "Small steps to a bigger vocabulary." },
+    careers: { handle: "careercompass", name: "Career Compass", category: "community",
+               tagline: "Career paths that are still green: growing, not crowded, and free to start.",
+               about: "Three times a week, a career path that is still growing and not yet crowded: why it's green, what the " \
+                      "work is like, the skills to build, where to start for free and the job titles to search for." },
     books: { handle: "bookclub", name: "Brethreign Book Club", category: "community",
              tagline: "Great books, one chapter at a time.",
              about: "We read a book together, one chapter at a time: what it says, why it matters and questions " \
