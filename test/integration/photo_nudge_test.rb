@@ -62,6 +62,10 @@ class PhotoNudgeTest < ActionDispatch::IntegrationTest
     get feed_path
     assert_select "dialog[data-testid=photo-nudge]", count: 0
 
+    admin.update_columns(role: User.roles[:super_admin])
+    get feed_path(preview: "photo-nudge")
+    assert_select "dialog[data-testid=photo-nudge][data-photo-nudge-key-value='']", 1, "super admins can preview too"
+
     sign_in @me
     get feed_path(preview: "photo-nudge")
     assert_select "dialog[data-testid=photo-nudge][data-photo-nudge-key-value^='photo-nudge-']", 1, "members just get the normal one"
