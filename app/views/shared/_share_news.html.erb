@@ -1,0 +1,21 @@
+<%# "Share the news": once, offers the member their personal invite flyer. %>
+<dialog class="pn-popup" aria-labelledby="sn-title" data-turbo-temporary data-testid="share-news"
+        data-controller="invite-flyer" data-invite-flyer-popup-key-value="<%= CelebrationsHelper::SHARE_NEWS_KEY %>"
+        data-invite-flyer-card-value="<%= invite_flyer_card(current_user).to_json %>">
+  <div class="pn-card">
+    <button type="button" class="pn-close" data-action="invite-flyer#close" aria-label="Close"><%= render_icon("x", classes: "h-4 w-4") %></button>
+    <div class="pn-art" aria-hidden="true">
+      <span class="pn-face sn-phone"><%= render_icon("smartphone", classes: "h-10 w-10") %></span>
+      <span class="pn-emoji pn-e1">🎉</span>
+      <span class="pn-emoji pn-e2">📣</span>
+      <span class="pn-emoji pn-e3">💚</span>
+    </div>
+    <h2 class="pn-title" id="sn-title">Help us share the news! 🎉</h2>
+    <p class="pn-text">Brethreign is now on Google Play and the App Store. We made you a flyer with your name and your own invite QR code.</p>
+    <p class="pn-text">Share it on your WhatsApp status or Instagram. Everyone who joins through it counts as your invite. 💚</p>
+    <div class="pn-actions">
+      <button type="button" class="pn-btn is-main" data-action="invite-flyer#open" data-testid="share-news-open">Get my flyer 📲</button>
+      <button type="button" class="pn-btn is-ghost" data-action="invite-flyer#close">Maybe later</button>
+    </div>
+  </div>
+</dialog>

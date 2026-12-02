@@ -405,6 +405,9 @@ Rails.application.routes.draw do
   # One link for flyers and QR codes: the right store for the phone, or both on a computer.
   get "download", to: "app_downloads#show", as: :app_download
   get "app", to: "app_downloads#show"
+  # Product Hunt: the launch page, and its reviews (short links for flyers and messages).
+  get "ph", to: redirect("https://www.producthunt.com/posts/brethreign", status: 302)
+  get "review", to: redirect("https://www.producthunt.com/products/brethreign/reviews", status: 302)
 
   # Admin namespace
   namespace :admin do

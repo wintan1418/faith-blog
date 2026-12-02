@@ -61,6 +61,24 @@ module CelebrationsHelper
     !current_user.card_dismissed?(photo_nudge_key)
   end
 
+  # "Share the news": once, a pop-up offering the member's personal Google
+  # Play invite flyer. Never on top of What's new, the occasion's pop-up or
+  # the photo nudge; members who can't invite by link don't get it.
+  SHARE_NEWS_KEY = "share-news-android"
+
+  def share_news_popup?(release_showing:)
+    return false unless user_signed_in? && controller_path == "feed" && action_name == "index"
+    return false if release_showing || hotwire_native_modal? || current_user.created_at > 1.day.ago
+    return false unless current_user.can_invite_by_link?
+    return false if celebration_popup?(current_celebration, release_showing: release_showing) || photo_nudge?(release_showing: release_showing)
+
+    !current_user.card_dismissed?(SHARE_NEWS_KEY)
+  end
+
+  def invite_flyer_card(user)
+    { name: user.display_name, username: user.username, link: join_invite_url(user.username) }
+  end
+
   def celebration_style(celebration)
     "--cel-accent: #{celebration.accent_color};"
   end
