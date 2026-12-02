@@ -8,13 +8,25 @@ export default class extends Controller {
 
   connect() {
     this.index = 0
-    this.onClose = () => this.markSeen()
+    // Closing only counts as "seen" once it has really been on screen for a
+    // moment: the app closes open dialogs when it moves to another page, and
+    // that mustn't mark it seen before anyone read it.
+    this.onClose = () => { if (this.shownAt && Date.now() - this.shownAt > 1500) this.markSeen() }
     this.element.addEventListener("close", this.onClose)
     this.bindSwipe()
-    // Let the page settle first, then open.
-    this.openTimer = setTimeout(() => {
-      if (this.element.isConnected && !this.element.open) this.element.showModal()
-    }, 700)
+    this.openTimer = setTimeout(() => this.open(), 700)
+  }
+
+  // Wait for the start screen to go (longer at Christmas) and for any other
+  // dialog, so it opens where it can be seen.
+  open() {
+    if (!this.element.isConnected || this.element.open) return
+    if (document.getElementById("fc-splash") || document.querySelector("dialog[open]")) {
+      this.openTimer = setTimeout(() => this.open(), 400)
+      return
+    }
+    this.element.showModal()
+    this.shownAt = Date.now()
   }
 
   disconnect() {
@@ -49,6 +61,7 @@ export default class extends Controller {
   }
 
   finish() {
+    this.markSeen()
     this.element.classList.add("is-leaving")
     setTimeout(() => { if (this.element.open) this.element.close() }, 220)
   }
