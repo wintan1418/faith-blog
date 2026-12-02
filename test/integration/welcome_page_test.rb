@@ -18,8 +18,9 @@ class WelcomePageTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "h1", text: "Faith, work and life, talked about kindly."
-    assert_select ".lp-lede", text: /calm community/
-    assert_select "a[href=?]", new_user_registration_path, text: /Create your free account/
+    assert_select ".lp-lede", text: /calm social and professional network/
+    assert_select ".lp-cta-row a[href=?]", new_user_registration_path, text: /Join free/
+    assert_select "a.lp-announce[href=?]", app_download_path, text: /Android &amp; iPhone|Android & iPhone/
     assert_select "a[href=?]", new_user_session_path, text: "Sign in"
     assert_select "a[href=?]", root_path(browse: 1), text: "Look around first"
     assert_select ".lp-nav a.eg-give[href=?]", donation_path
@@ -32,7 +33,7 @@ class WelcomePageTest < ActionDispatch::IntegrationTest
     assert_select "nav.fc-topbar", false
     # Link previews still work on "/".
     assert_select "meta[property='og:title'][content*=?]", "Brethreign"
-    assert_select "meta[property='og:description'][content*=?]", "calm, ad-free community"
+    assert_select "meta[property='og:description'][content*=?]", "calm, ad-free"
     assert_select "meta[property='og:image']"
   end
 
@@ -40,35 +41,23 @@ class WelcomePageTest < ActionDispatch::IntegrationTest
     get root_path
 
     assert_select ".lp-nav svg.br-logo"
-    assert_select ".lp-hero-art .lp-phone img", count: 3
-    assert_select ".lp-stats b", minimum: 4
-    assert_select ".lp-chips a[href=?]", room_path(Room.find_by!(name: "Welcome Room")), text: "Welcome Room"
+    assert_select ".lp-hero-art .lp-phone img", count: 2
+    assert_select ".lp-get-app .sb-badge", 2
+    assert_select ".lp-mission h2", text: /strong\. Help us reach 1,000\./
+    assert_select "[data-testid=next-member] strong", text: /\A#[\d,]+\z/
+    assert_select "#careers a.lp-pill", 6
+    assert_select "#rooms .lp-pills a[href=?]", room_path(Room.find_by!(name: "Welcome Room")), text: "Welcome Room"
     assert_select "[data-guest-gate-allow].lp"
   end
 
-  test "the welcome page has Get the app: both store links live, and the waitlist form" do
+  test "the welcome page offers both apps: in the hero, the final band and the nav" do
     get root_path
 
-    assert_select "section#get-the-app[data-guest-gate-allow]" do
-      assert_select "h2", text: "Get the app"
-      assert_select ".app-badge", count: 2
-      assert_select ".app-badge", text: /App Store/
-      assert_select ".app-badge", text: /Google Play/
-      assert_select ".app-badge-soon", text: "Coming soon", count: 0 # both apps are out
-      assert_select "a.app-badge-get[href=?]", AppDownloadsController::PLAY
-      assert_select "a.app-badge-get[href=?]", AppDownloadsController::APP_STORE
-      assert_select "form[action=?][method=post]", waitlist_path do
-        assert_select "label[for=waitlist_email]"
-        assert_select "input#waitlist_email[type=email][autocomplete=email]"
-        assert_select "fieldset legend"
-        assert_select "input[type=radio][name='app_waitlist_entry[platform]']", count: 3
-        assert_select "input#waitlist_platform_both[checked]"
-        assert_select "input[name=?][value='']", SignupGuard::HONEYPOT_PARAM.to_s
-        assert_select "input[type=hidden][name=?]", SignupGuard::TOKEN_PARAM.to_s
-        assert_select "button[type=submit]", text: "Notify me"
-      end
-      assert_select ".waitlist-note", text: "We'll only email you when the app is ready. No spam."
-    end
+    assert_select ".lp-get-app a.sb-badge[href=?]", AppDownloadsController::PLAY
+    assert_select ".lp-get-app a.sb-badge[href=?]", AppDownloadsController::APP_STORE
+    assert_select ".lp-final a.sb-badge", 2
+    assert_select ".lp-nav a[href=?]", app_download_path, text: "Get the app"
+    assert_select "form[action=?]", waitlist_path, false # both apps are out: no waitlist form on the homepage
   end
 
   test "the welcome page reuses the Google button when Google sign-in is set up" do
