@@ -57,7 +57,7 @@ html.theme-dark .seed-rank--cedar    { --rank: #e3c470; }
   border-radius: 999px;
   background: var(--fc-surface, #fff);
   color: var(--fc-ink, #111);
-  border: 1px solid color-mix(in oklch, var(--fc-accent, #0b7a54) 35%, transparent);
+  border: 1px solid color-mix(in oklch, var(--fc-accent, #0d6a4b) 35%, transparent);
   box-shadow: 0 12px 32px -10px rgba(0, 0, 0, 0.35);
   font-weight: 800;
   font-size: 0.9rem;
@@ -72,9 +72,9 @@ html.theme-dark .seed-rank--cedar    { --rank: #e3c470; }
   display: grid; place-items: center;
   width: 1.6rem; height: 1.6rem; border-radius: 999px;
   background: var(--fc-accent-soft, rgba(14, 138, 95, 0.1));
-  color: var(--fc-accent, #0b7a54);
+  color: var(--fc-accent, #0d6a4b);
 }
-.seed-toast-text { color: var(--fc-accent, #0b7a54); }
+.seed-toast-text { color: var(--fc-accent, #0d6a4b); }
 @keyframes seed-pop {
   from { opacity: 0; transform: translate(-50%, 14px) scale(0.9); }
   to   { opacity: 1; transform: translate(-50%, 0) scale(1); }
@@ -92,7 +92,7 @@ html.theme-dark .seed-rank--cedar    { --rank: #e3c470; }
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, var(--fc-accent, #0b7a54), var(--rank, var(--fc-accent, #0b7a54)));
+  background: linear-gradient(90deg, var(--fc-accent, #0d6a4b), var(--rank, var(--fc-accent, #0d6a4b)));
   transition: width 0.6s ease;
 }
 .seed-progress-label { margin-top: 0.35rem; font-size: 0.8rem; color: var(--fc-muted, #5a6b62); }
@@ -116,7 +116,7 @@ html.theme-dark .seed-rank--cedar    { --rank: #e3c470; }
 .seed-kicker {
   display: inline-flex; align-items: center; gap: 0.35rem;
   padding: 0.2rem 0.65rem; border-radius: 999px;
-  background: var(--fc-accent-soft, rgba(14, 138, 95, 0.1)); color: var(--fc-accent, #0b7a54);
+  background: var(--fc-accent-soft, rgba(14, 138, 95, 0.1)); color: var(--fc-accent, #0d6a4b);
   font-size: 0.72rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
 }
 .seed-page-title {
@@ -130,7 +130,7 @@ html.theme-dark .seed-rank--cedar    { --rank: #e3c470; }
 .seed-page-copy { margin-top: 0.4rem; color: var(--fc-muted, #5a6b62); }
 .seed-link {
   display: inline-flex; align-items: center; gap: 0.35rem; margin-top: 0.6rem;
-  color: var(--fc-accent, #0b7a54); font-weight: 700; font-size: 0.9rem; text-decoration: none;
+  color: var(--fc-accent, #0d6a4b); font-weight: 700; font-size: 0.9rem; text-decoration: none;
 }
 .seed-link:hover { text-decoration: underline; }
 .seed-page-foot { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem; margin-top: 1.25rem; text-align: center; }
@@ -153,14 +153,14 @@ html.theme-dark .seed-rank--cedar    { --rank: #e3c470; }
   padding: 0.3rem 0.75rem; border-radius: 999px; border: 1px solid var(--fc-line-strong, rgba(0,0,0,.18));
   font-size: 0.82rem; font-weight: 600; color: var(--fc-soft, #2c3b33); text-decoration: none;
 }
-.seed-room-chip.is-active { background: var(--fc-fill, #0d855b); border-color: transparent; color: var(--fc-on-fill, #fff); }
+.seed-room-chip.is-active { background: var(--fc-fill, #0d6a4b); border-color: transparent; color: var(--fc-on-fill, #fff); }
 
 .seed-mine, .seed-card {
   margin-top: 1rem; padding: 0.9rem 1rem; border-radius: 18px;
   background: var(--fc-surface, #fff); border: 1px solid var(--fc-line, rgba(0,0,0,.1));
   box-shadow: var(--sh-sm, none);
 }
-.seed-mine { border-color: color-mix(in oklch, var(--fc-accent, #0b7a54) 35%, transparent); }
+.seed-mine { border-color: color-mix(in oklch, var(--fc-accent, #0d6a4b) 35%, transparent); }
 .seed-mine-top { display: flex; align-items: center; gap: 0.6rem; min-width: 0; margin-bottom: 0.7rem; }
 .seed-mine-note { margin: -0.2rem 0 0.6rem; font-size: 0.82rem; color: var(--fc-muted, #5a6b62); }
 
@@ -182,7 +182,7 @@ html.theme-dark .seed-rank--cedar    { --rank: #e3c470; }
   padding: 0.6rem 0.75rem; border-radius: 16px;
   background: var(--fc-surface, #fff); border: 1px solid var(--fc-line, rgba(0,0,0,.1));
 }
-.seed-row.is-me { border-color: color-mix(in oklch, var(--fc-accent, #0b7a54) 45%, transparent); }
+.seed-row.is-me { border-color: color-mix(in oklch, var(--fc-accent, #0d6a4b) 45%, transparent); }
 .seed-pos {
   flex: none; width: 2rem; text-align: center;
   font-weight: 800; font-size: 0.95rem; color: var(--fc-muted, #5a6b62);
@@ -202,7 +202,7 @@ html.theme-dark .seed-rank--cedar    { --rank: #e3c470; }
   max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   font-weight: 700; color: var(--fc-ink, #111);
 }
-.seed-row-seeds { flex: none; font-weight: 800; font-size: 0.88rem; color: var(--fc-accent, #0b7a54); white-space: nowrap; }
+.seed-row-seeds { flex: none; font-weight: 800; font-size: 0.88rem; color: var(--fc-accent, #0d6a4b); white-space: nowrap; }
 .seed-empty { margin-top: 1.25rem; text-align: center; color: var(--fc-muted, #5a6b62); }
 
 .seed-card-title { font-weight: 800; font-size: 1.05rem; color: var(--fc-ink, #111); margin-bottom: 0.5rem; }
@@ -214,12 +214,12 @@ html.theme-dark .seed-rank--cedar    { --rank: #e3c470; }
 .seed-rule:first-child { border-top: 0; }
 .seed-rule-ico {
   flex: none; display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 999px;
-  background: var(--fc-accent-soft, rgba(14,138,95,.1)); color: var(--fc-accent, #0b7a54);
+  background: var(--fc-accent-soft, rgba(14,138,95,.1)); color: var(--fc-accent, #0d6a4b);
 }
 .seed-rule-text { display: flex; flex-direction: column; flex: 1; min-width: 0; }
 .seed-rule-text strong { font-weight: 700; color: var(--fc-ink, #111); }
 .seed-rule-text small { font-size: 0.8rem; color: var(--fc-muted, #5a6b62); }
-.seed-rule-pts { flex: none; font-weight: 800; color: var(--fc-accent, #0b7a54); font-size: 0.85rem; text-align: right; }
+.seed-rule-pts { flex: none; font-weight: 800; color: var(--fc-accent, #0d6a4b); font-size: 0.85rem; text-align: right; }
 .seed-fine { margin-top: 0.6rem; font-size: 0.8rem; color: var(--fc-muted, #5a6b62); }
 .seed-ranks { display: flex; flex-direction: column; gap: 0.35rem; }
 .seed-rank-line {
@@ -233,11 +233,11 @@ html.theme-dark .seed-rank--cedar    { --rank: #e3c470; }
 .seed-profile-progress { margin-top: 1rem; max-width: 420px; }
 .seed-profile-progress .seed-link { margin-top: 0.25rem; font-size: 0.82rem; }
 .profile-stat-seeds span { display: inline-flex; align-items: center; gap: 0.25rem; }
-.profile-stat-seeds span svg { color: var(--fc-accent, #0b7a54); }
+.profile-stat-seeds span svg { color: var(--fc-accent, #0d6a4b); }
 
 /* ── Feed card ────────────────────────────────────────────── */
 .seed-side-list { display: flex; flex-direction: column; gap: 0.55rem; margin-top: 0.6rem; }
 .seed-side-row { display: flex; align-items: center; gap: 0.5rem; min-width: 0; }
 .seed-side-row .seed-avatar { width: 36px; height: 36px; font-size: 0.8rem; }
-.seed-side-seeds { flex: none; font-weight: 800; font-size: 0.82rem; color: var(--fc-accent, #0b7a54); }
+.seed-side-seeds { flex: none; font-weight: 800; font-size: 0.82rem; color: var(--fc-accent, #0d6a4b); }
 .seed-side-how { font-size: 0.82rem; }

@@ -62,7 +62,7 @@ module ChristmasHelper
     suit = if stage == :hat then "" else
       %(<defs><clipPath id="#{clip}"><path d="#{B_PATH}"/></clipPath></defs>) +
         %(<g clip-path="url(##{clip})"><rect x="0" y="86" width="90" height="9" fill="#1a1412"/>) +
-        %(<rect x="27.5" y="84" width="12" height="13" rx="2" fill="none" stroke="#e9b44c" stroke-width="2.6"/>) +
+        %(<rect x="27.5" y="84" width="12" height="13" rx="2" fill="none" stroke="#d4af59" stroke-width="2.6"/>) +
         %(<rect x="0" y="113" width="90" height="17" fill="#fffdf7"/>) +
         %(<circle cx="36" cy="30" r="2.6" fill="#fffdf7"/><circle cx="36" cy="47" r="2.6" fill="#fffdf7"/></g>)
     end

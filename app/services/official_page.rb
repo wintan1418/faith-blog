@@ -9,7 +9,7 @@ class OfficialPage
   ATTRIBUTES = {
     name: "Brethreign",
     category: "community",
-    tagline: "Work, life and faith, talked about kindly.",
+    tagline: "A faith-powered community for everyday conversation.",
     about: "Brethreign is a social space and professional network where conversations about work, life and faith " \
            "stay sane and kind. Share a breath, join Rooms, grow your professional profile, read and pray through the " \
            "Bible every day, and find people of faith near you — with no outrage algorithm, moderation from day one " \

@@ -771,18 +771,18 @@ html.theme-dark .msg-money-tip { color: #fcd34d; background: rgba(245, 158, 11, 
 html body .msg-page .msg-item.is-mine .msg-bubble .msg-body .message-edit { min-width: min(300px, 72vw); }
 html body .msg-page .msg-item.is-mine .msg-bubble .msg-body .message-edit .message-edit-input {
   background: #fffdf7 !important; color: #10251c !important; -webkit-text-fill-color: #10251c;
-  caret-color: #0e5c43; border: 1px solid rgba(16, 37, 28, .18) !important; font-size: 1rem; line-height: 1.45;
+  caret-color: #0d6a4b; border: 1px solid rgba(16, 37, 28, .18) !important; font-size: 1rem; line-height: 1.45;
 }
 html body .msg-page .msg-item.is-mine .msg-bubble .msg-body .message-edit .message-edit-cancel {
   background: transparent !important; border: 1.5px solid currentColor !important;
 }
 html body .msg-page .msg-item.is-mine .msg-bubble .msg-body .message-edit .message-edit-save {
-  background: #fffdf7 !important; color: #0e5c43 !important; border: 0 !important; font-weight: 700;
+  background: #fffdf7 !important; color: #0d6a4b !important; border: 0 !important; font-weight: 700;
 }
 html.theme-dark body .msg-page .msg-item.is-mine .msg-bubble .msg-body .message-edit .message-edit-input {
   background: #0f2119 !important; color: #f5f1e6 !important; -webkit-text-fill-color: #f5f1e6;
   caret-color: #3cdb9d; border-color: rgba(245, 241, 230, .22) !important;
 }
 html.theme-dark body .msg-page .msg-item.is-mine .msg-bubble .msg-body .message-edit .message-edit-save {
-  background: #06140e !important; color: #3cdb9d !important;
+  background: #07120d !important; color: #3cdb9d !important;
 }

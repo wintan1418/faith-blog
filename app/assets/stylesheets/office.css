@@ -2,7 +2,7 @@
    cards for drafts, flyers and emails. Uses the admin tokens so light/dark follow. */
 .office {
   --office-green: #0e8a5f;
-  --office-mint: #34d399;
+  --office-mint: #3cdb9d;
   --office-user-bg: color-mix(in srgb, var(--office-mint) 16%, var(--admin-panel));
   display: grid;
   grid-template-columns: 240px minmax(0, 1fr);
@@ -61,7 +61,7 @@
 .office-rename summary { list-style: none; cursor: pointer; }
 .office-rename summary::-webkit-details-marker { display: none; }
 .office-rename h2 {
-  font-family: "Playfair Display", Georgia, serif; font-size: 1.35rem; font-weight: 700; color: var(--admin-ink);
+  font-family: "Fraunces", Georgia, serif; font-size: 1.35rem; font-weight: 700; color: var(--admin-ink);
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .office-rename-form { display: flex; gap: 0.5rem; margin-top: 0.5rem; }
@@ -107,7 +107,7 @@
 .office-prose { min-width: 0; color: var(--admin-ink); line-height: 1.65; font-size: 0.98rem; overflow-wrap: anywhere; }
 .office-prose > * + * { margin-top: 0.7rem; }
 .office-prose h1, .office-prose h2, .office-prose h3, .office-prose h4 {
-  font-family: "Playfair Display", Georgia, serif; font-weight: 700; line-height: 1.3; margin-top: 1.1rem;
+  font-family: "Fraunces", Georgia, serif; font-weight: 700; line-height: 1.3; margin-top: 1.1rem;
 }
 .office-prose h1 { font-size: 1.3rem; }
 .office-prose h2 { font-size: 1.15rem; }
@@ -158,7 +158,7 @@ html.theme-dark .office-card-kicker { color: var(--office-mint); }
 .office-badge.is-posted, .office-badge.is-published, .office-badge.is-sent { background: color-mix(in srgb, var(--office-mint) 25%, transparent); color: var(--admin-ink); }
 .office-badge.is-scheduled { background: rgba(251, 191, 36, 0.2); color: var(--admin-ink); }
 .office-card-eyebrow { font-size: 0.78rem; font-weight: 700; color: var(--admin-muted); }
-.office-card-title { font-family: "Playfair Display", Georgia, serif; font-size: 1.12rem; font-weight: 700; color: var(--admin-ink); line-height: 1.3; }
+.office-card-title { font-family: "Fraunces", Georgia, serif; font-size: 1.12rem; font-weight: 700; color: var(--admin-ink); line-height: 1.3; }
 .office-card-text { color: var(--admin-ink); line-height: 1.6; font-size: 0.95rem; overflow-wrap: anywhere; }
 .office-card-text--clamp { max-height: 9.5rem; overflow: hidden; -webkit-mask-image: linear-gradient(#000 70%, transparent); mask-image: linear-gradient(#000 70%, transparent); }
 .office-card-note { font-size: 0.82rem; color: var(--admin-muted); }
@@ -279,7 +279,7 @@ html.theme-dark .office-card-error, html.theme-dark .office-tool-chip.is-error {
   background: var(--office-green); color: #fff;
 }
 .office-mark svg { height: 60%; width: auto; }
-.office-welcome h2 { font-family: "Playfair Display", Georgia, serif; font-size: 1.75rem; font-weight: 700; color: var(--admin-ink); }
+.office-welcome h2 { font-family: "Fraunces", Georgia, serif; font-size: 1.75rem; font-weight: 700; color: var(--admin-ink); }
 .office-welcome > p { max-width: 36rem; font-size: 0.95rem; }
 .office-suggestions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .office-chip {
@@ -294,7 +294,7 @@ html.theme-dark .office-card-error, html.theme-dark .office-tool-chip.is-error {
 
 /* Briefing page */
 .office-briefing { display: grid; gap: 0.75rem; align-content: start; }
-.office-briefing h2 { font-family: "Playfair Display", Georgia, serif; font-size: 1.5rem; font-weight: 700; color: var(--admin-ink); }
+.office-briefing h2 { font-family: "Fraunces", Georgia, serif; font-size: 1.5rem; font-weight: 700; color: var(--admin-ink); }
 .office-back { font-size: 0.85rem; font-weight: 700; color: var(--office-green); }
 .office-briefing-form { display: grid; gap: 0.75rem; }
 .office-briefing-input { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.85rem; line-height: 1.55; min-height: 60vh; }

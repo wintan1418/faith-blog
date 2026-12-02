@@ -6,7 +6,7 @@
 # users.accent_color column stores the slug string.
 module AccentPalette
   PALETTE = {
-    "mint"    => { name: "Mint",    accent: "#34d399", accent_2: "#10b981", accent_soft: "rgba(52, 211, 153, 0.16)" },
+    "mint"    => { name: "Mint",    accent: "#3cdb9d", accent_2: "#10b981", accent_soft: "rgba(60, 219, 157, 0.16)" },
     "forest"  => { name: "Forest",  accent: "#16a34a", accent_2: "#15803d", accent_soft: "rgba(22, 163, 74, 0.16)" },
     "teal"    => { name: "Teal",    accent: "#2dd4bf", accent_2: "#0d9488", accent_soft: "rgba(45, 212, 191, 0.16)" },
     "cyan"    => { name: "Cyan",    accent: "#22d3ee", accent_2: "#0891b2", accent_soft: "rgba(34, 211, 238, 0.16)" },

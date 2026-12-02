@@ -4,7 +4,7 @@
 
    1. Warm linen page, white cards with a hairline edge (no heavy outlines).
    2. Evergreen for actions, gold for prayer and scripture moments.
-   3. Playfair serif for dates, headings and scripture; Inter for the UI.
+   3. Brand type: Author headings, Fraunces scripture, Sora for the UI.
    4. One bold outline icon set (see IconHelper): 2.25 stroke, filled when active.
    5. Dark mode is deep neutral, not green-black.
 
@@ -16,11 +16,11 @@
 html.theme-light,
 html:not(.theme-dark),
 :root {
-  --fc-serif: "Playfair Display", "Fraunces", Georgia, "Times New Roman", serif;
-  --fc-display: "Playfair Display", Georgia, serif;
-  --fc-sans: "Inter", "Source Sans 3", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --fc-serif: "Fraunces", Georgia, "Times New Roman", serif;
+  --fc-display: "Author", "Sora", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --fc-sans: "Sora", system-ui, -apple-system, "Segoe UI", sans-serif;
 
-  --fc-bg:          #f5f1e8;
+  --fc-bg:          #f5f1e6;
   --fc-bg-2:        #efe9dc;
   --fc-surface:     #ffffff;
   --fc-surface-2:   #f8f5ee;
@@ -36,13 +36,13 @@ html:not(.theme-dark),
   --fc-line:        #ece6da;
   --fc-line-strong: #ddd5c4;
 
-  --fc-accent:      #0e5c43;  /* 7.6:1 on white */
-  --fc-accent-2:    #0e5c43;
+  --fc-accent:      #0d6a4b;  /* 7.6:1 on white */
+  --fc-accent-2:    #0d6a4b;
   --fc-accent-deep: #0a4532;
-  --fc-accent-soft: rgba(14, 92, 67, 0.09);
-  --fc-accent-glow: rgba(14, 92, 67, 0.22);
+  --fc-accent-soft: rgba(13, 106, 75, 0.09);
+  --fc-accent-glow: rgba(13, 106, 75, 0.22);
 
-  --fc-fill:        #0e5c43;
+  --fc-fill:        #0d6a4b;
   --fc-fill-hover:  #0a4532;
   --fc-on-fill:     #ffffff;
   --fc-on-accent:   #ffffff;

@@ -45,7 +45,7 @@ body.hotwire-native .auth { min-height: 100dvh; }
   height: 64px;
   border-radius: 20px;
   background: #3cdb9d;
-  color: #07110d;
+  color: #07120d;
   box-shadow: 0 14px 36px -10px rgba(18, 112, 79, 0.65);
   animation: auth-core 8s ease-in-out infinite;
 }
@@ -67,10 +67,10 @@ body.hotwire-native .auth { min-height: 100dvh; }
 .auth-side-inner { max-width: 420px; text-align: center; }
 .auth-side .auth-breath { width: 260px; height: 260px; }
 .auth-side .auth-breath-core { width: 112px; height: 112px; border-radius: 32px; }
-.auth-side .auth-breath-ring { background: radial-gradient(circle, rgba(52, 211, 153, 0.35) 0%, transparent 70%); }
+.auth-side .auth-breath-ring { background: radial-gradient(circle, rgba(60, 219, 157, 0.35) 0%, transparent 70%); }
 .auth-side-verse {
   margin-top: 2.5rem;
-  font-family: "Playfair Display", Georgia, serif;
+  font-family: "Fraunces", Georgia, serif;
   font-size: 1.35rem;
   font-style: italic;
   line-height: 1.55;
@@ -84,7 +84,7 @@ body.hotwire-native .auth { min-height: 100dvh; }
 .auth-head { text-align: center; margin-bottom: 1.75rem; }
 .auth-head-mark { margin-bottom: 1rem; }
 .auth-title {
-  font-family: "Playfair Display", Georgia, serif;
+  font-family: "Fraunces", Georgia, serif;
   font-size: 2rem;
   font-weight: 700;
   line-height: 1.15;
@@ -179,7 +179,7 @@ html .auth .auth-input:focus {
 .auth-strength em { grid-column: 1 / -1; font-style: normal; font-size: 0.75rem; color: var(--auth-muted); }
 .auth-strength[data-level="1"] span:nth-child(-n + 1) { background: #ef4444; }
 .auth-strength[data-level="2"] span:nth-child(-n + 2) { background: #f59e0b; }
-.auth-strength[data-level="3"] span:nth-child(-n + 3) { background: #34d399; }
+.auth-strength[data-level="3"] span:nth-child(-n + 3) { background: #3cdb9d; }
 .auth-strength[data-level="4"] span:nth-child(-n + 4) { background: #059669; }
 
 /* Google + divider (shared partial). */
@@ -224,7 +224,7 @@ html .auth .auth-divider span { background: none; padding: 0; }
     justify-content: center;
     padding: 3rem;
     background:
-      radial-gradient(40rem 30rem at 30% 20%, rgba(52, 211, 153, 0.35), transparent 70%),
+      radial-gradient(40rem 30rem at 30% 20%, rgba(60, 219, 157, 0.35), transparent 70%),
       linear-gradient(160deg, #064e3b 0%, #042f1d 100%);
   }
   .auth-main { align-items: center; padding: 3rem; }

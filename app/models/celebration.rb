@@ -53,7 +53,7 @@ class Celebration < ApplicationRecord
   validates :scripture_text, length: { maximum: 600 }
   validates :hashtag, length: { maximum: 40 }, format: { with: /\A[A-Za-z0-9_]+\z/ }, allow_blank: true
   validates :emblem, length: { maximum: 16 }
-  validates :accent_color, format: { with: /\A#\h{6}\z/, message: "must be a colour like #0e5c43" }
+  validates :accent_color, format: { with: /\A#\h{6}\z/, message: "must be a colour like #0d6a4b" }
   validates :effect, inclusion: { in: EFFECTS.keys }
   validates :starts_at, :ends_at, presence: true
   validate :ends_after_start, :countries_chosen, :post_link_found, :known_time_zone

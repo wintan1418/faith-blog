@@ -17,8 +17,8 @@ class WelcomePageTest < ActionDispatch::IntegrationTest
     get root_path
 
     assert_response :success
-    assert_select "h1", text: "Faith, work and life, talked about kindly."
-    assert_select ".lp-lede", text: /calm social and professional network/
+    assert_select "h1[aria-label=?]", "Find your people. Find room to breathe."
+    assert_select ".lp-lede", text: /faith-powered community for everyday conversation/
     assert_select ".lp-cta-row a[href=?]", new_user_registration_path, text: /Join free/
     assert_select "a.lp-announce[href=?]", app_download_path, text: /Android &amp; iPhone|Android & iPhone/
     assert_select "a[href=?]", new_user_session_path, text: "Sign in"
@@ -33,7 +33,7 @@ class WelcomePageTest < ActionDispatch::IntegrationTest
     assert_select "nav.fc-topbar", false
     # Link previews still work on "/".
     assert_select "meta[property='og:title'][content*=?]", "Brethreign"
-    assert_select "meta[property='og:description'][content*=?]", "calm, ad-free"
+    assert_select "meta[property='og:description'][content*=?]", "faith-powered community"
     assert_select "meta[property='og:image']"
   end
 

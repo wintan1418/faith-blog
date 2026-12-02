@@ -26,7 +26,7 @@ class OfficialPageTest < ActiveSupport::TestCase
     assert page.owner?(founder)
     assert page.logo.attached?
     assert_equal cities(:akure), page.city
-    assert_equal "Work, life and faith, talked about kindly.", page.tagline
+    assert_equal "A faith-powered community for everyday conversation.", page.tagline
     assert_equal 2, page.posts.count
 
     output = run_task(apply: true, posts: true)

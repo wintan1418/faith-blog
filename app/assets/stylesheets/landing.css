@@ -1,32 +1,32 @@
 /* The public homepage (home/welcome). A deep evergreen hero with the real app
    floating in frosted glass, then warm paper sections. Flat colour, a single
    accent, confident sans headlines; motion from landing_controller.js. */
-.lp { --lp-ink: #0f1d16; --lp-muted: #57685f; --lp-paper: #f7f4ec; --lp-band: #efeadd; --lp-card: #ffffff; --lp-line: #e2dccd;
-  --lp-green: #0e5c43; --lp-green-hover: #0a4a35; --lp-mint: #3cdb9d; --lp-mint-hover: #66e6b4; --lp-gold: #e9b44c; --lp-gold-soft: #f6ecd4;
-  --lp-night: #0a1a13; --lp-cream: #f4f1e8;
-  --lp-head: Inter, "Source Sans 3", system-ui, sans-serif;
-  background: var(--lp-paper); color: var(--lp-ink); font-family: var(--fc-sans, Inter, system-ui, sans-serif); overflow-x: clip; }
+.lp { --lp-ink: #07120d; --lp-muted: #57685f; --lp-paper: #f5f1e6; --lp-band: #efeadd; --lp-card: #ffffff; --lp-line: #e2dccd;
+  --lp-green: #0d6a4b; --lp-green-hover: #0a5a40; --lp-mint: #3cdb9d; --lp-mint-hover: #66e6b4; --lp-gold: #d4af59; --lp-gold-soft: #f6ecd4;
+  --lp-night: #07120d; --lp-cream: #f5f1e6;
+  --lp-head: "Author", "Sora", system-ui, sans-serif;
+  background: var(--lp-paper); color: var(--lp-ink); font-family: var(--fc-sans, "Sora", system-ui, sans-serif); overflow-x: clip; }
 html.theme-dark .lp { --lp-ink: #eef4f0; --lp-muted: #a5b8ae; --lp-paper: #0d1914; --lp-band: #11221a; --lp-card: #14261e; --lp-line: #223a2e;
   --lp-green: #3cdb9d; --lp-green-hover: #66e6b4; --lp-gold-soft: #2a2414; }
 .lp-wrap { max-width: 1180px; margin: 0 auto; padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
 .lp a:focus-visible, .lp button:focus-visible { outline: 3px solid var(--lp-mint); outline-offset: 3px; border-radius: 12px; }
 
 /* Nav: dark glass all the way down, firmer once you scroll. */
-.lp-nav { position: sticky; top: 0; z-index: 40; background: rgba(10, 26, 19, .92); backdrop-filter: blur(16px) saturate(1.4); -webkit-backdrop-filter: blur(16px) saturate(1.4); border-bottom: 1px solid rgba(244, 241, 232, .08); transition: background .3s ease; }
-.lp-nav.is-solid { background: rgba(10, 26, 19, .9); }
+.lp-nav { position: sticky; top: 0; z-index: 40; background: rgba(7, 18, 13, .92); backdrop-filter: blur(16px) saturate(1.4); -webkit-backdrop-filter: blur(16px) saturate(1.4); border-bottom: 1px solid rgba(244, 241, 232, .08); transition: background .3s ease; }
+.lp-nav.is-solid { background: rgba(7, 18, 13, .9); }
 .lp-nav-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 68px; }
 .lp-brand { display: inline-flex; }
 .lp-logo { height: 32px; width: auto; }
-.lp-nav .br-logo, .lp-footer .br-logo { color: var(--lp-mint); }
-.lp-nav .br-logo-word { color: #f4f1e8; }
-.lp-footer .br-logo { color: var(--lp-green); }
+.lp-nav .br-logo .br-logo-mark, .lp-nav .br-logo .br-logo-word { color: #f5f1e6; }
+
+.lp-footer .br-logo .br-logo-mark, .lp-footer .br-logo .br-logo-word { color: var(--lp-green); }
 .lp-links { display: flex; gap: 28px; }
 html body .lp-links a, html body .lp-links a:visited { font-weight: 600; font-size: 15px; color: rgba(244, 241, 232, .7); text-decoration: none; transition: color .2s ease; }
 html body .lp-links a:hover { color: #fff; }
 .lp-nav-actions { display: flex; align-items: center; gap: 4px; }
-html body .lp a.lp-navlink, html body .lp a.lp-navlink:visited { padding: 8px 12px; border-radius: 10px; font-weight: 600; font-size: 15px; color: #f4f1e8; text-decoration: none; transition: background .2s ease; }
+html body .lp a.lp-navlink, html body .lp a.lp-navlink:visited { padding: 8px 12px; border-radius: 10px; font-weight: 600; font-size: 15px; color: #f5f1e6; text-decoration: none; transition: background .2s ease; }
 html body .lp a.lp-navlink:hover { background: rgba(244, 241, 232, .1); color: #fff; }
-html body .lp .lp-nav a.lp-navlink.eg-give { background: transparent; border: 0; box-shadow: none; color: #f4f1e8; }
+html body .lp .lp-nav a.lp-navlink.eg-give { background: transparent; border: 0; box-shadow: none; color: #f5f1e6; }
 html body .lp .lp-nav a.lp-navlink.eg-give:hover { background: rgba(244, 241, 232, .1); }
 
 /* Buttons */
@@ -36,18 +36,18 @@ html body .lp a.lp-btn:hover svg { transform: translateX(3px); }
 html body .lp a.lp-btn-sm { min-height: 42px; padding: 0 18px; font-size: 15px; border-radius: 11px; }
 html body .lp a.lp-btn-primary, html body .lp a.lp-btn-primary:visited { background: var(--lp-mint); color: #062015; }
 html body .lp a.lp-btn-primary:hover { background: var(--lp-mint-hover); color: #062015; }
-html body .lp a.lp-btn-glass, html body .lp a.lp-btn-glass:visited { background: rgba(244, 241, 232, .08); color: #f4f1e8; border-color: rgba(244, 241, 232, .18); }
+html body .lp a.lp-btn-glass, html body .lp a.lp-btn-glass:visited { background: rgba(244, 241, 232, .08); color: #f5f1e6; border-color: rgba(244, 241, 232, .18); }
 html body .lp a.lp-btn-glass:hover { background: rgba(244, 241, 232, .14); border-color: rgba(244, 241, 232, .32); color: #fff; }
 
 /* Hero */
 .lp-hero { position: relative; background: var(--lp-night); color: var(--lp-cream); margin-top: -69px; padding-top: 133px; }
 .lp-hero-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: 48px; align-items: center; padding-bottom: 72px; }
-html body .lp a.lp-announce, html body .lp a.lp-announce:visited { display: inline-flex; align-items: center; gap: 10px; margin-bottom: 28px; padding: 5px 14px 5px 5px; border-radius: 999px; border: 1px solid rgba(244, 241, 232, .16); background: rgba(244, 241, 232, .06); color: #f4f1e8; font-weight: 600; font-size: 14px; text-decoration: none; transition: border-color .2s ease, background .2s ease; }
+html body .lp a.lp-announce, html body .lp a.lp-announce:visited { display: inline-flex; align-items: center; gap: 10px; margin-bottom: 28px; padding: 5px 14px 5px 5px; border-radius: 999px; border: 1px solid rgba(244, 241, 232, .16); background: rgba(244, 241, 232, .06); color: #f5f1e6; font-weight: 600; font-size: 14px; text-decoration: none; transition: border-color .2s ease, background .2s ease; }
 html body .lp a.lp-announce:hover { border-color: rgba(60, 219, 157, .6); background: rgba(60, 219, 157, .08); }
 .lp-announce-tag { padding: 3px 10px; border-radius: 999px; background: var(--lp-mint); color: #062015; font-size: 12px; font-weight: 800; }
 html body .lp .lp-title { margin: 0; font-family: var(--lp-head); font-size: clamp(44px, 5.5vw, 76px); font-weight: 700; line-height: 1; letter-spacing: -.045em; color: #f7f5ee !important; text-wrap: pretty; }
 .lp-word { display: inline-block; }
-.lp-word:nth-last-of-type(-n+2) { color: var(--lp-mint); }
+.lp-word:nth-last-of-type(1) { color: var(--lp-mint); }
 .lp-lede { margin: 26px 0 0; max-width: 46ch; font-size: 19px; line-height: 1.6; color: rgba(244, 241, 232, .72); }
 .lp-cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 34px; }
 .lp-google { margin-top: 16px; }
@@ -109,8 +109,8 @@ html body .lp .lp-mission h2 { margin: 0 0 20px; font-family: var(--lp-head); fo
 .lp-progress span { display: block; height: 100%; width: var(--to); border-radius: 999px; background: var(--lp-green); transition: width 1.6s cubic-bezier(.2, .7, .2, 1) .2s; }
 .lp.is-animated [data-reveal]:not(.is-in) .lp-progress span { width: 0; }
 .lp-mission-copy p { margin: 12px 0 0; font-size: 14.5px; color: var(--lp-muted); }
-html body .lp a.lp-next, html body .lp a.lp-next:visited { position: relative; display: grid; justify-items: center; gap: 2px; min-width: 260px; padding: 24px 30px; border-radius: 22px; background: var(--lp-night); color: var(--lp-cream); text-decoration: none; text-align: center; transition: transform .25s ease, box-shadow .25s ease; box-shadow: 0 24px 50px -28px rgba(10, 26, 19, .8), inset 0 0 0 1px rgba(233, 180, 76, .35); }
-html body .lp a.lp-next:hover { transform: translateY(-3px); box-shadow: 0 30px 60px -28px rgba(10, 26, 19, .9), inset 0 0 0 1px rgba(233, 180, 76, .6); }
+html body .lp a.lp-next, html body .lp a.lp-next:visited { position: relative; display: grid; justify-items: center; gap: 2px; min-width: 260px; padding: 24px 30px; border-radius: 22px; background: var(--lp-night); color: var(--lp-cream); text-decoration: none; text-align: center; transition: transform .25s ease, box-shadow .25s ease; box-shadow: 0 24px 50px -28px rgba(7, 18, 13, .8), inset 0 0 0 1px rgba(212, 175, 89, .35); }
+html body .lp a.lp-next:hover { transform: translateY(-3px); box-shadow: 0 30px 60px -28px rgba(7, 18, 13, .9), inset 0 0 0 1px rgba(212, 175, 89, .6); }
 .lp-next span { font-size: 14px; color: rgba(244, 241, 232, .7); }
 .lp-next strong { font-family: var(--lp-head); font-size: 52px; font-weight: 700; letter-spacing: -.04em; line-height: 1.05; color: var(--lp-gold); font-variant-numeric: tabular-nums; }
 html body .lp .lp-next em { display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; font-style: normal; font-weight: 700; font-size: 15px; color: var(--lp-mint); }
@@ -195,8 +195,8 @@ html body .lp .lp-safety p { margin: 0; font-size: 15px; line-height: 1.55; colo
 html body .lp .lp-final h2 { margin: 0; font-family: var(--lp-head); font-size: clamp(42px, 6vw, 72px); font-weight: 700; letter-spacing: -.045em; line-height: 1; color: #f7f5ee !important; }
 html body .lp .lp-final-copy p { margin: 14px 0 0; font-size: 18px; color: rgba(244, 241, 232, .7) !important; }
 .lp-final .lp-badges { margin-top: 26px; }
-html body .lp a.lp-give, html body .lp a.lp-give:visited { display: flex; align-items: center; gap: 14px; padding: 22px; border-radius: 20px; border: 1px solid rgba(244, 241, 232, .14); background: rgba(244, 241, 232, .04); color: #f4f1e8; text-decoration: none; }
-html body .lp a.lp-give:hover { border-color: rgba(233, 180, 76, .6); background: rgba(233, 180, 76, .06); }
+html body .lp a.lp-give, html body .lp a.lp-give:visited { display: flex; align-items: center; gap: 14px; padding: 22px; border-radius: 20px; border: 1px solid rgba(244, 241, 232, .14); background: rgba(244, 241, 232, .04); color: #f5f1e6; text-decoration: none; }
+html body .lp a.lp-give:hover { border-color: rgba(212, 175, 89, .6); background: rgba(212, 175, 89, .06); }
 .lp-give > svg { flex: none; width: 20px; height: 20px; color: rgba(244, 241, 232, .5); }
 .lp-give > svg:first-child { color: var(--lp-gold); }
 html body .lp .lp-give span { display: flex; flex-direction: column; gap: 4px; font-size: 14px; line-height: 1.5; color: rgba(244, 241, 232, .7); }
@@ -258,11 +258,11 @@ html body .lp-footer nav a:hover { color: var(--lp-ink); }
 
 /* "Share your story" (testimonials/edit) */
 .ts-page { max-width: 620px; margin: 0 auto; padding: 28px 16px 64px; }
-.ts-head h1 { margin: 14px 0 8px; font: 700 clamp(26px, 5vw, 34px)/1.15 Inter, sans-serif; letter-spacing: -.03em; color: var(--fc-ink); }
+.ts-head h1 { margin: 14px 0 8px; font: 700 clamp(26px, 5vw, 34px)/1.15 "Sora", sans-serif; letter-spacing: -.03em; color: var(--fc-ink); }
 .ts-head p { margin: 0; font-size: 16px; line-height: 1.6; color: var(--fc-muted); }
-.ts-badge { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; background: var(--fc-accent-soft, #e4efe9); color: var(--fc-accent, #0e5c43); }
+.ts-badge { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; background: var(--fc-accent-soft, #e4efe9); color: var(--fc-accent, #0d6a4b); }
 .ts-status { margin: 18px 0 0; padding: 12px 14px; border-radius: 12px; font-weight: 600; font-size: 14.5px; background: var(--fc-surface-2); color: var(--fc-ink); }
-.ts-status.is-approved { background: #e4f5ec; color: #0e5c43; }
+.ts-status.is-approved { background: #e4f5ec; color: #0d6a4b; }
 .ts-form { display: grid; gap: 8px; margin-top: 22px; padding: 22px; border-radius: 20px; background: var(--fc-surface); border: 1px solid var(--fc-line); }
 .ts-form label { margin-top: 8px; font-weight: 700; font-size: 15px; color: var(--fc-ink); }
 .ts-form label span { font-weight: 500; color: var(--fc-muted); }
@@ -281,5 +281,7 @@ html body .lp :is(h1, h2, h3), html body .lp .lp-next strong { font-family: var(
 html body .lp .lp-lede { color: rgba(244, 241, 232, .74) !important; }
 html body .lp .lp-text, html body .lp .lp-mission-copy p, html body .lp .lp-credit, html body .lp .lp-footer-brand p { color: var(--lp-muted) !important; }
 html body .lp .lp-brief li { color: var(--lp-ink) !important; }
-html body .lp .lp-nav .br-logo-word { color: #f4f1e8 !important; }
-html body .lp .lp-nav { background: rgba(10, 26, 19, .92); }
+html body .lp .lp-nav :is(.br-logo-mark, .br-logo-word) { color: #f5f1e6 !important; }
+html body .lp .lp-nav { background: rgba(7, 18, 13, .92); }
+/* "breathe." in Fraunces italic, as in the brand manual's end page. */
+html body .lp .lp-word:nth-last-of-type(1) { font-family: "Fraunces", Georgia, serif !important; font-style: italic; font-weight: 600; letter-spacing: -.02em; }

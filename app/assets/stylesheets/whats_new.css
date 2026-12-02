@@ -68,7 +68,7 @@ dialog.wn.is-leaving .wn-card { animation: wn-drop 0.22s ease-in forwards; }
 .wn-slide.is-active .wn-spark.is-2 { animation-delay: 0.35s; }
 .wn-slide.is-active .wn-spark.is-3 { animation-delay: 0.45s; }
 
-.wn-title { font-family: "Playfair Display", Georgia, serif; font-size: 1.55rem; font-weight: 700; line-height: 1.2; margin: 0; }
+.wn-title { font-family: "Fraunces", Georgia, serif; font-size: 1.55rem; font-weight: 700; line-height: 1.2; margin: 0; }
 .wn-text { margin: 0.6rem auto 0; max-width: 300px; font-size: 0.98rem; line-height: 1.5; color: var(--fc-muted, #555); }
 .wn-slide.is-active .wn-title { animation: wn-up 0.5s 0.12s ease-out both; }
 .wn-slide.is-active .wn-text { animation: wn-up 0.5s 0.22s ease-out both; }

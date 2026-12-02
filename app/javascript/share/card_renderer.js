@@ -324,7 +324,7 @@ function coverImage(ctx, img, x, y, w, h, r) {
 }
 
 export function hexToRgba(hex, alpha) {
-  const h = String(hex || "#34d399").replace("#", "")
+  const h = String(hex || "#3cdb9d").replace("#", "")
   const n = parseInt(h.length === 3 ? h.split("").map(c => c + c).join("") : h, 16)
   return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`
 }
@@ -383,7 +383,7 @@ function cached(key, load) {
 export async function loadAssets(data) {
   const fonts = document.fonts
   if (fonts?.load) {
-    await Promise.all(["400 32px Inter", "600 32px Inter", "700 32px Inter", "italic 400 32px Inter"]
+    await Promise.all(["400 32px Sora", "600 32px Sora", "700 32px Sora", "italic 400 32px Sora"]
       .map(f => fonts.load(f).catch(() => null)))
   }
   const avatars = {}
@@ -422,7 +422,7 @@ export function renderCard(data, opts) {
   const { width: W, height: H } = FORMATS[format]
   const T = THEMES[opts.theme] || THEMES.light
   const S = sizesFor(format)
-  const accent = data.accent || "#34d399"
+  const accent = data.accent || "#3cdb9d"
   const accentDeep = data.accent_deep || accent
   const accentText = opts.theme === "dark" ? accent : accentDeep
   const reply = opts.reply || null

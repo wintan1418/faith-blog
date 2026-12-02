@@ -62,7 +62,7 @@ html.theme-dark trix-editor.trix-content {
 
 html.dark .mention-link,
 html.theme-dark .mention-link {
-  color: #34d399;
+  color: #3cdb9d;
 }
 
 .tribute-container {
@@ -122,7 +122,7 @@ html.theme-dark .mention-link {
 }
 
 .mention-copy span {
-  color: var(--fc-ink, #17251d);
+  color: var(--fc-ink, #07120d);
   font-size: 0.86rem;
   font-weight: 900;
 }

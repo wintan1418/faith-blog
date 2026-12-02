@@ -94,7 +94,7 @@ html.theme-dark .fc-checklist-step.is-done .fc-checklist-tick { color: #042f1d; 
 
 .fc-checklist-step.is-next .fc-checklist-tick {
   border-color: var(--fc-accent);
-  box-shadow: 0 0 0 3px var(--fc-accent-soft, rgba(52, 211, 153, 0.14));
+  box-shadow: 0 0 0 3px var(--fc-accent-soft, rgba(60, 219, 157, 0.14));
 }
 
 .fc-checklist-text { min-width: 0; flex: 1; display: flex; flex-direction: column; }
@@ -136,7 +136,7 @@ html.theme-dark .fc-checklist-step.is-done .fc-checklist-tick { color: #042f1d; 
   transition: background 150ms ease, color 150ms ease;
 }
 .fc-checklist-go:hover,
-.fc-checklist-go:focus-visible { background: var(--fc-accent-soft, rgba(52, 211, 153, 0.14)); color: var(--fc-ink); }
+.fc-checklist-go:focus-visible { background: var(--fc-accent-soft, rgba(60, 219, 157, 0.14)); color: var(--fc-ink); }
 
 .fc-checklist-step.is-next .fc-checklist-go {
   background: var(--fc-accent);
@@ -200,7 +200,7 @@ body.hotwire-native .fc-checklist-hide { min-height: 40px; }
   pointer-events: none;
   box-shadow:
     0 0 0 2px var(--fc-accent),
-    0 0 0 6px var(--fc-accent-soft, rgba(52, 211, 153, 0.25)),
+    0 0 0 6px var(--fc-accent-soft, rgba(60, 219, 157, 0.25)),
     0 0 0 200vmax rgba(8, 14, 11, 0.58);
   transition: top 220ms ease, left 220ms ease, width 220ms ease, height 220ms ease;
 }

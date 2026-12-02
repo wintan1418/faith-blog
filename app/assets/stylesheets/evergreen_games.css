@@ -4,7 +4,7 @@
 /* ── Per-game tints: a soft tile with the icon in a deeper matching colour.
    The only raw colours on these screens; everything else uses tokens. ── */
 :root, html.theme-light, html:not(.theme-dark) {
-  --game-tint-quiz-bg: #e3f2ec;      --game-tint-quiz-fg: #0e5c43;
+  --game-tint-quiz-bg: #e3f2ec;      --game-tint-quiz-fg: #0d6a4b;
   --game-tint-verse-bg: #e3ecfb;     --game-tint-verse-fg: #2557d6;
   --game-tint-history-bg: #fdf1dc;   --game-tint-history-fg: #8a4b00;
   --game-tint-character-bg: #eee6fa; --game-tint-character-fg: #6b3fa0;

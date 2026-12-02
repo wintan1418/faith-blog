@@ -1,15 +1,15 @@
 <%# Cover art for a blog article (1200×630). Screenshotted by bin/render-blog-covers. %>
 <% a = @article %>
-<% colours = { "Professional" => "#6f9bf0", "Guides" => "#34d399", "Community" => "#e3b341", "Safety" => "#f08a80", "News" => "#b79cf0" } %>
-<% c = colours[a.category] || "#34d399" %>
+<% colours = { "Professional" => "#6f9bf0", "Guides" => "#3cdb9d", "Community" => "#e3b341", "Safety" => "#f08a80", "News" => "#b79cf0" } %>
+<% c = colours[a.category] || "#3cdb9d" %>
 <% shots = a.cover_shots.first(2) %>
 <% wide = shots.first.to_s.start_with?("desk-") %>
 <!doctype html>
 <html><head><meta charset="utf-8">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,800;1,600&family=Source+Sans+3:wght@600;700;800&display=block">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,700;0,9..144,800;1,9..144,600&family=Sora:wght@600;700;800&display=block">
 <style>
   * { box-sizing: border-box; margin: 0; }
-  body { width: 1200px; height: 630px; overflow: hidden; font-family: "Source Sans 3", system-ui, sans-serif; color: #eef5f1;
+  body { width: 1200px; height: 630px; overflow: hidden; font-family: "Sora", system-ui, sans-serif; color: #eef5f1;
     background: radial-gradient(ellipse 70% 90% at 82% 30%, color-mix(in srgb, <%= c %> 38%, #0b1110) 0%, #0b1110 62%),
                 radial-gradient(ellipse 40% 50% at 0% 100%, color-mix(in srgb, <%= c %> 18%, transparent), transparent 70%); }
   .rings { position: absolute; right: -160px; top: -160px; width: 760px; height: 760px; border-radius: 50%;
@@ -22,7 +22,7 @@
   .brand span { color: #a9bdb4; font-weight: 700; }
   .cat { margin-top: auto; width: fit-content; padding: 7px 16px; border-radius: 999px; font-size: 17px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase;
     color: <%= c %>; background: color-mix(in srgb, <%= c %> 16%, transparent); border: 1px solid color-mix(in srgb, <%= c %> 45%, transparent); }
-  h1 { margin-top: 20px; font-family: "Playfair Display", Georgia, serif; font-weight: 800; font-size: <%= a.cover_title.length > 34 ? 58 : 66 %>px; line-height: 1.06; letter-spacing: -.01em; }
+  h1 { margin-top: 20px; font-family: "Fraunces", Georgia, serif; font-weight: 800; font-size: <%= a.cover_title.length > 34 ? 58 : 66 %>px; line-height: 1.06; letter-spacing: -.01em; }
   .foot { margin-top: 26px; font-size: 20px; color: #a9bdb4; font-weight: 700; }
   .phones { position: absolute; right: 64px; top: 50%; transform: translateY(-50%); display: flex; gap: 22px; align-items: center; }
   .phone { width: 238px; padding: 9px; border-radius: 36px; background: #1a2420; box-shadow: 0 40px 80px -30px rgba(0,0,0,.8), 0 0 0 1px rgba(255,255,255,.06); }

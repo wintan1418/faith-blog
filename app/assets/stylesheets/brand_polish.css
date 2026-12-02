@@ -1,9 +1,9 @@
 /* ═══════════════════════════════════════════════════════════════════════
    ✦ BRAND POLISH — "Royal Emerald" (November 2026)
    Not a rebrand: the same green, made calmer and warmer.
-     1. Mint (#34D399) only for small highlights; big fills use brand green.
+     1. Mint (#3cdb9d) only for small highlights; big fills use brand green.
      2. Dark mode: deep forest green-black instead of flat charcoal.
-     3. Fraunces serif for headings and scripture; UI stays Source Sans 3.
+     3. Brand type: Author headings, Fraunces scripture and quotes, Sora body.
      4. A little gold for "reign" moments (Amen, Praying, streaks, champions).
      5. Light mode: warm cream canvas, deep green-black ink.
 
@@ -18,11 +18,12 @@
 html.theme-light,
 html:not(.theme-dark),
 :root {
-  --fc-serif: "Fraunces", "Playfair Display", Georgia, "Times New Roman", serif;
-  --fc-sans: "Source Sans 3", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --fc-serif: "Fraunces", Georgia, "Times New Roman", serif;
+  --fc-display: "Author", "Sora", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --fc-sans: "Sora", system-ui, -apple-system, "Segoe UI", sans-serif;
 
   /* Warm cream canvas, near-white cards */
-  --fc-bg:          #f6f1e6;
+  --fc-bg:          #f5f1e6;
   --fc-bg-2:        #efe8d9;
   --fc-surface:     #fffdf8;
   --fc-surface-2:   #f8f3e9;
@@ -30,7 +31,7 @@ html:not(.theme-dark),
   --fc-surface-4:   #e3dac7;
 
   /* Ink: deep green-black */
-  --fc-ink:    #0e1a14;
+  --fc-ink:    #07120d;
   --fc-soft:   #2c3b33;
   --fc-muted:  #5a6b62;   /* 5.0:1 on cream */
   --fc-faint:  #646e62;   /* small labels: 4.7:1 on cream */
@@ -39,15 +40,15 @@ html:not(.theme-dark),
   --fc-line-strong: rgba(52, 48, 24, 0.18);
 
   /* Brand green. Text-safe on cream (4.75:1); mint is too light for text here. */
-  --fc-accent:      #0b7a54;
-  --fc-accent-2:    #0a6e4c;
+  --fc-accent:      #0d6a4b;
+  --fc-accent-2:    #0a5a40;
   --fc-accent-deep: #08603f;
   --fc-accent-soft: rgba(14, 138, 95, 0.10);
   --fc-accent-glow: rgba(14, 138, 95, 0.26);
 
   /* Solid fills (primary buttons, selected chips): brand green, white text 4.6:1 */
-  --fc-fill:        #0d855b;
-  --fc-fill-hover:  #0a6e4c;
+  --fc-fill:        #0d6a4b;
+  --fc-fill-hover:  #0a5a40;
   --fc-on-fill:     #ffffff;
 
   /* Gold — reign moments only */
@@ -82,13 +83,13 @@ html.theme-dark {
   --fc-line-strong: rgba(169, 214, 190, 0.16);
 
   /* Mint stays for links, underlines and small badges on dark */
-  --fc-accent:      #34d399;
+  --fc-accent:      #3cdb9d;
   --fc-accent-2:    #6ee7b7;
-  --fc-accent-deep: #0d855b;
-  --fc-accent-soft: rgba(52, 211, 153, 0.12);
-  --fc-accent-glow: rgba(52, 211, 153, 0.30);
+  --fc-accent-deep: #0d6a4b;
+  --fc-accent-soft: rgba(60, 219, 157, 0.12);
+  --fc-accent-glow: rgba(60, 219, 157, 0.30);
 
-  --fc-fill:        #0d855b;
+  --fc-fill:        #0d6a4b;
   --fc-fill-hover:  #0f9666;
   --fc-on-fill:     #ffffff;
 
@@ -110,7 +111,7 @@ html.theme-dark,
 html.theme-dark body,
 body.theme-dark {
   background:
-    radial-gradient(ellipse 70rem 32rem at 50% -8rem, rgba(13, 133, 91, 0.16), transparent 62%),
+    radial-gradient(ellipse 70rem 32rem at 50% -8rem, rgba(13, 106, 75, 0.16), transparent 62%),
     var(--fc-bg) !important;
   background-attachment: fixed !important;
 }
@@ -193,7 +194,7 @@ body:not([style*="--fc-accent"]) .fc-bottom-nav-compose svg {
   background: var(--fc-fill) !important;
   color: var(--fc-on-fill) !important;
   box-shadow:
-    0 6px 16px rgba(13, 133, 91, 0.32),
+    0 6px 16px rgba(13, 106, 75, 0.32),
     0 0 0 4px color-mix(in srgb, var(--fc-surface) 85%, transparent) !important;
 }
 
@@ -216,18 +217,25 @@ html:not(.theme-dark) body:not([style*="--fc-accent"]) .fc-nav-link.is-active {
   border-color: rgba(14, 138, 95, 0.22) !important;
 }
 
-/* ── 3. Serif: Fraunces for headings and scripture ─────────────────────── */
+/* ── 3. Type (Brand Identity Manual): Author for headings and titles,
+   Fraunces for scripture, quotes and the blog's editorial moments. ── */
 :is(
   h1, h2, h3, h4,
-  .mystic-title, .home-title, .home-summary blockquote, .home-section-head h2, .home-room-card h3,
-  .home-story-card h3, .profile-title, .home-feed-head h1, .home-feed-card h2, .home-verse-panel blockquote,
-  .fc-breath-title, .fc-notifpage-title, .fc-daily-prompt-q, .fc-masthead-greet, .fc-masthead-date,
-  .fc-living-quote, .fc-golden-quote, .aw-title, .aw-card-title, .aw-empty h2,
+  .mystic-title, .home-title, .home-section-head h2, .home-room-card h3,
+  .home-story-card h3, .profile-title, .home-feed-head h1, .home-feed-card h2,
+  .fc-breath-title, .fc-notifpage-title, .fc-masthead-greet, .fc-masthead-date,
+  .aw-title, .aw-card-title, .aw-empty h2,
   .circles-title, .circle-section-title, .circle-card-name, .circle-room-title,
-  .sp-ref, .sp-verse, .sp-section-title, .sp-empty h2, .auth-side-verse, .auth-title,
-  .pfw-title, .bcard-name, .wn-title, .bl-card-title, .bl-hero-title, .bl-title,
-  .post-verse-quote, .fc-page-title, .fc-room-card-name,
-  .prose h2, .prose h3, .prose blockquote, .bl-body blockquote, .trix-content blockquote
+  .sp-section-title, .sp-empty h2, .auth-title,
+  .pfw-title, .bcard-name, .wn-title, .fc-page-title, .fc-room-card-name, .prose h2, .prose h3
+) {
+  font-family: var(--fc-display) !important;
+}
+:is(
+  .home-summary blockquote, .home-verse-panel blockquote, .fc-daily-prompt-q,
+  .fc-living-quote, .fc-golden-quote, .sp-ref, .sp-verse, .auth-side-verse,
+  .bl-card-title, .bl-hero-title, .bl-title, .bl h1, .bl h2, .bl h3,
+  .post-verse-quote, .prose blockquote, .bl-body blockquote, .trix-content blockquote
 ) {
   font-family: var(--fc-serif) !important;
   font-optical-sizing: auto;
@@ -326,15 +334,15 @@ html:not(.theme-dark) div.profile-stat.profile-stat-streak {
    forest green, and keeps bright mint words now that light-mode accent is deeper. */
 #fc-splash {
   background:
-    radial-gradient(ellipse 72rem 44rem at 50% 36%, rgba(52, 211, 153, 0.14), transparent 62%),
+    radial-gradient(ellipse 72rem 44rem at 50% 36%, rgba(60, 219, 157, 0.14), transparent 62%),
     radial-gradient(ellipse 28rem 18rem at 50% 80%, rgba(200, 162, 74, 0.08), transparent 60%),
     #0e1a15 !important;
 }
 body:not([style*="--fc-accent"]) #fc-splash {
-  --fc-accent: #34d399;
+  --fc-accent: #3cdb9d;
   --fc-accent-2: #6ee7b7;
-  --fc-accent-soft: rgba(52, 211, 153, 0.16);
-  --fc-accent-glow: rgba(52, 211, 153, 0.45);
+  --fc-accent-soft: rgba(60, 219, 157, 0.16);
+  --fc-accent-glow: rgba(60, 219, 157, 0.45);
 }
 
 /* Bible reader: scripture in the serif, a little larger and airier */
@@ -525,14 +533,14 @@ html .fc-breath-actions .fc-breath-action.is-prayer-action.is-joined:active {
 
 /* ── The logo (shared/_logo + shared/_logomark, from the brand pack) ──────
    Light pages: the pack's single-colour dark green lockup (mark and word in
-   #0d6a4b; mint beside evergreen clashed). Dark pages: mint mark, cream word.
-   Pack colours: darkg #0d6a4b, mint #3cdb9d, cream #f5f1e6. */
+   Reign #0d6a4b). Dark pages: the single-colour cream lockup (#f5f1e6).
+   Never two colours at once (Brand Identity Manual, p. 8). */
 :root {
   --br-logo-mark: #0d6a4b;
   --br-logo-word: #0d6a4b;
 }
 html.theme-dark {
-  --br-logo-mark: #3cdb9d;
+  --br-logo-mark: #f5f1e6;
   --br-logo-word: #f5f1e6;
 }
 :where(.br-logo) { display: block; height: 1em; width: auto; overflow: visible; }
@@ -544,15 +552,15 @@ html.theme-dark {
 #fc-splash.is-xmas {
   background:
     radial-gradient(ellipse 60rem 40rem at 50% 38%, rgba(200, 16, 46, 0.28), transparent 62%),
-    radial-gradient(ellipse 30rem 20rem at 50% 85%, rgba(233, 180, 76, 0.12), transparent 60%),
+    radial-gradient(ellipse 30rem 20rem at 50% 85%, rgba(212, 175, 89, 0.12), transparent 60%),
     #0b2a1e !important;
-  --fc-accent: #f6d58e; --fc-accent-2: #ffe7b0; --fc-accent-soft: rgba(246, 213, 142, 0.18); --fc-accent-glow: rgba(255, 138, 154, 0.45);
+  --fc-accent: #e8d39f; --fc-accent-2: #ffe7b0; --fc-accent-soft: rgba(232, 211, 159, 0.18); --fc-accent-glow: rgba(255, 138, 154, 0.45);
 }
 /* "Santa came early": a quick gold line that slides up and fades in after the breathe words. */
 html body #fc-splash .fc-splash-season {
-  display: block; color: #f6d58e !important;
+  display: block; color: #e8d39f !important;
   margin: 22px 0 0; text-align: center;
-  font: 400 italic 30px/1.2 "Instrument Serif", Georgia, serif; color: #f6d58e; letter-spacing: .01em;
+  font: 400 italic 30px/1.2 "Fraunces", Georgia, serif; color: #e8d39f; letter-spacing: .01em;
   text-shadow: 0 0 24px rgba(255, 138, 154, .45);
   opacity: 0; transform: translateY(14px); animation: fc-xmas-line .6s ease-out .55s forwards;
 }

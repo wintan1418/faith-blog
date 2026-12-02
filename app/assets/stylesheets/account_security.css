@@ -103,7 +103,7 @@
   background: var(--fc-surface-2, rgba(15, 23, 42, 0.06));
   vertical-align: middle;
 }
-.sec-badge.is-on { color: #0e5c43; background: rgba(16, 185, 129, 0.16); }
+.sec-badge.is-on { color: #0d6a4b; background: rgba(16, 185, 129, 0.16); }
 .sec-badge.is-warn { color: #92400e; background: rgba(245, 158, 11, 0.18); }
 .theme-dark .sec-badge.is-on { color: #6ee7b7; background: rgba(16, 185, 129, 0.18); }
 .theme-dark .sec-badge.is-warn { color: #fcd34d; background: rgba(245, 158, 11, 0.16); }

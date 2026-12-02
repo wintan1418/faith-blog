@@ -5,7 +5,7 @@
 # the title (or the opening words), the author, the counts and the Brethreign
 # mark, in the author's accent colour.
 #
-# Drawn with libvips: Pango for the text (Inter, shipped in vendor/fonts so
+# Drawn with libvips: Pango for the text (Author and Sora, shipped in vendor/fonts so
 # every server draws the same letters), gradients and pills computed in vips,
 # and the few icons stamped from PNG masks in vendor/og (Active Storage blocks
 # vips' SVG loader in the app, on purpose; script/render_og_masks.rb makes
@@ -25,8 +25,12 @@ class PostOgCard
   AVATAR = 76
   DESIGN = "2" # bump to redraw every stored card (2: the November 2026 logo)
   COUNTS_TTL = 1.day
-  FONT_FILE = Rails.root.join("vendor/fonts/Inter.ttf").to_s
-  FONT = "Inter"
+  # Brand type (Brand Identity Manual): Author for titles and labels, Sora for text.
+  FONTS = {
+    "Bold" => [ "Author Bold", Rails.root.join("vendor/fonts/Author-Bold.ttf").to_s ],
+    "SemiBold" => [ "Sora SemiBold", Rails.root.join("vendor/fonts/Sora-SemiBold.ttf").to_s ],
+    "Regular" => [ "Sora", Rails.root.join("vendor/fonts/Sora-Regular.ttf").to_s ]
+  }.freeze
   MASKS = Rails.root.join("vendor/og")
   INK = "#0d1f18"
   MUTED = "#5b6b64"
@@ -169,7 +173,8 @@ class PostOgCard
 
   def text_image(text, size:, weight: "Regular", color: INK, width: nil)
     markup = %(<span foreground="#{color}">#{escape(text)}</span>)
-    options = { font: "#{FONT} #{weight} #{size}", fontfile: FONT_FILE, rgba: true, dpi: 72 }
+    family, file = FONTS.fetch(weight, FONTS["Regular"])
+    options = { font: "#{family} #{size}", fontfile: file, rgba: true, dpi: 72 }
     if width
       options[:width] = width
       options[:spacing] = (size * 0.24).round

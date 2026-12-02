@@ -4,11 +4,11 @@
 
 :root,
 html.theme-light {
-  --ba-mint: #0e5c43;          /* actions */
+  --ba-mint: #0d6a4b;          /* actions */
   --ba-on-mint: #ffffff;
-  --ba-mint-text: #0e5c43;
-  --ba-mint-soft: rgba(14, 92, 67, 0.09);
-  --ba-mint-line: rgba(14, 92, 67, 0.35);
+  --ba-mint-text: #0d6a4b;
+  --ba-mint-soft: rgba(13, 106, 75, 0.09);
+  --ba-mint-line: rgba(13, 106, 75, 0.35);
   --ba-gold-soft: #fbf3e2;
   --ba-gold-text: #8a5a0b;
   --ba-gold-line: #e9d9b4;
@@ -20,7 +20,7 @@ html.theme-light {
   --ba-card-line: #ece6da;
   --ba-field: #ffffff;
   --ba-ring: #ffffff;
-  --ba-hero: radial-gradient(70% 60% at 50% 42%, #d8efe4 0%, #ecf3ea 45%, #f5f1e8 100%);
+  --ba-hero: radial-gradient(70% 60% at 50% 42%, #d8efe4 0%, #ecf3ea 45%, #f5f1e6 100%);
 }
 
 html.theme-dark {
@@ -366,7 +366,7 @@ html.theme-dark .ba-map-canvas .leaflet-tile-pane { filter: invert(1) hue-rotate
   border-radius: 22px; border: 1px solid #2a6a50; color: #eaf3ee;
   background: linear-gradient(150deg, #154a37 0%, #102b21 55%, #0f2119 100%);
 }
-html.theme-light .ba-feed-card, html:not(.theme-dark) .ba-feed-card { background: linear-gradient(150deg, #0e5c43 0%, #0b4a36 60%, #093b2b 100%); border-color: #0a4532; }
+html.theme-light .ba-feed-card, html:not(.theme-dark) .ba-feed-card { background: linear-gradient(150deg, #0d6a4b 0%, #0b4a36 60%, #093b2b 100%); border-color: #0a4532; }
 .ba-feed-rings { position: absolute; right: -40px; top: -40px; width: 170px; height: 170px; border-radius: 999px; border: 1.5px dashed rgba(60, 219, 157, 0.25); pointer-events: none; }
 .ba-feed-rings::after { content: ""; position: absolute; right: 40px; top: 40px; width: 90px; height: 90px; border-radius: 999px; border: 1.5px solid rgba(60, 219, 157, 0.18); }
 .ba-feed-kicker { display: flex; align-items: center; gap: 0.35rem; margin: 0; font: 800 0.68rem/1 var(--fc-sans); letter-spacing: 0.14em; text-transform: uppercase; color: #7ef0c2; }
