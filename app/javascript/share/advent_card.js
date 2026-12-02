@@ -7,11 +7,11 @@
 import { FORMATS, STACK, THEMES, drawLines, fitText, roundRect, drawLockup, drawQR, hexToRgba } from "./card_renderer"
 import { CardSheet } from "./celebration_card"
 
-const SERIF = `Fraunces, "Playfair Display", Georgia, "Times New Roman", serif`
+const SERIF = `Fraunces, "Fraunces", Georgia, "Times New Roman", serif`
 const RED = "#b3122e"
-const GOLD = "#e9b44c"
+const GOLD = "#d4af59"
 const EVERGREEN = "#0b2a1e"
-const PINE = "#0e5c43"
+const PINE = "#0d6a4b"
 const CARD_FORMATS = { story: FORMATS.story, square: FORMATS.square }
 
 function centered(ctx, text, cx, y, font, color) {

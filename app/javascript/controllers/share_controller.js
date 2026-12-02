@@ -15,7 +15,7 @@ export default class extends Controller {
     // series) still get a card, drawn from the values below.
     cardUrl:     String,
     image:       String,
-    accent:      { type: String, default: "#34d399" },
+    accent:      { type: String, default: "#3cdb9d" },
     accentDeep:  { type: String, default: "#10b981" }
   }
 

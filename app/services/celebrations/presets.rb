@@ -71,7 +71,7 @@ module Celebrations
       easter = easter(year)
       [
         build("new-year", year, Date.new(year, 1, 1), days: 1, name: "New Year",
-              greeting_title: "Happy New Year", emblem: "✨", effect: "confetti", accent_color: "#0e5c43",
+              greeting_title: "Happy New Year", emblem: "✨", effect: "confetti", accent_color: "#0d6a4b",
               message: "A new year, the same faithful God. Thank you for walking with us, brethren.",
               ref: "Lamentations 3:22-23", text: "It is of the LORD's mercies that we are not consumed, because his compassions fail not. They are new every morning: great is thy faithfulness.",
               hashtag: "HappyNewYear"),

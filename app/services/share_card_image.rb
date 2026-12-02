@@ -15,11 +15,11 @@ module ShareCardImage
   MUTED = [ 98, 112, 106 ].freeze
   EVERGREEN = [ 11, 42, 30 ].freeze
   PINE = [ 19, 74, 53 ].freeze
-  GOLD = [ 233, 180, 76 ].freeze
+  GOLD = [ 212, 175, 89 ].freeze
   GOLD_DEEP = [ 138, 90, 18 ].freeze
   RED = [ 179, 18, 46 ].freeze
-  SANS = "Noto Sans"
-  SERIF = "Noto Serif"
+  SANS = "Sora"
+  SERIF = "Fraunces"
 
   module_function
 
@@ -30,7 +30,7 @@ module ShareCardImage
     bx, by, bw, bh = 96, 96, W - 192, 560
     img = band(img, bx, by, bw, bh, seed: day.to_i)
     img = text(img, "#31DAYSOFGRATEFUL", cx: W / 2, y: by + 50, size: 30, color: GOLD, font: "#{SANS} Bold", spacing: 6)
-    img = text(img, "Day #{day} <span foreground='#e9b44c' size='40%' font_style='italic'>of 31</span>", cx: W / 2, y: by + 115,
+    img = text(img, "Day #{day} <span foreground='#d4af59' size='40%' font_style='italic'>of 31</span>", cx: W / 2, y: by + 115,
                size: 170, color: WHITE, font: "#{SERIF} Bold", markup: true)
     img = dots(img, days.map(&:to_i), day.to_i, cx: W / 2, y: by + 370)
 
@@ -134,7 +134,7 @@ module ShareCardImage
   end
 
   def pill(img, label, cx:, y:, color:, fill:)
-    mask = Vips::Image.text(ERB::Util.html_escape(label), font: "#{SANS} Bold 26", dpi: 72)
+    mask = Vips::Image.text(ERB::Util.html_escape(label), font: "#{SANS} Bold 26", fontfile: BrandFonts.file_for("#{SANS} Bold"), dpi: 72)
     w = mask.width + 56
     img = round_rect(img, cx - w / 2, y, w, 52, 26, fill)
     text(img, label, cx: cx, y: y + 10, size: 26, color: color, font: "#{SANS} Bold")
@@ -169,14 +169,14 @@ module ShareCardImage
   end
 
   def measure(str, size:, font:, width:)
-    Vips::Image.text(ERB::Util.html_escape(str.to_s), font: "#{font} #{size}", dpi: 72, align: :centre, width: width).height
+    Vips::Image.text(ERB::Util.html_escape(str.to_s), font: "#{font} #{size}", fontfile: BrandFonts.file_for(font), dpi: 72, align: :centre, width: width).height
   end
 
   # Centred text (Pango), wrapped to `width` when given.
   def text(img, str, cx:, y:, size:, color:, font:, width: nil, spacing: 0, markup: false)
     body = markup ? str.to_s : ERB::Util.html_escape(str.to_s)
     body = "<span letter_spacing='#{spacing * 1024}'>#{body}</span>" if spacing.positive?
-    opts = { font: "#{font} #{size}", dpi: 72, align: :centre }
+    opts = { font: "#{font} #{size}", fontfile: BrandFonts.file_for(font), dpi: 72, align: :centre }
     opts[:width] = width if width
     mask = Vips::Image.text(body, **opts)
     return img if mask.width.zero?

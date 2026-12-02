@@ -359,7 +359,7 @@ html.theme-dark a.pf-card { color: var(--fc-ink); }
 .pfw-hidden { padding: 0.75rem 1rem; border-radius: 12px; background: color-mix(in srgb, #b91c1c 14%, var(--fc-surface)); border: 1px solid color-mix(in srgb, #b91c1c 45%, var(--fc-line)); font-size: 0.9rem; }
 .pfw-head { display: grid; gap: 0.6rem; }
 .pfw-cat { width: fit-content; padding: 0.2rem 0.7rem; border-radius: 999px; font-size: 0.78rem; font-weight: 800; background: color-mix(in srgb, var(--fc-accent) 14%, transparent); color: var(--fc-accent); }
-.pfw-title { font-family: var(--fc-display, "Playfair Display", Georgia, serif); font-size: clamp(1.7rem, 4.5vw, 2.6rem); font-weight: 800; line-height: 1.1; color: var(--fc-ink); margin: 0; text-wrap: balance; }
+.pfw-title { font-family: var(--fc-display, "Fraunces", Georgia, serif); font-size: clamp(1.7rem, 4.5vw, 2.6rem); font-weight: 800; line-height: 1.1; color: var(--fc-ink); margin: 0; text-wrap: balance; }
 .pfw-summary { font-size: 1.05rem; line-height: 1.5; color: var(--fc-muted); max-width: 46rem; }
 .pfw-by { display: flex; align-items: center; gap: 0.7rem; width: fit-content; text-decoration: none; color: var(--fc-ink); margin-top: 0.25rem; }
 html.theme-dark a.pfw-by { color: var(--fc-ink); }
@@ -474,7 +474,7 @@ html.theme-dark a.pfw-by { color: var(--fc-ink); }
 .bcard-photo { flex: none; width: 64px; height: 64px; border-radius: 50%; overflow: visible; box-shadow: 0 0 0 3px rgba(255,255,255,0.18); }
 .bcard-photo img, .bcard-photo > span { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: grid; place-items: center; font-weight: 800; font-size: 1.5rem; }
 .bcard-photo.ot-ring { box-shadow: 0 0 0 3px rgba(0,0,0,0.35), 0 0 0 6px var(--ot) !important; }
-.bcard-name { font-family: "Playfair Display", Georgia, serif; font-size: clamp(1.35rem, 5vw, 1.7rem); font-weight: 800; line-height: 1.1; margin: 0; }
+.bcard-name { font-family: "Fraunces", Georgia, serif; font-size: clamp(1.35rem, 5vw, 1.7rem); font-weight: 800; line-height: 1.1; margin: 0; }
 .bcard-role { margin: 0.25rem 0 0; font-size: 0.9rem; opacity: 0.85; line-height: 1.35; }
 .bcard-foot { display: flex; justify-content: space-between; gap: 0.75rem; font-size: 0.78rem; font-weight: 700; opacity: 0.72; position: relative; z-index: 1; }
 .card-qr { position: relative; justify-self: center; display: grid; justify-items: center; gap: 0.5rem; padding: 1rem 1rem 0.75rem; border-radius: 22px; background: #fff; color: #0b1110; box-shadow: 0 16px 36px -22px rgba(0,0,0,0.5); }

@@ -10,9 +10,9 @@ module Bots
     W = 1600
     H = 900
     GROUND = [ 11, 42, 30 ].freeze
-    GOLD = [ 233, 180, 76 ].freeze
+    GOLD = [ 212, 175, 89 ].freeze
     WHITE = [ 255, 253, 247 ].freeze
-    FONT = "Noto Sans"
+    FONT = "Sora"
 
     module_function
 
@@ -57,7 +57,7 @@ module Bots
     end
 
     def write(image, text, x:, y:, size:, color:, weight:, width: nil)
-      opts = { font: "#{FONT} #{weight} #{size}".squeeze(" "), dpi: 72 }
+      opts = { font: "#{FONT} #{weight} #{size}".squeeze(" "), fontfile: BrandFonts.file_for("#{FONT} #{weight}"), dpi: 72 }
       opts[:width] = width if width
       mask = Vips::Image.text(ERB::Util.html_escape(text.to_s), **opts)
       return image if mask.width.zero?

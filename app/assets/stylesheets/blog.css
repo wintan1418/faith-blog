@@ -3,7 +3,7 @@
    screenshots shown in a device frame. Colours come from the app's tokens,
    so light and dark themes (and the member's accent) just work. */
 
-.bl { --bl-serif: "Playfair Display", Georgia, "Times New Roman", serif; --bl-frame: #121a17; color: var(--fc-ink); }
+.bl { --bl-serif: "Fraunces", Georgia, "Times New Roman", serif; --bl-frame: #121a17; color: var(--fc-ink); }
 .bl-wrap { width: min(1120px, 100%); margin-inline: auto; padding-inline: max(16px, env(safe-area-inset-left, 0px)); }
 
 /* Hero */

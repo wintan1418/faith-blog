@@ -1,4 +1,4 @@
-<div style="max-width: 560px; margin: 0 auto; font-family: -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #17251d; font-size: 15.5px; line-height: 1.65;">
+<div style="max-width: 560px; margin: 0 auto; font-family: -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #07120d; font-size: 15.5px; line-height: 1.65;">
   <% if @purpose == "change_email" %>
     <%= render "heading", kicker: "Confirm your new email", title: "Is this your new address?" %>
     <p style="margin: 0 0 14px;">Hi <%= @user.username %>, you asked to change your Brethreign email to <strong><%= @email %></strong>. Enter this code to confirm it:</p>
@@ -11,7 +11,7 @@
 
   <% if @link %>
     <p style="margin: 0 0 18px; text-align: center;">
-      <a href="<%= @link %>" style="display: inline-block; background: #0e5c43; color: #ffffff; font-weight: 700; padding: 12px 22px; border-radius: 999px; text-decoration: none;">
+      <a href="<%= @link %>" style="display: inline-block; background: #0d6a4b; color: #ffffff; font-weight: 700; padding: 12px 22px; border-radius: 999px; text-decoration: none;">
         <%= @purpose == "change_email" ? "Confirm my new email" : "Verify my email" %>
       </a>
     </p>

@@ -9,7 +9,7 @@ import { FORMATS, STACK, roundRect, drawQR, loadImage } from "./card_renderer"
 import { CardSheet } from "./celebration_card"
 
 const EVERGREEN = "#0b2a1e"
-const PINE = "#0e5c43"
+const PINE = "#0d6a4b"
 const GOLD = "#8a5a12"
 const BASES = { story: "/share/android/invite-base-story.jpg", square: "/share/android/invite-base-square.jpg" }
 

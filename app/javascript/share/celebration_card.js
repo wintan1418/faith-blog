@@ -9,7 +9,7 @@ import {
   drawQR, hexToRgba, loadImage, canvasToBlob
 } from "./card_renderer"
 
-const SERIF = `Fraunces, "Playfair Display", Georgia, "Times New Roman", serif`
+const SERIF = `Fraunces, "Fraunces", Georgia, "Times New Roman", serif`
 const CARD_FORMATS = { story: FORMATS.story, square: FORMATS.square }
 const STORE_KEY = "br-celebration-card"
 
@@ -105,7 +105,7 @@ function drawArt(ctx, data, art, x, y, w, h, r) {
 }
 
 function shade(hex, amount) {
-  const h = String(hex || "#0e5c43").replace("#", "")
+  const h = String(hex || "#0d6a4b").replace("#", "")
   const n = parseInt(h, 16)
   const mix = (c) => Math.max(0, Math.min(255, Math.round(amount < 0 ? c * (1 + amount) : c + (255 - c) * amount)))
   const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map(mix)
@@ -144,7 +144,7 @@ export function renderCelebrationCard(data, { format = "story", theme = "light",
   canvas.height = f.height
   const ctx = canvas.getContext("2d")
   const W = f.width, H = f.height
-  const accent = data.accent || "#0e5c43"
+  const accent = data.accent || "#0d6a4b"
   const accentInk = theme === "dark" ? shade(accent, 0.45) : accent
 
   // Frame: the house paper, warmed by the occasion's colour.
@@ -266,7 +266,7 @@ export function renderCelebrationCard(data, { format = "story", theme = "light",
 async function loadFonts() {
   const fonts = document.fonts
   if (!fonts?.load) return
-  await Promise.all(["400 32px Inter", "600 32px Inter", "700 32px Inter", "italic 400 32px Inter",
+  await Promise.all(["400 32px Sora", "600 32px Sora", "700 32px Sora", "italic 400 32px Sora",
     "700 64px Fraunces", "italic 400 32px Fraunces"].map(f => fonts.load(f).catch(() => null)))
 }
 

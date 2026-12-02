@@ -93,7 +93,7 @@ class Scene {
     this.data = data
     this.theme = theme === "dark" ? "dark" : "light"
     this.T = THEMES[this.theme]
-    this.accent = data.accent || "#34d399"
+    this.accent = data.accent || "#3cdb9d"
     this.accentDeep = data.accent_deep || this.accent
     this.accentText = this.theme === "dark" ? this.accent : this.accentDeep
 

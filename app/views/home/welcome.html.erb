@@ -4,9 +4,9 @@
     our promises, and the ways in. Motion comes from landing_controller.js
     and switches off for people who ask for reduced motion. The public feed
     is behind "Look around first". %>
-<% content_for(:title) { "Brethreign · Faith, work and life, talked about kindly" } %>
-<% content_for(:meta_description) { "Brethreign is a calm, ad-free social and professional network where faith, work and life are talked about kindly. Join Rooms, grow your career with free pathways, read the Bible daily and follow your communities. Free on the web, Android and iPhone." } %>
-<% content_for(:og_description) { "A calm, ad-free social and professional network for faith, work and life. Free on the web, Android and iPhone." } %>
+<% content_for(:title) { "Brethreign · A faith-powered community for everyday conversation" } %>
+<% content_for(:meta_description) { "Brethreign is a faith-powered community for everyday conversation about relationships, work and purpose. Join Rooms, grow your career with free pathways, read the Bible daily and follow your communities. No ads. Free on the web, Android and iPhone." } %>
+<% content_for(:og_description) { "A faith-powered community for everyday conversation. Find your people. Find room to breathe. Free on the web, Android and iPhone." } %>
 <% content_for(:bare_page) { "1" } %>
 <% stats = @landing_stats || {} %>
 <% members = stats[:members].to_i %>
@@ -38,10 +38,10 @@
         <%= link_to app_download_path, class: "lp-announce lp-rise", style: "--d: 0" do %>
           <span class="lp-announce-tag">New</span> Now on Android &amp; iPhone <%= render_icon("arrowright", classes: "h-4 w-4") %>
         <% end %>
-        <h1 id="lp-title" class="lp-title" aria-label="Faith, work and life, talked about kindly.">
-          <% "Faith, work and life, talked about kindly.".split.each_with_index do |word, i| %><span class="lp-word" style="--d: <%= i + 1 %>" aria-hidden="true"><%= word %></span> <% end %>
+        <h1 id="lp-title" class="lp-title" aria-label="Find your people. Find room to breathe.">
+          <% "Find your people. Find room to breathe.".split.each_with_index do |word, i| %><span class="lp-word" style="--d: <%= i + 1 %>" aria-hidden="true"><%= word %></span> <% end %>
         </h1>
-        <p class="lp-lede lp-rise" style="--d: 8">A calm social and professional network for real conversations about work, family, money, wellbeing and faith. No ads. No outrage algorithm.</p>
+        <p class="lp-lede lp-rise" style="--d: 8">A faith-powered community for everyday conversation about relationships, work and purpose. No ads. No outrage algorithm.</p>
         <div class="lp-cta-row lp-rise" style="--d: 9">
           <%= link_to new_user_registration_path, class: "lp-btn lp-btn-primary" do %>Join free <%= render_icon("arrowright", classes: "h-5 w-5") %><% end %>
           <%= link_to "Look around first", root_path(browse: 1), class: "lp-btn lp-btn-glass" %>
@@ -221,7 +221,7 @@
 
   <footer class="lp-footer" aria-label="About Brethreign">
     <div class="lp-wrap lp-footer-inner">
-      <div class="lp-footer-brand"><%= render "shared/logo", css_class: "lp-logo" %><p>Faith, work and life, talked about kindly.</p></div>
+      <div class="lp-footer-brand"><%= render "shared/logo", css_class: "lp-logo" %><p>A faith-powered community for everyday conversation.</p></div>
       <nav>
         <%= link_to "About", about_path %>
         <%= link_to "Career pathways", pathways_path %>

@@ -9,10 +9,10 @@ const INTRO = 2.4
 const PER = 3.2
 const OUTRO = 3.4
 const FADE = 0.55
-const GREEN = "#0e5c43"
+const GREEN = "#0d6a4b"
 const MINT = "#3cdb9d"
-const GOLD = "#e9b44c"
-const SERIF = `"Playfair Display", Georgia, "Times New Roman", serif`
+const GOLD = "#d4af59"
+const SERIF = `"Fraunces", Georgia, "Times New Roman", serif`
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v))
 const easeOut = (t) => 1 - Math.pow(1 - t, 3)
@@ -111,7 +111,7 @@ class TrailerScene {
     ctx.fillText("conversation", W / 2, 716)
     ctx.font = `500 40px ${STACK}`
     ctx.fillStyle = "rgba(245, 241, 230, 0.82)"
-    ctx.fillText("Faith, work and life, talked about kindly.", W / 2, 800)
+    ctx.fillText("Find your people. Find room to breathe.", W / 2, 800)
     if (this.data.qr) {
       const size = 420
       const x = (W - size) / 2
