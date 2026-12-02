@@ -152,6 +152,8 @@ module SweepWorld
     in [ "church_history", "slug" ] then @figure.slug
     in [ "church_history", "era" ] then ChurchHistoryFigure.eras.keys.first
     in [ "reading_plans", "slug" ] then ReadingPlan.all.first&.slug || "none"
+    in [ "pathways", "slug" ] then Pathways.slugs.first
+    in [ "pathways", "number" ] then 1
     in [ "notifications", "id" ] then @notification.id
     in [ "contact_shares", "id" ] then 0
     in [ "bot_items", "id" ] then 0 # no pick: a 404, which must not crash

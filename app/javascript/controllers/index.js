@@ -318,3 +318,6 @@ application.register("walk-strip", WalkStripController)
 
 import WhatsNewController from "./whats_new_controller"
 application.register("whats-new", WhatsNewController)
+
+import PhotoNudgeController from "./photo_nudge_controller"
+application.register("photo-nudge", PhotoNudgeController)
