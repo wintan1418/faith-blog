@@ -52,6 +52,8 @@ module CelebrationsHelper
 
   def photo_nudge?(release_showing:)
     return false unless user_signed_in? && controller_path == "feed" && action_name == "index"
+    # Staff can see what members see: /feed?preview=photo-nudge
+    return true if params[:preview] == "photo-nudge" && current_user.admin?
     return false if release_showing || hotwire_native_modal?
     return false if current_user.created_at > 1.day.ago || current_user.profile&.avatar&.attached?
     return false if celebration_popup?(current_celebration, release_showing: release_showing)
