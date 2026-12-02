@@ -137,6 +137,10 @@ module Bots
       "more"
     end
 
+    # Sport is asked for as one list (the AI won't spread it over sections);
+    # regroup_sport then sorts it.
+    def ai_section_specs = @kind == :sports ? [ [ "all", "All sport" ] ] : @spec[:sections]
+
     def regroup_sport(sections)
       bullets = sections.flat_map(&:last)
       @spec[:sections].map { |key, _| [ key, bullets.select { |_, item| sport_section(item) == key }.first(7) ] }
@@ -151,15 +155,16 @@ module Bots
       text = raw.to_s if text.empty? && raw.is_a?(String)
       data = JSON.parse(text[/\{.*\}/m] || "")
       by_id = items.each_with_index.to_h { |item, i| [ i + 1, item ] }
-      keys = @spec[:sections].map(&:first)
-      sections = @spec[:sections].map do |key, _|
+      keys = ai_section_specs.map(&:first)
+      limit = @kind == :sports ? 18 : 7
+      sections = ai_section_specs.map do |key, _|
         found = Array(data["sections"]).find { |s| s["key"] == key }
         bullets = Array(found && found["bullets"]).filter_map do |b|
           item = by_id[b["id"].to_i]
           text = b["text"].to_s.squish.first(240)
           [ text, item ] if item && text.present?
         end
-        [ key, bullets.uniq { |_, item| item.id }.first(7) ]
+        [ key, bullets.uniq { |_, item| item.id }.first(limit) ]
       end
       return nil unless keys.any? && sections.sum { |_, b| b.size } >= 3
       [ data["intro"].to_s.squish.first(160).presence, sections ]
@@ -173,7 +178,7 @@ module Bots
         "#{i + 1}. [#{item.topic || @spec[:bot]} · #{item.bot_source&.name}] #{item.title.squish}" \
           "#{" — #{item.summary.to_s.squish.first(220)}" if item.summary.present?}"
       end
-      keys = @spec[:sections].map { |k, label| "#{k} (#{label})" }.join(", ")
+      keys = ai_section_specs.map { |k, label| "#{k} (#{label})" }.join(", ")
       "This is #{@spec[:brief]}\nSection keys: #{keys}.\n\nStories:\n#{lines.join("\n")}"
     end
 
