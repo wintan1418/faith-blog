@@ -1,0 +1,17 @@
+<%# "Get the app": a small Google Play + App Store pair, always there on the
+    website (not inside the apps, which people already have). variant:
+    :card (side column) or :strip (top of the feed on phone browsers). %>
+<% unless hotwire_native_app? %>
+  <% variant = local_assigns.fetch(:variant, :card) %>
+  <div class="ga ga-<%= variant %>" data-testid="get-app-<%= variant %>">
+    <% if variant == :card %><p class="ga-title">Get the Brethreign app</p><% end %>
+    <div class="ga-buttons">
+      <a class="ga-btn" href="<%= AppDownloadsController::PLAY %>" target="_blank" rel="noopener noreferrer" data-testid="get-app-play">
+        <%= render_icon("smartphone", classes: "h-4 w-4") %><span><small>Get it on</small>Google Play</span>
+      </a>
+      <a class="ga-btn" href="<%= AppDownloadsController::APP_STORE %>" target="_blank" rel="noopener noreferrer" data-testid="get-app-ios">
+        <%= render_icon("smartphone", classes: "h-4 w-4") %><span><small>Download on the</small>App Store</span>
+      </a>
+    </div>
+  </div>
+<% end %>
