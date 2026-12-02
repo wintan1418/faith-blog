@@ -1,0 +1,35 @@
+slug: "ui-ux-design"
+title: "UI/UX Design"
+icon: "palette"
+tagline: "Design apps and websites people love to use."
+why: "Every product needs designers who understand people, not just pretty screens. The beginner market is busy, so this pathway focuses on research, real case studies and accessibility, which set you apart."
+roles: [ "Junior Product Designer", "UI Designer", "UX Researcher", "Accessible Design Specialist" ]
+months: "6 to 9 months at about an hour a day"
+stages:
+  - title: "Foundations"
+    weeks: "4 to 6 weeks"
+    goal: "Understand design thinking, user research and the basics of layout, type and colour."
+    resources:
+      - [ "Google UX Design Certificate (free to audit)", "https://www.coursera.org/professional-certificates/google-ux-design", "The whole design process, from research to prototype." ]
+      - [ "Laws of UX", "https://lawsofux.com", "The psychology behind good design." ]
+      - [ "roadmap.sh: UX Design roadmap", "https://roadmap.sh/ux-design", "Every skill in order." ]
+  - title: "Core skills"
+    weeks: "8 to 10 weeks"
+    goal: "Design and prototype in Figma, run usability tests and design for accessibility."
+    resources:
+      - [ "Figma Help Center: learn Figma", "https://help.figma.com/hc/en-us/categories/360002051613", "Official free Figma lessons." ]
+      - [ "Nielsen Norman Group articles", "https://www.nngroup.com/articles/", "Research-backed UX advice." ]
+      - [ "W3C: Introduction to Web Accessibility", "https://www.w3.org/WAI/fundamentals/accessibility-intro/", "Design for everyone." ]
+  - title: "Build and prove it"
+    weeks: "6 to 8 weeks"
+    goal: "Create three case studies that show your process, not just final screens."
+    project: "Redesign a real app or website you use, design an app for a real local need (like church giving or a market), and run a usability test with five people."
+    resources:
+      - [ "Figma resource library", "https://www.figma.com/resource-library/", "Free guides and templates." ]
+  - title: "Job-ready"
+    weeks: "4 to 6 weeks"
+    goal: "Present your case studies clearly and prepare for design interviews."
+    tips: [ "Tell each case study as a story: problem, research, ideas, testing, result", "Put your case studies on your Brethreign portfolio", "Accessibility skills are a real advantage", "Ask a working designer on Brethreign for a portfolio review" ]
+    resources:
+      - [ "Nielsen Norman Group articles", "https://www.nngroup.com/articles/", "Keep learning from research." ]
+

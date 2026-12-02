@@ -1,0 +1,34 @@
+slug: "human-resources"
+title: "Human Resources"
+icon: "users"
+tagline: "Help organisations hire, grow and care for their people."
+why: "Every growing organisation needs people who can recruit well, keep staff happy and follow employment law. HR is a strong path for people who are organised and good with people, and it increasingly values data and tech skills."
+roles: [ "HR Assistant", "Recruiter", "Talent Acquisition Coordinator", "People Operations Associate" ]
+months: "6 to 9 months at about an hour a day"
+stages:
+  - title: "Foundations"
+    weeks: "4 to 6 weeks"
+    goal: "Understand what HR does, how organisations work and the basics of managing people."
+    resources:
+      - [ "OpenStax: Principles of Management (free textbook)", "https://openstax.org/details/books/principles-of-management", "Chapters 11 to 15 cover HR, motivation and teams. We're reading it in the Book Club!" ]
+      - [ "Alison: free Human Resources courses", "https://alison.com/tag/human-resources", "Short courses with free learning." ]
+  - title: "Core skills"
+    weeks: "8 to 10 weeks"
+    goal: "Learn recruiting, onboarding, performance and employee relations."
+    resources:
+      - [ "University of Minnesota: HR Management specialization (free to audit)", "https://www.coursera.org/specializations/human-resource-management", "Recruiting, performance and compensation." ]
+      - [ "Recruiting, Hiring and Onboarding Employees (free to audit)", "https://www.coursera.org/learn/recruiting-hiring-onboarding-employees", "The hiring process, step by step." ]
+      - [ "SHRM: HR topics and tools", "https://www.shrm.org/topics-tools", "Articles and templates from HR professionals." ]
+  - title: "Build and prove it"
+    weeks: "4 to 6 weeks"
+    goal: "Show you can do real HR work with documents and simple data."
+    project: "Write a complete onboarding plan for a new hire, create a job description and interview guide for a real role, and build a simple staff dashboard in a spreadsheet."
+    resources:
+      - [ "Google Data Analytics Certificate (free to audit)", "https://www.coursera.org/professional-certificates/google-data-analytics", "People analytics is a growing HR skill." ]
+  - title: "Job-ready"
+    weeks: "4 to 6 weeks"
+    goal: "Present your HR work and prepare for interviews."
+    tips: [ "Learn your country's main employment laws (they differ everywhere)", "Put your onboarding plan and job description on your Brethreign portfolio", "Volunteer to help a church, school or NGO with hiring", "Recruiting coordinator roles are a common first step" ]
+    resources:
+      - [ "SHRM: HR topics and tools", "https://www.shrm.org/topics-tools", "Stay current with HR practice." ]
+

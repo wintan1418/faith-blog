@@ -1,0 +1,36 @@
+slug: "cyber-security"
+title: "Cyber Security"
+icon: "shieldcheck"
+tagline: "Learn to protect people, companies and data, starting from zero."
+why: "Attacks grow every year and there are not enough trained defenders. Entry roles like SOC analyst and GRC analyst are still open to people who can show hands-on practice and a clear understanding of the basics."
+roles: [ "SOC Analyst", "Cyber Security Analyst", "GRC Analyst", "IT Security Support" ]
+months: "8 to 12 months at about an hour a day"
+stages:
+  - title: "Foundations"
+    weeks: "6 to 8 weeks"
+    goal: "Understand networks, operating systems and the main kinds of attacks and defences."
+    resources:
+      - [ "Cisco Networking Academy: Introduction to Cybersecurity", "https://www.netacad.com/courses/introduction-to-cybersecurity", "A friendly first course from Cisco." ]
+      - [ "Google IT Support Certificate (free to audit)", "https://www.coursera.org/professional-certificates/google-it-support", "Networking and operating system basics." ]
+      - [ "roadmap.sh: Cyber Security roadmap", "https://roadmap.sh/cyber-security", "Every skill in order." ]
+  - title: "Core skills"
+    weeks: "10 to 12 weeks"
+    goal: "Use Linux, read logs, understand security tools and practise on safe, legal labs."
+    resources:
+      - [ "Google Cybersecurity Certificate (free to audit, financial aid available)", "https://www.coursera.org/professional-certificates/google-cybersecurity", "SIEM tools, Linux, SQL and Python for security." ]
+      - [ "TryHackMe (free rooms)", "https://tryhackme.com", "Hands-on labs in your browser." ]
+      - [ "OverTheWire: Bandit", "https://overthewire.org/wargames/bandit/", "Learn the Linux command line through puzzles." ]
+  - title: "Build and prove it"
+    weeks: "6 to 8 weeks"
+    goal: "Show your skills with a home lab, written reports and a security framework project."
+    project: "Build a small home lab (a virtual machine and a free security tool), write up three TryHackMe rooms as short reports, and map a small business against the NIST framework."
+    resources:
+      - [ "NIST Cybersecurity Framework", "https://www.nist.gov/cyberframework", "The framework employers use." ]
+      - [ "Microsoft Learn: SC-900 security concepts", "https://learn.microsoft.com/en-us/training/paths/describe-concepts-of-security-compliance-identity/", "Identity and compliance basics with a recognised exam." ]
+  - title: "Job-ready"
+    weeks: "4 to 6 weeks"
+    goal: "Package your labs and reports, prepare for interviews and apply."
+    tips: [ "Add your lab write-ups to your Brethreign portfolio", "Learn to explain an incident from alert to fix in plain words", "Look at help desk and IT support roles too: many security careers start there", "Never test systems you don't have permission to test" ]
+    resources:
+      - [ "CISA free training", "https://www.cisa.gov/resources-tools/training", "Free training from the US cybersecurity agency." ]
+

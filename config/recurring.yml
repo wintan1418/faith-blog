@@ -84,6 +84,11 @@ production:
     class: BotWriterJob
     args: [ "careers" ]
     schedule: "0 13 * * 1,3,6 Africa/Lagos"
+  # Tech Bro: a pathway stage every Monday, Wednesday and Friday.
+  tech_bro:
+    class: BotWriterJob
+    args: [ "techbro" ]
+    schedule: "0 15 * * 1,3,5 Africa/Lagos"
 
   # Book Club: a chapter of Principles of Management every Monday and Thursday.
   book_club_management:
