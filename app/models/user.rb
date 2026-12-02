@@ -37,6 +37,7 @@ class User < ApplicationRecord
     profile&.headline.present? || profile&.skills.present? || experiences.any? || educations.any?
   end
   has_many :posts, dependent: :destroy
+  has_one :testimonial, dependent: :destroy
   # Pages (churches, ministries, businesses…) they help run or follow.
   has_many :page_memberships, dependent: :delete_all
   has_many :page_follows, dependent: :delete_all

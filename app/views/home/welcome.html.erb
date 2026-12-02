@@ -1,8 +1,9 @@
-<%# The front door for signed-out web visitors at "/": what Brethreign is,
-    real screens from the app, the road to 1,000 members, what you can do,
-    the Bible, career pathways, Rooms, Pages, film picks, safety, what we
-    believe, and the ways in (join, the apps, give). Calm and flat: one
-    accent colour, no gradients. The public feed is behind "Look around first". %>
+<%# The front door for signed-out web visitors at "/". A dark hero with the
+    real app floating in it, the road to 1,000 members, a bento of what's
+    inside (real screens), members' own words scrolling past, film picks,
+    our promises, and the ways in. Motion comes from landing_controller.js
+    and switches off for people who ask for reduced motion. The public feed
+    is behind "Look around first". %>
 <% content_for(:title) { "Brethreign · Faith, work and life, talked about kindly" } %>
 <% content_for(:meta_description) { "Brethreign is a calm, ad-free social and professional network where faith, work and life are talked about kindly. Join Rooms, grow your career with free pathways, read the Bible daily and follow your communities. Free on the web, Android and iPhone." } %>
 <% content_for(:og_description) { "A calm, ad-free social and professional network for faith, work and life. Free on the web, Android and iPhone." } %>
@@ -10,15 +11,16 @@
 <% stats = @landing_stats || {} %>
 <% members = stats[:members].to_i %>
 <% goal = members < 1000 ? 1000 : ((members / 1000) + 1) * 1000 %>
+<% stories = @landing_testimonials || [] %>
 
-<div class="lp" data-guest-gate-allow>
-  <header class="lp-nav">
+<div class="lp" data-guest-gate-allow data-controller="landing">
+  <header class="lp-nav" data-landing-target="nav">
     <div class="lp-wrap lp-nav-inner">
       <%= link_to root_path, class: "lp-brand", "aria-label": "Brethreign home" do %><%= render "shared/logo", css_class: "lp-logo" %><% end %>
       <nav class="lp-links" aria-label="On this page">
-        <a href="#features">Features</a>
+        <a href="#features">Inside</a>
+        <% if stories.any? %><a href="#stories">Stories</a><% end %>
         <a href="#careers">Careers</a>
-        <a href="#bible">Bible</a>
         <a href="#safety">Safety</a>
         <%= link_to "Get the app", app_download_path %>
       </nav>
@@ -33,42 +35,57 @@
   <section class="lp-hero" aria-labelledby="lp-title">
     <div class="lp-wrap lp-hero-grid">
       <div class="lp-hero-copy">
-        <%= link_to app_download_path, class: "lp-announce" do %>
-          <span class="lp-announce-tag">New</span> Brethreign is now on Android &amp; iPhone <%= render_icon("arrowright", classes: "h-4 w-4") %>
+        <%= link_to app_download_path, class: "lp-announce lp-rise", style: "--d: 0" do %>
+          <span class="lp-announce-tag">New</span> Now on Android &amp; iPhone <%= render_icon("arrowright", classes: "h-4 w-4") %>
         <% end %>
-        <h1 id="lp-title" class="lp-title">Faith, work and life, <em>talked about kindly.</em></h1>
-        <p class="lp-lede">A calm social and professional network for real conversations about work, family, money, wellbeing and faith. No ads. No outrage algorithm.</p>
-        <div class="lp-cta-row">
+        <h1 id="lp-title" class="lp-title" aria-label="Faith, work and life, talked about kindly.">
+          <% "Faith, work and life, talked about kindly.".split.each_with_index do |word, i| %><span class="lp-word" style="--d: <%= i + 1 %>" aria-hidden="true"><%= word %></span> <% end %>
+        </h1>
+        <p class="lp-lede lp-rise" style="--d: 8">A calm social and professional network for real conversations about work, family, money, wellbeing and faith. No ads. No outrage algorithm.</p>
+        <div class="lp-cta-row lp-rise" style="--d: 9">
           <%= link_to new_user_registration_path, class: "lp-btn lp-btn-primary" do %>Join free <%= render_icon("arrowright", classes: "h-5 w-5") %><% end %>
-          <%= link_to "Look around first", root_path(browse: 1), class: "lp-btn lp-btn-quiet" %>
+          <%= link_to "Look around first", root_path(browse: 1), class: "lp-btn lp-btn-glass" %>
         </div>
-        <div class="lp-google"><%= render "devise/shared/google_sign_in", divider: nil %></div>
-        <div class="lp-get-app">
-          <span>Get the app</span>
+        <div class="lp-google lp-rise" style="--d: 10"><%= render "devise/shared/google_sign_in", divider: nil %></div>
+        <div class="lp-get-app lp-rise" style="--d: 11">
           <%= render "shared/store_badges", css: "lp-badges" %>
         </div>
       </div>
       <div class="lp-hero-art" aria-hidden="true">
         <div class="lp-phone lp-phone-back"><%= image_tag "landing/grateful.jpg", alt: "" %></div>
         <div class="lp-phone lp-phone-front"><%= image_tag "landing/feed.jpg", alt: "" %></div>
+        <span class="lp-float lp-float-a"><%= render_icon("newspaper", classes: "h-4 w-4") %> Your daily briefing</span>
+        <span class="lp-float lp-float-b"><%= render_icon("rocket", classes: "h-4 w-4") %> Free career pathways</span>
+        <span class="lp-float lp-float-c"><%= render_icon("bookopen", classes: "h-4 w-4") %> A chapter a day</span>
       </div>
     </div>
+
+    <% if @landing_rooms.present? %>
+      <div id="rooms" class="lp-marquee lp-rooms" aria-label="Rooms on Brethreign">
+        <ul class="lp-marquee-track lp-pills" role="list" data-landing-target="marquee">
+          <% @landing_rooms.each do |room| %>
+            <li><%= link_to room.name, room_path(room), class: "lp-pill" %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
   </section>
 
   <% if members.positive? %>
     <section class="lp-mission" aria-labelledby="lp-mission-title">
-      <div class="lp-wrap lp-mission-inner">
+      <div class="lp-wrap lp-mission-inner" data-reveal>
         <div class="lp-mission-copy">
-          <h2 id="lp-mission-title">We're <%= number_with_delimiter(members) %> strong. Help us reach <%= number_with_delimiter(goal) %>.</h2>
+          <p class="lp-eyebrow">The road to <%= number_with_delimiter(goal) %></p>
+          <h2 id="lp-mission-title">We're <span data-count-to="<%= members %>"><%= number_with_delimiter(members) %></span> strong. Help us reach <%= number_with_delimiter(goal) %>.</h2>
           <div class="lp-progress" role="progressbar" aria-valuemin="0" aria-valuemax="<%= goal %>" aria-valuenow="<%= members %>" aria-label="<%= members %> of <%= goal %> members">
-            <span style="width: <%= [ (members * 100.0 / goal).round(1), 100 ].min %>%"></span>
+            <span style="--to: <%= [ (members * 100.0 / goal).round(1), 100 ].min %>%"></span>
           </div>
-          <p><%= (members * 100 / goal) %>% of the way, with brethren from 13 nations.</p>
+          <p><%= (members * 100 / goal) %>% of the way, with brethren in 13 nations and counting.</p>
         </div>
         <%= link_to new_user_registration_path, class: "lp-next", data: { testid: "next-member" } do %>
           <span>You could be member</span>
           <strong>#<%= number_with_delimiter(members + 1) %></strong>
-          <em>Join free <%= render_icon("arrowright", classes: "h-4 w-4") %></em>
+          <em>Claim your spot <%= render_icon("arrowright", classes: "h-4 w-4") %></em>
         <% end %>
       </div>
     </section>
@@ -76,99 +93,88 @@
 
   <section id="features" class="lp-section" aria-labelledby="lp-features-title">
     <div class="lp-wrap">
-      <p class="lp-kicker">Everything in one kind place</p>
-      <h2 id="lp-features-title" class="lp-h2">Built for the <em>whole of you.</em></h2>
-      <div class="lp-features">
-        <article class="lp-feature"><span class="lp-feature-icon"><%= render_icon("comment", classes: "h-5 w-5") %></span><h3>Real conversation</h3><p>Share what's on your mind and join Rooms on work, family, money, wellbeing, sport and faith. Disagree kindly.</p></article>
-        <article class="lp-feature"><span class="lp-feature-icon"><%= render_icon("rocket", classes: "h-5 w-5") %></span><h3>Grow your career</h3><p>A professional profile and portfolio, remote jobs, and Tech Bro's free pathways from beginner to job-ready.</p></article>
-        <article class="lp-feature"><span class="lp-feature-icon"><%= render_icon("newspaper", classes: "h-5 w-5") %></span><h3>Your daily briefing</h3><p>The day's news from the US, Nigeria and the world in a few clear bullets, plus sport and a word of the day.</p></article>
-        <article class="lp-feature"><span class="lp-feature-icon"><%= render_icon("bookopen", classes: "h-5 w-5") %></span><h3>Bible and prayer</h3><p>A chapter a day on the plan you choose, with prayer points from the text and a streak to keep you going.</p></article>
-        <article class="lp-feature"><span class="lp-feature-icon"><%= render_icon("library", classes: "h-5 w-5") %></span><h3>Read and grow together</h3><p>A Book Club that reads a chapter at a time, and seasonal challenges like #31DaysOfGrateful.</p></article>
-        <article class="lp-feature"><span class="lp-feature-icon"><%= render_icon("building", classes: "h-5 w-5") %></span><h3>Your communities</h3><p>Follow the churches, businesses and causes you belong to. Their news and events arrive in your feed.</p></article>
+      <div class="lp-head" data-reveal>
+        <h2 id="lp-features-title" class="lp-h2">One kind place for the whole of you.</h2>
+        <p class="lp-text">Real screens from the app. Everything is free.</p>
+      </div>
+      <div class="lp-bento">
+        <article class="lp-feature lp-tile-feed" data-reveal>
+          <div class="lp-tile-copy"><h3>Real conversation</h3><p>Share what's on your mind and join Rooms on work, family, money, wellbeing, sport and faith. Disagree kindly.</p></div>
+          <div class="lp-shot"><%= image_tag "landing/feed.jpg", alt: "The Brethreign feed", loading: "lazy" %></div>
+        </article>
+        <article id="careers" class="lp-feature lp-tile-careers" data-reveal>
+          <div class="lp-tile-copy">
+            <h3>From beginner to job-ready</h3>
+            <p>Tech Bro's free pathways: hand-picked courses, real projects and job tips, with your progress saved.</p>
+            <ul class="lp-pills lp-pills-sm" role="list">
+              <% Pathways.all.each do |p| %>
+                <li><%= link_to p.title, pathway_path(p.slug), class: "lp-pill" %></li>
+              <% end %>
+            </ul>
+          </div>
+          <div class="lp-shot"><%= image_tag "landing/pathways.jpg", alt: "Career pathways", loading: "lazy" %></div>
+        </article>
+        <article class="lp-feature lp-tile-bible" data-reveal>
+          <div class="lp-tile-copy"><h3>Bible and prayer</h3><p>A chapter a day on the plan you choose, with prayer points from the text.</p></div>
+          <div class="lp-shot"><%= image_tag "landing/plans.jpg", alt: "Bible reading plans", loading: "lazy" %></div>
+        </article>
+        <article class="lp-feature lp-tile-grateful" data-reveal>
+          <div class="lp-tile-copy"><h3>Grow together</h3><p>A Book Club that reads a chapter at a time, and seasonal challenges like #31DaysOfGrateful.</p></div>
+          <div class="lp-shot"><%= image_tag "landing/grateful.jpg", alt: "#31DaysOfGrateful", loading: "lazy" %></div>
+        </article>
+        <article class="lp-feature lp-tile-brief" data-reveal>
+          <div class="lp-tile-copy"><h3>Your daily briefing</h3><p>The day's news in a few clear bullets, plus sport, a word of the day and careers.</p></div>
+          <ul class="lp-brief" role="list">
+            <li><%= render_icon("newspaper", classes: "h-4 w-4") %> The Briefing <span>US · Africa · World</span></li>
+            <li><%= render_icon("trophy", classes: "h-4 w-4") %> Sports Roundup <span>Premier League · UCL</span></li>
+            <li><%= render_icon("bookopen", classes: "h-4 w-4") %> Wordsmith <span>A word a day</span></li>
+            <li><%= render_icon("briefcase", classes: "h-4 w-4") %> Career Compass <span>Paths still hiring</span></li>
+          </ul>
+        </article>
+        <article class="lp-feature lp-tile-pages" data-reveal>
+          <div class="lp-tile-copy"><h3>A home for your community</h3><p>Free Pages for churches, businesses and causes, with news and events in your feed.</p></div>
+          <div class="lp-shot"><%= image_tag "landing/page.jpg", alt: "A community Page", loading: "lazy" %></div>
+        </article>
       </div>
     </div>
   </section>
 
-  <section id="careers" class="lp-section lp-band" aria-labelledby="lp-careers-title">
-    <div class="lp-wrap lp-split">
-      <div class="lp-split-copy">
-        <p class="lp-kicker">Free career pathways</p>
-        <h2 id="lp-careers-title" class="lp-h2">From beginner to <em>job-ready.</em></h2>
-        <p class="lp-text">Tech Bro turns the mess of free courses online into clear, four-stage pathways: hand-picked free resources, real projects to build and job tips, with your progress saved as you go.</p>
-        <ul class="lp-pills" role="list">
-          <% Pathways.all.each do |p| %>
-            <li><%= link_to p.title, pathway_path(p.slug), class: "lp-pill" %></li>
-          <% end %>
-        </ul>
-        <%= link_to pathways_path, class: "lp-link" do %>See all pathways <%= render_icon("arrowright", classes: "h-4 w-4") %><% end %>
+  <% if stories.any? %>
+    <section id="stories" class="lp-section lp-stories" aria-labelledby="lp-stories-title">
+      <div class="lp-wrap lp-head" data-reveal>
+        <h2 id="lp-stories-title" class="lp-h2">In their own words.</h2>
+        <p class="lp-text">What members say about Brethreign.</p>
       </div>
-      <div class="lp-split-art" aria-hidden="true">
-        <div class="lp-phone lp-phone-a"><%= image_tag "landing/pathways.jpg", alt: "", loading: "lazy" %></div>
-        <div class="lp-phone lp-phone-b"><%= image_tag "landing/pathway.jpg", alt: "", loading: "lazy" %></div>
-      </div>
-    </div>
-  </section>
-
-  <section id="bible" class="lp-section" aria-labelledby="lp-bible-title">
-    <div class="lp-wrap lp-split lp-split-rev">
-      <div class="lp-split-copy">
-        <p class="lp-kicker">Read your Bible, pray every day</p>
-        <h2 id="lp-bible-title" class="lp-h2">One chapter. One prayer. <em>Every day.</em></h2>
-        <p class="lp-text">Pick a plan, from a chapter a day to the whole Bible in a year. Read in the King James, World English or Berean Standard Bible, then pray the chapter with prayer points from the text itself. Missed a day? Nothing is lost.</p>
-        <ul class="lp-ticks">
-          <li><%= render_icon("check", classes: "h-5 w-5") %> Reading plans with a gentle daily reminder</li>
-          <li><%= render_icon("check", classes: "h-5 w-5") %> "Pray it": today's burden, prayer points and a closing prayer</li>
-          <li><%= render_icon("check", classes: "h-5 w-5") %> Private notes, and a card to share what stood out</li>
-        </ul>
-        <%= link_to scripture_index_path, class: "lp-link" do %>Open the Bible <%= render_icon("arrowright", classes: "h-4 w-4") %><% end %>
-      </div>
-      <div class="lp-split-art" aria-hidden="true">
-        <div class="lp-phone lp-phone-a"><%= image_tag "landing/plans.jpg", alt: "", loading: "lazy" %></div>
-        <div class="lp-phone lp-phone-b"><%= image_tag "landing/readcard.jpg", alt: "", loading: "lazy" %></div>
-      </div>
-    </div>
-  </section>
-
-  <section id="rooms" class="lp-section lp-band" aria-labelledby="lp-rooms-title">
-    <div class="lp-wrap">
-      <p class="lp-kicker">Something to talk about every day</p>
-      <h2 id="lp-rooms-title" class="lp-h2">Rooms for every part of life.</h2>
-      <p class="lp-text lp-center">Monday Check-in, Work Wednesday, Friday Hot Take and Sunday Reflection, plus Rooms for the things that matter to you.</p>
-      <% if @landing_rooms.present? %>
-        <ul class="lp-pills lp-pills-center" role="list">
-          <% @landing_rooms.each do |room| %>
-            <li><%= link_to room.name, room_path(room), class: "lp-pill" %></li>
-          <% end %>
-        </ul>
+      <% rows = stories.size >= 8 ? stories.each_slice((stories.size / 2.0).ceil).to_a : [ stories ] %>
+      <% rows.each_with_index do |row, r| %>
+        <div class="lp-marquee lp-story-row <%= "is-reverse" if r.odd? %>">
+          <ul class="lp-marquee-track" role="list" data-landing-target="marquee">
+            <% row.each do |t| %>
+              <li class="lp-story" data-testimonial="<%= t.id %>">
+                <blockquote><%= t.body %></blockquote>
+                <footer>
+                  <%= avatar_for(t.user, size: :medium) %>
+                  <span><strong><%= t.user.display_name %></strong><% if t.byline %><small><%= t.byline %></small><% end %></span>
+                </footer>
+              </li>
+            <% end %>
+          </ul>
+        </div>
       <% end %>
-    </div>
-  </section>
-
-  <section class="lp-section" aria-labelledby="lp-church-title">
-    <div class="lp-wrap lp-split">
-      <div class="lp-split-copy">
-        <p class="lp-kicker">For businesses, churches and communities</p>
-        <h2 id="lp-church-title" class="lp-h2">A home for your community, <em>free.</em></h2>
-        <p class="lp-text">Create a Page for your business, church, school, campus group or cause. Post as the Page, share news and events, and let your people find each other all week. Verified Pages show a badge people can trust.</p>
-        <%= link_to new_user_registration_path, class: "lp-link" do %>Create a free Page <%= render_icon("arrowright", classes: "h-4 w-4") %><% end %>
-      </div>
-      <div class="lp-split-art" aria-hidden="true">
-        <div class="lp-phone lp-phone-a"><%= image_tag "landing/directory.jpg", alt: "", loading: "lazy" %></div>
-        <div class="lp-phone lp-phone-b"><%= image_tag "landing/page.jpg", alt: "", loading: "lazy" %></div>
-      </div>
-    </div>
-  </section>
+    </section>
+  <% end %>
 
   <% if @landing_films.present? %>
     <section class="lp-section lp-band" aria-labelledby="lp-screen-title">
       <div class="lp-wrap">
-        <p class="lp-kicker">Brethreign Screen</p>
-        <h2 id="lp-screen-title" class="lp-h2">Watch well, <em>talk it through.</em></h2>
-        <p class="lp-text lp-center">Films and series picked by the team, each with honest content notes and a discernment note, so families can choose well and friends can talk about what they watched.</p>
+        <div class="lp-head" data-reveal>
+          <h2 id="lp-screen-title" class="lp-h2">Watch well, then talk it through.</h2>
+          <p class="lp-text">Films and series picked by the team, each with honest content notes, so families can choose well.</p>
+        </div>
         <div class="lp-films">
-          <% @landing_films.each do |film| %>
-            <figure class="lp-film">
-              <img src="<%= film.image_url %>" alt="Poster for <%= film.title %>" loading="lazy" referrerpolicy="no-referrer">
+          <% @landing_films.each_with_index do |film, i| %>
+            <figure class="lp-film" data-reveal style="--d: <%= i %>">
+              <div class="lp-film-img"><img src="<%= film.image_url %>" alt="Poster for <%= film.title %>" loading="lazy" referrerpolicy="no-referrer"></div>
               <figcaption><strong><%= film.title %></strong><span><%= film.screen_meta %></span></figcaption>
             </figure>
           <% end %>
@@ -179,43 +185,33 @@
   <% end %>
 
   <section id="safety" class="lp-section" aria-labelledby="lp-safety-title">
-    <div class="lp-wrap">
-      <p class="lp-kicker">Safe from day one</p>
-      <h2 id="lp-safety-title" class="lp-h2">The internet, <em>without the noise.</em></h2>
-      <div class="lp-safety">
-        <div><span class="lp-feature-icon"><%= render_icon("shieldcheck", classes: "h-5 w-5") %></span><h3>AI and human moderation</h3><p>Every post and image is checked before it spreads.</p></div>
-        <div><span class="lp-feature-icon"><%= render_icon("alerttriangle", classes: "h-5 w-5") %></span><h3>Scam checks</h3><p>Messages are checked for common scam patterns.</p></div>
-        <div><span class="lp-feature-icon"><%= render_icon("users", classes: "h-5 w-5") %></span><h3>Teen protections</h3><p>Younger members get safer defaults.</p></div>
-        <div><span class="lp-feature-icon"><%= render_icon("shield", classes: "h-5 w-5") %></span><h3>Your data is yours</h3><p>No ads, no selling data, two-step sign-in.</p></div>
+    <div class="lp-wrap lp-promise">
+      <div class="lp-promise-copy" data-reveal>
+        <h2 id="lp-safety-title" class="lp-h2">The internet, without the noise.</h2>
+        <p class="lp-text">Brethreign is built on Christian values, and anyone who joins the conversation kindly is welcome. Disagree with ideas, not people.</p>
+        <%= link_to about_path, class: "lp-link" do %>About Brethreign <%= render_icon("arrowright", classes: "h-4 w-4") %><% end %>
       </div>
-    </div>
-  </section>
-
-  <section class="lp-section lp-band" aria-labelledby="lp-values-title">
-    <div class="lp-wrap">
-      <p class="lp-kicker">What we stand for</p>
-      <h2 id="lp-values-title" class="lp-h2">A better kind of <em>social network.</em></h2>
-      <div class="lp-values">
-        <div><h3>Kindness first</h3><p>Disagree with ideas, not people. Insults, hate and pile-ons don't belong here.</p></div>
-        <div><h3>Real over viral</h3><p>No outrage algorithm and no endless scroll. Your feed shows what you follow and what helps.</p></div>
-        <div><h3>Faith at the centre, everyone welcome</h3><p>Brethreign is built on Christian values, and anyone who joins the conversation kindly is welcome.</p></div>
-      </div>
-      <p class="lp-center lp-values-link"><%= link_to about_path, class: "lp-link" do %>About Brethreign <%= render_icon("arrowright", classes: "h-4 w-4") %><% end %></p>
+      <ul class="lp-safety" role="list">
+        <li data-reveal style="--d: 0"><%= render_icon("shieldcheck", classes: "h-5 w-5") %><div><h3>Every post checked</h3><p>AI and human moderation before anything spreads.</p></div></li>
+        <li data-reveal style="--d: 1"><%= render_icon("alerttriangle", classes: "h-5 w-5") %><div><h3>Scam checks</h3><p>Messages are screened for common scam patterns.</p></div></li>
+        <li data-reveal style="--d: 2"><%= render_icon("users", classes: "h-5 w-5") %><div><h3>Teen protections</h3><p>Younger members get safer defaults.</p></div></li>
+        <li data-reveal style="--d: 3"><%= render_icon("shield", classes: "h-5 w-5") %><div><h3>No ads, ever</h3><p>We never sell your data. Two-step sign-in.</p></div></li>
+      </ul>
     </div>
   </section>
 
   <section class="lp-final" aria-labelledby="lp-final-title">
     <div class="lp-wrap lp-final-inner">
-      <div class="lp-final-copy">
+      <div class="lp-final-copy" data-reveal>
         <h2 id="lp-final-title">Pull up a chair.</h2>
         <p>Join Brethreign free, on the web, Android and iPhone.</p>
         <div class="lp-cta-row">
-          <%= link_to new_user_registration_path, class: "lp-btn lp-btn-light" do %>Join free <%= render_icon("arrowright", classes: "h-5 w-5") %><% end %>
-          <%= link_to "Sign in", new_user_session_path, class: "lp-btn lp-btn-outline-light" %>
+          <%= link_to new_user_registration_path, class: "lp-btn lp-btn-primary" do %>Join free <%= render_icon("arrowright", classes: "h-5 w-5") %><% end %>
+          <%= link_to "Sign in", new_user_session_path, class: "lp-btn lp-btn-glass" %>
         </div>
         <%= render "shared/store_badges", css: "lp-badges" %>
       </div>
-      <%= link_to donation_path, class: "lp-give" do %>
+      <%= link_to donation_path, class: "lp-give", data: { reveal: true } do %>
         <%= render_icon("heart", classes: "h-5 w-5") %>
         <span><strong>Help build what's next</strong>An Audio Bible, safe Reels and Brethreign in Spanish. Give in Naira, Dollars, Pounds or Euros.</span>
         <%= render_icon("arrowright", classes: "h-4 w-4") %>

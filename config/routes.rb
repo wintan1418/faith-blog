@@ -396,6 +396,9 @@ Rails.application.routes.draw do
   end
   resources :message_blocks, only: [ :create, :destroy ], param: :user_id
 
+  # "Share your story": a member's testimonial for the homepage.
+  get "story", to: "testimonials#edit", as: :testimonial
+  patch "story", to: "testimonials#update"
   # "Get the app" waitlist on the welcome page (open to signed-out visitors).
   post "waitlist", to: "app_waitlist_entries#create", as: :waitlist
   # Shareable link straight to the app waitlist: brethreign.com/waitlist (also /app).
@@ -412,6 +415,7 @@ Rails.application.routes.draw do
   # Admin namespace
   namespace :admin do
     root to: "dashboard#index"
+    resources :testimonials, only: %i[index update]
     resources :app_waitlist_entries, only: :index, path: "app-waitlist" do
       post "notify/:platform", on: :collection, action: :notify, as: :notify, constraints: { platform: /ios|android/ }
     end

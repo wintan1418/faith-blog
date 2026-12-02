@@ -75,6 +75,20 @@ module CelebrationsHelper
     !current_user.card_dismissed?(SHARE_NEWS_KEY)
   end
 
+  STORY_ASK_KEY = "story-ask-2026-12"
+
+  # Once, asks a settled-in member to share what Brethreign means to them.
+  def story_ask_popup?(release_showing:)
+    return false unless user_signed_in? && controller_path == "feed" && action_name == "index"
+    return true if params[:preview] == "story" && (current_user.admin? || current_user.super_admin?)
+    return false if release_showing || hotwire_native_modal? || current_user.created_at > 7.days.ago
+    return false unless current_user.can_invite_by_link? && current_user.testimonial.nil?
+    return false if celebration_popup?(current_celebration, release_showing: release_showing) ||
+                    photo_nudge?(release_showing: release_showing) || share_news_popup?(release_showing: release_showing)
+
+    !current_user.card_dismissed?(STORY_ASK_KEY)
+  end
+
   def invite_flyer_card(user)
     { name: user.display_name, username: user.username, link: join_invite_url(user.username) }
   end

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_02_140000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_02_160000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -1441,6 +1441,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_140000) do
     t.index ["usage_count"], name: "index_tags_on_usage_count"
   end
 
+  create_table "testimonials", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.text "body", null: false
+    t.string "byline", limit: 80
+    t.integer "status", default: 0, null: false
+    t.datetime "approved_at"
+    t.boolean "featured", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["status", "featured", "approved_at"], name: "index_testimonials_on_status_and_featured_and_approved_at"
+    t.index ["user_id"], name: "index_testimonials_on_user_id", unique: true
+  end
+
   create_table "user_badges", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.string "slug", null: false
@@ -1708,6 +1721,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_140000) do
   add_foreign_key "skill_endorsements", "users", column: "endorser_id"
   add_foreign_key "suggestion_dismissals", "users"
   add_foreign_key "suggestion_dismissals", "users", column: "dismissed_user_id"
+  add_foreign_key "testimonials", "users"
   add_foreign_key "user_badges", "users"
   add_foreign_key "user_devices", "users", on_delete: :cascade
   add_foreign_key "user_languages", "users"

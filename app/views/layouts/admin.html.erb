@@ -75,6 +75,7 @@
       ["Announcements", admin_announcements_path, "megaphone", request.path.include?("/admin/announcements")],
       ["Celebrations", admin_celebrations_path, "sparkles", request.path.include?("/admin/celebrations")],
       ["Feedback", admin_feedback_campaigns_path, "chat", request.path.start_with?("/admin/feedback")],
+      ["Testimonials", admin_testimonials_path, "quote", request.path.start_with?("/admin/testimonials")],
       ["Search & indexing", admin_seo_path, "search", request.path.start_with?("/admin/seo")],
       ["Site search", admin_search_insights_path, "search", request.path.start_with?("/admin/search-insights")],
       ["Updates bots", admin_bots_path, "newspaper", request.path.include?("/admin/bots")],

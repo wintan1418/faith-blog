@@ -1,0 +1,37 @@
+<%# "Share your story": what Brethreign means to you, for the homepage. %>
+<% content_for(:title) { "Share your story · Brethreign" } %>
+<% t = @testimonial %>
+<div class="ts-page">
+  <header class="ts-head">
+    <span class="ts-badge"><%= render_icon("quote", classes: "h-5 w-5") %></span>
+    <h1>What has Brethreign meant to you?</h1>
+    <p>A sentence or two, in your own words. With your permission we may show it on our homepage, with your name and profile photo, to help new people find a kind place online.</p>
+  </header>
+
+  <% if t.persisted? %>
+    <p class="ts-status is-<%= t.status %>" data-testid="testimonial-status">
+      <%= { "pending" => "Thanks! We're reading it.", "approved" => "It's live on our homepage. Thank you!", "hidden" => "We didn't put this one on the homepage. You're welcome to edit it." }[t.status] %>
+    </p>
+  <% end %>
+
+  <%= form_with model: t, url: testimonial_path, method: :patch, class: "ts-form" do |f| %>
+    <% if t.errors.any? %>
+      <div class="ts-errors" role="alert"><%= t.errors.full_messages.to_sentence %></div>
+    <% end %>
+    <label for="testimonial_body">Your words</label>
+    <%= f.text_area :body, rows: 5, maxlength: Testimonial::BODY_RANGE.max, required: true,
+          placeholder: "For example: what you found here, a Room or person that helped, or how it fits into your week." %>
+    <small><%= Testimonial::BODY_RANGE.min %> to <%= Testimonial::BODY_RANGE.max %> characters.</small>
+
+    <label for="testimonial_byline">Under your name <span>(optional)</span></label>
+    <%= f.text_field :byline, maxlength: 80, placeholder: "e.g. Nurse · Houston, or Student · Accra" %>
+
+    <div class="ts-preview" aria-hidden="true">
+      <%= avatar_for(current_user, size: :medium) %>
+      <div><strong><%= current_user.display_name %></strong><span><%= t.byline.presence || "Your byline" %></span></div>
+    </div>
+
+    <p class="ts-consent">By sending this you agree we may show it, with your name and profile photo, on brethreign.com and in our posts. You can edit it any time, or ask us to remove it.</p>
+    <%= f.submit t.persisted? ? "Update my story" : "Send my story", class: "fc-btn fc-btn-primary ts-submit" %>
+  <% end %>
+</div>
