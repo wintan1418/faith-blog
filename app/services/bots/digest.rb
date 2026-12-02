@@ -1,0 +1,161 @@
+# frozen_string_literal: true
+
+module Bots
+  # Brethreign Briefing and Sports Roundup: the news and sport the bots
+  # gathered in the last hours, written up as one post of short bullets
+  # (each with a link to its source). The AI picks the stories that matter
+  # and writes the bullets; without it, the freshest stories per section and
+  # their existing summaries are used.
+  class Digest
+    TASK_MARKER = "[TASK:BOT_DIGEST]"
+    WINDOW = 14.hours
+    LAGOS = "Africa/Lagos"
+
+    KINDS = {
+      briefing: {
+        page: :briefing, tag: "Briefing", bot: "news",
+        topics: %w[us nigeria world politics business tech science health],
+        per_topic: { "us" => 14, "nigeria" => 14, "world" => 22, "politics" => 10, "business" => 6, "tech" => 6, "science" => 4, "health" => 4 },
+        sections: [
+          [ "us", "United States" ], [ "nigeria", "Nigeria" ], [ "world", "Around the world" ], [ "business_tech", "Business, tech and science" ]
+        ],
+        local: { "us" => %w[us], "nigeria" => %w[nigeria], "world" => %w[world politics], "business_tech" => %w[business tech science] },
+        brief: "a news briefing for a global Christian community: the most important stories, told fairly and without taking sides. " \
+               "'us' is the United States; 'nigeria' is Nigeria (other African stories may go there too); 'world' is everywhere else " \
+               "and major international politics; 'business_tech' is business, technology and science."
+      },
+      sports: {
+        page: :sports, tag: "Sports Roundup", bot: "sports", topics: [ nil ], per_topic: { nil => 50 },
+        sections: [ [ "football", "Football" ], [ "basketball", "Basketball" ], [ "more", "More sport" ] ],
+        local: { "football" => [ nil ] },
+        brief: "a sports roundup: results, big moments and inspiring stories from football (soccer, including Nigerian and " \
+               "African football), basketball and every other sport. 'football' is soccer only; 'basketball' includes the NBA; " \
+               "'more' is everything else (American football, cricket, tennis, athletics, F1, rugby and so on). " \
+               "No transfer rumours, betting or gossip."
+      }
+    }.freeze
+
+    SYSTEM_PROMPT = <<~PROMPT.freeze
+      #{TASK_MARKER}
+      You write short digests for Brethreign, a kind social network for people
+      of faith in many countries. From the numbered stories, choose the ones
+      that matter most and write one bullet each.
+
+      Rules:
+      - 3 to 5 bullets per section; leave a section out if nothing fits it.
+      - One plain, neutral sentence per bullet, at most 200 characters, in your
+        own words (no quotes), saying what happened. Facts only, no opinions.
+      - Never two bullets about the same story.
+      - Leave out gossip, rumours, adverts, betting, graphic violence in detail,
+        and anything sexual.
+      - "intro": one warm sentence (at most 140 characters) naming the biggest
+        story or theme.
+
+      Return ONLY JSON, no prose, no markdown fences:
+      {"intro":"...","sections":[{"key":"<section key>","bullets":[{"id":<story number>,"text":"..."}]}]}
+    PROMPT
+
+    def self.post!(kind, now: Time.current) = new(kind, now: now).post!
+
+    def initialize(kind, now: Time.current)
+      @kind = kind.to_sym
+      @spec = KINDS.fetch(@kind)
+      @now = now
+    end
+
+    def post!
+      return if recently_posted?
+      items = candidates
+      return if items.size < 3
+
+      intro, sections = ai_sections(items) || local_sections(items)
+      sections = sections.select { |_, bullets| bullets.any? }
+      return if sections.empty?
+
+      BotPages.post!(@spec[:page], title: title, html: html(intro, sections), tags: @spec[:tag])
+    end
+
+    def title
+      day = @now.in_time_zone(LAGOS).strftime("%A %-d %B")
+      return "Sports Roundup · #{day}" if @kind == :sports
+      "#{@now.in_time_zone(LAGOS).hour < 12 ? 'Morning' : 'Evening'} briefing · #{day}"
+    end
+
+    private
+
+    def recently_posted?
+      Post.joins(:tags).where(tags: { name: @spec[:tag].downcase }).where(created_at: (@now - 6.hours)..).exists?
+    end
+
+    def candidates
+      scope = BotItem.live.where(bot: @spec[:bot], published_at: (@now - WINDOW)..@now)
+      @spec[:topics].flat_map do |topic|
+        scope.where(topic: topic).order(published_at: :desc).limit(@spec[:per_topic][topic]).to_a
+      end.uniq(&:id)
+    end
+
+    def ai_sections(items)
+      return nil if Ai::Moderation::Client.stub?
+
+      raw = Ai::Moderation::Client.call(system: SYSTEM_PROMPT, user: user_prompt(items), max_tokens: 1400, timeout: 60)
+      data = JSON.parse(raw.to_s[/\{.*\}/m] || "")
+      by_id = items.each_with_index.to_h { |item, i| [ i + 1, item ] }
+      keys = @spec[:sections].map(&:first)
+      sections = @spec[:sections].map do |key, _|
+        found = Array(data["sections"]).find { |s| s["key"] == key }
+        bullets = Array(found && found["bullets"]).filter_map do |b|
+          item = by_id[b["id"].to_i]
+          text = b["text"].to_s.squish.first(240)
+          [ text, item ] if item && text.present?
+        end
+        [ key, bullets.uniq { |_, item| item.id }.first(5) ]
+      end
+      return nil unless keys.any? && sections.sum { |_, b| b.size } >= 3
+      [ data["intro"].to_s.squish.first(160).presence, sections ]
+    rescue Ai::Moderation::Client::Error, JSON::ParserError, TypeError, NoMethodError => e
+      Rails.logger.warn("[Bots::Digest] #{@kind}: AI unavailable, using local picks (#{e.class})")
+      nil
+    end
+
+    def user_prompt(items)
+      lines = items.each_with_index.map do |item, i|
+        "#{i + 1}. [#{item.topic || @spec[:bot]} · #{item.bot_source&.name}] #{item.title.squish}" \
+          "#{" — #{item.summary.to_s.squish.first(220)}" if item.summary.present?}"
+      end
+      keys = @spec[:sections].map { |k, label| "#{k} (#{label})" }.join(", ")
+      "This is #{@spec[:brief]}\nSection keys: #{keys}.\n\nStories:\n#{lines.join("\n")}"
+    end
+
+    # Without the AI: the freshest few per section, never two of the same story.
+    def local_sections(items)
+      titles = []
+      sections = @spec[:sections].map do |key, _|
+        topics = @spec[:local][key] || []
+        picks = items.select { |i| topics.include?(i.topic) }.sort_by { |i| -i.published_at.to_i }.each_with_object([]) do |item, out|
+          next if out.size >= 4 || Bots::Editor.same_story_as_any?(item.title, titles)
+          titles << item.title
+          out << [ (item.summary.presence || item.title).to_s.squish.first(240), item ]
+        end
+        [ key, picks ]
+      end
+      [ nil, sections ]
+    end
+
+    def html(intro, sections)
+      esc = ->(t) { ERB::Util.html_escape(t) }
+      labels = @spec[:sections].to_h
+      parts = []
+      parts << "<div>#{esc.(intro)}</div><div><br></div>" if intro
+      sections.each do |key, bullets|
+        parts << "<div><strong>#{esc.(labels[key])}</strong></div><ul>"
+        bullets.each do |text, item|
+          link = item.safe_url ? %( <a href="#{esc.(item.safe_url)}">#{esc.(item.bot_source&.name || 'Source')}</a>) : ""
+          parts << "<li>#{esc.(text)}#{link}</li>"
+        end
+        parts << "</ul>"
+      end
+      parts << "<div><br></div><div>More stories in the Updates tab. What caught your eye today?</div>"
+      parts.join
+    end
+  end
+end
