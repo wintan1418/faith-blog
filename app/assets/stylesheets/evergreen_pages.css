@@ -622,3 +622,6 @@ html body a.sa-btn.is-wa { background: #25d366; border-color: #25d366; color: #f
 .sa-flyer figcaption { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 12.5px; color: var(--fc-muted); }
 html body a.sa-save { font-weight: 800; color: var(--fc-accent); text-decoration: none; }
 .sa-tip { margin: 0; font-size: 13px; color: var(--fc-muted); }
+.sn-phone { background: linear-gradient(135deg, #3cdb9d, #0e5c43); border-color: #e9b44c; color: #fffdf7; }
+html body .sa-make { display: inline-flex; align-items: center; gap: 8px; min-height: 50px; padding: 0 22px; border-radius: 14px; border: 0; background: #0e5c43; color: #fffdf7; font-weight: 800; font-size: 16px; cursor: pointer; }
+.sa-make-note { margin: 6px 0 0; font-size: 13px; color: var(--fc-muted); }

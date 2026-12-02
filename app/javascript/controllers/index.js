@@ -321,3 +321,6 @@ application.register("whats-new", WhatsNewController)
 
 import PhotoNudgeController from "./photo_nudge_controller"
 application.register("photo-nudge", PhotoNudgeController)
+
+import InviteFlyerController from "./invite_flyer_controller"
+application.register("invite-flyer", InviteFlyerController)

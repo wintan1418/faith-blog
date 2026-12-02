@@ -8,6 +8,14 @@
     <h2 id="sa-title">Brethreign is now on Google Play 🎉</h2>
     <p>Share a flyer on your WhatsApp status, Instagram or LinkedIn. Every friend who joins through your link counts as your invite.</p>
   </div>
+  <% if current_user.can_invite_by_link? %>
+    <div data-controller="invite-flyer" data-invite-flyer-card-value="<%= invite_flyer_card(current_user).to_json %>">
+      <button type="button" class="sa-make" data-action="invite-flyer#open" data-testid="make-my-flyer">
+        <%= render_icon("image", classes: "h-5 w-5") %> Make my personal flyer
+      </button>
+      <p class="sa-make-note">Your name and a QR code that joins Brethreign through you. Share it to your status.</p>
+    </div>
+  <% end %>
   <div class="sa-actions">
     <a class="sa-btn is-wa" href="https://wa.me/?<%= { text: message }.to_query %>" target="_blank" rel="noopener noreferrer"><%= render_icon("send", classes: "h-4 w-4") %> Share on WhatsApp</a>
     <a class="sa-btn" href="https://twitter.com/intent/tweet?<%= { text: message }.to_query %>" target="_blank" rel="noopener noreferrer">Share on X</a>
