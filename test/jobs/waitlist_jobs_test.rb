@@ -34,11 +34,10 @@ class WaitlistJobsTest < ActiveJob::TestCase
 
   test "launch does nothing until the store link is set" do
     AppWaitlistEntry.create!(email: "d@example.com", platform: "android")
-    old = ENV["ANDROID_STORE_URL"]
-    ENV["ANDROID_STORE_URL"] = nil
-    assert_no_emails { WaitlistLaunchJob.perform_now("android") }
-  ensure
-    ENV["ANDROID_STORE_URL"] = old
+    # Both stores have real default links now, so pretend Android has none.
+    WaitlistMailer.stub(:store_url, nil) do
+      assert_no_emails { WaitlistLaunchJob.perform_now("android") }
+    end
   end
 
   test "confirmation is sent once, and counts as the launch email when the app is out" do
@@ -50,7 +49,7 @@ class WaitlistJobsTest < ActiveJob::TestCase
       entry.reload
       assert entry.confirmed_at
       assert entry.ios_notified_at
-      assert_nil entry.android_notified_at
+      assert entry.android_notified_at # both apps are out
       assert_no_emails { WaitlistConfirmationJob.perform_now(entry.id) }
     end
   end
