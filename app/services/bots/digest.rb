@@ -25,12 +25,14 @@ module Bots
                "and major international politics; 'business_tech' is business, technology and science."
       },
       sports: {
+        window: 24.hours,
         page: :sports, tag: "Sports Roundup", bot: "sports", topics: [ nil ], per_topic: { nil => 70 }, kicker: "Brethreign Sports",
         sections: [ [ "football", "Football" ], [ "basketball", "Basketball" ], [ "more", "More sport" ] ],
         local: { "football" => [ nil ] },
         brief: "a sports roundup: results, big moments and inspiring stories from football (soccer, including Nigerian and " \
-               "African football), basketball and every other sport. 'football' is soccer only; 'basketball' includes the NBA; " \
-               "'more' is everything else (American football, cricket, tennis, athletics, F1, rugby and so on). " \
+               "African football), basketball and every other sport. 'football' is SOCCER ONLY (Premier League, Champions League, " \
+               "AFCON, the Super Eagles...); 'basketball' includes the NBA; 'more' is everything else, INCLUDING American " \
+               "football (NFL, college football), cricket, tennis, athletics, F1, rugby, boxing and so on. Aim for a mix of sports. " \
                "No transfer rumours, betting or gossip."
       }
     }.freeze
@@ -111,7 +113,7 @@ module Bots
     end
 
     def candidates
-      scope = BotItem.live.where(bot: @spec[:bot], published_at: (@now - WINDOW)..@now)
+      scope = BotItem.live.where(bot: @spec[:bot], published_at: (@now - (@spec[:window] || WINDOW))..@now)
       @spec[:topics].flat_map do |topic|
         scope.where(topic: topic).order(published_at: :desc).limit(@spec[:per_topic][topic]).to_a
       end.uniq(&:id)
