@@ -34,12 +34,19 @@ module ShareCardImage
                size: 170, color: WHITE, font: "#{SERIF} Bold", markup: true)
     img = dots(img, days.map(&:to_i), day.to_i, cx: W / 2, y: by + 370)
 
-    img = text(img, "I'M GRATEFUL FOR", cx: W / 2, y: by + bh + 70, size: 30, color: RED, font: "#{SANS} Bold", spacing: 5)
-    size = words.to_s.length > 110 ? 48 : (words.to_s.length > 60 ? 58 : 70)
-    img = text(img, words.to_s.truncate(200), cx: W / 2, y: by + bh + 130, size: size, color: INK, font: "#{SERIF} Italic", width: W - 280)
     who = name.present? && name != username ? "— #{name}  ·  @#{username}" : "— @#{username}"
-    img = text(img, who, cx: W / 2, y: H - 330, size: 30, color: MUTED, font: SANS)
-    img = pill(img, "#{streak} days in a row", cx: W / 2, y: H - 270, color: GOLD_DEEP, fill: [ 255, 242, 214 ]) if streak.to_i > 1
+    words = words.to_s.truncate(220)
+    room = H - 260 - (by + bh + 120) - 60 - (streak.to_i > 1 ? 70 : 0) # between the label and the footer
+    size, height = fit(words, [ 70, 62, 56, 50, 44, 40, 36 ], font: "#{SERIF} Italic", width: W - 280, max_height: room)
+    block = 50 + 16 + height + 24 + 40 + (streak.to_i > 1 ? 70 : 0)
+    y = by + bh + 40 + [ (H - 260 - (by + bh + 40) - block) / 2, 0 ].max
+    img = text(img, "I'M GRATEFUL FOR", cx: W / 2, y: y, size: 30, color: RED, font: "#{SANS} Bold", spacing: 5)
+    y += 50 + 16
+    img = text(img, words, cx: W / 2, y: y, size: size, color: INK, font: "#{SERIF} Italic", width: W - 280)
+    y += height + 24
+    img = text(img, who, cx: W / 2, y: y, size: 30, color: MUTED, font: SANS)
+    y += 40 + 20
+    img = pill(img, "#{streak} days in a row", cx: W / 2, y: y, color: GOLD_DEEP, fill: [ 255, 242, 214 ]) if streak.to_i > 1
     footer(img, "Count your blessings with me", "brethreign.com/grateful")
   end
 
@@ -57,12 +64,21 @@ module ShareCardImage
     img = text(img, "DOOR", cx: W / 2, y: dy + 50, size: 30, color: [ 251, 227, 176 ], font: "#{SANS} Bold", spacing: 6)
     img = text(img, day.to_s, cx: W / 2, y: dy + 95, size: 170, color: WHITE, font: "#{SERIF} Bold")
 
-    img = text(img, "“#{verse.to_s.truncate(170)}”", cx: W / 2, y: by + bh + 50, size: verse.to_s.length > 110 ? 40 : 46,
-               color: INK, font: "#{SERIF} Italic", width: W - 280)
-    img = text(img, "#{reference}  ·  KJV", cx: W / 2, y: H - 470, size: 28, color: PINE, font: "#{SANS} Bold")
-    img = round_rect(img, 160, H - 410, W - 320, 150, 28, [ 255, 246, 226 ])
-    img = text(img, "TODAY'S KIND ACT", cx: W / 2, y: H - 390, size: 24, color: GOLD_DEEP, font: "#{SANS} Bold", spacing: 4)
-    img = text(img, act.to_s.truncate(120), cx: W / 2, y: H - 350, size: 32, color: INK, font: "#{SANS} Medium", width: W - 400)
+    quote = "“#{verse.to_s.truncate(200)}”"
+    act = act.to_s.truncate(140)
+    act_size, act_h = fit(act, [ 32, 29, 26 ], font: "#{SANS} Medium", width: W - 400, max_height: 120)
+    box = 36 + 30 + act_h + 30
+    room = H - 260 - (by + bh + 40) - 50 - box - 40
+    vsize, vheight = fit(quote, [ 46, 42, 38, 34, 30 ], font: "#{SERIF} Italic", width: W - 280, max_height: room)
+    block = vheight + 16 + 36 + 30 + box
+    y = by + bh + 30 + [ (H - 250 - (by + bh + 30) - block) / 2, 0 ].max
+    img = text(img, quote, cx: W / 2, y: y, size: vsize, color: INK, font: "#{SERIF} Italic", width: W - 280)
+    y += vheight + 16
+    img = text(img, "#{reference}  ·  KJV", cx: W / 2, y: y, size: 28, color: PINE, font: "#{SANS} Bold")
+    y += 36 + 30
+    img = round_rect(img, 160, y, W - 320, box, 28, [ 255, 246, 226 ])
+    img = text(img, "TODAY'S KIND ACT", cx: W / 2, y: y + 22, size: 24, color: GOLD_DEEP, font: "#{SANS} Bold", spacing: 4)
+    img = text(img, act, cx: W / 2, y: y + 22 + 36, size: act_size, color: INK, font: "#{SANS} Medium", width: W - 400)
     footer(img, username.present? ? "@#{username} opened today's door" : "A door a day until Christmas", "brethreign.com/advent")
   end
 
@@ -141,6 +157,19 @@ module ShareCardImage
   def round_rect(img, x, y, w, h, r, color)
     region = img.crop(x, y, w, h)
     img.insert(round_mask(w, h, r).ifthenelse(color, region), x, y)
+  end
+
+  # The biggest size (and its height) at which the text fits max_height.
+  def fit(str, sizes, font:, width:, max_height:)
+    sizes.each do |size|
+      h = measure(str, size: size, font: font, width: width)
+      return [ size, h ] if h <= max_height
+    end
+    [ sizes.last, measure(str, size: sizes.last, font: font, width: width) ]
+  end
+
+  def measure(str, size:, font:, width:)
+    Vips::Image.text(ERB::Util.html_escape(str.to_s), font: "#{font} #{size}", dpi: 72, align: :centre, width: width).height
   end
 
   # Centred text (Pango), wrapped to `width` when given.
