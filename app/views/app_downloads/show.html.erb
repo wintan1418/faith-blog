@@ -1,0 +1,18 @@
+<% content_for(:title) { "Get the Brethreign app" } %>
+<% content_for(:meta_description) { "Brethreign is on Google Play and the App Store. A faith-safe social and professional network for work, life and faith." } %>
+<div class="dl-page" data-guest-gate-allow>
+  <div class="dl-card">
+    <p class="dl-kicker">Now on Android and iPhone</p>
+    <h1>Get the Brethreign app</h1>
+    <p class="dl-lede">Your community, your Bible, your career pathways and the day's briefing, in your pocket.</p>
+    <div class="dl-buttons">
+      <a class="dl-btn" href="<%= AppDownloadsController::PLAY %>" target="_blank" rel="noopener noreferrer" data-testid="download-android">
+        <%= render_icon("smartphone", classes: "h-5 w-5") %><span><small>Get it on</small>Google Play</span>
+      </a>
+      <a class="dl-btn" href="<%= AppDownloadsController::APP_STORE %>" target="_blank" rel="noopener noreferrer" data-testid="download-ios">
+        <%= render_icon("smartphone", classes: "h-5 w-5") %><span><small>Download on the</small>App Store</span>
+      </a>
+    </div>
+    <p class="dl-note">On a computer? Brethreign works right here too. <%= link_to "Open Brethreign", root_path %></p>
+  </div>
+</div>

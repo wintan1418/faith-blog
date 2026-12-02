@@ -568,3 +568,16 @@ html body .pn-btn, html body a.pn-btn:visited { display: flex; align-items: cent
 html body .pn-btn.is-main { background: #0e5c43; color: #fffdf7; }
 html body .pn-btn.is-ghost { background: transparent; color: var(--fc-muted); }
 .pn-small { margin: 8px 0 0; font-size: 12.5px; color: var(--fc-muted); }
+
+/* brethreign.com/download */
+.dl-page { min-height: 70vh; display: grid; place-items: center; padding: 32px 16px; }
+.dl-card { max-width: 520px; width: 100%; text-align: center; border-radius: 28px; padding: 32px 24px; color: #fffdf7; background: radial-gradient(90% 100% at 50% 0%, rgba(60, 219, 157, .25), transparent 60%), linear-gradient(160deg, #134a35, #0b2a1e); }
+html body .dl-kicker { margin: 0; font: 800 12px/1 Inter, sans-serif; letter-spacing: .18em; text-transform: uppercase; color: #e9b44c !important; }
+html body .dl-card h1 { margin: 12px 0 8px; font-size: clamp(30px, 7vw, 42px); font-weight: 800; color: #fffdf7 !important; }
+html body .dl-lede { margin: 0 auto 22px; max-width: 40ch; color: rgba(255, 253, 247, .85) !important; line-height: 1.5; }
+.dl-buttons { display: grid; gap: 12px; }
+html body a.dl-btn, html body a.dl-btn:visited { display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 60px; border-radius: 16px; background: #fffdf7; color: #0b2a1e; text-decoration: none; font-weight: 800; font-size: 19px; }
+.dl-btn span { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.1; }
+.dl-btn small { font-size: 11px; font-weight: 600; letter-spacing: .04em; color: #4a5a53; }
+html body .dl-note { margin: 18px 0 0; font-size: 14px; color: rgba(255, 253, 247, .75) !important; }
+html body .dl-note a { color: #3cdb9d; font-weight: 700; }

@@ -402,7 +402,9 @@ Rails.application.routes.draw do
   get "waitlist", to: "app_waitlist_entries#new", as: :join_waitlist
   get "waitlist/leave/:token", to: "app_waitlist_entries#leave", as: :leave_waitlist
   post "waitlist/leave/:token", to: "app_waitlist_entries#destroy"
-  get "app", to: redirect("/waitlist")
+  # One link for flyers and QR codes: the right store for the phone, or both on a computer.
+  get "download", to: "app_downloads#show", as: :app_download
+  get "app", to: "app_downloads#show"
 
   # Admin namespace
   namespace :admin do
