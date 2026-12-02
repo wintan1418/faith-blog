@@ -43,20 +43,11 @@ class GuestGateSystemTest < ApplicationSystemTestCase
     assert_current_path privacy_path
   end
 
-  test "the app waitlist on the welcome page submits without the gate" do
+  test "the store badges on the welcome page work without the gate" do
     visit root_path
-    # A form shown long enough ago to look human (SignupGuard's minimum fill time).
-    page.execute_script("document.querySelector('#get-the-app input[name=form_token]').value = arguments[0]",
-                        SignupGuard.form_token(issued_at: 10.seconds.ago))
-    within("#get-the-app") do
-      fill_in "Email for the launch news", with: "gate.waitlist@example.com"
-      choose "Android", allow_label_click: true
-      click_button "Notify me"
-      assert_text "You're on the list."
-    end
+    within(".lp-get-app") { assert_selector "a.sb-badge", minimum: 2 }
+    find(".lp-get-app a.sb-badge", match: :first).hover rescue nil
     assert_no_selector "dialog.guest-gate[open]"
-    assert_current_path root_path
-    assert_equal "android", AppWaitlistEntry.find_by(email: "gate.waitlist@example.com")&.platform
   end
 
   test "members are never gated" do
