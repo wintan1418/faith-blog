@@ -84,21 +84,23 @@ module Bots
       post
     end
 
-    # The banner (the top story's photo with the title over it) first, then up
-    # to three more stories' photos. Pictures are a bonus: a failure never
-    # stops the digest.
+    # Stories whose photo never goes on a banner: crime, abuse, death, war,
+    # disasters with victims, and anything about children. (The first live
+    # briefing carried a news photo the image check flagged; news photos are
+    # unpredictable, so the banner only uses safe stories' photos.)
+    SENSITIVE = /\b(?:child\w*|kid|kids|girl|girls|boy|boys|minor|minors|teen\w*|baby|babies|infant|student\w*|pupil\w*|school\w*|abuse\w*|abduct\w*|kidnap\w*|rape\w*|sexual\w*|assault\w*|murder\w*|kill\w*|dead|death\w*|die[sd]?|body|bodies|shoot\w*|shot|stab\w*|attack\w*|war|bomb\w*|terror\w*|victim\w*|injur\w*|crash\w*|fire|flood\w*|refugee\w*|famine|starv\w*|albinism|hostage\w*|nude|naked|bikini|lingerie)\b/i
+
+    # One picture: a banner with the title over a safe top story's photo (or
+    # the evergreen ground). Pictures are a bonus: a failure never stops the digest.
     def attach_pictures(post, sections)
       items = sections.flat_map { |_, bullets| bullets.map(&:last) }.uniq(&:id)
-      with_photo = items.select { |i| i.image_url.present? }
-      lead = with_photo.first || items.first
+      safe = items.select { |i| i.image_url.present? && !"#{i.title} #{i.summary}".match?(SENSITIVE) }
+      lead = safe.first
       day = @now.in_time_zone(LAGOS).strftime("%A %-d %B")
       banner = DigestArt.banner(kicker: @spec[:kicker], title: title.split(" · ").first, date: day,
                                 photo_url: lead&.image_url, lead: lead&.title)
       stamp = @now.in_time_zone(LAGOS).strftime("%Y-%m-%d-%H")
       post.images.attach(io: StringIO.new(banner), filename: "#{@kind}-#{stamp}.jpg", content_type: "image/jpeg")
-      (with_photo - [ lead ]).first(6).filter_map { |item| DigestArt.photo(item.image_url) }.first(3).each_with_index do |bytes, i|
-        post.images.attach(io: StringIO.new(bytes), filename: "#{@kind}-#{stamp}-#{i + 1}.jpg", content_type: "image/jpeg")
-      end
     rescue StandardError => e
       Rails.logger.warn("[Bots::Digest] #{@kind}: pictures skipped (#{e.class}: #{e.message.to_s.first(120)})")
     end

@@ -60,6 +60,7 @@ class WritingBotsTest < ActiveSupport::TestCase
       assert_equal "image/jpeg", banner.content_type
       meta = Vips::Image.new_from_buffer(banner.download, "")
       assert_equal [ 1600, 900 ], [ meta.width, meta.height ]
+      assert_equal 1, post.images.count, "just the banner: no loose news photos"
       assert_nil Bots::Digest.post!(:briefing), "not twice within six hours"
     end
   end
