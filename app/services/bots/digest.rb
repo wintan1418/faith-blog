@@ -26,7 +26,7 @@ module Bots
       },
       sports: {
         window: 24.hours,
-        page: :sports, tag: "Sports Roundup", bot: "sports", topics: [ nil ], per_topic: { nil => 70 }, kicker: "Brethreign Sports",
+        page: :sports, tag: "Sports Roundup", bot: "sports", topics: [ nil ], per_topic: { nil => 90 }, kicker: "Brethreign Sports",
         sections: [ [ "football", "Football: Premier League, Champions League and more" ], [ "basketball", "Basketball" ], [ "more", "More sport" ] ],
         local: { "football" => [ nil ] }, # then sorted into sections by rule
         brief: "a sports roundup: results, big moments and inspiring stories from football (soccer, including Nigerian and " \
@@ -78,6 +78,7 @@ module Bots
 
       intro, sections = ai_sections(items) || local_sections(items)
       sections = regroup_sport(sections) if @kind == :sports
+      sections = top_up(sections, items)
       sections = sections.select { |_, bullets| bullets.any? }
       return if sections.empty?
 
@@ -119,11 +120,41 @@ module Bots
       Post.joins(:tags).where(tags: { name: @spec[:tag].downcase }).where(created_at: (@now - 6.hours)..).exists?
     end
 
+    PER_SOURCE = 12 # so one busy outlet can't crowd out the rest
+
     def candidates
       scope = BotItem.live.where(bot: @spec[:bot], published_at: (@now - (@spec[:window] || WINDOW))..@now)
       @spec[:topics].flat_map do |topic|
-        scope.where(topic: topic).order(published_at: :desc).limit(@spec[:per_topic][topic]).to_a
+        pool = scope.where(topic: topic).order(published_at: :desc).limit(400).to_a
+        pool.group_by(&:bot_source_id).flat_map { |_, items| items.first(PER_SOURCE) }
+            .sort_by { |i| -i.published_at.to_i }.first(@spec[:per_topic][topic])
       end.uniq(&:id)
+    end
+
+    # The AI tends to write fewer bullets than asked: fill each section up to
+    # MIN_BULLETS with the freshest unused stories that belong there.
+    MIN_BULLETS = 5
+
+    def section_of(item)
+      return sport_section(item) if @kind == :sports
+      @spec[:local].find { |_, topics| topics.include?(item.topic) }&.first
+    end
+
+    def top_up(sections, items)
+      used = sections.flat_map { |_, b| b.map { |_, i| i.id } }.to_set
+      titles = sections.flat_map { |_, b| b.map { |_, i| i.title } }
+      sections.map do |key, bullets|
+        extra = items.select { |i| used.exclude?(i.id) && section_of(i) == key }.sort_by { |i| -i.published_at.to_i }
+        bullets = bullets.dup
+        extra.each do |item|
+          break if bullets.size >= MIN_BULLETS
+          next if Bots::Editor.same_story_as_any?(item.title, titles)
+          bullets << [ (item.summary.presence || item.title).to_s.squish.first(240), item ]
+          used << item.id
+          titles << item.title
+        end
+        [ key, bullets ]
+      end
     end
 
     BASKETBALL = /\b(?:basketball|NBA|WNBA|NCAA tournament|EuroLeague|March Madness|Final Four|Lakers|Celtics|Warriors|Knicks|Bucks|Nuggets|Thunder|Cavaliers|Heat|Spurs|Mavericks)\b/i

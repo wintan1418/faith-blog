@@ -108,6 +108,23 @@ class WritingBotsTest < ActiveSupport::TestCase
     assert Wordsmith.words.all? { |w| %w[word say type meaning example].all? { |k| w[k].present? } }
   end
 
+  test "sections are topped up when the AI writes too few, and one outlet can't crowd out the rest" do
+    travel_to @now do
+      15.times { |i| item("sports", nil, "Yahoo story number #{i} about baseball", "Yahoo Sports", ago: (i + 1).minutes) }
+      [ "Arsenal beat Chelsea in the Premier League", "Salah scores twice as Liverpool go top", "Tottenham sack their manager after defeat",
+        "Villa reach the Champions League last sixteen", "Newcastle keeper saves three penalties", "Man City sign a young striker" ]
+        .each_with_index { |title, i| item("sports", nil, title, "BBC Premier League", ago: (30 + i).minutes) }
+      answer = { "content" => [ { "type" => "text", "text" => { intro: "Big day.", sections: [ { key: "all", bullets: [ { id: 1, text: "One story." } ] } ] }.to_json } ] }
+      post = Ai::Moderation::Client.stub(:stub?, false) do
+        Ai::Moderation::Client.stub(:call, answer) { Bots::Digest.post!(:sports, now: @now + 1.hour) }
+      end
+      football = post.content.body.to_html[/Champions League and more<\/strong><\/div><ul>(.*?)<\/ul>/m, 1].to_s
+      assert_operator football.scan("<li>").size, :>=, 5, "football topped up to five"
+      assert_includes football, "Premier League"
+      assert_operator post.content.body.to_html.scan("Yahoo Sports").size, :<=, 12
+    end
+  end
+
   test "the job runs each bot" do
     travel_to Time.zone.local(2026, 12, 4, 8) do
       assert_difference -> { Post.count }, 1 do
