@@ -51,4 +51,19 @@ class PhotoNudgeTest < ActionDispatch::IntegrationTest
     get feed_path
     assert_select "dialog[data-testid=photo-nudge]", count: 0
   end
+
+  test "staff can preview it even with a photo, and previewing isn't counted" do
+    admin = create_member("nudge_admin", welcomed_at: Time.current, tour_completed_at: Time.current)
+    admin.update_columns(role: User.roles[:admin], seen_release_id: Announcement.maximum(:id).to_i)
+    admin.profile.avatar.attach(io: StringIO.new(Vips::Image.black(8, 8, bands: 3).pngsave_buffer), filename: "a.png", content_type: "image/png")
+    sign_in admin
+    get feed_path(preview: "photo-nudge")
+    assert_select "dialog[data-testid=photo-nudge][data-photo-nudge-key-value='']"
+    get feed_path
+    assert_select "dialog[data-testid=photo-nudge]", count: 0
+
+    sign_in @me
+    get feed_path(preview: "photo-nudge")
+    assert_select "dialog[data-testid=photo-nudge][data-photo-nudge-key-value^='photo-nudge-']", 1, "members just get the normal one"
+  end
 end

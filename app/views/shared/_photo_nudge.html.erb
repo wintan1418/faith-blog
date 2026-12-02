@@ -1,7 +1,7 @@
 <%# A gentle, funny nudge for members without a profile photo: once a month at
     most, never on top of another pop-up, and gone once they add one. %>
 <dialog class="pn-popup" aria-labelledby="pn-title" data-turbo-temporary
-        data-controller="photo-nudge" data-photo-nudge-key-value="<%= photo_nudge_key %>" data-testid="photo-nudge">
+        data-controller="photo-nudge" data-photo-nudge-key-value="<%= photo_nudge_key unless params[:preview] == "photo-nudge" && current_user.admin? %>" data-testid="photo-nudge">
   <div class="pn-card">
     <button type="button" class="pn-close" data-action="photo-nudge#close" aria-label="Close"><%= render_icon("x", classes: "h-4 w-4") %></button>
     <div class="pn-art" aria-hidden="true">
