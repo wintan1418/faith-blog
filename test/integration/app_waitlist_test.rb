@@ -129,7 +129,7 @@ class AppWaitlistTest < ActionDispatch::IntegrationTest
   test "/app is now the download link (both apps are live)" do
     get "/app"
     assert_response :success
-    assert_select "[data-testid=download-android]"
+    assert_select "[data-testid=get-app-play]"
   end
   test "store badges turn into download links once the store URL is set" do
     ENV["IOS_STORE_URL"] = "https://apps.apple.com/app/brethreign/id6835821959"
