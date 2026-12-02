@@ -34,7 +34,7 @@ module Bots
                "AFCON, the Super Eagles...); 'basketball' includes the NBA; 'more' is everything else, INCLUDING American " \
                "football (NFL, college football), cricket, tennis, athletics, F1, rugby, boxing and so on. Aim for a mix of sports. " \
                "Prefer the biggest leagues, results and moments; skip high-school and minor local news. " \
-               "Write 15 to 18 bullets in total. " \
+               "You MUST write at least 15 bullets (up to 18), one per story, from as many different sports as you can. " \
                "No transfer rumours, betting or gossip."
       }
     }.freeze
@@ -122,9 +122,9 @@ module Bots
       end.uniq(&:id)
     end
 
-    BASKETBALL = /\b(?:basketball|NBA|WNBA|EuroLeague|March Madness|Final Four|Lakers|Celtics|Warriors|Knicks|Bucks|Nuggets|Thunder|Cavaliers|Heat|Spurs|Mavericks)\b/i
+    BASKETBALL = /\b(?:basketball|NBA|WNBA|NCAA tournament|EuroLeague|March Madness|Final Four|Lakers|Celtics|Warriors|Knicks|Bucks|Nuggets|Thunder|Cavaliers|Heat|Spurs|Mavericks)\b/i
     GRIDIRON = /\b(?:NFL|college football|quarterback|touchdown|Super Bowl|signing day|recruit\w*|gridiron|Clemson|Alabama|Ohio State|Notre Dame|Chiefs|Cowboys|Eagles\s+(?:QB|coach)|Patriots|49ers)\b/i
-    SOCCER = /\b(?:soccer|Premier League|Champions League|Europa League|La Liga|Serie A|Bundesliga|Ligue 1|FA Cup|EFL|AFCON|Super Eagles|Super Falcons|NPFL|World Cup qualif\w*|striker|midfielder|goalkeeper|Arsenal|Chelsea|Liverpool|Man(?:chester)? (?:United|City)|Tottenham|Real Madrid|Barcelona|PSG|Juventus|Bayern|Grimsby|Colchester)\b/i
+    SOCCER = /\b(?:soccer|football club|USWNT|USMNT|Women's National Team|Men's National Team|W Championship|Concacaf|CONMEBOL|UEFA|FIFA|MLS|NWSL|WSL|Women's Super League|Copa|Premier League|Champions League|Europa League|La Liga|Serie A|Bundesliga|Ligue 1|FA Cup|EFL|AFCON|Super Eagles|Super Falcons|NPFL|World Cup qualif\w*|striker|midfielder|goalkeeper|Arsenal|Chelsea|Liverpool|Man(?:chester)? (?:United|City)|Tottenham|Real Madrid|Barcelona|PSG|Juventus|Bayern|Grimsby|Colchester)\b/i
     SOCCER_SOURCES = /Football|Soccer|Complete Sports/i
 
     # Sport, sorted by rule rather than by the AI: the NBA is basketball, the NFL
@@ -134,6 +134,8 @@ module Bots
       return "basketball" if text.match?(BASKETBALL) || item.bot_source&.name.to_s.match?(/NBA/)
       return "more" if text.match?(GRIDIRON)
       return "football" if text.match?(SOCCER) || item.bot_source&.name.to_s.match?(SOCCER_SOURCES)
+      # A two-team score in the 50s or more (77-64) is basketball.
+      return "basketball" if text.scan(/\b(\d{2,3})-(\d{2,3})\b/).any? { |a, b| a.to_i >= 50 && b.to_i >= 50 }
       "more"
     end
 
