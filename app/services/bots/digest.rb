@@ -159,7 +159,7 @@ module Bots
 
     BASKETBALL = /\b(?:basketball|NBA|WNBA|NCAA tournament|EuroLeague|March Madness|Final Four|Lakers|Celtics|Warriors|Knicks|Bucks|Nuggets|Thunder|Cavaliers|Heat|Spurs|Mavericks)\b/i
     GRIDIRON = /\b(?:NFL|college football|quarterback|touchdown|Super Bowl|signing day|recruit\w*|gridiron|Clemson|Alabama|Ohio State|Notre Dame|Chiefs|Cowboys|Eagles\s+(?:QB|coach)|Patriots|49ers)\b/i
-    SOCCER = /\b(?:soccer|football club|USWNT|USMNT|Women's National Team|Men's National Team|W Championship|Concacaf|CONMEBOL|UEFA|FIFA|MLS|NWSL|WSL|Women's Super League|Copa|Premier League|Champions League|Europa League|La Liga|Serie A|Bundesliga|Ligue 1|FA Cup|EFL|AFCON|Super Eagles|Super Falcons|NPFL|World Cup qualif\w*|striker|midfielder|goalkeeper|Arsenal|Chelsea|Liverpool|Man(?:chester)? (?:United|City)|Tottenham|Real Madrid|Barcelona|PSG|Juventus|Bayern|Grimsby|Colchester)\b/i
+    SOCCER = /\b(?:soccer|football club|women's football|men's football|Lionesses|World Cup|Euro 20\d\d|Ballon d'Or|USWNT|USMNT|Women's National Team|Men's National Team|W Championship|Concacaf|CONMEBOL|UEFA|FIFA|MLS|NWSL|WSL|Women's Super League|Copa|Premier League|Champions League|Europa League|La Liga|Serie A|Bundesliga|Ligue 1|FA Cup|EFL|AFCON|Super Eagles|Super Falcons|NPFL|World Cup qualif\w*|striker|midfielder|goalkeeper|Arsenal|Chelsea|Liverpool|Man(?:chester)? (?:United|City)|Tottenham|Real Madrid|Barcelona|PSG|Juventus|Bayern|Grimsby|Colchester)\b/i
     SOCCER_SOURCES = /Football|Soccer|Complete Sports|Premier League|Champions League/i
 
     # Sport, sorted by rule rather than by the AI: the NBA is basketball, the NFL
