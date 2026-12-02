@@ -28,11 +28,13 @@ module Bots
         window: 24.hours,
         page: :sports, tag: "Sports Roundup", bot: "sports", topics: [ nil ], per_topic: { nil => 70 }, kicker: "Brethreign Sports",
         sections: [ [ "football", "Football" ], [ "basketball", "Basketball" ], [ "more", "More sport" ] ],
-        local: { "football" => [ nil ] },
+        local: { "football" => [ nil ] }, # then sorted into sections by rule
         brief: "a sports roundup: results, big moments and inspiring stories from football (soccer, including Nigerian and " \
                "African football), basketball and every other sport. 'football' is SOCCER ONLY (Premier League, Champions League, " \
                "AFCON, the Super Eagles...); 'basketball' includes the NBA; 'more' is everything else, INCLUDING American " \
                "football (NFL, college football), cricket, tennis, athletics, F1, rugby, boxing and so on. Aim for a mix of sports. " \
+               "Prefer the biggest leagues, results and moments; skip high-school and minor local news. " \
+               "Write 15 to 18 bullets in total. " \
                "No transfer rumours, betting or gossip."
       }
     }.freeze
@@ -73,6 +75,7 @@ module Bots
       return if items.size < 3
 
       intro, sections = ai_sections(items) || local_sections(items)
+      sections = regroup_sport(sections) if @kind == :sports
       sections = sections.select { |_, bullets| bullets.any? }
       return if sections.empty?
 
@@ -117,6 +120,26 @@ module Bots
       @spec[:topics].flat_map do |topic|
         scope.where(topic: topic).order(published_at: :desc).limit(@spec[:per_topic][topic]).to_a
       end.uniq(&:id)
+    end
+
+    BASKETBALL = /\b(?:basketball|NBA|WNBA|EuroLeague|March Madness|Final Four|Lakers|Celtics|Warriors|Knicks|Bucks|Nuggets|Thunder|Cavaliers|Heat|Spurs|Mavericks)\b/i
+    GRIDIRON = /\b(?:NFL|college football|quarterback|touchdown|Super Bowl|signing day|recruit\w*|gridiron|Clemson|Alabama|Ohio State|Notre Dame|Chiefs|Cowboys|Eagles\s+(?:QB|coach)|Patriots|49ers)\b/i
+    SOCCER = /\b(?:soccer|Premier League|Champions League|Europa League|La Liga|Serie A|Bundesliga|Ligue 1|FA Cup|EFL|AFCON|Super Eagles|Super Falcons|NPFL|World Cup qualif\w*|striker|midfielder|goalkeeper|Arsenal|Chelsea|Liverpool|Man(?:chester)? (?:United|City)|Tottenham|Real Madrid|Barcelona|PSG|Juventus|Bayern|Grimsby|Colchester)\b/i
+    SOCCER_SOURCES = /Football|Soccer|Complete Sports/i
+
+    # Sport, sorted by rule rather than by the AI: the NBA is basketball, the NFL
+    # and college football are "more", soccer is football.
+    def sport_section(item)
+      text = "#{item.title} #{item.summary}"
+      return "basketball" if text.match?(BASKETBALL) || item.bot_source&.name.to_s.match?(/NBA/)
+      return "more" if text.match?(GRIDIRON)
+      return "football" if text.match?(SOCCER) || item.bot_source&.name.to_s.match?(SOCCER_SOURCES)
+      "more"
+    end
+
+    def regroup_sport(sections)
+      bullets = sections.flat_map(&:last)
+      @spec[:sections].map { |key, _| [ key, bullets.select { |_, item| sport_section(item) == key }.first(7) ] }
     end
 
     def ai_sections(items)
