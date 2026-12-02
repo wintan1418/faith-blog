@@ -97,8 +97,11 @@ module Bots
     def ai_sections(items)
       return nil if Ai::Moderation::Client.stub?
 
-      raw = Ai::Moderation::Client.call(system: SYSTEM_PROMPT, user: user_prompt(items), max_tokens: 1400, timeout: 60)
-      data = JSON.parse(raw.to_s[/\{.*\}/m] || "")
+      raw = Ai::Moderation::Client.call(system: SYSTEM_PROMPT, user: user_prompt(items), max_tokens: 1600, timeout: 60)
+      # The client answers with a message ({"content" => [{"type" => "text", "text" => "…"}]}), like the editor reads it.
+      text = Array(raw.is_a?(Hash) ? raw["content"] : nil).find { |c| c["type"] == "text" }&.dig("text").to_s
+      text = raw.to_s if text.empty? && raw.is_a?(String)
+      data = JSON.parse(text[/\{.*\}/m] || "")
       by_id = items.each_with_index.to_h { |item, i| [ i + 1, item ] }
       keys = @spec[:sections].map(&:first)
       sections = @spec[:sections].map do |key, _|

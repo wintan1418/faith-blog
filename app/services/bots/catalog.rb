@@ -71,7 +71,7 @@ module Bots
     ALL = [
       Bot.new(key: "news", name: "Brethreign News", emoji: "📰", icon: "newspaper",
               tagline: "The day's stories from around the world",
-              daily_cap: 300, fresh_for: 2.days, topics: NEWS_TOPICS),
+              daily_cap: 400, fresh_for: 2.days, topics: NEWS_TOPICS),
       Bot.new(key: "sports", name: "Brethreign Sports", emoji: "🏆", icon: "trophy",
               tagline: "Results and big moments across sport",
               daily_cap: 100, fresh_for: 2.days, topics: {}),

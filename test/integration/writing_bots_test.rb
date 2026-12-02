@@ -40,6 +40,8 @@ class WritingBotsTest < ActiveSupport::TestCase
                sections: [ { key: "us", bullets: [ { id: 1, text: "Congress passed the budget." } ] },
                            { key: "nigeria", bullets: [ { id: 2, text: "Lagos opened a new rail line." } ] },
                            { key: "world", bullets: [ { id: 3, text: "Leaders met on climate." }, { id: 99, text: "Made up." } ] } ] }.to_json
+    # As the client really answers: a message with a text part.
+    answer = { "model" => "test", "content" => [ { "type" => "text", "text" => answer } ] }
     travel_to @now + 1.hour do
       post = Ai::Moderation::Client.stub(:stub?, false) do
         Ai::Moderation::Client.stub(:call, answer) { Bots::Digest.post!(:briefing) }
