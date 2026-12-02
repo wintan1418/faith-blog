@@ -1,11 +1,11 @@
 <%# Help spread the word: the Android launch flyers to save and share, and a
     ready message with the member's own invite link. %>
 <% link = @invite_url.presence || "https://brethreign.com/download?ref=invite" %>
-<% message = "Brethreign is now on Google Play and the App Store! 🎉 A kind social and professional network for work, life and faith. Join me: #{link}" %>
+<% message = "Brethreign is now on Android and iPhone (Google Play and the App Store)! 🎉 A kind social and professional network for work, life and faith. Join me: #{link}" %>
 <section class="sa" aria-labelledby="sa-title" data-testid="share-the-app">
   <div class="sa-head">
     <span class="mystic-kicker">Help us spread the word</span>
-    <h2 id="sa-title">Brethreign is now on Google Play 🎉</h2>
+    <h2 id="sa-title">Brethreign is now on Android &amp; iPhone 🎉</h2>
     <p>Share a flyer on your WhatsApp status, Instagram or LinkedIn. Every friend who joins through your link counts as your invite.</p>
   </div>
   <% if current_user.can_invite_by_link? %>
@@ -24,7 +24,7 @@
   <div class="sa-grid">
     <% [ [ "story", "Status & stories" ], [ "portrait", "Instagram & Facebook" ], [ "square", "Feed post" ], [ "landscape", "LinkedIn & X" ] ].each do |name, label| %>
       <figure class="sa-flyer">
-        <img src="/share/android/brethreign-on-google-play-<%= name %>.png" alt="Brethreign is on Google Play flyer (<%= label %>)" loading="lazy">
+        <img src="/share/android/brethreign-on-google-play-<%= name %>.png" alt="Brethreign is on Android and iPhone flyer (<%= label %>)" loading="lazy">
         <figcaption>
           <span><%= label %></span>
           <a href="/share/android/brethreign-on-google-play-<%= name %>.png" download="brethreign-on-google-play-<%= name %>.png" target="_blank" rel="noopener" class="sa-save">Save</a>
