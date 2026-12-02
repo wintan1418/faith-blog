@@ -576,6 +576,7 @@ html body .dl-kicker { margin: 0; font: 800 12px/1 Inter, sans-serif; letter-spa
 html body .dl-card h1 { margin: 12px 0 8px; font-size: clamp(30px, 7vw, 42px); font-weight: 800; color: #fffdf7 !important; }
 html body .dl-lede { margin: 0 auto 22px; max-width: 40ch; color: rgba(255, 253, 247, .85) !important; line-height: 1.5; }
 .dl-buttons { display: grid; gap: 12px; }
+.dl-badges { justify-content: center; margin-top: 6px; }
 html body a.dl-btn, html body a.dl-btn:visited { display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 60px; border-radius: 16px; background: #fffdf7; color: #0b2a1e; text-decoration: none; font-weight: 800; font-size: 19px; }
 .dl-btn span { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.1; }
 .dl-btn small { font-size: 11px; font-weight: 600; letter-spacing: .04em; color: #4a5a53; }
@@ -583,17 +584,29 @@ html body .dl-note { margin: 18px 0 0; font-size: 14px; color: rgba(255, 253, 24
 html body .dl-note a { color: #3cdb9d; font-weight: 700; }
 
 /* "Get the app" (shared/_get_app): always there on the website. */
-.ga-card { margin: 0 0 12px; padding: 14px; border-radius: 18px; background: linear-gradient(150deg, #134a35, #0b2a1e); color: #fffdf7; }
-html body .ga-title { margin: 0 0 10px; font-size: 14px; font-weight: 800; color: #fffdf7 !important; }
-.ga-buttons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-html body a.ga-btn, html body a.ga-btn:visited { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 10px; border-radius: 12px; background: #fffdf7; color: #0b2a1e; text-decoration: none; font-weight: 800; font-size: 13.5px; line-height: 1.05; }
-.ga-btn span { display: flex; flex-direction: column; min-width: 0; }
-.ga-btn small { font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: #4a5a53; }
+.ga-card { margin: 0 0 12px; padding: 16px; border-radius: 18px; background: var(--fc-surface); border: 1px solid var(--fc-line); }
+html body .ga-title { margin: 0; font-size: 15px; font-weight: 800; color: var(--fc-ink) !important; }
+html body .ga-sub { margin: 2px 0 12px; font-size: 12.5px; color: var(--fc-muted) !important; }
 .ga-strip { display: none; }
 @media (max-width: 899px) {
   .ga-card { display: none; }
-  .ga-strip { display: block; margin: 0 0 10px; padding: 8px; border-radius: 16px; background: linear-gradient(150deg, #134a35, #0b2a1e); }
+  .ga-strip { display: block; margin: 0 0 12px; }
+  .ga-strip .sb { justify-content: center; }
 }
+
+/* The official store badges (shared/_store_badges): same height, a gentle lift on hover. */
+.sb { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+html body a.sb-badge, html body a.sb-badge:visited, html body a.sb-badge:hover, html body a.sb-badge:active {
+  display: inline-flex; line-height: 0; border-radius: 9px; background: none !important; text-decoration: none; color: inherit; opacity: 1;
+  transition: transform .18s ease, box-shadow .18s ease; }
+html body a.sb-badge:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(0, 0, 0, .18); }
+html body a.sb-badge:active { transform: translateY(0); box-shadow: 0 3px 8px rgba(0, 0, 0, .16); }
+html body a.sb-badge:focus-visible { outline: 3px solid #3cdb9d; outline-offset: 3px; }
+.sb-badge img { display: block; height: 40px; width: auto; max-width: none; }
+.ga-strip .sb-badge img, .dl-card .sb-badge img { height: 46px; }
+.ga-card .sb { flex-wrap: nowrap; gap: 6px; }
+.ga-card .sb-badge img { height: 35px; }
+@media (prefers-reduced-motion: reduce) { html body a.sb-badge { transition: none; } html body a.sb-badge:hover { transform: none; } }
 
 /* Invite page → Help us spread the word */
 .sa { margin: 0 0 24px; padding: 20px; border-radius: 24px; background: var(--fc-surface); border: 1px solid var(--fc-line); display: grid; gap: 14px; }

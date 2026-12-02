@@ -1,0 +1,9 @@
+<%# The official Google Play and App Store badges, same height, side by side. %>
+<div class="sb<%= " #{local_assigns[:css]}" if local_assigns[:css] %>">
+  <a class="sb-badge" href="<%= AppDownloadsController::PLAY %>" target="_blank" rel="noopener noreferrer" data-testid="get-app-play" aria-label="Get it on Google Play">
+    <img src="/badges/google-play.png" alt="Get it on Google Play" width="564" height="168">
+  </a>
+  <a class="sb-badge" href="<%= AppDownloadsController::APP_STORE %>" target="_blank" rel="noopener noreferrer" data-testid="get-app-ios" aria-label="Download on the App Store">
+    <img src="/badges/app-store.svg" alt="Download on the App Store" width="120" height="40">
+  </a>
+</div>

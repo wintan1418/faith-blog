@@ -18,8 +18,8 @@ class AppDownloadTest < ActionDispatch::IntegrationTest
   test "computers get both buttons" do
     get app_download_path, headers: { "User-Agent" => "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) Chrome/120" }
     assert_response :success
-    assert_select "[data-testid=download-android][href=?]", AppDownloadsController::PLAY
-    assert_select "[data-testid=download-ios][href=?]", AppDownloadsController::APP_STORE
+    assert_select "[data-testid=get-app-play][href=?]", AppDownloadsController::PLAY
+    assert_select "[data-testid=get-app-ios][href=?]", AppDownloadsController::APP_STORE
   end
 
   test "inside the app it says you already have it, with a review link and sharing" do
