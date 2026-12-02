@@ -17,7 +17,7 @@ module Bots
         topics: %w[us nigeria world politics business tech science health],
         per_topic: { "us" => 14, "nigeria" => 14, "world" => 22, "politics" => 10, "business" => 6, "tech" => 6, "science" => 4, "health" => 4 },
         sections: [
-          [ "us", "United States" ], [ "nigeria", "Nigeria" ], [ "world", "Around the world" ], [ "business_tech", "Business, tech and science" ]
+          [ "us", "United States" ], [ "nigeria", "Nigeria & Africa" ], [ "world", "Around the world" ], [ "business_tech", "Business, tech and science" ]
         ],
         local: { "us" => %w[us], "nigeria" => %w[nigeria], "world" => %w[world politics], "business_tech" => %w[business tech science] },
         brief: "a news briefing for a global Christian community: the most important stories, told fairly and without taking sides. " \

@@ -52,7 +52,7 @@ class WritingBotsTest < ActiveSupport::TestCase
       html = post.content.body.to_html
       assert_includes html, "Budget news leads today."
       assert_includes html, "United States"
-      assert_includes html, "Nigeria"
+      assert_includes html, "Nigeria &amp; Africa"
       assert_includes html, %(href="#{@ng.url}")
       assert_not_includes html, "Made up.", "a bullet must point at a real story"
       assert_nil Bots::Digest.post!(:briefing), "not twice within six hours"
