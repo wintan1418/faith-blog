@@ -24,7 +24,7 @@ class GratitudeEntry < ApplicationRecord
                           content: ERB::Util.html_escape(Gratitude.breath_text(entry.day, entry.body)).gsub("\n", "<br>"))
       entry.update!(post: post)
       entry
-    end
+    end.tap { |entry| ShareCardJob.perform_later(entry.post_id) }
   end
 
   private

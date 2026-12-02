@@ -224,6 +224,8 @@ class Post < ApplicationRecord
   after_destroy_commit :revoke_seeds_after_destroy
   # Followers of its series hear about a part once it's public (see SeriesPartAlertJob).
   after_commit :queue_series_part_alert, on: %i[create update]
+  # An Advent "how it went" breath shows the door card (see ShareCardJob).
+  after_create_commit -> { ShareCardJob.perform_later(id) if ShareCardJob.season_breath?(self) }
   # Index the Bible references this breath quotes (scripture pages list them).
   after_commit :sync_scripture_citations, on: %i[create update]
 
