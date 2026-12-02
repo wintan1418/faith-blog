@@ -27,12 +27,14 @@ module Bots
       sports: {
         window: 24.hours,
         page: :sports, tag: "Sports Roundup", bot: "sports", topics: [ nil ], per_topic: { nil => 70 }, kicker: "Brethreign Sports",
-        sections: [ [ "football", "Football" ], [ "basketball", "Basketball" ], [ "more", "More sport" ] ],
+        sections: [ [ "football", "Football: Premier League, Champions League and more" ], [ "basketball", "Basketball" ], [ "more", "More sport" ] ],
         local: { "football" => [ nil ] }, # then sorted into sections by rule
         brief: "a sports roundup: results, big moments and inspiring stories from football (soccer, including Nigerian and " \
                "African football), basketball and every other sport. 'football' is SOCCER ONLY (Premier League, Champions League, " \
                "AFCON, the Super Eagles...); 'basketball' includes the NBA; 'more' is everything else, INCLUDING American " \
                "football (NFL, college football), cricket, tennis, athletics, F1, rugby, boxing and so on. Aim for a mix of sports. " \
+               "Lead with the Premier League and the Champions League (results, standout players, managers), " \
+               "then the other big leagues, the Super Eagles and African football. " \
                "Prefer the biggest leagues, results and moments; skip high-school and minor local news. " \
                "You MUST write at least 15 bullets (up to 18), one per story, from as many different sports as you can. " \
                "No transfer rumours, betting or gossip."
@@ -127,7 +129,7 @@ module Bots
     BASKETBALL = /\b(?:basketball|NBA|WNBA|NCAA tournament|EuroLeague|March Madness|Final Four|Lakers|Celtics|Warriors|Knicks|Bucks|Nuggets|Thunder|Cavaliers|Heat|Spurs|Mavericks)\b/i
     GRIDIRON = /\b(?:NFL|college football|quarterback|touchdown|Super Bowl|signing day|recruit\w*|gridiron|Clemson|Alabama|Ohio State|Notre Dame|Chiefs|Cowboys|Eagles\s+(?:QB|coach)|Patriots|49ers)\b/i
     SOCCER = /\b(?:soccer|football club|USWNT|USMNT|Women's National Team|Men's National Team|W Championship|Concacaf|CONMEBOL|UEFA|FIFA|MLS|NWSL|WSL|Women's Super League|Copa|Premier League|Champions League|Europa League|La Liga|Serie A|Bundesliga|Ligue 1|FA Cup|EFL|AFCON|Super Eagles|Super Falcons|NPFL|World Cup qualif\w*|striker|midfielder|goalkeeper|Arsenal|Chelsea|Liverpool|Man(?:chester)? (?:United|City)|Tottenham|Real Madrid|Barcelona|PSG|Juventus|Bayern|Grimsby|Colchester)\b/i
-    SOCCER_SOURCES = /Football|Soccer|Complete Sports/i
+    SOCCER_SOURCES = /Football|Soccer|Complete Sports|Premier League|Champions League/i
 
     # Sport, sorted by rule rather than by the AI: the NBA is basketball, the NFL
     # and college football are "more", soccer is football.

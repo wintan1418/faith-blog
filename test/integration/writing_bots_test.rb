@@ -85,7 +85,7 @@ class WritingBotsTest < ActiveSupport::TestCase
       assert_equal "Sports Roundup · Thursday 3 December", post.title
       assert_includes post.content.to_plain_text, "Super Eagles name their squad"
       html = post.content.body.to_html
-      football = html[/Football<\/strong><\/div><ul>(.*?)<\/ul>/m, 1].to_s
+      football = html[/Football: Premier League, Champions League and more<\/strong><\/div><ul>(.*?)<\/ul>/m, 1].to_s
       basketball = html[/Basketball<\/strong><\/div><ul>(.*?)<\/ul>/m, 1].to_s
       assert_includes football, "Super Eagles"
       assert_includes basketball, "Lakers", "the NBA goes under Basketball, whatever the AI says"
