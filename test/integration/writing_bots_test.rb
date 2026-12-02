@@ -55,6 +55,11 @@ class WritingBotsTest < ActiveSupport::TestCase
       assert_includes html, "Nigeria &amp; Africa"
       assert_includes html, %(href="#{@ng.url}")
       assert_not_includes html, "Made up.", "a bullet must point at a real story"
+      assert post.images.attached?, "the digest carries its banner"
+      banner = post.images.first
+      assert_equal "image/jpeg", banner.content_type
+      meta = Vips::Image.new_from_buffer(banner.download, "")
+      assert_equal [ 1600, 900 ], [ meta.width, meta.height ]
       assert_nil Bots::Digest.post!(:briefing), "not twice within six hours"
     end
   end

@@ -13,9 +13,9 @@ module Bots
 
     KINDS = {
       briefing: {
-        page: :briefing, tag: "Briefing", bot: "news",
+        page: :briefing, tag: "Briefing", bot: "news", kicker: "Brethreign Briefing",
         topics: %w[us nigeria world politics business tech science health],
-        per_topic: { "us" => 14, "nigeria" => 14, "world" => 22, "politics" => 10, "business" => 6, "tech" => 6, "science" => 4, "health" => 4 },
+        per_topic: { "us" => 20, "nigeria" => 22, "world" => 26, "politics" => 12, "business" => 10, "tech" => 10, "science" => 6, "health" => 4 },
         sections: [
           [ "us", "United States" ], [ "nigeria", "Nigeria & Africa" ], [ "world", "Around the world" ], [ "business_tech", "Business, tech and science" ]
         ],
@@ -25,7 +25,7 @@ module Bots
                "and major international politics; 'business_tech' is business, technology and science."
       },
       sports: {
-        page: :sports, tag: "Sports Roundup", bot: "sports", topics: [ nil ], per_topic: { nil => 50 },
+        page: :sports, tag: "Sports Roundup", bot: "sports", topics: [ nil ], per_topic: { nil => 70 }, kicker: "Brethreign Sports",
         sections: [ [ "football", "Football" ], [ "basketball", "Basketball" ], [ "more", "More sport" ] ],
         local: { "football" => [ nil ] },
         brief: "a sports roundup: results, big moments and inspiring stories from football (soccer, including Nigerian and " \
@@ -42,7 +42,9 @@ module Bots
       that matter most and write one bullet each.
 
       Rules:
-      - 3 to 5 bullets per section; leave a section out if nothing fits it.
+      - 5 to 7 bullets per section (fewer only if there aren't enough good
+        stories); fill every section that has stories, including business,
+        technology and science.
       - One plain, neutral sentence per bullet, at most 200 characters, in your
         own words (no quotes), saying what happened. Facts only, no opinions.
       - Never two bullets about the same story.
@@ -72,7 +74,28 @@ module Bots
       sections = sections.select { |_, bullets| bullets.any? }
       return if sections.empty?
 
-      BotPages.post!(@spec[:page], title: title, html: html(intro, sections), tags: @spec[:tag])
+      post = BotPages.post!(@spec[:page], title: title, html: html(intro, sections), tags: @spec[:tag])
+      attach_pictures(post, sections) if post
+      post
+    end
+
+    # The banner (the top story's photo with the title over it) first, then up
+    # to three more stories' photos. Pictures are a bonus: a failure never
+    # stops the digest.
+    def attach_pictures(post, sections)
+      items = sections.flat_map { |_, bullets| bullets.map(&:last) }.uniq(&:id)
+      with_photo = items.select { |i| i.image_url.present? }
+      lead = with_photo.first || items.first
+      day = @now.in_time_zone(LAGOS).strftime("%A %-d %B")
+      banner = DigestArt.banner(kicker: @spec[:kicker], title: title.split(" · ").first, date: day,
+                                photo_url: lead&.image_url, lead: lead&.title)
+      stamp = @now.in_time_zone(LAGOS).strftime("%Y-%m-%d-%H")
+      post.images.attach(io: StringIO.new(banner), filename: "#{@kind}-#{stamp}.jpg", content_type: "image/jpeg")
+      (with_photo - [ lead ]).first(6).filter_map { |item| DigestArt.photo(item.image_url) }.first(3).each_with_index do |bytes, i|
+        post.images.attach(io: StringIO.new(bytes), filename: "#{@kind}-#{stamp}-#{i + 1}.jpg", content_type: "image/jpeg")
+      end
+    rescue StandardError => e
+      Rails.logger.warn("[Bots::Digest] #{@kind}: pictures skipped (#{e.class}: #{e.message.to_s.first(120)})")
     end
 
     def title
@@ -97,7 +120,7 @@ module Bots
     def ai_sections(items)
       return nil if Ai::Moderation::Client.stub?
 
-      raw = Ai::Moderation::Client.call(system: SYSTEM_PROMPT, user: user_prompt(items), max_tokens: 1600, timeout: 60)
+      raw = Ai::Moderation::Client.call(system: SYSTEM_PROMPT, user: user_prompt(items), max_tokens: 3000, timeout: 90)
       # The client answers with a message ({"content" => [{"type" => "text", "text" => "…"}]}), like the editor reads it.
       text = Array(raw.is_a?(Hash) ? raw["content"] : nil).find { |c| c["type"] == "text" }&.dig("text").to_s
       text = raw.to_s if text.empty? && raw.is_a?(String)
@@ -111,7 +134,7 @@ module Bots
           text = b["text"].to_s.squish.first(240)
           [ text, item ] if item && text.present?
         end
-        [ key, bullets.uniq { |_, item| item.id }.first(5) ]
+        [ key, bullets.uniq { |_, item| item.id }.first(7) ]
       end
       return nil unless keys.any? && sections.sum { |_, b| b.size } >= 3
       [ data["intro"].to_s.squish.first(160).presence, sections ]
@@ -135,7 +158,7 @@ module Bots
       sections = @spec[:sections].map do |key, _|
         topics = @spec[:local][key] || []
         picks = items.select { |i| topics.include?(i.topic) }.sort_by { |i| -i.published_at.to_i }.each_with_object([]) do |item, out|
-          next if out.size >= 4 || Bots::Editor.same_story_as_any?(item.title, titles)
+          next if out.size >= 6 || Bots::Editor.same_story_as_any?(item.title, titles)
           titles << item.title
           out << [ (item.summary.presence || item.title).to_s.squish.first(240), item ]
         end
