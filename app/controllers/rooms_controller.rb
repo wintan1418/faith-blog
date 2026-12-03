@@ -10,7 +10,8 @@ class RoomsController < ApplicationController
 
   def show
     @pagy, @posts = pagy(
-      @room.posts.published.for_cards.recent
+      # Nobody blocked either way (anonymous breaths are never filtered by author).
+      @room.posts.published.without_blocked_authors(current_user&.blocked_user_ids).for_cards.recent
     )
     @is_member = current_user&.room_memberships&.exists?(room: @room)
   end

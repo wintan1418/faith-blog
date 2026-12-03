@@ -69,8 +69,7 @@ class ShareCard
   def reply_candidates
     scope = post.comments.active.moderation_visible.where(flagged: false)
                 .where(user_id: eligible_repliers.select(:id))
-    blocked = sharer ? sharer.blocked_user_ids : []
-    scope = scope.where.not(user_id: blocked) if blocked.any?
+    scope = scope.without_blocked_authors(sharer ? sharer.blocked_user_ids : [])
     scope.includes(:rich_text_content, user: { profile: { avatar_attachment: :blob } })
          .order(likes_count: :desc, created_at: :asc)
          .limit(CANDIDATE_REPLIES * 3)

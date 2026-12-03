@@ -147,7 +147,7 @@ class Post < ApplicationRecord
     { images_attachments: :blob },
     { user: { profile: { avatar_attachment: :blob } } },
     :viewer_like, :reaction_tallies,
-    { quoted_post: [ :user, { page: { logo_attachment: :blob } } ] }, :series,
+    { quoted_post: [ :user, :room, { page: { logo_attachment: :blob } } ] }, :series,
     { page: { logo_attachment: :blob } }
   ].freeze
   scope :for_cards, -> { includes(*CARD_INCLUDES) }
@@ -188,6 +188,26 @@ class Post < ApplicationRecord
   scope :series_listable, -> {
     published.named.where(prayer_status: :not_a_prayer)
              .where("posts.room_id IS NULL OR posts.room_id IN (?)", Room.public_rooms.select(:id))
+  }
+  # Breaths in rooms this viewer may enter: no room, a public room, a private
+  # room they belong to, or their own. Staff see every room (Room#accessible_by?).
+  scope :in_rooms_visible_to, ->(viewer) {
+    if viewer.respond_to?(:admin_or_moderator?) && viewer.admin_or_moderator?
+      all
+    elsif viewer
+      where("posts.room_id IS NULL OR posts.user_id = :viewer OR posts.room_id IN (SELECT rooms.id FROM rooms WHERE rooms.is_public) " \
+            "OR posts.room_id IN (SELECT room_memberships.room_id FROM room_memberships WHERE room_memberships.user_id = :viewer)",
+            viewer: viewer.id)
+    else
+      where("posts.room_id IS NULL OR posts.room_id IN (SELECT rooms.id FROM rooms WHERE rooms.is_public)")
+    end
+  }
+  # Hides breaths by people the viewer has blocked (or who blocked them).
+  # Anonymous breaths are never filtered by who wrote them: dropping one
+  # because of a block would tell the viewer who its author is.
+  scope :without_blocked_authors, ->(blocked_ids) {
+    ids = Array(blocked_ids)
+    ids.empty? ? all : where("posts.anonymous OR posts.user_id NOT IN (?)", ids)
   }
   scope :recent, -> { order(published_at: :desc) }
   scope :popular, -> { order(views_count: :desc) }
@@ -407,8 +427,13 @@ class Post < ApplicationRecord
   # Drafts / scheduled / archived breaths exist only for their author and
   # staff. Everyone else (signed-out included) must get a 404 — never a page
   # that confirms the breath exists.
+  # Breaths in a private room are for that room's members (and staff) only.
   def readable_by?(viewer)
-    live? || author_or_staff?(viewer)
+    (live? && room_accessible_by?(viewer)) || author_or_staff?(viewer)
+  end
+
+  def room_accessible_by?(viewer)
+    room_id.nil? || room.nil? || room.accessible_by?(viewer)
   end
 
   def author_or_staff?(viewer)

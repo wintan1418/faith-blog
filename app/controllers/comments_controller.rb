@@ -168,8 +168,16 @@ class CommentsController < ApplicationController
 
   # No commenting on the breath of someone you've blocked (or who blocked you),
   # nor replying to their comment.
+  #
+  # Except when the author is hidden: an anonymous breath, or its author's
+  # own comments under it ("Anonymous (author)"). Refusing there would tell
+  # anyone who blocks a suspect whether that suspect wrote it, so those
+  # answer exactly as for anyone else.
   def refuse_if_blocked!
-    people = [ @post.user_id, @comment&.user_id ].compact.uniq - [ current_user.id ]
+    people = []
+    people << @post.user_id unless @post.anonymous?
+    people << @comment.user_id if @comment && !@comment.masked_author?
+    people = people.compact.uniq - [ current_user.id ]
     return unless people.any? { |id| MessageBlock.between?(current_user, id) }
 
     message = "You can't comment here."
@@ -231,6 +239,8 @@ class CommentsController < ApplicationController
 
   def mention_replied_to(reply)
     return if @comment.parent_comment_id.nil? || @comment.user.nil? || @comment.user == current_user
+    # "@theirname" on a reply to the masked author would unmask them.
+    return if @comment.masked_author?
 
     handle = "@#{@comment.user.username}"
     text = reply.content.to_plain_text.to_s

@@ -77,7 +77,10 @@ module Seeds
       post = comment.post
       next unless post&.user_id
       own = post.user_id == comment.user_id
-      next if !own && MessageBlock.between?(comment.user_id, post.user_id)
+      blocked = !own && MessageBlock.between?(comment.user_id, post.user_id)
+      # On an anonymous breath the commenter still earns: holding their seeds
+      # back would tell them they'd blocked (or been blocked by) its author.
+      next if blocked && !post.anonymous?
 
       at ||= comment.created_at || Time.current
       context = { post: post, comment_id: comment.id, actor_id: comment.user_id, at: at, notify: notify }
@@ -88,7 +91,7 @@ module Seeds
       if substantial_comment?(comment) && (!own || replying_on_own_breath?(post, comment))
         paid = award(user_id: comment.user_id, kind: "comment", source: comment, **context)
       end
-      next paid if own
+      next paid if own || blocked
 
       already = SeedEvent.exists?(user_id: post.user_id, kind: "comment_received",
                                   post_id: post.id, actor_id: comment.user_id)
@@ -138,7 +141,8 @@ module Seeds
     safely("intercession #{intercession&.id}") do
       post = intercession&.post
       next unless post&.prayer? && intercession.user_id && post.user_id != intercession.user_id
-      next if MessageBlock.between?(intercession.user_id, post.user_id)
+      # Not for an anonymous request: that would reveal a block with its author.
+      next if !post.anonymous? && MessageBlock.between?(intercession.user_id, post.user_id)
 
       award(user_id: intercession.user_id, kind: "intercession", source: intercession,
             at: at || intercession.created_at || Time.current, post: post, actor_id: intercession.user_id,

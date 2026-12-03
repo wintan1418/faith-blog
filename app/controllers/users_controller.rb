@@ -14,6 +14,7 @@ class UsersController < ApplicationController
     end
 
     users = users.where.not(id: current_user.id) if user_signed_in?
+    users = without_blocked(users)
     @pagy, @users = pagy(users, items: 24)
   end
 
@@ -41,15 +42,17 @@ class UsersController < ApplicationController
 
     load_profile_series
     posts    = profile_posts_scope.for_cards.recent.limit(60)
-    reshares = Reshare.where(user: @user).includes(:user, post: Post::CARD_INCLUDES)
-                      .order(created_at: :desc).limit(60)
+    reshares = profile_reshares_scope.includes(:user, post: Post::CARD_INCLUDES)
+                                     .order(created_at: :desc).limit(60)
     @items = FeedItem.merge(posts: posts, reshares: reshares)
     @pagy, @items = pagy_array(@items, items: 20)
     @posts = @items.map(&:post) # back-compat for any partials still using @posts
   end
 
   def posts
-    @profile_private = !profile_visible_to_viewer?(@user)
+    # Same rule as the profile page: private, or blocked either way, shows no breaths.
+    @blocked = user_signed_in? && current_user.blocked_user_ids.include?(@user.id)
+    @profile_private = !profile_visible_to_viewer?(@user) || @blocked
     scope = @profile_private ? @user.posts.none : profile_posts_scope
     @pagy, @posts = pagy(scope.for_cards.recent)
     @tab = "breaths"
@@ -84,7 +87,7 @@ class UsersController < ApplicationController
     end
 
     if query.length >= 1
-      users = User.active.includes(:profile)
+      users = without_blocked(User.active.includes(:profile))
                   .where("username ILIKE ?", "%#{query}%")
                   .order(:username)
                   .limit(10)
@@ -124,15 +127,15 @@ class UsersController < ApplicationController
   end
 
   def followers
-    return redirect_private_profile unless profile_visible_to_viewer?(@user)
+    return redirect_private_profile unless profile_visible_to_viewer?(@user) && !blocked_with?(@user)
 
-    @pagy, @users = pagy(@user.followers.includes(:profile), items: 24)
+    @pagy, @users = pagy(without_blocked(@user.followers.includes(:profile)), items: 24)
   end
 
   def following
-    return redirect_private_profile unless profile_visible_to_viewer?(@user)
+    return redirect_private_profile unless profile_visible_to_viewer?(@user) && !blocked_with?(@user)
 
-    @pagy, @users = pagy(@user.following.includes(:profile), items: 24)
+    @pagy, @users = pagy(without_blocked(@user.following.includes(:profile)), items: 24)
   end
 
   private
@@ -141,6 +144,16 @@ class UsersController < ApplicationController
     # Usernames keep their capitals ("Victoria"), but links and @mentions often arrive lower-case.
     @user = User.find_by(username: params[:username]) ||
             User.where("LOWER(username) = ?", params[:username].to_s.downcase).first!
+  end
+
+  def blocked_with?(user)
+    user_signed_in? && current_user.blocked_user_ids.include?(user.id)
+  end
+
+  # Members the viewer blocked (or who blocked them) leave every list.
+  def without_blocked(users)
+    blocked = user_signed_in? ? current_user.blocked_user_ids : []
+    blocked.any? ? users.where.not(id: blocked) : users
   end
 
   def redirect_private_profile
@@ -153,8 +166,18 @@ class UsersController < ApplicationController
   # profile — that would unmask them. The author still sees their own.
   def profile_posts_scope
     # Posts written as a page belong to the page, not the writer's profile.
-    scope = @user.posts.published.personal
+    scope = @user.posts.published.personal.in_rooms_visible_to(current_user)
     user_signed_in? && current_user == @user ? scope : scope.where(anonymous: false)
+  end
+
+  # Reposts on a profile: only of breaths this viewer could read on their own
+  # (live, approved, in a room they may enter) and not by someone they've
+  # blocked. A breath its author drafted or archived leaves every profile
+  # that reposted it. Anonymous breaths are never filtered by their author.
+  def profile_reshares_scope
+    readable = Post.published.in_rooms_visible_to(current_user)
+                   .without_blocked_authors(user_signed_in? ? current_user.blocked_user_ids : [])
+    Reshare.where(user: @user).where(post_id: readable.select(:id))
   end
 
   # The "Series" row above the breaths: series with a part this viewer may

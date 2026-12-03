@@ -43,14 +43,14 @@ class FeedController < ApplicationController
   # the page on screen was built) that this member hasn't seen, plus up to
   # three of their authors' faces. Same rules as the feed: published and
   # approved only, nobody blocked, and anonymous posts are counted but never
-  # show their author. The page asks on load, when the app comes back to the
-  # front, and when a live "post arrived" marker comes in.
+  # show their author (nor are they left out because of a block, which would
+  # give the author away). The page asks on load, when the app comes back to
+  # the front, and when a live "post arrived" marker comes in.
   def new_posts
     since = [ param_time(:since), current_user.feed_seen_at ].compact.max
     if since
       scope = Post.published.where("posts.published_at > ?", since).where.not(user_id: current_user.id)
-      blocked = current_user.blocked_user_ids
-      scope = scope.where.not(user_id: blocked) if blocked.any?
+                  .in_rooms_visible_to(current_user).without_blocked_authors(current_user.blocked_user_ids)
       @new_posts_count = scope.count
       author_ids = scope.named.personal.reorder(published_at: :desc).limit(30).pluck(:user_id).uniq.first(3)
       authors = User.includes(profile: { avatar_attachment: :blob }).where(id: author_ids).index_by(&:id)
@@ -136,10 +136,14 @@ class FeedController < ApplicationController
   # the New posts pill. FeedMix spreads out runs from one author.
   def paged_feed(posts:, reshares: nil, keep_order: false, fresh_after: nil, bot_items: nil)
     # Nothing from people you've blocked (or who blocked you), nor their reposts.
+    # Anonymous breaths stay: leaving one out because of a block would tell
+    # the blocker who wrote it (Post.without_blocked_authors).
     if (blocked = current_user.blocked_user_ids).any?
-      posts = posts.where.not(user_id: blocked)
-      reshares = reshares.where.not(user_id: blocked).where.not(post_id: Post.where(user_id: blocked).select(:id)) if reshares
+      posts = posts.without_blocked_authors(blocked)
+      reshares = reshares.where.not(user_id: blocked).where.not(post_id: Post.named.where(user_id: blocked).select(:id)) if reshares
     end
+    # Nothing from private rooms the viewer isn't in.
+    posts = posts.in_rooms_visible_to(current_user)
     posts = posts.where(published_at: ..feed_as_of)
     # A Page's post is the Page speaking: it takes turns as the Page, not as the member who runs it
     # (otherwise every bot Page and the official Page share one founder's turns and sink).
@@ -147,7 +151,9 @@ class FeedController < ApplicationController
                    .map { |id, published_at, created_at, user_id, page_id| { kind: :post, id: id, at: published_at || created_at, author_id: FeedMix.author_key(user_id, page_id) } }
     if reshares
       # A repost is grouped with the author of the post it shares: that's whose words fill the card.
-      entries += reshares.where(created_at: ..feed_as_of).joins(:post).limit(RESHARES_BUFFER)
+      # Only reposts of breaths the viewer may read (not drafted, archived, held, or in a closed room).
+      entries += reshares.where(created_at: ..feed_as_of).joins(:post)
+                         .merge(Post.published.in_rooms_visible_to(current_user)).limit(RESHARES_BUFFER)
                          .pluck("reshares.id", "reshares.created_at", "posts.user_id")
                          .map { |id, at, user_id| { kind: :reshare, id: id, at: at, author_id: user_id } }
     end
@@ -272,9 +278,8 @@ class FeedController < ApplicationController
   end
 
   def feed_posts_scope
-    scope = Post.published.includes(feed_post_includes)
-    blocked = current_user.blocked_user_ids
-    blocked.any? ? scope.where.not(user_id: blocked) : scope
+    Post.published.includes(feed_post_includes).in_rooms_visible_to(current_user)
+        .without_blocked_authors(current_user.blocked_user_ids)
   end
 
   def feed_post_includes
@@ -411,14 +416,16 @@ class FeedController < ApplicationController
           .limit(4).pluck(:id)
     end
     @trending_breaths = load_by_ids(Post.includes(:user, :room), trending_ids)
-    # The sidebar lists are shared by everyone (cached); drop blocked people per viewer.
-    if (blocked = current_user.blocked_user_ids).any?
-      @trending_breaths = @trending_breaths.reject { |post| blocked.include?(post.user_id) }
-      @open_prayer_requests = @open_prayer_requests.reject { |post| blocked.include?(post.user_id) }
-    end
+    # The sidebar lists are shared by everyone (cached); drop blocked people
+    # (never by an anonymous breath's hidden author) and closed rooms per viewer.
+    blocked = current_user.blocked_user_ids
+    hidden = ->(post) { (!post.anonymous? && blocked.include?(post.user_id)) || !post.room_accessible_by?(current_user) }
+    @trending_breaths = @trending_breaths.reject(&hidden)
+    @open_prayer_requests = @open_prayer_requests.reject(&hidden)
 
     following_ids = current_user.following.pluck(:id) << current_user.id
-    active_author_ids = Post.published
+    # Named breaths only: an anonymous one mustn't make its author "active".
+    active_author_ids = Post.published.named
                             .where(published_at: 30.days.ago..)
                             .where.not(user_id: following_ids + current_user.blocked_user_ids)
                             .group(:user_id)

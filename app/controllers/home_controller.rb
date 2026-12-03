@@ -15,7 +15,7 @@ class HomeController < ApplicationController
       @rooms = Room.public_rooms.ordered.limit(8)
       @featured_rooms = @rooms.first(4)
       # Same author mix as the signed-in feed, so one busy author can't fill the guest view.
-      recent = Post.published.recent.limit(200).pluck(:id, :published_at, :user_id, :page_id)
+      recent = Post.published.in_rooms_visible_to(nil).recent.limit(200).pluck(:id, :published_at, :user_id, :page_id)
       entries = recent.map { |id, at, uid, page_id| { kind: :post, id: id, at: at, author_id: FeedMix.author_key(uid, page_id) } }
       ids = FeedMix.call(entries, seed: "guest:#{Date.current}").first(8).map { |e| e[:id] }
       @posts = Post.where(id: ids).includes(:user, :room, :tags).index_by(&:id).values_at(*ids).compact
@@ -24,7 +24,7 @@ class HomeController < ApplicationController
                           .includes(:user, :room)
                           .recent
                           .limit(3)
-      @trending_posts = Post.published
+      @trending_posts = Post.published.in_rooms_visible_to(nil)
                             .includes(:user, :room)
                             .order(Arel.sql("(likes_count * 2 + comments_count * 3 + views_count * 0.1) DESC"))
                             .limit(4)

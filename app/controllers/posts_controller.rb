@@ -19,7 +19,7 @@ class PostsController < ApplicationController
     return redirect_to(feed_path) if request.format.html?
 
     @pagy, @posts = pagy(
-      Post.published.for_cards.recent
+      Post.published.in_rooms_visible_to(current_user).for_cards.recent
     )
   end
 
@@ -169,6 +169,11 @@ class PostsController < ApplicationController
     was_live = @post.published?
     schedule_or_publish(attrs) unless was_live
     @post.assign_attributes(attrs)
+    # The same gates as create, for whatever the edit changes: no moving a
+    # breath into a private room you're not in, no quoting a breath you
+    # can't see (or your own).
+    @post.room_id = @post.room_id_was if @post.room_id_changed? && @post.room && !@post.room.accessible_by?(current_user)
+    sanitize_quoted_post!(@post) if @post.quoted_post_id_changed?
     series_error = assign_series_choice(@post)
 
     if series_error.nil? && @post.save
