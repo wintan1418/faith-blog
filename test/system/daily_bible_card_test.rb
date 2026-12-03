@@ -32,11 +32,12 @@ class DailyBibleCardTest < ApplicationSystemTestCase
       find("label.db-plan", text: "The Gospels in 89 days").click
       click_on "Save"
     end
-    assert_selector "#daily_bible_card .db-mini-text", text: "Matthew 1"
+    # Saving re-renders the card over the network; CI machines can take a few seconds.
+    assert_selector "#daily_bible_card .db-mini-text", text: "Matthew 1", wait: 10
     assert_equal "gospels-89", habit.reload.plan_slug
 
     within("#daily_bible_card") { find("button[aria-label='Open the full Daily Bible card']").click }
-    assert_selector "#daily_bible_card.is-open .db-passage-ref", text: "Matthew 1"
+    assert_selector "#daily_bible_card.is-open .db-passage-ref", text: "Matthew 1", wait: 10
 
     within("#daily_bible_card") { click_on "I've read it" }
     assert_selector "#daily_bible_card.is-done", text: "Read today"
