@@ -356,12 +356,16 @@ class Notification < ApplicationRecord
   # actor, so every copy — in-app, email, push — reads "Someone".
   # (Bulk insert_all paths call Notification.anonymous_actor_id_for directly.)
   def conceal_anonymous_author
-    return if actor_id.nil?
+    self.actor = nil if concealed_anonymous_author?
+  end
+
+  def concealed_anonymous_author?
+    return false if actor_id.nil?
 
     post = underlying_post
-    self.actor = nil if post&.anonymous? && post.user_id == actor_id
+    post.present? && post.anonymous? && post.user_id == actor_id
   rescue StandardError
-    nil
+    false
   end
 
   def deliver_email_notification
@@ -404,6 +408,10 @@ class Notification < ApplicationRecord
   def not_between_blocked_members
     return if actor_id.blank? || user_id.blank? || actor_id == user_id
     return unless SOCIAL_TYPES.include?(notification_type.to_s)
+    # The hidden author of an anonymous breath acts as "Someone" (see
+    # conceal_anonymous_author). Holding their alert back because of a block
+    # would tell the recipient who wrote it, so it goes like anyone's would.
+    return if concealed_anonymous_author?
 
     errors.add(:base, "blocked") if MessageBlock.between?(user_id, actor_id)
   end
