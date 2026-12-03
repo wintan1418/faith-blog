@@ -43,7 +43,7 @@
 </div>
 
 <%
-  more_from_author = post.user.posts.published.personal.named
+  more_from_author = post.user.posts.published.personal.named.in_rooms_visible_to(current_user)
                           .where.not(id: post.id)
                           .recent
                           .limit(3)

@@ -138,8 +138,15 @@ module Mentionable
   def create_everyone_notifications(user_ids, actor, scope: "room")
     return if user_ids.blank?
 
-    # insert_all skips Notification callbacks, so hide an anonymous author here.
-    actor_id = Notification.anonymous_actor_id_for(self, actor.id)
+    # insert_all skips Notification callbacks, so hide an anonymous author here
+    # (a breath's, or the masked author's comment under their anonymous breath)…
+    actor_id = Notification.anonymous_actor_id_for(is_a?(Post) ? self : try(:post), actor.id)
+    # …and apply its block rule: nobody blocked either way is pinged. Except
+    # when the actor is hidden: skipping people they'd blocked would tell
+    # those people who wrote it (as Notification#not_between_blocked_members).
+    user_ids -= actor.blocked_user_ids unless actor_id.nil?
+    return if user_ids.blank?
+
     rows = user_ids.map do |uid|
       {
         user_id:           uid,

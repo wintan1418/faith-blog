@@ -61,8 +61,21 @@ class Comment < ApplicationRecord
     scope = moderator ? all : moderation_visible.or(where(user_id: viewer.id))
     # Comments from people you've blocked (or who blocked you) are hidden.
     blocked = viewer.respond_to?(:blocked_user_ids) ? viewer.blocked_user_ids : []
-    blocked.any? ? scope.where.not(user_id: blocked) : scope
+    scope.without_blocked_authors(blocked)
   end
+
+  # SQL: this comment is the hidden author of an anonymous breath speaking
+  # under it (shown as "Anonymous (author)").
+  MASKED_AUTHOR_SQL = "EXISTS (SELECT 1 FROM posts masked_posts WHERE masked_posts.id = comments.post_id " \
+                      "AND masked_posts.anonymous AND masked_posts.user_id = comments.user_id)"
+
+  # Drops comments by blocked people, except the masked author's own
+  # comments under their anonymous breath: hiding those only from people
+  # they've blocked would tell them who wrote the breath.
+  scope :without_blocked_authors, ->(blocked_ids) {
+    ids = Array(blocked_ids)
+    ids.empty? ? all : where("comments.user_id NOT IN (?) OR #{MASKED_AUTHOR_SQL}", ids)
+  }
 
   # Instance methods
   def soft_delete!
@@ -120,6 +133,12 @@ class Comment < ApplicationRecord
 
   def held_for_review?
     moderation_pending_review? || moderation_blocked?
+  end
+
+  # Written by the hidden author of the anonymous breath it sits under, so it
+  # shows as "Anonymous (author)" and must never be treated as theirs by name.
+  def masked_author?
+    post.present? && post.anonymous? && user_id == post.user_id
   end
 
   def visible_to?(viewer)

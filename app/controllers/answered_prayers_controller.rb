@@ -6,6 +6,7 @@
 class AnsweredPrayersController < ApplicationController
   def index
     scope = Post.published
+                .in_rooms_visible_to(current_user)
                 .answered_prayers
                 .where.not(prayer_answered_at: nil)
                 .for_cards
