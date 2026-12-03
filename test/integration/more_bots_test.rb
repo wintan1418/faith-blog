@@ -41,8 +41,9 @@ class MoreBotsTest < ActiveSupport::TestCase
     end
   end
 
-  test "every Style Notes and Wanderlist photo is freely licensed and credited" do
-    (StyleNotes.entries + Wanderlist.entries).filter_map { |e| e["image"] }.each do |img|
+  test "every bot photo is freely licensed and credited" do
+    photos = (DidYouKnow.entries + StyleNotes.entries + Wanderlist.entries + AroundTheWorld.events).filter_map { |e| e["image"] }
+    photos.each do |img|
       assert img["url"].to_s.start_with?("https://upload.wikimedia.org/"), img["url"]
       assert img["page"].to_s.start_with?("https://commons.wikimedia.org/"), img["page"]
       assert img["author"].present?, img["page"]
@@ -57,7 +58,7 @@ class MoreBotsTest < ActiveSupport::TestCase
                            "author" => "Jane Doe", "license" => "CC BY-SA 4.0" } }
     png = file_fixture_png
     StyleNotes.stub(:entries, [ entry ]) do
-      StyleNotes.stub(:download, ->(_url) { StringIO.new(png) }) do
+      BotPhotos.stub(:download, ->(_url) { StringIO.new(png) }) do
         post = StyleNotes.post!
         assert post.images.attached?
         assert_includes post.content.to_plain_text, "Photo: Jane Doe, CC BY-SA 4.0, via Wikimedia Commons"
@@ -77,7 +78,7 @@ class MoreBotsTest < ActiveSupport::TestCase
 
   test "the list bots post the next entry once a day, with the source link" do
     no_photos = ->(_url) { raise "no network in tests" }
-    StyleNotes.stub(:download, no_photos) { Wanderlist.stub(:download, no_photos) { list_bots_round } }
+    BotPhotos.stub(:download, no_photos) { list_bots_round }
   end
 
   def file_fixture_png = Base64.decode64("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==")
@@ -96,10 +97,20 @@ class MoreBotsTest < ActiveSupport::TestCase
 
   test "Around the World posts the week ahead once" do
     monday = Date.new(2026, 12, 21)
-    post = AroundTheWorld.post!(monday)
-    assert_equal "aroundtheworld", post.page.handle
-    assert_match(/This week around the world/, post.title)
-    assert_nil AroundTheWorld.post!(monday)
+    img = { "url" => "https://upload.wikimedia.org/x/fest.jpg", "page" => "https://commons.wikimedia.org/wiki/File:Fest.jpg", "author" => "A. Photographer", "license" => "CC BY 4.0" }
+    week = [ { "name" => "Feast A", "starts" => "2026-12-21", "ends" => "2026-12-21", "place" => "Rome", "what" => "A feast.", "source_url" => "https://example.org", "source_name" => "Org", "image" => img },
+             { "name" => "Fair B", "starts" => "2026-12-23", "ends" => "2026-12-24", "place" => "Accra", "what" => "A fair.", "source_url" => "https://example.org", "source_name" => "Org" } ]
+    AroundTheWorld.stub(:week, week) do
+      BotPhotos.stub(:download, ->(_url) { StringIO.new(file_fixture_png) }) do
+        post = AroundTheWorld.post!(monday)
+        assert_equal "aroundtheworld", post.page.handle
+        assert_match(/This week around the world/, post.title)
+        assert_equal 1, post.images.count
+        assert_includes post.content.to_plain_text, "Photo: A. Photographer, CC BY 4.0"
+        assert_nil AroundTheWorld.post!(monday)
+      end
+    end
+    assert_operator AroundTheWorld.week(monday).size, :>=, 2
   end
 
   test "Documentary Club skips unsuitable films and posts a family-friendly one" do

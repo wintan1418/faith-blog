@@ -5,6 +5,7 @@
 module AroundTheWorld
   TAG = "Around the World"
   LAGOS = "Africa/Lagos"
+  PHOTOS = 4 # the week's first few events that have a photo
   KIND_LABELS = { "holiday" => "Holiday", "festival" => "Festival", "faith" => "Faith", "sport" => "Sport",
                   "culture" => "Culture", "science" => "Sky and science", "awareness" => "World day" }.freeze
 
@@ -44,6 +45,9 @@ module AroundTheWorld
     list = week(today)
     return if list.size < 2
 
-    BotPages.post!(:events, title: title, html: html(list), tags: TAG)
+    photos = list.filter_map { |e| e["image"] }.first(PHOTOS)
+    post = BotPages.post!(:events, title: title, html: html(list) + BotPhotos.credit(photos), tags: TAG)
+    BotPhotos.attach(post, photos) if post
+    post
   end
 end

@@ -5,9 +5,7 @@
 # again after the last; at most once a day. Each bot defines PAGE, TAG, FILE,
 # title_for(entry) and html(entry). An entry may carry an `image` (a freely
 # licensed Wikimedia Commons photo: url, page, author, license); it is attached
-# to the post and credited at the bottom.
-require "open-uri"
-
+# to the post and credited at the bottom (BotPhotos).
 module RotatingBot
   def entries = @entries ||= YAML.load_file(Rails.root.join("config", self::FILE)).freeze
 
@@ -27,28 +25,10 @@ module RotatingBot
     return if posted_today? || entries.empty?
 
     entry = next_entry
-    post = BotPages.post!(self::PAGE, title: title_for(entry), html: html(entry) + photo_credit(entry), tags: self::TAG)
-    attach_image(post, entry) if post
+    post = BotPages.post!(self::PAGE, title: title_for(entry), html: html(entry) + BotPhotos.credit(entry["image"]), tags: self::TAG)
+    BotPhotos.attach(post, entry["image"]) if post
     post
   end
-
-  def photo_credit(e)
-    img = e["image"] or return ""
-    link = %(<a href="#{esc(img['page'])}">Wikimedia Commons</a>)
-    "#{br}<div><em>Photo: #{esc(img['author'])}, #{esc(img['license'])}, via #{link}</em></div>"
-  end
-
-  def attach_image(post, e)
-    url = e.dig("image", "url").presence or return
-    io = download(url)
-    ext = File.extname(URI.parse(url).path).downcase.presence || ".jpg"
-    type = { ".png" => "image/png", ".webp" => "image/webp" }.fetch(ext, "image/jpeg")
-    post.images.attach(io: io, filename: "photo#{ext}", content_type: type)
-  rescue StandardError => e
-    Rails.logger.warn("[#{name}] photo: #{e.class} #{e.message}")
-  end
-
-  def download(url) = URI.parse(url).open("User-Agent" => "BrethreignBot/1.0 (https://brethreign.com)", read_timeout: 15)
 
   def esc(text) = ERB::Util.html_escape(text.to_s.squish)
   def br = "<div><br></div>"
