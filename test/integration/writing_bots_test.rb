@@ -125,6 +125,25 @@ class WritingBotsTest < ActiveSupport::TestCase
     end
   end
 
+  test "the 3pm and 7:30pm rounds only carry what's new since the last briefing, and wait four hours" do
+    news!
+    travel_to(@now + 1.hour) { assert_equal "Morning briefing · Thursday 3 December", Bots::Digest.post!(:briefing).title }
+
+    @now = Time.zone.local(2026, 12, 3, 14, 0)
+    item("news", "us", "Senate confirms the new judge", "NPR National")
+    item("news", "nigeria", "Abuja hosts a trade fair", "Premium Times")
+    item("news", "world", "A new space telescope launches", "BBC News")
+    travel_to(Time.zone.local(2026, 12, 3, 9, 0)) { assert_nil Bots::Digest.post!(:briefing), "too soon after the morning" }
+    travel_to Time.zone.local(2026, 12, 3, 15, 0) do
+      post = Bots::Digest.post!(:briefing)
+      assert_equal "Afternoon briefing · Thursday 3 December", post.title
+      html = post.content.body.to_html
+      assert_includes html, "Senate confirms the new judge"
+      assert_not_includes html, "Congress passes the budget bill"
+    end
+    travel_to(Time.zone.local(2026, 12, 3, 19, 30)) { assert_nil Bots::Digest.post!(:briefing), "nothing new since 3pm" }
+  end
+
   test "the job runs each bot" do
     travel_to Time.zone.local(2026, 12, 4, 8) do
       assert_difference -> { Post.count }, 1 do

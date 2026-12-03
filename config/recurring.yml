@@ -60,20 +60,32 @@ production:
     class: DailyTopicJob
     schedule: every day at 10am Africa/Lagos
 
-  # The writing bots: Brethreign Briefing (news digest, morning and evening),
+  # The writing bots: Brethreign Briefing and Sports Roundup (morning, 3pm and 7:30pm),
   # Sports Roundup and Wordsmith (a word a day).
   briefing_morning:
     class: BotWriterJob
     args: [ "briefing" ]
     schedule: every day at 7am Africa/Lagos
+  briefing_afternoon:
+    class: BotWriterJob
+    args: [ "briefing" ]
+    schedule: every day at 3pm Africa/Lagos
   briefing_evening:
     class: BotWriterJob
     args: [ "briefing" ]
-    schedule: every day at 7pm Africa/Lagos
+    schedule: "30 19 * * * Africa/Lagos"
   sports_roundup:
     class: BotWriterJob
     args: [ "sports" ]
     schedule: every day at 9am Africa/Lagos
+  sports_afternoon:
+    class: BotWriterJob
+    args: [ "sports" ]
+    schedule: every day at 3pm Africa/Lagos
+  sports_evening:
+    class: BotWriterJob
+    args: [ "sports" ]
+    schedule: "30 19 * * * Africa/Lagos"
   wordsmith:
     class: BotWriterJob
     args: [ "words" ]

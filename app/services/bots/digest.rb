@@ -9,6 +9,8 @@ module Bots
   class Digest
     TASK_MARKER = "[TASK:BOT_DIGEST]"
     WINDOW = 14.hours
+    # Never two digests of one kind within this gap (rounds: morning, 3pm, 7:30pm).
+    MIN_GAP = 4.hours
     LAGOS = "Africa/Lagos"
 
     KINDS = {
@@ -110,20 +112,28 @@ module Bots
 
     def title
       day = @now.in_time_zone(LAGOS).strftime("%A %-d %B")
-      return "Sports Roundup · #{day}" if @kind == :sports
-      "#{@now.in_time_zone(LAGOS).hour < 12 ? 'Morning' : 'Evening'} briefing · #{day}"
+      hour = @now.in_time_zone(LAGOS).hour
+      part = if hour < 12 then "Morning" elsif hour < 17 then "Afternoon" else "Evening" end
+      return (part == "Morning" ? "Sports Roundup · #{day}" : "#{part} Sports Roundup · #{day}") if @kind == :sports
+      "#{part} briefing · #{day}"
     end
 
     private
 
+    def last_posted_at
+      Post.joins(:tags).where(tags: { name: @spec[:tag].downcase }).maximum(:created_at)
+    end
+
     def recently_posted?
-      Post.joins(:tags).where(tags: { name: @spec[:tag].downcase }).where(created_at: (@now - 6.hours)..).exists?
+      Post.joins(:tags).where(tags: { name: @spec[:tag].downcase }).where(created_at: (@now - MIN_GAP)..).exists?
     end
 
     PER_SOURCE = 12 # so one busy outlet can't crowd out the rest
 
     def candidates
-      scope = BotItem.live.where(bot: @spec[:bot], published_at: (@now - (@spec[:window] || WINDOW))..@now)
+      # Only what's new since this kind's last digest, so the 3pm and 7:30pm rounds never repeat the morning.
+      from = [ @now - (@spec[:window] || WINDOW), last_posted_at ].compact.max
+      scope = BotItem.live.where(bot: @spec[:bot], published_at: from..@now)
       @spec[:topics].flat_map do |topic|
         pool = scope.where(topic: topic).order(published_at: :desc).limit(400).to_a
         pool.group_by(&:bot_source_id).flat_map { |_, items| items.first(PER_SOURCE) }
