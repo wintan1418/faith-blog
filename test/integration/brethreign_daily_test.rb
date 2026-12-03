@@ -13,9 +13,12 @@ class BrethreignDailyTest < ActionDispatch::IntegrationTest
     assert_operator BrethreignDaily.entries.size, :>=, 30
     BrethreignDaily.entries.each do |e|
       assert e["strike"].present? && e["keep"].present?, e.inspect
-      assert_operator e["strike"].length, :<=, 20, e["strike"]
+      assert_operator e["strike"].length, :<=, 15, e["strike"]
       assert_operator e["keep"].length, :<=, 22, e["keep"]
       assert_operator e["lead"].to_s.length, :<=, 24, e["lead"]
+    end
+    BrethreignDaily.entries.each_index do |i|
+      assert BrethreignDaily.flyer_path(i).exist?, "line #{i + 1} has no flyer: run bin/rails brethreign_daily:flyers"
     end
     titles = BrethreignDaily.entries.map { |e| BrethreignDaily.title_for(e) }
     assert_equal titles.size, titles.uniq.size
@@ -40,9 +43,17 @@ class BrethreignDailyTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "the flyer is a 1080x1350 picture" do
-    jpg = BrandFlyer.render(lead: "Not", strike: "the comment wars.", keep: "Kind words.", date: Date.new(2026, 12, 3))
-    img = Vips::Image.new_from_buffer(jpg, "")
-    assert_equal [ 1080, 1350 ], [ img.width, img.height ]
+  test "every flyer is a 1080x1350 picture" do
+    BrethreignDaily.entries.each_index do |i|
+      img = Vips::Image.new_from_file(BrethreignDaily.flyer_path(i).to_s)
+      assert_equal [ 1080, 1350 ], [ img.width, img.height ], "flyer #{i + 1}"
+    end
+  end
+
+  test "a line without its flyer is never posted" do
+    BrethreignDaily.stub(:flyer_path, ->(_i) { Pathname.new("/nonexistent.jpg") }) do
+      assert_nil BrethreignDaily.post!
+    end
+    assert_equal 0, BrethreignDaily.posts.count
   end
 end

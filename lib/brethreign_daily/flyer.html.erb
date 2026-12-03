@@ -1,0 +1,203 @@
+<%# The Life Scroll flyer for Brethreign Daily (1080x1350). Rendered by bin/rails brethreign_daily:flyers. %>
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face { font-family: "Fraunces"; src: url("<%= root %>/vendor/fonts/Fraunces-Bold.ttf"); font-weight: 700; }
+@font-face { font-family: "FrauncesI"; src: url("<%= root %>/vendor/fonts/Fraunces-Italic.ttf"); }
+@font-face { font-family: "Author"; src: url("<%= root %>/app/assets/fonts/br-author-normal-700.woff2"); font-weight: 700; }
+@font-face { font-family: "Sora"; src: url("<%= root %>/app/assets/fonts/br-sora-variable-latin.woff2"); font-weight: 100 800; }
+
+:root {
+  --space: #07120d; --warmth: #f5f1e6; --breathe: #3cdb9d; --reign: #0d6a4b; --truth: #d4af59;
+  --ink: #2a1a0b; --rubric: #9c2a1c;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1080px; height: 1350px; overflow: hidden; }
+body {
+  background:
+    radial-gradient(620px 520px at 540px 640px, rgba(60,219,157,.16), transparent 70%),
+    radial-gradient(900px 600px at 540px 1350px, rgba(212,175,89,.10), transparent 70%),
+    var(--space);
+  font-family: "Sora", sans-serif; color: var(--warmth); position: relative;
+}
+.grain { position: absolute; inset: 0; opacity: .22; mix-blend-mode: overlay; }
+
+/* Header */
+.top { position: absolute; left: 80px; right: 80px; top: 64px; display: flex; align-items: center; justify-content: space-between; }
+.brand { display: flex; align-items: center; gap: 16px; font-family: "Author"; font-weight: 700; font-size: 38px; letter-spacing: -.01em; }
+.brand svg { width: 52px; height: 52px; }
+.kicker { font-family: "Sora"; font-weight: 700; font-size: 20px; letter-spacing: .32em; color: var(--truth); }
+
+/* Stage */
+.stage { position: absolute; left: 50%; top: 146px; width: 560px; margin-left: -280px; transform: rotate(-3.5deg); transform-origin: 50% 40%; }
+.phone {
+  position: relative; width: 560px; height: 850px; border-radius: 84px; padding: 16px;
+  background: linear-gradient(145deg, #3b4a43 0%, #121a16 22%, #0a0f0d 60%, #2c3832 100%);
+  box-shadow: 0 0 0 2px #56665e inset, 0 2px 0 3px #0b100e, 0 60px 120px rgba(0,0,0,.65), 0 20px 40px rgba(0,0,0,.45), 0 0 120px rgba(60,219,157,.10);
+}
+.btn { position: absolute; width: 6px; border-radius: 3px; background: linear-gradient(90deg, #2a3530, #55655d); }
+.btn.a { left: -5px; top: 190px; height: 70px; } .btn.b { left: -5px; top: 280px; height: 110px; } .btn.c { right: -5px; top: 250px; height: 150px; }
+
+.screen { position: relative; width: 100%; height: 100%; border-radius: 68px; overflow: hidden; background: #e8d5ac; }
+.island { position: absolute; top: 18px; left: 50%; width: 150px; height: 42px; margin-left: -75px; border-radius: 22px; background: #050806; z-index: 5; }
+.status { position: absolute; top: 24px; left: 52px; right: 44px; display: flex; justify-content: space-between; z-index: 4; font-weight: 700; font-size: 22px; color: var(--ink); }
+.status .icons { display: flex; gap: 8px; align-items: center; }
+
+/* Parchment */
+.parch { position: absolute; inset: 0; }
+.parch .base {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(140% 90% at 50% 45%, transparent 55%, rgba(110,62,20,.38) 100%),
+    radial-gradient(240px 180px at 18% 72%, rgba(150,96,40,.20), transparent 70%),
+    radial-gradient(200px 160px at 85% 30%, rgba(150,96,40,.16), transparent 70%),
+    linear-gradient(180deg, #f1e3c2 0%, #ead7ad 55%, #dfc595 100%);
+}
+.parch svg.tex { position: absolute; inset: 0; mix-blend-mode: multiply; opacity: .32; }
+.edge-l, .edge-r { position: absolute; top: 0; bottom: 0; width: 26px; z-index: 1; }
+.edge-l { left: 0; background: linear-gradient(90deg, rgba(90,50,15,.35), transparent); }
+.edge-r { right: 0; background: linear-gradient(270deg, rgba(90,50,15,.35), transparent); }
+
+/* Rollers */
+.roller { position: absolute; left: -46px; right: -46px; height: 54px; z-index: 6; }
+.roller .rod {
+  position: absolute; left: 40px; right: 40px; top: 6px; height: 42px; border-radius: 21px;
+  background: linear-gradient(180deg, #2b1608 0%, #7a4521 22%, #c88b53 40%, #8a4f25 62%, #3a1d0a 100%);
+  box-shadow: 0 10px 18px rgba(40,20,5,.45);
+}
+.roller .rod::after { content: ""; position: absolute; inset: 0; border-radius: 21px; background: repeating-linear-gradient(90deg, rgba(0,0,0,.06) 0 3px, transparent 3px 11px); }
+.roller .cap { position: absolute; top: -2px; width: 50px; height: 58px; border-radius: 14px;
+  background: linear-gradient(180deg, #6b4c12 0%, #f3d98c 28%, #d4af59 50%, #8a6a22 80%, #4d3708 100%);
+  box-shadow: 0 6px 14px rgba(0,0,0,.45); }
+.roller .cap::before { content: ""; position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; margin: -11px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fff2c4, #b8912f 60%, #6b4c12); }
+.roller .cap.l { left: 0; } .roller .cap.r { right: 0; }
+.roller.top { top: 92px; }
+.roller.top .shadow { position: absolute; left: 46px; right: 46px; top: 48px; height: 30px; background: linear-gradient(180deg, rgba(70,35,8,.35), transparent); }
+
+/* The page */
+.page { position: absolute; left: 0; right: 0; top: 176px; bottom: 112px; padding: 0 58px; z-index: 2; color: var(--ink); display: flex; flex-direction: column; }
+.body { flex: 1; display: flex; flex-direction: column; justify-content: center; padding-bottom: 24px; }
+.body > :first-child { margin-top: 0; }
+.no { font-family: "Sora"; font-weight: 700; font-size: 15px; letter-spacing: .34em; color: rgba(42,26,11,.62); }
+.rule { display: flex; align-items: center; gap: 12px; margin: 14px 0 0; width: 240px; color: var(--rubric); }
+.rule i { flex: 1; height: 1.5px; background: currentColor; opacity: .55; }
+.rule b { width: 9px; height: 9px; transform: rotate(45deg); background: currentColor; }
+
+.lead { margin-top: 34px; font-family: "Fraunces"; font-weight: 700; font-size: 50px; line-height: 1.12; }
+.drop {
+  flex: none; width: 92px; height: 92px; border-radius: 10px; display: grid; place-items: center;
+  background: radial-gradient(circle at 30% 25%, #f6e2a0, #d4af59 45%, #9c7a2c 100%);
+  box-shadow: 0 0 0 3px #7a5a1a inset, 0 0 0 7px #d4af59 inset, 0 4px 10px rgba(80,50,10,.35);
+  font-family: "Fraunces"; font-weight: 700; font-size: 70px; color: var(--reign); line-height: 1; padding-bottom: 6px;
+}
+.lead span { padding-top: 22px; }
+.strike { position: relative; display: inline-block; margin-top: 22px; font-family: "Fraunces"; font-weight: 700; font-size: 62px; white-space: nowrap; line-height: 1.05; color: rgba(42,26,11,.5); }
+.strike svg { position: absolute; left: -16px; top: 46%; width: calc(100% + 32px); height: 34px; overflow: visible; }
+.keep { margin-top: 18px; font-family: "FrauncesI"; font-size: 94px; line-height: .98; color: var(--reign); letter-spacing: -.01em; }
+.swash { display: block; margin-top: 8px; width: 300px; height: 40px; }
+.seal { position: absolute; right: 50px; bottom: -130px; }
+
+/* Modern UI over the ancient page */
+.bar { position: absolute; right: 12px; top: 210px; width: 6px; height: 120px; border-radius: 3px; background: rgba(42,26,11,.38); z-index: 7; }
+.actions { position: absolute; left: 24px; right: 24px; bottom: 22px; height: 72px; border-radius: 36px; z-index: 8;
+  background: rgba(7,18,13,.78); backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: space-around; padding: 0 18px;
+  box-shadow: 0 10px 30px rgba(0,0,0,.35); color: var(--warmth); font-weight: 600; font-size: 20px; }
+.actions div { display: flex; align-items: center; gap: 10px; }
+.actions svg { width: 30px; height: 30px; }
+.actions .on { color: var(--breathe); }
+.touch { position: absolute; z-index: 9; right: 26px; top: 520px; width: 70px; height: 70px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,255,255,.6), rgba(255,255,255,.2) 55%, transparent 72%);
+  box-shadow: 0 0 0 2px rgba(255,255,255,.55), 0 6px 18px rgba(80,50,10,.25); }
+.trail { position: absolute; z-index: 9; right: 56px; top: 400px; width: 10px; height: 130px; border-radius: 5px; background: linear-gradient(180deg, transparent, rgba(255,255,255,.45)); }
+
+/* The scroll spills out of the phone */
+.spill { position: absolute; left: 22px; right: 22px; top: 842px; height: 104px; z-index: 3; overflow: hidden; display: grid; place-items: center;
+  background:
+    linear-gradient(180deg, rgba(30,15,3,.7) 0%, rgba(30,15,3,0) 30%),
+    linear-gradient(180deg, transparent 70%, rgba(90,50,15,.35) 100%),
+    linear-gradient(90deg, rgba(90,50,15,.38), transparent 7%, transparent 93%, rgba(90,50,15,.38)),
+    linear-gradient(180deg, #f0dfb8, #e6cd9c); }
+.spill span { font-family: "FrauncesI"; font-size: 34px; color: rgba(156,42,28,.8); margin-top: 6px; }
+.spill svg { position: absolute; inset: 0; mix-blend-mode: multiply; opacity: .4; }
+.roller.bottom { top: 930px; left: -60px; right: -60px; }
+.floor { position: absolute; left: -20px; right: -20px; top: 975px; height: 50px; border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,.55), transparent); filter: blur(6px); }
+
+/* Footer */
+.foot { position: absolute; left: 80px; right: 80px; bottom: 60px; display: flex; align-items: flex-end; justify-content: space-between; }
+.foot .tag { font-family: "FrauncesI"; font-size: 34px; color: var(--warmth); line-height: 1.15; }
+.foot .tag b { display: block; font-family: "Sora"; font-style: normal; font-weight: 700; font-size: 26px; color: var(--breathe); margin-top: 8px; letter-spacing: .01em; }
+.foot .hash { font-family: "Sora"; font-weight: 700; font-size: 22px; letter-spacing: .14em; color: var(--truth); }
+</style></head>
+<body>
+<svg class="grain" width="1080" height="1350"><filter id="g"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="3" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .9 0"/></filter><rect width="100%" height="100%" filter="url(#g)"/></svg>
+
+<div class="top">
+  <div class="brand">
+    <img src="<%= root %>/public/icon.svg" width="52" height="52" style="border-radius:13px">
+    Brethreign
+  </div>
+  <div class="kicker">THE LIFE SCROLL</div>
+</div>
+
+<div class="stage">
+  <div class="floor"></div><div class="spill"><span>breathe&hellip;</span></div>
+  <div class="roller bottom"><div class="rod"></div><div class="cap l"></div><div class="cap r"></div></div>
+  <div class="phone">
+    <i class="btn a"></i><i class="btn b"></i><i class="btn c"></i>
+    <div class="screen">
+      <div class="parch">
+        <div class="base"></div>
+        <svg class="tex" width="528" height="898"><filter id="p"><feTurbulence type="fractalNoise" baseFrequency=".012 .02" numOctaves="4" seed="11"/><feColorMatrix values="0 0 0 0 .55  0 0 0 0 .36  0 0 0 0 .16  0 0 0 -2.2 1.35"/></filter><rect width="100%" height="100%" filter="url(#p)"/>
+          <filter id="f"><feTurbulence type="fractalNoise" baseFrequency=".9 .25" numOctaves="2" seed="3"/><feColorMatrix values="0 0 0 0 .4  0 0 0 0 .26  0 0 0 0 .1  0 0 0 .55 0"/></filter><rect width="100%" height="100%" filter="url(#f)"/></svg>
+        <div class="edge-l"></div><div class="edge-r"></div>
+      </div>
+      <div class="island"></div>
+      <div class="status"><span>9:41</span><span class="icons">
+        <svg width="26" height="18" viewBox="0 0 26 18"><rect x="0" y="12" width="4" height="6" rx="1" fill="#2a1a0b"/><rect x="7" y="8" width="4" height="10" rx="1" fill="#2a1a0b"/><rect x="14" y="4" width="4" height="14" rx="1" fill="#2a1a0b"/><rect x="21" y="0" width="4" height="18" rx="1" fill="#2a1a0b"/></svg>
+        <svg width="40" height="20" viewBox="0 0 40 20"><rect x="1" y="1" width="33" height="18" rx="5" fill="none" stroke="#2a1a0b" stroke-width="2"/><rect x="4" y="4" width="24" height="12" rx="3" fill="#2a1a0b"/><rect x="36" y="7" width="3" height="6" rx="1" fill="#2a1a0b"/></svg></span></div>
+      <div class="roller top"><div class="shadow"></div><div class="rod"></div><div class="cap l"></div><div class="cap r"></div></div>
+      <div class="bar"></div>
+
+      <div class="page">
+        <div class="no">TODAY ON BRETHREIGN</div>
+        <div class="rule"><i></i><b></b><i></i></div>
+        <div class="body">
+        <% if lead.present? %><div class="lead"><%= lead %></div><% end %>
+        <div class="strike"><%= strike %>
+          <svg viewBox="0 0 400 34" preserveAspectRatio="none"><path d="M4 22 C 60 14, 120 20, 180 15 S 300 9, 396 12" fill="none" stroke="#9c2a1c" stroke-width="9" stroke-linecap="round" opacity=".92"/><path d="M14 25 C 90 19, 200 21, 300 14 S 370 12, 390 15" fill="none" stroke="#9c2a1c" stroke-width="3" stroke-linecap="round" opacity=".55"/></svg>
+        </div>
+        <div class="keep"><%= keep %></div>
+        <svg class="swash" viewBox="0 0 300 40"><path d="M4 26 C 60 6, 110 38, 170 20 S 260 4, 296 18" fill="none" stroke="#b8912f" stroke-width="4" stroke-linecap="round"/><circle cx="296" cy="18" r="5" fill="#b8912f"/></svg>
+        </div>
+      </div>
+
+      
+      <div class="actions">
+        <div class="on"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.9 4.5c2.1 0 3.5 1.1 4.6 2.6.9-1.5 2.5-2.6 4.6-2.6 3.9 0 6 3.9 4.5 7.3C18.5 16.4 12 21 12 21z"/></svg>Amen</div>
+        <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.8A8 8 0 1 1 21 12z"/></svg>Reply</div>
+        <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v14"/></svg>Share</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="foot">
+  <div class="tag">Find your people.<br>Find room to breathe.<b>brethreign.com</b></div>
+  <div class="hash">#LIFESCROLL</div>
+</div>
+<script>
+document.fonts.ready.then(() => {
+// Fit: the struck line on one line, the kept words in at most two lines.
+const page = document.querySelector(".page"), strike = document.querySelector(".strike"), keep = document.querySelector(".keep"), lead = document.querySelector(".lead");
+const room = page.clientWidth - 116;
+strike.style.alignSelf = "flex-start";
+let s = 62; while (strike.scrollWidth > room && s > 44) { strike.style.fontSize = (s -= 2) + "px"; }
+let k = 108; keep.style.fontSize = k + "px";
+// Two lines at most: count lines from the rendered boxes, not the line-height.
+const lines = () => { const r = document.createRange(); r.selectNodeContents(keep); return new Set([...r.getClientRects()].map(b => Math.round(b.top))).size; };
+const used = () => { const r = document.createRange(); r.selectNodeContents(keep); const x = keep.getBoundingClientRect().left; return Math.max(...[...r.getClientRects()].map(b => b.right - x)); };
+while ((keep.getBoundingClientRect().height > k * 0.98 * 2.5 || used() > room - 6) && k > 48) { keep.style.fontSize = (k -= 3) + "px"; }
+let l = 50; while (lead && lead.scrollHeight > 50 * 1.12 * 2 + 6 && l > 32) { lead.style.fontSize = (l -= 2) + "px"; }
+});
+</script>
+</body></html>
