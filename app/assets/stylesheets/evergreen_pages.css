@@ -625,3 +625,18 @@ html body a.sa-save { font-weight: 800; color: var(--fc-accent); text-decoration
 .sn-phone { background: linear-gradient(135deg, #3cdb9d, #0d6a4b); border-color: #d4af59; color: #fffdf7; }
 html body .sa-make { display: inline-flex; align-items: center; gap: 8px; min-height: 50px; padding: 0 22px; border-radius: 14px; border: 0; background: #0d6a4b; color: #fffdf7; font-weight: 800; font-size: 16px; cursor: pointer; }
 .sa-make-note { margin: 6px 0 0; font-size: 13px; color: var(--fc-muted); }
+
+/* Public feed: posts by a Page show the Page's logo, not the poster's initial. */
+.home-author-avatar--page { overflow: hidden; padding: 0; }
+.home-author-avatar--page .home-author-logo { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+
+/* Product Hunt launch-day banner (shared/_product_hunt_banner) */
+.ph-banner { display: flex; align-items: center; gap: 12px; margin: 0 0 12px; padding: 12px 14px; border-radius: 16px; background: #0d6a4b; color: #fffdf7; }
+.ph-banner-icon { display: grid; place-items: center; flex: none; width: 38px; height: 38px; border-radius: 12px; background: rgba(60, 219, 157, .18); color: #3cdb9d; }
+.ph-banner-copy { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; font-size: 13.5px; line-height: 1.4; color: rgba(255, 253, 247, .82); }
+.ph-banner-copy strong { font-size: 15px; color: #fffdf7; }
+html body a.ph-banner-btn, html body a.ph-banner-btn:visited { flex: none; padding: 9px 14px; border-radius: 10px; background: #3cdb9d; color: #07120d; font-weight: 700; font-size: 14px; text-decoration: none; }
+html body a.ph-banner-btn:hover { background: #66e6b4; }
+.ph-banner-close { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; color: rgba(255, 253, 247, .7); }
+.ph-banner-close:hover { background: rgba(255, 253, 247, .1); color: #fffdf7; }
+@media (max-width: 560px) { .ph-banner { flex-wrap: wrap; } .ph-banner-copy { flex-basis: calc(100% - 92px); } html body a.ph-banner-btn { margin-left: 50px; } }

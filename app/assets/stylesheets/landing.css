@@ -285,3 +285,8 @@ html body .lp .lp-nav :is(.br-logo-mark, .br-logo-word) { color: #f5f1e6 !import
 html body .lp .lp-nav { background: rgba(7, 18, 13, .92); }
 /* "breathe." in Fraunces italic, as in the brand manual's end page. */
 html body .lp .lp-word:nth-last-of-type(1) { font-family: "Fraunces", Georgia, serif !important; font-style: italic; font-weight: 600; letter-spacing: -.02em; }
+
+/* "Continue with Google" on the homepage is a quiet text link: beat the app-wide button styles (!important there). */
+html body .lp .lp-google .google-auth-button { min-height: 0 !important; width: auto !important; padding: 4px 2px !important; border: 0 !important; border-radius: 0 !important;
+  background: transparent !important; box-shadow: none !important; color: rgba(244, 241, 232, .72) !important; font-size: 15px !important; font-weight: 600 !important; }
+html body .lp .lp-google .google-auth-button:hover { color: #fff !important; }

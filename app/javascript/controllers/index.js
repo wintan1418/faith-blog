@@ -88,6 +88,9 @@ application.register("details-wide", DetailsWideController)
 import DiscoverController from "./discover_controller"
 application.register("discover", DiscoverController)
 
+import DismissCardController from "./dismiss_card_controller"
+application.register("dismiss-card", DismissCardController)
+
 import DmComposerController from "./dm_composer_controller"
 application.register("dm-composer", DmComposerController)
 

@@ -14,4 +14,16 @@ class HomeUntitledPostsTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select ".home-prayer-row strong", text: /Please pray for my mother/
   end
+
+  test "a Page's breath shows the Page's logo, not the poster's initial" do
+    owner = create_member("logo_owner")
+    page = Page.create!(name: "Fix Log Test", handle: "fixlogtest", category: "community", created_by: owner, staff_override: true)
+    page.memberships.create!(user: owner, role: :owner, status: :active, accepted_at: Time.current)
+    page.logo.attach(io: File.open(Rails.root.join("public/icon.png")), filename: "logo.png", content_type: "image/png")
+    Post.create!(title: "Fixed: something", content: "We fixed it.", user: owner, page: page, status: "published")
+
+    get root_path(browse: 1)
+
+    assert_select ".home-author-avatar--page img"
+  end
 end

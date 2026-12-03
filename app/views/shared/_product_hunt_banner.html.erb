@@ -1,0 +1,10 @@
+<%# Product Hunt launch day: a banner on the feed for the 24 hours of the launch (ProductHuntDay). %>
+<aside class="ph-banner" data-controller="dismiss-card" data-dismiss-card-key-value="<%= ProductHuntDay::DISMISS_KEY %>" data-testid="ph-banner">
+  <span class="ph-banner-icon" aria-hidden="true"><%= render_icon("rocket", classes: "h-5 w-5") %></span>
+  <div class="ph-banner-copy">
+    <strong>We're live on Product Hunt today</strong>
+    <span>Visit our launch and leave a comment or review. It helps more people find Brethreign.</span>
+  </div>
+  <%= link_to "See our launch", ProductHuntDay::URL, class: "ph-banner-btn", target: "_blank", rel: "noopener", data: { testid: "ph-banner-link" } %>
+  <button type="button" class="ph-banner-close" data-action="dismiss-card#close" aria-label="Close"><%= render_icon("x", classes: "h-4 w-4") %></button>
+</aside>
