@@ -4,17 +4,16 @@
 # page agrees: "295 members", "help us reach 1,000", "you could be #296" and
 # "in 16 countries" all come from the same count.
 #
-# A member is an active account (not deactivated, not the site health check)
-# that moderators haven't suspended or banned. The writing bots post as Pages
-# run by a real member, so there are no bot accounts to leave out.
+# A member is every account that has joined (the number the team quotes),
+# minus anyone moderators have banned.
 # Countries are the distinct countries those members have visited from (Ahoy).
 #
 # Cached as plain numbers for an hour; if the cache store fails, the numbers
 # are worked out directly (the busiest page must never fail because of caching).
 class LandingNumbers
   CACHE_KEY = "landing/numbers/v1"
-  TTL = 1.hour
-  BLOCKED = %i[suspended banned].freeze
+  TTL = 5.minutes
+  BLOCKED = %i[banned].freeze
 
   attr_reader :members, :countries
 
@@ -29,7 +28,7 @@ class LandingNumbers
   end
 
   def self.members_scope
-    User.active.where.not(id: UserRiskProfile.where(risk_level: BLOCKED).select(:user_id))
+    User.where.not(id: UserRiskProfile.where(risk_level: BLOCKED).select(:user_id))
   end
 
   def self.compute

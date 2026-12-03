@@ -37,7 +37,7 @@ class HomeController < ApplicationController
   # The welcome page's numbers (one source, cached) and up to three members' stories.
   def load_landing
     @landing_numbers = LandingNumbers.current
-    @landing_testimonials = Testimonial.for_homepage(limit: Testimonial::HOMEPAGE_MINIMUM)
+    @landing_testimonials = Testimonial.for_homepage(limit: 24)
   rescue StandardError => e
     Rails.logger.warn("[welcome] landing data failed: #{e.class}: #{e.message}")
     @landing_numbers ||= LandingNumbers.new
