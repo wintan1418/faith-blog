@@ -29,6 +29,26 @@ module BotPages
              tagline: "What went wrong, what we fixed, and when. Building Brethreign in the open.",
              about: "When something on Brethreign breaks, we say so here: what happened, who it affected and what we did " \
                     "to fix it. If you spot something that isn't working, tell us in Settings → Send feedback." },
+    didyouknow: { handle: "didyouknow", name: "Did You Know?", category: "community",
+                  tagline: "One surprising, true fact a day, with the source to prove it.",
+                  about: "A daily dose of wonder: one fun fact about animals, space, history, language, food or the human body. " \
+                         "Every fact is checked against a trusted source, and the link is always included. No myths, no fables." },
+    style: { handle: "stylenotes", name: "Style Notes", category: "community",
+             tagline: "Dress well, modestly and with confidence: gowns, kaftans, shoes, fabrics and care.",
+             about: "Three times a week: tasteful style for men and women from cultures around the world. Types of gowns, kaftans and " \
+                    "traditional dress, shoes, fabrics, colour, dressing for the occasion and caring for what you own." },
+    travel: { handle: "wanderlist", name: "Wanderlist", category: "community",
+              tagline: "A place worth seeing, three times a week: what to see, when to go and a local tip.",
+              about: "From national parks to ancient cities: a destination from around the world, three times a week, with the sights, " \
+                     "the best time to go, a money-saving tip and the official site to plan with." },
+    events: { handle: "aroundtheworld", name: "Around the World", category: "media",
+              tagline: "This week around the world: festivals, holidays, faith days, sport and sky events.",
+              about: "Every Monday: what's happening around the world in the week ahead, from Lunar New Year to Carnival, national days, " \
+                     "big matches and meteor showers. Every date is checked with the organiser or an official source." },
+    docs: { handle: "docuclub", name: "Documentary Club", category: "media",
+            tagline: "A documentary worth your evening: nature, history, science, faith and true stories.",
+            about: "Every evening, a well-reviewed documentary film or series: what it's about, its rating and where to watch, with " \
+                   "a question to talk about. Film data and posters from TMDB." },
     books: { handle: "bookclub", name: "Brethreign Book Club", category: "community",
              tagline: "Great books, one chapter at a time.",
              about: "We read a book together, one chapter at a time: what it says, why it matters and questions " \

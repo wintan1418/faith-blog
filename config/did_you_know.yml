@@ -1,0 +1,460 @@
+# Did You Know? bot content
+# One fact posted per day. Every entry was checked against the linked source page
+# (fetched and read) in December 2026. Keep new entries to the same standard:
+# confirmed by a reputable source, no myths, no exaggeration of the source's numbers.
+
+# ---------- Space ----------
+- fact: "A single sugar cube of neutron star material would weigh about a billion tons on Earth. Talk about a heavy dessert."
+  detail: "Neutron stars pack more mass than our Sun into a ball only about 20 kilometers across, so their matter is unimaginably dense. NASA compares one sugar cube's worth to the weight of a mountain."
+  source_name: "NASA Imagine the Universe"
+  source_url: "https://imagine.gsfc.nasa.gov/science/objects/neutron_stars1.html"
+
+- fact: "The Sun holds about 99.8% of all the mass in our solar system, so the planets are basically the crumbs."
+  detail: "When the solar system formed, most of the original cloud of gas and dust was pulled into the center to make the Sun. The planets, moons, asteroids and comets share the leftover 0.2%."
+  source_name: "NASA Science"
+  source_url: "https://science.nasa.gov/sun/facts/"
+
+- fact: "Jupiter's Great Red Spot is a storm bigger than the whole Earth, and it has been raging for hundreds of years."
+  detail: "This giant swirling storm is one of the most famous sights in the solar system. NASA describes it as larger than our entire planet."
+  source_name: "NASA Science"
+  source_url: "https://science.nasa.gov/jupiter/facts/"
+
+- fact: "Jupiter is the biggest planet but has the shortest day: it spins once in about 9.9 hours."
+  detail: "Jupiter is so big that if it were a hollow shell, 1,000 Earths could fit inside. Yet it spins faster than any other planet in our solar system."
+  source_name: "NASA Science"
+  source_url: "https://science.nasa.gov/jupiter/facts/"
+
+- fact: "Astronauts on the International Space Station see 16 sunrises and 16 sunsets every single day."
+  detail: "The station circles Earth about every 90 minutes, making 16 orbits in 24 hours. That is a lot of good mornings."
+  source_name: "NASA"
+  source_url: "https://www.nasa.gov/international-space-station/space-station-facts-and-figures/"
+
+- fact: "The biggest volcano in the whole solar system is on Mars, and it makes Everest look modest."
+  detail: "Olympus Mons on Mars is the largest volcano known in the solar system. NASA notes that it dwarfs Mount Everest, Earth's highest peak above sea level."
+  source_name: "NASA Science"
+  source_url: "https://science.nasa.gov/mars/facts/"
+
+- fact: "Sunsets on Mars glow blue, the exact opposite of Earth's orange evenings."
+  detail: "Fine Martian dust lets blue light pass through the atmosphere more efficiently than redder colors, so a bluish glow forms around the setting Sun."
+  source_name: "NASA Science"
+  source_url: "https://science.nasa.gov/solar-system/planets/mars/what-does-a-sunrise-sunset-look-like-on-mars/"
+
+- fact: "On Venus, a day is longer than a year, and the Sun rises in the west."
+  detail: "Venus takes 243 Earth days to spin once but only 225 Earth days to orbit the Sun. It also spins backward compared to Earth, which flips sunrise to the western sky."
+  source_name: "NASA Science"
+  source_url: "https://science.nasa.gov/venus/venus-facts/"
+
+- fact: "Mercury is the speed champion of the planets, lapping the Sun every 88 Earth days."
+  detail: "It travels through space at nearly 29 miles (47 kilometers) per second, faster than any other planet. Fittingly, it is named after the swiftest of the Roman gods."
+  source_name: "NASA Science"
+  source_url: "https://science.nasa.gov/mercury/facts/"
+
+- fact: "The Moon is slowly drifting away from us, about an inch farther every year."
+  detail: "The Moon sits an average of 238,855 miles (384,400 kilometers) from Earth, and that distance is gradually growing. No need to wave goodbye just yet."
+  source_name: "NASA Science"
+  source_url: "https://science.nasa.gov/moon/facts/"
+
+- fact: "Saturn is the moon-collecting champion, with 293 confirmed moons as of August 2026."
+  detail: "That is far more than any other planet in our solar system. Saturn's moons range from planet-sized Titan to small oddballs NASA describes as shaped like potatoes or ravioli."
+  source_name: "NASA Science"
+  source_url: "https://science.nasa.gov/saturn/moons/"
+
+- fact: "Uranus rolls around the Sun on its side, like a planet that tipped over and decided to keep going."
+  detail: "Uranus rotates at a nearly 90-degree angle from the plane of its orbit, which makes it appear to spin sideways."
+  source_name: "NASA Science"
+  source_url: "https://science.nasa.gov/uranus/facts/"
+
+- fact: "Neptune takes about 165 Earth years to go around the Sun once. It finished its first lap since being discovered only in 2011."
+  detail: "Neptune was discovered in 1846, so it needed until 2011 to complete one full orbit while astronomers were watching."
+  source_name: "NASA Science"
+  source_url: "https://science.nasa.gov/neptune/facts/"
+
+- fact: "Halley's Comet keeps a 76-year schedule, and its next visit is booked for 2061."
+  detail: "The comet last appeared in Earth's skies in 1986, when an international fleet of spacecraft flew out to meet it."
+  source_name: "NASA Science"
+  source_url: "https://science.nasa.gov/solar-system/comets/1p-halley/"
+
+- fact: "Voyager 1, launched in 1977, is now so far away that its radio signals take a full day to reach us."
+  detail: "In November 2026 the spacecraft reached one light-day from Earth, more than 16 billion miles away. No spacecraft has gone farther."
+  source_name: "NASA Science"
+  source_url: "https://science.nasa.gov/mission/voyager/voyager-1/"
+
+- fact: "An astronaut played golf on the Moon. Alan Shepard hit two golf balls there in 1971."
+  detail: "During Apollo 14, Shepard used a modified six-iron head attached to a lunar tool and carried in his spacesuit pocket. A replica of the club is in the Smithsonian."
+  source_name: "Smithsonian National Air and Space Museum"
+  source_url: "https://airandspace.si.edu/collection-objects/head-golf-club-apollo-14-replica/nasm_A19751468000"
+
+- fact: "On Christmas Eve 1968, the Apollo 8 crew read the opening verses of Genesis while orbiting the Moon."
+  detail: "As they broadcast pictures of the lunar surface, the astronauts read from the Book of Genesis. An estimated one billion people in 64 countries tuned in."
+  source_name: "NASA"
+  source_url: "https://www.nasa.gov/general/celebrating-the-holiday-season-in-space-2/"
+
+- fact: "Tiny animals called tardigrades, or water bears, have spent months outside the space station and come home alive."
+  detail: "ESA research found that tardigrades and lichens can survive exposure to space outside the International Space Station. Tough little travelers."
+  source_name: "European Space Agency"
+  source_url: "https://www.esa.int/Science_Exploration/Human_and_Robotic_Exploration/Futura/Exposure_to_space_and_Mars"
+
+- fact: "The humble potato was the first vegetable ever grown in space."
+  detail: "The technology behind it was developed by NASA and the University of Wisconsin-Madison. Space spuds, officially a thing."
+  source_name: "University of Wisconsin-Madison Extension"
+  source_url: "https://health.extension.wisc.edu/articles/harvest-of-the-month-potatoes/"
+
+# ---------- Earth, oceans and weather ----------
+- fact: "Mount Everest is the highest mountain, but Mauna Kea in Hawaii is the tallest, measured from base to peak."
+  detail: "Mauna Kea starts deep beneath the Pacific Ocean and rises more than 33,500 feet (10,210 meters) from its base. Most of it is simply hiding underwater."
+  source_name: "NOAA National Ocean Service"
+  source_url: "https://oceanservice.noaa.gov/facts/highestpoint.html"
+
+- fact: "About half of the oxygen on Earth comes from the ocean. Take a deep breath and thank the sea."
+  detail: "The ocean's surface is teeming with photosynthetic plankton, too small to see, that together produce more oxygen than the largest redwoods. About the same amount is used up by marine life."
+  source_name: "NOAA National Ocean Service"
+  source_url: "https://oceanservice.noaa.gov/facts/ocean-oxygen.html"
+
+- fact: "The longest mountain range on Earth is almost entirely underwater."
+  detail: "The mid-ocean ridge winds around the globe for 40,389 miles like the seam on a baseball, and about 90 percent of it lies beneath the ocean."
+  source_name: "NOAA National Ocean Service"
+  source_url: "https://oceanservice.noaa.gov/facts/midoceanridge.html"
+
+- fact: "The deepest known spot in the ocean, the Challenger Deep, is about 35,876 feet down."
+  detail: "It lies in the Mariana Trench in the western Pacific. It is named after HMS Challenger, whose crew first sounded the depths of the trench in 1875."
+  source_name: "NOAA National Ocean Service"
+  source_url: "https://oceanservice.noaa.gov/facts/oceandepth.html"
+
+- fact: "About 97 percent of all the water on Earth is in the ocean."
+  detail: "The ocean also covers more than 70 percent of our planet's surface. Every lake, river and glacier shares what is left."
+  source_name: "NOAA National Ocean Service"
+  source_url: "https://oceanservice.noaa.gov/facts/oceanwater.html"
+
+- fact: "The ocean is salty mostly because of rocks on land."
+  detail: "Rainwater is slightly acidic, so over time it wears down rocks and carries dissolved minerals into rivers and then the sea. Openings in the seafloor add some salt too."
+  source_name: "NOAA National Ocean Service"
+  source_url: "https://oceanservice.noaa.gov/facts/whysalty.html"
+
+- fact: "In ideal conditions, kelp can grow up to 18 inches in a single day."
+  detail: "Giant kelp forms towering underwater forests that provide food and shelter for thousands of species."
+  source_name: "NOAA National Ocean Service"
+  source_url: "https://oceanservice.noaa.gov/facts/kelp.html"
+
+- fact: "Corals look like plants and sit still like rocks, but they are actually animals."
+  detail: "Corals team up with plant-like algae to build reefs, the largest structures of biological origin on Earth."
+  source_name: "NOAA National Ocean Service"
+  source_url: "https://oceanservice.noaa.gov/facts/coral.html"
+
+- fact: "Starfish are not fish at all, which is why scientists prefer to call them sea stars."
+  detail: "There are about 2,000 species of sea star, and every one of them lives in salt water. No gills, no fins, no fish."
+  source_name: "NOAA National Ocean Service"
+  source_url: "https://oceanservice.noaa.gov/facts/starfish.html"
+
+- fact: "Horseshoe crabs are not really crabs. They are more closely related to spiders and scorpions."
+  detail: "These 'living fossils' swarm U.S. coastlines from Maine to Mexico each summer, but they are not crustaceans at all."
+  source_name: "NOAA National Ocean Service"
+  source_url: "https://oceanservice.noaa.gov/facts/horseshoe-crab.html"
+
+- fact: "Lightning can heat the air to about 50,000 degrees Fahrenheit, roughly five times hotter than the surface of the Sun."
+  detail: "How hot it gets depends on what the lightning is passing through. Either way, it is far hotter than anything you want to stand near."
+  source_name: "NOAA National Weather Service"
+  source_url: "https://www.weather.gov/safety/lightning-science-overview"
+
+- fact: "Raindrops are not shaped like teardrops. Bigger ones look more like hamburger buns."
+  detail: "Small drops stay round, but as larger drops fall, air pushing up from below flattens their bottoms. The classic teardrop shape is really how water drips from a faucet."
+  source_name: "U.S. Geological Survey"
+  source_url: "https://www.usgs.gov/water-science-school/science/are-raindrops-shaped-teardrops"
+
+- fact: "Every snowflake is built on a six-sided pattern, no matter how fancy it gets."
+  detail: "Snowflakes form as water vapor freezes onto an ice crystal. The arrangement of water molecules always produces six arms, even as each arm branches in new directions."
+  source_name: "NOAA"
+  source_url: "https://www.noaa.gov/stories/how-do-snowflakes-form-get-science-behind-snow"
+
+- fact: "Lake Baikal in Russia is the deepest lake in the world, and probably the oldest too."
+  detail: "It plunges more than 1,600 meters and may be more than 25 million years old. It holds about as much fresh water as all of North America's Great Lakes combined."
+  source_name: "U.S. Geological Survey"
+  source_url: "https://pubs.usgs.gov/fs/baikal/"
+
+- fact: "Victoria Falls had a name long before Victoria: Mosi-oa-Tunya, 'The Smoke that Thunders.'"
+  detail: "The falls on the Zambia and Zimbabwe border are the world's largest sheet of falling water. The older name comes from the Kololo/Lozi language."
+  source_name: "NASA Earth Observatory"
+  source_url: "https://earthobservatory.nasa.gov/images/145541/the-smoke-that-thunders"
+
+- fact: "Kentucky's Mammoth Cave is the longest known cave system in the world."
+  detail: "Its mapped passages stretch for more than 400 miles underground. That is a very long walk without sunlight."
+  source_name: "U.S. National Park Service"
+  source_url: "https://www.nps.gov/maca/index.htm"
+
+- fact: "Yellowstone, established in 1872, was the world's very first national park."
+  detail: "It set the pattern for national parks that now protect landscapes in countries all around the world."
+  source_name: "U.S. National Park Service"
+  source_url: "https://www.nps.gov/yell/learn/historyculture/index.htm"
+
+- fact: "The largest tree on Earth by volume, the General Sherman Tree, holds an estimated 52,500 cubic feet of wood."
+  detail: "This giant sequoia in California stands about 275 feet tall. In just one year, a mature giant sequoia adds enough wood to make a 60-foot tree."
+  source_name: "U.S. National Park Service"
+  source_url: "https://www.nps.gov/seki/learn/nature/sherman.htm"
+
+- fact: "Kyoto's cherry blossom records go back to the year 812, one of the longest nature diaries on the planet."
+  detail: "Centuries of court records and diaries noted when Kyoto's cherry trees bloomed. Scientists now use these records to study how springs have changed over time."
+  source_name: "Nature Climate Change"
+  source_url: "https://www.nature.com/articles/s41558-022-01350-4"
+
+# ---------- Animals ----------
+- fact: "The blue whale is the largest animal on Earth. Even the biggest dinosaur would want a second look."
+  detail: "These gentle giants feed almost entirely on tiny krill, and some of the biggest may eat up to 6 tons of it a day. They are found in all oceans except the Arctic."
+  source_name: "NOAA Fisheries"
+  source_url: "https://www.fisheries.noaa.gov/species/blue-whale"
+
+- fact: "Octopuses have three hearts and blue blood. Overachievers."
+  detail: "Their blue blood comes from a copper-based molecule, and each of their eight arms has its own 'mini brain' too."
+  source_name: "Natural History Museum, London"
+  source_url: "https://www.nhm.ac.uk/discover/octopuses-keep-surprising-us-here-are-eight-examples-how.html"
+
+- fact: "The platypus is a mammal that lays eggs, and early European scientists thought it was a fake."
+  detail: "Platypuses belong to the monotremes, the only mammals that lay eggs. Its odd mix of features caused considerable confusion when it was first described."
+  source_name: "Australian Museum"
+  source_url: "https://australian.museum/learn/animals/mammals/platypus/"
+
+- fact: "The echidna, the platypus's spiky Australian cousin, also lays eggs."
+  detail: "Like the platypus, the short-beaked echidna is a monotreme. Its young hatch and stay in the mother's pouch until they get too prickly to carry."
+  source_name: "Australian Museum"
+  source_url: "https://australian.museum/learn/animals/mammals/short-beaked-echidna/"
+
+- fact: "About 80 percent of the superb lyrebird's song is a remix of other sounds it has heard."
+  detail: "This Australian bird is a master mimic, joining borrowed calls together into one rousing medley."
+  source_name: "Australian Museum"
+  source_url: "https://australian.museum/learn/animals/birds/superb-lyrebird/"
+
+- fact: "The laughing kookaburra is not actually laughing. Its famous cackle is a 'keep out' sign."
+  detail: "The Australian bird's call is a territorial message telling other birds to stay away. It just happens to sound like a joke landed."
+  source_name: "Australian Museum"
+  source_url: "https://australian.museum/learn/animals/birds/laughing-kookaburra/"
+
+- fact: "A kiwi egg averages about 15 percent of its mother's body weight, the second largest egg for body size of any bird."
+  detail: "For comparison, an ostrich egg is only about 2 percent of the mother's weight. New Zealand's kiwi takes motherhood seriously."
+  source_name: "Smithsonian's National Zoo"
+  source_url: "https://nationalzoo.si.edu/animals/news/kiwi-fun-facts"
+
+- fact: "A giraffe's tongue is about 18 inches long, perfect for reaching around thorns."
+  detail: "Giraffes use their long tongues and flexible lips to eat acacia leaves despite the spikes. The tongue's dark color is thought to protect it from sunburn."
+  source_name: "San Diego Zoo Wildlife Alliance"
+  source_url: "https://animals.sandiegozoo.org/animals/giraffe"
+
+- fact: "The cheetah is the fastest land mammal on Earth."
+  detail: "Built for breathtaking speed, cheetahs rely on agility and stealth to chase down prey across the African savanna."
+  source_name: "Smithsonian's National Zoo"
+  source_url: "https://nationalzoo.si.edu/animals/cheetah"
+
+- fact: "An ostrich's eye is bigger than its brain."
+  detail: "At about five centimetres across, it is the largest eye of any living land animal. Great for spotting things, if not for thinking them over."
+  source_name: "Natural History Museum, London"
+  source_url: "https://www.nhm.ac.uk/discover/amazing-eyes-vision-champions.html"
+
+- fact: "The okapi of Central Africa has zebra-like stripes but is actually related to the giraffe."
+  detail: "Look at its head and you will see the family resemblance: big upright ears and, in males, bony bumps like a giraffe's."
+  source_name: "San Diego Zoo Wildlife Alliance"
+  source_url: "https://animals.sandiegozoo.org/animals/okapi"
+
+- fact: "'Hippopotamus' comes from Greek words meaning 'river horse,' and hippos make their own sunscreen."
+  detail: "Hippos have no true sweat glands. Instead they secrete a reddish substance nicknamed 'blood sweat' that helps protect their skin from sunburn and keeps it moist."
+  source_name: "San Diego Zoo Wildlife Alliance"
+  source_url: "https://animals.sandiegozoo.org/animals/hippo"
+
+- fact: "An elephant's trunk has no bones at all."
+  detail: "The trunk is a fusion of the nose and upper lip, made of muscles, vessels, nerves and connective tissue. Elephants are also the largest living land mammals."
+  source_name: "Smithsonian's National Zoo"
+  source_url: "https://nationalzoo.si.edu/animals/asian-elephant"
+
+- fact: "Giant pandas may spend 10 to 16 hours a day eating bamboo."
+  detail: "Bamboo is not very nutritious, so a panda needs from 70 to 100 pounds of it each day. Most of the rest of its time goes to sleeping."
+  source_name: "Smithsonian's National Zoo"
+  source_url: "https://nationalzoo.si.edu/animals/giant-panda"
+
+- fact: "Giant pandas have a 'pseudo thumb' made from a wrist bone."
+  detail: "An enlarged wrist bone covered by a fleshy pad lets pandas grip bamboo stems while sitting upright, much like a person sitting on the floor with a snack."
+  source_name: "Smithsonian's National Zoo"
+  source_url: "https://nationalzoo.si.edu/animals/giant-panda"
+
+- fact: "The Komodo dragon, found only on a few Indonesian islands, is the largest lizard in the world."
+  detail: "Wild Komodo dragons typically weigh about 154 pounds, and the largest verified one was 10.3 feet long. Definitely not a pocket pet."
+  source_name: "Smithsonian's National Zoo"
+  source_url: "https://nationalzoo.si.edu/animals/komodo-dragon"
+
+- fact: "Naked mole-rats live in colonies run a bit like a beehive, with one breeding queen."
+  detail: "In these large East African colonies, only one female breeds and most members spend their lives working for the group."
+  source_name: "Smithsonian's National Zoo"
+  source_url: "https://nationalzoo.si.edu/animals/naked-mole-rat"
+
+- fact: "Hummingbirds are the only vertebrates that can hover in place for long periods, and they can fly backward too."
+  detail: "Hovering, flying backward and even flying upside-down are all part of a hummingbird's skill set."
+  source_name: "Smithsonian's National Zoo"
+  source_url: "https://nationalzoo.si.edu/migratory-birds/hummingbirds"
+
+- fact: "With seahorses, it is the dads who get pregnant and give birth."
+  detail: "The female places her eggs in the male's pouch. After two to four weeks, he gives birth to anywhere from a few dozen to as many as 1,000 tiny seahorses."
+  source_name: "NOAA National Ocean Service"
+  source_url: "https://oceanservice.noaa.gov/facts/seahorse.html"
+
+- fact: "Under all that white fur, polar bears have black skin."
+  detail: "Polar bear cubs are born with pink skin that turns black at about three to four months old. It is easiest to see on the nose, lips and foot pads."
+  source_name: "Polar Bears International"
+  source_url: "https://polarbearsinternational.org/news-media/articles/why-polar-bears-have-black-skin/"
+
+- fact: "The Arctic tern makes the longest known migration of any animal, flying from the Arctic to Antarctica."
+  detail: "Terns that nest in Alaska fly about 15,000 miles each way to spend the winter in Antarctica. Frequent flyer miles, earned."
+  source_name: "U.S. National Park Service"
+  source_url: "https://www.nps.gov/articles/aps-17-1-1.htm"
+
+- fact: "Sea otters sometimes hold on to each other while resting so they don't drift apart."
+  detail: "Sea otters rest together in groups called rafts. Hanging on to one another keeps the group from floating away."
+  source_name: "U.S. National Park Service"
+  source_url: "https://www.nps.gov/im/sean/seaotters.htm"
+
+- fact: "Flamingos are pink because of what they eat."
+  detail: "Their food contains natural pigments called carotenoids, the same ones that color carrots and tomatoes. Flamingo chicks hatch white-gray and take years to turn pink."
+  source_name: "Smithsonian's National Zoo"
+  source_url: "https://nationalzoo.si.edu/animals/news/why-are-flamingos-pink-and-other-flamingo-facts"
+
+- fact: "Butterflies taste plants with their feet."
+  detail: "When butterflies land on a plant, receptors on their legs help them taste it. Imagine checking dinner by standing on it."
+  source_name: "U.S. National Park Service"
+  source_url: "https://home.nps.gov/foma/learn/nature/butterflies.htm"
+
+- fact: "Bottlenose dolphins have something like names: their own signature whistles."
+  detail: "Young dolphins develop a unique whistle that they keep for life, and group members repeat these whistles back to each other, a system researchers compare to human names."
+  source_name: "University of St Andrews"
+  source_url: "https://news.st-andrews.ac.uk/archive/dolphins-whistle-their-names/"
+
+- fact: "Honeybees give each other directions by dancing."
+  detail: "Karl von Frisch showed that bees perform a special dance to tell hive mates where to find nectar. His work helped earn him a share of the 1973 Nobel Prize."
+  source_name: "The Nobel Prize"
+  source_url: "https://www.nobelprize.org/prizes/medicine/1973/frisch/facts/"
+
+- fact: "Sloths are so slow that food can stay in their digestive system for about a month."
+  detail: "Their very low metabolism matches their famously relaxed pace. Even their meals take the scenic route."
+  source_name: "Smithsonian's National Zoo"
+  source_url: "https://nationalzoo.si.edu/animals/two-toed-sloth"
+
+# ---------- The human body ----------
+- fact: "Babies are born with about 300 bones, but adults have 206."
+  detail: "Many of a baby's bones fuse together as the child grows. You did not lose them, you combined them."
+  source_name: "National Institutes of Health (NIAMS)"
+  source_url: "https://www.niams.nih.gov/health-topics/educational-resources/health-lesson-learning-about-bones"
+
+- fact: "You are born with about 10,000 taste buds."
+  detail: "Taste buds are found on the tongue, the roof of the mouth and the lining of the throat. Many of the small bumps on the tip of your tongue contain them."
+  source_name: "National Institutes of Health (NIDCD)"
+  source_url: "https://www.nidcd.nih.gov/health/taste-disorders"
+
+- fact: "Your hearing relies on three tiny bones with grand names: the malleus, the incus and the stapes."
+  detail: "These middle-ear bones pass sound vibrations along and amplify them before sending them to the snail-shaped cochlea."
+  source_name: "National Institutes of Health (NIDCD)"
+  source_url: "https://www.nidcd.nih.gov/health/how-do-we-hear"
+
+# ---------- History, the Bible as a book, and inventions ----------
+- fact: "The Gutenberg Bible was the first great book printed in Western Europe with movable metal type."
+  detail: "Its printing was probably completed late in 1455 at Mainz, Germany. It marked a turning point in the art of bookmaking."
+  source_name: "Library of Congress"
+  source_url: "https://www.loc.gov/exhibits/bibles/the-gutenberg-bible.html"
+
+- fact: "Only three perfect vellum copies of the Gutenberg Bible are known to exist, and one is in Washington, D.C."
+  detail: "The Library of Congress copy is printed entirely on vellum. The other two are at the Bibliotheque nationale de France and the British Library."
+  source_name: "Library of Congress"
+  source_url: "https://www.loc.gov/exhibits/bibles/the-gutenberg-bible.html"
+
+- fact: "The Dead Sea Scrolls were found in 1947 by a young Bedouin shepherd."
+  detail: "For thousands of years the Judean Desert kept them hidden in its sands. Their discovery launched a modern-day adventure into the past."
+  source_name: "Leon Levy Dead Sea Scrolls Digital Library (Israel Antiquities Authority)"
+  source_url: "https://www.deadseascrolls.org.il/learn-about-the-scrolls/discovery-and-publication"
+
+- fact: "The Bible's chapter numbers were not original. They are usually credited to Stephen Langton in the early 1200s."
+  detail: "Langton, a scholar who later became Archbishop of Canterbury, glossed the whole Bible and is commonly credited with dividing it into chapters."
+  source_name: "Cambridge Digital Library, University of Cambridge"
+  source_url: "https://cudl.lib.cam.ac.uk/view/MS-PETERHOUSE-00112"
+
+- fact: "The first complete Bible printed in the Western Hemisphere was not in English. It was in an Algonquian language."
+  detail: "The 'Eliot Indian Bible' was printed in Cambridge, Massachusetts, between 1660 and 1663, John Eliot, a pastor in Roxbury, translated it into the Natick dialect of the region's Algonquian peoples."
+  source_name: "Library of Congress"
+  source_url: "https://www.loc.gov/exhibits/bibles/interactives/more/other13.html"
+
+- fact: "The first book printed in the colony of Massachusetts was a book of psalms for singing."
+  detail: "The Bay Psalm Book, printed in 1640, was a fresh verse translation of the 150 psalms prepared by a committee of local ministers."
+  source_name: "Library of Congress"
+  source_url: "https://www.loc.gov/exhibits/bay-psalm-book-and-american-printing/online-exhibition.html"
+
+- fact: "As of August 2025, only 544 of the world's 7,396 living languages were still waiting for Bible translation to begin."
+  detail: "In 1999 that waiting list had more than 5,000 languages. Since then, translation work has started in more than 4,600 languages that had no Scripture before."
+  source_name: "Wycliffe Global Alliance"
+  source_url: "https://www.wycliffe.net/resources/statistics/"
+
+- fact: "Handel composed Messiah in about three and a half weeks."
+  detail: "He wrote it between 22 August and 14 September 1741, and it was first performed in Dublin, Ireland, in 1742."
+  source_name: "Handel Hendrix House"
+  source_url: "https://handelhendrix.org/discover/learn-about-handel"
+
+- fact: "'Silent Night' was sung for the very first time on Christmas Eve 1818 in Oberndorf, Austria."
+  detail: "Joseph Mohr wrote the words and Franz Xaver Gruber wrote the melody, and the carol was first heard on 24 December 1818."
+  source_name: "Silent Night Association (Stille Nacht Gesellschaft)"
+  source_url: "https://www.stillenacht.com/en/protagonists/joseph-mohr-1792-1848/"
+
+- fact: "Michelangelo painted the Sistine Chapel ceiling in about four years, from 1508 to 1512."
+  detail: "He signed the contract on 8 May 1508, and the work was done by late October 1512. Its central scenes tell stories from the Book of Genesis."
+  source_name: "Vatican Museums"
+  source_url: "https://m.museivaticani.va/content/museivaticani-mobile/en/collezioni/musei/cappella-sistina/volta.html"
+
+- fact: "Timbuktu in Mali was a famous center of learning, with manuscripts covering just about every subject."
+  detail: "Founded as a trading city in West Africa about nine hundred years ago, Timbuktu preserved manuscripts from the 16th to 18th centuries that the Library of Congress has exhibited."
+  source_name: "Library of Congress"
+  source_url: "https://www.loc.gov/exhibits/mali/"
+
+- fact: "The Library of Congress is the largest library in the world."
+  detail: "It holds millions of books, films, recordings, photographs, maps and manuscripts. Bring comfortable shoes."
+  source_name: "Library of Congress"
+  source_url: "https://www.loc.gov/about/"
+
+- fact: "The Wright brothers' first powered flight in 1903 lasted just 12 seconds and covered 120 feet."
+  detail: "Orville Wright flew the Wright Flyer at Kitty Hawk, North Carolina, reaching a top speed of 6.8 miles per hour. Humble beginnings for air travel."
+  source_name: "NASA"
+  source_url: "https://www.nasa.gov/history/115-years-ago-wright-brothers-make-history-at-kitty-hawk/"
+
+- fact: "The oldest surviving camera photograph took several days to expose."
+  detail: "Nicephore Niepce made it in 1827 by coating a pewter plate with light-sensitive bitumen and pointing a camera obscura out of his window. It is kept at the University of Texas at Austin."
+  source_name: "Harry Ransom Center, University of Texas at Austin"
+  source_url: "https://www.hrc.utexas.edu/niepce-heliograph/"
+
+- fact: "The Statue of Liberty was not always green. It started out the brown color of a new penny."
+  detail: "Its copper skin slowly oxidized into a green patina, a process that took about thirty years after it was completed in 1886."
+  source_name: "U.S. National Park Service"
+  source_url: "https://www.nps.gov/stli/faqs.htm"
+
+- fact: "The Popsicle was invented by accident by an 11-year-old, and it was first called the 'Eppsicle.'"
+  detail: "In 1905 Frank Epperson left a drink with a stirring stick on his porch overnight and found it frozen. Years later his children renamed his treat the Popsicle."
+  source_name: "Lemelson-MIT Program"
+  source_url: "https://lemelson.mit.edu/resources/frank-epperson"
+
+- fact: "Velcro was inspired by burrs that stuck to an inventor's clothes, and its name means 'velvet hook.'"
+  detail: "George de Mestral noticed how a burr's tiny hooks clung to fabric. The brand name blends the French words velours (velvet) and crochet (hook)."
+  source_name: "National Inventors Hall of Fame"
+  source_url: "https://www.invent.org/inductees/george-de-mestral"
+
+- fact: "In 1893, the U.S. Supreme Court ruled that tomatoes count as vegetables, at least for tax purposes."
+  detail: "In Nix v. Hedden the Court agreed tomatoes are botanically a fruit, but said that in everyday language people treat them as vegetables, so the vegetable import duty applied."
+  source_name: "Legal Information Institute, Cornell Law School"
+  source_url: "https://www.law.cornell.edu/supremecourt/text/149/304"
+
+- fact: "In ancient Mesoamerica, cacao seeds were used as money. Chocolate you could spend."
+  detail: "Cacao seeds were so valuable that they served as currency in the region. Ten seeds could buy a rabbit."
+  source_name: "Penn Museum, University of Pennsylvania"
+  source_url: "https://www.penn.museum/sites/expedition/food-notes-yom-yom-cacao/"
+
+- fact: "The word 'OK' first appeared in print in 1839, as a joke abbreviation for 'oll korrect.'"
+  detail: "It showed up in the Boston Morning Post on March 23, 1839, during a fad for playful misspelled abbreviations. It went on to become one of the most widely used words on Earth."
+  source_name: "NPR"
+  source_url: "https://www.npr.org/2025/07/23/nx-s1-5463788/ok-origin-martin-van-buren"
+
+# ---------- Sport ----------
+- fact: "Basketball's first hoops were peach baskets."
+  detail: "In 1891 James Naismith asked a janitor in Springfield, Massachusetts, for two boxes to use as goals. The janitor came back with two peach baskets instead."
+  source_name: "Springfield College"
+  source_url: "https://springfield.edu/about/birthplace-of-basketball"
+
+- fact: "Volleyball was originally called 'Mintonette.'"
+  detail: "William G. Morgan invented it in 1895 at the YMCA in Holyoke, Massachusetts, as a gentler alternative to basketball. Early games had no limit on how many players could be on the court."
+  source_name: "International Volleyball Hall of Fame"
+  source_url: "https://www.volleyhall.org/william-g-morgan.html"

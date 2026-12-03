@@ -2,7 +2,8 @@
 
 # The writing bots, each on its own schedule (config/recurring.yml):
 # "briefing" (Brethreign Briefing, morning and evening), "sports" (Sports
-# Roundup), "words" (Wordsmith), "careers" (Career Compass), "fixes" (the next Fix Log entry) and
+# Roundup), "words" (Wordsmith), "careers" (Career Compass), "fixes" (the next Fix Log entry),
+# "didyouknow", "style", "travel", "events" (Around the World), "docs" (Documentary Club) and
 # "book:<slug>" (the next chapter of a Book Club book).
 class BotWriterJob < ApplicationJob
   queue_as :bulk
@@ -15,6 +16,11 @@ class BotWriterJob < ApplicationJob
     when "careers" then CareerCompass.post!
     when "techbro" then TechBro.post!
     when "fixes" then FixLog.post!
+    when "didyouknow" then DidYouKnow.post!
+    when "style" then StyleNotes.post!
+    when "travel" then Wanderlist.post!
+    when "events" then AroundTheWorld.post!
+    when "docs" then DocumentaryClub.post!
     when /\Abook:(.+)\z/ then BookClub.post_next!(Regexp.last_match(1))
     end
     Rails.logger.info("[bot writer] #{kind}: #{post ? "posted ##{post.id}" : 'nothing to post'}")
