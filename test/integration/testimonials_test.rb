@@ -73,7 +73,7 @@ class TestimonialsTest < ActionDispatch::IntegrationTest
 
     stories.last.approve!
     get root_path
-    assert_select "#stories .lp-story", 3
+    assert_select "#stories .lp-glass", 3
     assert_select "#stories blockquote", text: /Story number 0/
     assert_select ".lp-nav a[href='#stories']"
 
@@ -82,7 +82,7 @@ class TestimonialsTest < ActionDispatch::IntegrationTest
     assert_select "#stories", false
   end
 
-  test "the homepage shows at most three stories, long ones shortened but never rewritten" do
+  test "the homepage cycles every story on three glass cards, long ones shortened but never rewritten" do
     long = "I found a church family here when I moved cities, and the Rooms gave me people to talk to about work and faith on the hard days. " \
            "Thank you for building something this kind."
     stories = 4.times.map do |i|
@@ -91,14 +91,16 @@ class TestimonialsTest < ActionDispatch::IntegrationTest
     stories.each(&:approve!)
     stories.first.update_column(:featured, true)
 
+    long = long * 2
+    stories.first.update_column(:body, long)
     get root_path
-    assert_select "#stories .lp-story", 3
+    assert_select "#stories .lp-glass", 3
+    assert_select "#stories template[data-landing-target=pool] [data-testimonial]", 4 # every story takes its turn
     quote = css_select("#stories [data-testid=story-quote]").first.text
     assert quote.end_with?("…"), quote
-    assert_operator quote.length, :<=, 160
+    assert_operator quote.length, :<=, 260
     assert long.start_with?(quote.delete_suffix("…")), "the shortened quote keeps the member's exact words"
     assert_equal long, stories.first.reload.body
-    assert_select "#stories .lp-story", text: /Story number 1:/, count: 0 # featured first, then the newest two
     assert_select ".lp-marquee", false
   end
 

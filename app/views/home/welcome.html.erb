@@ -65,8 +65,8 @@
     <section class="lp-proof" aria-label="Brethreign in numbers" data-testid="landing-numbers">
       <div class="lp-wrap lp-proof-inner" data-reveal>
         <p class="lp-proof-line">
-          <span class="lp-nowrap"><strong data-testid="member-count"><%= number_with_delimiter(numbers.members) %></strong> <%= "member".pluralize(numbers.members) %></span>
-          <% if numbers.countries > 1 %><span aria-hidden="true">·</span> <span class="lp-nowrap"><strong data-testid="country-count"><%= numbers.countries %></strong> countries</span><% end %>
+          <span class="lp-nowrap"><strong data-testid="member-count" data-count-to="<%= numbers.members %>"><%= number_with_delimiter(numbers.members) %></strong> <%= "member".pluralize(numbers.members) %></span>
+          <% if numbers.countries > 1 %><span aria-hidden="true">·</span> <span class="lp-nowrap"><strong data-testid="country-count" data-count-to="<%= numbers.countries %>"><%= numbers.countries %></strong> countries</span><% end %>
           <span aria-hidden="true">·</span> <span class="lp-nowrap">Free and ad-free</span>
         </p>
         <div class="lp-goal">
@@ -103,23 +103,44 @@
   </section>
 
   <% if stories.any? %>
-    <section id="stories" class="lp-section lp-band" aria-labelledby="lp-stories-title">
+    <%# Every approved story, three at a time on glass cards that float and fade
+        from one member's words to the next (landing controller). Without
+        JavaScript, or with reduced motion, the first three simply show. %>
+    <section id="stories" class="lp-section lp-stories-band lp-dark" aria-labelledby="lp-stories-title">
+      <div class="lp-glow lp-glow-a" aria-hidden="true"></div>
+      <div class="lp-glow lp-glow-b" aria-hidden="true"></div>
       <div class="lp-wrap">
         <div class="lp-head" data-reveal>
           <h2 id="lp-stories-title" class="lp-h2">In their own words</h2>
-          <p class="lp-text">What members say about Brethreign.</p>
+          <p class="lp-text"><%= stories.size %> members on what Brethreign means to them.</p>
         </div>
-        <ul class="lp-stories" role="list" tabindex="0" aria-label="Members' stories">
-          <% stories.each do |t| %>
-            <li class="lp-story" data-testimonial="<%= t.id %>">
+        <div class="lp-glass-stage" data-landing-target="stage" aria-live="polite" tabindex="0" aria-label="Members' stories">
+          <% stories.first(3).each_with_index do |t, i| %>
+            <figure class="lp-glass" style="--i: <%= i %>" data-landing-target="slot" data-testimonial="<%= t.id %>">
               <blockquote data-testid="story-quote"><%= landing_quote(t.body) %></blockquote>
-              <footer>
+              <figcaption>
                 <%= avatar_for(t.user, size: :medium) %>
                 <span><strong><%= t.user.display_name %></strong><% if t.byline %><small><%= t.byline %></small><% end %></span>
-              </footer>
-            </li>
+              </figcaption>
+            </figure>
           <% end %>
-        </ul>
+        </div>
+        <% if stories.size > 3 %>
+          <template data-landing-target="pool">
+            <% stories.each do |t| %>
+              <div data-testimonial="<%= t.id %>">
+                <blockquote><%= landing_quote(t.body) %></blockquote>
+                <figcaption>
+                  <%= avatar_for(t.user, size: :medium) %>
+                  <span><strong><%= t.user.display_name %></strong><% if t.byline %><small><%= t.byline %></small><% end %></span>
+                </figcaption>
+              </div>
+            <% end %>
+          </template>
+          <div class="lp-glass-dots" aria-hidden="true">
+            <% stories.size.times do |i| %><i data-landing-target="dot" class="<%= 'is-on' if i < 3 %>"></i><% end %>
+          </div>
+        <% end %>
       </div>
     </section>
   <% end %>

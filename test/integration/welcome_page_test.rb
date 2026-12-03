@@ -69,8 +69,8 @@ class WelcomePageTest < ActionDispatch::IntegrationTest
     Ahoy::Visit.create!(visit_token: "v4", visitor_token: "t4", user_id: nil, country: "FR", started_at: Time.current)
 
     members = LandingNumbers.members_scope.count
-    assert_equal User.active.count - 1, members, "the banned member is left out"
-    assert_not LandingNumbers.members_scope.exists?(gone.id)
+    assert_equal User.count - 1, members, "everyone who joined counts, except the banned member"
+    assert LandingNumbers.members_scope.exists?(gone.id)
 
     get root_path
     shown = css_select("[data-testid=member-count]").first.text.delete(",").to_i

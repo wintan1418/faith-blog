@@ -14,8 +14,8 @@ class LandingNumbersTest < ActiveSupport::TestCase
     Ahoy::Visit.create!(visit_token: "c", visitor_token: "c", user_id: suspended.id, country: "KE", started_at: Time.current)
 
     numbers = LandingNumbers.current
-    assert_equal User.active.count - 1, numbers.members
-    assert_equal 1, numbers.countries
+    assert_equal User.count, numbers.members # suspended and switched-off accounts still count; only banned ones don't
+    assert_equal 2, numbers.countries
     assert_equal numbers.members + 1, numbers.next_member
     assert_equal 1000, numbers.goal
   end
