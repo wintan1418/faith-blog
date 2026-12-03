@@ -37,26 +37,25 @@
   </header>
 
   <section class="lp-hero lp-dark" aria-labelledby="lp-title">
+    <div class="lp-hero-glow" aria-hidden="true"><i></i><i></i><i></i></div>
+    <svg class="lp-hero-rings" viewBox="0 0 600 600" aria-hidden="true"><circle cx="300" cy="300" r="140"/><circle cx="300" cy="300" r="200"/><circle cx="300" cy="300" r="260"/></svg>
     <div class="lp-wrap lp-hero-grid">
       <div class="lp-hero-copy">
-        <h1 id="lp-title" class="lp-title">Find your people. Find room to <em class="lp-accent">breathe.</em></h1>
-        <p class="lp-lede">A faith-powered community for everyday conversation about relationships, work and purpose.</p>
+        <p class="lp-eyebrow">A faith-powered community</p>
+        <h1 id="lp-title" class="lp-title"><span class="lp-line">Find your people.</span> <span class="lp-line">Find room to <em class="lp-accent">breathe.</em></span></h1>
+        <p class="lp-lede">Everyday conversation about relationships, work and purpose, with people who share your values. No ads. No outrage algorithm.</p>
         <div class="lp-cta-row">
           <%= link_to new_user_registration_path, class: "lp-btn lp-btn-primary" do %>Join free <%= render_icon("arrowright", classes: "h-5 w-5") %><% end %>
           <%= link_to "Look around first", root_path(browse: 1), class: "lp-btn lp-btn-quiet" %>
         </div>
-        <div class="lp-quiet-row">
-          <span>Already a member? <%= link_to "Sign in", new_user_session_path, class: "lp-quiet-link" %></span>
-          <div class="lp-google"><%= render "devise/shared/google_sign_in", divider: nil %></div>
-        </div>
         <div class="lp-get-app">
           <%= render "shared/store_badges", css: "lp-badges" %>
+          <div class="lp-google"><%= render "devise/shared/google_sign_in", divider: nil %></div>
         </div>
       </div>
-      <div class="lp-hero-art">
-        <div class="lp-phone">
-          <%= image_tag "landing/feed.jpg", alt: "The Brethreign feed on a phone", width: 640, height: 1385, fetchpriority: "high" %>
-        </div>
+      <div class="lp-hero-art" aria-hidden="true">
+        <div class="lp-phone lp-phone-back"><%= image_tag "landing/hero-style.jpg", alt: "", width: 640, height: 1280 %></div>
+        <div class="lp-phone lp-phone-front"><%= image_tag "landing/hero-wanderlist.jpg", alt: "", width: 640, height: 1280, fetchpriority: "high" %></div>
       </div>
     </div>
   </section>

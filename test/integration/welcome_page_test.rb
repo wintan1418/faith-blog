@@ -19,7 +19,8 @@ class WelcomePageTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "h1#lp-title", text: "Find your people. Find room to breathe."
     assert_select "h1 em.lp-accent", "breathe."
-    assert_select ".lp-lede", text: /faith-powered community for everyday conversation/
+    assert_select ".lp-eyebrow", text: /faith-powered community/i
+    assert_select ".lp-lede", text: /Everyday conversation about relationships, work and purpose/
     assert_select ".lp-hero .lp-cta-row a[href=?]", new_user_registration_path, text: /Join free/
     assert_select "a[href=?]", new_user_session_path, text: "Sign in"
     assert_select "a[href=?]", root_path(browse: 1), text: "Look around first"
@@ -42,7 +43,7 @@ class WelcomePageTest < ActionDispatch::IntegrationTest
     get root_path
 
     assert_select ".lp-nav svg.br-logo"
-    assert_select ".lp-hero-art .lp-phone img", count: 1
+    assert_select ".lp-hero-art .lp-phone img", count: 2 # Wanderlist in front, Style Notes behind: our own pages' posts
     assert_select ".lp-float", false
     assert_select ".lp-marquee", false
     assert_select ".lp-films", false
