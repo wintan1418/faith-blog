@@ -8,91 +8,181 @@
   detail: "Neutron stars pack more mass than our Sun into a ball only about 20 kilometers across, so their matter is unimaginably dense. NASA compares one sugar cube's worth to the weight of a mountain."
   source_name: "NASA Imagine the Universe"
   source_url: "https://imagine.gsfc.nasa.gov/science/objects/neutron_stars1.html"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/45/Artist%27s_Illustration_of_Neutron_Star_%282009-cassio-more-2_-_neutron%29.tiff/lossy-page1-1280px-Artist%27s_Illustration_of_Neutron_Star_%282009-cassio-more-2_-_neutron%29.tiff.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Artist%27s_Illustration_of_Neutron_Star_(2009-cassio-more-2_-_neutron).tiff"
+    author: "Credit: X-ray: NASA/CXC/Southampton/W. Ho et al.; Illustration: NASA/CXC/M.Weiss"
+    license: "Public domain"
 
 - fact: "The Sun holds about 99.8% of all the mass in our solar system, so the planets are basically the crumbs."
   detail: "When the solar system formed, most of the original cloud of gas and dust was pulled into the center to make the Sun. The planets, moons, asteroids and comets share the leftover 0.2%."
   source_name: "NASA Science"
   source_url: "https://science.nasa.gov/sun/facts/"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/Amazing_Hi-Def_CME_%28full_disk%29_-_Flickr_-_NASA_Goddard_Photo_and_Video.jpg/1280px-Amazing_Hi-Def_CME_%28full_disk%29_-_Flickr_-_NASA_Goddard_Photo_and_Video.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Amazing_Hi-Def_CME_(full_disk)_-_Flickr_-_NASA_Goddard_Photo_and_Video.jpg"
+    author: "NASA Goddard Space Flight Center from Greenbelt, MD, USA"
+    license: "Public domain"
 
 - fact: "Jupiter's Great Red Spot is a storm bigger than the whole Earth, and it has been raging for hundreds of years."
   detail: "This giant swirling storm is one of the most famous sights in the solar system. NASA describes it as larger than our entire planet."
   source_name: "NASA Science"
   source_url: "https://science.nasa.gov/jupiter/facts/"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/Jupiter_-_Great_Red_Spot_-_PJ7-60_61_62_-_Balanced_%2849803032983%29.png/1280px-Jupiter_-_Great_Red_Spot_-_PJ7-60_61_62_-_Balanced_%2849803032983%29.png"
+    page: "https://commons.wikimedia.org/wiki/File:Jupiter_-_Great_Red_Spot_-_PJ7-60_61_62_-_Balanced_(49803032983).png"
+    author: "Kevin Gill from Los Angeles, CA, United States"
+    license: "CC BY 2.0"
 
 - fact: "Jupiter is the biggest planet but has the shortest day: it spins once in about 9.9 hours."
   detail: "Jupiter is so big that if it were a hollow shell, 1,000 Earths could fit inside. Yet it spins faster than any other planet in our solar system."
   source_name: "NASA Science"
   source_url: "https://science.nasa.gov/jupiter/facts/"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9c/Jupiter%2C_image_taken_by_NASA%27s_Hubble_Space_Telescope%2C_June_2019.png/1280px-Jupiter%2C_image_taken_by_NASA%27s_Hubble_Space_Telescope%2C_June_2019.png"
+    page: "https://commons.wikimedia.org/wiki/File:Jupiter,_image_taken_by_NASA%27s_Hubble_Space_Telescope,_June_2019.png"
+    author: "NASA, ESA, and A. Simon (NASA Goddard)"
+    license: "Public domain"
 
 - fact: "Astronauts on the International Space Station see 16 sunrises and 16 sunsets every single day."
   detail: "The station circles Earth about every 90 minutes, making 16 orbits in 24 hours. That is a lot of good mornings."
   source_name: "NASA"
   source_url: "https://www.nasa.gov/international-space-station/space-station-facts-and-figures/"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9c/Iss072e143829_%28Nov_2%2C_2024%29_--_The_first_rays_of_an_orbital_sunrise_display_pink_and_blue_hues_in_Earth%27s_atmosphere_as_the_International_Space_Station_orbited_257_miles_above_Austria.jpg/1280px-thumbnail.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Iss072e143829_(Nov_2,_2024)_--_The_first_rays_of_an_orbital_sunrise_display_pink_and_blue_hues_in_Earth%27s_atmosphere_as_the_International_Space_Station_orbited_257_miles_above_Austria.jpg"
+    author: "NASA Johnson Space Center"
+    license: "Public domain"
 
 - fact: "The biggest volcano in the whole solar system is on Mars, and it makes Everest look modest."
   detail: "Olympus Mons on Mars is the largest volcano known in the solar system. NASA notes that it dwarfs Mount Everest, Earth's highest peak above sea level."
   source_name: "NASA Science"
   source_url: "https://science.nasa.gov/mars/facts/"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/00/Olympus_Mons_alt.jpg/1280px-Olympus_Mons_alt.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Olympus_Mons_alt.jpg"
+    author: "Image by NASA, modifications by Seddon"
+    license: "Public domain"
 
 - fact: "Sunsets on Mars glow blue, the exact opposite of Earth's orange evenings."
   detail: "Fine Martian dust lets blue light pass through the atmosphere more efficiently than redder colors, so a bluish glow forms around the setting Sun."
   source_name: "NASA Science"
   source_url: "https://science.nasa.gov/solar-system/planets/mars/what-does-a-sunrise-sunset-look-like-on-mars/"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3f/Curiosity_gale_crater_sunset.tif/lossy-page1-1280px-Curiosity_gale_crater_sunset.tif.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Curiosity_gale_crater_sunset.tif"
+    author: "Mars Science Laboratory (MSL), Curiosity, MastCam, NASA/JPL-Caltech/MSSS/Texas A&amp;M Univ."
+    license: "Public domain"
 
 - fact: "On Venus, a day is longer than a year, and the Sun rises in the west."
   detail: "Venus takes 243 Earth days to spin once but only 225 Earth days to orbit the Sun. It also spins backward compared to Earth, which flips sunrise to the western sky."
   source_name: "NASA Science"
   source_url: "https://science.nasa.gov/venus/venus-facts/"
+  image:
+    url: "https://upload.wikimedia.org/wikipedia/commons/c/c7/PIA23791-Venus-RealAndEnhancedContrastViews-20200608_%28cropped%29.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:PIA23791-Venus-RealAndEnhancedContrastViews-20200608_(cropped).jpg"
+    author: "NASA/JPL-Caltech"
+    license: "Public domain"
 
 - fact: "Mercury is the speed champion of the planets, lapping the Sun every 88 Earth days."
   detail: "It travels through space at nearly 29 miles (47 kilometers) per second, faster than any other planet. Fittingly, it is named after the swiftest of the Roman gods."
   source_name: "NASA Science"
   source_url: "https://science.nasa.gov/mercury/facts/"
+  image:
+    url: "https://upload.wikimedia.org/wikipedia/commons/4/4a/Mercury_in_true_color.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Mercury_in_true_color.jpg"
+    author: "NASA/Johns Hopkins University Applied Physics Laboratory/Arizona State University/Carnegie Institution of Washington"
+    license: "Public domain"
 
 - fact: "The Moon is slowly drifting away from us, about an inch farther every year."
   detail: "The Moon sits an average of 238,855 miles (384,400 kilometers) from Earth, and that distance is gradually growing. No need to wave goodbye just yet."
   source_name: "NASA Science"
   source_url: "https://science.nasa.gov/moon/facts/"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/Full_Moon_Luc_Viatour.jpg/1280px-Full_Moon_Luc_Viatour.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Full_Moon_Luc_Viatour.jpg"
+    author: "Luc Viatour"
+    license: "CC BY-SA 3.0"
 
 - fact: "Saturn is the moon-collecting champion, with 293 confirmed moons as of August 2026."
   detail: "That is far more than any other planet in our solar system. Saturn's moons range from planet-sized Titan to small oddballs NASA describes as shaped like potatoes or ravioli."
   source_name: "NASA Science"
   source_url: "https://science.nasa.gov/saturn/moons/"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c7/Saturn_during_Equinox.jpg/1280px-Saturn_during_Equinox.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Saturn_during_Equinox.jpg"
+    author: "NASA / JPL / Space Science Institute"
+    license: "Public domain"
 
 - fact: "Uranus rolls around the Sun on its side, like a planet that tipped over and decided to keep going."
   detail: "Uranus rotates at a nearly 90-degree angle from the plane of its orbit, which makes it appear to spin sideways."
   source_name: "NASA Science"
   source_url: "https://science.nasa.gov/uranus/facts/"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fa/STScI-Uranus-NIRCam.png/1280px-STScI-Uranus-NIRCam.png"
+    page: "https://commons.wikimedia.org/wiki/File:STScI-Uranus-NIRCam.png"
+    author: "NASA, ESA, CSA, STScI"
+    license: "Public domain"
 
 - fact: "Neptune takes about 165 Earth years to go around the Sun once. It finished its first lap since being discovered only in 2011."
   detail: "Neptune was discovered in 1846, so it needed until 2011 to complete one full orbit while astronomers were watching."
   source_name: "NASA Science"
   source_url: "https://science.nasa.gov/neptune/facts/"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/Neptune_Full.jpg/1280px-Neptune_Full.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Neptune_Full.jpg"
+    author: "NASA"
+    license: "Public domain"
 
 - fact: "Halley's Comet keeps a 76-year schedule, and its next visit is booked for 2061."
   detail: "The comet last appeared in Earth's skies in 1986, when an international fleet of spacecraft flew out to meet it."
   source_name: "NASA Science"
   source_url: "https://science.nasa.gov/solar-system/comets/1p-halley/"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2a/Lspn_comet_halley.jpg/1280px-Lspn_comet_halley.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Lspn_comet_halley.jpg"
+    author: "NASA/W. Liller"
+    license: "Public domain"
 
 - fact: "Voyager 1, launched in 1977, is now so far away that its radio signals take a full day to reach us."
   detail: "In November 2026 the spacecraft reached one light-day from Earth, more than 16 billion miles away. No spacecraft has gone farther."
   source_name: "NASA Science"
   source_url: "https://science.nasa.gov/mission/voyager/voyager-1/"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/29/Voyager_spacecraft.jpg/1280px-Voyager_spacecraft.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Voyager_spacecraft.jpg"
+    author: "NASA/JPL"
+    license: "Public domain"
 
 - fact: "An astronaut played golf on the Moon. Alan Shepard hit two golf balls there in 1971."
   detail: "During Apollo 14, Shepard used a modified six-iron head attached to a lunar tool and carried in his spacesuit pocket. A replica of the club is in the Smithsonian."
   source_name: "Smithsonian National Air and Space Museum"
   source_url: "https://airandspace.si.edu/collection-objects/head-golf-club-apollo-14-replica/nasm_A19751468000"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/17/AS14-66-9232_-_Apollo_14_-_Apollo_14_Mission_image_-_Astronaut_Alan_B._Shepard%2C_Jr.%2C_commander_of_the_Apollo_14_lunar_landing_mission%2C_stands_by_the_deployed_United_States_flag_on_the_lunar_surface_during_the_ear%28...%29_-_NARA_-_16697437.jpg/1280px-thumbnail.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:AS14-66-9232_-_Apollo_14_-_Apollo_14_Mission_image_-_Astronaut_Alan_B._Shepard,_Jr.,_commander_of_the_Apollo_14_lunar_landing_mission,_stands_by_the_deployed_United_States_flag_on_the_lunar_surface_during_the_ear(...)_-_NARA_-_16697437.jpg"
+    author: "Unknown authorUnknown author or not provided"
+    license: "Public domain"
 
 - fact: "On Christmas Eve 1968, the Apollo 8 crew read the opening verses of Genesis while orbiting the Moon."
   detail: "As they broadcast pictures of the lunar surface, the astronauts read from the Book of Genesis. An estimated one billion people in 64 countries tuned in."
   source_name: "NASA"
   source_url: "https://www.nasa.gov/general/celebrating-the-holiday-season-in-space-2/"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a8/NASA-Apollo8-Dec24-Earthrise.jpg/1280px-NASA-Apollo8-Dec24-Earthrise.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:NASA-Apollo8-Dec24-Earthrise.jpg"
+    author: "NASA/Bill Anders"
+    license: "Public domain"
 
 - fact: "Tiny animals called tardigrades, or water bears, have spent months outside the space station and come home alive."
   detail: "ESA research found that tardigrades and lichens can survive exposure to space outside the International Space Station. Tough little travelers."
   source_name: "European Space Agency"
   source_url: "https://www.esa.int/Science_Exploration/Human_and_Robotic_Exploration/Futura/Exposure_to_space_and_Mars"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/SEM_image_of_Milnesium_tardigradum_in_active_state_-_journal.pone.0045682.g001-2.png/1280px-SEM_image_of_Milnesium_tardigradum_in_active_state_-_journal.pone.0045682.g001-2.png"
+    page: "https://commons.wikimedia.org/wiki/File:SEM_image_of_Milnesium_tardigradum_in_active_state_-_journal.pone.0045682.g001-2.png"
+    author: "Schokraie E, Warnken U, Hotz-Wagenblatt A, Grohme MA, Hengherr S, et al. (2012)"
+    license: "CC BY 2.5"
 
 - fact: "The humble potato was the first vegetable ever grown in space."
   detail: "The technology behind it was developed by NASA and the University of Wisconsin-Madison. Space spuds, officially a thing."
@@ -100,15 +190,31 @@
   source_url: "https://health.extension.wisc.edu/articles/harvest-of-the-month-potatoes/"
 
 # ---------- Earth, oceans and weather ----------
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6a/Solanum_tuberosum_Red_Scarlett20170523_7825.jpg/1280px-Solanum_tuberosum_Red_Scarlett20170523_7825.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Solanum_tuberosum_Red_Scarlett20170523_7825.jpg"
+    author: "Bff"
+    license: "CC BY-SA 4.0"
+
 - fact: "Mount Everest is the highest mountain, but Mauna Kea in Hawaii is the tallest, measured from base to peak."
   detail: "Mauna Kea starts deep beneath the Pacific Ocean and rises more than 33,500 feet (10,210 meters) from its base. Most of it is simply hiding underwater."
   source_name: "NOAA National Ocean Service"
   source_url: "https://oceanservice.noaa.gov/facts/highestpoint.html"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/aa/Mauna_Kea_and_Mauna_Loa_from_Air.jpg/1280px-Mauna_Kea_and_Mauna_Loa_from_Air.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Mauna_Kea_and_Mauna_Loa_from_Air.jpg"
+    author: "Mds08011"
+    license: "CC BY 4.0"
 
 - fact: "About half of the oxygen on Earth comes from the ocean. Take a deep breath and thank the sea."
   detail: "The ocean's surface is teeming with photosynthetic plankton, too small to see, that together produce more oxygen than the largest redwoods. About the same amount is used up by marine life."
   source_name: "NOAA National Ocean Service"
   source_url: "https://oceanservice.noaa.gov/facts/ocean-oxygen.html"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/81/A_Swirl_of_a_Day_for_Phytoplankton_%28154086%29.jpg/1280px-A_Swirl_of_a_Day_for_Phytoplankton_%28154086%29.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:A_Swirl_of_a_Day_for_Phytoplankton_(154086).jpg"
+    author: "NASA Earth Observatory (Wanmei Liang)"
+    license: "Public domain"
 
 - fact: "The longest mountain range on Earth is almost entirely underwater."
   detail: "The mid-ocean ridge winds around the globe for 40,389 miles like the seam on a baseball, and about 90 percent of it lies beneath the ocean."
@@ -119,76 +225,151 @@
   detail: "It lies in the Mariana Trench in the western Pacific. It is named after HMS Challenger, whose crew first sounded the depths of the trench in 1875."
   source_name: "NOAA National Ocean Service"
   source_url: "https://oceanservice.noaa.gov/facts/oceandepth.html"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/36/Bathyscaphe_Trieste.jpg/1280px-Bathyscaphe_Trieste.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Bathyscaphe_Trieste.jpg"
+    author: "Unknown authorUnknown author"
+    license: "Public domain"
 
 - fact: "About 97 percent of all the water on Earth is in the ocean."
   detail: "The ocean also covers more than 70 percent of our planet's surface. Every lake, river and glacier shares what is left."
   source_name: "NOAA National Ocean Service"
   source_url: "https://oceanservice.noaa.gov/facts/oceanwater.html"
+  image:
+    url: "https://upload.wikimedia.org/wikipedia/commons/0/09/Earth_-_Pacific_Ocean_%28PIA00123%29.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Earth_-_Pacific_Ocean_(PIA00123).jpg"
+    author: "Johns Hopkins"
+    license: "Public domain"
 
 - fact: "The ocean is salty mostly because of rocks on land."
   detail: "Rainwater is slightly acidic, so over time it wears down rocks and carries dissolved minerals into rivers and then the sea. Openings in the seafloor add some salt too."
   source_name: "NOAA National Ocean Service"
   source_url: "https://oceanservice.noaa.gov/facts/whysalty.html"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dc/Wave_Crashing_Over_Rocks_-_Iceland.jpg/1280px-Wave_Crashing_Over_Rocks_-_Iceland.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Wave_Crashing_Over_Rocks_-_Iceland.jpg"
+    author: "Eric Kilby"
+    license: "CC BY-SA 2.0"
 
 - fact: "In ideal conditions, kelp can grow up to 18 inches in a single day."
   detail: "Giant kelp forms towering underwater forests that provide food and shelter for thousands of species."
   source_name: "NOAA National Ocean Service"
   source_url: "https://oceanservice.noaa.gov/facts/kelp.html"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b0/Kelp_forest_Cojo_Anchorage.PNG/1280px-Kelp_forest_Cojo_Anchorage.PNG"
+    page: "https://commons.wikimedia.org/wiki/File:Kelp_forest_Cojo_Anchorage.PNG"
+    author: "Robert Schwemmer/NOAA"
+    license: "Public domain"
 
 - fact: "Corals look like plants and sit still like rocks, but they are actually animals."
   detail: "Corals team up with plant-like algae to build reefs, the largest structures of biological origin on Earth."
   source_name: "NOAA National Ocean Service"
   source_url: "https://oceanservice.noaa.gov/facts/coral.html"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2e/Coral_Outcrop_Flynn_Reef.jpg/1280px-Coral_Outcrop_Flynn_Reef.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Coral_Outcrop_Flynn_Reef.jpg"
+    author: "Toby Hudson"
+    license: "CC BY-SA 3.0"
 
 - fact: "Starfish are not fish at all, which is why scientists prefer to call them sea stars."
   detail: "There are about 2,000 species of sea star, and every one of them lives in salt water. No gills, no fins, no fish."
   source_name: "NOAA National Ocean Service"
   source_url: "https://oceanservice.noaa.gov/facts/starfish.html"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1e/Sea_Star_Tide_Pool_%2843857666465%29.jpg/1280px-Sea_Star_Tide_Pool_%2843857666465%29.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Sea_Star_Tide_Pool_(43857666465).jpg"
+    author: "National Marine Sanctuaries"
+    license: "Public domain"
 
 - fact: "Horseshoe crabs are not really crabs. They are more closely related to spiders and scorpions."
   detail: "These 'living fossils' swarm U.S. coastlines from Maine to Mexico each summer, but they are not crustaceans at all."
   source_name: "NOAA National Ocean Service"
   source_url: "https://oceanservice.noaa.gov/facts/horseshoe-crab.html"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e4/Atlantic_horseshoe_crab_%28Limulus_polyphemus%29.jpg/1280px-Atlantic_horseshoe_crab_%28Limulus_polyphemus%29.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Atlantic_horseshoe_crab_(Limulus_polyphemus).jpg"
+    author: "Kaldari"
+    license: "CC0"
 
 - fact: "Lightning can heat the air to about 50,000 degrees Fahrenheit, roughly five times hotter than the surface of the Sun."
   detail: "How hot it gets depends on what the lightning is passing through. Either way, it is far hotter than anything you want to stand near."
   source_name: "NOAA National Weather Service"
   source_url: "https://www.weather.gov/safety/lightning-science-overview"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c2/Port_and_lighthouse_overnight_storm_with_lightning_in_Port-la-Nouvelle.jpg/1280px-Port_and_lighthouse_overnight_storm_with_lightning_in_Port-la-Nouvelle.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Port_and_lighthouse_overnight_storm_with_lightning_in_Port-la-Nouvelle.jpg"
+    author: "Maxime Raynal from France"
+    license: "CC BY 2.0"
 
 - fact: "Raindrops are not shaped like teardrops. Bigger ones look more like hamburger buns."
   detail: "Small drops stay round, but as larger drops fall, air pushing up from below flattens their bottoms. The classic teardrop shape is really how water drips from a faucet."
   source_name: "U.S. Geological Survey"
   source_url: "https://www.usgs.gov/water-science-school/science/are-raindrops-shaped-teardrops"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fe/Raindrops_Keep_Falling_on_My_Head_-_geograph.org.uk_-_2859491.jpg/1280px-Raindrops_Keep_Falling_on_My_Head_-_geograph.org.uk_-_2859491.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Raindrops_Keep_Falling_on_My_Head_-_geograph.org.uk_-_2859491.jpg"
+    author: "Colin Smith"
+    license: "CC BY-SA 2.0"
 
 - fact: "Every snowflake is built on a six-sided pattern, no matter how fancy it gets."
   detail: "Snowflakes form as water vapor freezes onto an ice crystal. The arrangement of water molecules always produces six arms, even as each arm branches in new directions."
   source_name: "NOAA"
   source_url: "https://www.noaa.gov/stories/how-do-snowflakes-form-get-science-behind-snow"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d7/Snowflake_macro_photography_1.jpg/1280px-Snowflake_macro_photography_1.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Snowflake_macro_photography_1.jpg"
+    author: "Alexey Kljatov"
+    license: "CC BY-SA 4.0"
 
 - fact: "Lake Baikal in Russia is the deepest lake in the world, and probably the oldest too."
   detail: "It plunges more than 1,600 meters and may be more than 25 million years old. It holds about as much fresh water as all of North America's Great Lakes combined."
   source_name: "U.S. Geological Survey"
   source_url: "https://pubs.usgs.gov/fs/baikal/"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0a/Baikal%2C_Cape_Burhan%2C_Olkhon_Island%2C_Lake_Baikal%2C_Russia.jpg/1280px-Baikal%2C_Cape_Burhan%2C_Olkhon_Island%2C_Lake_Baikal%2C_Russia.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Baikal,_Cape_Burhan,_Olkhon_Island,_Lake_Baikal,_Russia.jpg"
+    author: "Vyacheslav Argenberg"
+    license: "CC BY 4.0"
 
 - fact: "Victoria Falls had a name long before Victoria: Mosi-oa-Tunya, 'The Smoke that Thunders.'"
   detail: "The falls on the Zambia and Zimbabwe border are the world's largest sheet of falling water. The older name comes from the Kololo/Lozi language."
   source_name: "NASA Earth Observatory"
   source_url: "https://earthobservatory.nasa.gov/images/145541/the-smoke-that-thunders"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2d/Cataratas_Victoria%2C_Zambia-Zimbabue%2C_2018-07-27%2C_DD_05.jpg/1280px-Cataratas_Victoria%2C_Zambia-Zimbabue%2C_2018-07-27%2C_DD_05.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Cataratas_Victoria,_Zambia-Zimbabue,_2018-07-27,_DD_05.jpg"
+    author: "Diego Delso"
+    license: "CC BY-SA 4.0"
 
 - fact: "Kentucky's Mammoth Cave is the longest known cave system in the world."
   detail: "Its mapped passages stretch for more than 400 miles underground. That is a very long walk without sunlight."
   source_name: "U.S. National Park Service"
   source_url: "https://www.nps.gov/maca/index.htm"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0e/Shower_Bath_Springs_near_Frozen_Niagara_in_Mammoth_Cave%2C_NPS_Photo_%2856229ed1-e46c-4288-835d-44ec4b573cc2%29.JPG/1280px-Shower_Bath_Springs_near_Frozen_Niagara_in_Mammoth_Cave%2C_NPS_Photo_%2856229ed1-e46c-4288-835d-44ec4b573cc2%29.JPG"
+    page: "https://commons.wikimedia.org/wiki/File:Shower_Bath_Springs_near_Frozen_Niagara_in_Mammoth_Cave,_NPS_Photo_(56229ed1-e46c-4288-835d-44ec4b573cc2).JPG"
+    author: "NPS Photo"
+    license: "Public domain"
 
 - fact: "Yellowstone, established in 1872, was the world's very first national park."
   detail: "It set the pattern for national parks that now protect landscapes in countries all around the world."
   source_name: "U.S. National Park Service"
   source_url: "https://www.nps.gov/yell/learn/historyculture/index.htm"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/Aerial_image_of_Grand_Prismatic_Spring_%28view_from_the_south%29.jpg/1280px-Aerial_image_of_Grand_Prismatic_Spring_%28view_from_the_south%29.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Aerial_image_of_Grand_Prismatic_Spring_(view_from_the_south).jpg"
+    author: "Carsten Steger"
+    license: "CC BY-SA 4.0"
 
 - fact: "The largest tree on Earth by volume, the General Sherman Tree, holds an estimated 52,500 cubic feet of wood."
   detail: "This giant sequoia in California stands about 275 feet tall. In just one year, a mature giant sequoia adds enough wood to make a 60-foot tree."
   source_name: "U.S. National Park Service"
   source_url: "https://www.nps.gov/seki/learn/nature/sherman.htm"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b7/General_Sherman_Tree_Roman_Tokman.jpg/1280px-General_Sherman_Tree_Roman_Tokman.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:General_Sherman_Tree_Roman_Tokman.jpg"
+    author: "Roman Tokman"
+    license: "CC BY-SA 4.0"
 
 - fact: "Kyoto's cherry blossom records go back to the year 812, one of the longest nature diaries on the planet."
   detail: "Centuries of court records and diaries noted when Kyoto's cherry trees bloomed. Scientists now use these records to study how springs have changed over time."
@@ -196,135 +377,271 @@
   source_url: "https://www.nature.com/articles/s41558-022-01350-4"
 
 # ---------- Animals ----------
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/92/Cherry_blossom_%40_Kyoto_-_panoramio_%281%29.jpg/1280px-Cherry_blossom_%40_Kyoto_-_panoramio_%281%29.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Cherry_blossom_@_Kyoto_-_panoramio_(1).jpg"
+    author: "::::=UT=::::"
+    license: "CC BY-SA 3.0"
+
 - fact: "The blue whale is the largest animal on Earth. Even the biggest dinosaur would want a second look."
   detail: "These gentle giants feed almost entirely on tiny krill, and some of the biggest may eat up to 6 tons of it a day. They are found in all oceans except the Arctic."
   source_name: "NOAA Fisheries"
   source_url: "https://www.fisheries.noaa.gov/species/blue-whale"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/37/Blow_of_a_blue_whale_in_the_Arctic_sea.jpg/1280px-Blow_of_a_blue_whale_in_the_Arctic_sea.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Blow_of_a_blue_whale_in_the_Arctic_sea.jpg"
+    author: "AWeith"
+    license: "CC BY-SA 4.0"
 
 - fact: "Octopuses have three hearts and blue blood. Overachievers."
   detail: "Their blue blood comes from a copper-based molecule, and each of their eight arms has its own 'mini brain' too."
   source_name: "Natural History Museum, London"
   source_url: "https://www.nhm.ac.uk/discover/octopuses-keep-surprising-us-here-are-eight-examples-how.html"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d1/Pulpo_com%C3%BAn_%28Octopus_vulgaris%29%2C_Parque_natural_de_la_Arr%C3%A1bida%2C_Portugal%2C_2020-07-21%2C_DD_33.jpg/1280px-Pulpo_com%C3%BAn_%28Octopus_vulgaris%29%2C_Parque_natural_de_la_Arr%C3%A1bida%2C_Portugal%2C_2020-07-21%2C_DD_33.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Pulpo_com%C3%BAn_(Octopus_vulgaris),_Parque_natural_de_la_Arr%C3%A1bida,_Portugal,_2020-07-21,_DD_33.jpg"
+    author: "Diego Delso"
+    license: "CC BY-SA 4.0"
 
 - fact: "The platypus is a mammal that lays eggs, and early European scientists thought it was a fake."
   detail: "Platypuses belong to the monotremes, the only mammals that lay eggs. Its odd mix of features caused considerable confusion when it was first described."
   source_name: "Australian Museum"
   source_url: "https://australian.museum/learn/animals/mammals/platypus/"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1a/Duck-billed_platypus_%28Ornithorhynchus_anatinus%29_Scottsdale.jpg/1280px-Duck-billed_platypus_%28Ornithorhynchus_anatinus%29_Scottsdale.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Duck-billed_platypus_(Ornithorhynchus_anatinus)_Scottsdale.jpg"
+    author: "Charles J. Sharp"
+    license: "CC BY-SA 4.0"
 
 - fact: "The echidna, the platypus's spiky Australian cousin, also lays eggs."
   detail: "Like the platypus, the short-beaked echidna is a monotreme. Its young hatch and stay in the mother's pouch until they get too prickly to carry."
   source_name: "Australian Museum"
   source_url: "https://australian.museum/learn/animals/mammals/short-beaked-echidna/"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/71/Tachyglossus_aculeatus_%E2%80%93_Short-beaked_echidna_%E2%80%93_Kolczatka_australijska.jpg/1280px-Tachyglossus_aculeatus_%E2%80%93_Short-beaked_echidna_%E2%80%93_Kolczatka_australijska.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Tachyglossus_aculeatus_%E2%80%93_Short-beaked_echidna_%E2%80%93_Kolczatka_australijska.jpg"
+    author: "Krigore"
+    license: "CC BY-SA 4.0"
 
 - fact: "About 80 percent of the superb lyrebird's song is a remix of other sounds it has heard."
   detail: "This Australian bird is a master mimic, joining borrowed calls together into one rousing medley."
   source_name: "Australian Museum"
   source_url: "https://australian.museum/learn/animals/birds/superb-lyrebird/"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/89/CSIRO_ScienceImage_10356_Superb_Lyrebird.jpg/1280px-CSIRO_ScienceImage_10356_Superb_Lyrebird.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:CSIRO_ScienceImage_10356_Superb_Lyrebird.jpg"
+    author: "John Manger, CSIRO"
+    license: "CC BY 3.0"
 
 - fact: "The laughing kookaburra is not actually laughing. Its famous cackle is a 'keep out' sign."
   detail: "The Australian bird's call is a territorial message telling other birds to stay away. It just happens to sound like a joke landed."
   source_name: "Australian Museum"
   source_url: "https://australian.museum/learn/animals/birds/laughing-kookaburra/"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6f/Dacelo_novaeguineae_waterworks_-_edit.jpg/1280px-Dacelo_novaeguineae_waterworks_-_edit.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Dacelo_novaeguineae_waterworks_-_edit.jpg"
+    author: "JJ Harrison (jjharrison89@facebook.com)"
+    license: "CC BY-SA 3.0"
 
 - fact: "A kiwi egg averages about 15 percent of its mother's body weight, the second largest egg for body size of any bird."
   detail: "For comparison, an ostrich egg is only about 2 percent of the mother's weight. New Zealand's kiwi takes motherhood seriously."
   source_name: "Smithsonian's National Zoo"
   source_url: "https://nationalzoo.si.edu/animals/news/kiwi-fun-facts"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a8/Little-spotted_kiwi_%28Apteryx_owenii%29.jpg/1280px-Little-spotted_kiwi_%28Apteryx_owenii%29.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Little-spotted_kiwi_(Apteryx_owenii).jpg"
+    author: "Kimberley Collins"
+    license: "CC BY-SA 4.0"
 
 - fact: "A giraffe's tongue is about 18 inches long, perfect for reaching around thorns."
   detail: "Giraffes use their long tongues and flexible lips to eat acacia leaves despite the spikes. The tongue's dark color is thought to protect it from sunburn."
   source_name: "San Diego Zoo Wildlife Alliance"
   source_url: "https://animals.sandiegozoo.org/animals/giraffe"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/184_Angolan_giraffe_licking_its_nose_in_Etosha_National_Park_Photo_by_Giles_Laurent.jpg/1280px-184_Angolan_giraffe_licking_its_nose_in_Etosha_National_Park_Photo_by_Giles_Laurent.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:184_Angolan_giraffe_licking_its_nose_in_Etosha_National_Park_Photo_by_Giles_Laurent.jpg"
+    author: "Giles Laurent"
+    license: "CC BY-SA 4.0"
 
 - fact: "The cheetah is the fastest land mammal on Earth."
   detail: "Built for breathtaking speed, cheetahs rely on agility and stealth to chase down prey across the African savanna."
   source_name: "Smithsonian's National Zoo"
   source_url: "https://nationalzoo.si.edu/animals/cheetah"
+  image:
+    url: "https://upload.wikimedia.org/wikipedia/commons/f/f6/Cheetah_chase.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Cheetah_chase.jpg"
+    author: "Hein waschefort"
+    license: "CC BY-SA 3.0"
 
 - fact: "An ostrich's eye is bigger than its brain."
   detail: "At about five centimetres across, it is the largest eye of any living land animal. Great for spotting things, if not for thinking them over."
   source_name: "Natural History Museum, London"
   source_url: "https://www.nhm.ac.uk/discover/amazing-eyes-vision-champions.html"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/47/Ostrich_head_02.jpg/1280px-Ostrich_head_02.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Ostrich_head_02.jpg"
+    author: "Tony Wills"
+    license: "CC BY-SA 3.0"
 
 - fact: "The okapi of Central Africa has zebra-like stripes but is actually related to the giraffe."
   detail: "Look at its head and you will see the family resemblance: big upright ears and, in males, bony bumps like a giraffe's."
   source_name: "San Diego Zoo Wildlife Alliance"
   source_url: "https://animals.sandiegozoo.org/animals/okapi"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/Saint-Aignan_%28Loir-et-Cher%29._Okapi.jpg/1280px-Saint-Aignan_%28Loir-et-Cher%29._Okapi.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Saint-Aignan_(Loir-et-Cher)._Okapi.jpg"
+    author: "Daniel Jolivet"
+    license: "CC BY 2.0"
 
 - fact: "'Hippopotamus' comes from Greek words meaning 'river horse,' and hippos make their own sunscreen."
   detail: "Hippos have no true sweat glands. Instead they secrete a reddish substance nicknamed 'blood sweat' that helps protect their skin from sunburn and keeps it moist."
   source_name: "San Diego Zoo Wildlife Alliance"
   source_url: "https://animals.sandiegozoo.org/animals/hippo"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/Hippo_%28Hippopotamus_amphibius%29_head_in_water.jpg/1280px-Hippo_%28Hippopotamus_amphibius%29_head_in_water.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Hippo_(Hippopotamus_amphibius)_head_in_water.jpg"
+    author: "Charles J. Sharp"
+    license: "CC BY-SA 4.0"
 
 - fact: "An elephant's trunk has no bones at all."
   detail: "The trunk is a fusion of the nose and upper lip, made of muscles, vessels, nerves and connective tissue. Elephants are also the largest living land mammals."
   source_name: "Smithsonian's National Zoo"
   source_url: "https://nationalzoo.si.edu/animals/asian-elephant"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/84/African_elephant_%28Loxodonta_africana%29_2.jpg/1280px-African_elephant_%28Loxodonta_africana%29_2.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:African_elephant_(Loxodonta_africana)_2.jpg"
+    author: "Charles J. Sharp"
+    license: "CC BY-SA 4.0"
 
 - fact: "Giant pandas may spend 10 to 16 hours a day eating bamboo."
   detail: "Bamboo is not very nutritious, so a panda needs from 70 to 100 pounds of it each day. Most of the rest of its time goes to sleeping."
   source_name: "Smithsonian's National Zoo"
   source_url: "https://nationalzoo.si.edu/animals/giant-panda"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/94/Giant_panda_eating_bamboo.jpg/1280px-Giant_panda_eating_bamboo.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Giant_panda_eating_bamboo.jpg"
+    author: "Kevin Dooley"
+    license: "CC BY 2.0"
 
 - fact: "Giant pandas have a 'pseudo thumb' made from a wrist bone."
   detail: "An enlarged wrist bone covered by a fleshy pad lets pandas grip bamboo stems while sitting upright, much like a person sitting on the floor with a snack."
   source_name: "Smithsonian's National Zoo"
   source_url: "https://nationalzoo.si.edu/animals/giant-panda"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2d/Giant_panda_eating_bamboo_Taipei_Zoo.jpg/1280px-Giant_panda_eating_bamboo_Taipei_Zoo.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Giant_panda_eating_bamboo_Taipei_Zoo.jpg"
+    author: "KQuhen"
+    license: "CC BY-SA 4.0"
 
 - fact: "The Komodo dragon, found only on a few Indonesian islands, is the largest lizard in the world."
   detail: "Wild Komodo dragons typically weigh about 154 pounds, and the largest verified one was 10.3 feet long. Definitely not a pocket pet."
   source_name: "Smithsonian's National Zoo"
   source_url: "https://nationalzoo.si.edu/animals/komodo-dragon"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b3/Varanus_komodoensis%2C_Komodo_Island%2C_Indonesia%2C_20250822_1332_2808.jpg/1280px-Varanus_komodoensis%2C_Komodo_Island%2C_Indonesia%2C_20250822_1332_2808.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Varanus_komodoensis,_Komodo_Island,_Indonesia,_20250822_1332_2808.jpg"
+    author: "Jakub Hałun"
+    license: "CC BY 4.0"
 
 - fact: "Naked mole-rats live in colonies run a bit like a beehive, with one breeding queen."
   detail: "In these large East African colonies, only one female breeds and most members spend their lives working for the group."
   source_name: "Smithsonian's National Zoo"
   source_url: "https://nationalzoo.si.edu/animals/naked-mole-rat"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a0/Model_of_naked_mole-rat_soldiers%2C_workers%2C_and_queen.jpg/1280px-Model_of_naked_mole-rat_soldiers%2C_workers%2C_and_queen.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Model_of_naked_mole-rat_soldiers,_workers,_and_queen.jpg"
+    author: "Chiswick Chap"
+    license: "CC BY-SA 4.0"
 
 - fact: "Hummingbirds are the only vertebrates that can hover in place for long periods, and they can fly backward too."
   detail: "Hovering, flying backward and even flying upside-down are all part of a hummingbird's skill set."
   source_name: "Smithsonian's National Zoo"
   source_url: "https://nationalzoo.si.edu/migratory-birds/hummingbirds"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/13/Male_Ruby-Throated_Hummingbird_Hovering.jpg/1280px-Male_Ruby-Throated_Hummingbird_Hovering.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Male_Ruby-Throated_Hummingbird_Hovering.jpg"
+    author: "Pslawinski"
+    license: "CC BY-SA 4.0"
 
 - fact: "With seahorses, it is the dads who get pregnant and give birth."
   detail: "The female places her eggs in the male's pouch. After two to four weeks, he gives birth to anywhere from a few dozen to as many as 1,000 tiny seahorses."
   source_name: "NOAA National Ocean Service"
   source_url: "https://oceanservice.noaa.gov/facts/seahorse.html"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2a/Thorny_Seahorse_with_Jockey_-_Hippocampus_jayakari.jpg/1280px-Thorny_Seahorse_with_Jockey_-_Hippocampus_jayakari.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Thorny_Seahorse_with_Jockey_-_Hippocampus_jayakari.jpg"
+    author: "Bernd"
+    license: "CC BY-SA 2.0"
 
 - fact: "Under all that white fur, polar bears have black skin."
   detail: "Polar bear cubs are born with pink skin that turns black at about three to four months old. It is easiest to see on the nose, lips and foot pads."
   source_name: "Polar Bears International"
   source_url: "https://polarbearsinternational.org/news-media/articles/why-polar-bears-have-black-skin/"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3d/Polar_Bear_AdF.jpg/1280px-Polar_Bear_AdF.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Polar_Bear_AdF.jpg"
+    author: "Arturo de Frias Marques"
+    license: "CC BY-SA 4.0"
 
 - fact: "The Arctic tern makes the longest known migration of any animal, flying from the Arctic to Antarctica."
   detail: "Terns that nest in Alaska fly about 15,000 miles each way to spend the winter in Antarctica. Frequent flyer miles, earned."
   source_name: "U.S. National Park Service"
   source_url: "https://www.nps.gov/articles/aps-17-1-1.htm"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a4/Arctic_tern_%28Sterna_paradisaea%29_attacking%2C_Amsterdam_island%2C_Svalbard.jpg/1280px-Arctic_tern_%28Sterna_paradisaea%29_attacking%2C_Amsterdam_island%2C_Svalbard.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Arctic_tern_(Sterna_paradisaea)_attacking,_Amsterdam_island,_Svalbard.jpg"
+    author: "AWeith"
+    license: "CC BY-SA 4.0"
 
 - fact: "Sea otters sometimes hold on to each other while resting so they don't drift apart."
   detail: "Sea otters rest together in groups called rafts. Hanging on to one another keeps the group from floating away."
   source_name: "U.S. National Park Service"
   source_url: "https://www.nps.gov/im/sean/seaotters.htm"
+  image:
+    url: "https://upload.wikimedia.org/wikipedia/commons/7/79/Sea_otters_holding_hands.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Sea_otters_holding_hands.jpg"
+    author: "Joe Robertson from Austin, Texas, USA."
+    license: "CC BY 2.0"
 
 - fact: "Flamingos are pink because of what they eat."
   detail: "Their food contains natural pigments called carotenoids, the same ones that color carrots and tomatoes. Flamingo chicks hatch white-gray and take years to turn pink."
   source_name: "Smithsonian's National Zoo"
   source_url: "https://nationalzoo.si.edu/animals/news/why-are-flamingos-pink-and-other-flamingo-facts"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b8/James_Flamingos_MC.jpg/1280px-James_Flamingos_MC.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:James_Flamingos_MC.jpg"
+    author: "Christian Mehlführer, User:Chmehl"
+    license: "CC BY 3.0"
 
 - fact: "Butterflies taste plants with their feet."
   detail: "When butterflies land on a plant, receptors on their legs help them taste it. Imagine checking dinner by standing on it."
   source_name: "U.S. National Park Service"
   source_url: "https://home.nps.gov/foma/learn/nature/butterflies.htm"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a6/Peacock_butterfly_%28Aglais_io%29_2.jpg/1280px-Peacock_butterfly_%28Aglais_io%29_2.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Peacock_butterfly_(Aglais_io)_2.jpg"
+    author: "Charles J. Sharp"
+    license: "CC BY-SA 3.0"
 
 - fact: "Bottlenose dolphins have something like names: their own signature whistles."
   detail: "Young dolphins develop a unique whistle that they keep for life, and group members repeat these whistles back to each other, a system researchers compare to human names."
   source_name: "University of St Andrews"
   source_url: "https://news.st-andrews.ac.uk/archive/dolphins-whistle-their-names/"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0e/Bottlenose_dolphin_with_young.JPG/1280px-Bottlenose_dolphin_with_young.JPG"
+    page: "https://commons.wikimedia.org/wiki/File:Bottlenose_dolphin_with_young.JPG"
+    author: "Peter Asprey, http://www.peter-asprey.com/"
+    license: "CC BY-SA 3.0"
 
 - fact: "Honeybees give each other directions by dancing."
   detail: "Karl von Frisch showed that bees perform a special dance to tell hive mates where to find nectar. His work helped earn him a share of the 1973 Nobel Prize."
   source_name: "The Nobel Prize"
   source_url: "https://www.nobelprize.org/prizes/medicine/1973/frisch/facts/"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1d/European_honey_bee_extracts_nectar.jpg/1280px-European_honey_bee_extracts_nectar.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:European_honey_bee_extracts_nectar.jpg"
+    author: "John Severns (Severnjc)"
+    license: "Public domain"
 
 - fact: "Sloths are so slow that food can stay in their digestive system for about a month."
   detail: "Their very low metabolism matches their famously relaxed pace. Even their meals take the scenic route."
@@ -332,10 +649,21 @@
   source_url: "https://nationalzoo.si.edu/animals/two-toed-sloth"
 
 # ---------- The human body ----------
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3f/Costa_Rican_Three-Toed_Sloth.jpg/1280px-Costa_Rican_Three-Toed_Sloth.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Costa_Rican_Three-Toed_Sloth.jpg"
+    author: "Urak-Tou"
+    license: "CC BY 4.0"
+
 - fact: "Babies are born with about 300 bones, but adults have 206."
   detail: "Many of a baby's bones fuse together as the child grows. You did not lose them, you combined them."
   source_name: "National Institutes of Health (NIAMS)"
   source_url: "https://www.niams.nih.gov/health-topics/educational-resources/health-lesson-learning-about-bones"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/65/Newborn_baby_feet_%28Unsplash%29.jpg/1280px-Newborn_baby_feet_%28Unsplash%29.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Newborn_baby_feet_(Unsplash).jpg"
+    author: "Janko Ferlič thepootphotographer"
+    license: "CC0"
 
 - fact: "You are born with about 10,000 taste buds."
   detail: "Taste buds are found on the tongue, the roof of the mouth and the lining of the throat. Many of the small bumps on the tip of your tongue contain them."
@@ -348,20 +676,36 @@
   source_url: "https://www.nidcd.nih.gov/health/how-do-we-hear"
 
 # ---------- History, the Bible as a book, and inventions ----------
+
 - fact: "The Gutenberg Bible was the first great book printed in Western Europe with movable metal type."
   detail: "Its printing was probably completed late in 1455 at Mainz, Germany. It marked a turning point in the art of bookmaking."
   source_name: "Library of Congress"
   source_url: "https://www.loc.gov/exhibits/bibles/the-gutenberg-bible.html"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7a/Gutenberg_Bible%2C_New_York_Public_Library%2C_USA._Pic_01.jpg/1280px-Gutenberg_Bible%2C_New_York_Public_Library%2C_USA._Pic_01.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Gutenberg_Bible,_New_York_Public_Library,_USA._Pic_01.jpg"
+    author: "Joshua Keller"
+    license: "CC BY 2.0"
 
 - fact: "Only three perfect vellum copies of the Gutenberg Bible are known to exist, and one is in Washington, D.C."
   detail: "The Library of Congress copy is printed entirely on vellum. The other two are at the Bibliotheque nationale de France and the British Library."
   source_name: "Library of Congress"
   source_url: "https://www.loc.gov/exhibits/bibles/the-gutenberg-bible.html"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ad/Gutenberg_Bible_on_display_at_the_U.S._Library_of_Congress.jpg/1280px-Gutenberg_Bible_on_display_at_the_U.S._Library_of_Congress.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Gutenberg_Bible_on_display_at_the_U.S._Library_of_Congress.jpg"
+    author: "MC BSU"
+    license: "CC0"
 
 - fact: "The Dead Sea Scrolls were found in 1947 by a young Bedouin shepherd."
   detail: "For thousands of years the Judean Desert kept them hidden in its sands. Their discovery launched a modern-day adventure into the past."
   source_name: "Leon Levy Dead Sea Scrolls Digital Library (Israel Antiquities Authority)"
   source_url: "https://www.deadseascrolls.org.il/learn-about-the-scrolls/discovery-and-publication"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8a/The_Temple_Scroll_%2811Q20%29_-_Google_Art_Project.jpg/1280px-The_Temple_Scroll_%2811Q20%29_-_Google_Art_Project.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:The_Temple_Scroll_(11Q20)_-_Google_Art_Project.jpg"
+    author: "Unknown authorUnknown author"
+    license: "Public domain"
 
 - fact: "The Bible's chapter numbers were not original. They are usually credited to Stephen Langton in the early 1200s."
   detail: "Langton, a scholar who later became Archbishop of Canterbury, glossed the whole Bible and is commonly credited with dividing it into chapters."
@@ -372,26 +716,51 @@
   detail: "The 'Eliot Indian Bible' was printed in Cambridge, Massachusetts, between 1660 and 1663, John Eliot, a pastor in Roxbury, translated it into the Natick dialect of the region's Algonquian peoples."
   source_name: "Library of Congress"
   source_url: "https://www.loc.gov/exhibits/bibles/interactives/more/other13.html"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9a/Rosenbach_Eliot_Indian_Bible_2.jpg/1280px-Rosenbach_Eliot_Indian_Bible_2.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Rosenbach_Eliot_Indian_Bible_2.jpg"
+    author: "Rosenbach Museum &amp; Library"
+    license: "CC BY 2.0"
 
 - fact: "The first book printed in the colony of Massachusetts was a book of psalms for singing."
   detail: "The Bay Psalm Book, printed in 1640, was a fresh verse translation of the 150 psalms prepared by a committee of local ministers."
   source_name: "Library of Congress"
   source_url: "https://www.loc.gov/exhibits/bay-psalm-book-and-american-printing/online-exhibition.html"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f9/Bay_Psalm_Book.jpg/1280px-Bay_Psalm_Book.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Bay_Psalm_Book.jpg"
+    author: "Jononmac46"
+    license: "CC BY-SA 4.0"
 
 - fact: "As of August 2025, only 544 of the world's 7,396 living languages were still waiting for Bible translation to begin."
   detail: "In 1999 that waiting list had more than 5,000 languages. Since then, translation work has started in more than 4,600 languages that had no Scripture before."
   source_name: "Wycliffe Global Alliance"
   source_url: "https://www.wycliffe.net/resources/statistics/"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4d/Different_language_bibles_at_Iona%2C_Scotland_%2815227856016%29.jpg/1280px-Different_language_bibles_at_Iona%2C_Scotland_%2815227856016%29.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Different_language_bibles_at_Iona,_Scotland_(15227856016).jpg"
+    author: "Brian Gratwicke from DC, USA"
+    license: "CC BY 2.0"
 
 - fact: "Handel composed Messiah in about three and a half weeks."
   detail: "He wrote it between 22 August and 14 September 1741, and it was first performed in Dublin, Ireland, in 1742."
   source_name: "Handel Hendrix House"
   source_url: "https://handelhendrix.org/discover/learn-about-handel"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/13/Hallelujah_score_1741.jpg/1280px-Hallelujah_score_1741.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Hallelujah_score_1741.jpg"
+    author: "George Frideric Handel 1685–1759"
+    license: "Public domain"
 
 - fact: "'Silent Night' was sung for the very first time on Christmas Eve 1818 in Oberndorf, Austria."
   detail: "Joseph Mohr wrote the words and Franz Xaver Gruber wrote the melody, and the carol was first heard on 24 December 1818."
   source_name: "Silent Night Association (Stille Nacht Gesellschaft)"
   source_url: "https://www.stillenacht.com/en/protagonists/joseph-mohr-1792-1848/"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/83/Oberndorf%2C_Stille-Nacht-Kapelle_mit_Wasserturm.jpg/1280px-Oberndorf%2C_Stille-Nacht-Kapelle_mit_Wasserturm.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Oberndorf,_Stille-Nacht-Kapelle_mit_Wasserturm.jpg"
+    author: "Michael Burgholzer"
+    license: "CC BY-SA 4.0"
 
 - fact: "Michelangelo painted the Sistine Chapel ceiling in about four years, from 1508 to 1512."
   detail: "He signed the contract on 8 May 1508, and the work was done by late October 1512. Its central scenes tell stories from the Book of Genesis."
@@ -402,46 +771,91 @@
   detail: "Founded as a trading city in West Africa about nine hundred years ago, Timbuktu preserved manuscripts from the 16th to 18th centuries that the Library of Congress has exhibited."
   source_name: "Library of Congress"
   source_url: "https://www.loc.gov/exhibits/mali/"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/87/Timbuktu_Manuscript_%2848522180467%29.jpg/1280px-Timbuktu_Manuscript_%2848522180467%29.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Timbuktu_Manuscript_(48522180467).jpg"
+    author: "Mark Fischer"
+    license: "CC BY-SA 2.0"
 
 - fact: "The Library of Congress is the largest library in the world."
   detail: "It holds millions of books, films, recordings, photographs, maps and manuscripts. Bring comfortable shoes."
   source_name: "Library of Congress"
   source_url: "https://www.loc.gov/about/"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a8/LOC_Main_Reading_Room_Highsmith.jpg/1280px-LOC_Main_Reading_Room_Highsmith.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:LOC_Main_Reading_Room_Highsmith.jpg"
+    author: "Carol M. Highsmith"
+    license: "Public domain"
 
 - fact: "The Wright brothers' first powered flight in 1903 lasted just 12 seconds and covered 120 feet."
   detail: "Orville Wright flew the Wright Flyer at Kitty Hawk, North Carolina, reaching a top speed of 6.8 miles per hour. Humble beginnings for air travel."
   source_name: "NASA"
   source_url: "https://www.nasa.gov/history/115-years-ago-wright-brothers-make-history-at-kitty-hawk/"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e3/First_flight3.jpg/1280px-First_flight3.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:First_flight3.jpg"
+    author: "John T. Daniels"
+    license: "Public domain"
 
 - fact: "The oldest surviving camera photograph took several days to expose."
   detail: "Nicephore Niepce made it in 1827 by coating a pewter plate with light-sensitive bitumen and pointing a camera obscura out of his window. It is kept at the University of Texas at Austin."
   source_name: "Harry Ransom Center, University of Texas at Austin"
   source_url: "https://www.hrc.utexas.edu/niepce-heliograph/"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/View_from_the_Window_at_Le_Gras%2C_Joseph_Nic%C3%A9phore_Ni%C3%A9pce.jpg/1280px-View_from_the_Window_at_Le_Gras%2C_Joseph_Nic%C3%A9phore_Ni%C3%A9pce.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:View_from_the_Window_at_Le_Gras,_Joseph_Nic%C3%A9phore_Ni%C3%A9pce.jpg"
+    author: "Joseph Nicéphore Niépce"
+    license: "Public domain"
 
 - fact: "The Statue of Liberty was not always green. It started out the brown color of a new penny."
   detail: "Its copper skin slowly oxidized into a green patina, a process that took about thirty years after it was completed in 1886."
   source_name: "U.S. National Park Service"
   source_url: "https://www.nps.gov/stli/faqs.htm"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d3/Statue_of_Liberty%2C_NY.jpg/1280px-Statue_of_Liberty%2C_NY.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Statue_of_Liberty,_NY.jpg"
+    author: "William Warby"
+    license: "CC BY 2.0"
 
 - fact: "The Popsicle was invented by accident by an 11-year-old, and it was first called the 'Eppsicle.'"
   detail: "In 1905 Frank Epperson left a drink with a stirring stick on his porch overnight and found it frozen. Years later his children renamed his treat the Popsicle."
   source_name: "Lemelson-MIT Program"
   source_url: "https://lemelson.mit.edu/resources/frank-epperson"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6a/Double_pops.jpg/1280px-Double_pops.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Double_pops.jpg"
+    author: "Photograph by Sally Robertson"
+    license: "CC BY 2.0"
 
 - fact: "Velcro was inspired by burrs that stuck to an inventor's clothes, and its name means 'velvet hook.'"
   detail: "George de Mestral noticed how a burr's tiny hooks clung to fabric. The brand name blends the French words velours (velvet) and crochet (hook)."
   source_name: "National Inventors Hall of Fame"
   source_url: "https://www.invent.org/inductees/george-de-mestral"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2c/Velcro_photomicrograph.jpg/1280px-Velcro_photomicrograph.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Velcro_photomicrograph.jpg"
+    author: "Trazyanderson"
+    license: "CC BY-SA 4.0"
 
 - fact: "In 1893, the U.S. Supreme Court ruled that tomatoes count as vegetables, at least for tax purposes."
   detail: "In Nix v. Hedden the Court agreed tomatoes are botanically a fruit, but said that in everyday language people treat them as vegetables, so the vegetable import duty applied."
   source_name: "Legal Information Institute, Cornell Law School"
   source_url: "https://www.law.cornell.edu/supremecourt/text/149/304"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/Tomatoes_at_a_market_in_Maracaibo.jpg/1280px-Tomatoes_at_a_market_in_Maracaibo.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Tomatoes_at_a_market_in_Maracaibo.jpg"
+    author: "Wilfredo Rodríguez (Wilfredor)"
+    license: "CC0"
 
 - fact: "In ancient Mesoamerica, cacao seeds were used as money. Chocolate you could spend."
   detail: "Cacao seeds were so valuable that they served as currency in the region. Ten seeds could buy a rabbit."
   source_name: "Penn Museum, University of Pennsylvania"
   source_url: "https://www.penn.museum/sites/expedition/food-notes-yom-yom-cacao/"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/Cacao_pods_in_Altamira%2C_Dominican_Republic.jpg/1280px-Cacao_pods_in_Altamira%2C_Dominican_Republic.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Cacao_pods_in_Altamira,_Dominican_Republic.jpg"
+    author: "Yuet Man Lee"
+    license: "CC BY-SA 4.0"
 
 - fact: "The word 'OK' first appeared in print in 1839, as a joke abbreviation for 'oll korrect.'"
   detail: "It showed up in the Boston Morning Post on March 23, 1839, during a fad for playful misspelled abbreviations. It went on to become one of the most widely used words on Earth."
@@ -449,12 +863,23 @@
   source_url: "https://www.npr.org/2025/07/23/nx-s1-5463788/ok-origin-martin-van-buren"
 
 # ---------- Sport ----------
+
 - fact: "Basketball's first hoops were peach baskets."
   detail: "In 1891 James Naismith asked a janitor in Springfield, Massachusetts, for two boxes to use as goals. The janitor came back with two peach baskets instead."
   source_name: "Springfield College"
   source_url: "https://springfield.edu/about/birthplace-of-basketball"
+  image:
+    url: "https://upload.wikimedia.org/wikipedia/commons/c/c1/Dr._James_Naismith%27s_Original_13_Rules_of_Basket_Ball_pg_1.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Dr._James_Naismith%27s_Original_13_Rules_of_Basket_Ball_pg_1.jpg"
+    author: "Dr._James_Naismith's_Original_13_Rules_of_Basket_Ball.jpg: James Naismith derivative work: Theornamentalist"
+    license: "Public domain"
 
 - fact: "Volleyball was originally called 'Mintonette.'"
   detail: "William G. Morgan invented it in 1895 at the YMCA in Holyoke, Massachusetts, as a gentler alternative to basketball. Early games had no limit on how many players could be on the court."
   source_name: "International Volleyball Hall of Fame"
   source_url: "https://www.volleyhall.org/william-g-morgan.html"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6c/Volleyball_game_being_played.jpg/1280px-Volleyball_game_being_played.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Volleyball_game_being_played.jpg"
+    author: "Samson Ssemakadde"
+    license: "CC0"

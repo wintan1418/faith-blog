@@ -44,7 +44,7 @@ class MoreBotsTest < ActiveSupport::TestCase
   test "every bot photo is freely licensed and credited" do
     photos = (DidYouKnow.entries + StyleNotes.entries + Wanderlist.entries + AroundTheWorld.events).filter_map { |e| e["image"] }
     photos.each do |img|
-      assert img["url"].to_s.start_with?("https://upload.wikimedia.org/"), img["url"]
+      assert_match(%r{\Ahttps://(upload|thumb)\.wikimedia\.org/}, img["url"].to_s, img["url"])
       assert img["page"].to_s.start_with?("https://commons.wikimedia.org/"), img["page"]
       assert img["author"].present?, img["page"]
       assert_match(/\A(CC0|Public domain|PD|CC BY(-SA)? \d)/i, img["license"].to_s, img["page"])

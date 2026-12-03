@@ -14,9 +14,18 @@ module BotPhotos
   def credit(photos)
     lines = Array.wrap(photos).compact.map do |img|
       esc = ->(t) { ERB::Util.html_escape(t.to_s.squish) }
-      %(Photo: #{esc.(img['author'])}, #{esc.(img['license'])}, via <a href="#{esc.(img['page'])}">Wikimedia Commons</a>)
+      license = (url = license_url(img["license"])) ? %(<a href="#{url}">#{esc.(img['license'])}</a>) : esc.(img["license"])
+      %(Photo: #{esc.(img['author'])}, #{license}, via <a href="#{esc.(img['page'])}">Wikimedia Commons</a>)
     end
     lines.empty? ? "" : "<div><br></div><div><em>#{lines.join('<br>')}</em></div>"
+  end
+
+  # The Creative Commons deed for "CC BY-SA 4.0", "CC BY 2.0", "CC0"...; nil for public domain.
+  def license_url(name)
+    case name.to_s.strip
+    when /\ACC0/i then "https://creativecommons.org/publicdomain/zero/1.0/"
+    when /\ACC (BY(?:-SA)?) (\d\.\d)/i then "https://creativecommons.org/licenses/#{::Regexp.last_match(1).downcase}/#{::Regexp.last_match(2)}/"
+    end
   end
 
   def attach(post, photos)

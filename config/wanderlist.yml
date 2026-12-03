@@ -18,6 +18,11 @@
   tip: "Lodging inside the park books up many months ahead, so consider staying in a gateway town such as West Yellowstone or Gardiner, and always stay on the boardwalks in thermal areas."
   source_name: "National Park Service"
   source_url: "https://www.nps.gov/yell/index.htm"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9c/Yellowstone_National_Park_%28WY%2C_USA%29%2C_Grand_Prismatic_Spring_--_2022_--_2519.jpg/1280px-Yellowstone_National_Park_%28WY%2C_USA%29%2C_Grand_Prismatic_Spring_--_2022_--_2519.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Yellowstone_National_Park_(WY,_USA),_Grand_Prismatic_Spring_--_2022_--_2519.jpg"
+    author: "Dietmar Rabich"
+    license: "CC BY-SA 4.0"
 
 - title: "Grand Canyon National Park, USA"
   region: "North America"
@@ -33,6 +38,11 @@
   tip: "Park your car once and use the free South Rim shuttle buses, and never attempt a rim-to-river-and-back hike in a single summer day."
   source_name: "National Park Service"
   source_url: "https://www.nps.gov/grca/index.htm"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/Grand_Canyon_Hopi_Point_with_rainbow_2013.jpg/1280px-Grand_Canyon_Hopi_Point_with_rainbow_2013.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Grand_Canyon_Hopi_Point_with_rainbow_2013.jpg"
+    author: "Tuxyso"
+    license: "CC BY-SA 3.0"
 
 - title: "Yosemite National Park, USA"
   region: "North America"
@@ -48,6 +58,11 @@
   tip: "Check the park website before you go for any seasonal entry reservation requirement, and use the free Yosemite Valley shuttle instead of hunting for parking."
   source_name: "National Park Service"
   source_url: "https://www.nps.gov/yose/index.htm"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/13/Tunnel_View%2C_Yosemite_Valley%2C_Yosemite_NP_-_Diliff.jpg/1280px-Tunnel_View%2C_Yosemite_Valley%2C_Yosemite_NP_-_Diliff.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Tunnel_View,_Yosemite_Valley,_Yosemite_NP_-_Diliff.jpg"
+    author: "Diliff"
+    license: "CC BY-SA 3.0"
 
 - title: "Zion National Park, USA"
   region: "North America"
@@ -64,6 +79,11 @@
   heritage: "The canyon's name, Zion, a Hebrew word for a place of peace and refuge, was given by Latter-day Saint pioneers who settled the area in the 1860s."
   source_name: "National Park Service"
   source_url: "https://www.nps.gov/zion/index.htm"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7d/ZionPark_amk.jpg/1280px-ZionPark_amk.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:ZionPark_amk.jpg"
+    author: "AngMoKio"
+    license: "CC BY-SA 2.5"
 
 - title: "Great Smoky Mountains National Park, USA"
   region: "North America"
@@ -80,6 +100,11 @@
   heritage: "Cades Cove preserves three historic churches, Primitive Baptist, Methodist and Missionary Baptist, built by the mountain families who settled the valley in the 1800s."
   source_name: "National Park Service"
   source_url: "https://www.nps.gov/grsm/index.htm"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d5/View_east_from_Clingman%27s_Dome_GSMNP_NC1.jpg/1280px-View_east_from_Clingman%27s_Dome_GSMNP_NC1.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:View_east_from_Clingman%27s_Dome_GSMNP_NC1.jpg"
+    author: "Acroterion"
+    license: "CC BY-SA 4.0"
 
 - title: "Acadia National Park, USA"
   region: "North America"
@@ -95,6 +120,11 @@
   tip: "Ride the free seasonal Island Explorer shuttle buses between the park, Bar Harbor and the trailheads to skip the parking struggle."
   source_name: "National Park Service"
   source_url: "https://www.nps.gov/acad/index.htm"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e9/Acadia_National_Park_02.JPG/1280px-Acadia_National_Park_02.JPG"
+    page: "https://commons.wikimedia.org/wiki/File:Acadia_National_Park_02.JPG"
+    author: "Plh1234us"
+    license: "CC BY-SA 3.0"
 
 - title: "Grand Teton National Park, USA"
   region: "North America"
@@ -111,6 +141,11 @@
   heritage: "The log Chapel of the Transfiguration, built in 1925 near Moose, frames the Tetons in the window behind its altar and still holds summer services."
   source_name: "National Park Service"
   source_url: "https://www.nps.gov/grte/index.htm"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/Barns_grand_tetons.jpg/1280px-Barns_grand_tetons.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Barns_grand_tetons.jpg"
+    author: "Jon Sullivan"
+    license: "Public domain"
 
 - title: "Washington, D.C., USA"
   region: "North America"
@@ -127,6 +162,11 @@
   heritage: "Washington National Cathedral and the Basilica of the National Shrine of the Immaculate Conception are two of the largest church buildings in North America."
   source_name: "National Park Service"
   source_url: "https://www.nps.gov/nama/index.htm"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4f/US_Capitol_west_side.JPG/1280px-US_Capitol_west_side.JPG"
+    page: "https://commons.wikimedia.org/wiki/File:US_Capitol_west_side.JPG"
+    author: "Martin Falbisoner"
+    license: "CC BY-SA 3.0"
 
 - title: "San Antonio, USA"
   region: "North America"
@@ -143,6 +183,11 @@
   heritage: "Mission San José, founded in 1720, remains an active Catholic parish and is one of the best-preserved Spanish missions in the United States."
   source_name: "National Park Service"
   source_url: "https://www.nps.gov/saan/index.htm"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1e/Alamo_pano.jpg/1280px-Alamo_pano.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Alamo_pano.jpg"
+    author: "Daniel Schwen"
+    license: "CC BY-SA 4.0"
 
 - title: "Santa Fe, USA"
   region: "North America"
@@ -159,6 +204,11 @@
   heritage: "The Cathedral Basilica of St. Francis of Assisi, built between 1869 and 1886 under Archbishop Jean-Baptiste Lamy, anchors the end of San Francisco Street."
   source_name: "Tourism Santa Fe"
   source_url: "https://www.santafe.org/"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8d/Palace_of_the_Governors.jpg/1280px-Palace_of_the_Governors.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Palace_of_the_Governors.jpg"
+    author: "Tony Hisgett from Birmingham, UK"
+    license: "CC BY 2.0"
 
 - title: "Charleston, USA"
   region: "North America"
@@ -175,6 +225,11 @@
   heritage: "Nicknamed the Holy City for its skyline of steeples, Charleston is home to St. Michael's Church, dating from the 1750s, and Mother Emanuel AME Church, one of the oldest Black congregations in the South."
   source_name: "Explore Charleston"
   source_url: "https://www.explorecharleston.com/"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/94/Edmonston-Alston_House%2C_21_East_Battery%2C_Charleston_SC_20160704_1.jpg/1280px-Edmonston-Alston_House%2C_21_East_Battery%2C_Charleston_SC_20160704_1.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Edmonston-Alston_House,_21_East_Battery,_Charleston_SC_20160704_1.jpg"
+    author: "DXR"
+    license: "CC BY-SA 4.0"
 
 - title: "Boston, USA"
   region: "North America"
@@ -191,6 +246,11 @@
   heritage: "Old North Church, built in 1723, is Boston's oldest standing church building and the place where two lanterns signaled the start of Paul Revere's ride."
   source_name: "National Park Service"
   source_url: "https://www.nps.gov/bost/index.htm"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9e/Charles_River_Esplanade_Boston_May_2018_panorama.jpg/1280px-Charles_River_Esplanade_Boston_May_2018_panorama.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Charles_River_Esplanade_Boston_May_2018_panorama.jpg"
+    author: "King of Hearts"
+    license: "CC BY-SA 4.0"
 
 - title: "Banff National Park, Canada"
   region: "North America"
@@ -207,6 +267,11 @@
   heritage: "The Cave and Basin National Historic Site, where hot springs were found in 1883, is honored as the birthplace of Canada's national parks."
   source_name: "Parks Canada"
   source_url: "https://parks.canada.ca/pn-np/ab/banff"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c5/Moraine_Lake_17092005.jpg/1280px-Moraine_Lake_17092005.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Moraine_Lake_17092005.jpg"
+    author: "Gorgo"
+    license: "Public domain"
 
 - title: "Quebec City, Canada"
   region: "North America"
@@ -223,6 +288,11 @@
   heritage: "Notre-Dame de Québec Basilica-Cathedral is the seat of the oldest Catholic diocese in North America north of Mexico and houses a Holy Door."
   source_name: "Québec City Tourism"
   source_url: "https://www.quebec-cite.com/en"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8d/Ville_de_Qu%C3%A9bec01.jpg/1280px-Ville_de_Qu%C3%A9bec01.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Ville_de_Qu%C3%A9bec01.jpg"
+    author: "Bernard Gagnon"
+    license: "CC BY-SA 3.0"
 
 - title: "Chichén Itzá, Mexico"
   region: "North America"
@@ -240,6 +310,12 @@
   source_url: "https://whc.unesco.org/en/list/483/"
 
 # ---------------------------------------------------------------- Africa
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/51/Chichen_Itza_3.jpg/1280px-Chichen_Itza_3.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Chichen_Itza_3.jpg"
+    author: "Daniel Schwen"
+    license: "CC BY-SA 4.0"
+
 - title: "Cape Town, South Africa"
   region: "Africa"
   intro: "Set between Table Mountain and two oceans, Cape Town is one of the most beautiful cities in the world. Beaches, vineyards and vibrant neighborhoods are all within easy reach."
@@ -270,6 +346,11 @@
   tip: "Self-driving and staying in the park's own rest camps is far more affordable than a private lodge; note that gates open and close at set times, so plan your drives around them."
   source_name: "South African Tourism"
   source_url: "https://www.southafrica.net/gl/en/travel/article/the-kruger-national-park-a-safari-destination-that-can-t-be-missed"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e7/Elefante_africano_de_sabana_%28Loxodonta_africana%29%2C_parque_nacional_Kruger%2C_Sud%C3%A1frica%2C_2018-07-25%2C_DD_06.jpg/1280px-Elefante_africano_de_sabana_%28Loxodonta_africana%29%2C_parque_nacional_Kruger%2C_Sud%C3%A1frica%2C_2018-07-25%2C_DD_06.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Elefante_africano_de_sabana_(Loxodonta_africana),_parque_nacional_Kruger,_Sud%C3%A1frica,_2018-07-25,_DD_06.jpg"
+    author: "Diego Delso"
+    license: "CC BY-SA 4.0"
 
 - title: "Victoria Falls, Zambia"
   region: "Africa"
@@ -286,6 +367,11 @@
   heritage: "Scottish missionary and explorer David Livingstone reached the falls in 1855 and named them after Queen Victoria; the nearby town bears his name."
   source_name: "Zambia Tourism"
   source_url: "https://www.zambiatourism.com/destinations/waterfalls/victoria-falls/"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2d/Cataratas_Victoria%2C_Zambia-Zimbabue%2C_2018-07-27%2C_DD_05.jpg/1280px-Cataratas_Victoria%2C_Zambia-Zimbabue%2C_2018-07-27%2C_DD_05.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Cataratas_Victoria,_Zambia-Zimbabue,_2018-07-27,_DD_05.jpg"
+    author: "Diego Delso"
+    license: "CC BY-SA 4.0"
 
 - title: "Serengeti National Park, Tanzania"
   region: "Africa"
@@ -301,6 +387,11 @@
   tip: "Choose a guide who tracks the migration's movements, and always ask before photographing people when visiting a Maasai community."
   source_name: "Tanzania Tourist Board"
   source_url: "https://tanzaniatourism.go.tz/en/destination/serengeti-national-park"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a6/020_The_lion_king_Snyggve_in_the_Serengeti_National_Park_Photo_by_Giles_Laurent.jpg/1280px-020_The_lion_king_Snyggve_in_the_Serengeti_National_Park_Photo_by_Giles_Laurent.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:020_The_lion_king_Snyggve_in_the_Serengeti_National_Park_Photo_by_Giles_Laurent.jpg"
+    author: "Giles Laurent"
+    license: "CC BY-SA 4.0"
 
 - title: "Stone Town, Tanzania"
   region: "Africa"
@@ -317,6 +408,11 @@
   heritage: "Christ Church Cathedral was built on the site of Zanzibar's last open slave market, closed in 1873, and its memorial and exhibition honor those who suffered there."
   source_name: "UNESCO World Heritage Centre"
   source_url: "https://whc.unesco.org/en/list/173/"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/73/Zanzibar_sultan_palace.jpg/1280px-Zanzibar_sultan_palace.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Zanzibar_sultan_palace.jpg"
+    author: "Mbz1"
+    license: "CC BY-SA 3.0"
 
 - title: "Maasai Mara National Reserve, Kenya"
   region: "Africa"
@@ -332,6 +428,11 @@
   tip: "Consider staying in a private conservancy bordering the reserve, where vehicle numbers at sightings are limited and walks and night drives are often allowed."
   source_name: "Kenya Tourism Board"
   source_url: "https://www.ktb.go.ke/"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/53/Masai_Mara_National_Reserve_20_-_Mara_river_crossing.jpg/1280px-Masai_Mara_National_Reserve_20_-_Mara_river_crossing.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Masai_Mara_National_Reserve_20_-_Mara_river_crossing.jpg"
+    author: "Thomas Fuhrmann"
+    license: "CC BY-SA 4.0"
 
 - title: "Volcanoes National Park, Rwanda"
   region: "Africa"
@@ -347,6 +448,11 @@
   tip: "Gorilla permits are limited and sell out, so book months ahead through the Rwanda Development Board; plastic bags are banned in Rwanda, so pack without them."
   source_name: "Visit Rwanda"
   source_url: "https://visitrwanda.com/destinations/volcanoes-national-park/"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dc/Mountain_gorilla_%28Gorilla_beringei_beringei%29_female_2.jpg/1280px-Mountain_gorilla_%28Gorilla_beringei_beringei%29_female_2.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Mountain_gorilla_(Gorilla_beringei_beringei)_female_2.jpg"
+    author: "Charles J. Sharp"
+    license: "CC BY-SA 4.0"
 
 - title: "Cape Coast, Ghana"
   region: "Africa"
@@ -363,6 +469,11 @@
   heritage: "Methodism in Ghana began in Cape Coast with the arrival of missionary Joseph Rhodes Dunwell in 1835, and Wesley Methodist Cathedral still serves the town."
   source_name: "Ghana Tourism Authority"
   source_url: "https://visitghana.com/cape-coast-castle/"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a0/Cape_Coast_Castle%2C_Cape_Coast%2C_Ghana.JPG/1280px-Cape_Coast_Castle%2C_Cape_Coast%2C_Ghana.JPG"
+    page: "https://commons.wikimedia.org/wiki/File:Cape_Coast_Castle,_Cape_Coast,_Ghana.JPG"
+    author: "Rjruiziii"
+    license: "CC BY-SA 3.0"
 
 - title: "Marrakech, Morocco"
   region: "Africa"
@@ -379,6 +490,11 @@
   heritage: "The 12th-century Koutoubia Mosque, whose minaret is the city's best-known landmark, can be admired from its gardens; entry to the prayer hall is reserved for Muslims."
   source_name: "Visit Morocco"
   source_url: "https://www.visitmorocco.com/en/travel/marrakesh"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/Mosqu%C3%A9e_de_la_Koutoubia_-_marakesh.jpg/1280px-Mosqu%C3%A9e_de_la_Koutoubia_-_marakesh.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Mosqu%C3%A9e_de_la_Koutoubia_-_marakesh.jpg"
+    author: "Baca12"
+    license: "CC BY-SA 4.0"
 
 - title: "Okavango Delta, Botswana"
   region: "Africa"
@@ -394,6 +510,11 @@
   tip: "Lodges deep in the delta are costly, so for a more affordable trip, base yourself in Maun and join day mokoro excursions or scenic flights."
   source_name: "Botswana Tourism Organisation"
   source_url: "https://www.botswanatourism.co.bw/explore/okavango-delta"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5b/Cebras_de_Burchell_%28Equus_quagga_burchellii%29%2C_vista_a%C3%A9rea_del_delta_del_Okavango%2C_Botsuana%2C_2018-08-01%2C_DD_30.jpg/1280px-Cebras_de_Burchell_%28Equus_quagga_burchellii%29%2C_vista_a%C3%A9rea_del_delta_del_Okavango%2C_Botsuana%2C_2018-08-01%2C_DD_30.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Cebras_de_Burchell_(Equus_quagga_burchellii),_vista_a%C3%A9rea_del_delta_del_Okavango,_Botsuana,_2018-08-01,_DD_30.jpg"
+    author: "Diego Delso"
+    license: "CC BY-SA 4.0"
 
 - title: "Sossusvlei, Namibia"
   region: "Africa"
@@ -409,6 +530,11 @@
   tip: "Stay inside the park gate at Sesriem so you can reach the dunes for sunrise, and note that the last stretch to Sossusvlei is deep sand, passable only by 4x4 or shuttle."
   source_name: "Namibia Tourism Board"
   source_url: "https://visitnamibia.com.na/sossusvlei/"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2e/006_Dune_45_in_Sossusvlei_at_sunrise_Photo_by_Giles_Laurent.jpg/1280px-006_Dune_45_in_Sossusvlei_at_sunrise_Photo_by_Giles_Laurent.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:006_Dune_45_in_Sossusvlei_at_sunrise_Photo_by_Giles_Laurent.jpg"
+    author: "Giles Laurent"
+    license: "CC BY-SA 4.0"
 
 - title: "Gorée Island, Senegal"
   region: "Africa"
@@ -427,6 +553,12 @@
   source_url: "https://whc.unesco.org/en/list/26/"
 
 # ---------------------------------------------------------------- Europe
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e1/C%C3%B4tes_de_l%27%C3%AEle_de_Gor%C3%A9e_au_S%C3%A9n%C3%A9gal_11.jpg/1280px-C%C3%B4tes_de_l%27%C3%AEle_de_Gor%C3%A9e_au_S%C3%A9n%C3%A9gal_11.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:C%C3%B4tes_de_l%27%C3%AEle_de_Gor%C3%A9e_au_S%C3%A9n%C3%A9gal_11.jpg"
+    author: "Fawaz.tairou"
+    license: "CC BY-SA 4.0"
+
 - title: "Rome, Italy"
   region: "Europe"
   intro: "Ancient ruins, Renaissance masterpieces and lively piazzas make Rome an open-air museum you can live in for a few days. Every street seems to hold another layer of history."
@@ -442,6 +574,11 @@
   heritage: "In neighboring Vatican City, St. Peter's Basilica stands over the traditional burial place of the Apostle Peter."
   source_name: "Italia.it"
   source_url: "https://www.italia.it/en/lazio/rome"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/Colosseum_in_Rome-April_2007-1-_copie_2B.jpg/1280px-Colosseum_in_Rome-April_2007-1-_copie_2B.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Colosseum_in_Rome-April_2007-1-_copie_2B.jpg"
+    author: "Diliff"
+    license: "CC BY-SA 2.5"
 
 - title: "Paris, France"
   region: "Europe"
@@ -458,6 +595,11 @@
   heritage: "Sainte-Chapelle was built in the 13th century by King Louis IX to house relics including the Crown of Thorns, and its stained glass is among the finest in the world."
   source_name: "France.fr (Atout France)"
   source_url: "https://www.france.fr/en/destination/paris/"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/77/Paris_Notre-Dame_Southeast_View_01.JPG/1280px-Paris_Notre-Dame_Southeast_View_01.JPG"
+    page: "https://commons.wikimedia.org/wiki/File:Paris_Notre-Dame_Southeast_View_01.JPG"
+    author: "Uoaei1"
+    license: "CC BY-SA 4.0"
 
 - title: "Lisbon, Portugal"
   region: "Europe"
@@ -474,6 +616,11 @@
   heritage: "The Jerónimos Monastery, a masterpiece of Manueline architecture and a UNESCO World Heritage Site, holds the tomb of the navigator Vasco da Gama."
   source_name: "Visit Lisboa"
   source_url: "https://www.visitlisboa.com/en"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/ff/Torre_de_Bel%C3%A9m_and_wooden_bridge_-_landscape_view_-_Lisbon_-_2026-05-14.jpg/1280px-Torre_de_Bel%C3%A9m_and_wooden_bridge_-_landscape_view_-_Lisbon_-_2026-05-14.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Torre_de_Bel%C3%A9m_and_wooden_bridge_-_landscape_view_-_Lisbon_-_2026-05-14.jpg"
+    author: "Norbert Nagel"
+    license: "CC BY-SA 4.0"
 
 - title: "Edinburgh, Scotland"
   region: "Europe"
@@ -490,6 +637,11 @@
   heritage: "St Giles' Cathedral on the Royal Mile is where John Knox preached during the Scottish Reformation, and St Margaret's Chapel in the castle is the city's oldest surviving building."
   source_name: "VisitScotland"
   source_url: "https://www.visitscotland.com/places-to-go/edinburgh"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/Edinburgh_Calton_Hill.jpg/1280px-Edinburgh_Calton_Hill.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Edinburgh_Calton_Hill.jpg"
+    author: "Saffron Blaze"
+    license: "CC BY 3.0"
 
 - title: "Barcelona, Spain"
   region: "Europe"
@@ -506,6 +658,11 @@
   heritage: "The Sagrada Família, Gaudí's still-unfinished life work, was consecrated as a basilica by Pope Benedict XVI in 2010."
   source_name: "Spain.info (Turespaña)"
   source_url: "https://www.spain.info/en/destination/barcelona/"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cb/Park_G%C3%BCell_02.jpg/1280px-Park_G%C3%BCell_02.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Park_G%C3%BCell_02.jpg"
+    author: "Bernard Gagnon"
+    license: "CC BY-SA 3.0"
 
 - title: "Santiago de Compostela, Spain"
   region: "Europe"
@@ -522,6 +679,11 @@
   heritage: "The cathedral is the traditional resting place of the Apostle St. James, making Santiago one of Christianity's great pilgrimage destinations alongside Rome and Jerusalem."
   source_name: "Spain.info (Turespaña)"
   source_url: "https://www.spain.info/en/destination/santiago-compostela/"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a1/Santiago_Cathedral_2021_-_west_panorama.jpg/1280px-Santiago_Cathedral_2021_-_west_panorama.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Santiago_Cathedral_2021_-_west_panorama.jpg"
+    author: "Fernando Pascullo"
+    license: "CC BY-SA 4.0"
 
 - title: "Prague, Czechia"
   region: "Europe"
@@ -538,6 +700,11 @@
   heritage: "St. Vitus Cathedral, within Prague Castle, holds the tomb and chapel of St. Wenceslas, the country's patron saint."
   source_name: "VisitCzechia"
   source_url: "https://www.visitczechia.com/en-us/destinations/prague"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/51/Vltava_river_in_Prague.jpg/1280px-Vltava_river_in_Prague.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Vltava_river_in_Prague.jpg"
+    author: "Dmitry A. Mottl"
+    license: "CC BY-SA 4.0"
 
 - title: "Kraków, Poland"
   region: "Europe"
@@ -554,6 +721,11 @@
   heritage: "St. Mary's Basilica holds Veit Stoss's great carved altarpiece, and every hour a trumpeter plays the hejnał from its tower; St. John Paul II served as archbishop of Kraków."
   source_name: "Kraków Travel (City of Kraków)"
   source_url: "https://krakow.travel/en"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f8/Krakow_-_Wawel_from_Vistula_-_1.jpg/1280px-Krakow_-_Wawel_from_Vistula_-_1.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Krakow_-_Wawel_from_Vistula_-_1.jpg"
+    author: "Ingo Mehling"
+    license: "CC BY-SA 4.0"
 
 - title: "Budapest, Hungary"
   region: "Europe"
@@ -570,6 +742,11 @@
   heritage: "St. Stephen's Basilica honors Hungary's first king and holds the Holy Right, a revered relic of St. Stephen, while Matthias Church crowns the Castle Hill."
   source_name: "Budapest Info (Budapest Festival and Tourism Centre)"
   source_url: "https://budapestinfo.hu/en"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/ba/HUN-2015-Budapest-Hungarian_Parliament_%28Budapest%29_2015-02.jpg/1280px-HUN-2015-Budapest-Hungarian_Parliament_%28Budapest%29_2015-02.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:HUN-2015-Budapest-Hungarian_Parliament_(Budapest)_2015-02.jpg"
+    author: "Godot13"
+    license: "CC BY-SA 4.0"
 
 - title: "Dubrovnik, Croatia"
   region: "Europe"
@@ -586,6 +763,11 @@
   heritage: "The Franciscan Monastery near the Pile Gate houses a pharmacy founded in 1317, one of the oldest still operating in Europe."
   source_name: "Dubrovnik Tourist Board"
   source_url: "https://experiencedubrovnik.com/en/"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/40/Casco_viejo_de_Dubrovnik%2C_Croacia%2C_2014-04-14%2C_DD_07.JPG/1280px-Casco_viejo_de_Dubrovnik%2C_Croacia%2C_2014-04-14%2C_DD_07.JPG"
+    page: "https://commons.wikimedia.org/wiki/File:Casco_viejo_de_Dubrovnik,_Croacia,_2014-04-14,_DD_07.JPG"
+    author: "Diego Delso"
+    license: "CC BY-SA 3.0"
 
 - title: "Athens, Greece"
   region: "Europe"
@@ -602,6 +784,11 @@
   heritage: "Below the Acropolis lies the Areopagus, or Mars Hill, where the Apostle Paul addressed the Athenians as recorded in Acts 17; a bronze plaque bears his words."
   source_name: "Visit Greece (Greek National Tourism Organisation)"
   source_url: "https://www.visitgreece.gr/en/mainland/attica/athens"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c6/Attica_06-13_Athens_50_View_from_Philopappos_-_Acropolis_Hill.jpg/1280px-Attica_06-13_Athens_50_View_from_Philopappos_-_Acropolis_Hill.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Attica_06-13_Athens_50_View_from_Philopappos_-_Acropolis_Hill.jpg"
+    author: "A.Savin"
+    license: "CC BY-SA 3.0"
 
 - title: "Lucerne, Switzerland"
   region: "Europe"
@@ -620,6 +807,12 @@
   source_url: "https://www.luzern.com/en/"
 
 # ---------------------------------------------------------------- Middle East
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ea/CH.LU.Luzern_Kapellbr%C3%BCcke_01_16x9-R_16384x9216.jpg/1280px-CH.LU.Luzern_Kapellbr%C3%BCcke_01_16x9-R_16384x9216.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:CH.LU.Luzern_Kapellbr%C3%BCcke_01_16x9-R_16384x9216.jpg"
+    author: "Roy Egloff"
+    license: "CC BY-SA 4.0"
+
 - title: "Petra, Jordan"
   region: "Middle East"
   intro: "Walk through a narrow sandstone gorge and the rose-red Treasury suddenly appears. Petra is one of the most breathtaking archaeological sites in the world."
@@ -635,6 +828,11 @@
   heritage: "Petra's Byzantine Church preserves beautiful 6th-century floor mosaics, a reminder of the city's early Christian community."
   source_name: "Visit Jordan (Jordan Tourism Board)"
   source_url: "https://international.visitjordan.com/wheretogo/petra/"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b7/The_Monastery%2C_Petra%2C_Jordan8.jpg/1280px-The_Monastery%2C_Petra%2C_Jordan8.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:The_Monastery,_Petra,_Jordan8.jpg"
+    author: "Diego Delso"
+    license: "CC BY-SA 3.0"
 
 - title: "Mount Nebo, Jordan"
   region: "Middle East"
@@ -651,6 +849,11 @@
   heritage: "According to Deuteronomy 34, Moses looked over the Promised Land from Nebo before his death; the site is cared for by the Franciscan Custody of the Holy Land."
   source_name: "Visit Jordan (Jordan Tourism Board)"
   source_url: "https://international.visitjordan.com/wheretogo/mount-nebo/"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4d/Jordan_2021_P093_Mount_Nebo_Brazen_Serpent_Monument.jpg/1280px-Jordan_2021_P093_Mount_Nebo_Brazen_Serpent_Monument.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Jordan_2021_P093_Mount_Nebo_Brazen_Serpent_Monument.jpg"
+    author: "Fallaner"
+    license: "CC BY-SA 4.0"
 
 - title: "Luxor, Egypt"
   region: "Middle East"
@@ -667,6 +870,11 @@
   heritage: "Luxor Temple shows many layers of faith history, from Roman-era chambers to the Abu Haggag Mosque that still stands within its ancient walls."
   source_name: "UNESCO World Heritage Centre"
   source_url: "https://whc.unesco.org/en/list/87/"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/47/Templo_funerario_de_Hatshepsut%2C_Valle_de_las_Reyes%2C_Luxor%2C_Egipto%2C_2022-04-03%2C_DD_118.jpg/1280px-Templo_funerario_de_Hatshepsut%2C_Valle_de_las_Reyes%2C_Luxor%2C_Egipto%2C_2022-04-03%2C_DD_118.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Templo_funerario_de_Hatshepsut,_Valle_de_las_Reyes,_Luxor,_Egipto,_2022-04-03,_DD_118.jpg"
+    author: "Diego Delso"
+    license: "CC BY-SA 4.0"
 
 - title: "Ephesus, Türkiye"
   region: "Middle East"
@@ -685,6 +893,12 @@
   source_url: "https://goturkiye.com/culturaljourneys/ephesus"
 
 # ---------------------------------------------------------------- Asia
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/84/Ephesus_Celsus_Library_Fa%C3%A7ade.jpg/1280px-Ephesus_Celsus_Library_Fa%C3%A7ade.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Ephesus_Celsus_Library_Fa%C3%A7ade.jpg"
+    author: "Benh LIEU SONG"
+    license: "CC BY-SA 3.0"
+
 - title: "Kyoto, Japan"
   region: "Asia"
   intro: "Wooden teahouses, moss gardens and thousands of temples and shrines give Kyoto a timeless grace. It is the heart of traditional Japanese culture."
@@ -700,6 +914,11 @@
   heritage: "Kyoto served as Japan's imperial capital from 794 to 1868, and its temples, shrines and castles trace more than a millennium of history."
   source_name: "Kyoto City Official Travel Guide"
   source_url: "https://kyoto.travel/en/"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ed/Yasaka-dori_early_morning_with_street_lanterns_and_the_Tower_of_Yasaka_%28Hokan-ji_Temple%29%2C_Kyoto%2C_Japan.jpg/1280px-Yasaka-dori_early_morning_with_street_lanterns_and_the_Tower_of_Yasaka_%28Hokan-ji_Temple%29%2C_Kyoto%2C_Japan.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Yasaka-dori_early_morning_with_street_lanterns_and_the_Tower_of_Yasaka_(Hokan-ji_Temple),_Kyoto,_Japan.jpg"
+    author: "Basile Morin"
+    license: "CC BY-SA 4.0"
 
 - title: "Seoul, South Korea"
   region: "Asia"
@@ -716,6 +935,11 @@
   heritage: "Myeongdong Cathedral, completed in 1898, is Korea's first Gothic-style church and a landmark of the country's Catholic history."
   source_name: "Visit Seoul (Seoul Tourism Organization)"
   source_url: "https://english.visitseoul.net/"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a4/Front_view_of_the_Imperial_Throne_Hall_Geunjeongjeon_at_Gyeongbokgung_Palace_with_blue_sky_in_Seoul.jpg/1280px-Front_view_of_the_Imperial_Throne_Hall_Geunjeongjeon_at_Gyeongbokgung_Palace_with_blue_sky_in_Seoul.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Front_view_of_the_Imperial_Throne_Hall_Geunjeongjeon_at_Gyeongbokgung_Palace_with_blue_sky_in_Seoul.jpg"
+    author: "Basile Morin"
+    license: "CC BY-SA 4.0"
 
 - title: "Bali, Indonesia"
   region: "Asia"
@@ -732,6 +956,11 @@
   heritage: "The subak system, guided by the philosophy of Tri Hita Karana (harmony with God, people and nature), has shaped Bali's landscape since the 9th century."
   source_name: "Wonderful Indonesia (Ministry of Tourism)"
   source_url: "https://www.indonesia.travel/us/en/destination/bali-nusa-tenggara/bali"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8a/Rice_terraces%2C_Bali.jpg/1280px-Rice_terraces%2C_Bali.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Rice_terraces,_Bali.jpg"
+    author: "Vyacheslav Argenberg"
+    license: "CC BY 4.0"
 
 - title: "Hoi An, Vietnam"
   region: "Asia"
@@ -747,6 +976,11 @@
   tip: "Buy the Old Town ticket to enter several historic houses and halls, and explore by bicycle, the easiest and most affordable way around."
   source_name: "UNESCO World Heritage Centre"
   source_url: "https://whc.unesco.org/en/list/948/"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/01/Hoi_An_%28I%29.jpg/1280px-Hoi_An_%28I%29.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Hoi_An_(I).jpg"
+    author: "Supanut Arunoprayote"
+    license: "CC BY 4.0"
 
 - title: "Angkor, Cambodia"
   region: "Asia"
@@ -763,6 +997,11 @@
   heritage: "Angkor Wat was built in the early 12th century as a Hindu temple dedicated to Vishnu and later became a Buddhist place of worship; it is the largest religious monument in the world."
   source_name: "Tourism Cambodia"
   source_url: "https://www.tourismcambodia.com/travelguides/provinces/siem-reap.htm"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/25/Angkor_Wat_with_its_reflection_%28cropped%29.jpg/1280px-Angkor_Wat_with_its_reflection_%28cropped%29.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Angkor_Wat_with_its_reflection_(cropped).jpg"
+    author: "Satdeep Gill"
+    license: "CC BY-SA 4.0"
 
 - title: "Chiang Mai, Thailand"
   region: "Asia"
@@ -778,6 +1017,11 @@
   tip: "Flag down the red shared songthaew trucks for affordable rides, and remove your shoes and dress modestly when entering temples."
   source_name: "Tourism Authority of Thailand"
   source_url: "https://www.tourismthailand.org/Destinations/Provinces/Chiang-Mai/101"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/85/0020-%E0%B8%A7%E0%B8%B1%E0%B8%94%E0%B8%9E%E0%B8%A3%E0%B8%B0%E0%B8%AA%E0%B8%B4%E0%B8%87%E0%B8%AB%E0%B9%8C%E0%B8%A7%E0%B8%A3%E0%B8%A1%E0%B8%AB%E0%B8%B2%E0%B8%A7%E0%B8%B4%E0%B8%AB%E0%B8%B2%E0%B8%A3.jpg/1280px-0020-%E0%B8%A7%E0%B8%B1%E0%B8%94%E0%B8%9E%E0%B8%A3%E0%B8%B0%E0%B8%AA%E0%B8%B4%E0%B8%87%E0%B8%AB%E0%B9%8C%E0%B8%A7%E0%B8%A3%E0%B8%A1%E0%B8%AB%E0%B8%B2%E0%B8%A7%E0%B8%B4%E0%B8%AB%E0%B8%B2%E0%B8%A3.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:0020-%E0%B8%A7%E0%B8%B1%E0%B8%94%E0%B8%9E%E0%B8%A3%E0%B8%B0%E0%B8%AA%E0%B8%B4%E0%B8%87%E0%B8%AB%E0%B9%8C%E0%B8%A7%E0%B8%A3%E0%B8%A1%E0%B8%AB%E0%B8%B2%E0%B8%A7%E0%B8%B4%E0%B8%AB%E0%B8%B2%E0%B8%A3.jpg"
+    author: "Nawit science"
+    license: "CC BY-SA 4.0"
 
 - title: "Goa, India"
   region: "Asia"
@@ -794,6 +1038,11 @@
   heritage: "The Basilica of Bom Jesus holds the remains of St. Francis Xavier, the 16th-century Jesuit missionary, and is part of a UNESCO World Heritage Site."
   source_name: "Incredible India (Ministry of Tourism)"
   source_url: "https://www.incredibleindia.gov.in/en/goa"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/BeachFun.jpg/1280px-BeachFun.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:BeachFun.jpg"
+    author: "Sam 8393"
+    license: "CC BY-SA 4.0"
 
 - title: "Singapore"
   region: "Asia"
@@ -810,6 +1059,11 @@
   heritage: "The Armenian Church of St. Gregory the Illuminator, built in 1835, is the oldest church in Singapore."
   source_name: "Visit Singapore (Singapore Tourism Board)"
   source_url: "https://www.visitsingapore.com/"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/27/Skylines_of_the_Central_Business_District%2C_Singapore_at_dusk.jpg/1280px-Skylines_of_the_Central_Business_District%2C_Singapore_at_dusk.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Skylines_of_the_Central_Business_District,_Singapore_at_dusk.jpg"
+    author: "Basile Morin"
+    license: "CC BY-SA 4.0"
 
 - title: "Luang Prabang, Laos"
   region: "Asia"
@@ -828,6 +1082,12 @@
   source_url: "https://whc.unesco.org/en/list/479/"
 
 # ------------------------------------------------- South America / Caribbean
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a8/Mountains_clouds_Mekong_and_dwellings_from_Mount_Phou_Si_at_sunrise_in_Luang_Prabang_Laos.jpg/1280px-Mountains_clouds_Mekong_and_dwellings_from_Mount_Phou_Si_at_sunrise_in_Luang_Prabang_Laos.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Mountains_clouds_Mekong_and_dwellings_from_Mount_Phou_Si_at_sunrise_in_Luang_Prabang_Laos.jpg"
+    author: "Basile Morin"
+    license: "CC BY-SA 4.0"
+
 - title: "Machu Picchu, Peru"
   region: "South America"
   intro: "High in the Andes, the stone citadel of Machu Picchu sits among cloud-wrapped peaks. Arriving here is a moment many travelers dream about for years."
@@ -843,6 +1103,11 @@
   heritage: "In Cusco, the Santo Domingo convent was built on top of Qorikancha, the Inca Temple of the Sun, and the city's cathedral holds centuries of colonial religious art."
   source_name: "Peru Travel (PromPerú)"
   source_url: "https://www.peru.travel/attractions/machu-picchu"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bb/Machu_Picchu%2C_2023_%28012%29.jpg/1280px-Machu_Picchu%2C_2023_%28012%29.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Machu_Picchu,_2023_(012).jpg"
+    author: "Draceane"
+    license: "CC BY-SA 4.0"
 
 - title: "Rio de Janeiro, Brazil"
   region: "South America"
@@ -859,6 +1124,11 @@
   heritage: "Christ the Redeemer, completed in 1931, stands about 30 meters tall above the city and is one of the most recognized Christian monuments in the world."
   source_name: "UNESCO World Heritage Centre"
   source_url: "https://whc.unesco.org/en/list/1100/"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e6/Boca_da_Ba%C3%ADa_de_Guanabara_e_orlas_artificiais_-_Parque_do_Flamengo%2C_Fortes_Hist%C3%B3ricos_de_Niter%C3%B3i%2C_Monumento_Natural_do_P%C3%A3o_de_A%C3%A7%C3%BAcar%2C_orla_mar%C3%ADtima_de_Copacabana_-_Rio_de_Janeiro_-_20240623064031.jpg/1280px-thumbnail.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Boca_da_Ba%C3%ADa_de_Guanabara_e_orlas_artificiais_-_Parque_do_Flamengo,_Fortes_Hist%C3%B3ricos_de_Niter%C3%B3i,_Monumento_Natural_do_P%C3%A3o_de_A%C3%A7%C3%BAcar,_orla_mar%C3%ADtima_de_Copacabana_-_Rio_de_Janeiro_-_20240623064031.jpg"
+    author: "Donatas Dabravolskas"
+    license: "CC BY-SA 4.0"
 
 - title: "Torres del Paine National Park, Chile"
   region: "South America"
@@ -874,6 +1144,11 @@
   tip: "Buy park entry tickets online in advance and book refugios or campsites well ahead, as confirmed reservations are required for overnight treks."
   source_name: "Chile Travel"
   source_url: "https://chile.travel/en/attractions/torres-del-paine-national-park/"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/Cuernos_del_Paine_in_Torres_del_Paine_National_Park.jpg/1280px-Cuernos_del_Paine_in_Torres_del_Paine_National_Park.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Cuernos_del_Paine_in_Torres_del_Paine_National_Park.jpg"
+    author: "Pedro Szekely from Los Angeles, USA"
+    license: "CC BY-SA 2.0"
 
 - title: "Old San Juan, Puerto Rico"
   region: "Caribbean"
@@ -892,6 +1167,12 @@
   source_url: "https://www.nps.gov/saju/index.htm"
 
 # ---------------------------------------------------------------- Oceania
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/63/Castillo_San_Felipe_del_Morro_aerial%2C_May_2024_-_01_%28cropped%29.jpg/1280px-Castillo_San_Felipe_del_Morro_aerial%2C_May_2024_-_01_%28cropped%29.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Castillo_San_Felipe_del_Morro_aerial,_May_2024_-_01_(cropped).jpg"
+    author: "Nils Huenerfuerst"
+    license: "CC BY 4.0"
+
 - title: "Sydney, Australia"
   region: "Oceania"
   intro: "A sparkling harbor, golden beaches and iconic architecture make Sydney one of the world's most beautiful cities to explore by foot and ferry."
@@ -907,6 +1188,11 @@
   heritage: "St Andrew's Cathedral, consecrated in 1868, is one of the oldest cathedrals in Australia, and St Mary's Cathedral is a landmark of Gothic Revival sandstone architecture."
   source_name: "Sydney.com (Destination NSW)"
   source_url: "https://www.sydney.com/"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/53/Sydney_Opera_House_and_Harbour_Bridge_Dusk_%282%29_2019-06-21.jpg/1280px-Sydney_Opera_House_and_Harbour_Bridge_Dusk_%282%29_2019-06-21.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Sydney_Opera_House_and_Harbour_Bridge_Dusk_(2)_2019-06-21.jpg"
+    author: "Benh LIEU SONG"
+    license: "CC BY-SA 4.0"
 
 - title: "Great Barrier Reef, Australia"
   region: "Oceania"
@@ -922,6 +1208,11 @@
   tip: "Choose an eco-certified reef operator, wear reef-safe sunscreen and never touch or stand on coral."
   source_name: "Tourism and Events Queensland"
   source_url: "https://www.queensland.com/us/en/places-to-see/experiences/great-barrier-reef"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c0/Aerial_View_of_Great_Barrier_Reef_%28Ank_Kumar%29_05.jpg/1280px-Aerial_View_of_Great_Barrier_Reef_%28Ank_Kumar%29_05.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Aerial_View_of_Great_Barrier_Reef_(Ank_Kumar)_05.jpg"
+    author: "Ank Kumar"
+    license: "CC BY-SA 4.0"
 
 - title: "Queenstown, New Zealand"
   region: "Oceania"
@@ -938,6 +1229,11 @@
   heritage: "Arrowtown's restored Chinese Settlement honors the Chinese miners who came to the Otago goldfields in the 1860s."
   source_name: "Destination Queenstown"
   source_url: "https://www.queenstownnz.co.nz/"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c9/Queenstown_1_%288168013172%29.jpg/1280px-Queenstown_1_%288168013172%29.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Queenstown_1_(8168013172).jpg"
+    author: "Bernard Spragg"
+    license: "CC0"
 
 - title: "Mamanuca Islands, Fiji"
   region: "Oceania"
@@ -953,3 +1249,8 @@
   tip: "When visiting a village, cover your shoulders and knees, remove your hat, and bring a small bundle of kava root as a sevusevu gift for the chief."
   source_name: "Tourism Fiji"
   source_url: "https://www.fiji.travel/places-to-go/mamanuca-islands"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/Monuriki_Island_20150108.jpg/1280px-Monuriki_Island_20150108.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Monuriki_Island_20150108.jpg"
+    author: "KhufuOsiris"
+    license: "CC BY-SA 4.0"
