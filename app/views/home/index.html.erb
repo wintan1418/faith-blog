@@ -74,7 +74,11 @@
           <% @posts.each_with_index do |post, index| %>
             <article class="home-feed-card">
               <header class="home-feed-card-head">
-                <div class="home-author-avatar"><%= post.anonymous? || post.user.blank? ? "A" : post.user.username.first.upcase %></div>
+                <% if post.page && !post.anonymous? %>
+                  <div class="home-author-avatar home-author-avatar--page"><%= page_logo(post.page, classes: "home-author-logo", px: 80) %></div>
+                <% else %>
+                  <div class="home-author-avatar"><%= post.anonymous? || post.user.blank? ? "A" : post.user.username.first.upcase %></div>
+                <% end %>
                 <div class="home-author-copy">
                   <div>
                     <strong><%= post.anonymous? || post.user.blank? ? "Anonymous" : post.author_name %></strong>
