@@ -17,14 +17,15 @@ class WelcomePageTest < ActionDispatch::IntegrationTest
     get root_path
 
     assert_response :success
-    assert_select "h1[aria-label=?]", "Find your people. Find room to breathe."
+    assert_select "h1#lp-title", text: "Find your people. Find room to breathe."
+    assert_select "h1 em.lp-accent", "breathe."
     assert_select ".lp-lede", text: /faith-powered community for everyday conversation/
-    assert_select ".lp-cta-row a[href=?]", new_user_registration_path, text: /Join free/
-    assert_select "a.lp-announce[href=?]", app_download_path, text: /Android &amp; iPhone|Android & iPhone/
+    assert_select ".lp-hero .lp-cta-row a[href=?]", new_user_registration_path, text: /Join free/
     assert_select "a[href=?]", new_user_session_path, text: "Sign in"
     assert_select "a[href=?]", root_path(browse: 1), text: "Look around first"
     assert_select ".lp-nav a.eg-give[href=?]", donation_path
-    assert_select ".lp-feature", count: 6
+    assert_select ".lp-final a.lp-give[href=?]", donation_path
+    assert_select ".lp-tile", count: 4
     assert_select ".lp-footer a[href=?]", about_path
     assert_select ".lp-footer a[href=?]", privacy_path
     assert_select ".lp-footer a[href=?]", terms_path
@@ -37,17 +38,50 @@ class WelcomePageTest < ActionDispatch::IntegrationTest
     assert_select "meta[property='og:image']"
   end
 
-  test "the welcome page shows real app screens, live numbers and Rooms" do
+  test "the welcome page is the short version: one phone, four tiles, no films, chips or marquees" do
     get root_path
 
     assert_select ".lp-nav svg.br-logo"
-    assert_select ".lp-hero-art .lp-phone img", count: 2
+    assert_select ".lp-hero-art .lp-phone img", count: 1
+    assert_select ".lp-float", false
+    assert_select ".lp-marquee", false
+    assert_select ".lp-films", false
+    assert_select ".lp-tile[data-tile]", 4
+    %w[rooms prayer bible pages].each { |key| assert_select ".lp-tile[data-tile=?] img[loading=lazy][width][height]", key }
     assert_select ".lp-get-app .sb-badge", 2
-    assert_select ".lp-mission h2", text: /strong\. Help us reach 1,000\./
-    assert_select "[data-testid=next-member] strong", text: /\A#[\d,]+\z/
-    assert_select "#careers a.lp-pill", 6
-    assert_select "#rooms .lp-pills a[href=?]", room_path(Room.find_by!(name: "Welcome Room")), text: "Welcome Room"
+    assert_select ".sb-badge", 4 # the hero and the final band, nowhere else
+    assert_select ".lp-nav a[href=?]", pathways_path, text: "Careers"
+    assert_select ".lp-footer a[href=?]", pathways_path
+    # In-page links all land on a section that exists.
+    css_select(".lp-links a[href^='#']").each { |a| assert_select a["href"] }
     assert_select "[data-guest-gate-allow].lp"
+  end
+
+  test "every member number on the welcome page comes from the same count" do
+    create_member("welcome_second")
+    gone = create_member("welcome_gone")
+    gone.update!(active: false)
+    banned = create_member("welcome_banned")
+    UserRiskProfile.find_or_initialize_by(user: banned).update!(risk_level: :banned)
+    Ahoy::Visit.create!(visit_token: "v1", visitor_token: "t1", user_id: @member.id, country: "US", started_at: Time.current)
+    Ahoy::Visit.create!(visit_token: "v2", visitor_token: "t2", user_id: @member.id, country: "NG", started_at: Time.current)
+    Ahoy::Visit.create!(visit_token: "v3", visitor_token: "t3", user_id: banned.id, country: "GB", started_at: Time.current)
+    Ahoy::Visit.create!(visit_token: "v4", visitor_token: "t4", user_id: nil, country: "FR", started_at: Time.current)
+
+    members = LandingNumbers.members_scope.count
+    assert_equal User.active.count - 1, members, "the banned member is left out"
+    assert_not LandingNumbers.members_scope.exists?(gone.id)
+
+    get root_path
+    shown = css_select("[data-testid=member-count]").first.text.delete(",").to_i
+    next_member = css_select("[data-testid=next-member] strong").first.text.delete("#,").to_i
+    bar = css_select(".lp-progress").first
+    assert_equal members, shown
+    assert_equal members + 1, next_member
+    assert_equal members, bar["aria-valuenow"].to_i
+    assert_equal 1000, bar["aria-valuemax"].to_i
+    assert_select "[data-testid=country-count]", "2" # US and NG; not the banned member's GB or a guest's FR
+    assert_no_match(/\b13 nations\b|strong\./, response.body)
   end
 
   test "the welcome page offers both apps: in the hero, the final band and the nav" do

@@ -82,6 +82,26 @@ class TestimonialsTest < ActionDispatch::IntegrationTest
     assert_select "#stories", false
   end
 
+  test "the homepage shows at most three stories, long ones shortened but never rewritten" do
+    long = "I found a church family here when I moved cities, and the Rooms gave me people to talk to about work and faith on the hard days. " \
+           "Thank you for building something this kind."
+    stories = 4.times.map do |i|
+      Testimonial.create!(user: create_member("story_short#{i}"), body: i.zero? ? long : "Story number #{i}: a calm, kind place online.")
+    end
+    stories.each(&:approve!)
+    stories.first.update_column(:featured, true)
+
+    get root_path
+    assert_select "#stories .lp-story", 3
+    quote = css_select("#stories [data-testid=story-quote]").first.text
+    assert quote.end_with?("…"), quote
+    assert_operator quote.length, :<=, 160
+    assert long.start_with?(quote.delete_suffix("…")), "the shortened quote keeps the member's exact words"
+    assert_equal long, stories.first.reload.body
+    assert_select "#stories .lp-story", text: /Story number 1:/, count: 0 # featured first, then the newest two
+    assert_select ".lp-marquee", false
+  end
+
   test "settled-in members are asked once on the feed, and staff can preview it" do
     # One pop-up at a time: clear the ones that come first.
     @member.dismiss_card!(CelebrationsHelper::SHARE_NEWS_KEY)
