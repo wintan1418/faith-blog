@@ -7,7 +7,15 @@ class BreathFanoutJobTest < ActiveJob::TestCase
     ENV["AI_MODERATION_STUB"] = "1"
   end
 
-  def make_user(suffix = SecureRandom.random_number(10**6).to_s.rjust(6, "0"))
+  # A random suffix the username filter accepts (some digit runs, like 69, are refused).
+  def safe_suffix
+    loop do
+      suffix = SecureRandom.random_number(10**6).to_s.rjust(6, "0")
+      return suffix unless CleanLanguage.offensive?("u #{suffix}")
+    end
+  end
+
+  def make_user(suffix = safe_suffix)
     User.create!(
       username: "u_#{suffix}",
       email: "u_#{suffix}@example.com",
