@@ -3,7 +3,9 @@
 # Shared by the bots that post from a YAML list in order (Did You Know?,
 # Style Notes, Wanderlist): the next entry after the last one posted, starting
 # again after the last; at most once a day. Each bot defines PAGE, TAG, FILE,
-# title_for(entry) and html(entry).
+# title_for(entry) and html(entry). An entry may carry an `image` (a freely
+# licensed Wikimedia Commons photo: url, page, author, license); it is attached
+# to the post and credited at the bottom (BotPhotos).
 module RotatingBot
   def entries = @entries ||= YAML.load_file(Rails.root.join("config", self::FILE)).freeze
 
@@ -23,7 +25,9 @@ module RotatingBot
     return if posted_today? || entries.empty?
 
     entry = next_entry
-    BotPages.post!(self::PAGE, title: title_for(entry), html: html(entry), tags: self::TAG)
+    post = BotPages.post!(self::PAGE, title: title_for(entry), html: html(entry) + BotPhotos.credit(entry["image"]), tags: self::TAG)
+    BotPhotos.attach(post, entry["image"]) if post
+    post
   end
 
   def esc(text) = ERB::Util.html_escape(text.to_s.squish)

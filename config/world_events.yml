@@ -11,6 +11,11 @@
   what: "One of the oldest and best-loved Christmas markets in the world, with wooden stalls, gingerbread, carols and the Christkind's opening prologue. A taste of an old European Advent tradition."
   source_name: "City of Nuremberg"
   source_url: "https://www.nuernberg.de/internet/stadtportal/christkindlesmarkt.html"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fb/Christkindlesmarkt_Nuernberg.jpg/1280px-Christkindlesmarkt_Nuernberg.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    page: "https://commons.wikimedia.org/wiki/File:Christkindlesmarkt_Nuernberg.jpg"
+    author: "Magnus Gertkemper"
+    license: "CC BY-SA 2.0 de"
 
 - name: "Feast of the Immaculate Conception"
   starts: "2026-12-08"
@@ -20,6 +25,11 @@
   what: "A major Advent feast for Catholics around the world, honouring Mary. In places like Spain, Italy and the Philippines it is a public holiday filled with Masses and processions."
   source_name: "timeanddate.com"
   source_url: "https://www.timeanddate.com/holidays/us/2026"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/Immaculate_Conception_Procession_%28Tarxien%29_%282018%29.jpg/1280px-Immaculate_Conception_Procession_%28Tarxien%29_%282018%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    page: "https://commons.wikimedia.org/wiki/File:Immaculate_Conception_Procession_(Tarxien)_(2018).jpg"
+    author: "Tranceliner"
+    license: "CC BY-SA 4.0"
 
 - name: "Human Rights Day"
   starts: "2026-12-10"
@@ -29,6 +39,11 @@
   what: "The UN marks the day the Universal Declaration of Human Rights was adopted in 1948. A good moment to remember that every person carries equal dignity."
   source_name: "timeanddate.com (UN observances)"
   source_url: "https://www.timeanddate.com/holidays/us/2026"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0f/Eleanor_Roosevelt_and_United_Nations_Universal_Declaration_of_Human_Rights%2C_Lake_Success%2C_New_York_-_DPLA_-_88c8658b95a92d79f8450045936d5683.jpg/1280px-Eleanor_Roosevelt_and_United_Nations_Universal_Declaration_of_Human_Rights%2C_Lake_Success%2C_New_York_-_DPLA_-_88c8658b95a92d79f8450045936d5683.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    page: "https://commons.wikimedia.org/wiki/File:Eleanor_Roosevelt_and_United_Nations_Universal_Declaration_of_Human_Rights,_Lake_Success,_New_York_-_DPLA_-_88c8658b95a92d79f8450045936d5683.jpg"
+    author: "Franklin D. Roosevelt Library (U.S. National Archives)"
+    license: "Public domain"
 
 - name: "Jamhuri Day"
   starts: "2026-12-12"
@@ -47,6 +62,11 @@
   what: "Millions of pilgrims travel to the Basilica of Guadalupe in Mexico City, one of the most visited Christian sites on earth. It is a day of music, prayer and deep devotion across Mexico and the Americas."
   source_name: "timeanddate.com"
   source_url: "https://www.timeanddate.com/holidays/mexico/2026"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/12_de_diciembre_3.jpg/1280px-12_de_diciembre_3.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    page: "https://commons.wikimedia.org/wiki/File:12_de_diciembre_3.jpg"
+    author: "Coleccionista320"
+    license: "CC BY-SA 4.0"
 
 - name: "Geminid meteor shower peak"
   starts: "2026-12-14"
@@ -56,6 +76,11 @@
   what: "Often the best meteor shower of the year, with bright, slow meteors visible from both hemispheres. Find a dark spot after evening and look up."
   source_name: "timeanddate.com"
   source_url: "https://www.timeanddate.com/astronomy/meteor-shower/list.html"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/48/Geminids_Over_Kitt_Peak_National_Observatory_%28iotw2352a%29.jpg/1280px-Geminids_Over_Kitt_Peak_National_Observatory_%28iotw2352a%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    page: "https://commons.wikimedia.org/wiki/File:Geminids_Over_Kitt_Peak_National_Observatory_(iotw2352a).jpg"
+    author: "KPNO/NOIRLab/NSF/AURA/R. Sparks (NSF’s NOIRLab)"
+    license: "CC BY 4.0"
 
 - name: "Day of Reconciliation"
   starts: "2026-12-16"
@@ -74,6 +99,11 @@
   what: "The shortest day of the year in the Northern Hemisphere and the longest in the Southern. From here the days start to lengthen again up north."
   source_name: "timeanddate.com"
   source_url: "https://www.timeanddate.com/holidays/us/2026"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e2/Stonehenge_winter_solstice_2012_20.jpg/1280px-Stonehenge_winter_solstice_2012_20.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    page: "https://commons.wikimedia.org/wiki/File:Stonehenge_winter_solstice_2012_20.jpg"
+    author: "Photograph by Mike Peel (www.mikepeel.net)."
+    license: "CC BY-SA 4.0"
 
 - name: "Ursid meteor shower peak"
   starts: "2026-12-22"
@@ -92,6 +122,11 @@
   what: "Candlelight services, carols and family meals mark the night before Christmas in churches and homes around the world."
   source_name: "timeanddate.com"
   source_url: "https://www.timeanddate.com/holidays/us/2026"
+  image:
+    url: "https://upload.wikimedia.org/wikipedia/commons/2/22/Christmas_Eve_at_Sacred_Heart_Cathedral_New_Delhi.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+    page: "https://commons.wikimedia.org/wiki/File:Christmas_Eve_at_Sacred_Heart_Cathedral_New_Delhi.jpg"
+    author: "Ramesh Lalwani"
+    license: "CC BY 2.0"
 
 - name: "Christmas Day"
   starts: "2026-12-25"
@@ -101,6 +136,11 @@
   what: "Christians everywhere celebrate the birth of Jesus. From Lagos to London to Los Angeles, it is a day of worship, generosity and time with loved ones."
   source_name: "timeanddate.com"
   source_url: "https://www.timeanddate.com/holidays/us/2026"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Nativity_Scene_of_Mary_Magdalene_Church_%28Franking%29_02.jpg/1280px-Nativity_Scene_of_Mary_Magdalene_Church_%28Franking%29_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    page: "https://commons.wikimedia.org/wiki/File:Nativity_Scene_of_Mary_Magdalene_Church_(Franking)_02.jpg"
+    author: "Werner100359"
+    license: "CC BY-SA 4.0"
 
 - name: "Boxing Day"
   starts: "2026-12-26"
@@ -110,6 +150,11 @@
   what: "The day after Christmas is a public holiday in many Commonwealth countries. Traditionally a day for giving to those who served you during the year, now also a day of rest, visits and sport."
   source_name: "timeanddate.com"
   source_url: "https://www.timeanddate.com/holidays/kenya/2026"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/01/Melbourne_Cricket_Club_Member%27s_Reserve_Dec_2022.jpg/1280px-Melbourne_Cricket_Club_Member%27s_Reserve_Dec_2022.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    page: "https://commons.wikimedia.org/wiki/File:Melbourne_Cricket_Club_Member%27s_Reserve_Dec_2022.jpg"
+    author: "Jason L"
+    license: "CC BY-SA 4.0"
 
 - name: "Kwanzaa"
   starts: "2026-12-26"
@@ -119,6 +164,11 @@
   what: "A week-long celebration of African American heritage built around seven principles such as unity, purpose and faith. Families light a candle each night and share a feast near the end."
   source_name: "timeanddate.com"
   source_url: "https://www.timeanddate.com/holidays/us/2026"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/da/The_kinara_with_the_red_black_and_green_%282162325489%29.jpg/1280px-The_kinara_with_the_red_black_and_green_%282162325489%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    page: "https://commons.wikimedia.org/wiki/File:The_kinara_with_the_red_black_and_green_(2162325489).jpg"
+    author: "rashida s. mar b. from Baltimore, USA"
+    license: "CC BY-SA 2.0"
 
 - name: "Edinburgh's Hogmanay"
   starts: "2026-12-29"
@@ -128,6 +178,11 @@
   what: "Scotland's famous New Year festival, with a torchlight procession through the Old Town, a street party under the castle and first-footing on New Year's Day."
   source_name: "Edinburgh's Festivals"
   source_url: "https://www.edinburghfestivalcity.com/festivals/edinburghs-hogmanay"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b7/Edinburgh_2013_New_Year%27s_Fireworks_-_6_-_geograph.org.uk_-_3277773.jpg/1280px-Edinburgh_2013_New_Year%27s_Fireworks_-_6_-_geograph.org.uk_-_3277773.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    page: "https://commons.wikimedia.org/wiki/File:Edinburgh_2013_New_Year%27s_Fireworks_-_6_-_geograph.org.uk_-_3277773.jpg"
+    author: "M J Richardson"
+    license: "CC BY-SA 2.0"
 
 - name: "New Year's Eve"
   starts: "2026-12-31"
@@ -137,6 +192,11 @@
   what: "Fireworks roll across the time zones from Sydney to Honolulu. Many churches also hold watch-night services to pray the old year out and the new year in."
   source_name: "timeanddate.com"
   source_url: "https://www.timeanddate.com/holidays/us/2026"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/35/Sydney_habour_bridge_%26_opera_house_fireworks_new_year_eve_2008.jpg/1280px-Sydney_habour_bridge_%26_opera_house_fireworks_new_year_eve_2008.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    page: "https://commons.wikimedia.org/wiki/File:Sydney_habour_bridge_%26_opera_house_fireworks_new_year_eve_2008.jpg"
+    author: "Linh_rOm"
+    license: "CC BY 2.0"
 
 - name: "New Year's Day"
   starts: "2027-01-01"
@@ -146,6 +206,11 @@
   what: "A public holiday almost everywhere and a fresh start for 2027. A natural day for resolutions, rest and thanksgiving."
   source_name: "timeanddate.com"
   source_url: "https://www.timeanddate.com/holidays/us/2027"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/78/New_Year%27s_Day_Parade_2018_-_02.jpg/1280px-New_Year%27s_Day_Parade_2018_-_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    page: "https://commons.wikimedia.org/wiki/File:New_Year%27s_Day_Parade_2018_-_02.jpg"
+    author: "garryknight"
+    license: "CC BY 2.0"
 
 - name: "Rose Parade"
   starts: "2027-01-01"
@@ -155,6 +220,11 @@
   what: "The 138th Rose Parade, themed Welcome, fills Colorado Boulevard with floats covered entirely in flowers, marching bands and horses. A much-loved New Year's morning tradition for families."
   source_name: "City of Santa Monica"
   source_url: "https://www.santamonica.gov/press/2026/06/10/santa-monica-is-coming-up-roses-city-to-participate-in-2027-rose-parade"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c6/Wedding_on_Rose_Parade_Float_%288386133608%29.jpg/1280px-Wedding_on_Rose_Parade_Float_%288386133608%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    page: "https://commons.wikimedia.org/wiki/File:Wedding_on_Rose_Parade_Float_(8386133608).jpg"
+    author: "Prayitno"
+    license: "CC BY 2.0"
 
 - name: "Quadrantid meteor shower peak"
   starts: "2027-01-03"
@@ -164,6 +234,11 @@
   what: "The first meteor shower of the year, with a short but strong peak best seen from the Northern Hemisphere in the hours before dawn."
   source_name: "timeanddate.com"
   source_url: "https://www.timeanddate.com/astronomy/meteor-shower/list.html"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5f/Esperando_a_que_cayeran_las_Cuadr%C3%A1ntidas_Waiting_for_the_Quadrantids_%285326077556%29.jpg/1280px-Esperando_a_que_cayeran_las_Cuadr%C3%A1ntidas_Waiting_for_the_Quadrantids_%285326077556%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    page: "https://commons.wikimedia.org/wiki/File:Esperando_a_que_cayeran_las_Cuadr%C3%A1ntidas_Waiting_for_the_Quadrantids_(5326077556).jpg"
+    author: "Eneas De Troya from Mexico City, México"
+    license: "CC BY 2.0"
 
 - name: "World Braille Day"
   starts: "2027-01-04"
@@ -173,6 +248,11 @@
   what: "Marks the birthday of Louis Braille and celebrates the reading system that opened books, including the Bible, to blind and partially sighted people."
   source_name: "timeanddate.com (UN observances)"
   source_url: "https://www.timeanddate.com/holidays/un/2027"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2a/11.19_%E3%80%8C2016%E7%B8%BD%E7%B5%B1%E5%BA%9C%E9%9F%B3%E6%A8%82%E6%9C%83%E3%80%8D%E7%8F%BE%E5%A0%B4_%2831072356766%29.jpg/1280px-11.19_%E3%80%8C2016%E7%B8%BD%E7%B5%B1%E5%BA%9C%E9%9F%B3%E6%A8%82%E6%9C%83%E3%80%8D%E7%8F%BE%E5%A0%B4_%2831072356766%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    page: "https://commons.wikimedia.org/wiki/File:11.19_%E3%80%8C2016%E7%B8%BD%E7%B5%B1%E5%BA%9C%E9%9F%B3%E6%A8%82%E6%9C%83%E3%80%8D%E7%8F%BE%E5%A0%B4_(31072356766).jpg"
+    author: "總統府"
+    license: "CC BY 2.0"
 
 - name: "Epiphany / Three Kings Day"
   starts: "2027-01-06"
@@ -182,6 +262,11 @@
   what: "Christians remember the Magi visiting the infant Jesus. In Spain and Latin America children receive gifts and families share a ring-shaped king cake."
   source_name: "timeanddate.com"
   source_url: "https://www.timeanddate.com/holidays/spain/2027"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/Carroza_cabalgata_de_Reyes_BCN_2023.jpg/1280px-Carroza_cabalgata_de_Reyes_BCN_2023.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    page: "https://commons.wikimedia.org/wiki/File:Carroza_cabalgata_de_Reyes_BCN_2023.jpg"
+    author: "Daniela Erminy"
+    license: "CC BY-SA 4.0"
 
 - name: "Orthodox Christmas (Genna)"
   starts: "2027-01-07"
@@ -191,6 +276,11 @@
   what: "Orthodox Christians who follow the Julian calendar celebrate Christmas today. In Ethiopia, Genna is marked with all-night church services and a festive meal."
   source_name: "timeanddate.com"
   source_url: "https://www.timeanddate.com/holidays/ethiopia/2027"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b6/Pilgrims_Gather_-_Lalibela_-_Ethiopia_%288734161071%29.jpg/1280px-Pilgrims_Gather_-_Lalibela_-_Ethiopia_%288734161071%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    page: "https://commons.wikimedia.org/wiki/File:Pilgrims_Gather_-_Lalibela_-_Ethiopia_(8734161071).jpg"
+    author: "Adam Jones from Kelowna, BC, Canada"
+    license: "CC BY-SA 2.0"
 
 - name: "Coming of Age Day"
   starts: "2027-01-11"
@@ -200,6 +290,11 @@
   what: "Japan honours young people who have reached adulthood. Many dress in kimono and attend city ceremonies with friends and family."
   source_name: "timeanddate.com"
   source_url: "https://www.timeanddate.com/holidays/japan/2027"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/08/2003-01-13_Coming_of_Age_Day_at_Atsuta_Shrine.jpg/1280px-2003-01-13_Coming_of_Age_Day_at_Atsuta_Shrine.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    page: "https://commons.wikimedia.org/wiki/File:2003-01-13_Coming_of_Age_Day_at_Atsuta_Shrine.jpg"
+    author: "Bruce Dailey"
+    license: "CC BY 2.0"
 
 - name: "Makar Sankranti and Pongal"
   starts: "2027-01-14"
@@ -209,6 +304,11 @@
   what: "Harvest festivals across India. Kite-flying fills the skies for Makar Sankranti, and in Tamil Nadu families cook sweet Pongal rice to give thanks for the harvest."
   source_name: "timeanddate.com"
   source_url: "https://www.timeanddate.com/holidays/india/2027"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/Kolam_Pongal_1stMain_Uthandi_Jan23_A7C_04891.jpg/1280px-Kolam_Pongal_1stMain_Uthandi_Jan23_A7C_04891.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    page: "https://commons.wikimedia.org/wiki/File:Kolam_Pongal_1stMain_Uthandi_Jan23_A7C_04891.jpg"
+    author: "Timothy A. Gonsalves"
+    license: "CC BY-SA 4.0"
 
 - name: "Australian Open (main draw)"
   starts: "2027-01-17"
@@ -218,6 +318,11 @@
   what: "The first tennis Grand Slam of the year, played in the Australian summer heat. Opening Week starts on 11 January, with the main draw from the 17th to the finals on the 31st."
   source_name: "Melbourne & Olympic Parks"
   source_url: "https://www.melbournepark.com.au/event/australian-open-2027/"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/77/Rod_Laver_Arena_2015_Australian_Open.jpg/1280px-Rod_Laver_Arena_2015_Australian_Open.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    page: "https://commons.wikimedia.org/wiki/File:Rod_Laver_Arena_2015_Australian_Open.jpg"
+    author: "Jono52795"
+    license: "CC BY-SA 3.0"
 
 - name: "Martin Luther King Jr. Day"
   starts: "2027-01-18"
@@ -227,6 +332,11 @@
   what: "A US federal holiday honouring the pastor and civil rights leader. Many people mark it as a day of service in their communities."
   source_name: "timeanddate.com"
   source_url: "https://www.timeanddate.com/holidays/us/2027"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/92/Martin_Luther_King%2C_Jr_Memorial%2C_Washington_D_C_%2842771283545%29.jpg/1280px-Martin_Luther_King%2C_Jr_Memorial%2C_Washington_D_C_%2842771283545%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    page: "https://commons.wikimedia.org/wiki/File:Martin_Luther_King,_Jr_Memorial,_Washington_D_C_(42771283545).jpg"
+    author: "CBP Photography"
+    license: "Public domain"
 
 - name: "Week of Prayer for Christian Unity"
   starts: "2027-01-18"
@@ -236,6 +346,11 @@
   what: "Churches of many traditions pray together for unity. The 2027 theme, Do not be afraid (Luke 12:32), was prepared by churches in Ireland. Southern Hemisphere churches often keep it around Pentecost instead."
   source_name: "Churches Together in Britain and Ireland"
   source_url: "https://ctbi.org.uk/resources/week-of-prayer-for-christian-unity-2027/"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f6/Taiz%C3%A9_prayer.JPG/1280px-Taiz%C3%A9_prayer.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    page: "https://commons.wikimedia.org/wiki/File:Taiz%C3%A9_prayer.JPG"
+    author: "Damir Jelic"
+    license: "CC BY-SA 3.0"
 
 - name: "Timkat (Ethiopian Epiphany)"
   starts: "2027-01-19"
@@ -245,6 +360,11 @@
   what: "One of Ethiopia's most colourful festivals, celebrating the baptism of Jesus with processions, white robes, music and the blessing of water."
   source_name: "timeanddate.com"
   source_url: "https://www.timeanddate.com/holidays/ethiopia/2027"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e8/Timket_Ceremony_Gondar_Ethio.jpg/1280px-Timket_Ceremony_Gondar_Ethio.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    page: "https://commons.wikimedia.org/wiki/File:Timket_Ceremony_Gondar_Ethio.jpg"
+    author: "Jialiang Gao www.peace-on-earth.org"
+    license: "CC BY-SA 3.0"
 
 - name: "Carnival of Venice"
   starts: "2027-01-23"
@@ -254,6 +374,11 @@
   what: "Venice fills with elaborate masks and costumes, boat parades and music in the weeks before Lent. One of the most beautiful carnivals anywhere."
   source_name: "Carnevale di Venezia (official)"
   source_url: "https://www.carnevale.venezia.it/en/"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ed/Beneski_maski1.jpg/1280px-Beneski_maski1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    page: "https://commons.wikimedia.org/wiki/File:Beneski_maski1.jpg"
+    author: "Amazone7"
+    license: "CC BY-SA 2.5"
 
 - name: "Burns Night"
   starts: "2027-01-25"
@@ -263,6 +388,11 @@
   what: "Scots around the world celebrate the poet Robert Burns with poetry, music and a traditional supper of haggis, neeps and tatties."
   source_name: "timeanddate.com"
   source_url: "https://www.timeanddate.com/holidays/uk/2027"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/Bringing_in_the_haggis.jpg/1280px-Bringing_in_the_haggis.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    page: "https://commons.wikimedia.org/wiki/File:Bringing_in_the_haggis.jpg"
+    author: "Connor Beaton"
+    license: "CC BY-SA 4.0"
 
 - name: "Australia Day"
   starts: "2027-01-26"
@@ -272,6 +402,11 @@
   what: "Australia's national day, with citizenship ceremonies, community events and summer barbecues across the country."
   source_name: "timeanddate.com"
   source_url: "https://www.timeanddate.com/holidays/australia/2027"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/95/Australia_Day_%282050531118%29.jpg/1280px-Australia_Day_%282050531118%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    page: "https://commons.wikimedia.org/wiki/File:Australia_Day_(2050531118).jpg"
+    author: "Phil Whitehouse from London, United Kingdom"
+    license: "CC BY 2.0"
 
 - name: "Republic Day"
   starts: "2027-01-26"
@@ -281,6 +416,11 @@
   what: "India celebrates its constitution coming into force in 1950, with a grand parade in New Delhi and flag-raising across the nation."
   source_name: "timeanddate.com"
   source_url: "https://www.timeanddate.com/holidays/india/2027"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/88/Soldiers_parade_on_camelback_during_the_Republic_Day_Parade_in_New_Delhi%2C_India.jpg/1280px-Soldiers_parade_on_camelback_during_the_Republic_Day_Parade_in_New_Delhi%2C_India.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    page: "https://commons.wikimedia.org/wiki/File:Soldiers_parade_on_camelback_during_the_Republic_Day_Parade_in_New_Delhi,_India.jpg"
+    author: "Lawrence Jackson, The White House from Washington, DC"
+    license: "Public domain"
 
 - name: "Black History Month begins"
   starts: "2027-02-01"
@@ -290,6 +430,11 @@
   what: "February is Black History Month in the US, a time to learn and celebrate the achievements and faith of African Americans throughout history."
   source_name: "timeanddate.com"
   source_url: "https://www.timeanddate.com/holidays/us/2027"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/db/National_Museum_of_African_American_History_and_Culture_in_February_2020.jpg/1280px-National_Museum_of_African_American_History_and_Culture_in_February_2020.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    page: "https://commons.wikimedia.org/wiki/File:National_Museum_of_African_American_History_and_Culture_in_February_2020.jpg"
+    author: "Frank Schulenburg"
+    license: "CC BY-SA 4.0"
 
 - name: "Sapporo Snow Festival"
   starts: "2027-02-04"
@@ -299,6 +444,11 @@
   what: "Giant snow and ice sculptures fill Odori Park and other sites in Sapporo. Around two million visitors come each year to see the frozen artworks lit up at night."
   source_name: "Sapporo Travel (official tourism site)"
   source_url: "https://www.sapporo.travel/en/event/event-list/sapporo_snow_festival/"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a2/SapporoFestival8.JPG/1280px-SapporoFestival8.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    page: "https://commons.wikimedia.org/wiki/File:SapporoFestival8.JPG"
+    author: "Materialscientist"
+    license: "CC BY-SA 3.0"
 
 - name: "Six Nations Championship"
   starts: "2027-02-05"
@@ -308,6 +458,11 @@
   what: "Europe's great rugby union championship opens with Ireland against England in Dublin and finishes on Super Saturday, 13 March."
   source_name: "Irish Rugby Football Union"
   source_url: "https://www.irishrugby.ie/2026/03/09/guinness-mens-six-nations-fixtures-confirmed-for-2027/"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/Principality_Stadium%2C_Cardiff_for_the_Six_Nations_2024_-_geograph.org.uk_-_7726757.jpg/1280px-Principality_Stadium%2C_Cardiff_for_the_Six_Nations_2024_-_geograph.org.uk_-_7726757.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    page: "https://commons.wikimedia.org/wiki/File:Principality_Stadium,_Cardiff_for_the_Six_Nations_2024_-_geograph.org.uk_-_7726757.jpg"
+    author: "Peter Evans"
+    license: "CC BY-SA 2.0"
 
 - name: "Rio Carnival"
   starts: "2027-02-05"
@@ -317,6 +472,11 @@
   what: "Brazil's carnival season, with samba school parades in the Sambadrome and street parties across the country. It ends at midday on Ash Wednesday."
   source_name: "timeanddate.com"
   source_url: "https://www.timeanddate.com/holidays/brazil/2027"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6b/Desfile_das_escolas_de_samba_do_Rio_de_Janeiro_de_2003.jpg/1280px-Desfile_das_escolas_de_samba_do_Rio_de_Janeiro_de_2003.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    page: "https://commons.wikimedia.org/wiki/File:Desfile_das_escolas_de_samba_do_Rio_de_Janeiro_de_2003.jpg"
+    author: "Henrique Matos"
+    license: "CC BY 2.0"
 
 - name: "Lunar New Year"
   starts: "2027-02-06"
@@ -326,6 +486,11 @@
   what: "The start of the Year of the Goat in the Chinese calendar. Families reunite, share dumplings, give red envelopes and set off fireworks; the holiday week in China runs to 13 February."
   source_name: "timeanddate.com"
   source_url: "https://www.timeanddate.com/holidays/china/2027"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f3/2017_Montreal_Lion_Dance_-_Chinese_New_Year_of_the_Rooster_13.jpg/1280px-2017_Montreal_Lion_Dance_-_Chinese_New_Year_of_the_Rooster_13.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    page: "https://commons.wikimedia.org/wiki/File:2017_Montreal_Lion_Dance_-_Chinese_New_Year_of_the_Rooster_13.jpg"
+    author: "Exile on Ontario St from Montreal, Canada"
+    license: "CC BY-SA 2.0"
 
 - name: "Annular solar eclipse"
   starts: "2027-02-06"
@@ -335,6 +500,11 @@
   what: "The Moon will cover the centre of the Sun and leave a ring of fire along a path crossing Chile, Argentina and the Atlantic. A partial eclipse can be seen across much of South America and western and southern Africa. Never look at the Sun without proper eclipse glasses."
   source_name: "NASA Goddard Space Flight Center"
   source_url: "https://eclipse.gsfc.nasa.gov/SEdecade/SEdecade2021.html"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4d/Annular_eclipse_%22ring_of_fire%22.jpg/1280px-Annular_eclipse_%22ring_of_fire%22.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    page: "https://commons.wikimedia.org/wiki/File:Annular_eclipse_%22ring_of_fire%22.jpg"
+    author: "Kevin Baird"
+    license: "CC BY-SA 3.0"
 
 - name: "Ramadan begins"
   starts: "2027-02-08"
@@ -344,6 +514,11 @@
   what: "Expected start of the Muslim month of fasting, prayer and charity; the exact day depends on the sighting of the new moon. A good moment to greet Muslim neighbours and colleagues."
   source_name: "timeanddate.com"
   source_url: "https://www.timeanddate.com/holidays/us/2027"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/Ramadan_lanterns.jpg/1280px-Ramadan_lanterns.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    page: "https://commons.wikimedia.org/wiki/File:Ramadan_lanterns.jpg"
+    author: "Mervat"
+    license: "CC BY-SA 4.0"
 
 - name: "Shrove Tuesday / Mardi Gras"
   starts: "2027-02-09"
@@ -353,6 +528,11 @@
   what: "The last day before Lent. Pancake Day in the UK, Mardi Gras parades in New Orleans and the climax of carnival in Brazil and the Caribbean."
   source_name: "timeanddate.com"
   source_url: "https://www.timeanddate.com/holidays/us/2027"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/Olney_Pancake_Race_2009.jpg/1280px-Olney_Pancake_Race_2009.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    page: "https://commons.wikimedia.org/wiki/File:Olney_Pancake_Race_2009.jpg"
+    author: "Robin Myerscough"
+    license: "CC BY 2.0"
 
 - name: "Ash Wednesday"
   starts: "2027-02-10"
@@ -362,6 +542,11 @@
   what: "The first day of Lent, the 40 days of prayer, fasting and giving that lead to Easter. Many Christians receive a cross of ashes on the forehead."
   source_name: "timeanddate.com"
   source_url: "https://www.timeanddate.com/holidays/us/2027"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/00/Ash_Wednesday_at_the_Manila_Cathedral_2026.jpg/1280px-Ash_Wednesday_at_the_Manila_Cathedral_2026.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    page: "https://commons.wikimedia.org/wiki/File:Ash_Wednesday_at_the_Manila_Cathedral_2026.jpg"
+    author: "Sean Ronquillo (Ubediplomacy)"
+    license: "CC BY-SA 4.0"
 
 - name: "Valentine's Day"
   starts: "2027-02-14"
@@ -371,6 +556,11 @@
   what: "Named after an early Christian martyr, now a day to show love to spouses, family and friends around the world."
   source_name: "timeanddate.com"
   source_url: "https://www.timeanddate.com/holidays/us/2027"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/Red_roses_from_bouquet.jpg/1280px-Red_roses_from_bouquet.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    page: "https://commons.wikimedia.org/wiki/File:Red_roses_from_bouquet.jpg"
+    author: "Montanabw"
+    license: "CC BY-SA 4.0"
 
 - name: "Super Bowl LXI"
   starts: "2027-02-14"
@@ -380,6 +570,11 @@
   what: "The NFL championship game at SoFi Stadium, the first Super Bowl ever played on Valentine's Day. One of the most watched sporting events on the planet."
   source_name: "NBC Sports / NFL"
   source_url: "https://www.nbcnewyork.com/news/sports/nfl/super-bowl-61-location-2027-host-stadium-date-time-watch-tv-stream/"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/SoFi_Stadium_2021.jpg/1280px-SoFi_Stadium_2021.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    page: "https://commons.wikimedia.org/wiki/File:SoFi_Stadium_2021.jpg"
+    author: "Troutfarm27"
+    license: "CC BY-SA 4.0"
 
 - name: "Presidents' Day"
   starts: "2027-02-15"
@@ -389,6 +584,11 @@
   what: "A US federal holiday honouring George Washington and all American presidents. Schools and many offices close for a long weekend."
   source_name: "timeanddate.com"
   source_url: "https://www.timeanddate.com/holidays/us/2027"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/19/Mount_Rushmore_Closeup_2017.jpg/1280px-Mount_Rushmore_Closeup_2017.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    page: "https://commons.wikimedia.org/wiki/File:Mount_Rushmore_Closeup_2017.jpg"
+    author: "Winkelvi"
+    license: "CC BY 4.0"
 
 - name: "Lantern Festival"
   starts: "2027-02-20"
@@ -398,6 +598,11 @@
   what: "The colourful close of the Lunar New Year season, with glowing lanterns, riddles and sweet rice dumplings under the first full moon of the year."
   source_name: "timeanddate.com"
   source_url: "https://www.timeanddate.com/holidays/china/2027"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/30/Chinese_Lantern_FestivalChinese_Lantern_Festival_%2850385620838%29.jpg/1280px-Chinese_Lantern_FestivalChinese_Lantern_Festival_%2850385620838%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    page: "https://commons.wikimedia.org/wiki/File:Chinese_Lantern_FestivalChinese_Lantern_Festival_(50385620838).jpg"
+    author: "Andrew Milligan sumo"
+    license: "CC BY 2.0"
 
 - name: "Penumbral lunar eclipse"
   starts: "2027-02-20"
@@ -407,6 +612,11 @@
   what: "The full Moon passes through the Earth's outer shadow and dims slightly. Subtle, but visible across most of the world and perfectly safe to watch."
   source_name: "NASA Goddard Space Flight Center"
   source_url: "https://eclipse.gsfc.nasa.gov/LEdecade/LEdecade2021.html"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f8/Penumbral_Lunar_Eclipse_2020-06-06%2C_Near_Max%2C_Surabaya%2C_Indonesia.jpg/1280px-Penumbral_Lunar_Eclipse_2020-06-06%2C_Near_Max%2C_Surabaya%2C_Indonesia.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    page: "https://commons.wikimedia.org/wiki/File:Penumbral_Lunar_Eclipse_2020-06-06,_Near_Max,_Surabaya,_Indonesia.jpg"
+    author: "Vxfour11"
+    license: "CC BY-SA 4.0"
 
 - name: "International Mother Language Day"
   starts: "2027-02-21"
@@ -416,6 +626,11 @@
   what: "A UN day celebrating the thousands of languages spoken around the world. A lovely prompt to share a greeting or a Bible verse in your mother tongue."
   source_name: "timeanddate.com (UN observances)"
   source_url: "https://www.timeanddate.com/holidays/un/2027"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/Replica_of_Shaheed_Minar%2C_Dhaka_in_Toronto_10.jpg/1280px-Replica_of_Shaheed_Minar%2C_Dhaka_in_Toronto_10.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    page: "https://commons.wikimedia.org/wiki/File:Replica_of_Shaheed_Minar,_Dhaka_in_Toronto_10.jpg"
+    author: "Fabian Roudra Baroi"
+    license: "CC BY-SA 4.0"
 
 - name: "St David's Day"
   starts: "2027-03-01"
@@ -425,6 +640,11 @@
   what: "Wales honours its patron saint, a sixth-century monk who taught people to do the little things. Daffodils, leeks and Welsh songs are everywhere."
   source_name: "timeanddate.com"
   source_url: "https://www.timeanddate.com/holidays/uk/2027"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/60/St._David%27s_Day_parade%2C_Cardiff_-_geograph.org.uk_-_3867286.jpg/1280px-St._David%27s_Day_parade%2C_Cardiff_-_geograph.org.uk_-_3867286.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    page: "https://commons.wikimedia.org/wiki/File:St._David%27s_Day_parade,_Cardiff_-_geograph.org.uk_-_3867286.jpg"
+    author: "Gareth James"
+    license: "CC BY-SA 2.0"
 
 - name: "World Day of Prayer"
   starts: "2027-03-05"
@@ -443,6 +663,11 @@
   what: "Ghana celebrates becoming the first sub-Saharan African country to gain independence, in 1957. The public holiday is observed on Monday 8 March."
   source_name: "timeanddate.com"
   source_url: "https://www.timeanddate.com/holidays/ghana/2027"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/93/Kayayo_01.jpg/1280px-Kayayo_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    page: "https://commons.wikimedia.org/wiki/File:Kayayo_01.jpg"
+    author: "Quami43"
+    license: "CC BY-SA 4.0"
 
 - name: "Mothering Sunday"
   starts: "2027-03-07"
@@ -452,6 +677,11 @@
   what: "Mother's Day in the UK, Ireland and Nigeria falls in the middle of Lent. Churches often give flowers to mothers and families take time to say thank you."
   source_name: "timeanddate.com"
   source_url: "https://www.timeanddate.com/holidays/nigeria/2027"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/64/Decorated_Simnel_cake_%2814173161143%29.jpg/1280px-Decorated_Simnel_cake_%2814173161143%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    page: "https://commons.wikimedia.org/wiki/File:Decorated_Simnel_cake_(14173161143).jpg"
+    author: "James Petts from London, England"
+    license: "CC BY-SA 2.0"
 
 - name: "International Women's Day"
   starts: "2027-03-08"
@@ -470,6 +700,11 @@
   what: "Expected date of the festival that ends Ramadan, subject to moon sighting. Muslim families celebrate with prayers, new clothes, gifts and big shared meals; it is a public holiday in Nigeria, Ghana, Kenya and many other countries."
   source_name: "timeanddate.com"
   source_url: "https://www.timeanddate.com/holidays/nigeria/2027"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ad/Eid_al-Fitr_celebrations%2C_Somalia%3B_June_2019_%2815%29.jpg/1280px-Eid_al-Fitr_celebrations%2C_Somalia%3B_June_2019_%2815%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    page: "https://commons.wikimedia.org/wiki/File:Eid_al-Fitr_celebrations,_Somalia;_June_2019_(15).jpg"
+    author: "AMISOM Public Information"
+    license: "CC0"
 
 - name: "St Patrick's Day"
   starts: "2027-03-17"
@@ -479,6 +714,11 @@
   what: "Ireland's patron saint, a missionary who brought the gospel to the island, is remembered with church services, parades and a lot of green from Dublin to Chicago."
   source_name: "timeanddate.com"
   source_url: "https://www.timeanddate.com/holidays/us/2027"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/96/View_of_a_Dublin_flag_in_the_St._Patrick%27s_Day_Parade_-_geograph.org.uk_-_4861939.jpg/1280px-View_of_a_Dublin_flag_in_the_St._Patrick%27s_Day_Parade_-_geograph.org.uk_-_4861939.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    page: "https://commons.wikimedia.org/wiki/File:View_of_a_Dublin_flag_in_the_St._Patrick%27s_Day_Parade_-_geograph.org.uk_-_4861939.jpg"
+    author: "Robert Lamb"
+    license: "CC BY-SA 2.0"
 
 - name: "March Equinox"
   starts: "2027-03-20"
@@ -488,6 +728,11 @@
   what: "Day and night are roughly equal everywhere. Spring begins in the Northern Hemisphere and autumn in the Southern."
   source_name: "timeanddate.com"
   source_url: "https://www.timeanddate.com/holidays/nigeria/2027"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/17/Krokusse_violett.jpg/1280px-Krokusse_violett.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    page: "https://commons.wikimedia.org/wiki/File:Krokusse_violett.jpg"
+    author: "Thomas Wolf (Der Wolf im Wald)"
+    license: "CC BY-SA 3.0"
 
 - name: "National Cherry Blossom Festival"
   starts: "2027-03-20"
@@ -497,6 +742,11 @@
   what: "The festival's centennial year celebrates the cherry trees Japan gave to Washington, with a kite festival, fireworks and a parade on 10 April."
   source_name: "National Cherry Blossom Festival"
   source_url: "https://nationalcherryblossomfestival.org/faqs/"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0d/Jefferson_Memorial_Cherry_Blossoms_Tidal_Basin_Washington_DC.jpg/1280px-Jefferson_Memorial_Cherry_Blossoms_Tidal_Basin_Washington_DC.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    page: "https://commons.wikimedia.org/wiki/File:Jefferson_Memorial_Cherry_Blossoms_Tidal_Basin_Washington_DC.jpg"
+    author: "Jay Wald"
+    license: "CC BY-SA 4.0"
 
 - name: "Palm Sunday"
   starts: "2027-03-21"
@@ -506,6 +756,11 @@
   what: "Holy Week begins as Christians remember Jesus entering Jerusalem. Churches around the world hand out palm branches and hold processions."
   source_name: "timeanddate.com"
   source_url: "https://www.timeanddate.com/holidays/us/2027"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0f/San_Carlos_Pangasinan_Palm_Sunday_Procession_2024-03-24.jpg/1280px-San_Carlos_Pangasinan_Palm_Sunday_Procession_2024-03-24.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    page: "https://commons.wikimedia.org/wiki/File:San_Carlos_Pangasinan_Palm_Sunday_Procession_2024-03-24.jpg"
+    author: "LMP 2001"
+    license: "CC BY-SA 4.0"
 
 - name: "Nowruz"
   starts: "2027-03-21"
@@ -515,6 +770,11 @@
   what: "The Persian New Year, celebrated by over 300 million people at the start of spring with family visits, spring cleaning and a table of symbolic foods."
   source_name: "timeanddate.com (UN observances)"
   source_url: "https://www.timeanddate.com/holidays/un/2027"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/41/Haft_Seen_in_Nishapur_1393_02.jpg/1280px-Haft_Seen_in_Nishapur_1393_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    page: "https://commons.wikimedia.org/wiki/File:Haft_Seen_in_Nishapur_1393_02.jpg"
+    author: "آرمین"
+    license: "CC0"
 
 - name: "Holi"
   starts: "2027-03-22"
@@ -524,6 +784,11 @@
   what: "The festival of colours welcomes spring with clouds of coloured powder, music and sweets. Streets across India turn into one big joyful celebration."
   source_name: "timeanddate.com"
   source_url: "https://www.timeanddate.com/holidays/india/2027"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b7/Holi_-_Festival_of_Colors_2014.jpg/1280px-Holi_-_Festival_of_Colors_2014.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    page: "https://commons.wikimedia.org/wiki/File:Holi_-_Festival_of_Colors_2014.jpg"
+    author: "Steven Gerner"
+    license: "CC BY-SA 2.0"
 
 - name: "World Water Day"
   starts: "2027-03-22"
@@ -542,6 +807,11 @@
   what: "Christians remember the crucifixion of Jesus. It is a public holiday in Nigeria, Ghana, Kenya, the UK, Brazil, Australia, the Philippines and many more countries."
   source_name: "timeanddate.com"
   source_url: "https://www.timeanddate.com/holidays/uk/2027"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/66/Good_Friday_Procession_%28Chieti%29_-_Cross_%28symbol%29.jpg/1280px-Good_Friday_Procession_%28Chieti%29_-_Cross_%28symbol%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    page: "https://commons.wikimedia.org/wiki/File:Good_Friday_Procession_(Chieti)_-_Cross_(symbol).jpg"
+    author: "Cats' photos"
+    license: "CC0"
 
 - name: "Easter Sunday"
   starts: "2027-03-28"
@@ -551,6 +821,11 @@
   what: "The most important day of the Christian year, celebrating the resurrection of Jesus. Sunrise services, packed churches and family feasts from Accra to Atlanta to Manila."
   source_name: "timeanddate.com"
   source_url: "https://www.timeanddate.com/holidays/us/2027"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/35/86th_annual_Easter_sunrise_service_130331-N-DU438-147.jpg/1280px-86th_annual_Easter_sunrise_service_130331-N-DU438-147.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    page: "https://commons.wikimedia.org/wiki/File:86th_annual_Easter_sunrise_service_130331-N-DU438-147.jpg"
+    author: "Betsy Knapper"
+    license: "Public domain"
 
 - name: "Easter Monday"
   starts: "2027-03-29"
@@ -560,6 +835,11 @@
   what: "A public holiday in many countries to extend the Easter celebrations, often spent with family, at picnics or on church outings. In South Africa it is called Family Day."
   source_name: "timeanddate.com"
   source_url: "https://www.timeanddate.com/holidays/kenya/2027"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3f/Easter_Monday_at_Boavista_Street_2025_02.jpg/1280px-Easter_Monday_at_Boavista_Street_2025_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    page: "https://commons.wikimedia.org/wiki/File:Easter_Monday_at_Boavista_Street_2025_02.jpg"
+    author: "Joseolgon"
+    license: "CC BY 4.0"
 
 - name: "Qingming Festival (Tomb-Sweeping Day)"
   starts: "2027-04-05"
@@ -569,6 +849,11 @@
   what: "Families visit and tidy the graves of their ancestors and enjoy the spring outdoors. A day of remembrance and gratitude for those who came before."
   source_name: "timeanddate.com"
   source_url: "https://www.timeanddate.com/holidays/china/2027"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2e/Along_the_River_During_the_Qingming_Festival_%28Qing_Court_Version%29_08a.jpg/1280px-Along_the_River_During_the_Qingming_Festival_%28Qing_Court_Version%29_08a.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    page: "https://commons.wikimedia.org/wiki/File:Along_the_River_During_the_Qingming_Festival_(Qing_Court_Version)_08a.jpg"
+    author: "Chen Mei, Sun Hu, Jin Kun, Dai Hong and Cheng Zhidao (Qing court painters)"
+    license: "CC BY-SA 4.0"
 
 - name: "World Health Day"
   starts: "2027-04-07"
@@ -578,6 +863,11 @@
   what: "Marks the founding of the World Health Organization and puts a spotlight on health for everyone, everywhere."
   source_name: "timeanddate.com (UN observances)"
   source_url: "https://www.timeanddate.com/holidays/un/2027"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/52/World_Health_Organisation_building_south_face_2.jpg/1280px-World_Health_Organisation_building_south_face_2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    page: "https://commons.wikimedia.org/wiki/File:World_Health_Organisation_building_south_face_2.jpg"
+    author: "Yann Forget"
+    license: "CC BY-SA 4.0"
 
 - name: "The Masters"
   starts: "2027-04-08"
@@ -587,6 +877,11 @@
   what: "Golf's first major of the year at Augusta National, famous for its azaleas and the winner's green jacket."
   source_name: "Golf News Net"
   source_url: "https://thegolfnewsnet.com/ryan_ballengee/2026/04/07/future-dates-for-the-masters-through-2021-113001/"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/51/Augusta_National_Golf_Club%2C_Hole_10_%28Camellia%29_-_cropped.jpg/1280px-Augusta_National_Golf_Club%2C_Hole_10_%28Camellia%29_-_cropped.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    page: "https://commons.wikimedia.org/wiki/File:Augusta_National_Golf_Club,_Hole_10_(Camellia)_-_cropped.jpg"
+    author: "Mbrooks"
+    license: "Public domain"
 
 - name: "Songkran"
   starts: "2027-04-13"
@@ -596,6 +891,11 @@
   what: "The Thai New Year, famous for its friendly nationwide water fights. Families also return home to honour their elders."
   source_name: "timeanddate.com"
   source_url: "https://www.timeanddate.com/holidays/thailand/2027"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4a/Songkran_in_Wat_Kungthapao_03.jpg/1280px-Songkran_in_Wat_Kungthapao_03.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    page: "https://commons.wikimedia.org/wiki/File:Songkran_in_Wat_Kungthapao_03.jpg"
+    author: "เทวประภาส มากคล้าย"
+    license: "CC BY 3.0"
 
 - name: "Vaisakhi"
   starts: "2027-04-14"
@@ -605,6 +905,11 @@
   what: "A spring harvest festival, especially important for Sikhs and in Punjab, with colourful processions, music and community meals."
   source_name: "timeanddate.com"
   source_url: "https://www.timeanddate.com/holidays/india/2027"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9a/Vaisakhi_parade_2017_%2833930469421%29.jpg/1280px-Vaisakhi_parade_2017_%2833930469421%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    page: "https://commons.wikimedia.org/wiki/File:Vaisakhi_parade_2017_(33930469421).jpg"
+    author: "BC NDP"
+    license: "CC BY 2.0"
 
 - name: "Boston Marathon"
   starts: "2027-04-19"
@@ -614,6 +919,11 @@
   what: "The world's oldest annual marathon, run on Patriots' Day. Crowds line the full 26.2 miles to cheer every runner home."
   source_name: "Boston Athletic Association"
   source_url: "https://www.baa.org/races/boston-marathon"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/Runners_at_Mile_19_Boston_Marathon_2021.agr.jpg/1280px-Runners_at_Mile_19_Boston_Marathon_2021.agr.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    page: "https://commons.wikimedia.org/wiki/File:Runners_at_Mile_19_Boston_Marathon_2021.agr.jpg"
+    author: "ArnoldReinhold"
+    license: "CC BY-SA 4.0"
 
 - name: "Passover"
   starts: "2027-04-22"
@@ -623,6 +933,11 @@
   what: "The Jewish festival remembering the Exodus from Egypt begins with the Seder meal on the evening of 21 April. Christians know it as the feast Jesus shared at the Last Supper."
   source_name: "timeanddate.com"
   source_url: "https://www.timeanddate.com/holidays/us/2027"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b7/Passover_Seder_plate_with_wine_and_matzot.jpg/1280px-Passover_Seder_plate_with_wine_and_matzot.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    page: "https://commons.wikimedia.org/wiki/File:Passover_Seder_plate_with_wine_and_matzot.jpg"
+    author: "Mikael Häggström"
+    license: "CC0"
 
 - name: "Earth Day"
   starts: "2027-04-22"
@@ -632,6 +947,11 @@
   what: "A worldwide day to care for the planet. Tree planting, clean-ups and simple ways to look after creation."
   source_name: "timeanddate.com (UN observances)"
   source_url: "https://www.timeanddate.com/holidays/un/2027"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/57/NASA-Apollo8-Dec24-Earthrise-b.jpg/1280px-NASA-Apollo8-Dec24-Earthrise-b.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    page: "https://commons.wikimedia.org/wiki/File:NASA-Apollo8-Dec24-Earthrise-b.jpg"
+    author: "NASA / Bill Anders"
+    license: "Public domain"
 
 - name: "Lyrid meteor shower peak"
   starts: "2027-04-22"
@@ -650,6 +970,11 @@
   what: "UNESCO's World Book and Copyright Day celebrates reading and authors. A great excuse to pick up a new book or gift one to a child."
   source_name: "timeanddate.com (UN observances)"
   source_url: "https://www.timeanddate.com/holidays/un/2027"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0f/Books_on_shelves_%28121%29.jpg/1280px-Books_on_shelves_%28121%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    page: "https://commons.wikimedia.org/wiki/File:Books_on_shelves_(121).jpg"
+    author: "Glossyqueen"
+    license: "CC BY-SA 4.0"
 
 - name: "London Marathon"
   starts: "2027-04-24"
@@ -659,6 +984,11 @@
   what: "For the first time the London Marathon runs over two days, with about 100,000 runners. It is also the biggest one-day fundraising event in the world for charities."
   source_name: "Abbott World Marathon Majors"
   source_url: "https://www.worldmarathonmajors.com/content-hub/tcs-london-marathon-will-expand-into-a-two-day-event-in-2027"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ed/2021_London_Marathon.jpg/1280px-2021_London_Marathon.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    page: "https://commons.wikimedia.org/wiki/File:2021_London_Marathon.jpg"
+    author: "DanHuddleston"
+    license: "CC BY-SA 4.0"
 
 - name: "Anzac Day"
   starts: "2027-04-25"
@@ -668,6 +998,11 @@
   what: "Australians and New Zealanders gather at dawn services to remember those who served and died in war."
   source_name: "timeanddate.com"
   source_url: "https://www.timeanddate.com/holidays/australia/2027"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/28/2026_ANZAC_Day_Dawn_Service_at_the_National_War_Memorial%2C_Adelaide_%28DSCF4785%29.jpg/1280px-2026_ANZAC_Day_Dawn_Service_at_the_National_War_Memorial%2C_Adelaide_%28DSCF4785%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    page: "https://commons.wikimedia.org/wiki/File:2026_ANZAC_Day_Dawn_Service_at_the_National_War_Memorial,_Adelaide_(DSCF4785).jpg"
+    author: "Yu Chu Chin"
+    license: "CC BY-SA 4.0"
 
 - name: "King's Day (Koningsdag)"
   starts: "2027-04-27"
@@ -677,6 +1012,11 @@
   what: "The Netherlands turns orange for the King's birthday, with street markets, music and family fun in every town."
   source_name: "timeanddate.com"
   source_url: "https://www.timeanddate.com/holidays/netherlands/2027"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/51/Amsterdam_Koningsdag_2014_-_07.jpg/1280px-Amsterdam_Koningsdag_2014_-_07.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    page: "https://commons.wikimedia.org/wiki/File:Amsterdam_Koningsdag_2014_-_07.jpg"
+    author: "Ronn"
+    license: "CC BY-SA 4.0"
 
 - name: "Freedom Day"
   starts: "2027-04-27"
@@ -686,6 +1026,11 @@
   what: "South Africa remembers its first democratic election in 1994, when all citizens could vote for the first time."
   source_name: "timeanddate.com"
   source_url: "https://www.timeanddate.com/holidays/south-africa/2027"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/ba/Union_Buildings_Pretoria_03.jpg/1280px-Union_Buildings_Pretoria_03.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    page: "https://commons.wikimedia.org/wiki/File:Union_Buildings_Pretoria_03.jpg"
+    author: "Ruby D-Brown"
+    license: "CC BY 4.0"
 
 - name: "Kentucky Derby"
   starts: "2027-05-01"
@@ -695,6 +1040,11 @@
   what: "The 153rd running of America's most famous horse race at Churchill Downs, known as the most exciting two minutes in sports."
   source_name: "timeanddate.com"
   source_url: "https://www.timeanddate.com/holidays/us/2027"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/22/Churchill_downs_2011.jpg/1280px-Churchill_downs_2011.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    page: "https://commons.wikimedia.org/wiki/File:Churchill_downs_2011.jpg"
+    author: "Joanna Poe from Munith, MI, USA"
+    license: "CC BY-SA 2.0"
 
 - name: "Orthodox Easter (Fasika)"
   starts: "2027-05-02"
@@ -704,6 +1054,11 @@
   what: "Orthodox Christians celebrate the resurrection five weeks after Western Easter this year. In Ethiopia, Fasika ends a long fast with a midnight service and a joyful feast."
   source_name: "timeanddate.com"
   source_url: "https://www.timeanddate.com/holidays/ethiopia/2027"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d9/Resurrection_Service_at_the_Hellenic_Orthodox_Church_of_the_Annunciation_in_Buffalo%2C_NY.jpg/1280px-Resurrection_Service_at_the_Hellenic_Orthodox_Church_of_the_Annunciation_in_Buffalo%2C_NY.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    page: "https://commons.wikimedia.org/wiki/File:Resurrection_Service_at_the_Hellenic_Orthodox_Church_of_the_Annunciation_in_Buffalo,_NY.jpg"
+    author: "Nmarinid"
+    license: "CC BY-SA 4.0"
 
 - name: "Golden Week holidays"
   starts: "2027-05-03"
@@ -713,6 +1068,11 @@
   what: "Japan's busiest holiday stretch ends with Constitution Day, Greenery Day and Children's Day, when carp-shaped streamers fly for every child in the family."
   source_name: "timeanddate.com"
   source_url: "https://www.timeanddate.com/holidays/japan/2027"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f7/150425_Koinobori_Chizu_Tottori_pref_Japan01bs.jpg/1280px-150425_Koinobori_Chizu_Tottori_pref_Japan01bs.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    page: "https://commons.wikimedia.org/wiki/File:150425_Koinobori_Chizu_Tottori_pref_Japan01bs.jpg"
+    author: "663highland"
+    license: "CC BY 2.5"
 
 - name: "Ascension Day"
   starts: "2027-05-06"
@@ -722,6 +1082,11 @@
   what: "Forty days after Easter, Christians celebrate Jesus ascending into heaven. A public holiday in the Netherlands, Germany, Scandinavia and other countries."
   source_name: "timeanddate.com"
   source_url: "https://www.timeanddate.com/holidays/us/2027"
+  image:
+    url: "https://upload.wikimedia.org/wikipedia/commons/6/6e/Canal%2C_Giovanni_Antonio_%28Canaletto%29_-_Return_of_the_Bucentoro_to_the_Molo_on_Ascension_Day%2C_c._1733-4._Royal_Collection_Buckingham_Palace.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+    page: "https://commons.wikimedia.org/wiki/File:Canal,_Giovanni_Antonio_(Canaletto)_-_Return_of_the_Bucentoro_to_the_Molo_on_Ascension_Day,_c._1733-4._Royal_Collection_Buckingham_Palace.jpg"
+    author: "Giovanni Antonio Canal"
+    license: "Public domain"
 
 - name: "Eta Aquariid meteor shower peak"
   starts: "2027-05-06"
@@ -740,6 +1105,11 @@
   what: "Families in many countries honour mothers and mother figures with church services, cards, flowers and special meals."
   source_name: "timeanddate.com"
   source_url: "https://www.timeanddate.com/holidays/us/2027"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8a/Mother%27s_Day_flowers%28Laoling%2C_China%29.jpg/1280px-Mother%27s_Day_flowers%28Laoling%2C_China%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    page: "https://commons.wikimedia.org/wiki/File:Mother%27s_Day_flowers(Laoling,_China).jpg"
+    author: "Suginami"
+    license: "CC0"
 
 - name: "Eurovision Song Contest"
   starts: "2027-05-11"
@@ -749,6 +1119,11 @@
   what: "Europe's huge song contest comes to Bulgaria's Black Sea coast, with semi-finals on 11 and 13 May and the grand final on 15 May."
   source_name: "Eurovisionworld"
   source_url: "https://eurovisionworld.com/esc/eurovision-2027-will-be-held-in-burgas-final-on-15-may"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/Eurovision_Song_Contest_2025_Stage.jpg/1280px-Eurovision_Song_Contest_2025_Stage.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    page: "https://commons.wikimedia.org/wiki/File:Eurovision_Song_Contest_2025_Stage.jpg"
+    author: "MrSilesian"
+    license: "CC0"
 
 - name: "Pentecost"
   starts: "2027-05-16"
@@ -758,6 +1133,11 @@
   what: "Christians celebrate the Holy Spirit coming upon the first disciples, often called the birthday of the Church. Whit Monday on 17 May is a holiday in several European countries."
   source_name: "timeanddate.com"
   source_url: "https://www.timeanddate.com/holidays/us/2027"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/Pentecost_Altar.jpg/1280px-Pentecost_Altar.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    page: "https://commons.wikimedia.org/wiki/File:Pentecost_Altar.jpg"
+    author: "FatherRon2011"
+    license: "CC BY-SA 3.0"
 
 - name: "Eid al-Adha"
   starts: "2027-05-17"
@@ -767,6 +1147,11 @@
   what: "Expected date of the Feast of Sacrifice, subject to moon sighting. It remembers Abraham's faith and is a time of prayer, sharing meat with the poor and family gatherings; a public holiday across much of Africa and Asia."
   source_name: "timeanddate.com"
   source_url: "https://www.timeanddate.com/holidays/nigeria/2027"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e9/Eid_al-Adha_prayers_at_the_Islamic_Centre_in_Maldives_in_2023_%281%29.jpg/1280px-Eid_al-Adha_prayers_at_the_Islamic_Centre_in_Maldives_in_2023_%281%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    page: "https://commons.wikimedia.org/wiki/File:Eid_al-Adha_prayers_at_the_Islamic_Centre_in_Maldives_in_2023_(1).jpg"
+    author: "The President's Office, Maldives"
+    license: "CC BY 4.0"
 
 - name: "RHS Chelsea Flower Show"
   starts: "2027-05-18"
@@ -776,6 +1161,11 @@
   what: "The world's most famous flower show, with stunning show gardens in the grounds of the Royal Hospital Chelsea. The first two days are for RHS members."
   source_name: "Royal Horticultural Society"
   source_url: "https://www.rhs.org.uk/shows-events/rhs-chelsea-flower-show"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/16/Sanctuary_Garden%2C_Bridgerton_Garden_-_Chelsea_Flower_Show_2024_-_DSC02330.jpg/1280px-Sanctuary_Garden%2C_Bridgerton_Garden_-_Chelsea_Flower_Show_2024_-_DSC02330.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    page: "https://commons.wikimedia.org/wiki/File:Sanctuary_Garden,_Bridgerton_Garden_-_Chelsea_Flower_Show_2024_-_DSC02330.jpg"
+    author: "Daderot"
+    license: "CC0"
 
 - name: "Vesak (Buddha Purnima)"
   starts: "2027-05-20"
@@ -785,6 +1175,11 @@
   what: "Buddhists mark the birth, enlightenment and passing of the Buddha with lanterns, temple visits and acts of kindness. A public holiday in India, Thailand and other countries."
   source_name: "timeanddate.com (UN observances)"
   source_url: "https://www.timeanddate.com/holidays/un/2027"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/2008-Buddha%27s_Birthday-Seoul-01.jpg/1280px-2008-Buddha%27s_Birthday-Seoul-01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    page: "https://commons.wikimedia.org/wiki/File:2008-Buddha%27s_Birthday-Seoul-01.jpg"
+    author: "Spc. Daniel Love"
+    license: "Public domain"
 
 - name: "World Bee Day"
   starts: "2027-05-20"
@@ -794,6 +1189,11 @@
   what: "A UN day celebrating bees and other pollinators, which help grow much of the food we eat."
   source_name: "timeanddate.com (UN observances)"
   source_url: "https://www.timeanddate.com/holidays/un/2027"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1d/European_honey_bee_extracts_nectar.jpg/1280px-European_honey_bee_extracts_nectar.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    page: "https://commons.wikimedia.org/wiki/File:European_honey_bee_extracts_nectar.jpg"
+    author: "John Severns (Severnjc)"
+    license: "Public domain"
 
 - name: "Roland-Garros (French Open main draw)"
   starts: "2027-05-23"
@@ -803,6 +1203,11 @@
   what: "The clay-court tennis Grand Slam. The women's singles final is on 5 June and the men's on 6 June (provisional schedule)."
   source_name: "Lawn Tennis Association"
   source_url: "https://www.lta.org.uk/fan-zone/grand-slam/roland-garros/news/2027/what-is-the-schedule/"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ce/RolandGarrosCentral.jpg/1280px-RolandGarrosCentral.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    page: "https://commons.wikimedia.org/wiki/File:RolandGarrosCentral.jpg"
+    author: "Ji-Elle"
+    license: "Public domain"
 
 - name: "Victoria Day"
   starts: "2027-05-24"
@@ -812,6 +1217,11 @@
   what: "Canada's long weekend to welcome summer, often marked with fireworks, gardening and the first cottage trip of the year."
   source_name: "timeanddate.com"
   source_url: "https://www.timeanddate.com/holidays/canada/2027"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e3/Milliken_Park_fireworks%2C_Victoria_Day_2018.jpg/1280px-Milliken_Park_fireworks%2C_Victoria_Day_2018.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    page: "https://commons.wikimedia.org/wiki/File:Milliken_Park_fireworks,_Victoria_Day_2018.jpg"
+    author: "Jason Zhang"
+    license: "CC BY-SA 3.0"
 
 - name: "Africa Day"
   starts: "2027-05-25"
@@ -839,6 +1249,11 @@
   what: "The 111th running of the famous 500-mile race, one of the largest single-day sporting events in the world."
   source_name: "INDYCAR"
   source_url: "https://www.indycar.com/news/2026/08/08-12-early-2027-sked"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bc/2008_Indianapolis_500_Start.jpg/1280px-2008_Indianapolis_500_Start.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    page: "https://commons.wikimedia.org/wiki/File:2008_Indianapolis_500_Start.jpg"
+    author: "The359"
+    license: "CC BY-SA 3.0"
 
 - name: "Memorial Day"
   starts: "2027-05-31"
@@ -848,6 +1263,11 @@
   what: "A US federal holiday honouring those who died serving in the armed forces, and the unofficial start of summer."
   source_name: "timeanddate.com"
   source_url: "https://www.timeanddate.com/holidays/us/2027"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/ff/The_153rd_National_Memorial_Day_Observance_at_Arlington_National_Cemetery%2C_Arlington%2C_Virginia_2021_-_2.jpg/1280px-The_153rd_National_Memorial_Day_Observance_at_Arlington_National_Cemetery%2C_Arlington%2C_Virginia_2021_-_2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    page: "https://commons.wikimedia.org/wiki/File:The_153rd_National_Memorial_Day_Observance_at_Arlington_National_Cemetery,_Arlington,_Virginia_2021_-_2.jpg"
+    author: "Arlington National Cemetery"
+    license: "Public domain"
 
 - name: "Madaraka Day"
   starts: "2027-06-01"
@@ -857,6 +1277,11 @@
   what: "Kenya celebrates gaining self-rule in 1963 with national celebrations, music and community events."
   source_name: "timeanddate.com"
   source_url: "https://www.timeanddate.com/holidays/kenya/2027"
+  image:
+    url: "https://upload.wikimedia.org/wikipedia/commons/4/49/%D0%9F%D0%B0%D1%80%D0%B0%D0%B4_%D0%B2_%D0%94%D0%B5%D0%BD%D1%8C_%D0%9C%D0%B0%D0%B4%D0%B0%D1%80%D0%B0%D0%BA%D0%B0.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+    page: "https://commons.wikimedia.org/wiki/File:%D0%9F%D0%B0%D1%80%D0%B0%D0%B4_%D0%B2_%D0%94%D0%B5%D0%BD%D1%8C_%D0%9C%D0%B0%D0%B4%D0%B0%D1%80%D0%B0%D0%BA%D0%B0.jpg"
+    author: "Маз мол"
+    license: "CC BY-SA 4.0"
 
 - name: "World Bicycle Day"
   starts: "2027-06-03"
@@ -866,6 +1291,11 @@
   what: "A UN day celebrating the simple, healthy and affordable bicycle. A good excuse for a family ride."
   source_name: "timeanddate.com (UN observances)"
   source_url: "https://www.timeanddate.com/holidays/un/2027"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/95/Man_biking_on_Recife_city.jpg/1280px-Man_biking_on_Recife_city.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    page: "https://commons.wikimedia.org/wiki/File:Man_biking_on_Recife_city.jpg"
+    author: "Wilfredo Rodríguez (Wilfredor)"
+    license: "CC0"
 
 - name: "UEFA Champions League Final"
   starts: "2027-06-05"
@@ -875,6 +1305,11 @@
   what: "Europe's biggest club football match, played at the Estadio Metropolitano and watched by hundreds of millions worldwide."
   source_name: "UEFA"
   source_url: "https://www.uefa.com/uefachampionsleague/news/029d-1eb2d5faf53c-d67c9fed04fa-1000--2027-uefa-champions-league-final-estadio-metropolitano/"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/19/2010_Champions_League_Final_opening_ceremony.jpg/1280px-2010_Champions_League_Final_opening_ceremony.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    page: "https://commons.wikimedia.org/wiki/File:2010_Champions_League_Final_opening_ceremony.jpg"
+    author: "Johnny Vulkan from New York, East Village, USA"
+    license: "CC BY 2.0"
 
 - name: "World Environment Day"
   starts: "2027-06-05"
@@ -884,6 +1319,11 @@
   what: "The UN's biggest day for the environment, encouraging practical action to care for the earth and its resources."
   source_name: "timeanddate.com (UN observances)"
   source_url: "https://www.timeanddate.com/holidays/un/2027"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dc/Celebration_of_World_Environment_Day_-June_5%2C_2017_-_34988959961.jpg/1280px-Celebration_of_World_Environment_Day_-June_5%2C_2017_-_34988959961.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    page: "https://commons.wikimedia.org/wiki/File:Celebration_of_World_Environment_Day_-June_5,_2017_-_34988959961.jpg"
+    author: "Rwanda Environment Management Authority"
+    license: "CC BY 2.0"
 
 - name: "Islamic New Year"
   starts: "2027-06-06"
@@ -902,6 +1342,11 @@
   what: "A UN day to celebrate the oceans that cover most of our planet and to protect the life within them."
   source_name: "timeanddate.com (UN observances)"
   source_url: "https://www.timeanddate.com/holidays/un/2027"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f6/Clown_fish_in_the_Andaman_Coral_Reef.jpg/1280px-Clown_fish_in_the_Andaman_Coral_Reef.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    page: "https://commons.wikimedia.org/wiki/File:Clown_fish_in_the_Andaman_Coral_Reef.jpg"
+    author: "Ritiks"
+    license: "CC BY-SA 3.0"
 
 - name: "Dragon Boat Festival"
   starts: "2027-06-09"
@@ -911,6 +1356,11 @@
   what: "Teams race long dragon-headed boats to the beat of drums, and families eat sticky rice dumplings wrapped in bamboo leaves."
   source_name: "timeanddate.com"
   source_url: "https://www.timeanddate.com/holidays/china/2027"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/ba/Eastern_District_Dragon_Boat_Race_-_2008-06-01_09h52m48s_SN201360.jpg/1280px-Eastern_District_Dragon_Boat_Race_-_2008-06-01_09h52m48s_SN201360.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    page: "https://commons.wikimedia.org/wiki/File:Eastern_District_Dragon_Boat_Race_-_2008-06-01_09h52m48s_SN201360.jpg"
+    author: "Stewart~惡龍"
+    license: "CC BY 3.0"
 
 - name: "Shavuot"
   starts: "2027-06-11"
@@ -929,6 +1379,11 @@
   what: "A Nigerian public holiday honouring the country's return to democratic rule and the people who sacrificed for it."
   source_name: "timeanddate.com"
   source_url: "https://www.timeanddate.com/holidays/nigeria/2027"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d5/Eagle_Square_fct.jpg/1280px-Eagle_Square_fct.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    page: "https://commons.wikimedia.org/wiki/File:Eagle_Square_fct.jpg"
+    author: "DeStrangeImages"
+    license: "CC BY-SA 4.0"
 
 - name: "Philippine Independence Day"
   starts: "2027-06-12"
@@ -938,6 +1393,11 @@
   what: "Filipinos celebrate the 1898 declaration of independence with flag ceremonies, parades and family gatherings at home and abroad."
   source_name: "timeanddate.com"
   source_url: "https://www.timeanddate.com/holidays/philippines/2027"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/58/The_Aguinaldo_Shrine_is_the_national_shrine_located_in_Kawit%2C_Cavite_in_the_Republic_of_the_Philippines.jpg/1280px-The_Aguinaldo_Shrine_is_the_national_shrine_located_in_Kawit%2C_Cavite_in_the_Republic_of_the_Philippines.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    page: "https://commons.wikimedia.org/wiki/File:The_Aguinaldo_Shrine_is_the_national_shrine_located_in_Kawit,_Cavite_in_the_Republic_of_the_Philippines.jpg"
+    author: "Ricardo C. Eusebio"
+    license: "CC BY-SA 3.0"
 
 - name: "Youth Day"
   starts: "2027-06-16"
@@ -947,6 +1407,11 @@
   what: "South Africa honours the students of the 1976 Soweto uprising and celebrates the young people shaping the country's future."
   source_name: "timeanddate.com"
   source_url: "https://www.timeanddate.com/holidays/south-africa/2027"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/The_Hector_Pieterson_Memorial_%284611836835%29.jpg/1280px-The_Hector_Pieterson_Memorial_%284611836835%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    page: "https://commons.wikimedia.org/wiki/File:The_Hector_Pieterson_Memorial_(4611836835).jpg"
+    author: "Jorge Láscar from Australia"
+    license: "CC BY 2.0"
 
 - name: "Africa Cup of Nations (AFCON)"
   starts: "2027-06-19"
@@ -956,6 +1421,11 @@
   what: "Africa's biggest football tournament comes to East Africa for the first time, co-hosted by Kenya, Tanzania and Uganda. Expect packed stadiums and watch parties across the continent and the diaspora."
   source_name: "Citizen Digital (reporting CAF announcement)"
   source_url: "https://citizen.digital/article/africa-cup-of-nations-confirm-dates-for-kenya-tanzania-and-uganda-n381965"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/41/Secretary_Blinken_Attends_C%C3%B4te_d%E2%80%99Ivoire-Equatorial_Guinea_Men%E2%80%99s_Africa_Cup_of_Nations_Match_-_53480882953.jpg/1280px-Secretary_Blinken_Attends_C%C3%B4te_d%E2%80%99Ivoire-Equatorial_Guinea_Men%E2%80%99s_Africa_Cup_of_Nations_Match_-_53480882953.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    page: "https://commons.wikimedia.org/wiki/File:Secretary_Blinken_Attends_C%C3%B4te_d%E2%80%99Ivoire-Equatorial_Guinea_Men%E2%80%99s_Africa_Cup_of_Nations_Match_-_53480882953.jpg"
+    author: "U.S. Department of State"
+    license: "Public domain"
 
 - name: "Juneteenth"
   starts: "2027-06-19"
@@ -965,6 +1435,11 @@
   what: "Celebrates the end of slavery in the United States, with festivals, family cookouts and church services. The federal holiday is observed on Friday 18 June."
   source_name: "timeanddate.com"
   source_url: "https://www.timeanddate.com/holidays/us/2027"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7c/Galveston_Juneteenth_Parade_and_Celebration_6-19-25_-_28.jpg/1280px-Galveston_Juneteenth_Parade_and_Celebration_6-19-25_-_28.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    page: "https://commons.wikimedia.org/wiki/File:Galveston_Juneteenth_Parade_and_Celebration_6-19-25_-_28.jpg"
+    author: "2C2KPhotography"
+    license: "CC BY 4.0"
 
 - name: "Father's Day"
   starts: "2027-06-20"
@@ -983,6 +1458,11 @@
   what: "A UN day honouring people forced to flee their homes, and a reminder of the call to welcome the stranger."
   source_name: "timeanddate.com (UN observances)"
   source_url: "https://www.timeanddate.com/holidays/un/2027"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4e/World_Refugee_Day_%2C_Malak%2C_Darwin_%283643568377%29.jpg/1280px-World_Refugee_Day_%2C_Malak%2C_Darwin_%283643568377%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    page: "https://commons.wikimedia.org/wiki/File:World_Refugee_Day_,_Malak,_Darwin_(3643568377).jpg"
+    author: "Stephen Michael Barnett from Adelaide, Australia"
+    license: "CC BY 2.0"
 
 - name: "June Solstice"
   starts: "2027-06-21"
@@ -992,6 +1472,11 @@
   what: "The longest day of the year in the Northern Hemisphere and the shortest in the Southern. Summer begins up north and winter down south."
   source_name: "timeanddate.com"
   source_url: "https://www.timeanddate.com/holidays/nigeria/2027"
+  image:
+    url: "https://upload.wikimedia.org/wikipedia/commons/5/52/Summer_Solstice_Sunrise_over_Stonehenge_2005.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+    page: "https://commons.wikimedia.org/wiki/File:Summer_Solstice_Sunrise_over_Stonehenge_2005.jpg"
+    author: "Solipsist"
+    license: "CC BY-SA 2.0"
 
 - name: "FIFA Women's World Cup"
   starts: "2027-06-24"
@@ -1001,6 +1486,11 @@
   what: "The first Women's World Cup in South America opens with hosts Brazil at the Maracana in Rio de Janeiro. The final is back at the Maracana on 25 July."
   source_name: "Flashscore (reporting FIFA schedule)"
   source_url: "https://www.flashscore.com/news/soccer-world-cup-women-rio-s-iconic-maracana-stadium-to-host-2027-opener-and-final/bTeyYS3U/"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f8/Japan_vs_Spain_%E2%80%93_2023_FIFA_Women%27s_World_Cup_Group_C_%E2%80%93_1.jpg/1280px-Japan_vs_Spain_%E2%80%93_2023_FIFA_Women%27s_World_Cup_Group_C_%E2%80%93_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    page: "https://commons.wikimedia.org/wiki/File:Japan_vs_Spain_%E2%80%93_2023_FIFA_Women%27s_World_Cup_Group_C_%E2%80%93_1.jpg"
+    author: "JaumeBG"
+    license: "CC BY-SA 4.0"
 
 - name: "Midsummer"
   starts: "2027-06-25"
@@ -1010,6 +1500,11 @@
   what: "Swedes celebrate the light summer nights with flower crowns, dancing around the maypole, strawberries and long family meals outdoors."
   source_name: "timeanddate.com"
   source_url: "https://www.timeanddate.com/holidays/sweden/2027"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9f/Midsommar_Pole_-_Maypole_in_Sweden.jpg/1280px-Midsommar_Pole_-_Maypole_in_Sweden.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    page: "https://commons.wikimedia.org/wiki/File:Midsommar_Pole_-_Maypole_in_Sweden.jpg"
+    author: "01tonythomas"
+    license: "CC BY-SA 4.0"
 
 - name: "Wimbledon Championships"
   starts: "2027-06-28"
@@ -1019,3 +1514,8 @@
   what: "The oldest tennis tournament in the world, played on grass with strawberries and cream in the stands. Finals weekend is 10 and 11 July (provisional schedule)."
   source_name: "Lawn Tennis Association"
   source_url: "https://www.lta.org.uk/fan-zone/wimbledon-championships/news/what-is-the-schedule-for-wimbledon-2027"
+  image:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9f/Centre_Court_Wimbledon_%282%29.jpg/1280px-Centre_Court_Wimbledon_%282%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    page: "https://commons.wikimedia.org/wiki/File:Centre_Court_Wimbledon_(2).jpg"
+    author: "Spiralz from England"
+    license: "CC BY 2.0"
