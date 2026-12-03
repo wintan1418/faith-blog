@@ -11,7 +11,7 @@
 # Cached as plain numbers for an hour; if the cache store fails, the numbers
 # are worked out directly (the busiest page must never fail because of caching).
 class LandingNumbers
-  CACHE_KEY = "landing/numbers/v1"
+  CACHE_KEY = "landing/numbers/v2" # v2: every member who joined (v1 counted active accounts only)
   TTL = 5.minutes
   BLOCKED = %i[banned].freeze
 
