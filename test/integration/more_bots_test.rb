@@ -41,6 +41,15 @@ class MoreBotsTest < ActiveSupport::TestCase
     end
   end
 
+  test "the list bots can post several times a day, never twice within 3 hours" do
+    BotPhotos.stub(:download, ->(_url) { raise "no network in tests" }) do
+      travel_to(Time.zone.local(2026, 12, 3, 9)) { assert DidYouKnow.post! }
+      travel_to(Time.zone.local(2026, 12, 3, 11)) { assert_nil DidYouKnow.post! }
+      travel_to(Time.zone.local(2026, 12, 3, 13)) { assert DidYouKnow.post! }
+    end
+    assert_equal DidYouKnow.title_for(DidYouKnow.entries.second), DidYouKnow.posts.order(:created_at).last.title
+  end
+
   test "every bot photo is freely licensed and credited" do
     photos = (DidYouKnow.entries + StyleNotes.entries + Wanderlist.entries + AroundTheWorld.events).filter_map { |e| e["image"] }
     photos.each do |img|

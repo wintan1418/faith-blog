@@ -20,7 +20,8 @@ module DocumentaryClub
 
   def posts = Post.joins(:tags).where(tags: { name: TAG.downcase })
 
-  def posted_today? = posts.where(created_at: Time.current.in_time_zone(LAGOS).all_day).exists?
+  # At most one every few hours; config/recurring.yml sets how many a day.
+  def posted_recently? = posts.where(created_at: 3.hours.ago..).exists?
 
   def suitable?(t)
     !t.adult && t.overview.present? && t.overview.length > 80 && OK_RATINGS.include?(t.rating) &&
@@ -59,7 +60,7 @@ module DocumentaryClub
   end
 
   def post!
-    return if posted_today? || !Bots::Tmdb.configured?
+    return if posted_recently? || !Bots::Tmdb.configured?
 
     t = pick or return
     post = BotPages.post!(:docs, title: title_for(t), html: html(t), tags: TAG)
