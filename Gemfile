@@ -54,7 +54,8 @@ gem "bootsnap", require: false
 gem "thruster", require: false
 
 # Use Active Storage variants [https://guides.rubyonrails.org/active_storage_overview.html#transforming-images]
-gem "image_processing", "~> 1.2"
+gem "image_processing", ">= 2.0.3"
+gem "ruby-vips", "~> 2.2.5" # share cards, flyers and link-preview images draw with vips directly
 
 # Cloudinary for cloud file storage
 gem "cloudinary"
