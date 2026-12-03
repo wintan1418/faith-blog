@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# Brethreign Daily: every morning @brethreign posts a Life Scroll flyer with
+# Brethreign Daily: morning and evening @brethreign posts a Life Scroll flyer with
 # one punchy line (config/brethreign_daily.yml), e.g. "On Brethreign we don't
 # ~~doom scroll~~. We life scroll." The flyers are rendered ahead of time
 # (bin/rails brethreign_daily:flyers) into vendor/brethreign_daily/NN.jpg.
@@ -29,7 +29,7 @@ module BrethreignDaily
   def self.flyer_path(index) = Rails.root.join("vendor/brethreign_daily", format("%02d.jpg", index + 1))
 
   def self.post!(date: Time.current.in_time_zone("Africa/Lagos").to_date)
-    return if posted_today? || entries.empty?
+    return if posted_recently? || entries.empty?
 
     pg = page or return
     poster = pg.memberships.where(role: :owner, status: :active).first&.user || pg.created_by

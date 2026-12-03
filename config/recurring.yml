@@ -91,39 +91,63 @@ production:
     args: [ "words" ]
     schedule: every day at 8am Africa/Lagos
 
-  # Career Compass: a green career path every Monday, Wednesday and Saturday.
+  # Career Compass and Tech Bro: one a day each (more often while the community grows).
   career_compass:
     class: BotWriterJob
     args: [ "careers" ]
-    schedule: "0 13 * * 1,3,6 Africa/Lagos"
-  # Tech Bro: a pathway stage every Monday, Wednesday and Friday.
+    schedule: every day at 1pm Africa/Lagos
   tech_bro:
     class: BotWriterJob
     args: [ "techbro" ]
-    schedule: "0 15 * * 1,3,5 Africa/Lagos"
+    schedule: every day at 3pm Africa/Lagos
 
-  # Did You Know? (a sourced fact a day), Style Notes, Wanderlist, Around the World
-  # (the week ahead, Mondays) and Documentary Club (every evening).
+  # The list bots, several times a day while the community grows (each skips a
+  # slot if it posted in the last 3 hours): Brethreign Daily, Did You Know?,
+  # Style Notes, Wanderlist, Documentary Club, and Around the World (Mondays).
   brethreign_daily:
     class: BotWriterJob
     args: [ "daily" ]
     schedule: every day at 8am Africa/Lagos
+  brethreign_daily_evening:
+    class: BotWriterJob
+    args: [ "daily" ]
+    schedule: every day at 9pm Africa/Lagos
   did_you_know:
     class: BotWriterJob
     args: [ "didyouknow" ]
-    schedule: every day at 12pm Africa/Lagos
+    schedule: every day at 9am Africa/Lagos
+  did_you_know_midday:
+    class: BotWriterJob
+    args: [ "didyouknow" ]
+    schedule: every day at 1pm Africa/Lagos
+  did_you_know_evening:
+    class: BotWriterJob
+    args: [ "didyouknow" ]
+    schedule: every day at 8pm Africa/Lagos
   style_notes:
     class: BotWriterJob
     args: [ "style" ]
-    schedule: "0 11 * * 2,4,6 Africa/Lagos"
+    schedule: every day at 11am Africa/Lagos
+  style_notes_evening:
+    class: BotWriterJob
+    args: [ "style" ]
+    schedule: every day at 5pm Africa/Lagos
   wanderlist:
     class: BotWriterJob
     args: [ "travel" ]
-    schedule: "0 11 * * 1,3,5 Africa/Lagos"
+    schedule: every day at 10am Africa/Lagos
+  wanderlist_afternoon:
+    class: BotWriterJob
+    args: [ "travel" ]
+    schedule: every day at 4pm Africa/Lagos
   around_the_world:
     class: BotWriterJob
     args: [ "events" ]
     schedule: "30 8 * * 1 Africa/Lagos"
+  documentary_club_midday:
+    class: BotWriterJob
+    args: [ "docs" ]
+    schedule: every day at 12pm Africa/Lagos
   documentary_club:
     class: BotWriterJob
     args: [ "docs" ]
