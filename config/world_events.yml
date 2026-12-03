@@ -1,0 +1,1021 @@
+# "Around the World" events bot: notable events worldwide, 2026-12-07 to 2027-06-30.
+# Sorted by starts. Every date was checked against source_url for the specific year (fetched 2026-12-03).
+# Islamic dates depend on moon sighting and are marked "expected" in `what`.
+# Note: the Nuremberg Christkindlesmarkt opened before this window (2026-11-27) but runs through 2026-12-24.
+
+- name: "Nuremberg Christkindlesmarkt"
+  starts: "2026-11-27"
+  ends: "2026-12-24"
+  place: "Nuremberg, Germany"
+  kind: festival
+  what: "One of the oldest and best-loved Christmas markets in the world, with wooden stalls, gingerbread, carols and the Christkind's opening prologue. A taste of an old European Advent tradition."
+  source_name: "City of Nuremberg"
+  source_url: "https://www.nuernberg.de/internet/stadtportal/christkindlesmarkt.html"
+
+- name: "Feast of the Immaculate Conception"
+  starts: "2026-12-08"
+  ends: "2026-12-08"
+  place: "Worldwide"
+  kind: faith
+  what: "A major Advent feast for Catholics around the world, honouring Mary. In places like Spain, Italy and the Philippines it is a public holiday filled with Masses and processions."
+  source_name: "timeanddate.com"
+  source_url: "https://www.timeanddate.com/holidays/us/2026"
+
+- name: "Human Rights Day"
+  starts: "2026-12-10"
+  ends: "2026-12-10"
+  place: "Worldwide"
+  kind: awareness
+  what: "The UN marks the day the Universal Declaration of Human Rights was adopted in 1948. A good moment to remember that every person carries equal dignity."
+  source_name: "timeanddate.com (UN observances)"
+  source_url: "https://www.timeanddate.com/holidays/us/2026"
+
+- name: "Jamhuri Day"
+  starts: "2026-12-12"
+  ends: "2026-12-12"
+  place: "Kenya"
+  kind: holiday
+  what: "Kenya celebrates its independence in 1963 and becoming a republic in 1964. Families gather, flags fly and the country remembers how far it has come."
+  source_name: "timeanddate.com"
+  source_url: "https://www.timeanddate.com/holidays/kenya/2026"
+
+- name: "Feast of Our Lady of Guadalupe"
+  starts: "2026-12-12"
+  ends: "2026-12-12"
+  place: "Mexico City, Mexico"
+  kind: faith
+  what: "Millions of pilgrims travel to the Basilica of Guadalupe in Mexico City, one of the most visited Christian sites on earth. It is a day of music, prayer and deep devotion across Mexico and the Americas."
+  source_name: "timeanddate.com"
+  source_url: "https://www.timeanddate.com/holidays/mexico/2026"
+
+- name: "Geminid meteor shower peak"
+  starts: "2026-12-14"
+  ends: "2026-12-15"
+  place: "Worldwide"
+  kind: science
+  what: "Often the best meteor shower of the year, with bright, slow meteors visible from both hemispheres. Find a dark spot after evening and look up."
+  source_name: "timeanddate.com"
+  source_url: "https://www.timeanddate.com/astronomy/meteor-shower/list.html"
+
+- name: "Day of Reconciliation"
+  starts: "2026-12-16"
+  ends: "2026-12-16"
+  place: "South Africa"
+  kind: holiday
+  what: "A public holiday set aside to foster unity and healing among all South Africans. Many communities mark it with gatherings, service and shared meals."
+  source_name: "timeanddate.com"
+  source_url: "https://www.timeanddate.com/holidays/south-africa/2026"
+
+- name: "December Solstice"
+  starts: "2026-12-21"
+  ends: "2026-12-21"
+  place: "Worldwide"
+  kind: science
+  what: "The shortest day of the year in the Northern Hemisphere and the longest in the Southern. From here the days start to lengthen again up north."
+  source_name: "timeanddate.com"
+  source_url: "https://www.timeanddate.com/holidays/us/2026"
+
+- name: "Ursid meteor shower peak"
+  starts: "2026-12-22"
+  ends: "2026-12-23"
+  place: "Worldwide"
+  kind: science
+  what: "A gentle pre-Christmas meteor shower best seen from the Northern Hemisphere. A quiet way to end a busy week with some stargazing."
+  source_name: "timeanddate.com"
+  source_url: "https://www.timeanddate.com/astronomy/meteor-shower/list.html"
+
+- name: "Christmas Eve"
+  starts: "2026-12-24"
+  ends: "2026-12-24"
+  place: "Worldwide"
+  kind: faith
+  what: "Candlelight services, carols and family meals mark the night before Christmas in churches and homes around the world."
+  source_name: "timeanddate.com"
+  source_url: "https://www.timeanddate.com/holidays/us/2026"
+
+- name: "Christmas Day"
+  starts: "2026-12-25"
+  ends: "2026-12-25"
+  place: "Worldwide"
+  kind: faith
+  what: "Christians everywhere celebrate the birth of Jesus. From Lagos to London to Los Angeles, it is a day of worship, generosity and time with loved ones."
+  source_name: "timeanddate.com"
+  source_url: "https://www.timeanddate.com/holidays/us/2026"
+
+- name: "Boxing Day"
+  starts: "2026-12-26"
+  ends: "2026-12-26"
+  place: "UK, Kenya, Nigeria, Canada, Australia and more"
+  kind: holiday
+  what: "The day after Christmas is a public holiday in many Commonwealth countries. Traditionally a day for giving to those who served you during the year, now also a day of rest, visits and sport."
+  source_name: "timeanddate.com"
+  source_url: "https://www.timeanddate.com/holidays/kenya/2026"
+
+- name: "Kwanzaa"
+  starts: "2026-12-26"
+  ends: "2027-01-01"
+  place: "United States"
+  kind: culture
+  what: "A week-long celebration of African American heritage built around seven principles such as unity, purpose and faith. Families light a candle each night and share a feast near the end."
+  source_name: "timeanddate.com"
+  source_url: "https://www.timeanddate.com/holidays/us/2026"
+
+- name: "Edinburgh's Hogmanay"
+  starts: "2026-12-29"
+  ends: "2027-01-01"
+  place: "Edinburgh, Scotland, UK"
+  kind: festival
+  what: "Scotland's famous New Year festival, with a torchlight procession through the Old Town, a street party under the castle and first-footing on New Year's Day."
+  source_name: "Edinburgh's Festivals"
+  source_url: "https://www.edinburghfestivalcity.com/festivals/edinburghs-hogmanay"
+
+- name: "New Year's Eve"
+  starts: "2026-12-31"
+  ends: "2026-12-31"
+  place: "Worldwide"
+  kind: holiday
+  what: "Fireworks roll across the time zones from Sydney to Honolulu. Many churches also hold watch-night services to pray the old year out and the new year in."
+  source_name: "timeanddate.com"
+  source_url: "https://www.timeanddate.com/holidays/us/2026"
+
+- name: "New Year's Day"
+  starts: "2027-01-01"
+  ends: "2027-01-01"
+  place: "Worldwide"
+  kind: holiday
+  what: "A public holiday almost everywhere and a fresh start for 2027. A natural day for resolutions, rest and thanksgiving."
+  source_name: "timeanddate.com"
+  source_url: "https://www.timeanddate.com/holidays/us/2027"
+
+- name: "Rose Parade"
+  starts: "2027-01-01"
+  ends: "2027-01-01"
+  place: "Pasadena, California, USA"
+  kind: culture
+  what: "The 138th Rose Parade, themed Welcome, fills Colorado Boulevard with floats covered entirely in flowers, marching bands and horses. A much-loved New Year's morning tradition for families."
+  source_name: "City of Santa Monica"
+  source_url: "https://www.santamonica.gov/press/2026/06/10/santa-monica-is-coming-up-roses-city-to-participate-in-2027-rose-parade"
+
+- name: "Quadrantid meteor shower peak"
+  starts: "2027-01-03"
+  ends: "2027-01-04"
+  place: "Worldwide"
+  kind: science
+  what: "The first meteor shower of the year, with a short but strong peak best seen from the Northern Hemisphere in the hours before dawn."
+  source_name: "timeanddate.com"
+  source_url: "https://www.timeanddate.com/astronomy/meteor-shower/list.html"
+
+- name: "World Braille Day"
+  starts: "2027-01-04"
+  ends: "2027-01-04"
+  place: "Worldwide"
+  kind: awareness
+  what: "Marks the birthday of Louis Braille and celebrates the reading system that opened books, including the Bible, to blind and partially sighted people."
+  source_name: "timeanddate.com (UN observances)"
+  source_url: "https://www.timeanddate.com/holidays/un/2027"
+
+- name: "Epiphany / Three Kings Day"
+  starts: "2027-01-06"
+  ends: "2027-01-06"
+  place: "Spain, Latin America and worldwide"
+  kind: faith
+  what: "Christians remember the Magi visiting the infant Jesus. In Spain and Latin America children receive gifts and families share a ring-shaped king cake."
+  source_name: "timeanddate.com"
+  source_url: "https://www.timeanddate.com/holidays/spain/2027"
+
+- name: "Orthodox Christmas (Genna)"
+  starts: "2027-01-07"
+  ends: "2027-01-07"
+  place: "Ethiopia, Eastern Europe and worldwide"
+  kind: faith
+  what: "Orthodox Christians who follow the Julian calendar celebrate Christmas today. In Ethiopia, Genna is marked with all-night church services and a festive meal."
+  source_name: "timeanddate.com"
+  source_url: "https://www.timeanddate.com/holidays/ethiopia/2027"
+
+- name: "Coming of Age Day"
+  starts: "2027-01-11"
+  ends: "2027-01-11"
+  place: "Japan"
+  kind: holiday
+  what: "Japan honours young people who have reached adulthood. Many dress in kimono and attend city ceremonies with friends and family."
+  source_name: "timeanddate.com"
+  source_url: "https://www.timeanddate.com/holidays/japan/2027"
+
+- name: "Makar Sankranti and Pongal"
+  starts: "2027-01-14"
+  ends: "2027-01-15"
+  place: "India"
+  kind: festival
+  what: "Harvest festivals across India. Kite-flying fills the skies for Makar Sankranti, and in Tamil Nadu families cook sweet Pongal rice to give thanks for the harvest."
+  source_name: "timeanddate.com"
+  source_url: "https://www.timeanddate.com/holidays/india/2027"
+
+- name: "Australian Open (main draw)"
+  starts: "2027-01-17"
+  ends: "2027-01-31"
+  place: "Melbourne, Australia"
+  kind: sport
+  what: "The first tennis Grand Slam of the year, played in the Australian summer heat. Opening Week starts on 11 January, with the main draw from the 17th to the finals on the 31st."
+  source_name: "Melbourne & Olympic Parks"
+  source_url: "https://www.melbournepark.com.au/event/australian-open-2027/"
+
+- name: "Martin Luther King Jr. Day"
+  starts: "2027-01-18"
+  ends: "2027-01-18"
+  place: "United States"
+  kind: holiday
+  what: "A US federal holiday honouring the pastor and civil rights leader. Many people mark it as a day of service in their communities."
+  source_name: "timeanddate.com"
+  source_url: "https://www.timeanddate.com/holidays/us/2027"
+
+- name: "Week of Prayer for Christian Unity"
+  starts: "2027-01-18"
+  ends: "2027-01-25"
+  place: "Worldwide"
+  kind: faith
+  what: "Churches of many traditions pray together for unity. The 2027 theme, Do not be afraid (Luke 12:32), was prepared by churches in Ireland. Southern Hemisphere churches often keep it around Pentecost instead."
+  source_name: "Churches Together in Britain and Ireland"
+  source_url: "https://ctbi.org.uk/resources/week-of-prayer-for-christian-unity-2027/"
+
+- name: "Timkat (Ethiopian Epiphany)"
+  starts: "2027-01-19"
+  ends: "2027-01-19"
+  place: "Ethiopia"
+  kind: faith
+  what: "One of Ethiopia's most colourful festivals, celebrating the baptism of Jesus with processions, white robes, music and the blessing of water."
+  source_name: "timeanddate.com"
+  source_url: "https://www.timeanddate.com/holidays/ethiopia/2027"
+
+- name: "Carnival of Venice"
+  starts: "2027-01-23"
+  ends: "2027-02-09"
+  place: "Venice, Italy"
+  kind: festival
+  what: "Venice fills with elaborate masks and costumes, boat parades and music in the weeks before Lent. One of the most beautiful carnivals anywhere."
+  source_name: "Carnevale di Venezia (official)"
+  source_url: "https://www.carnevale.venezia.it/en/"
+
+- name: "Burns Night"
+  starts: "2027-01-25"
+  ends: "2027-01-25"
+  place: "Scotland, UK"
+  kind: culture
+  what: "Scots around the world celebrate the poet Robert Burns with poetry, music and a traditional supper of haggis, neeps and tatties."
+  source_name: "timeanddate.com"
+  source_url: "https://www.timeanddate.com/holidays/uk/2027"
+
+- name: "Australia Day"
+  starts: "2027-01-26"
+  ends: "2027-01-26"
+  place: "Australia"
+  kind: holiday
+  what: "Australia's national day, with citizenship ceremonies, community events and summer barbecues across the country."
+  source_name: "timeanddate.com"
+  source_url: "https://www.timeanddate.com/holidays/australia/2027"
+
+- name: "Republic Day"
+  starts: "2027-01-26"
+  ends: "2027-01-26"
+  place: "India"
+  kind: holiday
+  what: "India celebrates its constitution coming into force in 1950, with a grand parade in New Delhi and flag-raising across the nation."
+  source_name: "timeanddate.com"
+  source_url: "https://www.timeanddate.com/holidays/india/2027"
+
+- name: "Black History Month begins"
+  starts: "2027-02-01"
+  ends: "2027-02-01"
+  place: "United States"
+  kind: culture
+  what: "February is Black History Month in the US, a time to learn and celebrate the achievements and faith of African Americans throughout history."
+  source_name: "timeanddate.com"
+  source_url: "https://www.timeanddate.com/holidays/us/2027"
+
+- name: "Sapporo Snow Festival"
+  starts: "2027-02-04"
+  ends: "2027-02-11"
+  place: "Sapporo, Japan"
+  kind: festival
+  what: "Giant snow and ice sculptures fill Odori Park and other sites in Sapporo. Around two million visitors come each year to see the frozen artworks lit up at night."
+  source_name: "Sapporo Travel (official tourism site)"
+  source_url: "https://www.sapporo.travel/en/event/event-list/sapporo_snow_festival/"
+
+- name: "Six Nations Championship"
+  starts: "2027-02-05"
+  ends: "2027-03-13"
+  place: "England, France, Ireland, Italy, Scotland and Wales"
+  kind: sport
+  what: "Europe's great rugby union championship opens with Ireland against England in Dublin and finishes on Super Saturday, 13 March."
+  source_name: "Irish Rugby Football Union"
+  source_url: "https://www.irishrugby.ie/2026/03/09/guinness-mens-six-nations-fixtures-confirmed-for-2027/"
+
+- name: "Rio Carnival"
+  starts: "2027-02-05"
+  ends: "2027-02-10"
+  place: "Rio de Janeiro, Brazil"
+  kind: festival
+  what: "Brazil's carnival season, with samba school parades in the Sambadrome and street parties across the country. It ends at midday on Ash Wednesday."
+  source_name: "timeanddate.com"
+  source_url: "https://www.timeanddate.com/holidays/brazil/2027"
+
+- name: "Lunar New Year"
+  starts: "2027-02-06"
+  ends: "2027-02-06"
+  place: "China, East and Southeast Asia, and worldwide"
+  kind: festival
+  what: "The start of the Year of the Goat in the Chinese calendar. Families reunite, share dumplings, give red envelopes and set off fireworks; the holiday week in China runs to 13 February."
+  source_name: "timeanddate.com"
+  source_url: "https://www.timeanddate.com/holidays/china/2027"
+
+- name: "Annular solar eclipse"
+  starts: "2027-02-06"
+  ends: "2027-02-06"
+  place: "South America, Atlantic Ocean, western and southern Africa"
+  kind: science
+  what: "The Moon will cover the centre of the Sun and leave a ring of fire along a path crossing Chile, Argentina and the Atlantic. A partial eclipse can be seen across much of South America and western and southern Africa. Never look at the Sun without proper eclipse glasses."
+  source_name: "NASA Goddard Space Flight Center"
+  source_url: "https://eclipse.gsfc.nasa.gov/SEdecade/SEdecade2021.html"
+
+- name: "Ramadan begins"
+  starts: "2027-02-08"
+  ends: "2027-02-08"
+  place: "Worldwide"
+  kind: faith
+  what: "Expected start of the Muslim month of fasting, prayer and charity; the exact day depends on the sighting of the new moon. A good moment to greet Muslim neighbours and colleagues."
+  source_name: "timeanddate.com"
+  source_url: "https://www.timeanddate.com/holidays/us/2027"
+
+- name: "Shrove Tuesday / Mardi Gras"
+  starts: "2027-02-09"
+  ends: "2027-02-09"
+  place: "Worldwide"
+  kind: festival
+  what: "The last day before Lent. Pancake Day in the UK, Mardi Gras parades in New Orleans and the climax of carnival in Brazil and the Caribbean."
+  source_name: "timeanddate.com"
+  source_url: "https://www.timeanddate.com/holidays/us/2027"
+
+- name: "Ash Wednesday"
+  starts: "2027-02-10"
+  ends: "2027-02-10"
+  place: "Worldwide"
+  kind: faith
+  what: "The first day of Lent, the 40 days of prayer, fasting and giving that lead to Easter. Many Christians receive a cross of ashes on the forehead."
+  source_name: "timeanddate.com"
+  source_url: "https://www.timeanddate.com/holidays/us/2027"
+
+- name: "Valentine's Day"
+  starts: "2027-02-14"
+  ends: "2027-02-14"
+  place: "Worldwide"
+  kind: culture
+  what: "Named after an early Christian martyr, now a day to show love to spouses, family and friends around the world."
+  source_name: "timeanddate.com"
+  source_url: "https://www.timeanddate.com/holidays/us/2027"
+
+- name: "Super Bowl LXI"
+  starts: "2027-02-14"
+  ends: "2027-02-14"
+  place: "Inglewood, California, USA"
+  kind: sport
+  what: "The NFL championship game at SoFi Stadium, the first Super Bowl ever played on Valentine's Day. One of the most watched sporting events on the planet."
+  source_name: "NBC Sports / NFL"
+  source_url: "https://www.nbcnewyork.com/news/sports/nfl/super-bowl-61-location-2027-host-stadium-date-time-watch-tv-stream/"
+
+- name: "Presidents' Day"
+  starts: "2027-02-15"
+  ends: "2027-02-15"
+  place: "United States"
+  kind: holiday
+  what: "A US federal holiday honouring George Washington and all American presidents. Schools and many offices close for a long weekend."
+  source_name: "timeanddate.com"
+  source_url: "https://www.timeanddate.com/holidays/us/2027"
+
+- name: "Lantern Festival"
+  starts: "2027-02-20"
+  ends: "2027-02-20"
+  place: "China and worldwide"
+  kind: festival
+  what: "The colourful close of the Lunar New Year season, with glowing lanterns, riddles and sweet rice dumplings under the first full moon of the year."
+  source_name: "timeanddate.com"
+  source_url: "https://www.timeanddate.com/holidays/china/2027"
+
+- name: "Penumbral lunar eclipse"
+  starts: "2027-02-20"
+  ends: "2027-02-20"
+  place: "Americas, Europe, Africa and Asia"
+  kind: science
+  what: "The full Moon passes through the Earth's outer shadow and dims slightly. Subtle, but visible across most of the world and perfectly safe to watch."
+  source_name: "NASA Goddard Space Flight Center"
+  source_url: "https://eclipse.gsfc.nasa.gov/LEdecade/LEdecade2021.html"
+
+- name: "International Mother Language Day"
+  starts: "2027-02-21"
+  ends: "2027-02-21"
+  place: "Worldwide"
+  kind: awareness
+  what: "A UN day celebrating the thousands of languages spoken around the world. A lovely prompt to share a greeting or a Bible verse in your mother tongue."
+  source_name: "timeanddate.com (UN observances)"
+  source_url: "https://www.timeanddate.com/holidays/un/2027"
+
+- name: "St David's Day"
+  starts: "2027-03-01"
+  ends: "2027-03-01"
+  place: "Wales, UK"
+  kind: culture
+  what: "Wales honours its patron saint, a sixth-century monk who taught people to do the little things. Daffodils, leeks and Welsh songs are everywhere."
+  source_name: "timeanddate.com"
+  source_url: "https://www.timeanddate.com/holidays/uk/2027"
+
+- name: "World Day of Prayer"
+  starts: "2027-03-05"
+  ends: "2027-03-05"
+  place: "Worldwide"
+  kind: faith
+  what: "Christians in over 140 countries pray together using one shared service. 2027 marks 100 years of the movement, with the theme United in Prayer for Justice and Peace."
+  source_name: "World Day of Prayer Australia"
+  source_url: "https://www.worlddayofprayeraustralia.org/"
+
+- name: "Ghana Independence Day"
+  starts: "2027-03-06"
+  ends: "2027-03-06"
+  place: "Ghana"
+  kind: holiday
+  what: "Ghana celebrates becoming the first sub-Saharan African country to gain independence, in 1957. The public holiday is observed on Monday 8 March."
+  source_name: "timeanddate.com"
+  source_url: "https://www.timeanddate.com/holidays/ghana/2027"
+
+- name: "Mothering Sunday"
+  starts: "2027-03-07"
+  ends: "2027-03-07"
+  place: "UK, Ireland and Nigeria"
+  kind: culture
+  what: "Mother's Day in the UK, Ireland and Nigeria falls in the middle of Lent. Churches often give flowers to mothers and families take time to say thank you."
+  source_name: "timeanddate.com"
+  source_url: "https://www.timeanddate.com/holidays/nigeria/2027"
+
+- name: "International Women's Day"
+  starts: "2027-03-08"
+  ends: "2027-03-08"
+  place: "Worldwide"
+  kind: awareness
+  what: "A global day celebrating the contributions of women and girls in families, churches, communities and workplaces."
+  source_name: "timeanddate.com (UN observances)"
+  source_url: "https://www.timeanddate.com/holidays/un/2027"
+
+- name: "Eid al-Fitr"
+  starts: "2027-03-10"
+  ends: "2027-03-10"
+  place: "Worldwide"
+  kind: faith
+  what: "Expected date of the festival that ends Ramadan, subject to moon sighting. Muslim families celebrate with prayers, new clothes, gifts and big shared meals; it is a public holiday in Nigeria, Ghana, Kenya and many other countries."
+  source_name: "timeanddate.com"
+  source_url: "https://www.timeanddate.com/holidays/nigeria/2027"
+
+- name: "St Patrick's Day"
+  starts: "2027-03-17"
+  ends: "2027-03-17"
+  place: "Ireland and worldwide"
+  kind: culture
+  what: "Ireland's patron saint, a missionary who brought the gospel to the island, is remembered with church services, parades and a lot of green from Dublin to Chicago."
+  source_name: "timeanddate.com"
+  source_url: "https://www.timeanddate.com/holidays/us/2027"
+
+- name: "March Equinox"
+  starts: "2027-03-20"
+  ends: "2027-03-20"
+  place: "Worldwide"
+  kind: science
+  what: "Day and night are roughly equal everywhere. Spring begins in the Northern Hemisphere and autumn in the Southern."
+  source_name: "timeanddate.com"
+  source_url: "https://www.timeanddate.com/holidays/nigeria/2027"
+
+- name: "National Cherry Blossom Festival"
+  starts: "2027-03-20"
+  ends: "2027-04-11"
+  place: "Washington, D.C., USA"
+  kind: festival
+  what: "The festival's centennial year celebrates the cherry trees Japan gave to Washington, with a kite festival, fireworks and a parade on 10 April."
+  source_name: "National Cherry Blossom Festival"
+  source_url: "https://nationalcherryblossomfestival.org/faqs/"
+
+- name: "Palm Sunday"
+  starts: "2027-03-21"
+  ends: "2027-03-21"
+  place: "Worldwide"
+  kind: faith
+  what: "Holy Week begins as Christians remember Jesus entering Jerusalem. Churches around the world hand out palm branches and hold processions."
+  source_name: "timeanddate.com"
+  source_url: "https://www.timeanddate.com/holidays/us/2027"
+
+- name: "Nowruz"
+  starts: "2027-03-21"
+  ends: "2027-03-21"
+  place: "Iran, Central Asia and worldwide"
+  kind: culture
+  what: "The Persian New Year, celebrated by over 300 million people at the start of spring with family visits, spring cleaning and a table of symbolic foods."
+  source_name: "timeanddate.com (UN observances)"
+  source_url: "https://www.timeanddate.com/holidays/un/2027"
+
+- name: "Holi"
+  starts: "2027-03-22"
+  ends: "2027-03-22"
+  place: "India, Nepal and worldwide"
+  kind: festival
+  what: "The festival of colours welcomes spring with clouds of coloured powder, music and sweets. Streets across India turn into one big joyful celebration."
+  source_name: "timeanddate.com"
+  source_url: "https://www.timeanddate.com/holidays/india/2027"
+
+- name: "World Water Day"
+  starts: "2027-03-22"
+  ends: "2027-03-22"
+  place: "Worldwide"
+  kind: awareness
+  what: "The UN highlights the billions of people still without safe water. Many churches and charities use it to raise support for wells and clean water projects."
+  source_name: "timeanddate.com (UN observances)"
+  source_url: "https://www.timeanddate.com/holidays/un/2027"
+
+- name: "Good Friday"
+  starts: "2027-03-26"
+  ends: "2027-03-26"
+  place: "Worldwide"
+  kind: faith
+  what: "Christians remember the crucifixion of Jesus. It is a public holiday in Nigeria, Ghana, Kenya, the UK, Brazil, Australia, the Philippines and many more countries."
+  source_name: "timeanddate.com"
+  source_url: "https://www.timeanddate.com/holidays/uk/2027"
+
+- name: "Easter Sunday"
+  starts: "2027-03-28"
+  ends: "2027-03-28"
+  place: "Worldwide"
+  kind: faith
+  what: "The most important day of the Christian year, celebrating the resurrection of Jesus. Sunrise services, packed churches and family feasts from Accra to Atlanta to Manila."
+  source_name: "timeanddate.com"
+  source_url: "https://www.timeanddate.com/holidays/us/2027"
+
+- name: "Easter Monday"
+  starts: "2027-03-29"
+  ends: "2027-03-29"
+  place: "Nigeria, Ghana, Kenya, UK, Australia, Netherlands and more"
+  kind: holiday
+  what: "A public holiday in many countries to extend the Easter celebrations, often spent with family, at picnics or on church outings. In South Africa it is called Family Day."
+  source_name: "timeanddate.com"
+  source_url: "https://www.timeanddate.com/holidays/kenya/2027"
+
+- name: "Qingming Festival (Tomb-Sweeping Day)"
+  starts: "2027-04-05"
+  ends: "2027-04-05"
+  place: "China"
+  kind: culture
+  what: "Families visit and tidy the graves of their ancestors and enjoy the spring outdoors. A day of remembrance and gratitude for those who came before."
+  source_name: "timeanddate.com"
+  source_url: "https://www.timeanddate.com/holidays/china/2027"
+
+- name: "World Health Day"
+  starts: "2027-04-07"
+  ends: "2027-04-07"
+  place: "Worldwide"
+  kind: awareness
+  what: "Marks the founding of the World Health Organization and puts a spotlight on health for everyone, everywhere."
+  source_name: "timeanddate.com (UN observances)"
+  source_url: "https://www.timeanddate.com/holidays/un/2027"
+
+- name: "The Masters"
+  starts: "2027-04-08"
+  ends: "2027-04-11"
+  place: "Augusta, Georgia, USA"
+  kind: sport
+  what: "Golf's first major of the year at Augusta National, famous for its azaleas and the winner's green jacket."
+  source_name: "Golf News Net"
+  source_url: "https://thegolfnewsnet.com/ryan_ballengee/2026/04/07/future-dates-for-the-masters-through-2021-113001/"
+
+- name: "Songkran"
+  starts: "2027-04-13"
+  ends: "2027-04-15"
+  place: "Thailand"
+  kind: festival
+  what: "The Thai New Year, famous for its friendly nationwide water fights. Families also return home to honour their elders."
+  source_name: "timeanddate.com"
+  source_url: "https://www.timeanddate.com/holidays/thailand/2027"
+
+- name: "Vaisakhi"
+  starts: "2027-04-14"
+  ends: "2027-04-14"
+  place: "India and worldwide"
+  kind: festival
+  what: "A spring harvest festival, especially important for Sikhs and in Punjab, with colourful processions, music and community meals."
+  source_name: "timeanddate.com"
+  source_url: "https://www.timeanddate.com/holidays/india/2027"
+
+- name: "Boston Marathon"
+  starts: "2027-04-19"
+  ends: "2027-04-19"
+  place: "Boston, Massachusetts, USA"
+  kind: sport
+  what: "The world's oldest annual marathon, run on Patriots' Day. Crowds line the full 26.2 miles to cheer every runner home."
+  source_name: "Boston Athletic Association"
+  source_url: "https://www.baa.org/races/boston-marathon"
+
+- name: "Passover"
+  starts: "2027-04-22"
+  ends: "2027-04-29"
+  place: "Worldwide"
+  kind: faith
+  what: "The Jewish festival remembering the Exodus from Egypt begins with the Seder meal on the evening of 21 April. Christians know it as the feast Jesus shared at the Last Supper."
+  source_name: "timeanddate.com"
+  source_url: "https://www.timeanddate.com/holidays/us/2027"
+
+- name: "Earth Day"
+  starts: "2027-04-22"
+  ends: "2027-04-22"
+  place: "Worldwide"
+  kind: awareness
+  what: "A worldwide day to care for the planet. Tree planting, clean-ups and simple ways to look after creation."
+  source_name: "timeanddate.com (UN observances)"
+  source_url: "https://www.timeanddate.com/holidays/un/2027"
+
+- name: "Lyrid meteor shower peak"
+  starts: "2027-04-22"
+  ends: "2027-04-23"
+  place: "Worldwide"
+  kind: science
+  what: "One of the oldest recorded meteor showers, visible from both hemispheres. Best seen after midnight away from city lights."
+  source_name: "timeanddate.com"
+  source_url: "https://www.timeanddate.com/astronomy/meteor-shower/list.html"
+
+- name: "World Book Day"
+  starts: "2027-04-23"
+  ends: "2027-04-23"
+  place: "Worldwide"
+  kind: awareness
+  what: "UNESCO's World Book and Copyright Day celebrates reading and authors. A great excuse to pick up a new book or gift one to a child."
+  source_name: "timeanddate.com (UN observances)"
+  source_url: "https://www.timeanddate.com/holidays/un/2027"
+
+- name: "London Marathon"
+  starts: "2027-04-24"
+  ends: "2027-04-25"
+  place: "London, UK"
+  kind: sport
+  what: "For the first time the London Marathon runs over two days, with about 100,000 runners. It is also the biggest one-day fundraising event in the world for charities."
+  source_name: "Abbott World Marathon Majors"
+  source_url: "https://www.worldmarathonmajors.com/content-hub/tcs-london-marathon-will-expand-into-a-two-day-event-in-2027"
+
+- name: "Anzac Day"
+  starts: "2027-04-25"
+  ends: "2027-04-25"
+  place: "Australia and New Zealand"
+  kind: holiday
+  what: "Australians and New Zealanders gather at dawn services to remember those who served and died in war."
+  source_name: "timeanddate.com"
+  source_url: "https://www.timeanddate.com/holidays/australia/2027"
+
+- name: "King's Day (Koningsdag)"
+  starts: "2027-04-27"
+  ends: "2027-04-27"
+  place: "Netherlands"
+  kind: holiday
+  what: "The Netherlands turns orange for the King's birthday, with street markets, music and family fun in every town."
+  source_name: "timeanddate.com"
+  source_url: "https://www.timeanddate.com/holidays/netherlands/2027"
+
+- name: "Freedom Day"
+  starts: "2027-04-27"
+  ends: "2027-04-27"
+  place: "South Africa"
+  kind: holiday
+  what: "South Africa remembers its first democratic election in 1994, when all citizens could vote for the first time."
+  source_name: "timeanddate.com"
+  source_url: "https://www.timeanddate.com/holidays/south-africa/2027"
+
+- name: "Kentucky Derby"
+  starts: "2027-05-01"
+  ends: "2027-05-01"
+  place: "Louisville, Kentucky, USA"
+  kind: sport
+  what: "The 153rd running of America's most famous horse race at Churchill Downs, known as the most exciting two minutes in sports."
+  source_name: "timeanddate.com"
+  source_url: "https://www.timeanddate.com/holidays/us/2027"
+
+- name: "Orthodox Easter (Fasika)"
+  starts: "2027-05-02"
+  ends: "2027-05-02"
+  place: "Ethiopia, Eastern Europe, Middle East and worldwide"
+  kind: faith
+  what: "Orthodox Christians celebrate the resurrection five weeks after Western Easter this year. In Ethiopia, Fasika ends a long fast with a midnight service and a joyful feast."
+  source_name: "timeanddate.com"
+  source_url: "https://www.timeanddate.com/holidays/ethiopia/2027"
+
+- name: "Golden Week holidays"
+  starts: "2027-05-03"
+  ends: "2027-05-05"
+  place: "Japan"
+  kind: holiday
+  what: "Japan's busiest holiday stretch ends with Constitution Day, Greenery Day and Children's Day, when carp-shaped streamers fly for every child in the family."
+  source_name: "timeanddate.com"
+  source_url: "https://www.timeanddate.com/holidays/japan/2027"
+
+- name: "Ascension Day"
+  starts: "2027-05-06"
+  ends: "2027-05-06"
+  place: "Worldwide"
+  kind: faith
+  what: "Forty days after Easter, Christians celebrate Jesus ascending into heaven. A public holiday in the Netherlands, Germany, Scandinavia and other countries."
+  source_name: "timeanddate.com"
+  source_url: "https://www.timeanddate.com/holidays/us/2027"
+
+- name: "Eta Aquariid meteor shower peak"
+  starts: "2027-05-06"
+  ends: "2027-05-07"
+  place: "Worldwide"
+  kind: science
+  what: "Meteors left behind by Halley's Comet. Especially good from the Southern Hemisphere and the tropics in the hour before dawn."
+  source_name: "timeanddate.com"
+  source_url: "https://www.timeanddate.com/astronomy/meteor-shower/list.html"
+
+- name: "Mother's Day"
+  starts: "2027-05-09"
+  ends: "2027-05-09"
+  place: "USA, Canada, Ghana, Kenya, Brazil, South Africa and more"
+  kind: culture
+  what: "Families in many countries honour mothers and mother figures with church services, cards, flowers and special meals."
+  source_name: "timeanddate.com"
+  source_url: "https://www.timeanddate.com/holidays/us/2027"
+
+- name: "Eurovision Song Contest"
+  starts: "2027-05-11"
+  ends: "2027-05-15"
+  place: "Burgas, Bulgaria"
+  kind: culture
+  what: "Europe's huge song contest comes to Bulgaria's Black Sea coast, with semi-finals on 11 and 13 May and the grand final on 15 May."
+  source_name: "Eurovisionworld"
+  source_url: "https://eurovisionworld.com/esc/eurovision-2027-will-be-held-in-burgas-final-on-15-may"
+
+- name: "Pentecost"
+  starts: "2027-05-16"
+  ends: "2027-05-16"
+  place: "Worldwide"
+  kind: faith
+  what: "Christians celebrate the Holy Spirit coming upon the first disciples, often called the birthday of the Church. Whit Monday on 17 May is a holiday in several European countries."
+  source_name: "timeanddate.com"
+  source_url: "https://www.timeanddate.com/holidays/us/2027"
+
+- name: "Eid al-Adha"
+  starts: "2027-05-17"
+  ends: "2027-05-17"
+  place: "Worldwide"
+  kind: faith
+  what: "Expected date of the Feast of Sacrifice, subject to moon sighting. It remembers Abraham's faith and is a time of prayer, sharing meat with the poor and family gatherings; a public holiday across much of Africa and Asia."
+  source_name: "timeanddate.com"
+  source_url: "https://www.timeanddate.com/holidays/nigeria/2027"
+
+- name: "RHS Chelsea Flower Show"
+  starts: "2027-05-18"
+  ends: "2027-05-22"
+  place: "London, UK"
+  kind: culture
+  what: "The world's most famous flower show, with stunning show gardens in the grounds of the Royal Hospital Chelsea. The first two days are for RHS members."
+  source_name: "Royal Horticultural Society"
+  source_url: "https://www.rhs.org.uk/shows-events/rhs-chelsea-flower-show"
+
+- name: "Vesak (Buddha Purnima)"
+  starts: "2027-05-20"
+  ends: "2027-05-20"
+  place: "South and Southeast Asia and worldwide"
+  kind: faith
+  what: "Buddhists mark the birth, enlightenment and passing of the Buddha with lanterns, temple visits and acts of kindness. A public holiday in India, Thailand and other countries."
+  source_name: "timeanddate.com (UN observances)"
+  source_url: "https://www.timeanddate.com/holidays/un/2027"
+
+- name: "World Bee Day"
+  starts: "2027-05-20"
+  ends: "2027-05-20"
+  place: "Worldwide"
+  kind: awareness
+  what: "A UN day celebrating bees and other pollinators, which help grow much of the food we eat."
+  source_name: "timeanddate.com (UN observances)"
+  source_url: "https://www.timeanddate.com/holidays/un/2027"
+
+- name: "Roland-Garros (French Open main draw)"
+  starts: "2027-05-23"
+  ends: "2027-06-06"
+  place: "Paris, France"
+  kind: sport
+  what: "The clay-court tennis Grand Slam. The women's singles final is on 5 June and the men's on 6 June (provisional schedule)."
+  source_name: "Lawn Tennis Association"
+  source_url: "https://www.lta.org.uk/fan-zone/grand-slam/roland-garros/news/2027/what-is-the-schedule/"
+
+- name: "Victoria Day"
+  starts: "2027-05-24"
+  ends: "2027-05-24"
+  place: "Canada"
+  kind: holiday
+  what: "Canada's long weekend to welcome summer, often marked with fireworks, gardening and the first cottage trip of the year."
+  source_name: "timeanddate.com"
+  source_url: "https://www.timeanddate.com/holidays/canada/2027"
+
+- name: "Africa Day"
+  starts: "2027-05-25"
+  ends: "2027-05-25"
+  place: "Africa and worldwide"
+  kind: culture
+  what: "Marks the founding of the Organisation of African Unity in 1963. A day to celebrate African culture, music, food and the continent's diaspora."
+  source_name: "timeanddate.com"
+  source_url: "https://www.timeanddate.com/holidays/ghana/2027"
+
+- name: "Children's Day"
+  starts: "2027-05-27"
+  ends: "2027-05-27"
+  place: "Nigeria"
+  kind: culture
+  what: "Nigeria celebrates its children with school parades, games and special church services. A day to pray for and bless the next generation."
+  source_name: "timeanddate.com"
+  source_url: "https://www.timeanddate.com/holidays/nigeria/2027"
+
+- name: "Indianapolis 500"
+  starts: "2027-05-30"
+  ends: "2027-05-30"
+  place: "Indianapolis, Indiana, USA"
+  kind: sport
+  what: "The 111th running of the famous 500-mile race, one of the largest single-day sporting events in the world."
+  source_name: "INDYCAR"
+  source_url: "https://www.indycar.com/news/2026/08/08-12-early-2027-sked"
+
+- name: "Memorial Day"
+  starts: "2027-05-31"
+  ends: "2027-05-31"
+  place: "United States"
+  kind: holiday
+  what: "A US federal holiday honouring those who died serving in the armed forces, and the unofficial start of summer."
+  source_name: "timeanddate.com"
+  source_url: "https://www.timeanddate.com/holidays/us/2027"
+
+- name: "Madaraka Day"
+  starts: "2027-06-01"
+  ends: "2027-06-01"
+  place: "Kenya"
+  kind: holiday
+  what: "Kenya celebrates gaining self-rule in 1963 with national celebrations, music and community events."
+  source_name: "timeanddate.com"
+  source_url: "https://www.timeanddate.com/holidays/kenya/2027"
+
+- name: "World Bicycle Day"
+  starts: "2027-06-03"
+  ends: "2027-06-03"
+  place: "Worldwide"
+  kind: awareness
+  what: "A UN day celebrating the simple, healthy and affordable bicycle. A good excuse for a family ride."
+  source_name: "timeanddate.com (UN observances)"
+  source_url: "https://www.timeanddate.com/holidays/un/2027"
+
+- name: "UEFA Champions League Final"
+  starts: "2027-06-05"
+  ends: "2027-06-05"
+  place: "Madrid, Spain"
+  kind: sport
+  what: "Europe's biggest club football match, played at the Estadio Metropolitano and watched by hundreds of millions worldwide."
+  source_name: "UEFA"
+  source_url: "https://www.uefa.com/uefachampionsleague/news/029d-1eb2d5faf53c-d67c9fed04fa-1000--2027-uefa-champions-league-final-estadio-metropolitano/"
+
+- name: "World Environment Day"
+  starts: "2027-06-05"
+  ends: "2027-06-05"
+  place: "Worldwide"
+  kind: awareness
+  what: "The UN's biggest day for the environment, encouraging practical action to care for the earth and its resources."
+  source_name: "timeanddate.com (UN observances)"
+  source_url: "https://www.timeanddate.com/holidays/un/2027"
+
+- name: "Islamic New Year"
+  starts: "2027-06-06"
+  ends: "2027-06-06"
+  place: "Worldwide"
+  kind: faith
+  what: "Expected start of the Islamic year 1449, subject to moon sighting. A quieter, reflective observance for Muslims around the world."
+  source_name: "timeanddate.com"
+  source_url: "https://www.timeanddate.com/holidays/us/2027"
+
+- name: "World Oceans Day"
+  starts: "2027-06-08"
+  ends: "2027-06-08"
+  place: "Worldwide"
+  kind: awareness
+  what: "A UN day to celebrate the oceans that cover most of our planet and to protect the life within them."
+  source_name: "timeanddate.com (UN observances)"
+  source_url: "https://www.timeanddate.com/holidays/un/2027"
+
+- name: "Dragon Boat Festival"
+  starts: "2027-06-09"
+  ends: "2027-06-09"
+  place: "China and worldwide"
+  kind: festival
+  what: "Teams race long dragon-headed boats to the beat of drums, and families eat sticky rice dumplings wrapped in bamboo leaves."
+  source_name: "timeanddate.com"
+  source_url: "https://www.timeanddate.com/holidays/china/2027"
+
+- name: "Shavuot"
+  starts: "2027-06-11"
+  ends: "2027-06-11"
+  place: "Worldwide"
+  kind: faith
+  what: "The Jewish Feast of Weeks, celebrating the giving of the Torah at Sinai. It is the same feast during which the Holy Spirit came at Pentecost in Acts 2."
+  source_name: "timeanddate.com"
+  source_url: "https://www.timeanddate.com/holidays/us/2027"
+
+- name: "Democracy Day"
+  starts: "2027-06-12"
+  ends: "2027-06-12"
+  place: "Nigeria"
+  kind: holiday
+  what: "A Nigerian public holiday honouring the country's return to democratic rule and the people who sacrificed for it."
+  source_name: "timeanddate.com"
+  source_url: "https://www.timeanddate.com/holidays/nigeria/2027"
+
+- name: "Philippine Independence Day"
+  starts: "2027-06-12"
+  ends: "2027-06-12"
+  place: "Philippines"
+  kind: holiday
+  what: "Filipinos celebrate the 1898 declaration of independence with flag ceremonies, parades and family gatherings at home and abroad."
+  source_name: "timeanddate.com"
+  source_url: "https://www.timeanddate.com/holidays/philippines/2027"
+
+- name: "Youth Day"
+  starts: "2027-06-16"
+  ends: "2027-06-16"
+  place: "South Africa"
+  kind: holiday
+  what: "South Africa honours the students of the 1976 Soweto uprising and celebrates the young people shaping the country's future."
+  source_name: "timeanddate.com"
+  source_url: "https://www.timeanddate.com/holidays/south-africa/2027"
+
+- name: "Africa Cup of Nations (AFCON)"
+  starts: "2027-06-19"
+  ends: "2027-07-17"
+  place: "Kenya, Tanzania and Uganda"
+  kind: sport
+  what: "Africa's biggest football tournament comes to East Africa for the first time, co-hosted by Kenya, Tanzania and Uganda. Expect packed stadiums and watch parties across the continent and the diaspora."
+  source_name: "Citizen Digital (reporting CAF announcement)"
+  source_url: "https://citizen.digital/article/africa-cup-of-nations-confirm-dates-for-kenya-tanzania-and-uganda-n381965"
+
+- name: "Juneteenth"
+  starts: "2027-06-19"
+  ends: "2027-06-19"
+  place: "United States"
+  kind: holiday
+  what: "Celebrates the end of slavery in the United States, with festivals, family cookouts and church services. The federal holiday is observed on Friday 18 June."
+  source_name: "timeanddate.com"
+  source_url: "https://www.timeanddate.com/holidays/us/2027"
+
+- name: "Father's Day"
+  starts: "2027-06-20"
+  ends: "2027-06-20"
+  place: "USA, Canada, UK, Nigeria, Ghana, South Africa and more"
+  kind: culture
+  what: "A day to honour fathers and father figures. Many churches pray over the men of the congregation."
+  source_name: "timeanddate.com"
+  source_url: "https://www.timeanddate.com/holidays/us/2027"
+
+- name: "World Refugee Day"
+  starts: "2027-06-20"
+  ends: "2027-06-20"
+  place: "Worldwide"
+  kind: awareness
+  what: "A UN day honouring people forced to flee their homes, and a reminder of the call to welcome the stranger."
+  source_name: "timeanddate.com (UN observances)"
+  source_url: "https://www.timeanddate.com/holidays/un/2027"
+
+- name: "June Solstice"
+  starts: "2027-06-21"
+  ends: "2027-06-21"
+  place: "Worldwide"
+  kind: science
+  what: "The longest day of the year in the Northern Hemisphere and the shortest in the Southern. Summer begins up north and winter down south."
+  source_name: "timeanddate.com"
+  source_url: "https://www.timeanddate.com/holidays/nigeria/2027"
+
+- name: "FIFA Women's World Cup"
+  starts: "2027-06-24"
+  ends: "2027-07-25"
+  place: "Brazil"
+  kind: sport
+  what: "The first Women's World Cup in South America opens with hosts Brazil at the Maracana in Rio de Janeiro. The final is back at the Maracana on 25 July."
+  source_name: "Flashscore (reporting FIFA schedule)"
+  source_url: "https://www.flashscore.com/news/soccer-world-cup-women-rio-s-iconic-maracana-stadium-to-host-2027-opener-and-final/bTeyYS3U/"
+
+- name: "Midsummer"
+  starts: "2027-06-25"
+  ends: "2027-06-26"
+  place: "Sweden and the Nordic countries"
+  kind: festival
+  what: "Swedes celebrate the light summer nights with flower crowns, dancing around the maypole, strawberries and long family meals outdoors."
+  source_name: "timeanddate.com"
+  source_url: "https://www.timeanddate.com/holidays/sweden/2027"
+
+- name: "Wimbledon Championships"
+  starts: "2027-06-28"
+  ends: "2027-07-11"
+  place: "London, UK"
+  kind: sport
+  what: "The oldest tennis tournament in the world, played on grass with strawberries and cream in the stands. Finals weekend is 10 and 11 July (provisional schedule)."
+  source_name: "Lawn Tennis Association"
+  source_url: "https://www.lta.org.uk/fan-zone/wimbledon-championships/news/what-is-the-schedule-for-wimbledon-2027"
