@@ -89,4 +89,23 @@ class MoreBotsTest < ActiveSupport::TestCase
       end
     end
   end
+  test "Documentary Club falls back to page 1 when a random page is empty, and skips Holocaust films" do
+    camps = Bots::Tmdb::Title.new(tmdb_id: 3, kind: "movie", title: "Night and Fog", year: "1956", overview: "Footage of the abandoned grounds of Auschwitz and other Nazi camps, " * 3,
+                                  poster_url: nil, rating: nil, by: nil, where: nil, genres: [ "Documentary", "History" ], url: "https://www.themoviedb.org/movie/3", adult: false)
+    sky = Bots::Tmdb::Title.new(tmdb_id: 4, kind: "tv", title: "Cosmos", year: "1980", overview: "Carl Sagan takes viewers on a journey through the universe and our place in it, " * 2,
+                                poster_url: nil, rating: "TV-G", by: nil, where: nil, genres: [ "Documentary" ], url: "https://www.themoviedb.org/tv/4", adult: false)
+    discover = lambda do |kind, page:, **|
+      next [] unless page == 1
+      kind == "movie" ? [ [ 3, "movie" ] ] : [ [ 4, "tv" ] ]
+    end
+    Bots::Tmdb.stub(:configured?, true) do
+      Bots::Tmdb.stub(:discover, discover) do
+        Bots::Tmdb.stub(:details, ->(id, _kind) { { 3 => camps, 4 => sky }.fetch(id) }) do
+          DocumentaryClub.stub(:rand, ->(range) { range.max }) do
+            assert_equal "Documentary: Cosmos (1980)", DocumentaryClub.post!.title
+          end
+        end
+      end
+    end
+  end
 end
