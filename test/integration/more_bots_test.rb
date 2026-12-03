@@ -41,6 +41,30 @@ class MoreBotsTest < ActiveSupport::TestCase
     end
   end
 
+  test "every Style Notes and Wanderlist photo is freely licensed and credited" do
+    (StyleNotes.entries + Wanderlist.entries).filter_map { |e| e["image"] }.each do |img|
+      assert img["url"].to_s.start_with?("https://upload.wikimedia.org/"), img["url"]
+      assert img["page"].to_s.start_with?("https://commons.wikimedia.org/"), img["page"]
+      assert img["author"].present?, img["page"]
+      assert_match(/\A(CC0|Public domain|PD|CC BY(-SA)? \d)/i, img["license"].to_s, img["page"])
+      assert_no_match(/\b(NC|ND)\b/, img["license"].to_s, img["page"])
+    end
+  end
+
+  test "a list bot attaches its photo and credits it" do
+    entry = { "title" => "Kaftans explained", "kind" => "kaftans", "intro" => "Intro", "points" => %w[a b c], "tip" => "Tip",
+              "image" => { "url" => "https://upload.wikimedia.org/x/kaftan.jpg", "page" => "https://commons.wikimedia.org/wiki/File:Kaftan.jpg",
+                           "author" => "Jane Doe", "license" => "CC BY-SA 4.0" } }
+    png = file_fixture_png
+    StyleNotes.stub(:entries, [ entry ]) do
+      StyleNotes.stub(:download, ->(_url) { StringIO.new(png) }) do
+        post = StyleNotes.post!
+        assert post.images.attached?
+        assert_includes post.content.to_plain_text, "Photo: Jane Doe, CC BY-SA 4.0, via Wikimedia Commons"
+      end
+    end
+  end
+
   test "world events have real dates in order and an https source" do
     events = AroundTheWorld.events
     assert_operator events.size, :>=, 40
@@ -52,6 +76,13 @@ class MoreBotsTest < ActiveSupport::TestCase
   end
 
   test "the list bots post the next entry once a day, with the source link" do
+    no_photos = ->(_url) { raise "no network in tests" }
+    StyleNotes.stub(:download, no_photos) { Wanderlist.stub(:download, no_photos) { list_bots_round } }
+  end
+
+  def file_fixture_png = Base64.decode64("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==")
+
+  def list_bots_round
     travel_to Time.zone.local(2026, 12, 3, 12) do
       first = DidYouKnow.post!
       assert_equal "didyouknow", first.page.handle
