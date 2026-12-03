@@ -58,6 +58,8 @@ class User < ApplicationRecord
   has_many :user_badges, dependent: :destroy
   has_many :seed_events, dependent: :delete_all
   has_many :seed_rank_ups, dependent: :destroy
+  has_many :gratitude_entries, dependent: :delete_all
+  has_many :pathway_progresses, dependent: :delete_all
   has_many :user_seen_quiz_questions, dependent: :delete_all
   has_many :comments, dependent: :destroy
   has_many :likes, dependent: :destroy
@@ -346,8 +348,10 @@ class User < ApplicationRecord
   def follow(user)
     return if self == user || following?(user)
 
-    follow = active_follows.create(following: user)
+    follow = Follow.create(follower: self, following: user)
     follow if follow.persisted?
+  rescue ActiveRecord::RecordNotUnique
+    nil # a double tap: the other request just made this follow
   end
 
   def unfollow(user)

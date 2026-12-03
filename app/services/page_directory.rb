@@ -20,14 +20,18 @@ class PageDirectory
     scope = scope.where(category: category) if category.present? && Page.categories.key?(category)
     return scope.order(Arel.sql("pages.verified_at IS NULL"), followers_count: :desc, name: :asc) if text.blank?
 
-    like = "%#{Page.sanitize_sql_like(text)}%"
-    tsq = Page.sanitize_sql_array([ "websearch_to_tsquery('public.brethreign_search', ?)", text ])
+    # Every value is a bind. Never interpolate an already-quoted value into a
+    # template that also has named binds: a query like "church:lagos" would
+    # leave ":lagos" inside the quoted text for the binder to treat as a
+    # missing bind (500).
+    binds = { t: text, like: "%#{Page.sanitize_sql_like(text)}%", prefix: "#{Page.sanitize_sql_like(text)}%" }
+    tsq = "websearch_to_tsquery('public.brethreign_search', :t)"
     rank = Page.sanitize_sql_array([
       "(CASE WHEN lower(pages.handle) = lower(:t) THEN 0 WHEN pages.name ILIKE :prefix THEN 1 ELSE 2 END), " \
       "ts_rank_cd(pages.searchable, #{tsq}) DESC, pages.followers_count DESC, pages.id",
-      t: text, prefix: "#{Page.sanitize_sql_like(text)}%"
+      binds
     ])
-    scope.where("pages.searchable @@ #{tsq} OR pages.name ILIKE :like OR pages.handle ILIKE :like", like: like)
+    scope.where("pages.searchable @@ #{tsq} OR pages.name ILIKE :like OR pages.handle ILIKE :like", binds)
          .order(Arel.sql(rank))
   end
 

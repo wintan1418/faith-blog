@@ -101,7 +101,8 @@ class UsersController < ApplicationController
   end
 
   def follow
-    if current_user.follow(@user)
+    # Already following (a double tap, or a stale button) is a success too.
+    if current_user.follow(@user) || current_user.active_follows.exists?(following: @user)
       respond_to do |format|
         format.html { redirect_back fallback_location: user_path(@user.username), notice: "You are now following #{@user.display_name}!" }
         format.turbo_stream

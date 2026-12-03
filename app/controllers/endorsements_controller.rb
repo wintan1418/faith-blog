@@ -8,7 +8,7 @@ class EndorsementsController < ApplicationController
 
   def create
     endorsement = current_user.given_endorsements.new(user: @member, skill: params[:skill].to_s)
-    flash.now[:alert] = endorsement.errors.full_messages.to_sentence unless endorsement.save
+    flash.now[:alert] = endorsement.errors.full_messages.to_sentence unless save_toggle(endorsement)
     respond(endorsement.skill.presence || params[:skill].to_s)
   end
 

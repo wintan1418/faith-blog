@@ -4,16 +4,26 @@ require "net/http"
 
 # Shows uploaded pictures to the AI moderator (shrunk first, so it's quick and cheap).
 module ImageModeration
-  MAX_IMAGES = 4
+  # Every picture anything can carry is checked: the most any upload allows
+  # (each model's own limit is the single source of truth for its count).
+  MAX_IMAGES = [ Post::MAX_IMAGES, Message::MAX_IMAGES, PortfolioItem::MAX_IMAGES ].max
+
+  # A picture that should have been checked couldn't be read (storage or
+  # network trouble). Raised only in strict mode so the caller can retry
+  # instead of treating an unchecked picture as safe.
+  class Unreadable < StandardError; end
   MAX_BYTES = 5.megabytes
   VISION_TYPES = %w[image/jpeg image/png image/webp image/gif image/heic image/heif].freeze
 
   module_function
 
   # Ai::Moderation::Result for the pictures, or nil when there's nothing to check.
-  def review(attachments, kind:, context: nil)
+  # strict: true raises Unreadable when any picture could not be read, rather
+  # than quietly leaving it out (and returning nil = "nothing to check" when
+  # none could be read).
+  def review(attachments, kind:, context: nil, strict: false)
     list = Array(attachments).first(MAX_IMAGES)
-    images = list.filter_map { |attachment| payload(attachment) }
+    images = list.filter_map { |attachment| payload(attachment, strict: strict) }
     return nil if images.empty?
 
     names = list.map { |a| a.try(:filename).to_s }.compact_blank.join(", ")
@@ -21,7 +31,7 @@ module ImageModeration
                                   kind: "#{kind} image", images: images)
   end
 
-  def payload(attachment)
+  def payload(attachment, strict: false)
     blob = attachment.try(:blob) || attachment
     return unless blob.is_a?(ActiveStorage::Blob) && blob.image?
 
@@ -34,6 +44,8 @@ module ImageModeration
     end
   rescue StandardError => e
     Rails.logger.warn("[ImageModeration] couldn't read image #{blob&.id}: #{e.class}: #{e.message}")
+    raise Unreadable, "image #{blob&.id}: #{e.class}: #{e.message}" if strict
+
     nil
   end
 

@@ -18,7 +18,8 @@ class RoomsController < ApplicationController
   def join
     membership = current_user.room_memberships.find_or_initialize_by(room: @room)
 
-    if membership.new_record? && membership.save
+    # Already a member (a double tap) counts as joined.
+    if membership.persisted? || save_toggle(membership)
       redirect_to @room, notice: "You've joined #{@room.name}!"
     else
       redirect_to @room, alert: "Unable to join room."

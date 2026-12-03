@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_02_160000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_03_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -1657,7 +1657,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_160000) do
   add_foreign_key "follows", "users", column: "following_id"
   add_foreign_key "game_attempts", "users"
   add_foreign_key "gratitude_entries", "posts", on_delete: :nullify
-  add_foreign_key "gratitude_entries", "users"
+  add_foreign_key "gratitude_entries", "users", on_delete: :cascade
   add_foreign_key "invitations", "users", column: "invited_user_id"
   add_foreign_key "invitations", "users", column: "inviter_id"
   add_foreign_key "likes", "users"
@@ -1682,7 +1682,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_160000) do
   add_foreign_key "pages", "cities", on_delete: :nullify
   add_foreign_key "pages", "users", column: "created_by_id", on_delete: :nullify
   add_foreign_key "pages", "users", column: "verified_by_id", on_delete: :nullify
-  add_foreign_key "pathway_progresses", "users"
+  add_foreign_key "pathway_progresses", "users", on_delete: :cascade
   add_foreign_key "portfolio_items", "users"
   add_foreign_key "post_links", "posts", column: "source_post_id"
   add_foreign_key "post_links", "posts", column: "target_post_id"

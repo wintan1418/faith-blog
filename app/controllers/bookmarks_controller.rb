@@ -11,7 +11,7 @@ class BookmarksController < ApplicationController
   def create
     @bookmark = current_user.bookmarks.find_or_initialize_by(post: @post)
 
-    if @bookmark.save
+    if save_toggle(@bookmark)
       respond_to do |format|
         format.html { redirect_back fallback_location: @post, notice: "Post bookmarked!" }
         format.turbo_stream

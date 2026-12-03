@@ -13,6 +13,20 @@ class MessageModerationJob < ApplicationJob
   discard_on ActiveJob::DeserializationError
 
   STRANGER_MESSAGES_CHECKED = 5 # a stranger's first messages in a chat
+  IMAGE_READ_ATTEMPTS = 5
+
+  # A photo that couldn't be fetched is never treated as safe: try again
+  # with backoff. Once the attempts run out, fall back to the usual
+  # fail-open policy (deliver), but loudly: logged and reported.
+  retry_on ImageModeration::Unreadable, wait: :polynomially_longer, attempts: IMAGE_READ_ATTEMPTS do |job, error|
+    message = job.arguments.first
+    notify = job.arguments.second.is_a?(Hash) ? job.arguments.second.fetch(:notify, true) : true
+    Rails.logger.error("[MessageModerationJob] photos unchecked after #{IMAGE_READ_ATTEMPTS} attempts, " \
+                       "fail-open for message #{message&.id}: #{error.message}")
+    Rails.error.report(error, handled: true, severity: :error,
+                              context: { message_id: message&.id, job: "MessageModerationJob", fail_open: true })
+    message&.notify_recipient if notify && message && !message.deleted? && !message.removed?
+  end
 
   # notify: false when re-checking an edit (the recipient was told already).
   def perform(message, notify: true)
@@ -32,6 +46,8 @@ class MessageModerationJob < ApplicationJob
     else
       message.notify_recipient if notify
     end
+  rescue ImageModeration::Unreadable
+    raise # retried above; never treated as a safe picture
   rescue StandardError => e
     # Fail open: a moderation outage must never swallow people's messages.
     Rails.logger.warn("[MessageModerationJob] fail-open for message #{message&.id}: #{e.class}: #{e.message}")
@@ -44,7 +60,7 @@ class MessageModerationJob < ApplicationJob
     text = if message.body.present? && words_checked?(message)
       Ai::Moderation::Reviewer.call(content: content_for(message), kind: "message", author_context: context_for(message))
     end
-    pictures = (ImageModeration.review(message.images.attachments, kind: "message") if message.has_images?)
+    pictures = (ImageModeration.review(message.images.attachments, kind: "message", strict: true) if message.has_images?)
     ImageModeration.worse(text, pictures) || Ai::Moderation::Result.new(safe: true, severity: "none", categories: [],
                                                                        score: 0.0, summary: "", recommended_action: "allow")
   end

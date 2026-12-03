@@ -11,7 +11,8 @@ class Post < ApplicationRecord
   # Rich text content
   has_rich_text :content
 
-  # Multiple images (up to 5)
+  # Multiple images (up to MAX_IMAGES; ImageModeration checks every one of them)
+  MAX_IMAGES = 5
   has_many_attached :images
 
   # Optional voice note (max ~90s). Duration is stored client-side at
@@ -449,8 +450,8 @@ class Post < ApplicationRecord
   end
 
   def max_images_count
-    if images.attached? && images.count > 5
-      errors.add(:images, "cannot exceed 5 images per post")
+    if images.attached? && images.count > MAX_IMAGES
+      errors.add(:images, "cannot exceed #{MAX_IMAGES} images per post")
     end
   end
 

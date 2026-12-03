@@ -19,7 +19,16 @@ class LikesController < ApplicationController
       @like.reaction_emoji = Like.reaction_emoji(enum)
     end
 
-    if @like.save
+    saved = begin
+      @like.save
+    rescue ActiveRecord::RecordNotUnique
+      # A double tap: the other request made this reaction a moment ago.
+      # Same outcome they asked for, so it's a success (and no second notification).
+      new_reaction = false
+      true
+    end
+
+    if saved
       @likeable.reload
       create_notification if new_reaction
       broadcast_message_reaction(@likeable) if @likeable.is_a?(Message)
