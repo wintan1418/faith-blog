@@ -104,6 +104,10 @@ production:
 
   # Did You Know? (a sourced fact a day), Style Notes, Wanderlist, Around the World
   # (the week ahead, Mondays) and Documentary Club (every evening).
+  brethreign_daily:
+    class: BotWriterJob
+    args: [ "daily" ]
+    schedule: every day at 8am Africa/Lagos
   did_you_know:
     class: BotWriterJob
     args: [ "didyouknow" ]
