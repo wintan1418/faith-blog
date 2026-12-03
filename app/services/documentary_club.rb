@@ -12,7 +12,8 @@ module DocumentaryClub
   OK_RATINGS = [ nil, "G", "PG", "PG-13", "TV-G", "TV-Y", "TV-PG", "TV-14", "NR" ].freeze
   AVOID = /\b(?:murder\w*|kill\w*|serial|crime\w*|criminal\w*|cult\w*|drug\w*|cartel\w*|porn\w*|sex\w*|nud\w*|prison\w*|
              abuse\w*|rape\w*|torture\w*|genocide|holocaust|massacre\w*|terror\w*|suicide|overdose|conspiracy|scam\w*|
-             heist|mafia|gang\w*|executed|death\s+row|horror|paranormal|ghost\w*|occult|witch\w*|satan\w*)\b/ix
+             heist|mafia|gang\w*|executed|death\s+row|horror|paranormal|ghost\w*|occult|witch\w*|satan\w*|
+             nazi\w*|auschwitz|concentration\s+camps?|extermination|slaughter\w*)\b/ix
   LAGOS = "Africa/Lagos"
 
   module_function
@@ -28,7 +29,7 @@ module DocumentaryClub
 
   def pick
     seen = posts.pluck(:title).to_set
-    ids = Bots::Tmdb.discover("movie", genres: GENRE, page: rand(1..8)) + Bots::Tmdb.discover("tv", genres: GENRE, page: rand(1..4))
+    ids = candidates("movie", pages: 5) + candidates("tv", pages: 1)
     ids.shuffle.each do |id, kind|
       t = Bots::Tmdb.details(id, kind)
       return t if suitable?(t) && seen.exclude?(title_for(t))
@@ -36,6 +37,13 @@ module DocumentaryClub
       Rails.logger.warn("[documentary club] #{id}: #{e.class}")
     end
     nil
+  end
+
+  # A random page of well-voted documentaries; page 1 if that page is empty
+  # (TMDB only has a few pages at this vote count, fewer for series).
+  def candidates(kind, pages:)
+    found = Bots::Tmdb.discover(kind, genres: GENRE, page: rand(1..pages))
+    found.presence || Bots::Tmdb.discover(kind, genres: GENRE, page: 1)
   end
 
   def title_for(t) = "#{TITLE_PREFIX}#{t.title}#{" (#{t.year})" if t.year.present?}"
