@@ -25,6 +25,9 @@ class FeedMix
 
   def self.call(...) = new(...).call
 
+  # Whose turn a post takes: a Page's post is the Page speaking, not the member who runs it.
+  def self.author_key(user_id, page_id) = page_id ? "page-#{page_id}" : user_id
+
   def initialize(entries, seed:, fresh_after: nil, keep_order: false)
     @entries = entries
     @seed = seed
