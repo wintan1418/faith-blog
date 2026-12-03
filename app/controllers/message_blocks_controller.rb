@@ -6,7 +6,7 @@ class MessageBlocksController < ApplicationController
   before_action :ensure_not_self
 
   def create
-    current_user.message_blocks.find_or_create_by!(blocked: @user)
+    current_user.message_blocks.find_or_create_once_by!(blocked: @user)
     redirect_back fallback_location: feed_path,
                   notice: "You blocked #{@user.display_name}. You won't see each other's breaths, comments or messages, " \
                           "and they can't follow, connect with or notify you."

@@ -52,6 +52,16 @@ class ApplicationController < ActionController::Base
 
   protected
 
+  # Saves a member's toggle row (bookmark, reshare, room join…). Two quick
+  # taps can both see "not there yet" and race to insert; the second insert
+  # trips the unique index. The row exists either way, which is what they
+  # asked for, so that's a success rather than a 500.
+  def save_toggle(record)
+    record.save
+  rescue ActiveRecord::RecordNotUnique
+    true
+  end
+
   # Devise reads params[:user] as a hash; user=some-string crashed inside it.
   def reject_malformed_devise_params
     value = params[resource_name]

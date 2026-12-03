@@ -9,7 +9,7 @@ class ResharesController < ApplicationController
     thought_input = nested_param(:reshare, :thought).to_s.strip
     @reshare.thought = thought_input if thought_input.present?
 
-    if @reshare.save
+    if save_toggle(@reshare)
       msg = @reshare.with_thought? ? "Reposted with your thought." : "Post reshared!"
       respond_to do |format|
         format.html { redirect_back fallback_location: @post, notice: msg }

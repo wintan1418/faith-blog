@@ -49,6 +49,20 @@ class OrgPagesTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "/p/gracechapel"
   end
 
+  test "page search survives colons, quotes and apostrophes in the query" do
+    sign_in @reader
+    [ "church:lagos", "a:b:c", "Grace:Chapel", %("grace chapel"), "Grace's", "it's:a test", ":t", "?", "%_\\" ].each do |q|
+      get pages_directory_path(q: q)
+      assert_response :success, "pages search 500'd on #{q.inspect}"
+      get search_path(q: q, tab: "pages")
+      assert_response :success, "site search Pages tab 500'd on #{q.inspect}"
+    end
+
+    assert_nothing_raised { PageDirectory.new(@reader).search("church:lagos").to_a }
+    assert_includes PageDirectory.new(@reader).search("\"grace chapel\"").to_a, @page
+    assert_includes PageDirectory.new(@reader).search("gracechapel").to_a, @page
+  end
+
   test "directory: categories, search and near you" do
     sign_in @reader
     @reader.profile.update_columns(city_id: cities(:akure).id)

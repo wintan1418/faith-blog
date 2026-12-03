@@ -56,8 +56,11 @@ class Admin::UsersController < ApplicationController
   end
 
   def destroy
-    @user.destroy
-    redirect_to admin_users_path, notice: "User deleted."
+    if @user.destroy
+      redirect_to admin_users_path, notice: "User deleted."
+    else
+      redirect_to admin_user_path(@user), alert: "Couldn't delete this user: #{@user.errors.full_messages.to_sentence.presence || "please try again"}."
+    end
   end
 
   def suspend

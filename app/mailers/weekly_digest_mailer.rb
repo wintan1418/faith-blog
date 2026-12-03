@@ -42,7 +42,8 @@ class WeeklyDigestMailer < ApplicationMailer
         Post.where(featured: true)
       end
 
-    base.where(status: :published, published_at: @range)
+    digest_visible(base, viewer: user)
+        .where(published_at: @range)
         .where(anonymous: [ false, nil ])
         .order(Arel.sql("(likes_count * 2 + comments_count * 3 + views_count * 0.1) DESC"))
         .limit(5)
@@ -61,8 +62,8 @@ class WeeklyDigestMailer < ApplicationMailer
   # plus their own) — the celebration section.
   def answered_in_circle_for(user)
     circle_ids = user.following.pluck(:id) + [ user.id ]
-    Post.where(user_id: circle_ids, prayer_answered_at: @range)
-        .where(status: :published, anonymous: false)
+    digest_visible(Post.where(user_id: circle_ids, prayer_answered_at: @range), viewer: user)
+        .where(anonymous: false)
         .order(prayer_answered_at: :desc)
         .limit(3)
         .includes(:user)
@@ -76,11 +77,24 @@ class WeeklyDigestMailer < ApplicationMailer
   end
 
   def open_prayers_for(user)
-    user.prayed_for_posts
+    digest_visible(user.prayed_for_posts, viewer: user)
         .where(prayer_status: Post.prayer_statuses[:prayer_pending])
         .order(updated_at: :desc)
         .limit(3)
         .includes(:user)
+  end
+
+  # Posts an email may show: the same bar as the public feed (live AND
+  # moderation-approved, no suspended pages), never from a private room,
+  # never by a suspended member, and never by a member whose profile is
+  # private (other than the recipient's own breaths). An email can be
+  # forwarded, so nothing in it may be more visible than the public site.
+  def digest_visible(scope, viewer:)
+    hidden_authors = Profile.where(public_profile: false).where.not(user_id: viewer.id).select(:user_id)
+    scope.merge(Post.published)
+         .where("posts.room_id IS NULL OR posts.room_id IN (?)", Room.public_rooms.select(:id))
+         .where(user_id: User.where(active: true).select(:id))
+         .where.not(user_id: hidden_authors)
   end
 
   def weekly_subject(breaths_seen, user_breaths)

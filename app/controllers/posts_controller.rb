@@ -222,8 +222,8 @@ class PostsController < ApplicationController
   def join_prayer_chain
     return redirect_back(fallback_location: post_path(@post), alert: "This isn't a prayer request.") unless @post.prayer?
 
-    intercession = current_user.prayer_intercessions.find_or_create_by(post: @post)
-    if intercession.persisted? && @post.user_id != current_user.id
+    intercession = current_user.prayer_intercessions.find_or_create_once_by!(post: @post)
+    if intercession.previously_new_record? && @post.user_id != current_user.id
       Notification.create(user: @post.user, actor: current_user, notifiable: @post, notification_type: :prayer_joined)
     end
 

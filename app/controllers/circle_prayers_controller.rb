@@ -29,7 +29,7 @@ class CirclePrayersController < ApplicationController
     if existing
       existing.destroy
     else
-      @prayer.amens.create!(user: current_user)
+      @prayer.amens.find_or_create_once_by!(user: current_user)
     end
     redirect_to circle_path(@circle)
   end
