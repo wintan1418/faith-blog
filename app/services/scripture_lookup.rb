@@ -10,8 +10,15 @@ require "uri"
 class ScriptureLookup
   ENDPOINT    = "https://bible-api.com"
   TRANSLATION = "kjv"
-  TIMEOUT     = 4
+  # Called while pages render (DM verse cards, scripture pages, the Bible
+  # drawer), so a slow bible-api.com must cost seconds, not a stuck request.
+  TIMEOUT     = 2
   CACHE_TTL   = 7.days
+  # A miss (unknown reference, API down or slow) is remembered briefly so a
+  # conversation full of verse cards doesn't wait on the network for each one
+  # on every page load.
+  MISS_TTL    = 5.minutes
+  MISS        = "none"
 
   REFERENCE_REGEX = /
     \b
@@ -51,18 +58,27 @@ class ScriptureLookup
 
   def self.lookup(reference)
     key = "scripture:#{TRANSLATION}:#{reference.to_s.strip.downcase}"
-    cached = (Rails.cache.read(key) rescue nil)
+    cached = cache_read(key)
+    return nil if cached == MISS
     return cached if cached
 
     text = fetch(reference)
-    if text
-      begin
-        Rails.cache.write(key, text, expires_in: CACHE_TTL)
-      rescue StandardError
-        # Cache backend unavailable — that's fine, just don't memoize.
-      end
-    end
+    cache_write(key, text || MISS, text ? CACHE_TTL : MISS_TTL)
     text
+  end
+
+  # The cache must never take a page down (see solid_cache_failsafe.rb):
+  # any error is a miss / a write we skip.
+  def self.cache_read(key)
+    Rails.cache.read(key)
+  rescue StandardError
+    nil
+  end
+
+  def self.cache_write(key, value, ttl)
+    Rails.cache.write(key, value, expires_in: ttl)
+  rescue StandardError
+    nil
   end
 
   def self.fetch(reference)
