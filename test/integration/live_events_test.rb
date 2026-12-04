@@ -57,7 +57,12 @@ class LiveEventsTest < ActionDispatch::IntegrationTest
     sign_in @member
     get feed_path
     assert_select "a.lv-banner.is-live[href='#{live_event_path(@event)}']"
-    @event.update!(starts_at: 3.hours.from_now, ends_at: 6.hours.from_now)
+    @event.update!(starts_at: 3.hours.from_now, ends_at: 9.hours.from_now)
+    get feed_path
+    assert_select "a.lv-banner:not(.is-live) [data-live-starts-at-value]"
+    get live_event_path(@event)
+    assert_select ".lv-countdown [data-live-target=h]"
+    @event.update!(starts_at: 13.hours.from_now, ends_at: 20.hours.from_now)
     get feed_path
     assert_select "a.lv-banner", 0
   end

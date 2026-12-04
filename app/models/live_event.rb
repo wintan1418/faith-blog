@@ -11,8 +11,8 @@ class LiveEvent < ApplicationRecord
   validates :title, :slug, :starts_at, :ends_at, presence: true
   validates :slug, uniqueness: true, format: { with: /\A[a-z0-9-]+\z/ }
 
-  # Shown in the feed from an hour before it starts until it ends.
-  scope :showing, -> { where(starts_at: ..1.hour.from_now, ends_at: Time.current..).order(:starts_at) }
+  # Shown in the feed (with a countdown) from 12 hours before it starts until it ends.
+  scope :showing, -> { where(starts_at: ..12.hours.from_now, ends_at: Time.current..).order(:starts_at) }
 
   def self.current = showing.first
 

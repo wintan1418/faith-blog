@@ -4,10 +4,14 @@ import { Controller } from "@hotwired/stimulus"
 // count the characters left in an update, and, for guests who can't hold a
 // live connection, refresh the wall every few seconds while the tab is open.
 export default class extends Controller {
-  static targets = ["input", "left", "toast"]
-  static values = { url: String, title: String, max: Number, poll: Number, src: String }
+  static targets = ["input", "left", "toast", "h", "m", "s", "clock"]
+  static values = { url: String, title: String, max: Number, poll: Number, src: String, startsAt: String, compact: Boolean }
 
   connect() {
+    if (this.startsAtValue) {
+      this.tick()
+      this.clock = setInterval(() => this.tick(), 1000)
+    }
     if (this.pollValue > 0 && this.srcValue) {
       this.timer = setInterval(() => this.refresh(), this.pollValue * 1000)
     }
@@ -15,7 +19,26 @@ export default class extends Controller {
 
   disconnect() {
     clearInterval(this.timer)
+    clearInterval(this.clock)
     clearTimeout(this.toastTimer)
+  }
+
+  // Countdown to the start; at zero the page reloads into its LIVE state.
+  tick() {
+    const ms = new Date(this.startsAtValue) - Date.now()
+    if (ms <= 0) {
+      clearInterval(this.clock)
+      if (this.compactValue) { if (this.hasClockTarget) this.clockTarget.textContent = "Starting" }
+      else setTimeout(() => window.location.reload(), 1500)
+      return
+    }
+    const t = Math.floor(ms / 1000)
+    const h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), s = t % 60
+    const pad = n => String(n).padStart(2, "0")
+    if (this.hasHTarget) this.hTarget.textContent = pad(h)
+    if (this.hasMTarget) this.mTarget.textContent = pad(m)
+    if (this.hasSTarget) this.sTarget.textContent = pad(s)
+    if (this.hasClockTarget) this.clockTarget.textContent = h > 0 ? `In ${h}h ${pad(m)}m` : `In ${m}:${pad(s)}`
   }
 
   refresh() {

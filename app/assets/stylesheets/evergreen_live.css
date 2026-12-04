@@ -102,3 +102,12 @@ html.theme-dark .lv-tag.is-prayer { color: #6ff0bd; }
 html body .lv-hero h1.lv-title { color: #fffdf7 !important; }
 html body .lv-hero p.lv-tagline, html body .lv-hero .lv-counts span { color: rgba(245, 241, 230, .82) !important; }
 html body .lv-hero .lv-counts strong { color: #3cdb9d !important; }
+/* Countdown to the start. */
+.lv-countdown { display: flex; gap: 10px; margin: 2px 0; }
+.lv-cd-cell { display: flex; flex-direction: column; align-items: center; min-width: 72px; padding: 10px 8px 8px; border-radius: 16px;
+  background: rgba(245, 241, 230, .08); border: 1px solid rgba(212, 175, 89, .35); }
+html body .lv-cd-cell strong { font-size: 30px; line-height: 1; font-weight: 800; color: #f1d48c !important; font-variant-numeric: tabular-nums; }
+html body .lv-cd-cell small { margin-top: 4px; font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: rgba(245, 241, 230, .7) !important; }
+html body .lv-hero p.lv-status { color: #f5f1e6 !important; }
+html body .lv-hero p.lv-status.is-live { color: #fff !important; }
+html body .lv-hero p.lv-status.is-soon { color: #f1d48c !important; }
