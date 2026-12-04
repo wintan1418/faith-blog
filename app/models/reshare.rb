@@ -16,8 +16,10 @@ class Reshare < ApplicationRecord
 
   private
 
+  # Your own breaths can't be reposted. A Page's post is the Page speaking, so
+  # the person who runs the Page (or its bots) can still repost it.
   def cannot_reshare_own_post
-    errors.add(:base, "You cannot reshare your own post") if user_id == post.user_id
+    errors.add(:base, "You cannot reshare your own post") if user_id == post.user_id && post.page_id.nil?
   end
 
   def create_notification

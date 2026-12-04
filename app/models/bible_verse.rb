@@ -35,7 +35,7 @@ class BibleVerse < ApplicationRecord
     pool = active.ordered.to_a
     return nil if pool.empty?
 
-    pool[Date.current.yday % pool.size]
+    pool[LagosDay.today.yday % pool.size]
   end
 
   # An active verse has a scripture page (/scripture/<slug>) in the sitemap.
