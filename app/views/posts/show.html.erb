@@ -148,47 +148,7 @@
           <% if @post.allow_comments? %>
             <% if user_signed_in? %>
               <div class="post-conversation-composer" data-controller="composer">
-                <%= form_with model: [@post, @new_comment], id: "comment_form", class: "composer-form",
-                              data: { controller: "pristine-field" } do |f| %>
-                  <% if current_user.profile&.avatar&.attached? %>
-                    <%= image_tag avatar_src(current_user.profile), class: "composer-avatar object-cover" %>
-                  <% else %>
-                    <span class="composer-avatar"><%= current_user.username.first.upcase %></span>
-                  <% end %>
-                  <div class="composer-body">
-                    <div class="composer-collapsed" data-composer-target="collapsed" data-action="click->composer#expand">
-                      Share encouragement, wisdom, or a prayer…
-                    </div>
-                    <div class="composer-expanded hidden" data-composer-target="expanded">
-                      <div data-controller="emoji-picker">
-                        <%= f.rich_text_area :content,
-                            class: "composer-input",
-                            placeholder: "Share encouragement, wisdom, or a prayer…",
-                            data: { controller: "mentions", emoji_picker_target: "editor" } %>
-                        <div class="composer-toolbar">
-                          <button type="button"
-                                  data-emoji-picker-target="button"
-                                  data-action="click->emoji-picker#toggle"
-                                  class="composer-tool"
-                                  title="Add emoji">
-                            <%= render_icon("smile", classes: "h-4 w-4") %>
-                          </button>
-                          <%= render "gifs/picker", scope: "comment", button_class: "composer-tool" %>
-                          <div class="composer-spacer"></div>
-                          <button type="button"
-                                  data-action="click->composer#collapse"
-                                  class="fc-btn">Cancel</button>
-                          <%= f.submit "Post", class: "fc-btn fc-btn-primary" %>
-                        </div>
-                        <div class="relative">
-                          <div data-emoji-picker-target="picker" class="hidden absolute right-0 z-50 mt-2">
-                            <emoji-picker style="width: 320px; height: 360px;"></emoji-picker>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                <% end %>
+                <%= render "comments/form", post: @post, comment: @new_comment %>
               </div>
             <% else %>
               <div class="post-conversation-empty">

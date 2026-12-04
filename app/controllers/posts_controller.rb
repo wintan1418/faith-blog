@@ -206,7 +206,7 @@ class PostsController < ApplicationController
 
   def inline_thread
     comments = @post.comments.root_comments.active.visible_for(current_user)
-                    .includes(:user, :replies).order(created_at: :desc).limit(3)
+                    .includes(:user, :replies, likes: :user).order(created_at: :desc).limit(3)
     render partial: "posts/inline_thread",
            locals: { post: @post, comments: comments, new_comment: Comment.new },
            layout: false

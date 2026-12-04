@@ -63,8 +63,10 @@
         <% end %>
       <% end %>
 
+      <div class="fc-inline-comment-actions">
+        <%= render "comments/reaction", comment: comment %>
+
       <% if user_signed_in? && post.allow_comments? %>
-        <div class="fc-inline-comment-actions">
           <button type="button"
                   class="fc-inline-comment-replybtn"
                   data-action="click->reply-toggle#toggle">
@@ -97,13 +99,15 @@
               </div>
             </div>
           <% end %>
-        </div>
+      <% end %>
+      </div>
 
+      <% if user_signed_in? && post.allow_comments? %>
         <div class="fc-inline-comment-replyform hidden" data-reply-toggle-target="form">
           <%= form_with url: reply_post_comment_path(post, comment),
               scope: :comment,
               class: "fc-inline-reply is-nested",
-              data: { turbo_frame: dom_id(post, :thread) } do |f| %>
+              data: brotherly_comment_data.merge(turbo_frame: dom_id(post, :thread)) do |f| %>
             <% if current_user.profile&.avatar&.attached? %>
               <%= image_tag avatar_src(current_user.profile), class: "fc-avatar object-cover" %>
             <% else %>
@@ -143,9 +147,11 @@
                           data-action="click->bible-drawer#open">
                     <%= render_icon("bookopen", classes: "h-4 w-4") %>
                   </button>
+                  <%= render "comments/brotherly_button" %>
                 </div>
                 <%= f.submit "Reply", class: "fc-btn fc-btn-primary fc-inline-reply-submit" %>
               </div>
+              <%= render "comments/assistant_panel" %>
             </div>
           <% end %>
         </div>
