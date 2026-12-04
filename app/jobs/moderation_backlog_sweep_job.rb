@@ -9,10 +9,15 @@
 # legacy posts, stuck hidden in :pending_review) and never surface on the
 # moderation board.
 #
-# This sweep re-enqueues the gate for both cases. AiModerationGateJob is
-# idempotent (it no-ops once a review is settled) and fail-open (an
-# unavailable AI provider releases rather than holds), so re-running it can
-# only move posts forward.
+# This sweep re-enqueues the gate for posts the AI has never looked at.
+# AiModerationGateJob is idempotent (it no-ops once a review is settled) and
+# fail-open (an unavailable AI provider releases rather than holds), so
+# re-running it can only move posts forward.
+#
+# A post the AI already reviewed is never re-enqueued, even when it is still
+# held with its review pending: that one waits for a moderator, and asking
+# the AI again every run (every 5 minutes, forever) only burned AI calls.
+# Anything older than WINDOW is left to the admin board's "stuck" list.
 class ModerationBacklogSweepJob < ApplicationJob
   queue_as :moderation
 
@@ -20,15 +25,11 @@ class ModerationBacklogSweepJob < ApplicationJob
   WINDOW = 7.days # don't trawl all of history for unclassified legacy posts
 
   def perform
-    ids = Post.where(status: :published, moderation_status: :pending_review)
-              .where(created_at: ..GRACE.ago)
-              .pluck(:id)
-
-    ids |= Post.where(status: :published)
-               .where(created_at: WINDOW.ago..GRACE.ago)
-               .where.missing(:ai_moderation_review)
-               .pluck(:id)
-
-    ids.each { |id| AiModerationGateJob.perform_later(id) }
+    # Live or held, the same rule: published in the window, never reviewed.
+    Post.where(status: :published)
+        .where(created_at: WINDOW.ago..GRACE.ago)
+        .where.missing(:ai_moderation_review)
+        .pluck(:id)
+        .each { |id| AiModerationGateJob.perform_later(id) }
   end
 end

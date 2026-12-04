@@ -10,7 +10,7 @@
 # twice: delivered_at is claimed first, and members who already have the
 # alert are skipped.
 class FeedbackCampaignDeliveryJob < ApplicationJob
-  queue_as :bulk
+  queue_as :fanout
   limits_concurrency to: 1, key: ->(campaign_id, *) { "feedback-campaign-#{campaign_id}" }, duration: 30.minutes
   discard_on ActiveJob::DeserializationError
 

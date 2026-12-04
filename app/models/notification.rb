@@ -183,6 +183,8 @@ class Notification < ApplicationRecord
         "#{e.("🛡 ")}A picture on your page “#{notifiable.name}” was removed because it breaks our community guidelines. Please choose another."
       elsif notifiable.is_a?(PortfolioItem)
         "#{e.("🛡 ")}“#{notifiable.title.to_s.truncate(40)}” was hidden from your portfolio because it breaks our community guidelines. Edit it or remove it."
+      elsif notifiable.is_a?(Comment)
+        "#{e.("🛡 ")}Your comment was hidden because it appears to break our community guidelines."
       else
         "#{e.("🛡 ")}Your profile photo was removed because it breaks our community guidelines. Please choose another."
       end
@@ -273,6 +275,8 @@ class Notification < ApplicationRecord
         Rails.application.routes.url_helpers.manage_org_page_path(notifiable)
       elsif notifiable.is_a?(PortfolioItem)
         Rails.application.routes.url_helpers.edit_settings_portfolio_item_path(notifiable)
+      elsif notifiable.is_a?(Comment)
+        notifiable.post ? Rails.application.routes.url_helpers.post_path(notifiable.post) : Rails.application.routes.url_helpers.notifications_path
       else
         Rails.application.routes.url_helpers.edit_settings_profile_path
       end

@@ -6,7 +6,7 @@
 # ScriptureInsight::CAP pages exist. Never retried; a failure is counted by
 # FeatureFailure and the page simply waits for the next batch.
 class ScriptureInsightJob < ApplicationJob
-  queue_as :bulk
+  queue_as :ai
   limits_concurrency to: 1, key: ->(slug, *) { "scripture-insight-#{slug}" }, duration: 5.minutes
 
   def perform(slug, force = false)

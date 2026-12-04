@@ -5,7 +5,7 @@
 # One a day at most (last_reminded_on is claimed before the alert is made),
 # and nobody who hasn't been on Brethreign for 30 days.
 class BibleReminderJob < ApplicationJob
-  queue_as :bulk
+  queue_as :fanout
   limits_concurrency to: 1, key: ->(*) { "bible-reminders" }, duration: 15.minutes
 
   INACTIVE_AFTER = 30.days

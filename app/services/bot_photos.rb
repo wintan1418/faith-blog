@@ -38,5 +38,5 @@ module BotPhotos
     end
   end
 
-  def download(url) = URI.parse(url).open("User-Agent" => USER_AGENT, read_timeout: 15)
+  def download(url) = URI.parse(url).open("User-Agent" => USER_AGENT, open_timeout: 5, read_timeout: 15)
 end

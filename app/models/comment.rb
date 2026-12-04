@@ -184,8 +184,11 @@ class Comment < ApplicationRecord
     process_mentions!(user) if user.present?
   end
 
+  # Publish-first AI gate: may hide the comment after the fact. The short wait
+  # lets the request finish sending its alerts first, so a removal can take
+  # them all back.
   def enqueue_ai_moderation_review
-    AiModerationReviewJob.perform_later(self)
+    CommentModerationGateJob.set(wait: CommentModerationGateJob::DELAY).perform_later(id)
   end
 
   def award_seeds

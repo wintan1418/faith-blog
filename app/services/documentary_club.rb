@@ -69,7 +69,7 @@ module DocumentaryClub
   end
 
   def attach_poster(post, t)
-    io = URI.parse(t.poster_url).open(read_timeout: 10)
+    io = URI.parse(t.poster_url).open(open_timeout: 5, read_timeout: 15)
     post.images.attach(io: io, filename: "poster.jpg", content_type: "image/jpeg")
   rescue StandardError => e
     Rails.logger.warn("[documentary club] poster: #{e.class}")

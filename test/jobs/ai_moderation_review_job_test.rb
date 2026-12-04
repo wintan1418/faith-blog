@@ -76,12 +76,12 @@ class AiModerationReviewJobTest < ActiveJob::TestCase
     assert_equal 1, user.risk_profile.flagged_reviews_count
   end
 
-  test "comment creation enqueues a review" do
+  test "comment creation enqueues the comment gate" do
     user = make_user
     post = make_post(author: user)
     perform_enqueued_jobs # drain post review
 
-    assert_enqueued_with(job: AiModerationReviewJob) do
+    assert_enqueued_with(job: CommentModerationGateJob) do
       Comment.create!(user: user, post: post, content: "First comment.")
     end
   end

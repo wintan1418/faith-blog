@@ -12,6 +12,7 @@ module AppleSignInTokens
 
   TOKEN_URL  = URI("https://appleid.apple.com/auth/token")
   REVOKE_URL = URI("https://appleid.apple.com/auth/revoke")
+  TIMEOUT = 5 # seconds each way; callers (token exchange at sign-in, revoke job) handle Error
 
   module_function
 
@@ -46,7 +47,10 @@ module AppleSignInTokens
   end
 
   def post(url, params)
-    response = Net::HTTP.post_form(url, params.merge(client_id: client_id, client_secret: client_secret))
+    request = Net::HTTP::Post.new(url)
+    request.set_form_data(params.merge(client_id: client_id, client_secret: client_secret))
+    response = Net::HTTP.start(url.host, url.port, use_ssl: url.scheme == "https",
+                               open_timeout: TIMEOUT, read_timeout: TIMEOUT) { |http| http.request(request) }
     raise Error, "Apple #{url.path}: #{response.code} #{response.body.to_s.first(200)}" unless response.is_a?(Net::HTTPSuccess)
 
     response.body.present? ? JSON.parse(response.body) : {}

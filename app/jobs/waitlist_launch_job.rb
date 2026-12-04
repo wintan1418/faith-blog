@@ -4,7 +4,7 @@
 # Each person is emailed once per platform (ios_notified_at / android_notified_at),
 # so running it again only reaches people who joined since.
 class WaitlistLaunchJob < ApplicationJob
-  queue_as :default
+  queue_as :fanout
 
   def perform(platform)
     platform = platform.to_s

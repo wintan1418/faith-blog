@@ -7,12 +7,15 @@ require "test_helper"
 class JobQueuesTest < ActiveSupport::TestCase
   EXPECTED = {
     "realtime"   => %w[PushNotificationJob MessageModerationJob],
-    "moderation" => %w[AiModerationGateJob AiModerationReviewJob AvatarModerationJob PortfolioModerationJob ModerationBacklogSweepJob],
-    "default"    => %w[BadgeCheckJob WelcomeNoteJob ErrorAlertJob AppleTokenRevokeJob ScheduledPostPublisherJob SiteHealthCheckJob OfficeReplyJob
-                       IndexNowFlushJob SearchConsoleRefreshJob SeriesPartAlertJob],
-    "bulk"       => %w[WeeklyDigestFanoutJob BroadcastFanoutJob BotsRefreshJob BibleQuizWarmPoolJob BibleQuizTopUpJob
-                       AnalyticsCleanupJob AccountSecurityCleanupJob BreathFanoutJob BirthdayNotificationsJob AppUpdateReminderJob
-                       SearchIndexingNightlyJob ScriptureInsightJob BibleReminderJob ChapterPrayerJob FeedbackCampaignDeliveryJob]
+    "moderation" => %w[AiModerationGateJob AiModerationReviewJob AvatarModerationJob PortfolioModerationJob ModerationBacklogSweepJob
+                       CommentModerationGateJob],
+    "default"    => %w[BadgeCheckJob WelcomeNoteJob ErrorAlertJob AppleTokenRevokeJob ScheduledPostPublisherJob SiteHealthCheckJob
+                       IndexNowFlushJob SearchConsoleRefreshJob],
+    "fanout"     => %w[WeeklyDigestFanoutJob BroadcastFanoutJob BreathFanoutJob BirthdayNotificationsJob AppUpdateReminderJob
+                       BibleReminderJob FeedbackCampaignDeliveryJob SeriesPartAlertJob WaitlistLaunchJob],
+    "assistant"  => %w[OfficeReplyJob],
+    "ai"         => %w[BotWriterJob BotsRefreshJob DailyPicksJob ScreenScoutJob BibleQuizTopUpJob ChapterPrayerJob ScriptureInsightJob],
+    "bulk"       => %w[BibleQuizWarmPoolJob AnalyticsCleanupJob AccountSecurityCleanupJob SearchIndexingNightlyJob]
   }.freeze
 
   def polled_queues
@@ -48,6 +51,19 @@ class JobQueuesTest < ActiveSupport::TestCase
     # Recurring "command:" tasks run as SolidQueue::RecurringJob. Unpolled, the
     # hourly finished-jobs cleanup sat unrun from 19 Nov (254 waiting).
     assert_includes queues, SolidQueue::RecurringJob.new.queue_name
+  end
+
+  test "slow AI work and fan-outs each have their own threads" do
+    workers = ActiveSupport::ConfigurationFile.parse(Rails.root.join("config/queue.yml")).fetch("production").fetch("workers")
+    block = ->(queue) { workers.find { |w| Array(w["queues"]).include?(queue) } }
+
+    assert_not_equal block.("ai"), block.("fanout"), "bots and fan-outs share a worker"
+    assert_not_equal block.("ai"), block.("default")
+    assert_not_equal block.("assistant"), block.("default"), "Office replies hold up the default queue"
+    assert_equal "assistant", Array(block.("ai")["queues"]).first, "a member's Office reply should go before bot work"
+    assert_operator block.("ai")["threads"], :>=, 2
+    assert_operator block.("fanout")["threads"], :>=, 2
+    assert_operator workers.sum { |w| w["threads"].to_i }, :<=, 16, "too many job threads for one server"
   end
 
   test "recurring tasks use their job's own queue" do

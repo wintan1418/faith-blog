@@ -7,6 +7,7 @@ class AppleIdentityToken
 
   ISSUER = "https://appleid.apple.com"
   KEYS_URL = URI("https://appleid.apple.com/auth/keys")
+  KEYS_TIMEOUT = 5
 
   def self.audiences
     [ ENV.fetch("APPLE_BUNDLE_ID", "com.brethreign.app"), ENV["APPLE_SERVICES_ID"] ].compact_blank
@@ -27,7 +28,10 @@ class AppleIdentityToken
   def self.jwks(options = {})
     Rails.cache.delete("apple_auth_keys") if options[:kid_not_found]
     keys = Rails.cache.fetch("apple_auth_keys", expires_in: 12.hours) do
-      JSON.parse(Net::HTTP.get(KEYS_URL))
+      # Sign in with Apple waits on this (once per 12 hours): 5s each way at most.
+      response = Net::HTTP.start(KEYS_URL.host, KEYS_URL.port, use_ssl: true,
+                                 open_timeout: KEYS_TIMEOUT, read_timeout: KEYS_TIMEOUT) { |http| http.get(KEYS_URL.request_uri) }
+      JSON.parse(response.body)
     end
     JWT::JWK::Set.new(keys)
   end

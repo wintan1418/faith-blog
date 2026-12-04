@@ -36,8 +36,6 @@ class PostsController < ApplicationController
 
     @share_sharer = capture_share_ref
     @post.record_view!(viewer_key) unless current_user == @post.user
-    @comments = @post.comments.root_comments.active.visible_for(current_user)
-                     .includes(:user, :replies, likes: :user).oldest_first
     @new_comment = Comment.new
   end
 

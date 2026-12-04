@@ -7,8 +7,11 @@
   same chain with an @mention. The newest replies show; older ones fold behind
   "View earlier replies".
 
-  Locals: comment, post
+  Locals: comment, post, thread_page (optional: a CommentThreadPage with the
+  replies and the viewer's reactions already loaded; without it, they're
+  queried here, which is fine for a single comment)
 %>
+<% thread_page = local_assigns[:thread_page] %>
 <% is_reply = comment.reply? %>
 <% if comment.held_for_review? && !comment.visible_to?(current_user) %>
   <div class="cm cm--held <%= 'cm--reply' if is_reply %>" id="<%= dom_id(comment) %>">
@@ -22,7 +25,10 @@
   # (they still see their own name; only the super admin sees it otherwise).
   masked = post.anonymous? && comment.user_id == post.user_id &&
            !(user_signed_in? && (current_user.id == comment.user_id || current_user.can_unmask_anonymous?))
-  replies = is_reply ? [] : comment.thread_replies.active.visible_for(current_user).includes(:user, likes: :user).oldest_first.to_a
+  replies = if is_reply then []
+            elsif thread_page then thread_page.replies_for(comment)
+            else comment.thread_replies.active.visible_for(current_user).includes(:user, likes: :user).oldest_first.to_a
+            end
   shown_replies = 2
   folded = [ replies.size - shown_replies, 0 ].max
 %>
@@ -130,7 +136,7 @@
 
       <% unless comment.deleted? %>
         <div class="cm-actions">
-          <%= render "comments/reaction", comment: comment %>
+          <%= render "comments/reaction", comment: comment, thread_page: thread_page %>
           <% if user_signed_in? && post.allow_comments? %>
             <span class="cm-sep" aria-hidden="true">·</span>
             <button type="button" class="cm-action" data-action="click->reply-toggle#toggle">Reply</button>
@@ -190,7 +196,7 @@
           <% end %>
           <% replies.each_with_index do |reply, index| %>
             <div class="cm-thread-item<%= ' hidden' if index < folded %>"<%= ' data-cm-thread-target="older"'.html_safe if index < folded %>>
-              <%= render "comments/comment", comment: reply, post: post %>
+              <%= render "comments/comment", comment: reply, post: post, thread_page: thread_page %>
             </div>
           <% end %>
         </div>

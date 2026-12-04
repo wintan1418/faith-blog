@@ -77,4 +77,24 @@ class ModerationBacklogSweepJobTest < ActiveSupport::TestCase
 
     assert stale.reload.moderation_approved?
   end
+
+  test "a held post the AI already reviewed waits for a moderator, not another AI call" do
+    user = make_user
+    held = pending_post(user, created_at: 30.minutes.ago)
+    AiModerationReview.create!(reviewable: held, user: user, status: :pending,
+                               severity: "medium", recommended_action: "require_review",
+                               categories: [ "harassment" ], score: 0.6, reviewed_at: 20.minutes.ago)
+
+    assert_no_enqueued_jobs only: AiModerationGateJob do
+      ModerationBacklogSweepJob.perform_now
+    end
+  end
+
+  test "held posts older than the window are left to the admin board" do
+    pending_post(make_user, created_at: ModerationBacklogSweepJob::WINDOW.ago - 1.day)
+
+    assert_no_enqueued_jobs only: AiModerationGateJob do
+      ModerationBacklogSweepJob.perform_now
+    end
+  end
 end

@@ -17,6 +17,7 @@ module SignupGuard
   TOKEN_TTL      = 1.day
   REASONS = %w[honeypot missing_or_expired_token too_fast turnstile].freeze
   TURNSTILE_VERIFY_URL = URI("https://challenges.cloudflare.com/turnstile/v0/siteverify")
+  TURNSTILE_TIMEOUT = 3
 
   module_function
 
@@ -49,8 +50,11 @@ module SignupGuard
   def turnstile_passed?(token, remote_ip)
     return false if token.blank?
 
-    response = Net::HTTP.post_form(TURNSTILE_VERIFY_URL,
-                                   "secret" => turnstile_secret_key, "response" => token.to_s, "remoteip" => remote_ip.to_s)
+    # Sign-up waits on this: 3s each way at most, then fail open below.
+    request = Net::HTTP::Post.new(TURNSTILE_VERIFY_URL)
+    request.set_form_data("secret" => turnstile_secret_key, "response" => token.to_s, "remoteip" => remote_ip.to_s)
+    response = Net::HTTP.start(TURNSTILE_VERIFY_URL.host, TURNSTILE_VERIFY_URL.port, use_ssl: true,
+                               open_timeout: TURNSTILE_TIMEOUT, read_timeout: TURNSTILE_TIMEOUT) { |http| http.request(request) }
     JSON.parse(response.body)["success"] == true
   rescue StandardError => e
     # Cloudflare unreachable: don't lock real people out — the honeypot, fill
