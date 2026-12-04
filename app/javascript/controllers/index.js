@@ -166,6 +166,9 @@ application.register("invite-flyer", InviteFlyerController)
 import InviteLinkController from "./invite_link_controller"
 application.register("invite-link", InviteLinkController)
 
+import JoinsFilterController from "./joins_filter_controller"
+application.register("joins-filter", JoinsFilterController)
+
 import LandingController from "./landing_controller"
 application.register("landing", LandingController)
 

@@ -1,4 +1,4 @@
-<%# One "by …" list with bars. Locals: title, rows ([[label, count], …]), total %>
+<%# One "by …" list with bars; each row filters the members list. Locals: title, key, rows ([[label, count], …]), total %>
 <section class="jn-card">
   <h2 class="jn-h2"><%= title %></h2>
   <% if rows.empty? %>
@@ -8,9 +8,12 @@
       <% rows.each do |label, count| %>
         <% pct = total.zero? ? 0 : (count * 100.0 / total) %>
         <li>
-          <span class="jn-label"><%= label %></span>
-          <span class="jn-track" aria-hidden="true"><span style="width: <%= pct.round(1) %>%"></span></span>
-          <span class="jn-num"><%= count %> <small><%= pct.round %>%</small></span>
+          <button type="button" class="jn-bar" data-joins-filter-target="bar" data-key="<%= key %>" data-value="<%= label %>"
+                  data-action="joins-filter#pick" aria-pressed="false" title="Show members: <%= label %>">
+            <span class="jn-label"><%= label %></span>
+            <span class="jn-track" aria-hidden="true"><span style="width: <%= pct.round(1) %>%"></span></span>
+            <span class="jn-num"><%= count %> <small><%= pct.round %>%</small></span>
+          </button>
         </li>
       <% end %>
     </ol>
