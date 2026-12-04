@@ -9,11 +9,18 @@
     <div class="lv-hero-inner">
       <p class="lv-status is-<%= status %>">
         <% if status == :live %><span class="lv-dot" aria-hidden="true"></span> Live now
-        <% elsif status == :soon %>Starts <%= @event.starts_at.in_time_zone(LagosDay::ZONE).strftime("%-l:%M %P") %> (Lagos)
+        <% elsif status == :soon %>Starts <%= @event.starts_at.in_time_zone(LagosDay::ZONE).strftime("%-l:%M %P") %> Lagos time
         <% else %>Ended · the night in moments<% end %>
       </p>
       <h1 class="lv-title"><%= @event.title %></h1>
       <% if @event.tagline.present? %><p class="lv-tagline"><%= @event.tagline %></p><% end %>
+      <% if status == :soon %>
+        <div class="lv-countdown" data-controller="live" data-live-starts-at-value="<%= @event.starts_at.iso8601 %>" aria-label="Time until it starts">
+          <% [ %w[h hours], %w[m minutes], %w[s seconds] ].each do |unit, label| %>
+            <span class="lv-cd-cell"><strong data-live-target="<%= unit %>">--</strong><small><%= label %></small></span>
+          <% end %>
+        </div>
+      <% end %>
       <%= render "live_events/counts", event: @event %>
 
       <div class="lv-hero-actions" data-controller="live" data-live-url-value="<%= share_url %>" data-live-title-value="<%= @event.title %> is live on Brethreign">
