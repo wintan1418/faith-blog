@@ -125,3 +125,35 @@ html body .lv-hero p.lv-status.is-soon { color: #f1d48c !important; }
 .lv-guest-composer .lv-send { display: inline-flex; align-items: center; }
 .lv-join-note { margin: -4px 0 0; font-size: 13px; color: var(--fc-muted, #5d6b64); text-align: center; }
 .lv-join-note a { font-weight: 700; color: #0d6a4b; }
+/* Cheers: tap an emoji and it floats up everyone's screen. */
+.lv-burst { position: fixed; inset: 0; pointer-events: none; z-index: 60; overflow: hidden; }
+.lv-float { position: absolute; bottom: 90px; font-size: 38px; animation: lv-rise 2.5s ease-out forwards; }
+@keyframes lv-rise {
+  0% { transform: translate(0, 0) scale(.6); opacity: 0; }
+  12% { opacity: 1; transform: translate(0, -40px) scale(1.15); }
+  100% { transform: translate(var(--lv-drift, 0), -70vh) scale(.9); opacity: 0; }
+}
+.lv-cheers { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px; border-radius: 20px;
+  background: var(--fc-card, #fffdf7); border: 1px solid var(--fc-line, #e2dccd); }
+.lv-cheer-btns { display: flex; gap: 10px; }
+.lv-cheer { width: 60px; height: 60px; border-radius: 50%; font-size: 30px; cursor: pointer; border: 1.5px solid var(--fc-line, #e2dccd);
+  background: var(--fc-bg, #f5f1e6); transition: transform .12s ease; -webkit-tap-highlight-color: transparent; }
+.lv-cheer:hover { transform: scale(1.08); }
+.lv-cheer.is-pop { animation: lv-pop .3s ease; }
+@keyframes lv-pop { 50% { transform: scale(1.3); } }
+.lv-cheer-count { margin: 0; font-size: 13.5px; color: var(--fc-muted, #5d6b64); }
+.lv-cheer-count strong { color: #0d6a4b; font-size: 16px; }
+html.theme-dark .lv-cheer-count strong { color: #3cdb9d; }
+
+.lv-invite { display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 20px;
+  background: linear-gradient(150deg, rgba(60, 219, 157, .14), rgba(212, 175, 89, .12)); border: 1px solid rgba(13, 106, 75, .22); }
+.lv-invite-head { display: flex; flex-direction: column; gap: 3px; }
+.lv-invite-head strong { font-size: 17px; color: var(--fc-ink, #14201b); }
+.lv-invite-head span { font-size: 13.5px; color: var(--fc-muted, #5d6b64); }
+.lv-invite-btns { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.lv-inv { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 16px; border-radius: 999px; cursor: pointer; font: inherit;
+  font-weight: 800; font-size: 14px; text-decoration: none; border: 1px solid var(--fc-line, #e2dccd); background: var(--fc-card, #fffdf7); color: var(--fc-ink, #14201b); }
+.lv-inv.is-wa { background: #25d366; border-color: #25d366; color: #07120d; }
+.lv-inv.is-x { background: #0f1419; border-color: #0f1419; color: #fff; }
+.lv-invite .lv-toast { color: #0d6a4b; font-weight: 700; }
+@media (prefers-reduced-motion: reduce) { .lv-float { animation-duration: .01s; } .lv-cheer.is-pop { animation: none; } }

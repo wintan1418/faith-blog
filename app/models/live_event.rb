@@ -48,6 +48,16 @@ class LiveEvent < ApplicationRecord
 
   def host_updates = wall.joins(:user).where(users: { role: User.roles.slice("admin", "super_admin").values })
 
+  CHEERS = %w[🙌 🔥 🙏 ❤️].freeze
+
+  # Everyone watching sees the emoji float up and the total tick over.
+  def cheer!(emoji)
+    LiveEvent.update_counters(id, cheers_count: 1)
+    Turbo::StreamsChannel.broadcast_append_to(self, :wall, target: "live_burst", partial: "live_events/float", locals: { emoji: emoji })
+    Turbo::StreamsChannel.broadcast_update_to(self, :wall, target: ActionView::RecordIdentifier.dom_id(self, :cheers),
+                                                           html: ActiveSupport::NumberHelper.number_to_delimited(reload.cheers_count))
+  end
+
   def broadcast_counts
     Turbo::StreamsChannel.broadcast_replace_to(self, :wall, target: ActionView::RecordIdentifier.dom_id(self, :counts),
                                                            partial: "live_events/counts", locals: { event: self })

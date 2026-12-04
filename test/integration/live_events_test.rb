@@ -90,6 +90,24 @@ class LiveEventsTest < ActionDispatch::IntegrationTest
     assert_select "iframe[src*='live_stream?channel=UCGRJJLexzrDWInPOycF89DQ']"
     assert_not @event.update(youtube_video_id: "bad id\"><script>")
   end
+
+  test "anyone can cheer; the count goes up and odd emoji fall back to the first" do
+    post live_event_cheer_path(@event), params: { emoji: "🔥" }
+    assert_response :no_content
+    sign_in @member
+    post live_event_cheer_path(@event), params: { emoji: "<script>" }
+    assert_equal 2, @event.reload.cheers_count
+    get live_event_path(@event)
+    assert_select ".lv-cheer", 4
+    assert_select "##{ActionView::RecordIdentifier.dom_id(@event, :cheers)}", "2"
+  end
+
+  test "the invite card carries who invited" do
+    sign_in @member
+    get live_event_path(@event)
+    assert_select "a.lv-inv.is-wa[href^='https://wa.me/?text='][href*='utm_content%3Dlive_member']"
+    assert_select "a.lv-inv.is-x[href^='https://x.com/intent/post']"
+  end
 end
 
 class LiveEventAnnounceTest < ActiveSupport::TestCase

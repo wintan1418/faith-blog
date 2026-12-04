@@ -5,7 +5,7 @@ import { Controller } from "@hotwired/stimulus"
 // live connection, refresh the wall every few seconds while the tab is open.
 export default class extends Controller {
   static targets = ["input", "left", "toast", "h", "m", "s", "clock"]
-  static values = { url: String, title: String, max: Number, poll: Number, src: String, startsAt: String, compact: Boolean }
+  static values = { url: String, title: String, max: Number, poll: Number, src: String, startsAt: String, compact: Boolean, cheerUrl: String, local: Boolean }
 
   connect() {
     if (this.startsAtValue) {
@@ -39,6 +39,29 @@ export default class extends Controller {
     if (this.hasMTarget) this.mTarget.textContent = pad(m)
     if (this.hasSTarget) this.sTarget.textContent = pad(s)
     if (this.hasClockTarget) this.clockTarget.textContent = h > 0 ? `In ${h}h ${pad(m)}m` : `In ${m}:${pad(s)}`
+  }
+
+  // Cheer: members see it come back from the server like everyone else;
+  // guests (no live connection) see their own straight away.
+  cheer(event) {
+    const button = event.currentTarget
+    const emoji = button.dataset.emoji
+    button.classList.remove("is-pop"); void button.offsetWidth; button.classList.add("is-pop")
+    if (this.localValue) this.float(emoji)
+    const token = document.querySelector('meta[name="csrf-token"]')?.content || ""
+    const body = new FormData()
+    body.set("emoji", emoji)
+    fetch(this.cheerUrlValue, { method: "POST", body, headers: { "X-CSRF-Token": token }, credentials: "same-origin" }).catch(() => {})
+  }
+
+  float(emoji) {
+    const burst = document.getElementById("live_burst")
+    if (!burst) return
+    const el = document.createElement("span")
+    el.className = "lv-float"
+    el.textContent = emoji
+    el.setAttribute("data-controller", "live-float")
+    burst.appendChild(el)
   }
 
   refresh() {

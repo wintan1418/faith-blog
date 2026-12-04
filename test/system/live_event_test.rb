@@ -25,5 +25,9 @@ class LiveEventTest < ApplicationSystemTestCase
     click_on "Share"
     assert_selector "#live_updates .lv-update-text", text: "Nathaniel Bassey just came on"
     assert_equal "", find(".lv-input").value
+
+    find(".lv-cheer[data-emoji='🔥']").click
+    assert_selector "#live_burst .lv-float", text: "🔥"
+    assert_selector ".lv-cheer-count strong", text: "1"
   end
 end
