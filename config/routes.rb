@@ -54,6 +54,7 @@ Rails.application.routes.draw do
   get  "live/:slug/wall",   to: "live_events#wall",        as: :live_event_wall
   post "live/:slug/updates", to: "live_events#post_update", as: :live_event_updates
   post "live/:slug/checkin", to: "live_events#checkin",     as: :live_event_checkin
+  post "live/:slug/cheer",   to: "live_events#cheer",       as: :live_event_cheer
   get "feed/trending", to: "feed#trending"
   get "feed/following", to: "feed#following"
   get "feed/threads",   to: "feed#threads"

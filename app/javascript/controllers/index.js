@@ -184,6 +184,9 @@ application.register("live-badges", LiveBadgesController)
 import LiveController from "./live_controller"
 application.register("live", LiveController)
 
+import LiveFloatController from "./live_float_controller"
+application.register("live-float", LiveFloatController)
+
 import LocalTimeController from "./local_time_controller"
 application.register("local-time", LocalTimeController)
 

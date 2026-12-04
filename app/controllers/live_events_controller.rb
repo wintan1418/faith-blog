@@ -5,10 +5,12 @@
 class LiveEventsController < ApplicationController
   include FriendlyRateLimits
 
-  before_action :authenticate_user!, except: [ :show, :wall ]
+  before_action :authenticate_user!, except: [ :show, :wall, :cheer ]
   before_action :set_event
   member_rate_limit to: 12, within: 10.minutes, only: :post_update, name: "live-update",
                     message: "That's a lot of updates at once. Give it a minute, then share the next moment."
+  # Cheers are for everyone, guests too (it's how they join in before an account).
+  member_rate_limit to: 40, within: 1.minute, only: :cheer, name: "live-cheer", json: true
 
   def show
     @updates = @event.wall.limit(60)
@@ -33,6 +35,14 @@ class LiveEventsController < ApplicationController
     else
       redirect_to live_event_path(@event), alert: update.errors.full_messages.to_sentence
     end
+  end
+
+  def cheer
+    return head(:gone) if @event.ended?
+
+    emoji = LiveEvent::CHEERS.include?(params[:emoji]) ? params[:emoji] : LiveEvent::CHEERS.first
+    @event.cheer!(emoji)
+    head :no_content
   end
 
   def checkin
