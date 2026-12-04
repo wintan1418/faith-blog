@@ -1,7 +1,13 @@
 <%
   loaded_likes = (comment.likes.loaded? ? comment.likes : comment.likes.includes(:user)).to_a
                    .reject { |l| l.reaction_emoji.to_s.empty? }
-  user_like    = user_signed_in? ? current_user.likes.find_by(likeable: comment) : nil
+  # The list passes a CommentThreadPage holding the viewer's reactions for the
+  # whole page (one query); a lone comment looks its own up.
+  thread_page  = local_assigns[:thread_page]
+  user_like    = if !user_signed_in? then nil
+                 elsif thread_page then thread_page.viewer_like(comment)
+                 else current_user.likes.find_by(likeable: comment)
+                 end
   emoji_groups = loaded_likes
                    .group_by(&:reaction_emoji)
                    .sort_by { |_, likes| -likes.size }

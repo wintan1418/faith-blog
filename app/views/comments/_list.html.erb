@@ -1,8 +1,9 @@
 <div id="<%= dom_id(post, :comments_list) %>" class="cm-list">
-  <% comments = post.comments.root_comments.active.visible_for(current_user).includes(:replies, likes: :user, user: { profile: { avatar_attachment: :blob } }).oldest_first %>
-  <% if comments.any? %>
-    <% comments.each do |comment| %>
-      <%= render "comments/comment", comment: comment, post: post %>
+  <%# One fixed set of queries for the whole list (CommentThreadPage). %>
+  <% thread_page = CommentThreadPage.new(post, current_user) %>
+  <% if thread_page.roots.any? %>
+    <% thread_page.roots.each do |comment| %>
+      <%= render "comments/comment", comment: comment, post: post, thread_page: thread_page %>
     <% end %>
   <% else %>
     <div class="p-8 text-center">
