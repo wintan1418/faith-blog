@@ -59,7 +59,7 @@ class Users::NativeAppleSessionsController < ApplicationController
   def remember_apple_token(user)
     token = AppleSignInTokens.exchange(params[:authorization_code])
     user.update_column(:apple_refresh_token, token) if token
-  rescue AppleSignInTokens::Error, Net::OpenTimeout, Net::ReadTimeout => e
+  rescue StandardError => e # Apple down, slow (5s cap) or unreachable
     Rails.logger.warn("Sign in with Apple token exchange failed: #{e.message}")
   end
 

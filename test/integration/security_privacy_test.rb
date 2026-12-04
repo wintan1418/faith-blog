@@ -293,15 +293,24 @@ class SecurityPrivacyTest < ActionDispatch::IntegrationTest
       get new_user_registration_path
       assert_select ".cf-turnstile[data-sitekey='site']"
 
+      # Sign-up waits on Cloudflare, so the call carries short timeouts.
+      verify = lambda do |response|
+        lambda do |host, _port, **opts|
+          assert_equal "challenges.cloudflare.com", host
+          assert_operator opts[:open_timeout], :<=, 5
+          assert_operator opts[:read_timeout], :<=, 5
+          response
+        end
+      end
       failing = Struct.new(:body).new({ success: false }.to_json)
-      Net::HTTP.stub(:post_form, failing) do
+      Net::HTTP.stub(:start, verify.(failing)) do
         assert_no_difference -> { User.count } do
           post user_registration_path, params: signup_params.merge(human_signup_fields).merge("cf-turnstile-response" => "tok")
         end
       end
 
       passing = Struct.new(:body).new({ success: true }.to_json)
-      Net::HTTP.stub(:post_form, passing) do
+      Net::HTTP.stub(:start, verify.(passing)) do
         assert_difference -> { User.count }, 1 do
           post user_registration_path, params: signup_params.merge(human_signup_fields).merge("cf-turnstile-response" => "tok")
         end
