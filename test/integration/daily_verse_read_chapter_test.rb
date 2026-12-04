@@ -27,10 +27,24 @@ class DailyVerseReadChapterTest < ActionDispatch::IntegrationTest
     assert_select ".eg-today-verse", text: "“If thou canst believe, all things are possible.”"
   end
 
+  # bible-api.com is stubbed: the live call made this test 404 on CI whenever
+  # the API was slow or rate-limited the runner. What matters here is that the
+  # button's clean "Mark 9" is what gets looked up.
   test "that chapter loads in the Bible" do
+    asked = []
+    fetch = lambda do |reference|
+      asked << reference
+      { reference: "Mark 9", text: "And he said unto them…", verses: [ { chapter: 9, verse: 1, text: "And he said unto them…" } ],
+        translation: "King James Version" }
+    end
+
     sign_in @me
-    get scripture_lookup_path(reference: "Mark 9"), headers: { "Accept" => "application/json" }
+    ScriptureLookup.stub(:fetch, fetch) do
+      get scripture_lookup_path(reference: "Mark 9"), headers: { "Accept" => "application/json" }
+    end
     assert_response :success
+    assert_equal [ "Mark 9" ], asked
+    assert_equal "Mark 9", response.parsed_body["reference"]
   end
 
   test "new verses are saved clean" do
