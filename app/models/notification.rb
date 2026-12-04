@@ -41,7 +41,8 @@ class Notification < ApplicationRecord
     page_verified:          35,
     page_mentioned:         36,
     feedback_request:       37,
-    contact_shared:         38
+    contact_shared:         38,
+    live_event:             39
   }
 
   # Associations
@@ -106,7 +107,7 @@ class Notification < ApplicationRecord
     content_removed: "shield", skill_endorsed: "thumbsup", app_update: "smartphone",
     rank_up: "sprout", series_new_part: "library", bible_reminder: "bookopen",
     page_invite: "building", page_new_follower: "userplus", page_verified: "badgecheck", page_mentioned: "megaphone",
-    feedback_request: "chat", contact_shared: "mail"
+    feedback_request: "chat", contact_shared: "mail", live_event: "megaphone"
   }.freeze
 
   def web_icon
@@ -190,6 +191,8 @@ class Notification < ApplicationRecord
       end
     when :skill_endorsed
       "#{actor&.display_name || 'Someone'} endorsed you for #{notifiable.try(:skill) || 'a skill'}#{e.(" 👍")}"
+    when :live_event
+      "#{e.("🔴 ")}#{notifiable.try(:title)} is live on Brethreign. Watch, check in and share the moments with brethren everywhere."
     when :app_update
       "#{e.("📲 ")}Brethreign #{notifiable.try(:latest_version)} is out. Update the app to get the newest features and fixes."
     when :series_new_part
@@ -268,6 +271,8 @@ class Notification < ApplicationRecord
       post ? Rails.application.routes.url_helpers.post_path(post) : Rails.application.routes.url_helpers.notifications_path
     when :feedback_request
       Rails.application.routes.url_helpers.feedback_survey_path(notifiable)
+    when :live_event
+      Rails.application.routes.url_helpers.live_event_path(notifiable)
     when :app_update
       Rails.application.routes.url_helpers.app_update_store_path # straight on to the Play Store
     when :content_removed
@@ -375,7 +380,7 @@ class Notification < ApplicationRecord
   def deliver_email_notification
     return unless user.email_notifications_enabled?
     return if direct_message? && !user.email_messages_enabled? # chat emails switched off on their own
-    return if birthday? || skill_endorsed? || app_update? || rank_up? || bible_reminder? || page_new_follower? || page_mentioned? || feedback_request? || contact_shared? # a push and the alert are enough; no emails for these
+    return if birthday? || skill_endorsed? || app_update? || rank_up? || bible_reminder? || page_new_follower? || page_mentioned? || feedback_request? || contact_shared? || live_event? # a push and the alert are enough; no emails for these
     return if notifiable.is_a?(Message) && notifiable.quiet? # e.g. the welcome note, which has its own email
 
     NotificationMailer.with(notification: self).community_notification.deliver_later
