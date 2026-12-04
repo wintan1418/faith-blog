@@ -52,7 +52,10 @@ class QaNov26PhoneWalkTest < ApplicationSystemTestCase
     visit feed_path
     assert_selector "body.hotwire-native"
     find("#your-walk", visible: true)
-    assert page.evaluate_script("document.querySelector('#your-walk').open")
+    # Folded to one line by default (Dec 2026 feed cleanup): the peek shows.
+    refute page.evaluate_script("document.querySelector('#your-walk').open")
+    assert_selector "#your-walk .eg-walkstrip-peek", visible: true
+    find("#your-walk summary").click
     assert_selector "#your-walk .eg-walkstat", minimum: 4, visible: true
     assert_no_selector "aside.eg-left", visible: true # the desktop rail stays hidden on phones
 
@@ -70,7 +73,10 @@ class QaNov26PhoneWalkTest < ApplicationSystemTestCase
     refute tops["pageScroll"], "the page itself doesn't scroll sideways"
     shot("390-y4wn-walk-strip-light")
 
-    # Fold it: a one-line peek remains, and it stays folded next time.
+    # Opened stays open next time; folded again stays folded.
+    visit feed_path
+    find("#your-walk")
+    assert page.evaluate_script("document.querySelector('#your-walk').open")
     find("#your-walk summary").click
     assert_no_selector "#your-walk .eg-walkstat", visible: true
     assert_selector "#your-walk .eg-walkstrip-peek", visible: true
