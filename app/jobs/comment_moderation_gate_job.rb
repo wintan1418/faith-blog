@@ -61,8 +61,18 @@ class CommentModerationGateJob < ApplicationJob
 
     # The post author, replied-to member, thread voices and @mentions were
     # alerted when it went live; don't send them to a comment they can't see.
-    Notification.where(notifiable: comment).delete_all
+    alerts = Notification.where(notifiable: comment)
+    alerted = User.where(id: alerts.distinct.pluck(:user_id)).to_a
+    alerts.delete_all
+    alerted.each { |user| refresh_badge(user) }
     notify_author(comment) if verdict.block?
+  end
+
+  # The unread count in their header drops with the withdrawn alert.
+  def refresh_badge(user)
+    user.broadcast_unread_counts
+  rescue StandardError => e
+    Rails.logger.warn("[CommentModerationGateJob] badge refresh failed: #{e.class}: #{e.message}")
   end
 
   def notify_author(comment)
