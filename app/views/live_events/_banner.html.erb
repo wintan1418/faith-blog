@@ -1,0 +1,11 @@
+<%# The feed's "Live now" banner, from an hour before a Live Moment until it ends. %>
+<% if (event = LiveEvent.current) %>
+  <%= link_to live_event_path(event), class: "lv-banner#{' is-live' if event.live?}", data: { turbo_frame: "_top" } do %>
+    <span class="lv-banner-pill"><% if event.live? %><span class="lv-dot" aria-hidden="true"></span> LIVE<% else %>Tonight<% end %></span>
+    <span class="lv-banner-text">
+      <strong><%= event.title %></strong>
+      <span><%= event.live? ? "Happening now. Share moments, check in, pray together." : "Starts #{event.starts_at.in_time_zone(LagosDay::ZONE).strftime('%-l:%M %P')}. Check in and follow it live." %></span>
+    </span>
+    <span class="lv-banner-go" aria-hidden="true">→</span>
+  <% end %>
+<% end %>

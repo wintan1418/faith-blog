@@ -181,6 +181,9 @@ application.register("list-filter", ListFilterController)
 import LiveBadgesController from "./live_badges_controller"
 application.register("live-badges", LiveBadgesController)
 
+import LiveController from "./live_controller"
+application.register("live", LiveController)
+
 import LocalTimeController from "./local_time_controller"
 application.register("local-time", LocalTimeController)
 

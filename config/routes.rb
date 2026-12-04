@@ -50,6 +50,10 @@ Rails.application.routes.draw do
 
   # Main feed
   get "feed", to: "feed#index"
+  get  "live/:slug",        to: "live_events#show",        as: :live_event
+  get  "live/:slug/wall",   to: "live_events#wall",        as: :live_event_wall
+  post "live/:slug/updates", to: "live_events#post_update", as: :live_event_updates
+  post "live/:slug/checkin", to: "live_events#checkin",     as: :live_event_checkin
   get "feed/trending", to: "feed#trending"
   get "feed/following", to: "feed#following"
   get "feed/threads",   to: "feed#threads"

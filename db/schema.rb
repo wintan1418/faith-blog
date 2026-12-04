@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_04_010000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_04_180000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -789,6 +789,44 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_010000) do
     t.index ["reaction_type"], name: "index_likes_on_reaction_type"
     t.index ["user_id", "likeable_type", "likeable_id"], name: "index_likes_on_user_and_likeable", unique: true
     t.index ["user_id"], name: "index_likes_on_user_id"
+  end
+
+  create_table "live_checkins", force: :cascade do |t|
+    t.bigint "live_event_id", null: false
+    t.bigint "user_id", null: false
+    t.string "kind", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["live_event_id", "user_id"], name: "index_live_checkins_on_live_event_id_and_user_id", unique: true
+    t.index ["live_event_id"], name: "index_live_checkins_on_live_event_id"
+    t.index ["user_id"], name: "index_live_checkins_on_user_id"
+  end
+
+  create_table "live_events", force: :cascade do |t|
+    t.string "title", null: false
+    t.string "slug", null: false
+    t.string "tagline"
+    t.text "host_note"
+    t.datetime "starts_at", null: false
+    t.datetime "ends_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["slug"], name: "index_live_events_on_slug", unique: true
+    t.index ["starts_at", "ends_at"], name: "index_live_events_on_starts_at_and_ends_at"
+  end
+
+  create_table "live_updates", force: :cascade do |t|
+    t.bigint "live_event_id", null: false
+    t.bigint "user_id", null: false
+    t.string "body", null: false
+    t.string "kind", default: "update", null: false
+    t.boolean "removed", default: false, null: false
+    t.datetime "moderated_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["live_event_id", "created_at"], name: "index_live_updates_on_live_event_id_and_created_at"
+    t.index ["live_event_id"], name: "index_live_updates_on_live_event_id"
+    t.index ["user_id"], name: "index_live_updates_on_user_id"
   end
 
   create_table "mentions", force: :cascade do |t|
@@ -1672,6 +1710,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_010000) do
   add_foreign_key "invitations", "users", column: "invited_user_id"
   add_foreign_key "invitations", "users", column: "inviter_id"
   add_foreign_key "likes", "users"
+  add_foreign_key "live_checkins", "live_events", on_delete: :cascade
+  add_foreign_key "live_checkins", "users", on_delete: :cascade
+  add_foreign_key "live_updates", "live_events", on_delete: :cascade
+  add_foreign_key "live_updates", "users", on_delete: :cascade
   add_foreign_key "mentions", "users"
   add_foreign_key "message_blocks", "users", column: "blocked_id"
   add_foreign_key "message_blocks", "users", column: "blocker_id"

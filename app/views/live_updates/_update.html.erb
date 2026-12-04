@@ -1,0 +1,14 @@
+<%# One update on a Live Moment's wall. Also broadcast to everyone watching,
+    so it uses no current_user. %>
+<li class="lv-update<%= ' is-host' if update.host? %><%= ' is-prayer' if update.kind == 'prayer' %>" id="<%= dom_id(update) %>">
+  <span class="lv-avatar" style="<%= avatar_tint_style(update.user.username) %>" aria-hidden="true"><%= update.user.username.first.upcase %></span>
+  <div class="lv-update-body">
+    <p class="lv-update-head">
+      <strong><%= update.user.display_name %></strong>
+      <% if update.host? %><span class="lv-tag is-host">Host</span><% end %>
+      <% if update.kind == "prayer" %><span class="lv-tag is-prayer">🙏 Prayer</span><% end %>
+      <time datetime="<%= update.created_at.iso8601 %>"><%= update.created_at.in_time_zone(LagosDay::ZONE).strftime("%-l:%M %P") %></time>
+    </p>
+    <p class="lv-update-text"><%= update.body %></p>
+  </div>
+</li>
