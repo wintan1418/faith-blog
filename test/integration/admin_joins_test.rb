@@ -39,7 +39,15 @@ class AdminJoinsTest < ActionDispatch::IntegrationTest
     assert_select ".jn-label", text: "iPhone app"
     assert_select ".jn-label", text: /United States/
     assert_select ".jn-label", text: "/scripture/john-3-16"
-    assert_select ".jn-table td", text: "@from_fb"
+    assert_select ".jn-table td a", text: /@from_fb/
+    # Search as you type, filters, and bars that filter the members list.
+    assert_select "[data-controller='joins-filter'] input[type=search][data-joins-filter-target=query]"
+    assert_select "select[data-key=country] option", text: /United States/
+    assert_select "select[data-key=channel] option", text: /Facebook/
+    assert_select "select[data-key=platform] option", text: /iPhone app/
+    assert_select "button.jn-bar[data-key=country][data-value*='United States']"
+    assert_select "tr[data-joins-filter-target=row][data-channel=Facebook][data-search*=from_fb]"
+    assert_select ".jn-stat", 4
 
     sign_out @admin
     sign_in member("plain_member")

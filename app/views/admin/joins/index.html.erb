@@ -1,43 +1,103 @@
 <% content_for(:page_title) { "Where members join from" } %>
-<% total = @rows.size %>
+<%
+  total = @rows.size
+  country_of = ->(r) { AdminDashboardStats.country_label(r.country).presence || "Unknown" }
+  apps = @rows.count { |r| r.platform.to_s.match?(/app/i) }
+  top_country = @countries.first
+  top_channel = @channels.first
+%>
 
-<div class="jn-head">
-  <div>
-    <p class="jn-big"><%= total %> <span>new <%= "member".pluralize(total) %> <%= @period == "all" ? "since launch" : "in the last #{@period} days" %></span></p>
-    <p class="jn-muted">Traced from each member's very first visit: where they came from, the page they landed on, and whether they used the web or an app.</p>
+<div class="jn" data-controller="joins-filter">
+  <header class="jn-head">
+    <div>
+      <p class="jn-big"><%= total %> <span>new <%= "member".pluralize(total) %> <%= @period == "all" ? "since launch" : "in the last #{@period} days" %></span></p>
+      <p class="jn-muted">Traced from each member's very first visit: where they came from, the page they landed on, and whether they used the web or an app.</p>
+    </div>
+    <nav class="jn-periods" aria-label="Period">
+      <% { "7" => "7 days", "30" => "30 days", "90" => "90 days", "all" => "All time" }.each do |key, label| %>
+        <%= link_to label, admin_joins_path(period: key), class: "jn-chip#{' is-on' if @period == key}", aria: { current: (@period == key ? "page" : nil) } %>
+      <% end %>
+    </nav>
+  </header>
+
+  <% if total.positive? %>
+    <div class="jn-stats">
+      <div class="jn-stat"><span>Top country</span><strong><%= top_country&.first %></strong><small><%= top_country ? "#{top_country.last} of #{total}" : "" %></small></div>
+      <div class="jn-stat"><span>Top source</span><strong><%= top_channel&.first %></strong><small><%= top_channel ? "#{top_channel.last} of #{total}" : "" %></small></div>
+      <div class="jn-stat"><span>Joined in an app</span><strong><%= (apps * 100.0 / total).round %>%</strong><small><%= apps %> on iPhone or Android</small></div>
+      <div class="jn-stat"><span>Countries</span><strong><%= @countries.count { |c, _| c != "Unknown" } %></strong><small>different countries</small></div>
+    </div>
+  <% end %>
+
+  <div class="jn-grid">
+    <%= render "breakdown", title: "By country", key: "country", rows: @countries, total: total %>
+    <%= render "breakdown", title: "By where they came from", key: "channel", rows: @channels, total: total %>
+    <%= render "breakdown", title: "By platform", key: "platform", rows: @platforms, total: total %>
+    <%= render "breakdown", title: "First page they saw", key: "landing", rows: @landings, total: total %>
   </div>
-  <nav class="jn-periods" aria-label="Period">
-    <% { "7" => "7 days", "30" => "30 days", "90" => "90 days", "all" => "All time" }.each do |key, label| %>
-      <%= link_to label, admin_joins_path(period: key), class: "jn-chip#{' is-on' if @period == key}" %>
-    <% end %>
-  </nav>
-</div>
 
-<div class="jn-grid">
-  <%= render "breakdown", title: "By country", rows: @countries, total: total %>
-  <%= render "breakdown", title: "By where they came from", rows: @channels, total: total %>
-  <%= render "breakdown", title: "By platform", rows: @platforms, total: total %>
-  <%= render "breakdown", title: "First page they saw", rows: @landings, total: total %>
-</div>
+  <section class="jn-card jn-members" aria-labelledby="jn-members-title">
+    <div class="jn-members-head">
+      <h2 id="jn-members-title" class="jn-h2">Members</h2>
+      <p class="jn-count" aria-live="polite" data-joins-filter-target="count">Showing <%= total %> of <%= total %></p>
+    </div>
 
-<section class="jn-card" style="margin-top: 16px">
-  <h2 class="jn-h2">Newest members</h2>
-  <div class="jn-table-wrap">
-    <table class="jn-table">
-      <thead><tr><th>Member</th><th>Joined</th><th>Country</th><th>Came from</th><th>Platform</th><th>First page</th></tr></thead>
-      <tbody>
-        <% @rows.first(150).each do |r| %>
+    <div class="jn-filters" role="search">
+      <label class="jn-search">
+        <span class="jn-sr">Search members</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input type="search" placeholder="Search by name, @username, country, source or page…" autocomplete="off"
+               data-joins-filter-target="query" data-action="input->joins-filter#apply keydown.esc->joins-filter#clearQuery">
+      </label>
+      <% { "country" => [ "Country", @countries ], "channel" => [ "Source", @channels ], "platform" => [ "Platform", @platforms ] }.each do |key, (label, opts)| %>
+        <label class="jn-select">
+          <span class="jn-sr"><%= label %></span>
+          <select data-joins-filter-target="select" data-key="<%= key %>" data-action="change->joins-filter#apply">
+            <option value="">All <%= label.downcase.pluralize %></option>
+            <% opts.each do |name, n| %><option value="<%= name %>"><%= name %> (<%= n %>)</option><% end %>
+          </select>
+        </label>
+      <% end %>
+      <button type="button" class="jn-clear" data-joins-filter-target="clear" data-action="joins-filter#reset" hidden>Clear filters</button>
+    </div>
+
+    <div class="jn-table-wrap">
+      <table class="jn-table">
+        <thead>
           <tr>
-            <td><%= link_to "@#{r.user.username}", admin_user_path(r.user) %></td>
-            <td><%= r.joined_at.in_time_zone("Africa/Lagos").strftime("%-d %b, %H:%M") %></td>
-            <td><%= AdminDashboardStats.country_label(r.country) %></td>
-            <td><%= r.channel %><% if r.detail %><br><small class="jn-muted"><%= r.detail %></small><% end %></td>
-            <td><%= r.platform %></td>
-            <td><code><%= r.landing || "—" %></code></td>
+            <th scope="col"><button type="button" data-action="joins-filter#sort" data-sort="name">Member</button></th>
+            <th scope="col"><button type="button" class="is-sorted" aria-sort="descending" data-action="joins-filter#sort" data-sort="joined">Joined</button></th>
+            <th scope="col"><button type="button" data-action="joins-filter#sort" data-sort="country">Country</button></th>
+            <th scope="col"><button type="button" data-action="joins-filter#sort" data-sort="channel">Came from</button></th>
+            <th scope="col"><button type="button" data-action="joins-filter#sort" data-sort="platform">Platform</button></th>
+            <th scope="col">First page</th>
           </tr>
-        <% end %>
-      </tbody>
-    </table>
-  </div>
-  <p class="jn-muted" style="margin-top: 10px">Tip: add <code>?ref=fb</code>, <code>?ref=ig</code>, <code>?ref=li</code> or <code>?ref=wa</code> to links you post, so joins from them are counted by channel. WhatsApp and Telegram usually hide where a click came from, so those often show as "Direct or chat app".</p>
-</section>
+        </thead>
+        <tbody data-joins-filter-target="body">
+          <% @rows.each do |r| %>
+            <% country = country_of.(r) %>
+            <tr data-joins-filter-target="row"
+                data-country="<%= country %>" data-channel="<%= r.channel.presence || "Unknown" %>"
+                data-platform="<%= r.platform.presence || "Unknown" %>" data-landing="<%= r.landing.presence || "Unknown" %>"
+                data-joined="<%= r.joined_at.to_i %>" data-name="<%= r.user.username.downcase %>"
+                data-search="<%= [ r.user.username, r.user.display_name, country, r.channel, r.detail, r.platform, r.landing ].compact.join(" ").downcase %>">
+              <td data-label="Member">
+                <%= link_to admin_user_path(r.user), class: "jn-member" do %>
+                  <span class="jn-initial" aria-hidden="true"><%= r.user.username.first.upcase %></span>
+                  <span><strong>@<%= r.user.username %></strong><% if r.user.display_name.present? && r.user.display_name != r.user.username %><small><%= r.user.display_name %></small><% end %></span>
+                <% end %>
+              </td>
+              <td data-label="Joined"><time datetime="<%= r.joined_at.iso8601 %>"><%= r.joined_at.in_time_zone("Africa/Lagos").strftime("%-d %b %Y, %H:%M") %></time></td>
+              <td data-label="Country"><%= country %></td>
+              <td data-label="Came from"><span class="jn-pill"><%= r.channel.presence || "Unknown" %></span><% if r.detail %><small class="jn-muted jn-detail"><%= r.detail %></small><% end %></td>
+              <td data-label="Platform"><%= r.platform.presence || "Unknown" %></td>
+              <td data-label="First page"><code><%= r.landing || "—" %></code></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+      <p class="jn-empty" data-joins-filter-target="empty" hidden>No members match. <button type="button" class="jn-link" data-action="joins-filter#reset">Clear filters</button></p>
+    </div>
+    <p class="jn-muted jn-tip">Tip: add <code>?ref=fb</code>, <code>?ref=ig</code>, <code>?ref=li</code> or <code>?ref=wa</code> to links you post, so joins from them are counted by channel. WhatsApp and Telegram usually hide where a click came from, so those often show as "Direct or chat app".</p>
+  </section>
+</div>
