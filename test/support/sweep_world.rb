@@ -67,6 +67,7 @@ module SweepWorld
     @prayer.update!(prayer_status: :prayer_answered)
 
     @circle = Circle.create!(name: "Sweep Circle", owner: @member)
+    @live_event = LiveEvent.create!(title: "Sweep Live", slug: "sweep-live", starts_at: 10.minutes.ago, ends_at: 2.hours.from_now)
     @circle.circle_memberships.find_or_create_by!(user: @member) { |m| m.role = :owner }
     @circle.circle_memberships.find_or_create_by!(user: @other)
     @circle_breath = CircleBreath.create!(circle: @circle, user: @other, body: "Peace be with this circle.")
@@ -133,6 +134,7 @@ module SweepWorld
     case [ controller, name ]
     in [ "circles", "code" ] then @circle.invite_code
     in [ "circles", "slug" ] then @circle.slug
+    in [ "live_events", "slug" ] then @live_event.slug
     in [ "rooms/posts", "room_id" ] then @room.to_param
     in [ "rooms", "id" ] then @room.to_param
     in [ "posts", "id" ] then @post.to_param
