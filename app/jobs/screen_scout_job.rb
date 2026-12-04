@@ -2,7 +2,7 @@
 
 # Weekly: Brethreign Screen suggests a few films and series for review.
 class ScreenScoutJob < ApplicationJob
-  queue_as :bulk
+  queue_as :ai
 
   def perform
     picks = Bots::ScreenScout.call

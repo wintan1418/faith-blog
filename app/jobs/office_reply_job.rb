@@ -5,7 +5,7 @@
 # reply reaches the page through Turbo Streams as each message is saved.
 # Never retried: a retry would repeat tool calls.
 class OfficeReplyJob < ApplicationJob
-  queue_as :default
+  queue_as :assistant
   # One reply at a time per conversation; replies can run a minute (flyers).
   limits_concurrency to: 1, key: ->(conversation_id, *) { conversation_id }, duration: 5.minutes
 

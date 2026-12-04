@@ -5,7 +5,7 @@
 # joins, so an "Undo" right after publishing means nobody hears about it.
 # Safe to run twice: a follower is told about a part once.
 class SeriesPartAlertJob < ApplicationJob
-  queue_as :default
+  queue_as :fanout
 
   DELAY = 3.minutes
 

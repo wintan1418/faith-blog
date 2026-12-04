@@ -8,7 +8,7 @@
 # writer already retries the AI): a failure is counted by FeatureFailure and
 # the chapter keeps what it had (an older prayer, or the fallback).
 class ChapterPrayerJob < ApplicationJob
-  queue_as :bulk
+  queue_as :ai
   limits_concurrency to: 1, key: ->(slug, *) { "chapter-prayer-#{slug}" }, duration: 5.minutes
 
   def perform(slug, force = false)

@@ -6,7 +6,7 @@
 # "didyouknow", "style", "travel", "events" (Around the World), "docs" (Documentary Club), "daily" (the Brethreign Daily flyer) and
 # "book:<slug>" (the next chapter of a Book Club book).
 class BotWriterJob < ApplicationJob
-  queue_as :bulk
+  queue_as :ai
 
   def perform(kind)
     post = case kind.to_s

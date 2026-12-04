@@ -2,7 +2,7 @@
 
 # Notifies every follower of the post author when they publish a "breath".
 class BreathFanoutJob < ApplicationJob
-  queue_as :bulk
+  queue_as :fanout
 
   BATCH_SIZE = 1000
 

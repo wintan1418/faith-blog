@@ -3,14 +3,22 @@
 #
 #   realtime   — pushes, chat message moderation, Turbo broadcasts
 #   moderation — AI moderation of posts, comments, profiles, portfolios
-#   default    — everything small (badges, welcome notes, scheduled posts, Office)
+#   default    — everything small (badges, welcome notes, scheduled posts, alerts)
 #   mailers    — ActionMailer deliver_later (config.action_mailer.deliver_later_queue_name)
-#   bulk       — fan-outs (digest, broadcasts, breaths), bots, quiz pool, cleanup,
-#                and recurring "command:" tasks (Solid Queue runs those on
+#   fanout     — follower/notification fan-outs (breaths, digest, broadcasts,
+#                birthdays, Bible reminders, series alerts, waitlist launch)
+#   assistant  — Office replies a member is waiting on (polled before ai)
+#   ai         — AI and network writers: bots (RSS, digests), quiz pool,
+#                chapter prayers, scripture insights. Long timeouts live here.
+#   bulk       — housekeeping (cleanup, search indexing) and recurring
+#                "command:" tasks (Solid Queue runs those on
 #                solid_queue_recurring, e.g. the hourly finished-jobs cleanup)
 #
+# A worker block polls its queues in order, so mailers go before a fan-out's
+# backlog and a member's Office reply before a bot's digest.
+#
 # Every job's queue must be listed below (test/jobs/job_queues_test.rb checks).
-# Sized for one shared server: 9 threads over 5 worker processes.
+# Sized for one shared server: 14 threads over 6 worker processes.
 default: &default
   dispatchers:
     - polling_interval: 1
@@ -28,10 +36,14 @@ default: &default
       threads: 2
       processes: 1
       polling_interval: 0.2
-    - queues: [ mailers ]
-      threads: 1
+    - queues: [ mailers, fanout ]
+      threads: 3
       processes: 1
-      polling_interval: 1
+      polling_interval: 0.5
+    - queues: [ assistant, ai ]
+      threads: 3
+      processes: 1
+      polling_interval: 0.5
     - queues: [ bulk, solid_queue_recurring ]
       threads: 1
       processes: 1

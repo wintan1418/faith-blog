@@ -4,7 +4,7 @@
 # Brethreign Tech shares two hand-picked free courses, and Health, Kitchen and
 # Fitness each share one hand-picked guide.
 class DailyPicksJob < ApplicationJob
-  queue_as :bulk
+  queue_as :ai
 
   def perform(songs: Bots::MusicScout::PER_DAY, lessons: 1, tech: 2, guides: 1)
     music = Bots::MusicScout.call(count: songs)
