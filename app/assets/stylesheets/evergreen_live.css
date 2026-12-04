@@ -118,3 +118,10 @@ html body .lv-hero p.lv-status.is-soon { color: #f1d48c !important; }
 .lv-stream-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 .lv-stream-note { margin: 0; font-size: 12.5px; color: var(--fc-muted, #5d6b64); display: flex; flex-wrap: wrap; gap: 4px 10px; justify-content: space-between; }
 .lv-stream-link { font-weight: 700; color: #0d6a4b; }
+/* Guests: the same buttons and box, leading to a sign-up that returns here. */
+.lv-checkin-link { display: flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none; }
+.lv-guest-composer { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; text-decoration: none; }
+.lv-guest-prompt { flex: 1 1 200px; color: var(--fc-muted, #5d6b64); font-size: 15px; }
+.lv-guest-composer .lv-send { display: inline-flex; align-items: center; }
+.lv-join-note { margin: -4px 0 0; font-size: 13px; color: var(--fc-muted, #5d6b64); text-align: center; }
+.lv-join-note a { font-weight: 700; color: #0d6a4b; }

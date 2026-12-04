@@ -14,7 +14,8 @@ class LiveEventsTest < ActionDispatch::IntegrationTest
     get live_event_path(@event)
     assert_response :success
     assert_select ".lv-title", "The Experience"
-    assert_select ".lv-join-btn[href*='utm_source=live']"
+    assert_select "a.lv-checkin-btn[href*='return_to=%2Flive%2Fthe-experience'][href*='utm_source=live']", 2
+    assert_select "a.lv-guest-composer[href^='/users/sign_up']"
     assert_select "form.lv-form", 0
     get live_event_wall_path(@event)
     assert_response :success
