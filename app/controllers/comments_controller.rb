@@ -18,15 +18,14 @@ class CommentsController < ApplicationController
     @comment = @post.comments.build(comment_params.merge(gif_params(:comment)))
     @comment.user = current_user
 
-    verdict = Ai::Moderation::CommentGatekeeper.call(comment: @comment)
-    apply_verdict_to_comment(@comment, verdict)
+    # Publish first: the AI look runs afterwards in CommentModerationGateJob
+    # (enqueued by the model), which hides the comment and withdraws these
+    # alerts if it has to come down. CleanLanguage still runs on save.
+    @comment.moderation_status = :approved
 
     if @comment.save
-      verdict.persist_review!(@comment)
-      if @comment.moderation_approved?
-        create_notification
-        notify_thread_participants(@comment)
-      end
+      create_notification
+      notify_thread_participants(@comment)
 
       respond_to do |format|
         if from_inline_thread?
@@ -64,15 +63,11 @@ class CommentsController < ApplicationController
     @reply.parent_comment = @comment.thread_root
     mention_replied_to(@reply)
 
-    verdict = Ai::Moderation::CommentGatekeeper.call(comment: @reply)
-    apply_verdict_to_comment(@reply, verdict)
+    @reply.moderation_status = :approved # AI look follows in CommentModerationGateJob
 
     if @reply.save
-      verdict.persist_review!(@reply)
-      if @reply.moderation_approved?
-        create_reply_notification
-        notify_thread_participants(@reply, replied_to: @comment)
-      end
+      create_reply_notification
+      notify_thread_participants(@reply, replied_to: @comment)
 
       respond_to do |format|
         if from_inline_thread?
@@ -100,11 +95,13 @@ class CommentsController < ApplicationController
 
   def update
     @comment.assign_attributes(comment_params)
-    recheck_edited_comment(@comment) if @comment.rich_text_content&.changed?
+    content_changed = @comment.rich_text_content&.changed?
 
     if @comment.save
       @comment.mark_as_edited!
-      @edit_verdict.persist_review!(@comment) if @edit_verdict && !@edit_verdict.allow?
+      # An edit gets the same look as a new comment, in the background. It can
+      # hide the comment but never releases one that's already held or blocked.
+      CommentModerationGateJob.perform_later(@comment.id, recheck: true) if content_changed
       # Mentions are processed in after_save callback, no need to call again
       respond_to do |format|
         if from_inline_thread?
@@ -193,31 +190,6 @@ class CommentsController < ApplicationController
 
   def comment_params
     params.expect(comment: [ :content ])
-  end
-
-  def apply_verdict_to_comment(comment, verdict)
-    if verdict.block?
-      comment.moderation_status = :blocked
-      comment.moderation_blocked_reason = verdict.reason
-    elsif verdict.hold?
-      comment.moderation_status = :pending_review
-    else
-      comment.moderation_status = :approved
-    end
-  end
-
-  # An edit gets the same look as a new comment. It can hold or block the
-  # comment, but never releases one that's already held or blocked.
-  def recheck_edited_comment(comment)
-    verdict = @edit_verdict = Ai::Moderation::CommentGatekeeper.call(comment: comment)
-    return unless comment.moderation_approved?
-
-    if verdict.block?
-      comment.moderation_status = :blocked
-      comment.moderation_blocked_reason = verdict.reason
-    elsif verdict.hold?
-      comment.moderation_status = :pending_review
-    end
   end
 
   def authorize_comment!

@@ -200,7 +200,9 @@ class AbuseSafetyTest < ActionDispatch::IntegrationTest
     theirs = breath_by(@them)
     comment = Comment.create!(post: theirs, user: @me, content: "Amen to this", moderation_status: :approved)
     sign_in @me
-    patch post_comment_path(theirs, comment), params: { comment: { content: "Double your money with forex, send me money" } }
+    perform_enqueued_jobs(only: CommentModerationGateJob) do
+      patch post_comment_path(theirs, comment), params: { comment: { content: "Double your money with forex, send me money" } }
+    end
     assert_not comment.reload.moderation_approved?
   end
 
