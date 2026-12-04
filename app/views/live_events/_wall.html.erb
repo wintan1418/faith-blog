@@ -1,0 +1,8 @@
+<%= turbo_frame_tag "live_wall" do %>
+  <ol class="lv-wall" id="live_updates" aria-live="polite">
+    <%= render partial: "live_updates/update", collection: updates, as: :update %>
+  </ol>
+  <% if updates.empty? %>
+    <p class="lv-empty">No updates yet. <%= event.live? ? "Be the first to share what's happening." : "The wall opens when it starts." %></p>
+  <% end %>
+<% end %>

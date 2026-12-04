@@ -1,0 +1,21 @@
+<div id="live_composer" class="lv-composer">
+  <% if event.ended? %>
+    <p class="lv-muted">This moment has ended. Thank you for being part of it.</p>
+  <% else %>
+    <%= form_with url: live_event_updates_path(event), scope: :live_update, class: "lv-form",
+                  data: { controller: "live", live_max_value: LiveUpdate::MAX } do |f| %>
+      <%= f.text_area :body, rows: 2, maxlength: LiveUpdate::MAX, required: true,
+            placeholder: "What's happening right now? A song, a word, a moment…",
+            class: "lv-input", data: { live_target: "input", action: "input->live#count" },
+            aria: { label: "Share a live update" } %>
+      <div class="lv-form-row">
+        <div class="lv-kinds" role="radiogroup" aria-label="Kind of update">
+          <label class="lv-kind"><%= f.radio_button :kind, "update", checked: true %> <span>✨ Moment</span></label>
+          <label class="lv-kind"><%= f.radio_button :kind, "prayer" %> <span>🙏 Prayer</span></label>
+        </div>
+        <span class="lv-left" data-live-target="left"><%= LiveUpdate::MAX %></span>
+        <%= f.submit "Share", class: "lv-send" %>
+      </div>
+    <% end %>
+  <% end %>
+</div>

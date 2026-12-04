@@ -1,0 +1,61 @@
+<% content_for(:title) { "#{@event.title} · Live on Brethreign" } %>
+<% content_for(:og_title) { "🔴 #{@event.title}: live on Brethreign" } %>
+<% content_for(:og_description) { @event.tagline.presence || "Follow the night live with brethren everywhere: moments, songs, prayers. Join in free." } %>
+<% share_url = live_event_url(@event, utm_source: "share", utm_medium: "live", utm_campaign: @event.slug) %>
+<% status = @event.live? ? :live : (@event.ended? ? :ended : :soon) %>
+
+<div class="lv-page">
+  <section class="lv-hero">
+    <div class="lv-hero-inner">
+      <p class="lv-status is-<%= status %>">
+        <% if status == :live %><span class="lv-dot" aria-hidden="true"></span> Live now
+        <% elsif status == :soon %>Starts <%= @event.starts_at.in_time_zone(LagosDay::ZONE).strftime("%-l:%M %P") %> (Lagos)
+        <% else %>Ended · the night in moments<% end %>
+      </p>
+      <h1 class="lv-title"><%= @event.title %></h1>
+      <% if @event.tagline.present? %><p class="lv-tagline"><%= @event.tagline %></p><% end %>
+      <%= render "live_events/counts", event: @event %>
+
+      <div class="lv-hero-actions" data-controller="live" data-live-url-value="<%= share_url %>" data-live-title-value="<%= @event.title %> is live on Brethreign">
+        <button type="button" class="lv-share" data-action="live#share">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="m16 6-4-4-4 4"/><path d="M12 2v13"/></svg>
+          Invite people
+        </button>
+        <span class="lv-toast" data-live-target="toast" hidden>Link copied. Paste it in your WhatsApp groups 🙌</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="lv-body">
+    <% if user_signed_in? %>
+      <%= render "live_events/checkin", event: @event, checkin: @checkin %>
+    <% else %>
+      <div class="lv-join">
+        <div>
+          <strong>Join the night with brethren everywhere</strong>
+          <span>Post moments, check in, pray together. Brethreign is free, calm and ad-free.</span>
+        </div>
+        <%= link_to "Join free", new_user_registration_path(utm_source: "live", utm_campaign: @event.slug), class: "lv-join-btn", data: { turbo_frame: "_top" } %>
+        <%= link_to "Sign in", new_user_session_path, class: "lv-join-link", data: { turbo_frame: "_top" } %>
+      </div>
+    <% end %>
+
+    <% if @event.host_note.present? %>
+      <aside class="lv-host-note" aria-label="From the host">
+        <span class="lv-tag is-host">Pinned</span>
+        <p><%= simple_format(@event.host_note, {}, wrapper_tag: "span") %></p>
+      </aside>
+    <% end %>
+
+    <% if user_signed_in? %>
+      <%= render "live_events/composer", event: @event %>
+      <%= turbo_stream_from @event, :wall %>
+      <%= render "live_events/wall", event: @event, updates: @updates %>
+    <% else %>
+      <%# Guests can't hold a live connection: the wall refreshes every 20 seconds. %>
+      <div data-controller="live" data-live-poll-value="20" data-live-src-value="<%= live_event_wall_path(@event) %>">
+        <%= render "live_events/wall", event: @event, updates: @updates %>
+      </div>
+    <% end %>
+  </div>
+</div>

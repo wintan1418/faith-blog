@@ -1,0 +1,76 @@
+require "test_helper"
+
+class LiveEventsTest < ActionDispatch::IntegrationTest
+  include Devise::Test::IntegrationHelpers
+
+  setup do
+    ENV["AI_MODERATION_STUB"] = "1"
+    @event = LiveEvent.create!(title: "The Experience", slug: "the-experience", tagline: "Worship night",
+                               starts_at: 10.minutes.ago, ends_at: 5.hours.from_now)
+    @member = create_member("live_member")
+  end
+
+  test "anyone can read along, with a way to join" do
+    get live_event_path(@event)
+    assert_response :success
+    assert_select ".lv-title", "The Experience"
+    assert_select ".lv-join-btn[href*='utm_source=live']"
+    assert_select "form.lv-form", 0
+    get live_event_wall_path(@event)
+    assert_response :success
+    assert_select "turbo-frame#live_wall"
+  end
+
+  test "guests can't post or check in" do
+    post live_event_updates_path(@event), params: { live_update: { body: "Hello" } }
+    assert_redirected_to new_user_session_path
+    assert_equal 0, LiveUpdate.count
+  end
+
+  test "a member posts an update and checks in" do
+    sign_in @member
+    get live_event_path(@event)
+    assert_select "form.lv-form"
+    post live_event_updates_path(@event), params: { live_update: { body: "  The hall is full!  ", kind: "update" } }, as: :turbo_stream
+    assert_response :success
+    assert_equal "The hall is full!", LiveUpdate.last.body
+    get live_event_path(@event)
+    assert_select ".lv-update-text", "The hall is full!"
+
+    post live_event_checkin_path(@event, kind: "there"), as: :turbo_stream
+    post live_event_checkin_path(@event, kind: "home"), as: :turbo_stream
+    assert_equal [ "home" ], @event.live_checkins.pluck(:kind)
+    assert_equal 1, @event.home_count
+  end
+
+  test "too long or empty updates are refused; ended events take no updates" do
+    sign_in @member
+    post live_event_updates_path(@event), params: { live_update: { body: "x" * 281 } }
+    post live_event_updates_path(@event), params: { live_update: { body: "   " } }
+    assert_equal 0, LiveUpdate.count
+    @event.update!(ends_at: 1.minute.ago)
+    post live_event_updates_path(@event), params: { live_update: { body: "late" } }
+    assert_equal 0, LiveUpdate.count
+  end
+
+  test "the feed shows the banner while it's on" do
+    sign_in @member
+    get feed_path
+    assert_select "a.lv-banner.is-live[href='#{live_event_path(@event)}']"
+    @event.update!(starts_at: 3.hours.from_now, ends_at: 6.hours.from_now)
+    get feed_path
+    assert_select "a.lv-banner", 0
+  end
+
+  test "moderation takes down what's on the remove list" do
+    update = @event.live_updates.create!(user: @member, body: "bad words")
+    bad = Ai::Moderation::Result.new(safe: false, severity: "high", categories: [ "sexual" ], score: 0.99,
+                                      summary: "x", recommended_action: "remove")
+    Ai::Moderation::Reviewer.stub(:call, bad) do
+      Ai::Moderation::Leniency.stub(:remove?, true) { LiveUpdateModerationJob.perform_now(update) }
+    end
+    assert update.reload.removed?
+    get live_event_path(@event)
+    assert_select ".lv-update", 0
+  end
+end

@@ -1,0 +1,10 @@
+<div class="lv-checkin" id="<%= dom_id(event, :checkin) %>">
+  <% [ [ "there", "📍", "I'm there" ], [ "home", "🏠", "Watching from home" ] ].each do |kind, icon, label| %>
+    <%= button_to live_event_checkin_path(event, kind: kind),
+          class: "lv-checkin-btn#{' is-on' if checkin&.kind == kind}",
+          form_class: "lv-checkin-form",
+          aria: { pressed: checkin&.kind == kind } do %>
+      <span aria-hidden="true"><%= icon %></span> <%= label %>
+    <% end %>
+  <% end %>
+</div>
