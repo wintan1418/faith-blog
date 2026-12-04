@@ -152,7 +152,8 @@
 
       <% if user_signed_in? && post.allow_comments? && !comment.deleted? %>
         <div class="cm-replyform hidden" data-reply-toggle-target="form">
-          <%= form_with url: reply_post_comment_path(post, comment), scope: :comment, class: "cm-compose" do |f| %>
+          <%= form_with url: reply_post_comment_path(post, comment), scope: :comment, class: "cm-compose",
+                        data: brotherly_comment_data do |f| %>
             <div class="cm-compose-body" data-controller="emoji-picker">
               <%= f.text_area :content,
                   class: "fc-inline-reply-input",
@@ -178,10 +179,12 @@
                           data-action="click->bible-drawer#open">
                     <%= render_icon("bookopen", classes: "h-4 w-4") %>
                   </button>
+                  <%= render "comments/brotherly_button" %>
                 </div>
                 <button type="button" class="cm-btn" data-action="click->reply-toggle#toggle">Cancel</button>
                 <%= f.submit "Reply", class: "cm-btn cm-btn--primary" %>
               </div>
+              <%= render "comments/assistant_panel" %>
             </div>
           <% end %>
         </div>

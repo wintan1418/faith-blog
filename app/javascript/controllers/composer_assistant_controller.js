@@ -25,6 +25,7 @@ export default class extends Controller {
     scriptureUrl:  String,
     brotherlyUrl:  String,
     brotherlyLeft: { type: Number, default: 5 },
+    noun:          { type: String, default: "post" },
     csrf:          String
   }
 
@@ -68,7 +69,8 @@ export default class extends Controller {
   }
 
   onDraftChange() {
-    if (!this.liveActive) return
+    // Reply boxes carry Brotherly only, no scripture suggestions.
+    if (!this.liveActive || !this.scriptureUrlValue) return
     if (this._liveTimer) clearTimeout(this._liveTimer)
     this._liveTimer = setTimeout(() => this.maybeAutoSuggest(), 1300)
   }
@@ -341,7 +343,7 @@ export default class extends Controller {
       const ta = this.element.querySelector("textarea, input[name='post[content]']")
       if (ta) { ta.value = text; ta.dispatchEvent(new Event("input", { bubbles: true })) }
     }
-    this.show(`<div class="eg-bro is-done"><div class="eg-bro-head">${this.broAvatar()}<div class="eg-bro-hello"><strong>Done, it's in your post.</strong><span>You can still edit anything before you share it.</span></div><button type="button" class="eg-bro-close" aria-label="Close Brotherly" data-action="click->composer-assistant#closeBrotherly">${icon("x")}</button></div></div>`)
+    this.show(`<div class="eg-bro is-done"><div class="eg-bro-head">${this.broAvatar()}<div class="eg-bro-hello"><strong>Done, it's in your ${this.nounValue}.</strong><span>You can still edit anything before you share it.</span></div><button type="button" class="eg-bro-close" aria-label="Close Brotherly" data-action="click->composer-assistant#closeBrotherly">${icon("x")}</button></div></div>`)
   }
 
   async copyBrotherly(event) {

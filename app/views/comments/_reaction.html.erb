@@ -62,6 +62,6 @@
       <emoji-picker style="width: 320px; height: 360px;"></emoji-picker>
     </div>
   <% else %>
-    <%= link_to "React", new_user_session_path, class: "fc-reaction-add" %>
+    <%= link_to "React", new_user_session_path, class: "fc-reaction-add", data: { turbo_frame: "_top" } %>
   <% end %>
 </span>

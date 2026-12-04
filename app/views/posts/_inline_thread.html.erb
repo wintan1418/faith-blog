@@ -24,7 +24,10 @@
           turbo_frame: dom_id(post, :thread),
           controller: "composer-assistant pristine-field",
           composer_assistant_gentleness_url_value: check_gentleness_posts_path,
-          composer_assistant_scripture_url_value:  suggest_scripture_posts_path
+          composer_assistant_scripture_url_value:  suggest_scripture_posts_path,
+          composer_assistant_brotherly_url_value:  brotherly_posts_path,
+          composer_assistant_brotherly_left_value: brotherly_left,
+          composer_assistant_noun_value: "reply"
         } do |f| %>
       <% if current_user.profile&.avatar&.attached? %>
         <%= image_tag avatar_src(current_user.profile), class: "fc-avatar object-cover" %>
@@ -67,6 +70,8 @@
                     data-action="click->bible-drawer#open">
               <%= render_icon("bookopen", classes: "h-5 w-5") %>
             </button>
+
+            <%= render "comments/brotherly_button" %>
 
             <button type="button"
                     class="fc-composer-asst-btn"

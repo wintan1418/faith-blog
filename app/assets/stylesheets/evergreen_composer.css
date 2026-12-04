@@ -950,3 +950,31 @@ html.theme-dark .eg-bro-use { background: #3cdb9d; color: #07120d; }
   .eg-bro-left { order: 3; margin-left: 52px; }
 }
 @media (prefers-reduced-motion: reduce) { .eg-bro, .eg-bro-skeleton i, .eg-bro-avatar svg { animation: none; } }
+
+/* Brotherly in comment and reply boxes: a small labelled pill beside the
+   emoji, GIF and Bible buttons, and its card under the box. */
+.fc-brotherly-btn.fc-composer-icon-btn,
+.fc-brotherly-btn {
+  width: auto; height: 32px; gap: 6px; padding: 0 12px 0 10px; border-radius: 999px;
+  border: 1px solid rgba(13, 106, 75, .22); background: rgba(60, 219, 157, .12);
+  color: #0d6a4b; font: inherit; font-size: 12.5px; font-weight: 700; white-space: nowrap; cursor: pointer;
+}
+.fc-brotherly-btn:hover { background: rgba(60, 219, 157, .22); color: #0a5a40; }
+.fc-brotherly-btn[disabled] { opacity: .6; cursor: progress; }
+html.theme-dark .fc-brotherly-btn { color: #6ff0bd; border-color: rgba(60, 219, 157, .3); background: rgba(60, 219, 157, .1); }
+.fc-inline-reply .fc-asst-panel,
+.cm-compose .fc-asst-panel,
+.composer-form .fc-asst-panel { margin-top: 10px; }
+.fc-inline-reply .eg-bro, .cm-compose .eg-bro, .composer-form .eg-bro { padding: 14px; }
+@media (max-width: 480px) {
+  .fc-inline-reply-tools .fc-brotherly-btn [data-label],
+  .cm-form-tools .fc-brotherly-btn [data-label] { display: none; }
+  .fc-inline-reply-tools .fc-brotherly-btn, .cm-form-tools .fc-brotherly-btn { width: 32px; padding: 0; justify-content: center; }
+}
+/* In comment boxes the Brotherly card is the panel: no second card around it,
+   and the greeting keeps room to breathe in a narrow box. */
+.fc-inline-reply .fc-asst-panel:has(.eg-bro),
+.cm-compose .fc-asst-panel:has(.eg-bro),
+.composer-form .fc-asst-panel:has(.eg-bro) { padding: 0; border: 0; background: transparent; }
+.fc-inline-reply .eg-bro-head, .cm-compose .eg-bro-head, .composer-form .eg-bro-head { flex-wrap: wrap; }
+.fc-inline-reply .eg-bro-hello, .cm-compose .eg-bro-hello, .composer-form .eg-bro-hello { flex: 1 1 150px; }
