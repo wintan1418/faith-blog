@@ -22,10 +22,6 @@
       <%= render "feed/walk", plan: @user_reading_plan %>
 
       <nav class="eg-card eg-shortcuts" aria-label="Shortcuts">
-        <%= link_to feed_path, class: "fc-rail-link eg-shortcut #{'is-active' if current_page?(feed_path)}" do %>
-          <%= render_icon("feed", classes: "eg-ico is-green") %>
-          Feed
-        <% end %>
         <button type="button"
                 class="fc-rail-link eg-shortcut"
                 data-tour-anchor="bible"
@@ -63,10 +59,6 @@
           <%= link_to pages_directory_path, class: "fc-rail-link eg-shortcut" do %>
             <%= render_icon("building", classes: "eg-ico is-green") %>
             Pages
-          <% end %>
-          <%= link_to games_path, class: "fc-rail-link eg-shortcut" do %>
-            <%= render_icon("games", classes: "eg-ico is-violet") %>
-            Games
           <% end %>
           <%= link_to leaderboard_path, class: "fc-rail-link eg-shortcut" do %>
             <%= render_icon("sprout", classes: "eg-ico is-green") %>
@@ -156,10 +148,28 @@
     </aside>
 
     <main class="fc-main eg-main">
+      <%
+        # One notice at a time, most important first; none while the
+        # verify-email banner is showing. The next shows once this one is
+        # done or closed.
+        joiners = Array(@new_member_announcements).select(&:user)
+        join_key = "join-#{joiners.map(&:id).max}"
+        release_ready = @release_announcement && @release_announcement.slides.size < 2 &&
+                        !current_user.card_dismissed?("release-#{@release_announcement.id}")
+        notice = if show_verify_email_banner? then nil
+                 elsif release_ready then :release
+                 elsif joiners.any? && !current_user.card_dismissed?(join_key) then :joins
+                 elsif @around_card then :around
+                 end
+      %>
       <%= render "celebrations/banner", celebration: current_celebration if current_celebration %>
       <%# Today: the reader's own date (the server runs on UTC, so its date can
           be a day off late at night), the breath streak, the verse of the day
           and who is online right now. %>
+      <%# Phones: the verse, a live night and the season's challenges swipe
+          sideways in one row, so the posts start on the first screen.
+          Computers: the same blocks, stacked as before (display: contents). %>
+      <div class="eg-today-rail" data-testid="today-rail">
       <section class="eg-today" aria-label="Today">
         <%= render "shared/logomark", css_class: "eg-today-mark" %>
         <div class="eg-today-top">
@@ -193,10 +203,12 @@
         </div>
       </section>
 
+        <%= render "live_events/banner" %>
+        <%= render "feed/happening" %>
+      </div>
+
       <%= render "shared/get_app", variant: :strip %>
       <%= render "shared/product_hunt_banner" if ProductHuntDay.live? && !current_user.card_dismissed?(ProductHuntDay::DISMISS_KEY) %>
-      <%= render "live_events/banner" %>
-      <%= render "feed/happening" %>
       <%= render "daily_bible/card", habit: @bible_habit, readers: @bible_readers if @bible_habit %>
 
       <%# Phones and the apps: the left rail's "Your walk" as a strip (hidden on computers). %>
@@ -250,13 +262,11 @@
         <%= render "feed/onboarding_frame", checklist: @onboarding, celebrate: @onboarding_celebrate, prayer_room: @prayer_room %>
       <% end %>
 
-      <%= render "around/feed_card", card: @around_card if @around_card %>
+      <%= render "around/feed_card", card: @around_card if notice == :around %>
 
       <%# New brethren: one card, not one per person. Closing it hides this group;
           the next person to join brings it back. %>
-      <% joiners = Array(@new_member_announcements).select(&:user) %>
-      <% join_key = "join-#{joiners.map(&:id).max}" %>
-      <% if joiners.any? && !current_user.card_dismissed?(join_key) %>
+      <% if notice == :joins %>
         <% people = joiners.map(&:user).uniq.first(5) %>
         <div class="fc-join-card"
              data-controller="auto-dismiss"
@@ -288,13 +298,8 @@
         </div>
       <% end %>
 
-      <%# Introduces the Updates tab until it's closed or the tab is opened. %>
-      <% unless @updates_tab || current_user.card_dismissed?("updates-intro") %>
-        <%= render "bot_items/intro_banner" %>
-      <% end %>
-
       <%# Releases written as slides show in the "What's new" pop-up instead of this banner. %>
-      <% if @release_announcement && @release_announcement.slides.size < 2 && !current_user.card_dismissed?("release-#{@release_announcement.id}") %>
+      <% if notice == :release %>
         <section class="fc-release-banner"
                  data-controller="onboarding"
                  data-onboarding-key-value="fc:release-<%= @release_announcement.id %>"
@@ -539,8 +544,10 @@
             <%= link_to "Answered wall", answered_prayers_path, class: "eg-card-link is-gold" %>
           </div>
         <% else %>
-          <p class="eg-muted">No prayer requests yet.</p>
-          <button type="button" data-action="click->composer-modal#open" class="eg-card-link">Start one</button>
+          <p class="eg-muted">Carrying something? The brethren will stand with you in prayer.</p>
+          <button type="button" class="eg-card-link"
+                  data-action="click->composer-modal#openWith"
+                  data-composer-modal-prefill-param="Brethren, please pray with me: ">Share a prayer request →</button>
         <% end %>
       </section>
 

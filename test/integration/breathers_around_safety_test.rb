@@ -28,7 +28,8 @@ class BreathersAroundSafetyTest < ActionDispatch::IntegrationTest
   end
 
   setup do
-    @me = placed("viewer", cities(:akure)).tap { |u| u.update_columns(created_at: 30.days.ago) }
+    # Verified, so the verify-email banner doesn't take the feed's one notice.
+    @me = placed("viewer", cities(:akure)).tap { |u| u.update_columns(created_at: 30.days.ago, email_verified_at: Time.current) }
     sign_in @me
   end
 
@@ -130,12 +131,13 @@ class BreathersAroundSafetyTest < ActionDispatch::IntegrationTest
     assert_not_includes response.body, "Iju"
 
     # Someone living in the small town sees their place as "in and around Akure".
-    local = placed("iju_viewer", iju).tap { |u| u.update_columns(created_at: 30.days.ago) }
+    local = placed("iju_viewer", iju).tap { |u| u.update_columns(created_at: 30.days.ago, email_verified_at: Time.current) }
     sign_in local
     get around_path
     assert_select ".ba-section--same_city .ba-section-title", text: "In and around Akure"
     # (The one member in Owo is alone there, so only the region shows.)
     assert_equal [ "Ondo State", "near Akure" ], chips.uniq.sort
+    Announcement.new_members.delete_all # the "just joined" card would take the one notice slot
     get feed_path
     assert_select ".ba-feed-title", text: "3 breathers live in and around Akure"
     assert_not_includes response.body.gsub(/Iju, Ondo, Nigeria/, ""), "Iju · "
@@ -169,6 +171,8 @@ class BreathersAroundSafetyTest < ActionDispatch::IntegrationTest
     assert_equal 0, mine["count"], "your own dot doesn't say 2 live there"
     assert_equal 1, map_dots.size
 
+    Announcement.new_members.delete_all # the "just joined" card would take the one notice slot
+
     get feed_path
     assert_select ".ba-feed-title", text: "2 breathers live within 50 km of you"
 
@@ -177,6 +181,7 @@ class BreathersAroundSafetyTest < ActionDispatch::IntegrationTest
     assert_select ".ba-section--same_city .ba-section-title", text: "In Akure"
     assert_equal [ "Same city" ], chips.uniq
     assert_equal 3, map_dots.find { |d| d["mine"] }["count"]
+    Announcement.new_members.delete_all # the "just joined" card would take the one notice slot
     get feed_path
     assert_select ".ba-feed-title", text: "3 breathers live in Akure"
   end
@@ -225,6 +230,7 @@ class BreathersAroundSafetyTest < ActionDispatch::IntegrationTest
     assert_empty names_on_page
 
     @me.profile.update!(city_visibility: :everyone, show_in_nearby: false)
+    Announcement.new_members.delete_all # the "just joined" card would take the one notice slot
     get feed_path
     assert_select ".ba-feed-title", text: "3 breathers live in Akure"
     assert_select ".ba-feed-face", count: 0
@@ -241,6 +247,7 @@ class BreathersAroundSafetyTest < ActionDispatch::IntegrationTest
     assert_empty names_on_page
     get cities_path(q: "aku")
     assert_equal 0, response.parsed_body.first["breathers"]
+    Announcement.new_members.delete_all # the "just joined" card would take the one notice slot
     get feed_path
     assert_select ".ba-feed-face", count: 0
     assert_select ".ba-feed-names", text: /after your first week/

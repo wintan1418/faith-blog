@@ -13,7 +13,10 @@ export default class extends Controller {
     this.element.prepend(this.thumb)
     this.element.classList.add("has-thumb")
 
-    this.onResize = () => this.place(this.activeTab(), false)
+    // The tabs stay under the top bar while scrolling: tell the CSS how tall
+    // the bar is here (the website's bar; the apps have none of ours).
+    this.setTopOffset()
+    this.onResize = () => { this.place(this.activeTab(), false); this.setTopOffset() }
     window.addEventListener("resize", this.onResize)
 
     // Fonts shifting widths after first paint would leave the thumb misplaced.
@@ -31,6 +34,13 @@ export default class extends Controller {
     window.removeEventListener("resize", this.onResize)
     this.thumb?.remove()
     this.element.classList.remove("has-thumb")
+  }
+
+  setTopOffset() {
+    const bar = document.querySelector("nav.fc-topbar")
+    const pinned = bar && [ "sticky", "fixed" ].includes(getComputedStyle(bar).position)
+    const height = pinned ? bar.getBoundingClientRect().bottom - Math.min(0, bar.getBoundingClientRect().top) : 0
+    document.documentElement.style.setProperty("--eg-tabs-top", `${Math.round(height)}px`)
   }
 
   activeTab() {

@@ -283,3 +283,13 @@ body.hotwire-native .fc-tour-pop button { min-height: 40px; }
 .fc-checklist-guide { display: inline-block; margin-left: 0.35rem; font-weight: 700; color: var(--fc-accent-2, var(--fc-accent)); white-space: nowrap; }
 .fc-checklist-guides { margin: 0.75rem 0 0; padding-top: 0.75rem; border-top: 1px solid var(--fc-line, rgba(0,0,0,0.08)); font-size: 0.85rem; color: var(--fc-muted); }
 .fc-checklist-guides a { font-weight: 700; color: var(--fc-accent-2, var(--fc-accent)); }
+
+/* Getting started folds to one line: progress and the next step. */
+.fc-checklist-fold > summary { list-style: none; cursor: pointer; }
+.fc-checklist-fold > summary::-webkit-details-marker { display: none; }
+.fc-checklist-fold .fc-ring { width: 40px; height: 40px; flex: none; }
+.fc-checklist-chevron { flex: none; color: var(--fc-muted); transition: transform .2s ease; display: grid; place-items: center; }
+.fc-checklist-fold[open] .fc-checklist-chevron { transform: rotate(180deg); }
+.fc-checklist-fold[open] .fc-checklist-steps { margin-top: 0.7rem; }
+.fc-checklist-foot { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; margin-top: 0.4rem; }
+.fc-checklist-foot .fc-checklist-guides { margin: 0; }
