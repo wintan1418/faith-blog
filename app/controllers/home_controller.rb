@@ -24,15 +24,42 @@ class HomeController < ApplicationController
                           .includes(:user, :room)
                           .recent
                           .limit(3)
-      @trending_posts = Post.published.in_rooms_visible_to(nil)
-                            .includes(:user, :room)
-                            .order(Arel.sql("(likes_count * 2 + comments_count * 3 + views_count * 0.1) DESC"))
-                            .limit(4)
+      trending_ids = guest_trending_ids
+      @trending_posts = Post.published.where(id: trending_ids).includes(:user, :room).index_by(&:id).values_at(*trending_ids).compact
       @resources = Resource.approved.featured.includes(:resource_category).recent.limit(4)
     end
   end
 
   private
+
+  TRENDING_LIMIT = 4
+  TRENDING_SCORE = "(likes_count * 2 + comments_count * 3 + views_count * 0.1) DESC"
+
+  # The guest page's "Trending": scored over the last week (a month when the
+  # week is quiet) instead of sorting every breath ever written, and shared by
+  # all guests for 5 minutes. A cache failure just means computing it again.
+  def guest_trending_ids
+    cached = begin
+      Rails.cache.read("home:guest_trending_ids")
+    rescue StandardError
+      nil
+    end
+    return cached if cached.is_a?(Array)
+
+    ids = trending_ids_since(7.days.ago)
+    ids = trending_ids_since(30.days.ago) if ids.size < TRENDING_LIMIT
+    begin
+      Rails.cache.write("home:guest_trending_ids", ids, expires_in: 5.minutes)
+    rescue StandardError
+      nil
+    end
+    ids
+  end
+
+  def trending_ids_since(since)
+    Post.published.in_rooms_visible_to(nil).where(published_at: since..)
+        .order(Arel.sql(TRENDING_SCORE)).limit(TRENDING_LIMIT).pluck(:id)
+  end
 
   # The welcome page's numbers (one source, cached) and up to three members' stories.
   def load_landing

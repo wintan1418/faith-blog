@@ -26,4 +26,32 @@ class HomeUntitledPostsTest < ActionDispatch::IntegrationTest
 
     assert_select ".home-author-avatar--page img"
   end
+
+  test "trending looks at recent breaths, not the whole history" do
+    room = Room.create!(name: "Trending Test", description: "x", is_public: true, room_type: :general)
+    author = create_member("trend_author")
+    old = Post.create!(title: "Ancient favourite", content: "Grace.", room: room, user: author, status: "published")
+    old.update_columns(published_at: 60.days.ago, likes_count: 500, comments_count: 300)
+    fresh = Post.create!(title: "This week's word", content: "Peace.", room: room, user: author, status: "published")
+    fresh.update_columns(likes_count: 2)
+
+    get root_path(browse: 1)
+
+    assert_select ".home-trend-row strong", text: /This week's word/
+    assert_select ".home-trend-row strong", text: /Ancient favourite/, count: 0
+  end
+
+  test "a broken cache doesn't take the guest page down" do
+    broken = Object.new
+    def broken.read(*) = raise("cache down")
+    def broken.write(*, **) = raise("cache down")
+    def broken.method_missing(*) = nil
+    def broken.respond_to_missing?(*) = true
+    original = Rails.cache
+    Rails.cache = broken
+    get root_path(browse: 1)
+    assert_response :success
+  ensure
+    Rails.cache = original
+  end
 end
