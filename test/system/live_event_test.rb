@@ -18,6 +18,7 @@ class LiveEventTest < ApplicationSystemTestCase
     visit feed_path
     find("a.lv-banner").click
     assert_selector ".lv-status.is-live"
+    assert_selector "[data-live-watching]", text: "1"
     click_on "I'm there"
     assert_selector ".lv-checkin-btn.is-on", text: "I'm there"
     assert_selector ".lv-counts", text: "1 there"

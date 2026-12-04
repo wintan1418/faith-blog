@@ -1,4 +1,7 @@
 <div class="lv-counts" id="<%= dom_id(event, :counts) %>">
+  <% unless event.ended? %>
+    <span class="lv-watching"><span class="lv-dot" aria-hidden="true"></span><strong data-live-watching><%= number_with_delimiter(LiveViewer.watching(event)) %></strong> watching now 👀</span>
+  <% end %>
   <span><strong><%= number_with_delimiter(event.there_count) %></strong> there 📍</span>
   <span><strong><%= number_with_delimiter(event.home_count) %></strong> watching from home 🏠</span>
 </div>
