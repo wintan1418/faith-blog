@@ -438,6 +438,14 @@ Rails.application.routes.draw do
     end
     get "online", to: "online#index", as: :online
     get "joins", to: "joins#index", as: :joins # where new members join from
+    resources :live_events, path: "live", except: %i[show destroy] do
+      member do
+        post :end_now
+        post :extend_hour
+        post :announce
+        delete "updates/:update_id", action: :remove_update, as: :remove_update
+      end
+    end
     get "bots", to: "bots#index", as: :bots
     get "trailer", to: "trailers#show", as: :trailer
     get "search-insights", to: "search_insights#show", as: :search_insights

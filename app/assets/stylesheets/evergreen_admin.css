@@ -312,3 +312,14 @@ html body a.jn-member { display: inline-flex; align-items: center; gap: 10px; te
   .jn-table td:first-child::before { display: none; }
   .jn-select { flex: 1 1 140px; }
 }
+
+/* Admin → Live Moments */
+.adm-live-pill { display: inline-flex; align-items: center; margin-left: 8px; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; vertical-align: middle;
+  background: var(--fc-surface-2); color: var(--fc-muted); }
+.adm-live-pill.is-live { background: #ef4444; color: #fff; }
+.adm-live-pill.is-upcoming { background: rgba(212, 175, 89, .22); color: #7a5a12; }
+.adm-live-stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+.adm-live-stat { display: flex; flex-direction: column; gap: 2px; padding: 14px; border-radius: 14px; background: var(--fc-surface); border: 1px solid var(--fc-line-strong); }
+.adm-live-stat strong { font-size: 26px; line-height: 1.1; color: var(--fc-ink); font-variant-numeric: tabular-nums; }
+.adm-live-stat span { font-size: 12.5px; color: var(--fc-muted); }
+.fc-btn.adm-live-danger { color: #b91c1c; border-color: rgba(185, 28, 28, .35); }

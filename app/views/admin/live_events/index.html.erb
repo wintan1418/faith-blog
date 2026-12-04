@@ -1,0 +1,27 @@
+<% content_for(:page_title) { "Live Moments" } %>
+<div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+  <p class="text-sm text-[var(--fc-muted)]">A big night members follow together: the stream, check-ins, cheers and a live wall.</p>
+  <%= link_to "New Live Moment", new_admin_live_event_path, class: "fc-btn fc-btn-primary" %>
+</div>
+<% if @events.empty? %>
+  <p class="text-sm text-[var(--fc-muted)]">No Live Moments yet.</p>
+<% else %>
+  <ul class="fc-cms-list">
+    <% @events.each do |event| %>
+      <li class="fc-cms-row">
+        <div class="fc-cms-body">
+          <p class="text-base font-extrabold text-[var(--fc-ink)]">
+            <%= link_to event.title, edit_admin_live_event_path(event) %>
+            <span class="adm-live-pill is-<%= event.status %>"><%= { live: "🔴 Live", upcoming: "Upcoming", ended: "Ended" }[event.status] %></span>
+          </p>
+          <p class="fc-cms-meta">
+            <%= event.starts_at_lagos.tr("T", " ") %> → <%= event.ends_at_lagos.tr("T", " ") %> Lagos ·
+            <%= number_with_delimiter(event.cheers_count) %> cheers · <%= event.live_checkins.count %> check-ins ·
+            <%= link_to "/live/#{event.slug}", live_event_path(event), target: "_blank", rel: "noopener" %>
+          </p>
+        </div>
+        <%= link_to "Manage", edit_admin_live_event_path(event), class: "fc-btn" %>
+      </li>
+    <% end %>
+  </ul>
+<% end %>
