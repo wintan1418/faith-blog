@@ -90,3 +90,18 @@ class LiveEventsTest < ActionDispatch::IntegrationTest
     assert_not @event.update(youtube_video_id: "bad id\"><script>")
   end
 end
+
+class LiveEventAnnounceTest < ActiveSupport::TestCase
+  test "every member gets one alert linking to the live page" do
+    event = LiveEvent.create!(title: "The Experience 21", slug: "te21", starts_at: 5.minutes.ago, ends_at: 6.hours.from_now)
+    a = create_member("ann_a")
+    b = create_member("ann_b")
+    LiveEventAnnounceJob.perform_now(event)
+    LiveEventAnnounceJob.perform_now(event)
+    [ a, b ].each do |u|
+      n = u.notifications.live_event.sole
+      assert_equal "/live/te21", n.target_path
+      assert_includes n.web_message, "The Experience 21 is live on Brethreign"
+    end
+  end
+end
