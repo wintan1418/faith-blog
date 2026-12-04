@@ -159,3 +159,9 @@ html.theme-dark .lv-cheer-count strong { color: #3cdb9d; }
 @media (prefers-reduced-motion: reduce) { .lv-float { animation-duration: .01s; } .lv-cheer.is-pop { animation: none; } }
 .lv-watching { display: inline-flex; align-items: center; gap: 6px; }
 .lv-watching .lv-dot { background: #ef4444; width: 8px; height: 8px; }
+/* Quick emojis in the live post box. */
+.lv-emojis { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; padding: 2px 0; -webkit-overflow-scrolling: touch; }
+.lv-emojis::-webkit-scrollbar { display: none; }
+.lv-emoji { flex: none; width: 40px; height: 40px; border-radius: 12px; border: 0; background: transparent; font-size: 22px; cursor: pointer; }
+.lv-emoji:hover, .lv-emoji:focus-visible { background: rgba(60, 219, 157, .16); }
+.lv-emoji:active { transform: scale(1.2); }

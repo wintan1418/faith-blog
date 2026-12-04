@@ -72,6 +72,22 @@ export default class extends Controller {
     else frame.src = this.srcValue
   }
 
+  // Tap an emoji to drop it in where the cursor is.
+  addEmoji(event) {
+    if (!this.hasInputTarget) return
+    const input = this.inputTarget
+    const emoji = event.currentTarget.dataset.emoji
+    const max = this.maxValue || input.maxLength
+    if (max > 0 && input.value.length + emoji.length > max) return
+    const start = input.selectionStart ?? input.value.length
+    const end = input.selectionEnd ?? input.value.length
+    input.value = input.value.slice(0, start) + emoji + input.value.slice(end)
+    const caret = start + emoji.length
+    input.focus({ preventScroll: true })
+    input.setSelectionRange(caret, caret)
+    this.count()
+  }
+
   count() {
     if (!this.hasInputTarget || !this.hasLeftTarget) return
     const left = this.maxValue - this.inputTarget.value.length

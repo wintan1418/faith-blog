@@ -22,7 +22,8 @@ class LiveEventTest < ApplicationSystemTestCase
     click_on "I'm there"
     assert_selector ".lv-checkin-btn.is-on", text: "I'm there"
     assert_selector ".lv-counts", text: "1 there"
-    find(".lv-input").fill_in(with: "Nathaniel Bassey just came on 🔥")
+    find(".lv-input").fill_in(with: "Nathaniel Bassey just came on ")
+    find(".lv-emoji[data-emoji='🔥']").click
     click_on "Share"
     assert_selector "#live_updates .lv-update-text", text: "Nathaniel Bassey just came on"
     assert_equal "", find(".lv-input").value
