@@ -62,6 +62,32 @@ class DailyBibleCardTest < ApplicationSystemTestCase
     assert_no_selector ".db-card"
   end
 
+  # 23:30 UTC is 00:30 the next day in Lagos: the card, the read and the
+  # streak all go by the member's Lagos day, not the server's UTC one.
+  test "just after Lagos midnight (23:30 UTC) the card counts the new Lagos day" do
+    travel_to Time.utc(2026, 12, 4, 23, 30)
+    habit = BibleHabit.for(@member)
+    assert_equal Date.new(2026, 12, 5), habit.today
+    habit.update_columns(current_streak: 4, longest_streak: 4, last_read_on: Date.new(2026, 12, 4))
+
+    visit feed_path
+    assert_selector "#daily_bible_card.is-folded .db-mini-text", text: "John 1"
+    assert_selector "#daily_bible_card", text: "4-day streak"
+
+    within("#daily_bible_card") { find("button[aria-label='Daily Bible settings']").click }
+    within("dialog.db-sheet[open]") do
+      find("label.db-plan", text: "The Gospels in 89 days").click
+      click_on "Save"
+    end
+    assert_selector "#daily_bible_card .db-mini-text", text: "Matthew 1", wait: 10
+    assert_equal "Africa/Lagos", habit.reload.time_zone
+
+    within("#daily_bible_card") { find("button[aria-label='I\\'ve read it']").click }
+    assert_selector "#daily_bible_card.is-done", text: "5-day streak"
+    assert_equal Date.new(2026, 12, 5), @member.bible_reading_days.sole.read_on
+    assert_equal 5, habit.reload.current_streak
+  end
+
   test "share what I read from a chapter: pick a verse, add a note, post, and follow the card back to the chapter" do
     ScriptureVerse.insert_all((1..5).map { |v| { translation: "kjv", book: 43, chapter: 1, verse: v, text: "John one verse #{v}." } })
     ChapterPrayer.create!(slug: "john-1", reference: "John 1", version: ChapterPrayer::VERSION,

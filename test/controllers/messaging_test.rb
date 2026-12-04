@@ -69,6 +69,10 @@ class MessagingTest < ActionDispatch::IntegrationTest
   end
 
   test "a conversation groups messages and shows day dividers" do
+    # Midday, so "two hours ago" is still today: between 00:00 and 01:00 UTC
+    # every message here fell on yesterday and the "Today" divider vanished.
+    travel_to Time.current.utc.change(hour: 12)
+    @with_maria.messages.last.update_columns(created_at: 2.hours.ago, updated_at: 2.hours.ago)
     say(@with_maria, @maria, "Thank you so much", at: 2.hours.ago + 1.minute)
     say(@with_maria, @me, "Praying for you", at: 1.hour.ago)
     get conversation_path(@with_maria)
@@ -78,6 +82,20 @@ class MessagingTest < ActionDispatch::IntegrationTest
     assert_select ".msg-item", count: 3
     assert_select ".msg-item.starts-group", count: 2, message: "Maria's two quick messages share one header"
     assert_select ".msg-receipt", text: /Sent/
+  end
+
+  # The server's divider (the fallback before the browser rewrites it into the
+  # reader's zone) goes by the server's UTC day, right across midnight.
+  test "day dividers split at midnight UTC: Yesterday, then Today" do
+    travel_to Time.utc(2026, 12, 4, 0, 30)
+    @with_maria.messages.last.update_columns(created_at: Time.utc(2026, 12, 3, 23, 0), updated_at: Time.utc(2026, 12, 3, 23, 0))
+    say(@with_maria, @me, "Praying for you", at: Time.utc(2026, 12, 4, 0, 15))
+    get conversation_path(@with_maria)
+
+    assert_select ".msg-day", count: 2
+    assert_select ".msg-day time[datetime='2026-12-03T23:00:00Z']", text: "Yesterday"
+    assert_select ".msg-day time[datetime='2026-12-04T00:15:00Z']", text: "Today"
+    assert_select ".msg-item.starts-group", count: 2
   end
 
   test "in the app the top bar says Messaging, not the person's name" do

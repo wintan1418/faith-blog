@@ -39,6 +39,22 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
                                       origin: ChromeResetForCurrentChrome.origin,
                                       storageTypes: "service_workers,cache_storage")
     end
+    browser_time_zone(BibleHabit::DEFAULT_ZONE)
+  end
+
+  # The browser's own time zone. Pages send it to the server (the Daily Bible
+  # stores it as the member's zone and counts "today" in it), so leaving it to
+  # the machine made tests depend on where they ran: a UTC CI runner moved the
+  # member from Lagos to UTC mid-test, and between 23:00 and 00:00 UTC that
+  # turned Lagos "yesterday" into "today". Every test starts in the app's
+  # default member zone, Africa/Lagos, wherever it runs.
+  def browser_time_zone(name)
+    return unless page.driver.respond_to?(:browser) && page.driver.browser.respond_to?(:execute_cdp)
+
+    page.driver.browser.execute_cdp("Emulation.setTimezoneOverride", timezoneId: name)
+  rescue Selenium::WebDriver::Error::WebDriverError => e
+    # Chrome refuses to set the zone it already has; anything else is real.
+    raise unless e.message.include?("already in effect")
   end
 
   # The Brethreign splash covers the page for at least 400ms after each full
