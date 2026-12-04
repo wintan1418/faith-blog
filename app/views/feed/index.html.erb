@@ -152,7 +152,7 @@
         # One notice at a time, most important first; none while the
         # verify-email banner is showing. The next shows once this one is
         # done or closed.
-        joiners = Array(@new_member_announcements).select(&:user)
+        joiners = Array(@new_member_announcements).select(&:user).reject { |a| a.user_id == current_user.id } # never "welcome yourself"
         join_key = "join-#{joiners.map(&:id).max}"
         release_ready = @release_announcement && @release_announcement.slides.size < 2 &&
                         !current_user.card_dismissed?("release-#{@release_announcement.id}")
@@ -166,7 +166,11 @@
       <%# Today: the reader's own date (the server runs on UTC, so its date can
           be a day off late at night), the breath streak, the verse of the day
           and who is online right now. %>
-      <%# Phones: the verse, a live night and the season's challenges swipe
+      <%# Happening now (Advent, #31DaysOfGrateful…) is the most-used part of the
+          feed, so it comes first, above everything, on phones and computers. %>
+      <%= render "feed/happening" %>
+
+      <%# Phones: the verse and a live night swipe
           sideways in one row, so the posts start on the first screen.
           Computers: the same blocks, stacked as before (display: contents). %>
       <div class="eg-today-rail" data-testid="today-rail">
@@ -204,7 +208,6 @@
       </section>
 
         <%= render "live_events/banner" %>
-        <%= render "feed/happening" %>
       </div>
 
       <%= render "shared/get_app", variant: :strip %>

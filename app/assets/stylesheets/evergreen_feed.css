@@ -1348,7 +1348,6 @@ html body .xmas-strip-text small { font-size: 13px; color: rgba(245, 241, 230, .
   .eg-today-rail > * { flex: 0 0 86%; min-width: 0; margin: 0 !important; scroll-snap-align: start; box-sizing: border-box; }
   .eg-today-rail > :only-child { flex-basis: 100%; }
   .eg-today-rail .eg-today-verse { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-  .eg-today-rail .hn { padding: 12px 14px; border-radius: 18px; background: var(--fc-surface); border: 1px solid var(--fc-line); }
   .eg-today-rail .lv-banner { align-items: center; }
 }
 
@@ -1361,3 +1360,7 @@ html .eg-feed .fc-tabs.eg-tabs {
   position: sticky; top: var(--eg-tabs-top, 0px); z-index: 20;
   padding: 8px 0; margin-bottom: 4px; background: var(--fc-bg) !important;
 }
+
+/* Happening now (Advent, #31DaysOfGrateful…) leads the feed in its own card. */
+.eg-main > .hn { padding: 12px 14px 10px; border-radius: 18px; background: var(--fc-surface); border: 1px solid var(--fc-line);
+  box-shadow: 0 10px 24px -22px rgba(7, 18, 13, .6); }
