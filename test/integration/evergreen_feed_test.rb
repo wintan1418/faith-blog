@@ -116,4 +116,15 @@ class EvergreenFeedTest < ActionDispatch::IntegrationTest
     end
     assert_select ".fc-count-badge.is-mint", false
   end
+
+  test "Happening now leads the feed, and nobody is asked to welcome themselves" do
+    @me.update_columns(email_verified_at: Time.current)
+    Announcement.create!(kind: :new_member, user: @me, title: "#{@me.username} joined", published_at: 1.minute.ago)
+    travel_to Time.zone.parse("2026-12-05 10:00") do
+      get feed_path
+      body = response.body
+      assert_operator body.index('data-testid="happening-now"'), :<, body.index('class="eg-today"')
+      assert_select ".fc-join-card a[href=?]", user_path(@me.username), count: 0
+    end
+  end
 end
