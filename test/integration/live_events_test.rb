@@ -108,6 +108,19 @@ class LiveEventsTest < ActionDispatch::IntegrationTest
     assert_select "a.lv-inv.is-wa[href^='https://wa.me/?text='][href*='utm_content%3Dlive_member']"
     assert_select "a.lv-inv.is-x[href^='https://x.com/intent/post']"
   end
+
+  test "watching now counts open pages seen in the last minute or so" do
+    post live_event_ping_path(@event), params: { viewer: "a" * 24 }, as: :json
+    assert_equal 1, response.parsed_body["watching"]
+    post live_event_ping_path(@event), params: { viewer: "b" * 24 }
+    post live_event_ping_path(@event), params: { viewer: "a" * 24 }
+    assert_equal 2, response.parsed_body["watching"]
+    post live_event_ping_path(@event), params: { viewer: "<bad>" }
+    assert_equal 2, response.parsed_body["watching"]
+    LiveViewer.where(token: "b" * 24).update_all(seen_at: 2.minutes.ago)
+    get live_event_path(@event)
+    assert_select "[data-live-watching]", "1"
+  end
 end
 
 class LiveEventAnnounceTest < ActiveSupport::TestCase

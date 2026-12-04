@@ -7,6 +7,7 @@
 class LiveEvent < ApplicationRecord
   has_many :live_updates, dependent: :delete_all
   has_many :live_checkins, dependent: :delete_all
+  has_many :live_viewers, dependent: :delete_all
 
   validates :title, :slug, :starts_at, :ends_at, presence: true
   validates :slug, uniqueness: true, format: { with: /\A[a-z0-9-]+\z/ }

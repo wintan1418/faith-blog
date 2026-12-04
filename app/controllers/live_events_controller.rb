@@ -5,12 +5,13 @@
 class LiveEventsController < ApplicationController
   include FriendlyRateLimits
 
-  before_action :authenticate_user!, except: [ :show, :wall, :cheer ]
+  before_action :authenticate_user!, except: [ :show, :wall, :cheer, :ping ]
   before_action :set_event
   member_rate_limit to: 12, within: 10.minutes, only: :post_update, name: "live-update",
                     message: "That's a lot of updates at once. Give it a minute, then share the next moment."
   # Cheers are for everyone, guests too (it's how they join in before an account).
   member_rate_limit to: 40, within: 1.minute, only: :cheer, name: "live-cheer", json: true
+  member_rate_limit to: 30, within: 1.minute, only: :ping, name: "live-ping", json: true, per: :ip
 
   def show
     @updates = @event.wall.limit(60)
@@ -43,6 +44,13 @@ class LiveEventsController < ApplicationController
     emoji = LiveEvent::CHEERS.include?(params[:emoji]) ? params[:emoji] : LiveEvent::CHEERS.first
     @event.cheer!(emoji)
     head :no_content
+  end
+
+  # Each open page says "still here" every 30 seconds and gets the count back.
+  def ping
+    token = params[:viewer].to_s
+    LiveViewer.seen!(@event, token) if token.match?(/\A[a-z0-9]{16,40}\z/) && !@event.ended?
+    render json: { watching: LiveViewer.watching(@event) }
   end
 
   def checkin

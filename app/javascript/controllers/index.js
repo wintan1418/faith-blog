@@ -187,6 +187,9 @@ application.register("live", LiveController)
 import LiveFloatController from "./live_float_controller"
 application.register("live-float", LiveFloatController)
 
+import LiveViewersController from "./live_viewers_controller"
+application.register("live-viewers", LiveViewersController)
+
 import LocalTimeController from "./local_time_controller"
 application.register("local-time", LocalTimeController)
 

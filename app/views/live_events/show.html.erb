@@ -4,7 +4,7 @@
 <% share_url = live_event_url(@event, utm_source: "share", utm_medium: "live", utm_campaign: @event.slug) %>
 <% status = @event.live? ? :live : (@event.ended? ? :ended : :soon) %>
 
-<div class="lv-page">
+<div class="lv-page" data-controller="live-viewers" data-live-viewers-url-value="<%= live_event_ping_path(@event) %>">
   <section class="lv-hero">
     <div class="lv-hero-inner">
       <p class="lv-status is-<%= status %>">

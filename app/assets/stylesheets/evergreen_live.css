@@ -157,3 +157,5 @@ html.theme-dark .lv-cheer-count strong { color: #3cdb9d; }
 .lv-inv.is-x { background: #0f1419; border-color: #0f1419; color: #fff; }
 .lv-invite .lv-toast { color: #0d6a4b; font-weight: 700; }
 @media (prefers-reduced-motion: reduce) { .lv-float { animation-duration: .01s; } .lv-cheer.is-pop { animation: none; } }
+.lv-watching { display: inline-flex; align-items: center; gap: 6px; }
+.lv-watching .lv-dot { background: #ef4444; width: 8px; height: 8px; }
