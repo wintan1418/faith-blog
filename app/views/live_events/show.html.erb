@@ -51,14 +51,18 @@
     <% if user_signed_in? %>
       <%= render "live_events/checkin", event: @event, checkin: @checkin %>
     <% else %>
-      <div class="lv-join">
-        <div>
-          <strong>Join the night with brethren everywhere</strong>
-          <span>Post moments, check in, pray together. Brethreign is free, calm and ad-free.</span>
-        </div>
-        <%= link_to "Join free", new_user_registration_path(utm_source: "live", utm_campaign: @event.slug), class: "lv-join-btn", data: { turbo_frame: "_top" } %>
-        <%= link_to "Sign in", new_user_session_path, class: "lv-join-link", data: { turbo_frame: "_top" } %>
+      <% join = new_user_registration_path(return_to: live_event_path(@event), utm_source: "live", utm_campaign: @event.slug) %>
+      <%# Guests see the same check-in buttons and post box; tapping either
+          takes them to a quick sign-up that brings them straight back here. %>
+      <div class="lv-checkin">
+        <%= link_to join, class: "lv-checkin-btn lv-checkin-link", data: { turbo_frame: "_top" } do %><span aria-hidden="true">📍</span> I'm there<% end %>
+        <%= link_to join, class: "lv-checkin-btn lv-checkin-link", data: { turbo_frame: "_top" } do %><span aria-hidden="true">🏠</span> Watching from home<% end %>
       </div>
+      <%= link_to join, class: "lv-composer lv-guest-composer", data: { turbo_frame: "_top" } do %>
+        <span class="lv-guest-prompt">What's happening where you are? Share a moment…</span>
+        <span class="lv-send">Join free to post</span>
+      <% end %>
+      <p class="lv-join-note">Free, calm and ad-free. Takes a minute. Already a member? <%= link_to "Sign in", new_user_session_path(return_to: live_event_path(@event)), data: { turbo_frame: "_top" } %></p>
     <% end %>
 
     <% if @event.host_note.present? %>
