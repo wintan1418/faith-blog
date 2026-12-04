@@ -8,6 +8,11 @@
             placeholder: "What's happening right now? A song, a word, a moment…",
             class: "lv-input", data: { live_target: "input", action: "input->live#count" },
             aria: { label: "Share a live update" } %>
+      <div class="lv-emojis" aria-label="Add an emoji">
+        <% %w[🔥 🙌 🙏 ❤️ 😭 🎶 ✨ 👏🏾 💃🏾 🕺🏾 🎉 😇 🕊️ 👑].each do |emoji| %>
+          <button type="button" class="lv-emoji" data-action="live#addEmoji" data-emoji="<%= emoji %>" aria-label="Add <%= emoji %>"><%= emoji %></button>
+        <% end %>
+      </div>
       <div class="lv-form-row">
         <div class="lv-kinds" role="radiogroup" aria-label="Kind of update">
           <label class="lv-kind"><%= f.radio_button :kind, "update", checked: true %> <span>✨ Moment</span></label>
