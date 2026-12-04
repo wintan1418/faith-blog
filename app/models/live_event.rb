@@ -17,6 +17,28 @@ class LiveEvent < ApplicationRecord
   def self.current = showing.first
 
   def to_param = slug
+
+  YT_ID = /\A[\w-]{6,40}\z/
+  validates :youtube_video_id, :youtube_channel_id, format: { with: YT_ID }, allow_blank: true
+
+  # The organisers' own YouTube live stream, played inside the page with
+  # YouTube's official embed: a given video, else whatever the channel has live.
+  def stream? = youtube_video_id.present? || youtube_channel_id.present?
+
+  def stream_embed_url
+    query = "playsinline=1&rel=0&modestbranding=1"
+    if youtube_video_id.present?
+      "https://www.youtube.com/embed/#{youtube_video_id}?#{query}"
+    elsif youtube_channel_id.present?
+      "https://www.youtube.com/embed/live_stream?channel=#{youtube_channel_id}&#{query}"
+    end
+  end
+
+  def stream_watch_url
+    if youtube_video_id.present? then "https://www.youtube.com/watch?v=#{youtube_video_id}"
+    elsif youtube_channel_id.present? then "https://www.youtube.com/channel/#{youtube_channel_id}/live"
+    end
+  end
   def live? = starts_at <= Time.current && ends_at > Time.current
   def ended? = ends_at <= Time.current
 

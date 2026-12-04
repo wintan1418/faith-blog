@@ -34,6 +34,20 @@
   </section>
 
   <div class="lv-body">
+    <% if @event.stream? && !@event.ended? %>
+      <section class="lv-stream" aria-label="Watch live">
+        <div class="lv-stream-frame">
+          <iframe src="<%= @event.stream_embed_url %>" title="<%= @event.title %> live stream"
+                  loading="lazy" referrerpolicy="strict-origin-when-cross-origin"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  allowfullscreen></iframe>
+        </div>
+        <p class="lv-stream-note">
+          Official live stream from the organisers on YouTube.
+          <%= link_to "Watch on YouTube ↗", @event.stream_watch_url, target: "_blank", rel: "noopener", class: "lv-stream-link" %>
+        </p>
+      </section>
+    <% end %>
     <% if user_signed_in? %>
       <%= render "live_events/checkin", event: @event, checkin: @checkin %>
     <% else %>
