@@ -12,6 +12,7 @@ class PostsController < ApplicationController
   # AI helpers cost money per call.
   member_rate_limit to: 40, within: 1.hour, only: :check_gentleness, name: "gentleness", json: true
   member_rate_limit to: 40, within: 1.hour, only: :suggest_scripture, name: "suggest-scripture", json: true
+  member_rate_limit to: 20, within: 1.hour, only: :brotherly, name: "brotherly", json: true
   member_rate_limit to: 120, within: 1.hour, only: :series_suggestion, name: "series-suggestion", json: true
 
   def index
@@ -290,6 +291,27 @@ class PostsController < ApplicationController
     }
   end
 
+  # Brotherly, the writing helper: fix mistakes, polish, or rewrite the draft.
+  # Five a day per member; a use only counts when Brotherly answered.
+  def brotherly
+    text = composer_text_keeping_lines
+    return render json: { ok: false, error: "Write a sentence or two first, then I can help." }, status: :unprocessable_entity if text.length < 8
+
+    remaining = BrotherlyUse.remaining(current_user)
+    if remaining.zero?
+      return render json: { ok: false, remaining: 0, error: "That's your 5 for today. Brotherly will be ready again tomorrow." }, status: :too_many_requests
+    end
+
+    result = Ai::Composer::Brotherly.call(content: text, mode: params[:mode])
+    BrotherlyUse.record!(current_user)
+    render json: { ok: true, mode: result.mode, text: result.text, changes: result.changes, tips: result.tips,
+                   note: result.note, remaining: remaining - 1 }
+  rescue StandardError => e
+    Rails.logger.warn("[Brotherly] #{e.class}: #{e.message.to_s.first(300)}")
+    render json: { ok: false, remaining: remaining, error: "Brotherly couldn't reach the words just now. Try again in a moment, it won't count." },
+           status: :service_unavailable
+  end
+
   def suggest_scripture
     text = composer_text
     return render json: { ok: false, error: "Add a few sentences first." }, status: :unprocessable_entity if text.length < 40
@@ -336,6 +358,14 @@ class PostsController < ApplicationController
 
   # Pulls draft text from JSON or form params for the composer assistants.
   # Strips HTML so a Trix-rendered body comes through as plain words.
+  # The draft as plain text with its paragraph breaks kept (for rewriting).
+  def composer_text_keeping_lines
+    raw = params[:content].to_s
+    raw = nested_param(:post, :content).to_s if raw.blank?
+    raw = raw.gsub(%r{<br\s*/?>}i, "\n").gsub(%r{</(div|p|li|h\d)>}i, "\n")
+    ActionController::Base.helpers.strip_tags(raw).to_s.gsub(/[ \t]+/, " ").gsub(/\n{3,}/, "\n\n").strip
+  end
+
   def composer_text
     raw = params[:content].to_s
     raw = nested_param(:post, :content).to_s if raw.blank?

@@ -112,6 +112,7 @@ Rails.application.routes.draw do
     collection do
       post :check_gentleness
       post :suggest_scripture
+      post :brotherly
       get :series_suggestion
     end
     member do
