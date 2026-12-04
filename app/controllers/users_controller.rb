@@ -41,11 +41,7 @@ class UsersController < ApplicationController
     end
 
     load_profile_series
-    posts    = profile_posts_scope.for_cards.recent.limit(60)
-    reshares = profile_reshares_scope.includes(:user, post: Post::CARD_INCLUDES)
-                                     .order(created_at: :desc).limit(60)
-    @items = FeedItem.merge(posts: posts, reshares: reshares)
-    @pagy, @items = pagy_array(@items, items: 20)
+    @pagy, @items = profile_items_page
     @posts = @items.map(&:post) # back-compat for any partials still using @posts
   end
 
@@ -164,6 +160,42 @@ class UsersController < ApplicationController
   # except the owner and admins/moderators.
   # Anonymous breaths never appear on (or count toward) their author's
   # profile — that would unmask them. The author still sees their own.
+  PROFILE_PER_PAGE = 20
+
+  # The profile's breaths and reposts, newest first, one page at a time. The
+  # order and the page are worked out in SQL over ids and times only (a
+  # UNION of the two), then just that page's cards are loaded. Before, the
+  # page loaded 60 full post cards and 60 repost cards to show 20, and
+  # nothing older than those 120 could be reached.
+  def profile_items_page
+    posts = profile_posts_scope.unscope(:order)
+                               .select("'post' AS kind, posts.id AS item_id, COALESCE(posts.published_at, posts.created_at) AS at")
+    reshares = profile_reshares_scope.unscope(:order)
+                                     .select("'reshare' AS kind, reshares.id AS item_id, reshares.created_at AS at")
+    items = "(#{posts.to_sql} UNION ALL #{reshares.to_sql}) AS profile_items"
+    connection = Post.connection
+
+    count = connection.select_value("SELECT COUNT(*) FROM #{items}").to_i
+    page = [ params[:page].to_i, 1 ].max
+    pagy = Pagy.new(count: count, page: page, items: PROFILE_PER_PAGE)
+    rows = connection.select_rows("SELECT kind, item_id FROM #{items} ORDER BY at DESC, kind, item_id DESC " \
+                                  "LIMIT #{pagy.items.to_i} OFFSET #{pagy.offset.to_i}")
+
+    post_ids    = rows.filter_map { |kind, id| id.to_i if kind == "post" }
+    reshare_ids = rows.filter_map { |kind, id| id.to_i if kind == "reshare" }
+    cards    = post_ids.any? ? Post.for_cards.where(id: post_ids).index_by(&:id) : {}
+    reshared = reshare_ids.any? ? Reshare.includes(:user, post: Post::CARD_INCLUDES).where(id: reshare_ids).index_by(&:id) : {}
+
+    items_on_page = rows.filter_map do |kind, id|
+      if kind == "post"
+        cards[id.to_i] && FeedItem.from_post(cards[id.to_i])
+      else
+        reshared[id.to_i] && FeedItem.from_reshare(reshared[id.to_i])
+      end
+    end
+    [ pagy, items_on_page ]
+  end
+
   def profile_posts_scope
     # Posts written as a page belong to the page, not the writer's profile.
     scope = @user.posts.published.personal.in_rooms_visible_to(current_user)
