@@ -13,8 +13,8 @@
       <span class="fc-action-label">Repost</span>
     <% end %>
   </span>
-<% elsif user_signed_in? && post.user == current_user %>
-  <%# You can't repost your own post. %>
+<% elsif user_signed_in? && post.user == current_user && post.page_id.nil? %>
+  <%# You can't repost your own post (a Page's post is the Page's, so it can be reposted). %>
   <span class="fc-breath-action is-muted" id="<%= dom_id(post, :reshare) %>" title="You can't repost your own breath">
     <%= render_icon("repeat", classes: "h-5 w-5") %>
     <span class="fc-action-label">Repost</span>
