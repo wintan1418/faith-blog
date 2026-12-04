@@ -1,0 +1,62 @@
+<% content_for(:page_title) { @event.title } %>
+<% r = @results %>
+<div class="mb-4 flex flex-wrap items-center gap-2">
+  <span class="adm-live-pill is-<%= @event.status %>"><%= { live: "🔴 Live now", upcoming: "Upcoming", ended: "Ended" }[@event.status] %></span>
+  <span class="text-sm text-[var(--fc-muted)]"><%= @event.starts_at_lagos.tr("T", " ") %> → <%= @event.ends_at_lagos.tr("T", " ") %> Lagos time</span>
+  <%= link_to "Open the live page ↗", live_event_path(@event), target: "_blank", rel: "noopener", class: "fc-btn" %>
+</div>
+
+<section class="mb-6 rounded-xl border border-[var(--fc-line-strong)] bg-[var(--fc-surface)] p-4">
+  <h2 class="mb-3 text-base font-extrabold text-[var(--fc-ink)]">Controls</h2>
+  <div class="flex flex-wrap gap-2">
+    <% unless @event.ended? %>
+      <%= button_to "📣 Send \"it's live\" alert", announce_admin_live_event_path(@event), class: "fc-btn fc-btn-primary",
+                    data: { turbo_confirm: "Send the alert and a push to every member who hasn't had it for this event?" } %>
+      <%= button_to "+1 hour", extend_hour_admin_live_event_path(@event), class: "fc-btn" %>
+      <%= button_to "End now", end_now_admin_live_event_path(@event), class: "fc-btn adm-live-danger",
+                    data: { turbo_confirm: "End it now? The post box closes and the banner goes away." } %>
+    <% else %>
+      <%= button_to "Reopen for 1 hour", extend_hour_admin_live_event_path(@event), class: "fc-btn" %>
+    <% end %>
+  </div>
+</section>
+
+<section class="mb-6">
+  <h2 class="mb-3 text-base font-extrabold text-[var(--fc-ink)]">How it's going</h2>
+  <div class="adm-live-stats">
+    <% [ [ "Watching now", r[:watching_now] ], [ "Visits", r[:visits] ], [ "Members who opened it", r[:members_viewing] ],
+         [ "Arrived from links", r[:arrivals] ], [ "Joined from it", r[:joined] ], [ "Cheers", r[:cheers] ],
+         [ "I'm there", r[:there] ], [ "From home", r[:home] ], [ "Posts on the wall", r[:updates] ] ].each do |label, value| %>
+      <div class="adm-live-stat"><strong><%= number_with_delimiter(value) %></strong><span><%= label %></span></div>
+    <% end %>
+  </div>
+  <% if r[:top_inviters].any? %>
+    <p class="mt-3 text-sm text-[var(--fc-ink)]"><b>Top inviters:</b>
+      <%= safe_join(r[:top_inviters].map { |name, n| "#{name} (#{n})" }, " · ") %></p>
+  <% end %>
+</section>
+
+<section class="mb-6 rounded-xl border border-[var(--fc-line-strong)] bg-[var(--fc-surface)] p-6">
+  <h2 class="mb-3 text-base font-extrabold text-[var(--fc-ink)]">Details</h2>
+  <%= render "form", event: @event %>
+</section>
+
+<section id="wall">
+  <h2 class="mb-3 text-base font-extrabold text-[var(--fc-ink)]">The wall (newest first)</h2>
+  <% if @updates.empty? %>
+    <p class="text-sm text-[var(--fc-muted)]">No posts yet.</p>
+  <% else %>
+    <ul class="fc-cms-list">
+      <% @updates.each do |u| %>
+        <li class="fc-cms-row">
+          <div class="fc-cms-body">
+            <p class="fc-cms-meta"><b><%= u.user.username %></b><%= " · 🙏 Prayer" if u.kind == "prayer" %> · <%= u.created_at.in_time_zone(LiveEvent::LAGOS).strftime("%-l:%M %P") %></p>
+            <p class="text-sm text-[var(--fc-ink)]"><%= u.body %></p>
+          </div>
+          <%= button_to "Take down", remove_update_admin_live_event_path(@event, update_id: u.id), method: :delete, class: "fc-btn adm-live-danger",
+                        data: { turbo_confirm: "Take this post off the wall for everyone?" } %>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+</section>

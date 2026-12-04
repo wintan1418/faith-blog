@@ -1,0 +1,41 @@
+<%= form_with model: [ :admin, event ], class: "space-y-4" do |f| %>
+  <% if event.errors.any? %>
+    <div class="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700"><%= event.errors.full_messages.to_sentence %></div>
+  <% end %>
+  <div>
+    <%= f.label :title, "Title", class: "block text-sm font-bold text-[var(--fc-ink)]" %>
+    <%= f.text_field :title, required: true, placeholder: "Crossover Night 2026", class: "mt-1 w-full rounded-lg border border-[var(--fc-line-strong)] bg-[var(--fc-surface-2)] px-3 py-2 text-sm" %>
+  </div>
+  <div>
+    <%= f.label :tagline, "One line under the title", class: "block text-sm font-bold text-[var(--fc-ink)]" %>
+    <%= f.text_field :tagline, maxlength: 200, placeholder: "Pray the year in with brethren everywhere.", class: "mt-1 w-full rounded-lg border border-[var(--fc-line-strong)] bg-[var(--fc-surface-2)] px-3 py-2 text-sm" %>
+  </div>
+  <div class="grid gap-4 sm:grid-cols-2">
+    <div>
+      <%= f.label :starts_at_lagos, "Starts (Lagos time)", class: "block text-sm font-bold text-[var(--fc-ink)]" %>
+      <%= f.datetime_local_field :starts_at_lagos, value: event.starts_at_lagos, required: true, class: "mt-1 w-full rounded-lg border border-[var(--fc-line-strong)] bg-[var(--fc-surface-2)] px-3 py-2 text-sm" %>
+    </div>
+    <div>
+      <%= f.label :ends_at_lagos, "Ends (Lagos time)", class: "block text-sm font-bold text-[var(--fc-ink)]" %>
+      <%= f.datetime_local_field :ends_at_lagos, value: event.ends_at_lagos, required: true, class: "mt-1 w-full rounded-lg border border-[var(--fc-line-strong)] bg-[var(--fc-surface-2)] px-3 py-2 text-sm" %>
+    </div>
+  </div>
+  <p class="text-xs text-[var(--fc-muted)]">The feed banner shows (with a countdown) from 12 hours before the start, until it ends.</p>
+  <div>
+    <%= f.label :stream_link, "YouTube live link (optional)", class: "block text-sm font-bold text-[var(--fc-ink)]" %>
+    <%= f.text_field :stream_link, value: event.stream_link, placeholder: "https://www.youtube.com/watch?v=… or a channel link", class: "mt-1 w-full rounded-lg border border-[var(--fc-line-strong)] bg-[var(--fc-surface-2)] px-3 py-2 text-sm" %>
+    <p class="mt-1 text-xs text-[var(--fc-muted)]">The organisers' official stream plays at the top of the page. A channel link plays whatever that channel has live.</p>
+  </div>
+  <div>
+    <%= f.label :host_note, "Pinned note from the host (optional)", class: "block text-sm font-bold text-[var(--fc-ink)]" %>
+    <%= f.text_area :host_note, rows: 3, placeholder: "Welcome, family! Post the songs and moments as they happen.", class: "mt-1 w-full rounded-lg border border-[var(--fc-line-strong)] bg-[var(--fc-surface-2)] px-3 py-2 text-sm" %>
+  </div>
+  <% if event.new_record? %>
+    <div>
+      <%= f.label :slug, "Link name (optional)", class: "block text-sm font-bold text-[var(--fc-ink)]" %>
+      <%= f.text_field :slug, placeholder: "crossover-2026", class: "mt-1 w-full rounded-lg border border-[var(--fc-line-strong)] bg-[var(--fc-surface-2)] px-3 py-2 text-sm" %>
+      <p class="mt-1 text-xs text-[var(--fc-muted)]">brethreign.com/live/<b>link-name</b>. Made from the title if blank. Lowercase letters, numbers and dashes.</p>
+    </div>
+  <% end %>
+  <%= f.submit event.new_record? ? "Create Live Moment" : "Save changes", class: "fc-btn fc-btn-primary" %>
+<% end %>
