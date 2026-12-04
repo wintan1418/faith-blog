@@ -78,4 +78,15 @@ class LiveEventsTest < ActionDispatch::IntegrationTest
     get live_event_path(@event)
     assert_select ".lv-update", 0
   end
+
+  test "the organisers' YouTube stream plays in the page, with a fallback link" do
+    @event.update!(youtube_video_id: "7P7solcZZzI")
+    get live_event_path(@event)
+    assert_select "iframe[src^='https://www.youtube.com/embed/7P7solcZZzI']"
+    assert_select "a.lv-stream-link[href='https://www.youtube.com/watch?v=7P7solcZZzI']"
+    @event.update!(youtube_video_id: nil, youtube_channel_id: "UCGRJJLexzrDWInPOycF89DQ")
+    get live_event_path(@event)
+    assert_select "iframe[src*='live_stream?channel=UCGRJJLexzrDWInPOycF89DQ']"
+    assert_not @event.update(youtube_video_id: "bad id\"><script>")
+  end
 end
