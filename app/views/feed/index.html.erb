@@ -8,7 +8,7 @@
   verses = @daily_verses.presence || [
     OpenStruct.new(text: "He gives strength to the weary, and increases the power of the weak.", reference: "Isaiah 40:29")
   ]
-  verse = verses[Date.current.yday % verses.size]
+  verse = verses[LagosDay.today.yday % verses.size]
   verse_text = BibleVerse.clean_text(verse.text)
   verse_reference = BibleVerse.clean_reference(verse.reference)
   verse_chapter = BibleVerse.chapter_of(verse.reference)

@@ -97,4 +97,22 @@ class ModerationBacklogSweepJobTest < ActiveSupport::TestCase
       ModerationBacklogSweepJob.perform_now
     end
   end
+
+  test "a comment that never got its AI look is queued again; reviewed, new or deleted ones aren't" do
+    user = make_user
+    post = Post.create!(user: user, title: "Hello", content: "Grace and peace.", status: :published,
+                        moderation_status: :approved, allow_comments: true)
+    lost = Comment.create!(post: post, user: user, content: "Amen to this")
+    fresh = Comment.create!(post: post, user: user, content: "Just posted")
+    gone = Comment.create!(post: post, user: user, content: "Deleted one")
+    lost.update_columns(created_at: 1.hour.ago)
+    gone.update_columns(created_at: 1.hour.ago, deleted_at: Time.current)
+    clear_enqueued_jobs
+
+    ModerationBacklogSweepJob.perform_now
+    queued = enqueued_jobs.select { |j| j["job_class"] == "CommentModerationGateJob" }.map { |j| j["arguments"].first }
+    assert_includes queued, lost.id
+    assert_not_includes queued, fresh.id, "inside the grace period: its own job is still due"
+    assert_not_includes queued, gone.id
+  end
 end
