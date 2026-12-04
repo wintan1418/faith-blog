@@ -19,10 +19,12 @@ const icon = (name, cls = "eg-asst-icon") =>
 // scripture suggestion. Both POST the current draft to a JSON endpoint and
 // render the result in the panel below the toolbar. Neither blocks publish.
 export default class extends Controller {
-  static targets = ["panel", "panelContent", "gentlenessBtn", "scriptureBtn", "scriptureAutoBtn"]
+  static targets = ["panel", "panelContent", "gentlenessBtn", "scriptureBtn", "scriptureAutoBtn", "brotherlyBtn"]
   static values  = {
     gentlenessUrl: String,
     scriptureUrl:  String,
+    brotherlyUrl:  String,
+    brotherlyLeft: { type: Number, default: 5 },
     csrf:          String
   }
 
@@ -240,6 +242,132 @@ export default class extends Controller {
 
   showError(msg) {
     this.show(`<div class="fc-asst-result is-error"><div class="eg-asst-head"><p class="fc-asst-line">${this.escape(msg)}</p>${this.dismissButton()}</div></div>`)
+  }
+
+  // ---- Brotherly: the writing helper (fix, polish, rewrite; 5 a day) ----
+
+  openBrotherly() {
+    const left = this.brotherlyLeftValue
+    const modes = [
+      ["fix", "Fix mistakes", "Spelling, grammar and punctuation. Your words, just tidied."],
+      ["polish", "Polish it", "Fixes plus small clarity touches, with a few friendly tips."],
+      ["rewrite", "Rewrite it", "Say it more clearly and warmly, same meaning, same you."]
+    ]
+    const buttons = modes.map(([mode, title, sub]) => `
+      <button type="button" class="eg-bro-mode" data-mode="${mode}" data-action="click->composer-assistant#runBrotherly" ${left === 0 ? "disabled" : ""}>
+        <strong>${title}</strong><span>${sub}</span>
+      </button>`).join("")
+    this.show(`
+      <div class="eg-bro">
+        <div class="eg-bro-head">
+          ${this.broAvatar()}
+          <div class="eg-bro-hello"><strong>Hi, I'm Brotherly.</strong><span>Your friendly writing helper. How can I help?</span></div>
+          ${this.broLeftPill(left)}
+          <button type="button" class="eg-bro-close" aria-label="Close Brotherly" data-action="click->composer-assistant#closeBrotherly">${icon("x")}</button>
+        </div>
+        ${left === 0
+          ? `<p class="eg-bro-empty">That's your 5 for today. I'll be ready again tomorrow.</p>`
+          : `<div class="eg-bro-modes">${buttons}</div>`}
+      </div>`)
+  }
+
+  closeBrotherly() {
+    if (this.hasPanelTarget) this.panelTarget.classList.add("hidden")
+  }
+
+  async runBrotherly(event) {
+    const mode = event.currentTarget.dataset.mode
+    const text = this.draftTextWithLines()
+    if (text.length < 8) {
+      this.broMessage("Write a sentence or two first, then I can help.")
+      return
+    }
+    this.show(`
+      <div class="eg-bro">
+        <div class="eg-bro-head">${this.broAvatar(true)}<div class="eg-bro-hello"><strong>Reading your words…</strong><span>${mode === "rewrite" ? "Finding a clearer way to say it." : "Looking for anything to tidy."}</span></div></div>
+        <div class="eg-bro-skeleton"><i></i><i></i><i></i></div>
+      </div>`)
+    if (this.hasBrotherlyBtnTarget) this.busy(this.brotherlyBtnTarget, "Brotherly…")
+    try {
+      const data = await this.post(this.brotherlyUrlValue, { content: text, mode })
+      if (typeof data.remaining === "number") this.brotherlyLeftValue = data.remaining
+      if (!data.ok) return this.broMessage(data.error || "Brotherly couldn't help just now.")
+      this.broResult = data.text
+      this.renderBrotherly(data)
+    } catch (e) {
+      this.broMessage("Brotherly couldn't reach the words just now. Try again in a moment.")
+    } finally {
+      if (this.hasBrotherlyBtnTarget) this.idle(this.brotherlyBtnTarget)
+    }
+  }
+
+  renderBrotherly(data) {
+    const titles = { fix: "Here it is, tidied up", polish: "Here it is, polished", rewrite: "Here's a clearer way to say it" }
+    const changes = (data.changes || []).length
+      ? `<ul class="eg-bro-changes">${data.changes.map(c => `<li><s>${this.escape(c.from)}</s>${icon("check", "eg-bro-arrow")}<b>${this.escape(c.to)}</b></li>`).join("")}</ul>`
+      : ""
+    const tips = (data.tips || []).length
+      ? `<ul class="eg-bro-tips">${data.tips.map(t => `<li>${this.escape(t)}</li>`).join("")}</ul>`
+      : ""
+    const same = data.text.trim() === this.draftTextWithLines().trim()
+    this.show(`
+      <div class="eg-bro is-done">
+        <div class="eg-bro-head">
+          ${this.broAvatar()}
+          <div class="eg-bro-hello"><strong>${same ? "Looks good to me!" : titles[data.mode] || "Here you go"}</strong><span>${this.escape(data.note || "")}</span></div>
+          ${this.broLeftPill(data.remaining)}
+          <button type="button" class="eg-bro-close" aria-label="Close Brotherly" data-action="click->composer-assistant#closeBrotherly">${icon("x")}</button>
+        </div>
+        ${changes}
+        <div class="eg-bro-text">${this.escape(data.text)}</div>
+        ${tips}
+        <div class="eg-bro-actions">
+          <button type="button" class="eg-bro-use" data-action="click->composer-assistant#useBrotherly" ${same ? "disabled" : ""}>${icon("check")} Use this</button>
+          <button type="button" class="eg-bro-ghost" data-action="click->composer-assistant#copyBrotherly">${icon("copy")} Copy</button>
+          <button type="button" class="eg-bro-ghost" data-action="click->composer-assistant#openBrotherly">Try another</button>
+        </div>
+      </div>`)
+  }
+
+  useBrotherly() {
+    const text = this.broResult || ""
+    if (!text) return
+    const el = this.element.querySelector("trix-editor")
+    if (el && el.editor) {
+      const html = text.split(/\n{2,}/).map(p => `<div>${this.escape(p).replace(/\n/g, "<br>")}</div>`).join("<div><br></div>")
+      el.editor.loadHTML(html)
+      el.dispatchEvent(new Event("input", { bubbles: true }))
+    } else {
+      const ta = this.element.querySelector("textarea, input[name='post[content]']")
+      if (ta) { ta.value = text; ta.dispatchEvent(new Event("input", { bubbles: true })) }
+    }
+    this.show(`<div class="eg-bro is-done"><div class="eg-bro-head">${this.broAvatar()}<div class="eg-bro-hello"><strong>Done, it's in your post.</strong><span>You can still edit anything before you share it.</span></div><button type="button" class="eg-bro-close" aria-label="Close Brotherly" data-action="click->composer-assistant#closeBrotherly">${icon("x")}</button></div></div>`)
+  }
+
+  async copyBrotherly(event) {
+    if (!this.broResult) return
+    await copyText(this.broResult)
+    const btn = event.currentTarget
+    btn.innerHTML = `${icon("check")} Copied`
+  }
+
+  broMessage(msg) {
+    this.show(`<div class="eg-bro"><div class="eg-bro-head">${this.broAvatar()}<div class="eg-bro-hello"><strong>Brotherly</strong><span>${this.escape(msg)}</span></div>${this.broLeftPill(this.brotherlyLeftValue)}<button type="button" class="eg-bro-close" aria-label="Close Brotherly" data-action="click->composer-assistant#closeBrotherly">${icon("x")}</button></div></div>`)
+  }
+
+  broLeftPill(left) {
+    const n = typeof left === "number" ? left : this.brotherlyLeftValue
+    return `<span class="eg-bro-left ${n === 0 ? "is-out" : ""}">${n} of 5 left today</span>`
+  }
+
+  broAvatar(thinking = false) {
+    return `<span class="eg-bro-avatar ${thinking ? "is-thinking" : ""}" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span>`
+  }
+
+  draftTextWithLines() {
+    const editor = this.element.querySelector("trix-editor")
+    if (editor && editor.editor) return editor.editor.getDocument().toString().replace(/\n{3,}/g, "\n\n").trim()
+    return this.draftText()
   }
 
   show(html) {

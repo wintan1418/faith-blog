@@ -5,6 +5,8 @@
                 series_picker_url_value: series_suggestion_posts_path,
                 series_picker_post_id_value: post.id,
                 composer_assistant_gentleness_url_value: check_gentleness_posts_path,
+                composer_assistant_brotherly_url_value: brotherly_posts_path,
+                composer_assistant_brotherly_left_value: BrotherlyUse.remaining(current_user),
                 composer_assistant_scripture_url_value:  suggest_scripture_posts_path
               } do |f| %>
   <% if post.errors.any? %>
@@ -90,6 +92,14 @@
         <%= render_icon("bookopen", classes: "h-5 w-5") %>
       </button>
 
+<button type="button"
+              class="fc-composer-asst-btn eg-brotherly-btn"
+              data-composer-assistant-target="brotherlyBtn"
+              data-action="click->composer-assistant#openBrotherly"
+              title="Brotherly: fix mistakes, polish or rewrite your words">
+        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/><path d="m15 5 3 3"/></svg>
+        <span data-label>Brotherly</span>
+      </button>
       <button type="button"
               class="fc-composer-asst-btn"
               data-composer-assistant-target="gentlenessBtn"

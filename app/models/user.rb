@@ -59,6 +59,7 @@ class User < ApplicationRecord
   has_many :seed_events, dependent: :delete_all
   has_many :seed_rank_ups, dependent: :destroy
   has_many :gratitude_entries, dependent: :delete_all
+  has_many :brotherly_uses, dependent: :delete_all
   has_many :pathway_progresses, dependent: :delete_all
   has_many :user_seen_quiz_questions, dependent: :delete_all
   has_many :comments, dependent: :destroy

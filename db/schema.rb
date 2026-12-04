@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_03_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_04_010000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -315,6 +315,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_100000) do
     t.datetime "updated_at", null: false
     t.index ["sender_id"], name: "index_broadcasts_on_sender_id"
     t.index ["status"], name: "index_broadcasts_on_status"
+  end
+
+  create_table "brotherly_uses", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.date "day", null: false
+    t.integer "uses", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id", "day"], name: "index_brotherly_uses_on_user_id_and_day", unique: true
+    t.index ["user_id"], name: "index_brotherly_uses_on_user_id"
   end
 
   create_table "celebrations", force: :cascade do |t|
@@ -1622,6 +1632,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_100000) do
   add_foreign_key "bot_items", "bot_sources"
   add_foreign_key "brethren_cards", "users"
   add_foreign_key "broadcasts", "users", column: "sender_id"
+  add_foreign_key "brotherly_uses", "users", on_delete: :cascade
   add_foreign_key "celebrations", "posts", on_delete: :nullify
   add_foreign_key "certifications", "users"
   add_foreign_key "chapter_notes", "users", on_delete: :cascade
