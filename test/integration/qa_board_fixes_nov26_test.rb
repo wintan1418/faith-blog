@@ -112,7 +112,8 @@ class QaBoardFixesNov26Test < ActionDispatch::IntegrationTest
     get feed_path
     assert_response :success
 
-    assert_select "details.eg-walkstrip#your-walk[open][data-controller='walk-strip']" do
+    # Folded to one line by default (Dec 2026 feed cleanup); opening it is remembered.
+    assert_select "details.eg-walkstrip#your-walk:not([open])[data-controller='walk-strip']" do
       assert_select "summary .eg-walkstrip-title", "Your walk"
       assert_select ".eg-walkstat .eg-walkstat-label", text: "Breath streak"
       assert_select "a.eg-walkstat.is-plan[href=?]", reading_plan_path("psalms-30") do

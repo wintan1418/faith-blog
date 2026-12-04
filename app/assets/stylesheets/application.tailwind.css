@@ -13560,8 +13560,11 @@ html.dark nav.post-toc {
     gap: 0.75rem;
   }
 
+  /* clip, not hidden: hidden makes this box the scroller, which stops the
+     feed tabs from staying pinned under the top bar. */
   .fc-app {
     overflow-x: hidden;
+    overflow-x: clip;
   }
 
   /* ── Topbar ── */

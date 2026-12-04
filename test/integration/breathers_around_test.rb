@@ -17,7 +17,8 @@ class BreathersAroundTest < ActionDispatch::IntegrationTest
 
   setup do
     # Breathers around you opens after an account's first week.
-    @me = placed("viewer", cities(:akure)).tap { |u| u.update_columns(created_at: 30.days.ago) }
+    # Verified, so the verify-email banner doesn't take the feed's one notice.
+    @me = placed("viewer", cities(:akure)).tap { |u| u.update_columns(created_at: 30.days.ago, email_verified_at: Time.current) }
     sign_in @me
   end
 
@@ -220,15 +221,18 @@ class BreathersAroundTest < ActionDispatch::IntegrationTest
 
   test "feed card: how many live in your city, or a nudge to add one" do
     3.times { |i| placed("neighbour#{i}", cities(:akure)) }
+    Announcement.new_members.delete_all # the "just joined" card would take the one notice slot
     get feed_path
     assert_select ".ba-feed-title", text: "3 breathers live in Akure"
     assert_select ".ba-feed-face", count: 3
 
     @me.profile.update!(city: cities(:toronto))
+    Announcement.new_members.delete_all # the "just joined" card would take the one notice slot
     get feed_path
     assert_select ".ba-feed-card", count: 0
 
     @me.profile.update!(city: nil, location: nil)
+    Announcement.new_members.delete_all # the "just joined" card would take the one notice slot
     get feed_path
     assert_select ".ba-feed-add-title", text: "Add your city to find breathers around you"
   end
@@ -237,7 +241,7 @@ class BreathersAroundTest < ActionDispatch::IntegrationTest
     room = Room.create!(name: "Prayer Wall", description: "x", room_type: :general, is_public: true)
     breath = Post.create!(user: @me, room: room, title: "Please pray", content: "A hard season",
                           status: :published, moderation_status: :approved, anonymous: true)
-    sign_in create_member("reader", tour_completed_at: Time.current, welcomed_at: Time.current)
+    sign_in create_member("reader", tour_completed_at: Time.current, welcomed_at: Time.current, email_verified_at: Time.current)
     get post_path(breath)
     assert_response :success
     assert_not_includes response.body, "Akure"

@@ -6,7 +6,9 @@
 <% next_key = checklist.next_step&.key %>
 
 <section id="onboarding_checklist" class="fc-side-card fc-checklist" aria-labelledby="fc-checklist-title">
-  <header class="fc-checklist-head">
+  <%# One line until tapped: progress and the next step. The full list opens below. %>
+  <details class="fc-checklist-fold" data-testid="checklist-fold">
+  <summary class="fc-checklist-head">
     <svg viewBox="0 0 40 40" class="fc-ring" aria-hidden="true">
       <circle class="fc-ring-track" cx="20" cy="20" r="16"/>
       <circle class="fc-ring-fill" cx="20" cy="20" r="16"
@@ -14,12 +16,11 @@
       <text x="20" y="24.5" class="fc-ring-text"><%= done %>/<%= total %></text>
     </svg>
     <div class="fc-checklist-titles">
-      <p class="fc-checklist-kicker">Getting started</p>
-      <h2 class="fc-checklist-title" id="fc-checklist-title">Make yourself at home</h2>
-      <p class="fc-checklist-count"><%= done %> of <%= total %> done</p>
+      <p class="fc-checklist-kicker">Getting started · <span class="fc-checklist-count"><%= done %> of <%= total %> done</span></p>
+      <h2 class="fc-checklist-title" id="fc-checklist-title"><%= checklist.next_step ? "Next: #{checklist.next_step.title}" : "Make yourself at home" %></h2>
     </div>
-    <%= button_to "Hide for now", onboarding_hide_path, class: "fc-checklist-hide", form_class: "fc-checklist-hide-form" %>
-  </header>
+    <span class="fc-checklist-chevron" aria-hidden="true"><%= render_icon("chevrondown", classes: "h-5 w-5") %></span>
+  </summary>
 
   <ol class="fc-checklist-steps">
     <% checklist.steps.each do |step| %>
@@ -57,5 +58,9 @@
     <% end %>
   </ol>
 
-  <p class="fc-checklist-guides">New here? <%= link_to "Read our guides to using Brethreign →", blog_path %></p>
+  <div class="fc-checklist-foot">
+    <p class="fc-checklist-guides">New here? <%= link_to "Read our guides to using Brethreign →", blog_path %></p>
+    <%= button_to "Hide for now", onboarding_hide_path, class: "fc-checklist-hide", form_class: "fc-checklist-hide-form" %>
+  </div>
+  </details>
 </section>

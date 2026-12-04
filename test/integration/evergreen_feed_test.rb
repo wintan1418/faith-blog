@@ -51,13 +51,14 @@ class EvergreenFeedTest < ActionDispatch::IntegrationTest
     assert_select ".eg-chips", text: /Prayer\s+Verse\s+Photo\s+Voice/
   end
 
-  test "the left column has Your walk, five shortcuts and the rest behind See more" do
+  test "the left column has Your walk, four shortcuts and the rest behind See more" do
     get feed_path
     assert_select ".eg-left .eg-walk", text: /Your walk/
     assert_select ".eg-left .eg-walk .eg-walk-value", /4 days/
-    assert_select ".eg-left .eg-shortcuts > .eg-shortcut", 5
+    # Feed and Games are in the top bar, so the column doesn't repeat them.
+    assert_select ".eg-left .eg-shortcuts > .eg-shortcut", 4
     assert_select ".eg-left .eg-shortcuts details.eg-more" do
-      [ games_path, church_history_path, blog_path, user_path(@me.username), my_connections_path, notifications_path ].each do |path|
+      [ church_history_path, blog_path, user_path(@me.username), my_connections_path, notifications_path ].each do |path|
         assert_select "a[href=?]", path
       end
     end

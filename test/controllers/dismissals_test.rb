@@ -6,6 +6,8 @@ require "test_helper"
 class DismissalsTest < ActionDispatch::IntegrationTest
   setup do
     @user = User.create!(username: "dismisser", email: "dismisser@example.com", password: "Pw-#{SecureRandom.hex(8)}")
+    # Verified, so the verify-email banner doesn't take the feed's one notice.
+    @user.mark_email_verified!
     @joiner = User.create!(username: "newbie", email: "newbie@example.com", password: "Pw-#{SecureRandom.hex(8)}")
     # Joining automatically posts the "just joined" card.
     @join = Announcement.new_members.find_by!(user: @joiner)

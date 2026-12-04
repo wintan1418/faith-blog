@@ -16,7 +16,8 @@ class JoinCardLongNameTest < ApplicationSystemTestCase
 
   test "a very long username in the just joined card fits a phone screen" do
     viewer = create_member("join_card_viewer", welcomed_at: Time.current, tour_completed_at: Time.current,
-                                               onboarding_dismissed_at: Time.current, seen_release_id: Announcement.maximum(:id).to_i)
+                                               onboarding_dismissed_at: Time.current, seen_release_id: Announcement.maximum(:id).to_i,
+                                               email_verified_at: Time.current)
     newcomer = create_member("abcdefghijklmnopqrstuvwxyz1234", welcomed_at: Time.current)
     Announcement.create!(kind: :new_member, user: newcomer, title: "#{newcomer.username} joined", published_at: 1.minute.ago)
 

@@ -7,7 +7,15 @@
     <% if variant == :card %>
       <p class="ga-title">Get the Brethreign app</p>
       <p class="ga-sub">Free on Android and iPhone</p>
+      <%= render "shared/store_badges" %>
+    <% else %>
+      <%# Phone browsers: one quiet line, not a row of big badges above the posts. %>
+      <p class="ga-line">
+        <span aria-hidden="true">📲</span> Get the free app:
+        <a href="<%= AppDownloadsController::PLAY %>" target="_blank" rel="noopener noreferrer" data-testid="get-app-play">Android</a>
+        ·
+        <a href="<%= AppDownloadsController::APP_STORE %>" target="_blank" rel="noopener noreferrer" data-testid="get-app-ios">iPhone</a>
+      </p>
     <% end %>
-    <%= render "shared/store_badges" %>
   </div>
 <% end %>

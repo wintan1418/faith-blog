@@ -12,6 +12,8 @@ class PhonePolishTest < ActionDispatch::IntegrationTest
 
   test "new brethren show as one card, not one per person" do
     viewer = make_user("viewer_polish")
+    # Verified, so the verify-email banner doesn't take the feed's one notice.
+    viewer.mark_email_verified!
     %w[ruth_polish naomi_polish boaz_polish].each { |name| make_user(name) }
     sign_in viewer
 

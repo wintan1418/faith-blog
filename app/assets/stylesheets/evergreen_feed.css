@@ -1327,3 +1327,37 @@ html[data-xmas="christmas"] nav.eg-topbar::after { height: 6px; bottom: -6px; ba
 .xmas-strip-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
 html body .xmas-strip-text strong { font: 400 italic 22px/1.1 "Fraunces", Georgia, serif; color: #e8d39f !important; }
 html body .xmas-strip-text small { font-size: 13px; color: rgba(245, 241, 230, .78) !important; }
+
+/* ── Feed cleanup (Dec 2026): posts on the first screen ─────────────── */
+/* The Today row: on computers the verse, a live night and Happening now
+   stack as before; on phones they swipe sideways in one row. */
+.eg-today-rail { display: contents; }
+@media (min-width: 761px) {
+  .eg-today { padding: 16px 20px; gap: 8px; }
+  html .eg-today .eg-today-date { font-size: 20px; }
+  .eg-today-verse { font-size: 17px; line-height: 1.4; max-width: 560px; }
+  .eg-today .eg-today-mark { height: 140px; bottom: -26px; }
+  html .eg-today .eg-today-read { min-height: 36px; }
+}
+@media (max-width: 760px) {
+  .eg-today-rail {
+    display: flex; gap: 10px; margin: 0 0 12px; overflow-x: auto; overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  }
+  .eg-today-rail::-webkit-scrollbar { display: none; }
+  .eg-today-rail > * { flex: 0 0 86%; min-width: 0; margin: 0 !important; scroll-snap-align: start; box-sizing: border-box; }
+  .eg-today-rail > :only-child { flex-basis: 100%; }
+  .eg-today-rail .eg-today-verse { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .eg-today-rail .hn { padding: 12px 14px; border-radius: 18px; background: var(--fc-surface); border: 1px solid var(--fc-line); }
+  .eg-today-rail .lv-banner { align-items: center; }
+}
+
+/* Get the app on phone browsers: one quiet line. */
+.ga-strip .ga-line { margin: 0; text-align: center; font-size: 13px; color: var(--fc-muted); }
+.ga-strip .ga-line a { font-weight: 700; color: var(--fc-accent-2, var(--fc-accent)); }
+
+/* The tabs stay in reach while scrolling the feed. */
+html .eg-feed .fc-tabs.eg-tabs {
+  position: sticky; top: var(--eg-tabs-top, 0px); z-index: 20;
+  padding: 8px 0; margin-bottom: 4px; background: var(--fc-bg) !important;
+}

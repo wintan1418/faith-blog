@@ -24,6 +24,7 @@ class OnboardingChecklistRefreshTest < ApplicationSystemTestCase
 
   test "the step ticks on the open feed when the professional profile is saved on another screen" do
     visit feed_path
+    open_checklist
     assert_selector "#{STEP}:not(.is-done)"
     assert_selector "turbo-cable-stream-source[connected]", minimum: 1, visible: false
     feed = current_window
@@ -42,13 +43,16 @@ class OnboardingChecklistRefreshTest < ApplicationSystemTestCase
     settings.close
 
     switch_to_window(feed)
-    assert_selector "#{STEP}.is-done"
+    # The list may be folded again after it reloads; the tick is what matters.
+    assert_selector "#{STEP}.is-done", visible: :all
   end
 
   test "the step ticks when the feed comes back from Turbo's saved copy" do
     visit feed_path
+    open_checklist
     assert_selector "#{STEP}:not(.is-done)"
 
+    open_checklist
     within(STEP) { click_on "Set it up" }
     assert_current_path edit_settings_professional_path
     # Done somewhere else meanwhile (another screen, another device).
@@ -56,6 +60,14 @@ class OnboardingChecklistRefreshTest < ApplicationSystemTestCase
 
     page.go_back # restores the saved copy of the feed
     assert_current_path feed_path
-    assert_selector "#{STEP}.is-done"
+    # The list may be folded again after it reloads; the tick is what matters.
+    assert_selector "#{STEP}.is-done", visible: :all
+  end
+
+  private
+
+  # Getting started is folded to one line; open it to see the steps.
+  def open_checklist
+    find("[data-testid=checklist-fold] > summary").click unless page.has_css?("[data-testid=checklist-fold][open]", wait: 0)
   end
 end

@@ -15,7 +15,8 @@
   show_bible = habit && (habit.card_hidden_today? || habit.card_collapsed_today?)
   portion = habit&.portion if show_bible
 %>
-<details class="eg-walkstrip" id="your-walk" open data-controller="walk-strip" data-action="toggle->walk-strip#remember">
+<%# Folded to one line by default so the posts come first; opening it is remembered. %>
+<details class="eg-walkstrip" id="your-walk" data-controller="walk-strip" data-action="toggle->walk-strip#remember">
   <summary class="eg-walkstrip-head">
     <span class="eg-walkstrip-title">Your walk</span>
     <%# What's left to see when it's folded. %>
