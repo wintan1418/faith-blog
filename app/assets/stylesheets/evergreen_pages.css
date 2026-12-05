@@ -616,3 +616,15 @@ html body a.ph-banner-btn:hover { background: #66e6b4; }
 .ph-banner-close { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; color: rgba(255, 253, 247, .7); }
 .ph-banner-close:hover { background: rgba(255, 253, 247, .1); color: #fffdf7; }
 @media (max-width: 560px) { .ph-banner { flex-wrap: wrap; } .ph-banner-copy { flex-basis: calc(100% - 92px); } html body a.ph-banner-btn { margin-left: 50px; } }
+
+/* Advent for guests: the carol and kind act peek through a blur, with a
+   join card on top. The real carol and act are never in the guest's HTML. */
+.adv-gate { position: relative; display: grid; gap: 12px; }
+.adv-gate-peek { display: grid; gap: 10px; filter: blur(0.5px); opacity: .7; pointer-events: none; user-select: none; }
+.adv-blur { filter: blur(5px); }
+.adv-gate-copy { display: grid; gap: 10px; padding: 18px; border-radius: 18px; text-align: center; justify-items: center;
+  background: linear-gradient(160deg, #0f3d2c, #0a2a1e); box-shadow: 0 14px 30px rgba(10, 42, 30, .25); }
+html body .adv-gate-copy p.adv-gate-title { margin: 0; font-family: "Fraunces", Georgia, serif; font-size: 22px; font-weight: 600; color: #fffdf7 !important; }
+html body .adv-gate-copy p.adv-gate-text { margin: 0; max-width: 44ch; font-size: 14.5px; line-height: 1.5; color: rgba(255, 253, 247, .8) !important; }
+.adv-gate-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 4px; }
+html body .adv-gate-actions a.adv-share.is-ghost, html body .adv-gate-actions a.adv-share.is-ghost:visited { color: #3cdb9d; border-color: rgba(60, 219, 157, .6); }

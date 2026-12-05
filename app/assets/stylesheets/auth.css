@@ -252,3 +252,72 @@ html .auth a.google-auth-button.apple-auth-button:active {
 html .auth a.google-auth-button.apple-auth-button { margin-bottom: 0.7rem; }
 html .auth a.google-auth-button.apple-auth-button::before,
 html .auth a.google-auth-button.apple-auth-button::after { display: none !important; }
+
+/* The older verse panel: site-wide paragraph colours were painting the verse
+   dark green on dark green. Pin it light. */
+html body .auth-side p.auth-side-verse { color: rgba(236, 253, 245, 0.95) !important; }
+html body .auth-side p.auth-side-ref { color: rgba(167, 243, 208, 0.85) !important; }
+
+/* ── Sign up / sign in pitch panel (computers) ──
+   Dark night green with a mint and gold glow. Colours carry !important
+   because the site's global p/h2 colours otherwise win on this dark panel. */
+.auth-proof-mobile { display: flex; align-items: center; justify-content: center; gap: 8px; margin: -4px 0 14px; font-size: 13.5px; font-weight: 700; color: var(--auth-accent); }
+.auth-proof-mobile span { width: 8px; height: 8px; border-radius: 50%; background: #3cdb9d; box-shadow: 0 0 0 4px rgba(60, 219, 157, .22); }
+
+@media (min-width: 960px) {
+  .auth-proof-mobile { display: none; }
+  .auth-side.is-pitch {
+    position: relative;
+    overflow: hidden;
+    align-items: stretch;
+    padding: clamp(2.5rem, 5vw, 4.5rem);
+    background:
+      radial-gradient(34rem 26rem at 12% 8%, rgba(60, 219, 157, .30), transparent 70%),
+      radial-gradient(30rem 24rem at 95% 100%, rgba(212, 175, 89, .24), transparent 70%),
+      linear-gradient(165deg, #0a3a2a 0%, #062a1d 55%, #041d14 100%);
+  }
+  .auth-side.is-pitch::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .5;
+    background-image:
+      radial-gradient(circle at 18% 72%, #d4af59 0 1.5px, transparent 2.5px),
+      radial-gradient(circle at 84% 22%, #fffdf7 0 1.5px, transparent 2.5px),
+      radial-gradient(circle at 62% 86%, #3cdb9d 0 1.5px, transparent 2.5px),
+      radial-gradient(circle at 40% 14%, #fffdf7 0 1px, transparent 2px),
+      radial-gradient(circle at 92% 64%, #d4af59 0 1px, transparent 2px);
+  }
+  .ap { position: relative; z-index: 1; width: 100%; max-width: 520px; margin: auto; display: flex; flex-direction: column; gap: 22px; }
+  html body .ap p, html body .ap li, html body .ap span, html body .ap b, html body .ap h2, html body .ap blockquote, html body .ap figcaption { color: inherit !important; }
+  .ap { color: #f5f1e6 !important; }
+  .ap-brand { margin: 0; display: inline-flex; align-items: center; gap: 10px; font: 700 20px/1 "Sora", system-ui, sans-serif; letter-spacing: -.02em; }
+  .ap-mark { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: #3cdb9d; }
+  .ap-mark .ap-b, .ap-mark svg { width: 20px; height: 20px; color: #062a1d; }
+  html body .ap .ap-proof { margin: 0; display: inline-flex; align-items: center; gap: 10px; width: fit-content; padding: 7px 14px 7px 12px; border-radius: 999px; background: rgba(60, 219, 157, .12); border: 1px solid rgba(60, 219, 157, .35); font: 700 13.5px/1 "Sora", system-ui, sans-serif; color: #c6f6e1 !important; }
+  .ap-dot { width: 8px; height: 8px; border-radius: 50%; background: #3cdb9d; box-shadow: 0 0 0 4px rgba(60, 219, 157, .25); animation: ap-pulse 2.4s ease-in-out infinite; }
+  @keyframes ap-pulse { 50% { box-shadow: 0 0 0 7px rgba(60, 219, 157, 0); } }
+  html body .ap .ap-title { margin: 0; font-family: "Fraunces", Georgia, serif !important; font-weight: 600 !important; font-size: clamp(38px, 3.6vw, 54px); line-height: 1.02; letter-spacing: -.025em !important; text-wrap: balance; color: #fffdf7 !important; }
+  html body .ap .ap-title em { font-style: italic; font-weight: 400; color: #3cdb9d !important; }
+  html body .ap .ap-lede { margin: 0; max-width: 42ch; font-size: 16.5px; line-height: 1.55; color: rgba(245, 241, 230, .78) !important; }
+
+  .ap-door { padding: 18px 20px; border-radius: 20px; background: linear-gradient(150deg, rgba(179, 18, 46, .30), rgba(179, 18, 46, .10)); border: 1px solid rgba(255, 138, 154, .32); display: grid; gap: 8px; box-shadow: 0 18px 40px rgba(0, 0, 0, .25); }
+  html body .ap .ap-door-tag { margin: 0; font: 700 11.5px/1 "Sora", sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #ffd0d7 !important; }
+  .ap-door-tag span { display: inline-block; margin-right: 6px; padding: 4px 8px; border-radius: 6px; background: #b3122e; color: #fffdf7 !important; letter-spacing: .1em; }
+  html body .ap .ap-door-verse { margin: 0; font-family: "Fraunces", Georgia, serif !important; font-style: italic; font-size: 19px; line-height: 1.4; color: #fffdf7 !important; }
+  html body .ap .ap-door-foot { margin: 0; font-size: 13px; color: rgba(255, 208, 215, .85) !important; }
+
+  .ap-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+  .ap-list li { display: flex; gap: 14px; align-items: flex-start; font-size: 14.5px; line-height: 1.45; }
+  html body .ap .ap-list li > span:last-child { color: rgba(245, 241, 230, .72) !important; }
+  html body .ap .ap-list b { display: block; font-size: 15.5px; color: #fffdf7 !important; }
+  .ap-ico { flex: none; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: rgba(60, 219, 157, .14); border: 1px solid rgba(60, 219, 157, .28); }
+  html body .ap .ap-ico { color: #3cdb9d !important; }
+
+  html body .ap .ap-apps { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13.5px; color: rgba(245, 241, 230, .7) !important; }
+  html body .ap .ap-apps span { padding: 5px 11px; border-radius: 999px; border: 1px solid rgba(245, 241, 230, .22); font-weight: 700; font-size: 12.5px; color: #fffdf7 !important; }
+
+  .ap-verse { margin: 6px 0 0; padding-top: 18px; border-top: 1px solid rgba(245, 241, 230, .14); }
+  html body .ap .ap-verse blockquote { margin: 0; font-family: "Fraunces", Georgia, serif !important; font-style: italic; font-size: 16px; line-height: 1.5; color: rgba(245, 241, 230, .82) !important; }
+  html body .ap .ap-verse figcaption { margin-top: 6px; font: 700 11.5px/1 "Sora", sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #d4af59 !important; }
+}
+@media (min-width: 960px) and (prefers-reduced-motion: reduce) { .ap-dot { animation: none; } }
+/* Phones: a smaller mark on sign up / sign in so the form starts higher. */
+@media (max-width: 959px) { .auth.is-pitch .auth-head-mark { transform: scale(.66); margin: -22px 0 -26px; } }

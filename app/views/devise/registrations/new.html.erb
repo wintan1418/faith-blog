@@ -1,6 +1,10 @@
 <% content_for(:title) { "Join - Brethreign" } %>
 
-<%= render layout: "devise/shared/auth_shell", locals: { title: "Join Brethreign", subtitle: "A place to breathe: share your story, pray, and grow together." } do %>
+<%= render layout: "devise/shared/auth_shell", locals: { title: "Join Brethreign", subtitle: "A place to breathe: share your story, pray, and grow together.", pitch: true } do %>
+  <% numbers = LandingNumbers.current %>
+  <% if numbers.any? %>
+    <p class="auth-proof-mobile"><span aria-hidden="true"></span><%= number_with_delimiter(numbers.members) %> members<% if numbers.countries > 1 %> in <%= numbers.countries %> countries<% end %> · free</p>
+  <% end %>
   <% if @inviter %>
     <p class="auth-invited-by"><%= render_icon("sparkles", classes: "h-4 w-4") %> <%= @inviter.display_name %> invited you</p>
   <% end %>
