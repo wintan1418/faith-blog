@@ -40,6 +40,7 @@ Rails.application.routes.draw do
   get "donation", to: "giving#show", as: :donation # the same page; the header's Give button links here
   post "give", to: "giving#create"
   post "give/track", to: "giving#track", as: :give_track # what visitors copy or tap on the giving page
+  post "welcome/track", to: "landing_tracks#create", as: :landing_track # what visitors tap on the welcome page
   get "give/thanks", to: "giving#thanks", as: :give_thanks
   post "give/webhook", to: "giving#webhook", as: :give_webhook
   get "guidelines", to: "pages#guidelines"
