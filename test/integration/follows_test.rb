@@ -15,7 +15,7 @@ class FollowsTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert @follower.following?(@followed)
-    assert_includes response.body, dom_id(@followed, :follow_actions)
+    assert_includes response.body, "data-follow-actions=\"#{@followed.id}\""
     assert_includes response.body, "Following"
   end
 
@@ -26,7 +26,7 @@ class FollowsTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_not @follower.following?(@followed)
-    assert_includes response.body, dom_id(@followed, :follow_actions)
+    assert_includes response.body, "data-follow-actions=\"#{@followed.id}\""
     assert_includes response.body, "Follow"
   end
 

@@ -268,14 +268,16 @@
       <%= render "around/feed_card", card: @around_card if notice == :around %>
 
       <%# New brethren: one card, not one per person. Closing it hides this group;
-          the next person to join brings it back. %>
+          the next person to join brings it back. It fades after 30 seconds
+          on screen, but only the × hides it for good. %>
       <% if notice == :joins %>
         <% people = joiners.map(&:user).uniq.first(5) %>
         <div class="fc-join-card"
              data-controller="auto-dismiss"
              data-auto-dismiss-after-ms-value="30000"
              data-auto-dismiss-persist-key-value="<%= join_key %>"
-             data-auto-dismiss-store-key-value="fc:joins-dismissed">
+             data-auto-dismiss-store-key-value="fc:joins-dismissed"
+             data-auto-dismiss-remember-timeout-value="false">
           <span class="fc-join-faces">
             <% people.first(3).each do |person| %>
               <% if person.profile&.avatar&.attached? %>
