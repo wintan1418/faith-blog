@@ -19,6 +19,6 @@ class AdventController < ApplicationController
   # after they join or sign in.
   def remember_guest
     ShareReferral.capture(cookies: cookies, post: nil, ref: params[:ref], ip: request.remote_ip) if params[:ref].present?
-    store_location_for(:user, advent_path(day: @day.positive? ? @day : nil)) if request.get?
+    store_location_for(:user, advent_path(day: @day.positive? ? @day : nil))
   end
 end
