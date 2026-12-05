@@ -45,8 +45,9 @@ class GuestGateSystemTest < ApplicationSystemTestCase
 
   test "the store badges on the welcome page work without the gate" do
     visit root_path
-    within(".lp-get-app") { assert_selector "a.sb-badge", minimum: 2 }
-    find(".lp-get-app a.sb-badge", match: :first).hover rescue nil
+    page.execute_script("document.querySelector('.lp-final').scrollIntoView()") # it fades in when seen
+    within(".lp-final") { assert_selector "a.sb-badge", minimum: 2 }
+    find(".lp-final a.sb-badge", match: :first).hover rescue nil
     assert_no_selector "dialog.guest-gate[open]"
   end
 

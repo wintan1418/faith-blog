@@ -172,6 +172,9 @@ application.register("joins-filter", JoinsFilterController)
 import LandingController from "./landing_controller"
 application.register("landing", LandingController)
 
+import LandingJoinController from "./landing_join_controller"
+application.register("landing-join", LandingJoinController)
+
 import LightboxController from "./lightbox_controller"
 application.register("lightbox", LightboxController)
 

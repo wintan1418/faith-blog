@@ -21,7 +21,7 @@ class WelcomePageTest < ActionDispatch::IntegrationTest
     assert_select "h1 em.lp-accent", "breathe."
     assert_select ".lp-eyebrow", text: /faith-powered community/i
     assert_select ".lp-lede", text: /Everyday conversation about relationships, work and purpose/
-    assert_select ".lp-hero .lp-cta-row a[href=?]", new_user_registration_path, text: /Join free/
+    assert_select ".lp-hero .lp-join a[href=?]", new_user_registration_path, text: /Join free/
     assert_select "a[href=?]", new_user_session_path, text: "Sign in"
     assert_select "a[href=?]", root_path(browse: 1), text: "Look around first"
     assert_select ".lp-nav a.eg-give[href=?]", donation_path
@@ -43,14 +43,16 @@ class WelcomePageTest < ActionDispatch::IntegrationTest
     get root_path
 
     assert_select ".lp-nav svg.br-logo"
-    assert_select ".lp-hero-art .lp-phone img", count: 2 # Wanderlist in front, Style Notes behind: our own pages' posts
+    assert_select ".lp-hero-art .lp-phone img", count: 2 # prayer in front, a Room behind: the community itself
     assert_select ".lp-float", false
     assert_select ".lp-marquee", false
     assert_select ".lp-films", false
     assert_select ".lp-tile[data-tile]", 4
     %w[rooms prayer bible pages].each { |key| assert_select ".lp-tile[data-tile=?] img[loading=lazy][width][height]", key }
-    assert_select ".lp-get-app .sb-badge", 2
-    assert_select ".sb-badge", 4 # the hero and the final band, nowhere else
+    # The hero has one clear way in; the store badges live in the final band.
+    assert_select ".lp-hero .sb-badge", false
+    assert_select ".lp-hero a[href=?]", app_download_path(ref: "landing-hero"), text: "Get the app"
+    assert_select ".sb-badge", 2
     assert_select ".lp-nav a[href=?]", pathways_path, text: "Careers"
     assert_select ".lp-footer a[href=?]", pathways_path
     # In-page links all land on a section that exists.
@@ -85,12 +87,13 @@ class WelcomePageTest < ActionDispatch::IntegrationTest
     assert_no_match(/\b13 nations\b|strong\./, response.body)
   end
 
-  test "the welcome page offers both apps: in the hero, the final band and the nav" do
+  test "the welcome page offers both apps: in the hero, the final band, the nav and the pop-up" do
     get root_path
 
-    assert_select ".lp-get-app a.sb-badge[href=?]", AppDownloadsController::PLAY
-    assert_select ".lp-get-app a.sb-badge[href=?]", AppDownloadsController::APP_STORE
-    assert_select ".lp-final a.sb-badge", 2
+    assert_select ".lp-final a.sb-badge[href=?]", AppDownloadsController::PLAY
+    assert_select ".lp-final a.sb-badge[href=?]", AppDownloadsController::APP_STORE
+    assert_select ".lp-hero a[href=?]", app_download_path(ref: "landing-hero")
+    assert_select ".lp-prompt a[href=?]", app_download_path(ref: "landing-prompt")
     assert_select ".lp-nav a[href=?]", app_download_path, text: "Get the app"
     assert_select "form[action=?]", waitlist_path, false # both apps are out: no waitlist form on the homepage
   end
@@ -165,5 +168,39 @@ class WelcomePageTest < ActionDispatch::IntegrationTest
     assert order.size >= 6, "expected the feed cards, got #{order.inspect}"
     runs = order.chunk_while { |a, b| a == b }.map(&:size)
     assert runs.max <= 2, "longest run was #{runs.max}: #{order.inspect}"
+  end
+
+  test "in December, Happening now shows today's Advent door and #31DaysOfGrateful" do
+    travel_to Time.zone.parse("2026-12-05 10:00") do
+      get root_path
+      assert_select "[data-testid=landing-happening]" do
+        assert_select ".lp-hn-card.is-advent a[href=?]", advent_path, text: /door 5/
+        assert_select ".lp-hn-card.is-grateful a[href=?]", grateful_path, text: /day 5/
+      end
+    end
+    travel_to Time.zone.parse("2027-03-05 10:00") do
+      get root_path
+      assert_select "[data-testid=landing-happening]", false
+    end
+  end
+
+  test "the pinned Join bar and the pop-up are on the page, closed until needed" do
+    get root_path
+    assert_select ".lp-sticky[hidden] a[href=?]", new_user_registration_path
+    assert_select ".lp-prompt[hidden][role=dialog]" do
+      assert_select "a[href=?]", new_user_registration_path(utm_source: "landing-prompt")
+      assert_select "button.lp-prompt-later", "Not now"
+    end
+  end
+
+  test "taps are counted, only the known ones" do
+    browser = { "User-Agent" => "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1" }
+    assert_difference -> { Ahoy::Event.where(name: "Landing: prompt_join").count }, 1 do
+      post landing_track_path, params: { event: "prompt_join" }, headers: browser
+    end
+    assert_response :no_content
+    assert_no_difference -> { Ahoy::Event.count } do
+      post landing_track_path, params: { event: "anything_else" }, headers: browser
+    end
   end
 end

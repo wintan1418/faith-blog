@@ -17,7 +17,9 @@
      { key: "pages", icon: "building", title: "Pages", text: "Follow your church, favourite creators and ministries.", image: "landing/pages.jpg", alt: "A church's Page on Brethreign" }
    ] %>
 
-<div class="lp" data-guest-gate-allow data-controller="landing">
+<% happening = @happening || [] %>
+<div class="lp" data-guest-gate-allow data-controller="landing landing-join"
+     data-landing-join-track-url-value="<%= landing_track_path %>">
   <header class="lp-nav">
     <div class="lp-wrap lp-nav-inner">
       <%= link_to root_path, class: "lp-brand", "aria-label": "Brethreign home" do %><%= render "shared/logo", css_class: "lp-logo" %><% end %>
@@ -44,21 +46,50 @@
         <p class="lp-eyebrow">A faith-powered community</p>
         <h1 id="lp-title" class="lp-title"><span class="lp-line">Find your people.</span> <span class="lp-line">Find room to <em class="lp-accent">breathe.</em></span></h1>
         <p class="lp-lede">Everyday conversation about relationships, work and purpose, with people who share your values. No ads. No outrage algorithm.</p>
-        <div class="lp-cta-row">
-          <%= link_to new_user_registration_path, class: "lp-btn lp-btn-primary" do %>Join free <%= render_icon("arrowright", classes: "h-5 w-5") %><% end %>
-          <%= link_to "Look around first", root_path(browse: 1), class: "lp-btn lp-btn-quiet" %>
-        </div>
-        <div class="lp-get-app">
-          <%= render "shared/store_badges", css: "lp-badges" %>
-          <div class="lp-google"><%= render "devise/shared/google_sign_in", divider: nil %></div>
+        <%# One clear way in: join (email or Google), with looking around and
+            the apps as quiet links, not five buttons competing. %>
+        <div class="lp-join" data-landing-join-target="hero">
+          <%= link_to new_user_registration_path, class: "lp-btn lp-btn-primary lp-btn-block", data: { action: "landing-join#track", landing_join_event_param: "hero_join" } do %>Join free <%= render_icon("arrowright", classes: "h-5 w-5") %><% end %>
+          <div class="lp-google" data-action="click->landing-join#track" data-landing-join-event-param="hero_google"><%= render "devise/shared/google_sign_in", divider: nil %></div>
+          <p class="lp-join-note">Free · no ads · takes under a minute</p>
+          <p class="lp-quiet-links">
+            <%= link_to "Look around first", root_path(browse: 1), data: { action: "landing-join#track", landing_join_event_param: "hero_browse" } %>
+            <span aria-hidden="true">·</span>
+            <%= link_to "Get the app", app_download_path(ref: "landing-hero"), data: { action: "landing-join#track", landing_join_event_param: "hero_app" } %>
+          </p>
         </div>
       </div>
       <div class="lp-hero-art" aria-hidden="true">
-        <div class="lp-phone lp-phone-back"><%= image_tag "landing/hero-style.jpg", alt: "", width: 640, height: 1280 %></div>
-        <div class="lp-phone lp-phone-front"><%= image_tag "landing/hero-wanderlist.jpg", alt: "", width: 640, height: 1280, fetchpriority: "high" %></div>
+        <%# The heart of it: brethren praying together and talking in a Room. %>
+        <div class="lp-phone lp-phone-back"><%= image_tag "landing/rooms.jpg", alt: "", width: 640, height: 1385 %></div>
+        <div class="lp-phone lp-phone-front"><%= image_tag "landing/prayer.jpg", alt: "", width: 640, height: 1385, fetchpriority: "high" %></div>
       </div>
     </div>
   </section>
+
+  <% if happening.any? %>
+    <%# What's on right now: the busiest part of Brethreign, open to visitors. %>
+    <section class="lp-section lp-happening" aria-labelledby="lp-happening-title" data-testid="landing-happening">
+      <div class="lp-wrap">
+        <div class="lp-head" data-reveal>
+          <p class="lp-eyebrow lp-eyebrow-dark"><span class="lp-live-dot" aria-hidden="true"></span> Happening now on Brethreign</p>
+          <h2 id="lp-happening-title" class="lp-h2">Join in today</h2>
+        </div>
+        <ul class="lp-hn" role="list">
+          <% happening.each_with_index do |item, i| %>
+            <li class="lp-hn-card is-<%= item[:key] %>" data-reveal style="--d: <%= i %>">
+              <%= link_to item[:href], class: "lp-hn-link", data: { action: "landing-join#track", landing_join_event_param: "happening", landing_join_label_param: item[:key] } do %>
+                <span class="lp-hn-kicker"><%= item[:kicker] %></span>
+                <strong class="lp-hn-title"><%= item[:title] %></strong>
+                <span class="lp-hn-text"><%= item[:text] %></span>
+                <span class="lp-hn-cta"><%= item[:cta] %> <%= render_icon("arrowright", classes: "h-4 w-4") %></span>
+              <% end %>
+            </li>
+          <% end %>
+        </ul>
+      </div>
+    </section>
+  <% end %>
 
   <% if numbers.any? %>
     <section class="lp-proof" aria-label="Brethreign in numbers" data-testid="landing-numbers">
@@ -66,6 +97,7 @@
         <p class="lp-proof-line">
           <span class="lp-nowrap"><strong data-testid="member-count" data-count-to="<%= numbers.members %>"><%= number_with_delimiter(numbers.members) %></strong> <%= "member".pluralize(numbers.members) %></span>
           <% if numbers.countries > 1 %><span aria-hidden="true">·</span> <span class="lp-nowrap"><strong data-testid="country-count" data-count-to="<%= numbers.countries %>"><%= numbers.countries %></strong> countries</span><% end %>
+          <% if numbers.prayers.positive? %><span aria-hidden="true">·</span> <span class="lp-nowrap"><strong data-testid="prayer-count"><%= number_with_delimiter(numbers.prayers) %></strong> prayers prayed this month</span><% end %>
           <span aria-hidden="true">·</span> <span class="lp-nowrap">Free and ad-free</span>
         </p>
         <div class="lp-goal">
@@ -79,27 +111,6 @@
       </div>
     </section>
   <% end %>
-
-  <section id="inside" class="lp-section" aria-labelledby="lp-inside-title">
-    <div class="lp-wrap">
-      <div class="lp-head" data-reveal>
-        <h2 id="lp-inside-title" class="lp-h2">What's inside</h2>
-        <p class="lp-text">Real screens from the app. Everything is free.</p>
-      </div>
-      <ul class="lp-tiles" role="list">
-        <% tiles.each_with_index do |tile, i| %>
-          <li class="lp-tile" data-reveal data-tile="<%= tile[:key] %>" style="--d: <%= i %>">
-            <div class="lp-tile-copy">
-              <span class="lp-tile-icon"><%= render_icon(tile[:icon], classes: "h-5 w-5") %></span>
-              <h3><%= tile[:title] %></h3>
-              <p><%= tile[:text] %></p>
-            </div>
-            <div class="lp-shot"><%= image_tag tile[:image], alt: tile[:alt], width: 640, height: 1385, loading: "lazy", decoding: "async" %></div>
-          </li>
-        <% end %>
-      </ul>
-    </div>
-  </section>
 
   <% if stories.any? %>
     <%# Every approved story, three at a time on glass cards that float and fade
@@ -144,6 +155,27 @@
     </section>
   <% end %>
 
+  <section id="inside" class="lp-section" aria-labelledby="lp-inside-title">
+    <div class="lp-wrap">
+      <div class="lp-head" data-reveal>
+        <h2 id="lp-inside-title" class="lp-h2">What's inside</h2>
+        <p class="lp-text">Real screens from the app. Everything is free.</p>
+      </div>
+      <ul class="lp-tiles" role="list">
+        <% tiles.each_with_index do |tile, i| %>
+          <li class="lp-tile" data-reveal data-tile="<%= tile[:key] %>" style="--d: <%= i %>">
+            <div class="lp-tile-copy">
+              <span class="lp-tile-icon"><%= render_icon(tile[:icon], classes: "h-5 w-5") %></span>
+              <h3><%= tile[:title] %></h3>
+              <p><%= tile[:text] %></p>
+            </div>
+            <div class="lp-shot"><%= image_tag tile[:image], alt: tile[:alt], width: 640, height: 1385, loading: "lazy", decoding: "async" %></div>
+          </li>
+        <% end %>
+      </ul>
+    </div>
+  </section>
+
   <section id="safety" class="lp-section" aria-labelledby="lp-safety-title">
     <div class="lp-wrap">
       <div class="lp-head" data-reveal>
@@ -170,6 +202,27 @@
       <%= link_to donation_path, class: "lp-give" do %><%= render_icon("heart", classes: "h-4 w-4") %> Help build what's next: give to Brethreign<% end %>
     </div>
   </section>
+
+  <%# Phones: once the hero's buttons scroll away, Join stays one tap away. %>
+  <div class="lp-sticky" data-landing-join-target="sticky" hidden>
+    <span>Pray, share and breathe with brethren</span>
+    <%= link_to "Join free", new_user_registration_path, class: "lp-btn lp-btn-primary lp-btn-sm", data: { action: "landing-join#track", landing_join_event_param: "sticky_join" } %>
+  </div>
+
+  <%# After a little while on the page, a gentle invitation (once a week at most;
+      never if they've already started joining). %>
+  <div class="lp-prompt lp-dark" data-landing-join-target="prompt" role="dialog" aria-modal="false" aria-labelledby="lp-prompt-title" hidden>
+    <button type="button" class="lp-prompt-close" data-action="landing-join#dismiss" aria-label="Not now"><%= render_icon("x", classes: "h-5 w-5") %></button>
+    <p class="lp-prompt-kicker">Free · no ads · under a minute</p>
+    <h2 id="lp-prompt-title" class="lp-prompt-title">Come breathe with us</h2>
+    <p class="lp-prompt-text"><%= happening.any? ? "Pray with brethren, open today's Advent door and share what you're grateful for." : "Pray with brethren, talk about life and faith kindly, and read the Bible together." %></p>
+    <%= link_to new_user_registration_path(utm_source: "landing-prompt"), class: "lp-btn lp-btn-primary lp-btn-block", data: { action: "landing-join#track", landing_join_event_param: "prompt_join" } do %>Join free <%= render_icon("arrowright", classes: "h-5 w-5") %><% end %>
+    <div class="lp-google" data-action="click->landing-join#track" data-landing-join-event-param="prompt_google"><%= render "devise/shared/google_sign_in", divider: nil %></div>
+    <%= link_to app_download_path(ref: "landing-prompt"), class: "lp-prompt-app", data: { landing_join_target: "appLink", action: "landing-join#track", landing_join_event_param: "prompt_app" } do %>
+      <%= render_icon("smartphone", classes: "h-4 w-4") %> <span data-landing-join-target="appLabel">Or get the app</span>
+    <% end %>
+    <button type="button" class="lp-prompt-later" data-action="landing-join#dismiss">Not now</button>
+  </div>
 
   <footer class="lp-footer" aria-label="About Brethreign">
     <div class="lp-wrap lp-footer-inner">
