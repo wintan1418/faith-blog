@@ -30,6 +30,7 @@
     <article class="adv-card" id="door">
       <div class="adv-card-top"><span class="adv-badge">Door <%= @door.day %> · <%= @door.day %> December</span></div>
       <blockquote class="adv-verse">"<%= @door.verse %>"<cite><%= @door.ref %></cite></blockquote>
+      <% if user_signed_in? %>
       <a class="adv-row" href="<%= @door.carol_url %>" target="_blank" rel="noopener noreferrer">
         <span class="adv-row-ico"><%= render_icon("play", classes: "h-4 w-4") %></span>
         <span><b>Carol:</b> <%= @door.carol %> <span class="adv-row-hint">Listen ↗</span></span>
@@ -63,13 +64,25 @@
           </div>
           <div data-share-target="toast" class="fc-share-toast hidden"></div>
         </div>
-        <% if user_signed_in? %>
-          <button type="button" class="adv-share is-ghost" data-action="click->composer-modal#openWith"
-                  data-composer-modal-prefill-param="<%= "Advent door #{@door.day}: #{@door.act}\n\n" %>">Tell us how it went</button>
-        <% else %>
-          <%= link_to "Join Brethreign free", new_user_registration_path, class: "adv-share is-ghost" %>
-        <% end %>
+        <button type="button" class="adv-share is-ghost" data-action="click->composer-modal#openWith"
+                data-composer-modal-prefill-param="<%= "Advent door #{@door.day}: #{@door.act}\n\n" %>">Tell us how it went</button>
       </div>
+      <% else %>
+      <div class="adv-gate" data-testid="advent-gate">
+        <div class="adv-gate-peek" aria-hidden="true">
+          <div class="adv-row"><span class="adv-row-ico"><%= render_icon("play", classes: "h-4 w-4") %></span><span><b>Carol:</b> <span class="adv-blur">A carol to play today</span></span></div>
+          <div class="adv-row is-act"><span class="adv-row-ico is-gold"><%= render_icon("heart", classes: "h-4 w-4") %></span><span><b>Kind act:</b> <span class="adv-blur">One small thing to do for someone today</span></span></div>
+        </div>
+        <div class="adv-gate-copy">
+          <p class="adv-gate-title">Open the whole door, free</p>
+          <p class="adv-gate-text">Members get today's carol, the kind act, a picture to share, and every door until Christmas. It takes 30 seconds.</p>
+          <div class="adv-gate-actions">
+            <%= link_to "Join Brethreign free", new_user_registration_path, class: "adv-share is-picture", data: { testid: "advent-gate-join" } %>
+            <%= link_to "I have an account", new_user_session_path, class: "adv-share is-ghost" %>
+          </div>
+        </div>
+      </div>
+      <% end %>
     </article>
   <% else %>
     <p class="adv-lede">The first door opens on 1 December. Come back then.</p>

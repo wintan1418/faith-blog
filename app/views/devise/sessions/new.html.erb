@@ -1,6 +1,6 @@
 <% content_for(:title) { "Sign In - Brethreign" } %>
 
-<%= render layout: "devise/shared/auth_shell", locals: { title: "Welcome back", subtitle: "Take a breath. Your community is here." } do %>
+<%= render layout: "devise/shared/auth_shell", locals: { title: "Welcome back", subtitle: "Take a breath. Your community is here.", pitch: true } do %>
   <%= render "devise/shared/google_sign_in" %>
 
   <%= form_for(resource, as: resource_name, url: session_path(resource_name),

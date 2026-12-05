@@ -1,7 +1,12 @@
 <%# Shared frame for sign in / sign up / password pages.
     Phones: full screen, breathing mark on top, form below.
     Computers: a calm brand panel on the left, the form on the right. %>
-<div class="auth">
+<div class="auth<%= " is-pitch" if local_assigns[:pitch] %>">
+  <% if local_assigns[:pitch] %>
+  <aside class="auth-side is-pitch" aria-label="Why join Brethreign">
+    <%= render "devise/shared/auth_pitch" %>
+  </aside>
+  <% else %>
   <aside class="auth-side" aria-hidden="true">
     <div class="auth-side-inner">
       <%= render "devise/shared/breath_mark" %>
@@ -9,6 +14,7 @@
       <p class="auth-side-ref">Genesis 2:7</p>
     </div>
   </aside>
+  <% end %>
 
   <main class="auth-main">
     <div class="auth-card">

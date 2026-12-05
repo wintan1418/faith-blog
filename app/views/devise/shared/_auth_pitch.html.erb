@@ -1,0 +1,50 @@
+<%# The left panel on sign up / sign in (computers): why join, in real numbers.
+    Every figure is live (LandingNumbers, Advent), never typed in. %>
+<% numbers = LandingNumbers.current %>
+<% door = Advent.live? ? Advent.door(Advent.opened_through) : nil %>
+<div class="ap">
+  <p class="ap-brand"><span class="ap-mark"><%= render "shared/logomark", css_class: "ap-b" %></span>brethreign</p>
+
+  <% if numbers.any? %>
+    <p class="ap-proof" data-testid="auth-proof"><span class="ap-dot" aria-hidden="true"></span><%= number_with_delimiter(numbers.members) %> members<% if numbers.countries > 1 %> in <%= numbers.countries %> countries<% end %></p>
+  <% end %>
+
+  <h2 class="ap-title">Work, life and faith, <em>talked about kindly.</em></h2>
+  <p class="ap-lede">A social space for real conversations. No outrage algorithm, no ads in your feed, and safety from day one.</p>
+
+  <% if door %>
+    <div class="ap-door" data-testid="auth-advent">
+      <p class="ap-door-tag"><span>Advent</span> Door <%= door.day %> · <%= Advent.countdown_label(door.day) %></p>
+      <p class="ap-door-verse">“<%= truncate(door.verse, length: 120, separator: " ") %>”</p>
+      <p class="ap-door-foot"><%= door.ref %> · members open today's carol and kind act</p>
+    </div>
+  <% end %>
+
+  <ul class="ap-list">
+    <li>
+      <span class="ap-ico"><%= render_icon("handheart", classes: "h-5 w-5") %></span>
+      <span><b>Pray with people</b>
+        <% if numbers.prayers.positive? %>
+          <%= number_with_delimiter(numbers.prayers) %> times members stood with someone in prayer this month.
+        <% else %>
+          Share a request and people stand with you.
+        <% end %>
+      </span>
+    </li>
+    <li>
+      <span class="ap-ico"><%= render_icon("rooms", classes: "h-5 w-5") %></span>
+      <span><b>Rooms for every part of life</b> Career, marriage, parenting, Bible study and more.</span>
+    </li>
+    <li>
+      <span class="ap-ico"><%= render_icon("mappin", classes: "h-5 w-5") %></span>
+      <span><b>Breathers around you</b> Meet members in your city. Opt-in only.</span>
+    </li>
+  </ul>
+
+  <p class="ap-apps"><span>Web</span><span>iPhone</span><span>Android</span> One free account, everywhere.</p>
+
+  <figure class="ap-verse">
+    <blockquote>“And the LORD God formed man of the dust of the ground, and breathed into his nostrils the breath of life.”</blockquote>
+    <figcaption>Genesis 2:7</figcaption>
+  </figure>
+</div>

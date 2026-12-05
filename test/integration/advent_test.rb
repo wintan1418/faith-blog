@@ -20,13 +20,36 @@ class AdventTest < ActionDispatch::IntegrationTest
       assert_select "a.adv-door", count: 3
       assert_select "span.adv-door.is-locked", count: 21
       assert_select ".adv-badge", text: /Door 3/
-      assert_select ".adv-row", text: /O Little Town of Bethlehem/
 
       get advent_path(day: 1)
       assert_select ".adv-verse", text: /For unto us a child is born/
 
       get advent_path(day: 20)
       assert_select ".adv-badge", text: /Door 3/, msg: "a future door shows today's instead"
+    end
+  end
+
+  test "guests see the verse, but the carol, kind act and sharing are for members" do
+    travel_to Time.zone.local(2026, 12, 3, 12) do
+      get advent_path(day: 3)
+      assert_select ".adv-verse"
+      assert_select "[data-testid=advent-gate] a[href=?]", new_user_registration_path
+      assert_select ".adv-row", text: /O Little Town of Bethlehem/, count: 0
+      assert_select "#door", text: /#{Regexp.escape(Advent.door(3).act)}/, count: 0
+      assert_select "[data-testid=advent-share-picture]", count: 0
+
+      sign_in create_member("advent_member")
+      get advent_path(day: 3)
+      assert_select ".adv-row", text: /O Little Town of Bethlehem/
+      assert_select "[data-testid=advent-share-picture]"
+      assert_select "[data-testid=advent-gate]", count: 0
+    end
+  end
+
+  test "a guest who joins from a door comes back to that door" do
+    travel_to Time.zone.local(2026, 12, 3, 12) do
+      get advent_path(day: 2)
+      assert_equal advent_path(day: 2), session["user_return_to"]
     end
   end
 

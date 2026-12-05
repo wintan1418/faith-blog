@@ -5,15 +5,17 @@
 # "in 16 countries" all come from the same count.
 #
 # A member is every account that has joined (the number the team quotes),
-# minus anyone moderators have banned.
+# minus anyone moderators have banned and the house accounts that aren't people
+# (the anonymous-stories account and the site health check).
 # Countries are the distinct countries those members have visited from (Ahoy).
 #
 # Cached as plain numbers for an hour; if the cache store fails, the numbers
 # are worked out directly (the busiest page must never fail because of caching).
 class LandingNumbers
-  CACHE_KEY = "landing/numbers/v3" # v3: + prayers this month; v2: every member who joined
+  CACHE_KEY = "landing/numbers/v4" # v4: house accounts left out; v3: + prayers this month; v2: every member who joined
   TTL = 5.minutes
   BLOCKED = %i[banned].freeze
+  HOUSE_USERNAMES = %w[brethreign_stories].freeze
 
   attr_reader :members, :countries, :prayers
 
@@ -29,6 +31,8 @@ class LandingNumbers
 
   def self.members_scope
     User.where.not(id: UserRiskProfile.where(risk_level: BLOCKED).select(:user_id))
+        .where.not(username: HOUSE_USERNAMES)
+        .where.not(email: SiteHealthCheck::EMAIL)
   end
 
   def self.compute
