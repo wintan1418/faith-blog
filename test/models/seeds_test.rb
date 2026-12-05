@@ -14,7 +14,7 @@ class SeedsTest < ActiveSupport::TestCase
   end
 
   def breath(user = @author, **attrs)
-    Post.create!({ user: user, room: @room, title: "A breath #{SecureRandom.random_number(10**6).to_s.rjust(6, "0")}", content: "Body of the breath",
+    Post.create!({ user: user, room: @room, title: "A breath #{%w[alpha bravo charlie delta echo foxtrot golf hotel india juliet kilo lima mike november][(@breath_n = @breath_n.to_i + 1) % 14]} #{@breath_n}", content: "Body of the breath",
                    status: :published, moderation_status: :approved, published_at: Time.current }.merge(attrs))
   end
 
