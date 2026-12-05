@@ -9,7 +9,11 @@ export default class extends Controller {
   static values = {
     afterMs: { type: Number, default: 30000 },
     persistKey: String,
-    storeKey:   { type: String, default: "fc:dismissed" }
+    storeKey:   { type: String, default: "fc:dismissed" },
+    // Whether fading out on the timer counts as closing it for good. The
+    // "just joined" card turns this off: only the × closes it, otherwise a
+    // glance at the feed hid every new member on every device.
+    rememberTimeout: { type: Boolean, default: true }
   }
 
   connect() {
@@ -17,7 +21,7 @@ export default class extends Controller {
       this.element.style.display = "none"
       return
     }
-    this.timer = setTimeout(() => this.fade({ persist: true }), this.afterMsValue)
+    this.timer = setTimeout(() => this.fade({ persist: this.rememberTimeoutValue }), this.afterMsValue)
   }
 
   disconnect() {

@@ -17,7 +17,7 @@
       <span class="profile-minibar-name"><%= @user.display_name.presence || @user.username %></span>
       <% if user_signed_in? && @user != current_user %>
         <div class="profile-minibar-action">
-          <%= render "users/follow_actions", user: @user, follow_class: "fc-btn fc-btn-primary", following_class: "fc-btn" %>
+          <%= render "users/follow_actions", user: @user %>
         </div>
       <% end %>
     </div>

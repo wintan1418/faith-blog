@@ -1,7 +1,12 @@
-<%= turbo_frame_tag dom_id(user, :follow_actions), class: "inline-flex" do %>
+<%# Follow / Following. A profile shows this twice (the sticky bar and the
+    hero), so it's a plain element every copy of which the follow response
+    replaces (data-follow-actions), not a turbo-frame: a frame id repeated on
+    the page made the tap update the hidden copy, and a non-stream answer
+    inside a frame showed Turbo's "Content missing". %>
+<div class="inline-flex" data-follow-actions="<%= user.id %>">
   <% if current_user.following?(user) %>
-    <%= button_to "Following", unfollow_user_path(user.username), method: :delete, class: local_assigns.fetch(:following_class, "btn btn-secondary") %>
+    <%= button_to "Following", unfollow_user_path(user.username), method: :delete, class: local_assigns.fetch(:following_class, "fc-btn") %>
   <% else %>
-    <%= button_to "Follow", follow_user_path(user.username), class: local_assigns.fetch(:follow_class, "btn btn-primary") %>
+    <%= button_to "Follow", follow_user_path(user.username), class: local_assigns.fetch(:follow_class, "fc-btn fc-btn-primary") %>
   <% end %>
-<% end %>
+</div>
