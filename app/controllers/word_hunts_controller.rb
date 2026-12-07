@@ -3,11 +3,13 @@
 # /games/word-hunt: the live, shared word search. Members trace a word (tap
 # the first letter, then the last); a real one is marked for everyone.
 class WordHuntsController < ApplicationController
-  before_action :authenticate_user!
+  before_action :authenticate_user!, except: :show
   member_rate_limit to: 120, within: 10.minutes, only: :find, name: "word-hunt-find", json: true,
                     message: "That's a lot of tries. Take a breath and look again."
 
+  # Open to everyone: an invited friend sees the live puzzle, then joins to play.
   def show
+    remember_guest unless user_signed_in?
     @hunt = WordHunt.current
     @finds = @hunt.finds.includes(:user).order(:created_at).to_a
     @leaders = @hunt.leaderboard
@@ -35,6 +37,11 @@ class WordHuntsController < ApplicationController
   end
 
   private
+
+  def remember_guest
+    ShareReferral.capture(cookies: cookies, post: nil, ref: params[:ref], ip: request.remote_ip) if params[:ref].present?
+    store_location_for(:user, word_hunt_path)
+  end
 
   def finish_if_done(hunt)
     return unless hunt.finds.count >= hunt.words.size

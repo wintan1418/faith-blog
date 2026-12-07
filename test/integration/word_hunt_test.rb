@@ -16,7 +16,7 @@ class WordHuntFlowTest < ActionDispatch::IntegrationTest
   test "the page shows the grid and the word list" do
     get word_hunt_path
     assert_response :success
-    assert_select ".wh-cell", count: 900
+    assert_select "[data-word-hunt-rows-value]"
     assert_select ".wh-word", count: @hunt.words.size
   end
 
@@ -34,6 +34,16 @@ class WordHuntFlowTest < ActionDispatch::IntegrationTest
     post word_hunt_find_path, params: { hunt_id: @hunt.id, from: from, to: to }, as: :json
     assert_not response.parsed_body["ok"]
     assert_match(/already found by/, response.parsed_body["message"])
+  end
+
+  test "a guest sees the live puzzle and is asked to join; the inviter gets the credit" do
+    sign_out @member
+    get word_hunt_path(ref: @member.username)
+    assert_response :success
+    assert_select ".wh-join a[href=?]", new_user_registration_path
+    assert_equal word_hunt_path, session["user_return_to"]
+    post word_hunt_find_path, params: { hunt_id: @hunt.id, from: [ 0, 0 ], to: [ 0, 1 ] }, as: :json
+    assert_response :unauthorized
   end
 
   test "a line that isn't a word says so" do

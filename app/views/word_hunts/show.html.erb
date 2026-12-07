@@ -1,38 +1,87 @@
 <% content_for(:title) { "Word Hunt - Brethreign" } %>
 <% found = @finds.index_by(&:word) %>
+<% order = WordHunt::Generator.bank.values.uniq %>
+<% groups = @hunt.words.group_by { |w| w["group"].presence || "Words" }.transform_values { |ws| ws.map { |w| w["word"] }.sort }
+                 .sort_by { |group, _| order.index(group) || order.size }.to_h %>
 <div class="wh" data-controller="word-hunt"
      data-word-hunt-url-value="<%= word_hunt_find_path %>"
      data-word-hunt-hunt-value="<%= @hunt.id %>"
-     data-word-hunt-me-value="<%= current_user.display_name %>">
+     data-word-hunt-me-value="<%= current_user&.display_name %>"
+     data-word-hunt-guest-value="<%= !user_signed_in? %>"
+     data-word-hunt-join-url-value="<%= new_user_registration_path %>"
+     data-word-hunt-invite-url-value="<%= word_hunt_url(ref: current_user&.username) %>"
+     data-word-hunt-rows-value="<%= @hunt.rows.to_json %>">
   <%= turbo_stream_from @hunt.stream_name %>
 
   <header class="wh-head">
     <p class="wh-kicker">Live · everyone plays the same grid</p>
     <h1><%= @hunt.title %></h1>
-    <p class="wh-how">Tap the <b>first letter</b> of a word, then the <b>last letter</b>. Words run in every direction, even backwards. Find one and it's marked for everyone with your name, plus <%= Seeds.points_for("word_hunt") %> seeds.</p>
+    <p class="wh-how"><%= number_with_delimiter(@hunt.words.size) %> Bible words are hidden in <%= number_with_delimiter(@hunt.size * @hunt.size) %> letters. Tap the <b>first letter</b> of a word, then the <b>last letter</b>. Words run in every direction, even backwards. Find one and it's marked for everyone with your name, plus <%= Seeds.points_for("word_hunt") %> seeds.</p>
     <p id="wh-status" class="wh-status"></p>
   </header>
 
+  <% unless user_signed_in? %>
+    <p class="wh-join">You're looking at the live puzzle. <%= link_to "Join Brethreign free", new_user_registration_path %> to find words and get your name on them.</p>
+  <% end %>
+
+  <details class="wh-guide" data-word-hunt-target="guide" data-action="toggle->word-hunt#guideToggled">
+    <summary>How to play</summary>
+    <ol class="wh-steps">
+      <li><span class="wh-demo" aria-hidden="true"><i>M</i><i>A</i><i>N</i><i>N</i><i>A</i></span>
+        <b>Find a word from the list</b> hiding in the letters. Words go across, down or diagonally, forwards or backwards.</li>
+      <li><span class="wh-demo is-drag" aria-hidden="true"><i>G</i><i>R</i><i>A</i><i>C</i><i>E</i></span>
+        <b>Press the first letter and slide to the last.</b> Or tap the first letter, then tap the last.</li>
+      <li><span class="wh-demo is-found" aria-hidden="true"><i>H</i><i>O</i><i>P</i><i>E</i></span>
+        <b>It turns your colour for everyone</b>, with your name in the list, and you get <%= Seeds.points_for("word_hunt") %> seeds. Each word can only be found once, so be quick!</li>
+    </ol>
+    <p class="wh-guide-tip">The grid is huge: switch to <b>Move</b> to drag around it, then back to <b>Trace</b> to mark a word. Use − and + to zoom.</p>
+  </details>
+
   <div class="wh-layout">
-    <div class="wh-board-wrap" data-word-hunt-target="scroller">
-      <div class="wh-board" data-word-hunt-target="board" style="--n: <%= @hunt.size %>" role="grid" aria-label="Word Hunt letters">
-        <% @hunt.rows.each_with_index do |row, r| %>
-          <% row.each_char.with_index do |ch, c| %>
-            <button type="button" class="wh-cell" data-r="<%= r %>" data-c="<%= c %>" data-action="click->word-hunt#pick" tabindex="-1"><%= ch %></button>
-          <% end %>
-        <% end %>
+    <div class="wh-board-col">
+      <div class="wh-tools">
+        <div class="wh-modes" role="group" aria-label="What dragging does">
+          <button type="button" class="wh-mode" data-mode="trace" data-word-hunt-target="modeBtn" data-action="word-hunt#chooseMode" aria-pressed="true">✏️ Trace</button>
+          <button type="button" class="wh-mode" data-mode="move" data-word-hunt-target="modeBtn" data-action="word-hunt#chooseMode" aria-pressed="false">✋ Move</button>
+        </div>
+        <button type="button" class="wh-tool" data-action="word-hunt#zoomOut" aria-label="Zoom out">−</button>
+        <button type="button" class="wh-tool" data-action="word-hunt#zoomIn" aria-label="Zoom in">+</button>
+        <button type="button" class="wh-tool" data-action="word-hunt#openGuide" aria-label="How to play">?</button>
+        <button type="button" class="wh-invite" data-action="word-hunt#invite">Invite friends</button>
       </div>
+      <div class="wh-share" data-word-hunt-target="share" hidden>
+        <strong data-word-hunt-target="shareText">You found a word!</strong>
+        <button type="button" class="wh-share-btn" data-action="word-hunt#shareToFeed">Share to feed</button>
+        <button type="button" class="wh-share-btn is-ghost" data-action="word-hunt#invite">Invite friends</button>
+        <button type="button" class="wh-share-x" data-action="word-hunt#closeShare" aria-label="Close">×</button>
+      </div>
+      <div class="wh-board-wrap" data-word-hunt-target="scroller" tabindex="0" aria-label="Word Hunt letters. Scroll to explore the grid.">
+        <canvas class="wh-canvas" data-word-hunt-target="canvas"></canvas>
+        <div class="wh-spacer" data-word-hunt-target="spacer"></div>
+      </div>
+      <p class="wh-pos" data-word-hunt-target="pos" aria-live="off"></p>
+      <div class="wh-toast" data-word-hunt-target="toast" role="status" aria-live="polite" hidden></div>
     </div>
 
     <aside class="wh-side">
-      <div class="wh-toast" data-word-hunt-target="toast" role="status" aria-live="polite" hidden></div>
       <%= render "word_hunts/side", hunt: @hunt, leaders: @leaders, found_count: @finds.size %>
-      <p class="wh-label">Words to find</p>
-      <ul class="wh-words">
-        <% @hunt.word_list.each do |word| %>
-          <%= render "word_hunts/word", word: word, find: found[word] %>
+      <div class="wh-find-tools">
+        <label class="sr-only" for="wh-search">Search the word list</label>
+        <input id="wh-search" type="search" class="wh-search" placeholder="Search <%= number_with_delimiter(@hunt.words.size) %> words" data-action="input->word-hunt#filter" data-word-hunt-target="search" autocomplete="off">
+        <label class="wh-hide"><input type="checkbox" data-action="change->word-hunt#filter" data-word-hunt-target="hideFound"> Hide found</label>
+      </div>
+      <div class="wh-groups">
+        <% groups.each_with_index do |(group, words), i| %>
+          <details class="wh-group"<%= " open" if i.zero? %>>
+            <summary><span><%= group %></span><small><span data-wh-group-count="<%= group %>"><%= words.count { |w| found[w] } %></span> / <%= words.size %></small></summary>
+            <ul class="wh-words" data-group="<%= group %>">
+              <% words.each do |word| %>
+                <%= render "word_hunts/word", word: word, find: found[word] %>
+              <% end %>
+            </ul>
+          </details>
         <% end %>
-      </ul>
+      </div>
     </aside>
   </div>
 
