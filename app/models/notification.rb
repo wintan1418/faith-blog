@@ -26,9 +26,9 @@ class Notification < ApplicationRecord
     post_moderation_approved: 20,
     thread_new_voice:     21,
     badge_earned:         22,
-    circle_breath:          23,
-    circle_prayer:          24,
-    circle_prayer_answered: 25,
+    community_breath:          23, # were circle_* (Prayer Circles grew into Communities)
+    community_prayer:          24,
+    community_prayer_answered: 25,
     birthday:               26,
     content_removed:        27,
     skill_endorsed:         28,
@@ -42,7 +42,8 @@ class Notification < ApplicationRecord
     page_mentioned:         36,
     feedback_request:       37,
     contact_shared:         38,
-    live_event:             39
+    live_event:             39,
+    community_joined:       40
   }
 
   # Associations
@@ -60,8 +61,8 @@ class Notification < ApplicationRecord
   SOCIAL_TYPES = %w[
     new_comment comment_reply new_follower mentioned post_liked comment_liked connection_request
     connection_accepted post_reshared direct_message breath_from_followee everyone_mention prayer_joined
-    prayer_answered thread_new_voice circle_breath circle_prayer circle_prayer_answered birthday skill_endorsed
-    series_new_part page_invite page_mentioned contact_shared
+    prayer_answered thread_new_voice community_breath community_prayer community_prayer_answered birthday skill_endorsed
+    series_new_part page_invite page_mentioned contact_shared community_joined
   ].freeze
 
   before_create :conceal_anonymous_author
@@ -102,12 +103,13 @@ class Notification < ApplicationRecord
     post_reshared: "repost", direct_message: "mail", breath_from_followee: "leaf",
     everyone_mention: "megaphone", prayer_joined: "pray", prayer_answered: "answered",
     post_blocked: "shield", post_held_for_review: "shield", post_moderation_approved: "checkcircle",
-    thread_new_voice: "comment", badge_earned: "trophy", circle_breath: "users",
-    circle_prayer: "pray", circle_prayer_answered: "answered", birthday: "cake",
+    thread_new_voice: "comment", badge_earned: "trophy", community_breath: "users",
+    community_prayer: "pray", community_prayer_answered: "answered", birthday: "cake",
     content_removed: "shield", skill_endorsed: "thumbsup", app_update: "smartphone",
     rank_up: "sprout", series_new_part: "library", bible_reminder: "bookopen",
     page_invite: "building", page_new_follower: "userplus", page_verified: "badgecheck", page_mentioned: "megaphone",
-    feedback_request: "chat", contact_shared: "mail", live_event: "megaphone"
+    feedback_request: "chat", contact_shared: "mail", live_event: "megaphone",
+    community_joined: "userplus"
   }.freeze
 
   def web_icon
@@ -173,12 +175,14 @@ class Notification < ApplicationRecord
       "Your post is held for moderator review — we'll get back to you shortly."
     when :post_moderation_approved
       "Good news — your post passed moderation review and is now live."
-    when :circle_breath
-      "#{actor&.display_name || 'Someone'} breathed in your circle #{circle_name_suffix}"
-    when :circle_prayer
-      "#{actor&.display_name || 'Someone'} added a prayer to #{circle_name_suffix('your circle')}#{e.(" 🙏")}"
-    when :circle_prayer_answered
-      "A prayer in #{circle_name_suffix('your circle')} was marked answered#{e.(" 🌟")}"
+    when :community_breath
+      "#{actor&.display_name || 'Someone'} posted in #{community_name_suffix}"
+    when :community_prayer
+      "#{actor&.display_name || 'Someone'} added a prayer to #{community_name_suffix}#{e.(" 🙏")}"
+    when :community_prayer_answered
+      "A prayer in #{community_name_suffix} was marked answered#{e.(" 🌟")}"
+    when :community_joined
+      "#{actor&.display_name || 'Someone'} joined #{community_name_suffix}#{e.(" 👋")}"
     when :content_removed
       if notifiable.is_a?(Page)
         "#{e.("🛡 ")}A picture on your page “#{notifiable.name}” was removed because it breaks our community guidelines. Please choose another."
@@ -250,8 +254,9 @@ class Notification < ApplicationRecord
       Rails.application.routes.url_helpers.my_connections_path
     when :direct_message
       Rails.application.routes.url_helpers.conversation_path(notifiable.conversation)
-    when :circle_breath, :circle_prayer, :circle_prayer_answered
-      Rails.application.routes.url_helpers.circle_path(notifiable.circle)
+    when :community_breath, :community_prayer, :community_prayer_answered, :community_joined
+      community = notifiable.try(:community)
+      community ? Rails.application.routes.url_helpers.community_path(community) : Rails.application.routes.url_helpers.communities_path
     when :birthday
       Rails.application.routes.url_helpers.user_path(actor.username)
     when :contact_shared
@@ -338,9 +343,9 @@ class Notification < ApplicationRecord
     others.positive? ? "#{name} and #{others} #{others == 1 ? 'other' : 'others'} followed “#{page.name}”" : "#{name} followed “#{page.name}”"
   end
 
-  # "in <circle name>" when the notifiable still has its circle, else fallback.
-  def circle_name_suffix(fallback = "your circle")
-    name = notifiable.respond_to?(:circle) ? notifiable.circle&.name : nil
+  # "“<community name>”" when the notifiable still has its community, else fallback.
+  def community_name_suffix(fallback = "your community")
+    name = notifiable.respond_to?(:community) ? notifiable.community&.name : nil
     name.present? ? "“#{name}”" : fallback
   end
 

@@ -157,31 +157,31 @@ class ActionSweepTest < ActionDispatch::IntegrationTest
     ok!
   end
 
-  test "rooms and circles: join and leave, breathe, pray, amen" do
+  test "rooms and communities: join and leave, breathe, pray, amen" do
     as @other
     post join_room_path(@room)
     ok!
     delete leave_room_path(@room)
     ok!
-    post circles_path, params: { circle: { name: "Friday Fellowship" } }
+    post communities_path, params: { community: { name: "Friday Fellowship" } }
     ok!
-    post circle_breaths_path(@circle), params: { circle_breath: { body: "Peace to you all." } }
+    post community_breaths_path(@community), params: { community_breath: { body: "Peace to you all." } }
     ok!
-    post circle_prayers_path(@circle), params: { circle_prayer: { title: "Pray for my exams" } }
+    post community_prayers_path(@community), params: { community_prayer: { title: "Pray for my exams" } }
     ok!
-    prayer = @circle.prayers.order(:id).last
-    post amen_circle_prayer_path(@circle, prayer)
+    prayer = @community.prayers.order(:id).last
+    post amen_community_prayer_path(@community, prayer)
     ok!
-    post answered_circle_prayer_path(@circle, prayer)
+    post answered_community_prayer_path(@community, prayer)
     ok!
-    get circle_path(@circle)
+    get community_path(@community)
     assert_response :success
-    delete leave_circle_path(@circle)
+    delete leave_community_path(@community)
     ok!
     as @member
-    get join_circle_path(@circle.invite_code)
+    get community_invite_path(code: @community.invite_code)
     ok!
-    post join_circle_path(@circle.invite_code)
+    post community_invite_path(code: @community.invite_code)
     ok!
   end
 

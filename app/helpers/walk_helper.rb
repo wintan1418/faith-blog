@@ -15,8 +15,8 @@ module WalkHelper
     count.to_i.positive? ? pluralize(count, "day") : "Start"
   end
 
-  # Where "Prayed this week" leads: the community prayer room, else circles.
+  # Where "Prayed this week" leads: the community prayer room, else Communities.
   def walk_prayer_path(prayer_room = nil)
-    prayer_room ? room_path(prayer_room) : circles_path
+    prayer_room ? room_path(prayer_room) : communities_path
   end
 end

@@ -1,0 +1,85 @@
+<% content_for(:title) { "#{@community.name} - Brethreign" } %>
+<% invite_url = community_invite_url(code: @community.invite_code) %>
+<% owner = @community.owned_by?(current_user) %>
+<% share_text = "Join #{@community.name} on Brethreign: #{invite_url}" %>
+
+<div class="cm cm-room">
+  <section class="cm-head">
+    <%= link_to communities_path, class: "cm-back" do %><%= render_icon("chevronleft", classes: "h-4 w-4") %> Communities<% end %>
+    <div class="cm-head-main">
+      <span class="cm-head-tile"><%= render_icon(@community.kind_icon, classes: "h-7 w-7") %></span>
+      <div class="cm-head-text">
+        <h1 class="cm-head-title"><%= @community.name %></h1>
+        <p class="cm-head-meta"><span class="cm-badge is-dark"><%= @community.kind_label %></span><%= pluralize(@community.members_count, "member") %> · Private</p>
+      </div>
+    </div>
+    <% if @community.description.present? %>
+      <p class="cm-head-desc"><%= @community.description %></p>
+    <% end %>
+    <div class="cm-faces">
+      <% @members.first(6).each do |member| %><%= render "communities/avatar", user: member, css: "is-face" %><% end %>
+      <span class="cm-faces-note"><%= @members.first(2).map(&:username).to_sentence %><% if @members.size > 2 %> and <%= pluralize(@members.size - 2, "other") %><% end %></span>
+    </div>
+  </section>
+
+  <% if @welcome %>
+    <section class="cm-card cm-welcome" aria-labelledby="cm-welcome-title" data-testid="community-welcome">
+      <p class="cm-kicker">You're in</p>
+      <h2 id="cm-welcome-title" class="cm-h2">Welcome to <%= @community.name %> 👋</h2>
+      <p class="cm-muted">You're also part of Brethreign now<% if @community.owner && !owner %>, and <%= @community.owner.username %> has been told you joined<% end %>.</p>
+      <%= form_with url: community_breaths_path(@community), scope: :community_breath, class: "cm-form" do |f| %>
+        <%= f.label :body, "Say hello to the group", class: "cm-label" %>
+        <%= f.text_area :body, value: "Hi everyone! I'm #{current_user.username}, I just joined. 🙏", rows: 2, maxlength: 2000, required: true, class: "cm-input" %>
+        <%= f.submit "Post to #{@community.name}", class: "cm-btn cm-btn-primary cm-btn-wide" %>
+      <% end %>
+      <ul class="cm-next">
+        <li><%= link_to community_path(@community, tab: "prayers") do %><span class="cm-num">1</span>See what the group is praying for<% end %></li>
+        <li><%= link_to edit_settings_profile_path do %><span class="cm-num">2</span>Add your photo so people know you<% end %></li>
+        <li><a href="#cm-invite"><span class="cm-num">3</span>Invite a friend with the link below</a></li>
+      </ul>
+    </section>
+  <% end %>
+
+  <section id="cm-invite" class="cm-card cm-invite" aria-labelledby="cm-invite-title"
+           data-controller="invite-link" data-invite-link-url-value="<%= invite_url %>"
+           data-invite-link-title-value="<%= @community.name %>" data-invite-link-message-value="<%= share_text %>">
+    <div class="cm-invite-top">
+      <h2 id="cm-invite-title" class="cm-h3">Invite your people</h2>
+      <% if @joined_this_week.positive? %><span class="cm-muted cm-small"><%= @joined_this_week %> joined this week</span><% end %>
+    </div>
+    <input readonly value="<%= invite_url %>" class="cm-invite-link" aria-label="Invite link" data-invite-link-target="input" data-action="focus->invite-link#select">
+    <div class="cm-invite-actions">
+      <a href="https://api.whatsapp.com/send?text=<%= ERB::Util.url_encode(share_text) %>" target="_blank" rel="noopener" class="cm-btn cm-btn-whatsapp">WhatsApp</a>
+      <button type="button" class="cm-btn cm-btn-primary" data-invite-link-target="copyBtn" data-action="click->invite-link#copy">Copy link</button>
+      <button type="button" class="cm-btn cm-btn-icon" hidden aria-label="Share" data-invite-link-target="nativeBtn" data-action="click->invite-link#share"><%= render_icon("send", classes: "h-5 w-5") %></button>
+    </div>
+    <p class="cm-muted cm-small">Anyone with this link can join. New people sign up for Brethreign free and land straight in here.</p>
+  </section>
+
+  <nav class="cm-tabs" aria-label="Community sections">
+    <%= link_to "Stream", community_path(@community), class: "cm-tab#{' is-on' if @tab == 'stream'}", "aria-current": (@tab == "stream" ? "page" : nil) %>
+    <%= link_to "Prayer list#{" · #{@open_prayers.size}" if @open_prayers.any?}", community_path(@community, tab: "prayers"), class: "cm-tab#{' is-on' if @tab == 'prayers'}", "aria-current": (@tab == "prayers" ? "page" : nil) %>
+    <%= link_to "Members", community_path(@community, tab: "members"), class: "cm-tab#{' is-on' if @tab == 'members'}", "aria-current": (@tab == "members" ? "page" : nil) %>
+  </nav>
+
+  <% case @tab %>
+  <% when "prayers" %>
+    <%= render "communities/prayers" %>
+  <% when "members" %>
+    <%= render "communities/members", owner: owner %>
+  <% else %>
+    <%= render "communities/stream", owner: owner %>
+  <% end %>
+
+  <div class="cm-admin">
+    <% if owner %>
+      <%= button_to "New invite link", rotate_invite_community_path(@community), method: :post, form_class: "inline", class: "cm-quiet",
+            data: { turbo_confirm: "Make a new invite link? The current one will stop working." } %>
+      <%= button_to "Delete community", community_path(@community), method: :delete, form_class: "inline", class: "cm-quiet is-danger",
+            data: { turbo_confirm: "Delete “#{@community.name}”? Its posts and prayer list will be gone for everyone." } %>
+    <% else %>
+      <%= button_to "Leave community", leave_community_path(@community), method: :delete, form_class: "inline", class: "cm-quiet",
+            data: { turbo_confirm: "Leave “#{@community.name}”?" } %>
+    <% end %>
+  </div>
+</div>

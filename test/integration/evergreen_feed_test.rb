@@ -72,7 +72,7 @@ class EvergreenFeedTest < ActionDispatch::IntegrationTest
     assert_select ".eg-right a[href=?]", games_chess_path
     assert_select ".eg-right a[href=?]", games_quiz_path
     # Phones reach the left column's shortcuts through the Discover sheet.
-    [ circles_path, answered_prayers_path, bookmarks_path, people_path, search_path, games_path, church_history_path, blog_path ].each do |path|
+    [ communities_path, answered_prayers_path, bookmarks_path, people_path, search_path, games_path, church_history_path, blog_path ].each do |path|
       assert_select ".eg-right .eg-quicklinks a[href=?]", path
     end
   end

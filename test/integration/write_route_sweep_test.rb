@@ -19,14 +19,14 @@ class WriteRouteSweepTest < ActionDispatch::IntegrationTest
       "reaction_type" => "nonsense", "reaction_emoji" => "🦖🦖🦖", "likeable_type" => "Kernel",
       "reportable_type" => "User", "reportable_id" => "0", "conversation_ids" => [ "x" ], "direction" => "sideways",
       "score" => "lots", "details" => "x", "schedule_at" => "tomorrow-ish", "dark" => "maybe",
-      "circle_breath" => "x", "circle_prayer" => "x", "circle" => "x", "reshare" => "x", "subscription" => "x", "keys" => "x",
+      "community_breath" => "x", "community_prayer" => "x", "community" => "x", "reshare" => "x", "subscription" => "x", "keys" => "x",
       "profile" => "x", "user" => "x", "experience" => "x", "education" => "x", "certification" => "x", "portfolio_item" => "x",
       "brethren_card" => "x", "user_language" => "x", "invitation" => "x", "donation" => "x", "resource" => "x", "room" => "x",
       "announcement" => "x", "broadcast" => "x", "bible_verse" => "x", "golden_breath" => "x", "app_release" => "x", "import" => "x" },
     { "post" => { "content" => "", "status" => "bogus", "kind" => "bogus", "room_id" => "999999", "scheduled_for" => "not a date",
                   "quoted_post_id" => "999999", "images" => [ "not-a-file" ] },
       "comment" => { "content" => "" }, "message" => { "body" => "", "reply_to_id" => "999999" },
-      "profile" => { "website" => "x" * 300 }, "user" => { "email" => "bad" }, "circle" => { "name" => "" } }
+      "profile" => { "website" => "x" * 300 }, "user" => { "email" => "bad" }, "community" => { "name" => "" } }
   ].freeze
 
   setup do
@@ -52,9 +52,9 @@ class WriteRouteSweepTest < ActionDispatch::IntegrationTest
     case [ controller, name ]
     in [ "comments", "post_id" ] | [ "bookmarks", "post_id" ] | [ "reshares", "post_id" ] then @post.to_param
     in [ "comments", "id" ] then @comment.id
-    in [ "circle_breaths" | "circle_prayers", "circle_slug" ] then @circle.slug
-    in [ "circle_breaths", "id" ] then @circle_breath.id
-    in [ "circle_prayers", "id" ] then @circle_prayer.id
+    in [ "community_breaths" | "community_prayers", "community_slug" ] then @community.slug
+    in [ "community_breaths", "id" ] then @community_breath.id
+    in [ "community_prayers", "id" ] then @community_prayer.id
     in [ "likes", "likeable_type" ] then "Post"
     in [ "likes", "likeable_id" ] then @prayer.id
     in [ "endorsements" | "cards", "username" ] then @other.username

@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 # A small but complete world for the crash sweeps: one of every record a page
-# can be about (posts of each kind, a room, a circle, a chat with files, a
+# can be about (posts of each kind, a room, a community, a chat with files, a
 # resource, admin records, notifications of many kinds), owned by a normal
 # member, with a second member and a super admin around them.
 module SweepWorld
@@ -66,14 +66,14 @@ module SweepWorld
     PrayerIntercession.create!(user: @member, post: @prayer)
     @prayer.update!(prayer_status: :prayer_answered)
 
-    @circle = Circle.create!(name: "Sweep Circle", owner: @member)
+    @community = Community.create!(name: "Sweep Community", owner: @member)
     @live_event = LiveEvent.create!(title: "Sweep Live", slug: "sweep-live", starts_at: 10.minutes.ago, ends_at: 2.hours.from_now)
     @live_update = @live_event.live_updates.create!(user: @other, body: "Sweep moment")
-    @circle.circle_memberships.find_or_create_by!(user: @member) { |m| m.role = :owner }
-    @circle.circle_memberships.find_or_create_by!(user: @other)
-    @circle_breath = CircleBreath.create!(circle: @circle, user: @other, body: "Peace be with this circle.")
-    @circle_prayer = CirclePrayer.create!(circle: @circle, user: @other, title: "Pray for rain")
-    @circle_prayer.mark_answered!(by: @other)
+    @community.community_memberships.find_or_create_by!(user: @member) { |m| m.role = :owner }
+    @community.community_memberships.find_or_create_by!(user: @other)
+    @community_breath = CommunityBreath.create!(community: @community, user: @other, body: "Peace be with this community.")
+    @community_prayer = CommunityPrayer.create!(community: @community, user: @other, title: "Pray for rain")
+    @community_prayer.mark_answered!(by: @other)
 
     @conversation = Conversation.find_or_create_between!(@member, @other)
     @message = Message.create!(conversation: @conversation, sender: @other, body: "Hello brother!")
@@ -133,8 +133,9 @@ module SweepWorld
   # The value for a route's path parameter ("posts", "id"), or nil if unknown.
   def sweep_param_for(controller, name)
     case [ controller, name ]
-    in [ "circles", "code" ] then @circle.invite_code
-    in [ "circles", "slug" ] then @circle.slug
+    in [ "communities", "code" ] then @community.invite_code
+    in [ "communities", "slug" ] then @community.slug
+    in [ "communities", "user_id" ] then @other.id
     in [ "live_events", "slug" ] then @live_event.slug
     in [ "admin/live_events", "id" ] then @live_event.slug
     in [ "admin/live_events", "update_id" ] then @live_update.id

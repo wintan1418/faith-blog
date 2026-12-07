@@ -1,0 +1,40 @@
+<% content_for(:title) { "You're invited to #{@community.name} - Brethreign" } %>
+<% content_for(:meta_description) { "#{@owner&.username || 'A friend'} invited you to #{@community.name}, a private #{@community.kind_label.downcase} community on Brethreign." } %>
+
+<div class="cm-invite-page">
+  <div class="cm-invite-inner">
+    <p class="cm-kicker is-gold">You're invited</p>
+    <div class="cm-invite-hero">
+      <span class="cm-head-tile is-big"><%= render_icon(@community.kind_icon, classes: "h-8 w-8") %></span>
+      <h1 class="cm-invite-title"><%= @community.name %></h1>
+    </div>
+    <p class="cm-head-meta"><span class="cm-badge is-dark"><%= @community.kind_label %></span><%= pluralize(@community.members_count, "member") %> · Private community</p>
+
+    <div class="cm-invite-card">
+      <% if @owner %>
+        <div class="cm-invite-from">
+          <%= render "communities/avatar", user: @owner, css: "is-ring" %>
+          <p><b><%= @owner.username %></b> invited you<% if @community.description.present? %>. “<%= @community.description %>”<% end %></p>
+        </div>
+      <% end %>
+      <% if @faces.any? %>
+        <div class="cm-faces">
+          <% @faces.each do |member| %><%= render "communities/avatar", user: member, css: "is-face" %><% end %>
+          <span class="cm-faces-note"><%= @faces.first(2).map(&:username).to_sentence %><% if @community.members_count > 2 %> and <%= pluralize(@community.members_count - 2, "other") %><% end %> <%= @community.members_count == 1 ? "is" : "are" %> here</span>
+        </div>
+      <% end %>
+    </div>
+
+    <ul class="cm-invite-points">
+      <li><span>✓</span>Announcements and what's on</li>
+      <li><span>✓</span>A shared prayer list you carry together</li>
+      <li><span>✓</span>Only members see what's shared inside</li>
+    </ul>
+
+    <div class="cm-invite-cta">
+      <%= link_to "Join Brethreign free and come in", new_user_registration_path, class: "cm-btn cm-btn-mint cm-btn-wide cm-btn-big", data: { testid: "community-invite-join" } %>
+      <%= link_to "I already have an account", new_user_session_path, class: "cm-btn cm-btn-ghost-light cm-btn-wide" %>
+      <p class="cm-invite-foot">Takes 30 seconds. You'll land straight inside <%= @community.name %>.</p>
+    </div>
+  </div>
+</div>

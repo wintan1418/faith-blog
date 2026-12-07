@@ -4,6 +4,7 @@ class ApplicationController < ActionController::Base
   include Pagy::Backend
   include FriendlyRateLimits
   include PendingSeriesFollow
+  include PendingCommunityInvite
 
   before_action :check_device_session
   before_action :set_current_viewer

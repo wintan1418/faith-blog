@@ -53,11 +53,11 @@ class FullAccountDeletionTest < ActionDispatch::IntegrationTest
     hello = chat.messages.create!(sender: me, body: "Hello friend")
     chat.messages.create!(sender: @friend, body: "Hello back", reply_to: hello)
 
-    circle = Circle.create!(owner: me, name: "Leaver circle")
-    circle.circle_memberships.create!(user: me, role: :owner)
-    circle.circle_memberships.create!(user: @friend)
-    prayer = CirclePrayer.create!(circle: circle, user: @friend, title: "Pray for exams")
-    CirclePrayerAmen.create!(circle_prayer: prayer, user: me)
+    circle = Community.create!(owner: me, name: "Leaver circle")
+    circle.community_memberships.create!(user: me, role: :owner)
+    circle.community_memberships.create!(user: @friend)
+    prayer = CommunityPrayer.create!(community: circle, user: @friend, title: "Pray for exams")
+    CommunityPrayerAmen.create!(community_prayer: prayer, user: me)
 
     # The two that crashed deletion on production.
     GratitudeEntry.create!(user: me, year: Gratitude.year - 1, day: 1, body: "Thankful for family", post: mine)

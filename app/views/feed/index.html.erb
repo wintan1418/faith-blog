@@ -29,9 +29,16 @@
           <%= render_icon("bookopen", classes: "eg-ico is-green") %>
           Open Bible
         </button>
-        <%= link_to circles_path, class: "fc-rail-link eg-shortcut" do %>
-          <%= render_icon("pray", classes: "eg-ico is-gold") %>
-          Prayer Circles
+        <%= link_to communities_path, class: "fc-rail-link eg-shortcut" do %>
+          <%= render_icon("users", classes: "eg-ico is-gold") %>
+          Communities
+        <% end %>
+        <% rail_communities = current_user.communities.order(updated_at: :desc).limit(3) %>
+        <% rail_communities.each do |community| %>
+          <%= link_to community_path(community), class: "fc-rail-link eg-shortcut eg-rail-community" do %>
+            <span class="eg-ico eg-rail-dot" aria-hidden="true"><%= community.name.first.upcase %></span>
+            <span class="eg-rail-community-name"><%= community.name %></span>
+          <% end %>
         <% end %>
         <%= link_to answered_prayers_path, class: "fc-rail-link eg-shortcut" do %>
           <%= render_icon("answered", classes: "eg-ico is-green") %>
@@ -466,8 +473,8 @@
         <button type="button" class="eg-quicklink" data-action="click->bible-drawer#open click->discover#close">
           <%= render_icon("bookopen", classes: "eg-ico is-green") %> Open Bible
         </button>
-        <%= link_to circles_path, class: "eg-quicklink" do %>
-          <%= render_icon("pray", classes: "eg-ico is-gold") %> Prayer Circles
+        <%= link_to communities_path, class: "eg-quicklink" do %>
+          <%= render_icon("users", classes: "eg-ico is-gold") %> Communities
         <% end %>
         <%= link_to answered_prayers_path, class: "eg-quicklink" do %>
           <%= render_icon("answered", classes: "eg-ico is-green") %> Answered Prayers

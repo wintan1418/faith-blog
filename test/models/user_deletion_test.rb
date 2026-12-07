@@ -37,14 +37,14 @@ class UserDeletionTest < ActiveSupport::TestCase
     # Mentioned by someone else
     Mention.create!(user: leaving, mentionable: post, mentioned_by: other)
 
-    # Prayer Circles: owns one, and takes part in someone else's
-    Circle.create!(owner: leaving, name: "Mine")
-    their_circle = Circle.create!(owner: other, name: "Theirs")
-    CircleMembership.create!(circle: their_circle, user: leaving)
-    CircleBreath.create!(circle: their_circle, user: leaving, body: "Peace to you all")
-    their_prayer = CirclePrayer.create!(circle: their_circle, user: other, title: "Please pray")
-    CirclePrayerAmen.create!(circle_prayer: their_prayer, user: leaving)
-    CirclePrayer.create!(circle: their_circle, user: leaving, title: "My request")
+    # Communities: owns one, and takes part in someone else's
+    Community.create!(owner: leaving, name: "Mine")
+    their_circle = Community.create!(owner: other, name: "Theirs")
+    CommunityMembership.create!(community: their_circle, user: leaving)
+    CommunityBreath.create!(community: their_circle, user: leaving, body: "Peace to you all")
+    their_prayer = CommunityPrayer.create!(community: their_circle, user: other, title: "Please pray")
+    CommunityPrayerAmen.create!(community_prayer: their_prayer, user: leaving)
+    CommunityPrayer.create!(community: their_circle, user: leaving, title: "My request")
 
     # Staff records that should outlive the account
     log = ModerationLog.create!(moderator: leaving, target: post, action: "feature")
@@ -61,8 +61,8 @@ class UserDeletionTest < ActiveSupport::TestCase
     assert_nil log.reload.moderator, "moderation log is kept for the audit trail"
     assert_nil broadcast.reload.sender, "broadcast history is kept"
     assert_equal 0, their_prayer.reload.amens_count
-    assert_equal 0, CircleBreath.where(circle: their_circle).count
-    assert Circle.exists?(their_circle.id), "other people's circles are untouched"
+    assert_equal 0, CommunityBreath.where(community: their_circle).count
+    assert Community.exists?(their_circle.id), "other people's communities are untouched"
   end
 
   test "a follower who leaves doesn't break the followed user's notifications" do

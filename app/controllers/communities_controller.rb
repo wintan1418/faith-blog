@@ -1,0 +1,126 @@
+# frozen_string_literal: true
+
+# Communities: private groups joined by invite link (brethreign.com/c/<code>).
+# Someone new opens the link, sees the community, joins Brethreign, and lands
+# inside it already a member (PendingCommunityInvite).
+class CommunitiesController < ApplicationController
+  before_action :authenticate_user!, except: :join_confirm
+  before_action :set_community, only: [ :show, :destroy, :leave, :rotate_invite, :remove_member ]
+  before_action :require_membership!, only: [ :show ]
+  before_action :require_owner!, only: [ :destroy, :rotate_invite, :remove_member ]
+
+  def index
+    @communities = current_user.communities
+                               .left_joins(:breaths)
+                               .select("communities.*, MAX(community_breaths.created_at) AS last_breath_at")
+                               .group("communities.id")
+                               .order(Arel.sql("MAX(community_breaths.created_at) DESC NULLS LAST, communities.created_at DESC"))
+    @new_community = Community.new(kind: :church)
+  end
+
+  def show
+    @tab = params[:tab].presence_in(%w[stream prayers members]) || "stream"
+    @breaths = @community.breaths.recent.includes(user: { profile: { avatar_attachment: :blob } }).limit(200)
+    @open_prayers = @community.prayers.prayer_open.recent.includes(:user)
+    @answered_prayers = @community.prayers.prayer_answered.order(answered_at: :desc).limit(10).includes(:user)
+    @memberships = @community.community_memberships.includes(user: { profile: { avatar_attachment: :blob } }).order(role: :desc, created_at: :asc)
+    @members = @memberships.map(&:user)
+    @welcome = flash[:community_welcome].present?
+    @joined_this_week = @community.community_memberships.where(created_at: 7.days.ago..).count
+  end
+
+  def create
+    @community = Community.new(community_params.merge(owner: current_user))
+    if @community.save
+      @community.community_memberships.create!(user: current_user, role: :owner)
+      redirect_to community_path(@community), notice: "“#{@community.name}” is ready. Share the invite link to bring your people in."
+    else
+      redirect_to communities_path, alert: @community.errors.full_messages.to_sentence
+    end
+  end
+
+  # The invite link. People new to Brethreign see the community and are asked
+  # to join (the invite waits for them); members go straight in; signed-in
+  # people coming back from sign-up or sign-in join at once; others confirm.
+  def join_confirm
+    @community = Community.find_by(invite_code: params[:code])
+    if @community.nil?
+      return redirect_to((user_signed_in? ? communities_path : root_path), alert: "That invite link is no longer valid.")
+    end
+
+    unless user_signed_in?
+      remember_community_invite(@community)
+      @owner = @community.owner
+      @faces = @community.members.includes(profile: { avatar_attachment: :blob }).limit(6)
+      return render :invite_landing
+    end
+    return redirect_to(community_path(@community)) if @community.member?(current_user)
+
+    if pending_community_code == @community.invite_code # back from sign-up / sign-in
+      join_community!(@community)
+      return welcome_into(@community)
+    end
+    @code = params[:code]
+  end
+
+  def join
+    community = Community.find_by(invite_code: params[:code])
+    if community.nil?
+      redirect_to communities_path, alert: "That invite link is no longer valid."
+    elsif community.member?(current_user)
+      redirect_to community_path(community)
+    else
+      join_community!(community)
+      welcome_into(community)
+    end
+  end
+
+  def leave
+    if @community.owned_by?(current_user)
+      redirect_to community_path(@community), alert: "Owners can't leave their community. Delete it instead."
+    else
+      @community.community_memberships.find_by(user: current_user)&.destroy
+      redirect_to communities_path, notice: "You've left “#{@community.name}”."
+    end
+  end
+
+  def remove_member
+    membership = @community.community_memberships.find_by!(user_id: params[:user_id])
+    return redirect_to(community_path(@community, tab: "members"), alert: "You can't remove the owner.") if membership.owner?
+
+    membership.destroy
+    redirect_to community_path(@community, tab: "members"), notice: "Removed from “#{@community.name}”."
+  end
+
+  def destroy
+    @community.destroy
+    redirect_to communities_path, notice: "“#{@community.name}” has been deleted."
+  end
+
+  def rotate_invite
+    @community.rotate_invite_code!
+    redirect_to community_path(@community), notice: "New invite link ready. The old one no longer works."
+  end
+
+  private
+
+  def set_community
+    @community = Community.find_by!(slug: params[:slug])
+  end
+
+  def require_membership!
+    return if @community.member?(current_user)
+
+    redirect_to communities_path, alert: "That community is private. Ask a member for the invite link."
+  end
+
+  def require_owner!
+    return if @community.owned_by?(current_user)
+
+    redirect_to community_path(@community), alert: "Only the community owner can do that."
+  end
+
+  def community_params
+    params.expect(community: [ :name, :description, :kind ])
+  end
+end

@@ -1,0 +1,16 @@
+<section class="cm-members" aria-label="Members">
+  <ul class="cm-card cm-member-list">
+    <% @memberships.each do |membership| %>
+      <% user = membership.user %>
+      <li class="cm-member">
+        <%= render "communities/avatar", user: user %>
+        <%= link_to (user.display_name.presence || user.username), user_path(user.username), class: "cm-member-name" %>
+        <% if membership.owner? %><span class="cm-badge">Owner</span><% end %>
+        <% if owner && !membership.owner? %>
+          <%= button_to remove_member_community_path(@community, user_id: user.id), method: :delete, form_class: "inline cm-member-x", class: "cm-quiet is-danger",
+                data: { turbo_confirm: "Remove #{user.username} from “#{@community.name}”?" } do %>Remove<% end %>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+</section>

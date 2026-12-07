@@ -1,0 +1,28 @@
+<section class="cm-stream" aria-label="Stream">
+  <%= form_with url: community_breaths_path(@community), scope: :community_breath, class: "cm-card cm-compose" do |f| %>
+    <%= f.label :body, "Share something with #{@community.name}", class: "sr-only" %>
+    <%= f.text_area :body, placeholder: "Share something with #{@community.name}…", maxlength: 2000, required: true, rows: 2, class: "cm-input" %>
+    <%= f.submit "Post", class: "cm-btn cm-btn-primary" %>
+  <% end %>
+
+  <% if @breaths.any? %>
+    <div class="cm-posts">
+      <% @breaths.each do |breath| %>
+        <article class="cm-card cm-post">
+          <header class="cm-post-head">
+            <%= render "communities/avatar", user: breath.user %>
+            <strong><%= breath.user.display_name.presence || breath.user.username %></strong>
+            <span class="cm-muted cm-small"><%= time_ago_in_words(breath.created_at) %> ago</span>
+            <% if breath.user_id == current_user.id || owner %>
+              <%= button_to community_breath_path(@community, breath), method: :delete, form_class: "inline cm-post-x", class: "cm-x", aria: { label: "Remove post" },
+                    data: { turbo_confirm: "Remove this post?" } do %><%= render_icon("x", classes: "h-4 w-4") %><% end %>
+            <% end %>
+          </header>
+          <div class="cm-post-text"><%= simple_format(breath.body) %></div>
+        </article>
+      <% end %>
+    </div>
+  <% else %>
+    <p class="cm-empty">It's quiet in here. Be the first to post.</p>
+  <% end %>
+</section>

@@ -1,0 +1,55 @@
+<% content_for(:title) { "Communities - Brethreign" } %>
+
+<div class="cm">
+  <header class="cm-intro">
+    <p class="cm-kicker"><%= render_icon("users", classes: "h-4 w-4") %> Communities</p>
+    <h1 class="cm-h1">Your people, <em>in one place.</em></h1>
+    <p class="cm-lede">Your church, your team at work, your campus, your family. Private, and joined by your invite link. New people join Brethreign and land straight inside.</p>
+  </header>
+
+  <section class="cm-card cm-create" aria-labelledby="cm-create-title">
+    <h2 id="cm-create-title" class="cm-h2">Start a community</h2>
+    <%= form_with model: @new_community, url: communities_path, class: "cm-form" do |f| %>
+      <div class="cm-field">
+        <%= f.label :name, "Name", class: "cm-label" %>
+        <%= f.text_field :name, placeholder: "e.g. Grace Chapel Youth", maxlength: 60, required: true, class: "cm-input" %>
+      </div>
+      <fieldset class="cm-field cm-kinds">
+        <legend class="cm-label">What kind?</legend>
+        <div class="cm-chips">
+          <% Community::CREATE_KINDS.each do |kind| %>
+            <label class="cm-chip">
+              <%= f.radio_button :kind, kind, checked: @new_community.kind == kind %>
+              <span><%= render_icon(Community::KINDS[kind][1], classes: "h-4 w-4") %><%= Community::KINDS[kind][0] %></span>
+            </label>
+          <% end %>
+        </div>
+      </fieldset>
+      <div class="cm-field">
+        <%= f.label :description, "What brings you together? (optional)", class: "cm-label" %>
+        <%= f.text_field :description, maxlength: 500, class: "cm-input", placeholder: "e.g. Our youth fellowship, every Friday" %>
+      </div>
+      <%= f.submit "Create and get the invite link", class: "cm-btn cm-btn-primary cm-btn-wide" %>
+    <% end %>
+  </section>
+
+  <section aria-labelledby="cm-yours-title" class="cm-yours">
+    <h2 id="cm-yours-title" class="cm-label-caps">Yours</h2>
+    <% if @communities.any? %>
+      <div class="cm-list">
+        <% @communities.each do |community| %>
+          <%= link_to community_path(community), class: "cm-row" do %>
+            <span class="cm-tile is-<%= community.kind %>"><%= render_icon(community.kind_icon, classes: "h-5 w-5") %></span>
+            <span class="cm-row-main">
+              <strong><%= community.name %></strong>
+              <span><%= pluralize(community.members_count, "member") %><% if community.attributes["last_breath_at"].present? %> · active <%= time_ago_in_words(Time.zone.parse(community.attributes["last_breath_at"].to_s)) %> ago<% end %></span>
+            </span>
+            <span class="cm-badge"><%= community.kind_label %></span>
+          <% end %>
+        <% end %>
+      </div>
+    <% else %>
+      <p class="cm-empty">No communities yet. Start one above, or open an invite link someone sent you.</p>
+    <% end %>
+  </section>
+</div>
