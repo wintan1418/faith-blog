@@ -20,7 +20,7 @@ class EvergreenComposerSystemTest < ApplicationSystemTestCase
     within "dialog.fc-composer-dialog" do
       kind = find("input[name='post[kind]']", visible: :all)
       prayer = find("input[name='post[prayer_status]']", visible: :all)
-      title = find("input[name='post[title]']")
+      title = find("input[name='post[title]']", visible: :all) # hidden for a Short breath
 
       find("button[role=radio][data-mode=prayer]").click
       assert_selector "button[role=radio][data-mode=prayer][aria-checked=true]"

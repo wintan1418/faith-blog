@@ -234,7 +234,9 @@
       <%= render "shared/guest_gate" if guest_gate? %>
 
       <% if user_signed_in? %>
-        <%= render "shared/composer_modal" %>
+        <%# Not on pages that are a composer themselves (new / edit breath): two
+            editors sharing one hidden field could swallow what was typed. %>
+        <%= render "shared/composer_modal" unless controller_name == "posts" && action_name.in?(%w[new edit create update]) %>
         <%= render "shared/notifications_modal" %>
         <%= render "shared/bible_drawer" %>
       <% end %>

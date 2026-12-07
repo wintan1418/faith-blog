@@ -75,7 +75,11 @@ export default class extends Controller {
 
   // Autofill commonly fires the moment a field receives focus — give it
   // a couple of beats, then snap the value back if the user hasn't typed.
-  onFocus() {
+  onFocus(event) {
+    // Autofill can't type into the rich-text editor, so once the writer is in
+    // it, leave it alone: wiping it here could eat the first words someone
+    // typed on keyboards that send no usable key events.
+    if (this.trix && event?.currentTarget === this.trix) { this.markTouched(); return }
     if (this.released()) return
     setTimeout(() => this.enforce(), 50)
     setTimeout(() => this.enforce(), 250)

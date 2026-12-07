@@ -28,6 +28,7 @@ class SeriesComposerSystemTest < ApplicationSystemTestCase
   test "the next part's title offers the series, and the room picker still works" do
     open_composer
     within "dialog.fc-composer-dialog" do
+      click_button "Long breath" # titles belong to Long breaths
       find("input[name='post[title]']").fill_in(with: "THE INHERITANCE (#3)")
       assert_selector ".eg-cmp-series-hint", text: "Looks like part 3 of “THE INHERITANCE”", wait: 5
       click_on "Add"

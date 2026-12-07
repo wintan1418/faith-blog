@@ -61,6 +61,8 @@ export default class extends Controller {
   apply(mode) {
     if (!MODES.includes(mode)) mode = "breath"
     this.mode = mode
+    this.element.dataset.mode = mode
+    this.dispatch("changed", { detail: { mode } })
     const key = this.cap(mode)
 
     if (this.hasKindFieldTarget) this.kindFieldTarget.value = mode === "thread" ? "thread" : "breath"

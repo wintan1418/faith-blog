@@ -33,6 +33,7 @@ export default class extends Controller {
   // is ready before putting text in it (otherwise the text is silently lost).
   async readyEditor() {
     await loadEditor()
+    if (!this.hasDialogTarget) return null
     const el = this.dialogTarget.querySelector("trix-editor")
     if (!el) return null
     if (el.editor) return el
@@ -60,6 +61,9 @@ export default class extends Controller {
 
   open(event) {
     if (event) event.preventDefault()
+    // On the new / edit breath page the composer is the page (no pop-up):
+    // just put the writer in its editor.
+    if (!this.hasDialogTarget) return document.querySelector("form.eg-cmp trix-editor")?.focus()
     loadEditor()
     const dialog = this.dialogTarget
     if (typeof dialog.showModal === "function") {
@@ -79,7 +83,7 @@ export default class extends Controller {
     // On /posts/new the composer is the page itself, not the pop-up: Cancel
     // leaves the page instead (it used to do nothing there).
     const button = event?.currentTarget
-    if (button instanceof Element && !this.dialogTarget.contains(button)) return this.leavePage()
+    if (!this.hasDialogTarget || (button instanceof Element && !this.dialogTarget.contains(button))) return this.leavePage()
     const dialog = this.dialogTarget
     if (typeof dialog.close === "function") {
       dialog.close()

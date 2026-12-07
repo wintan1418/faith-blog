@@ -25,7 +25,10 @@
 <%= form_with model: post,
     html: { class: "fc-composer-form eg-cmp", multipart: true, data: {
       turbo_action: ("replace" if local_assigns[:page]),
-      controller: "post-form composer-mode composer-assistant paste-images caret-clear series-picker post-as",
+      controller: "post-form composer-mode composer-assistant paste-images caret-clear series-picker post-as breath-length draft-keeper",
+      breath_length_limit_value: Post::SHORT_BREATH_LIMIT,
+      draft_keeper_key_value: (post.persisted? ? "post-#{post.id}" : "new-breath"),
+      action: "composer-mode:changed->breath-length#modeChanged",
       composer_mode_initial_value: mode,
       series_picker_url_value: series_suggestion_posts_path,
       series_picker_post_id_value: post.id,
@@ -121,6 +124,20 @@
         </button>
       <% end %>
     </div>
+
+    <%# Breaths only: a Short breath (a quick thought) or a Long breath (a
+        titled, longer piece). Hidden for prayers, verses and threads. %>
+    <% long_init = post.long_form? || (post.persisted? && post.title.present?) %>
+    <div class="eg-cmp-length" role="radiogroup" aria-label="Short or long breath">
+      <% [ [ false, "Short breath", "A quick thought" ], [ true, "Long breath", "A titled, longer piece" ] ].each do |long, label, hint| %>
+        <button type="button" role="radio" class="eg-cmp-length-opt<%= " is-active" if long_init == long %>"
+                aria-checked="<%= long_init == long %>" data-long="<%= long %>"
+                data-action="click->breath-length#choose" data-breath-length-target="option">
+          <b><%= label %></b><span><%= hint %></span>
+        </button>
+      <% end %>
+    </div>
+    <%= f.hidden_field :long_form, value: long_init, data: { breath_length_target: "field" } %>
 
     <%= f.hidden_field :kind, value: (mode == "thread" ? "thread" : "breath"), data: { composer_mode_target: "kindField" } %>
     <%= f.hidden_field :prayer_status,
@@ -311,6 +328,8 @@
   </div>
 
   <div class="fc-composer-footer eg-cmp-footer" data-caret-clear-target="bar">
+    <%# Short breath count; over the limit it says why Breathe is held back. %>
+    <p class="eg-cmp-count" data-breath-length-target="count" aria-live="polite" hidden></p>
     <div class="eg-cmp-tools">
       <label class="eg-cmp-tool is-photo" title="Add photos">
         <span class="sr-only">Add photos</span>
