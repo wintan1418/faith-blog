@@ -1,0 +1,4 @@
+<li id="wh-word-<%= word %>" class="wh-word<%= " is-found" if find %>"<% if find %> style="--wc: <%= find.color %>"<% end %>>
+  <span><%= word %></span>
+  <% if find %><small><%= find.user.display_name %></small><% end %>
+</li>

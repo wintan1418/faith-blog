@@ -240,6 +240,8 @@ Rails.application.routes.draw do
   post "games/quiz/generate",    to: "games#quiz_generate",    as: :games_quiz_generate
   post "games/quiz/submit",      to: "games#quiz_submit",      as: :games_quiz_submit
   post "games/quiz/flag",        to: "games#quiz_flag",        as: :games_quiz_flag
+  get  "games/word-hunt",        to: "word_hunts#show",        as: :word_hunt
+  post "games/word-hunt/find",   to: "word_hunts#find",        as: :word_hunt_find
   get  "games/chess",            to: "games#chess",            as: :games_chess
   post "games/chess/solved",     to: "games#chess_solved",     as: :games_chess_solved
   get  "games/chess/practice",   to: "games#chess_practice",   as: :games_chess_practice

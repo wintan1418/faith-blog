@@ -1,0 +1,12 @@
+<div id="wh-side" class="wh-side-stats">
+  <p class="wh-count"><b><%= found_count %></b> of <%= hunt.words.size %> found</p>
+  <div class="wh-bar" aria-hidden="true"><i style="width: <%= (found_count * 100.0 / [ hunt.words.size, 1 ].max).round %>%"></i></div>
+  <% if leaders.any? %>
+    <p class="wh-label">Top finders</p>
+    <ol class="wh-leaders">
+      <% leaders.each do |user, n| %>
+        <li><span><%= user.display_name %></span><b><%= n %></b></li>
+      <% end %>
+    </ol>
+  <% end %>
+</div>
