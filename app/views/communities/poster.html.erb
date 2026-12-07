@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Join <%= @community.name %> · Poster</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Sora:wght@500;700;800&display=swap">
+  <style>
+    @page { size: A4 portrait; margin: 0; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #e9e3d4; font-family: Sora, system-ui, sans-serif; color: #07120d; }
+    .bar { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center; padding: 14px 16px; }
+    .bar a, .bar button { height: 42px; padding: 0 16px; border-radius: 12px; border: 1.5px solid #0d6a4b; background: #fff; color: #0d6a4b; font: 700 14px Sora, sans-serif; display: inline-flex; align-items: center; text-decoration: none; cursor: pointer; }
+    .bar .primary { background: #0d6a4b; color: #fff; }
+    .bar p { flex-basis: 100%; margin: 0; text-align: center; font-size: 13px; color: #4b5a53; }
+    .sheet { width: min(210mm, 100% - 32px); aspect-ratio: 210 / 297; margin: 0 auto 32px; background: #fbf7ec; box-shadow: 0 12px 40px rgba(0,0,0,.18);
+             display: flex; flex-direction: column; align-items: center; text-align: center; padding: 9% 8% 6%; gap: 3.2%; container-type: inline-size; }
+    .kind { display: inline-block; padding: 1.2cqi 3cqi; border-radius: 99px; background: #0d6a4b; color: #fff; font-size: 3cqi; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+    h1 { margin: 0; font-family: Fraunces, Georgia, serif; font-size: 9.5cqi; line-height: 1.02; letter-spacing: -.02em; overflow-wrap: anywhere; }
+    .desc { margin: 0; font-size: 3.6cqi; line-height: 1.4; color: #2b3832; max-width: 80%; }
+    .qr { width: 52%; aspect-ratio: 1; padding: 3.5cqi; background: #fff; border: 1.2cqi solid #07120d; border-radius: 4cqi; }
+    .qr svg { width: 100%; height: 100%; display: block; }
+    .scan { margin: 0; font-size: 6.2cqi; font-weight: 800; letter-spacing: -.01em; }
+    .link { margin: 0; font-size: 3.4cqi; font-weight: 700; color: #0d6a4b; overflow-wrap: anywhere; }
+    .steps { margin: 0; padding: 0; list-style: none; display: flex; gap: 4cqi; justify-content: center; font-size: 2.8cqi; color: #4b5a53; }
+    .steps b { color: #07120d; }
+    .brand { margin-top: auto; display: flex; align-items: center; gap: 2cqi; font-size: 3cqi; font-weight: 800; color: #0d6a4b; }
+    .brand i { width: 5.2cqi; height: 5.2cqi; border-radius: 1.4cqi; background: #0d6a4b; color: #3cdb9d; display: grid; place-items: center; font-style: normal; font-size: 3cqi; }
+    @media print {
+      body { background: #fff; }
+      .bar { display: none; }
+      .sheet { width: 210mm; height: 297mm; margin: 0; box-shadow: none; }
+    }
+  </style>
+</head>
+<body data-controller="poster-download" data-poster-download-name-value="<%= @community.slug %>-poster.png">
+  <nav class="bar" aria-label="Poster actions">
+    <button type="button" class="primary" onclick="window.print()">Print or save as PDF</button>
+    <button type="button" data-action="poster-download#download" data-poster-download-target="button" hidden>Download as image</button>
+    <%= link_to "Back to #{@community.name}", community_path(@community) %>
+    <p>Prints on A4. On a phone, use Download as image and share it.</p>
+  </nav>
+
+  <main class="sheet" data-poster-download-target="sheet" data-testid="community-poster">
+    <span class="kind"><%= @community.kind_label %></span>
+    <h1>Join <%= @community.name %></h1>
+    <% if @community.description.present? %><p class="desc"><%= truncate(@community.description, length: 140) %></p><% end %>
+    <div class="qr" role="img" aria-label="QR code for the invite link"><%= raw @qr_svg %></div>
+    <p class="scan">Scan to join us</p>
+    <p class="link"><%= @invite_url.sub(%r{\Ahttps?://}, "") %></p>
+    <ol class="steps"><li><b>1</b> Scan</li><li><b>2</b> Sign up free</li><li><b>3</b> You're in</li></ol>
+    <p class="brand"><i>B</i>brethreign</p>
+  </main>
+
+  <%= javascript_include_tag "application", "data-turbo-track": "reload", type: "module" %>
+</body>
+</html>

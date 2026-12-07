@@ -1,0 +1,35 @@
+<%# Owner's first-week checklist: ticks itself off from what has happened, hides when done or closed. %>
+<% done = checklist.count(&:done) %>
+<section class="cm-card cm-kit" aria-labelledby="cm-kit-title" data-testid="community-checklist"
+         data-controller="dismiss-card" data-dismiss-card-key-value="<%= @kit.checklist_key %>">
+  <div class="cm-kit-top">
+    <div>
+      <p class="cm-kicker">Get started</p>
+      <h2 id="cm-kit-title" class="cm-h3">Your first week · <%= done %> of <%= checklist.size %> done</h2>
+    </div>
+    <button type="button" class="cm-x" aria-label="Hide the checklist" data-action="dismiss-card#close"><%= render_icon("x", classes: "h-4 w-4") %></button>
+  </div>
+  <div class="cm-kit-bar" aria-hidden="true"><i style="width: <%= (done * 100 / checklist.size) %>%"></i></div>
+  <ol class="cm-kit-steps">
+    <% checklist.each do |step| %>
+      <li class="cm-kit-step<%= ' is-done' if step.done %>" data-step="<%= step.key %>">
+        <span class="cm-kit-tick" aria-hidden="true"><%= step.done ? render_icon("check", classes: "h-4 w-4") : "" %></span>
+        <span class="cm-kit-text">
+          <% if step.done %>
+            <strong><%= step.label %></strong><span class="sr-only"> (done)</span>
+          <% else %>
+            <a href="<%= step.href %>"><strong><%= step.label %></strong></a>
+            <small><%= step.hint %></small>
+          <% end %>
+        </span>
+      </li>
+    <% end %>
+  </ol>
+  <% unless checklist.first.done %>
+    <%= form_with url: describe_community_path(@community), method: :patch, scope: :community, id: "cm-describe", class: "cm-form cm-describe" do |f| %>
+      <%= f.label :description, "One line about #{@community.name}", class: "cm-label" %>
+      <%= f.text_field :description, placeholder: "e.g. Our team's updates, plans and wins", maxlength: 500, required: true, class: "cm-input" %>
+      <%= f.submit "Save", class: "cm-btn cm-btn-primary" %>
+    <% end %>
+  <% end %>
+</section>

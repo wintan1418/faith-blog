@@ -1,0 +1,24 @@
+<%# Ready-to-send invite messages with the real link in, plus the printable poster. %>
+<details class="cm-card cm-invite-kit" data-testid="community-invite-kit">
+  <summary class="cm-invite-kit-sum"><span class="cm-invite-kit-title"><span class="cm-h3">Invite kit</span><span class="cm-muted cm-small">Ready-to-send messages and a poster</span></span></summary>
+  <div class="cm-invite-kit-body">
+    <% @kit.messages(invite_url).each do |m| %>
+      <div class="cm-template" data-controller="invite-link">
+        <p class="cm-label"><%= m[:title] %></p>
+        <textarea readonly rows="<%= { "text" => 5, "announce" => 6, "email" => 10 }.fetch(m[:key], 5) %>" class="cm-input cm-template-text" aria-label="<%= m[:title] %> message"
+                  data-invite-link-target="input" data-action="focus->invite-link#select"><%= m[:body] %></textarea>
+        <div class="cm-template-actions">
+          <button type="button" class="cm-btn cm-btn-primary" data-invite-link-target="copyBtn" data-action="click->invite-link#copy">Copy</button>
+          <% if m[:whatsapp] %>
+            <a href="https://api.whatsapp.com/send?text=<%= ERB::Util.url_encode(m[:body]) %>" target="_blank" rel="noopener" class="cm-btn cm-btn-whatsapp">Send on WhatsApp</a>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+    <div class="cm-template cm-poster-link">
+      <p class="cm-label">Poster for a wall or notice board</p>
+      <p class="cm-muted cm-small">A printable A4 page with a QR code people scan to join.</p>
+      <%= link_to "Printable poster", poster_community_path(@community), class: "cm-btn", data: { turbo: false }, target: "_blank", rel: "noopener" %>
+    </div>
+  </div>
+</details>

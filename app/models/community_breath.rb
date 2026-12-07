@@ -9,8 +9,12 @@ class CommunityBreath < ApplicationRecord
   validates :body, presence: true, length: { maximum: 2_000 }
 
   scope :recent, -> { order(created_at: :desc) }
+  # Pinned posts first (newest pin on top), then the rest, newest first.
+  scope :stream_order, -> { order(Arel.sql("pinned_at DESC NULLS LAST, created_at DESC")) }
 
-  after_create_commit :notify_community
+  def pinned? = pinned_at.present?
+
+  after_create_commit :notify_community, unless: :welcome?
 
   private
 

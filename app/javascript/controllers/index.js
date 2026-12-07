@@ -349,5 +349,7 @@ application.register("walk-strip", WalkStripController)
 
 import WhatsNewController from "./whats_new_controller"
 import WordHuntController from "./word_hunt_controller"
+import PosterDownloadController from "./poster_download_controller"
 application.register("whats-new", WhatsNewController)
 application.register("word-hunt", WordHuntController)
+application.register("poster-download", PosterDownloadController)

@@ -131,3 +131,36 @@ html body .cm-invite-foot { margin: 0; text-align: center; font-size: 12.5px; co
 .eg-rail-community { padding-left: 14px; }
 .eg-rail-dot { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 7px; background: var(--fc-accent-soft, color-mix(in srgb, var(--fc-accent) 14%, var(--fc-surface))); color: var(--fc-accent); font-size: 11px; font-weight: 800; }
 .eg-rail-community-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ── Starter kit: first-week checklist, invite kit, pinned posts ── */
+.cm-kit { border-color: color-mix(in srgb, var(--fc-accent) 45%, var(--fc-line)); }
+.cm-kit-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.cm-kit-bar { height: 8px; border-radius: 99px; background: var(--fc-line); overflow: hidden; }
+.cm-kit-bar i { display: block; height: 100%; background: var(--fc-accent); }
+.cm-kit-steps { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+.cm-kit-step { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 10px; align-items: start; }
+.cm-kit-tick { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--fc-line); display: grid; place-items: center; color: #fff; }
+.cm-kit-step.is-done .cm-kit-tick { background: var(--fc-accent); border-color: var(--fc-accent); }
+.cm-kit-step.is-done strong { color: var(--fc-muted); text-decoration: line-through; }
+.cm-kit-text { display: grid; gap: 2px; min-width: 0; font-size: 14px; }
+.cm-kit-text a { color: var(--fc-ink); text-decoration: none; }
+.cm-kit-text a strong { text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--fc-accent) 60%, transparent); text-underline-offset: 3px; }
+.cm-kit-text small { color: var(--fc-muted); font-size: 12.5px; }
+.cm-describe { display: grid; gap: 8px; }
+
+.cm-invite-kit { padding: 0; }
+.cm-invite-kit-sum { list-style: none; cursor: pointer; padding: 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.cm-invite-kit-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; min-width: 0; }
+.cm-invite-kit-sum::-webkit-details-marker { display: none; }
+.cm-invite-kit-sum::after { content: "＋"; flex: none; font-weight: 800; font-size: 18px; color: var(--fc-accent); }
+.cm-invite-kit[open] .cm-invite-kit-sum::after { content: "－"; }
+.cm-invite-kit-body { display: grid; gap: 14px; padding: 0 16px 16px; }
+.cm-template { display: grid; gap: 8px; min-width: 0; }
+html body .cm-template-text { resize: vertical; font-size: 13.5px; line-height: 1.45; min-height: 0; }
+.cm-template-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.cm-poster-link { padding-top: 12px; border-top: 1px solid var(--fc-line); }
+
+.cm-post.is-pinned { border-color: color-mix(in srgb, var(--fc-accent) 50%, var(--fc-line)); }
+.cm-pin-badge { margin: 0; display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--fc-accent); }
+.cm-post-pin { margin-left: auto; }
+.cm-post-pin + .cm-post-x { margin-left: 0; }

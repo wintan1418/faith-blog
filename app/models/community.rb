@@ -30,6 +30,7 @@ class Community < ApplicationRecord
   before_validation :ensure_slug, :ensure_invite_code, on: :create
 
   def to_param = slug
+  def starter_kit = @starter_kit ||= Community::StarterKit.new(self)
   def kind_label = KINDS.dig(kind, 0) || "Group"
   def kind_icon = KINDS.dig(kind, 1) || "users"
 
