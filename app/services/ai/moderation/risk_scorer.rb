@@ -19,6 +19,7 @@ module Ai
 
       def call
         return unless @user
+        return if @user.respond_to?(:moderation_exempt?) && @user.moderation_exempt? # the founder's account
 
         profile = @user.risk_profile || @user.create_risk_profile!(risk_level: :clear)
 
