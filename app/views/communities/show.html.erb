@@ -40,6 +40,8 @@
     </section>
   <% end %>
 
+  <%= render "communities/starter_checklist", checklist: @checklist if @checklist %>
+
   <section id="cm-invite" class="cm-card cm-invite" aria-labelledby="cm-invite-title"
            data-controller="invite-link" data-invite-link-url-value="<%= invite_url %>"
            data-invite-link-title-value="<%= @community.name %>" data-invite-link-message-value="<%= share_text %>">
@@ -55,6 +57,8 @@
     </div>
     <p class="cm-muted cm-small">Anyone with this link can join. New people sign up for Brethreign free and land straight in here.</p>
   </section>
+
+  <%= render "communities/invite_kit", invite_url: invite_url %>
 
   <nav class="cm-tabs" aria-label="Community sections">
     <%= link_to "Stream", community_path(@community), class: "cm-tab#{' is-on' if @tab == 'stream'}", "aria-current": (@tab == "stream" ? "page" : nil) %>

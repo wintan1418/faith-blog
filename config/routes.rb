@@ -97,8 +97,15 @@ Rails.application.routes.draw do
       delete :leave
       post :rotate_invite
       delete "members/:user_id", action: :remove_member, as: :remove_member
+      patch :describe
+      get :poster
     end
-    resources :breaths, controller: "community_breaths", only: [ :create, :destroy ]
+    resources :breaths, controller: "community_breaths", only: [ :create, :destroy ] do
+      member do
+        post :pin
+        delete :pin, action: :unpin
+      end
+    end
     resources :prayers, controller: "community_prayers", only: [ :create, :destroy ] do
       member do
         post :amen

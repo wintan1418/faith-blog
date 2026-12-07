@@ -5,9 +5,9 @@
 # inside it already a member (PendingCommunityInvite).
 class CommunitiesController < ApplicationController
   before_action :authenticate_user!, except: :join_confirm
-  before_action :set_community, only: [ :show, :destroy, :leave, :rotate_invite, :remove_member ]
-  before_action :require_membership!, only: [ :show ]
-  before_action :require_owner!, only: [ :destroy, :rotate_invite, :remove_member ]
+  before_action :set_community, only: [ :show, :destroy, :leave, :rotate_invite, :remove_member, :describe, :poster ]
+  before_action :require_membership!, only: [ :show, :poster ]
+  before_action :require_owner!, only: [ :destroy, :rotate_invite, :remove_member, :describe ]
 
   def index
     @communities = current_user.communities
@@ -20,19 +20,41 @@ class CommunitiesController < ApplicationController
 
   def show
     @tab = params[:tab].presence_in(%w[stream prayers members]) || "stream"
-    @breaths = @community.breaths.recent.includes(user: { profile: { avatar_attachment: :blob } }).limit(200)
+    @breaths = @community.breaths.stream_order.includes(user: { profile: { avatar_attachment: :blob } }).limit(200)
     @open_prayers = @community.prayers.prayer_open.recent.includes(:user)
     @answered_prayers = @community.prayers.prayer_answered.order(answered_at: :desc).limit(10).includes(:user)
     @memberships = @community.community_memberships.includes(user: { profile: { avatar_attachment: :blob } }).order(role: :desc, created_at: :asc)
     @members = @memberships.map(&:user)
     @welcome = flash[:community_welcome].present?
     @joined_this_week = @community.community_memberships.where(created_at: 7.days.ago..).count
+    @kit = @community.starter_kit
+    @checklist = (@kit.checklist if @community.owned_by?(current_user) && !current_user.card_dismissed?(@kit.checklist_key))
+    @checklist = nil if @checklist&.all?(&:done)
+  end
+
+  # Owner: set or change the one-line description (first-week checklist).
+  def describe
+    if @community.update(description: nested_param(:community, :description).to_s.strip.first(500))
+      redirect_to community_path(@community), notice: "Description saved."
+    else
+      redirect_to community_path(@community), alert: @community.errors.full_messages.to_sentence
+    end
+  end
+
+  # A printable A4 poster with the invite QR code, for a notice board,
+  # an office kitchen or a meeting room.
+  def poster
+    @invite_url = community_invite_url(code: @community.invite_code)
+    @qr_svg = RQRCode::QRCode.new(@invite_url, level: :m).as_svg(color: "07120d", shape_rendering: "crispEdges", module_size: 10,
+                                                                 standalone: true, use_path: true, viewbox: true)
+    render layout: false
   end
 
   def create
     @community = Community.new(community_params.merge(owner: current_user))
     if @community.save
       @community.community_memberships.create!(user: current_user, role: :owner)
+      @community.starter_kit.create_welcome_post!
       redirect_to community_path(@community), notice: "“#{@community.name}” is ready. Share the invite link to bring your people in."
     else
       redirect_to communities_path, alert: @community.errors.full_messages.to_sentence

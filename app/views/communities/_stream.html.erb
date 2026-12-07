@@ -1,5 +1,5 @@
 <section class="cm-stream" aria-label="Stream">
-  <%= form_with url: community_breaths_path(@community), scope: :community_breath, class: "cm-card cm-compose" do |f| %>
+  <%= form_with url: community_breaths_path(@community), scope: :community_breath, class: "cm-card cm-compose", id: "cm-compose" do |f| %>
     <%= f.label :body, "Share something with #{@community.name}", class: "sr-only" %>
     <%= f.text_area :body, placeholder: "Share something with #{@community.name}…", maxlength: 2000, required: true, rows: 2, class: "cm-input" %>
     <%= f.submit "Post", class: "cm-btn cm-btn-primary" %>
@@ -8,11 +8,19 @@
   <% if @breaths.any? %>
     <div class="cm-posts">
       <% @breaths.each do |breath| %>
-        <article class="cm-card cm-post">
+        <article class="cm-card cm-post<%= ' is-pinned' if breath.pinned? %>">
+          <% if breath.pinned? %><p class="cm-pin-badge"><%= render_icon("pin", classes: "h-3.5 w-3.5") %> Pinned</p><% end %>
           <header class="cm-post-head">
             <%= render "communities/avatar", user: breath.user %>
             <strong><%= breath.user.display_name.presence || breath.user.username %></strong>
             <span class="cm-muted cm-small"><%= time_ago_in_words(breath.created_at) %> ago</span>
+            <% if owner %>
+              <% if breath.pinned? %>
+                <%= button_to "Unpin", pin_community_breath_path(@community, breath), method: :delete, form_class: "inline cm-post-pin", class: "cm-quiet cm-small" %>
+              <% else %>
+                <%= button_to "Pin", pin_community_breath_path(@community, breath), method: :post, form_class: "inline cm-post-pin", class: "cm-quiet cm-small" %>
+              <% end %>
+            <% end %>
             <% if breath.user_id == current_user.id || owner %>
               <%= button_to community_breath_path(@community, breath), method: :delete, form_class: "inline cm-post-x", class: "cm-x", aria: { label: "Remove post" },
                     data: { turbo_confirm: "Remove this post?" } do %><%= render_icon("x", classes: "h-4 w-4") %><% end %>

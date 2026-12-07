@@ -23,7 +23,23 @@ class CommunityBreathsController < ApplicationController
     redirect_to community_path(@community), notice: "Post removed."
   end
 
+  def pin
+    set_pin(Time.current, "Pinned to the top.")
+  end
+
+  def unpin
+    set_pin(nil, "Unpinned.")
+  end
+
   private
+
+  def set_pin(at, notice)
+    return redirect_to(community_path(@community), alert: "Only the community owner can pin posts.") unless @community.owned_by?(current_user)
+
+    @community.breaths.find(params[:id]).update!(pinned_at: at)
+    redirect_to community_path(@community), notice: notice
+  end
+
 
   def set_community_and_require_membership!
     @community = Community.find_by!(slug: params[:community_slug])

@@ -136,6 +136,8 @@ module SweepWorld
     in [ "communities", "code" ] then @community.invite_code
     in [ "communities", "slug" ] then @community.slug
     in [ "communities", "user_id" ] then @other.id
+    in [ "community_breaths", "community_slug" ] then @community.slug
+    in [ "community_breaths", "id" ] then @community_breath.id
     in [ "live_events", "slug" ] then @live_event.slug
     in [ "admin/live_events", "id" ] then @live_event.slug
     in [ "admin/live_events", "update_id" ] then @live_update.id
