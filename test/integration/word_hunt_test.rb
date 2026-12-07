@@ -16,7 +16,7 @@ class WordHuntFlowTest < ActionDispatch::IntegrationTest
   test "the page shows the grid and the word list" do
     get word_hunt_path
     assert_response :success
-    assert_select ".wh-cell", count: 900
+    assert_select "[data-word-hunt-rows-value]"
     assert_select ".wh-word", count: @hunt.words.size
   end
 

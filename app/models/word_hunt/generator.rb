@@ -4,25 +4,22 @@
 # eight directions (overlaps allowed when the letters agree), and fills the
 # rest with random letters.
 class WordHunt::Generator
-  SIZE = 30
-  WORD_COUNT = 40
+  # The Grand Word Hunt: every word in the bank, in one giant grid.
+  SIZE = 110
+  WORD_COUNT = 2_000 # i.e. all of them
 
-  BANK = %w[
-    GENESIS EXODUS LEVITICUS NUMBERS JOSHUA JUDGES RUTH SAMUEL KINGS EZRA NEHEMIAH ESTHER JOB PSALMS PROVERBS
-    ISAIAH JEREMIAH EZEKIEL DANIEL HOSEA JOEL AMOS JONAH MICAH NAHUM HABAKKUK HAGGAI MALACHI MATTHEW MARK LUKE
-    JOHN ACTS ROMANS GALATIANS EPHESIANS COLOSSIANS TIMOTHY TITUS HEBREWS JAMES PETER JUDE REVELATION
-    ABRAHAM SARAH ISAAC REBEKAH JACOB RACHEL JOSEPH MOSES AARON MIRIAM DEBORAH GIDEON SAMSON HANNAH DAVID
-    SOLOMON ELIJAH ELISHA NAOMI BOAZ MARY MARTHA LAZARUS ZACCHAEUS PAUL SILAS BARNABAS LYDIA PRISCILLA STEPHEN
-    GRACE MERCY FAITH HOPE LOVE PEACE JOY PATIENCE KINDNESS GOODNESS GENTLENESS TRUTH WISDOM PRAYER PRAISE
-    WORSHIP SALVATION REDEEMER SHEPHERD MESSIAH EMMANUEL CROSS ALTAR MANNA COVENANT KINGDOM GLORY HALLELUJAH
-    BETHLEHEM NAZARETH JERUSALEM GALILEE JORDAN EDEN ZION ARK
-  ].freeze
+  # { "WORD" => "Group" }, from config/word_hunt_words.yml (KJV spellings).
+  def self.bank
+    @bank ||= YAML.load_file(Rails.root.join("config/word_hunt_words.yml")).each_with_object({}) do |(group, words), all|
+      words.each { |w| all[w.to_s] ||= group }
+    end.freeze
+  end
 
   DIRECTIONS = [ [ 0, 1 ], [ 1, 0 ], [ 1, 1 ], [ -1, 1 ], [ 0, -1 ], [ -1, 0 ], [ -1, -1 ], [ 1, -1 ] ].freeze
 
   def self.create!(size: SIZE, count: WORD_COUNT, title: nil, random: Random.new)
     new(size: size, count: count, random: random).build.then do |grid, placed|
-      WordHunt.create!(title: title || "Word Hunt ##{WordHunt.count + 1}", size: size,
+      WordHunt.create!(title: title || "Grand Word Hunt ##{WordHunt.count + 1}", size: size,
                        grid: grid.map(&:join).join("\n"), words: placed)
     end
   end
@@ -36,12 +33,13 @@ class WordHunt::Generator
   def build
     grid = Array.new(@size) { Array.new(@size) }
     placed = []
-    BANK.shuffle(random: @random).each do |word|
+    # Longest first: they're hardest to fit, so they go in while there's room.
+    self.class.bank.keys.shuffle(random: @random).sort_by { |w| -w.length }.each do |word|
       break if placed.size >= @count
       next if word.length > @size
 
       spot = place(grid, word)
-      placed << spot if spot
+      placed << spot.merge("group" => self.class.bank[word]) if spot
     end
     letters = ("A".."Z").to_a
     grid.each { |row| row.map! { |ch| ch || letters.sample(random: @random) } }
@@ -51,7 +49,7 @@ class WordHunt::Generator
   private
 
   def place(grid, word)
-    200.times do
+    400.times do
       dr, dc = DIRECTIONS.sample(random: @random)
       r = @random.rand(@size)
       c = @random.rand(@size)

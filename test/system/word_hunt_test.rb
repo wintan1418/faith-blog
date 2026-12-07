@@ -15,8 +15,9 @@ class WordHuntSystemTest < ApplicationSystemTestCase
 
     w = hunt.words.first
     last = [ w["r"] + w["dr"] * (w["word"].length - 1), w["c"] + w["dc"] * (w["word"].length - 1) ]
-    find(".wh-cell[data-r='#{w['r']}'][data-c='#{w['c']}']").click
-    find(".wh-cell[data-r='#{last[0]}'][data-c='#{last[1]}']").click
+    tap_cell = ->(r, c) { page.execute_script("document.querySelector('.wh').dispatchEvent(new CustomEvent('word-hunt:pick', { detail: { r: #{r}, c: #{c} } }))") }
+    tap_cell.(w["r"], w["c"])
+    tap_cell.(*last)
     assert_selector ".wh-toast", text: "You found #{w['word']}"
     assert_selector "#wh-word-#{w['word']}.is-found", text: "tracer"
     assert_operator page.evaluate_script("document.documentElement.scrollWidth"), :<=, 391
