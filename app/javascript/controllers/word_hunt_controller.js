@@ -287,11 +287,16 @@ export default class extends Controller {
 
   // ── Guide, sharing, inviting ──────────────────────────────────────────
 
+  // The full guide opens the first time on bigger screens; on phones the
+  // one-line hint above the board does that job, so the grid comes first.
+  // The first word group opens on bigger screens only, for the same reason.
   showGuideOnce() {
+    const phone = window.matchMedia("(max-width: 700px)").matches
+    this.element.querySelectorAll("[data-wh-first='true']").forEach((d) => { d.open = !phone })
     if (!this.hasGuideTarget) return
     let seen = false
     try { seen = localStorage.getItem("brethreign:word-hunt-guide") === "1" } catch (_) {}
-    this.guideTarget.open = !seen
+    this.guideTarget.open = !seen && !phone
   }
   guideToggled() {
     if (this.hasGuideTarget && !this.guideTarget.open) { try { localStorage.setItem("brethreign:word-hunt-guide", "1") } catch (_) {} }

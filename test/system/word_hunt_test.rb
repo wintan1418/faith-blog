@@ -63,8 +63,11 @@ class WordHuntSystemTest < ApplicationSystemTestCase
                          "return [ b.left + 10 + #{c} * #{CELL} + 17 - s.scrollLeft, b.top + 10 + #{r} * #{CELL} + 17 - s.scrollTop ].map(Math.round) })()")
   end
 
-  test "the guide opens the first time" do
+  test "on a phone the grid comes first, with a one-line hint and the guide a tap away" do
     visit word_hunt_path
-    assert_selector ".wh-guide[open]", text: "Press the first letter and slide to the last"
+    assert_selector ".wh-hint", text: "Press the first letter and slide to the last"
+    assert_no_selector ".wh-guide[open]"
+    click_button "How to play"
+    assert_selector ".wh-guide[open]", text: "It turns your colour for everyone"
   end
 end

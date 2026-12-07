@@ -92,3 +92,22 @@ html body .wh-share-x { width: 32px; height: 32px; border: 0; background: transp
   @keyframes wh-trace { 0%, 15% { background: var(--fc-bg); } 30%, 80% { background: color-mix(in srgb, var(--fc-accent) 35%, var(--fc-surface)); } 100% { background: var(--fc-bg); } }
 }
 @media (max-width: 700px) { .wh-steps { grid-template-columns: minmax(0, 1fr); } .wh-invite { margin-left: 0; } }
+
+/* One-line hint above the board (the full guide is one tap away). */
+.wh-hint { margin: 0; font-size: 13.5px; color: var(--fc-muted); }
+.wh-hint b { color: var(--fc-ink); }
+html body .wh-hint-link { border: 0; background: none; padding: 0; color: var(--fc-accent); font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
+
+/* Phones: the grid first and nearly full-screen; the guide sits below it. */
+@media (max-width: 700px) {
+  .wh { gap: 10px; padding-top: 10px; }
+  .wh-head h1 { font-size: 26px; }
+  .wh-how { font-size: 14px; }
+  .wh-layout { gap: 12px; }
+  .wh-board-wrap { height: max(360px, calc(100svh - 250px)); }
+  .wh-join { font-size: 14px; padding: 10px 12px; }
+}
+
+/* Desktop: the guide reads first (it's placed after the board in the page so
+   phones get the grid first). */
+@media (min-width: 701px) { .wh { grid-template-areas: "head" "join" "guide" "layout" "feed"; } .wh-head { grid-area: head; } .wh-join { grid-area: join; } .wh-guide { grid-area: guide; } .wh-layout { grid-area: layout; } #wh-found-feed { grid-area: feed; } }

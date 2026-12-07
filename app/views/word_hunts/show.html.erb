@@ -16,7 +16,7 @@
   <header class="wh-head">
     <p class="wh-kicker">Live · everyone plays the same grid</p>
     <h1><%= @hunt.title %></h1>
-    <p class="wh-how"><%= number_with_delimiter(@hunt.words.size) %> Bible words are hidden in <%= number_with_delimiter(@hunt.size * @hunt.size) %> letters. Tap the <b>first letter</b> of a word, then the <b>last letter</b>. Words run in every direction, even backwards. Find one and it's marked for everyone with your name, plus <%= Seeds.points_for("word_hunt") %> seeds.</p>
+    <p class="wh-how"><%= number_with_delimiter(@hunt.words.size) %> Bible words hidden in <%= number_with_delimiter(@hunt.size * @hunt.size) %> letters. Find one and it's marked with your name, for everyone, plus <%= Seeds.points_for("word_hunt") %> seeds.</p>
     <p id="wh-status" class="wh-status"></p>
   </header>
 
@@ -24,18 +24,7 @@
     <p class="wh-join">You're looking at the live puzzle. <%= link_to "Join Brethreign free", new_user_registration_path %> to find words and get your name on them.</p>
   <% end %>
 
-  <details class="wh-guide" data-word-hunt-target="guide" data-action="toggle->word-hunt#guideToggled">
-    <summary>How to play</summary>
-    <ol class="wh-steps">
-      <li><span class="wh-demo" aria-hidden="true"><i>M</i><i>A</i><i>N</i><i>N</i><i>A</i></span>
-        <b>Find a word from the list</b> hiding in the letters. Words go across, down or diagonally, forwards or backwards.</li>
-      <li><span class="wh-demo is-drag" aria-hidden="true"><i>G</i><i>R</i><i>A</i><i>C</i><i>E</i></span>
-        <b>Press the first letter and slide to the last.</b> Or tap the first letter, then tap the last.</li>
-      <li><span class="wh-demo is-found" aria-hidden="true"><i>H</i><i>O</i><i>P</i><i>E</i></span>
-        <b>It turns your colour for everyone</b>, with your name in the list, and you get <%= Seeds.points_for("word_hunt") %> seeds. Each word can only be found once, so be quick!</li>
-    </ol>
-    <p class="wh-guide-tip">The grid is huge: switch to <b>Move</b> to drag around it, then back to <b>Trace</b> to mark a word. Use − and + to zoom.</p>
-  </details>
+
 
   <div class="wh-layout">
     <div class="wh-board-col">
@@ -49,6 +38,7 @@
         <button type="button" class="wh-tool" data-action="word-hunt#openGuide" aria-label="How to play">?</button>
         <button type="button" class="wh-invite" data-action="word-hunt#invite">Invite friends</button>
       </div>
+      <p class="wh-hint">✏️ <b>Press the first letter and slide to the last</b> (or tap first, then last). <button type="button" class="wh-hint-link" data-action="word-hunt#openGuide">How to play</button></p>
       <div class="wh-share" data-word-hunt-target="share" hidden>
         <strong data-word-hunt-target="shareText">You found a word!</strong>
         <button type="button" class="wh-share-btn" data-action="word-hunt#shareToFeed">Share to feed</button>
@@ -72,7 +62,7 @@
       </div>
       <div class="wh-groups">
         <% groups.each_with_index do |(group, words), i| %>
-          <details class="wh-group"<%= " open" if i.zero? %>>
+          <details class="wh-group" data-wh-first="<%= i.zero? %>">
             <summary><span><%= group %></span><small><span data-wh-group-count="<%= group %>"><%= words.count { |w| found[w] } %></span> / <%= words.size %></small></summary>
             <ul class="wh-words" data-group="<%= group %>">
               <% words.each do |word| %>
@@ -84,6 +74,19 @@
       </div>
     </aside>
   </div>
+
+  <details class="wh-guide" data-word-hunt-target="guide" data-action="toggle->word-hunt#guideToggled">
+    <summary>How to play</summary>
+    <ol class="wh-steps">
+      <li><span class="wh-demo" aria-hidden="true"><i>M</i><i>A</i><i>N</i><i>N</i><i>A</i></span>
+        <b>Find a word from the list</b> hiding in the letters. Words go across, down or diagonally, forwards or backwards.</li>
+      <li><span class="wh-demo is-drag" aria-hidden="true"><i>G</i><i>R</i><i>A</i><i>C</i><i>E</i></span>
+        <b>Press the first letter and slide to the last.</b> Or tap the first letter, then tap the last.</li>
+      <li><span class="wh-demo is-found" aria-hidden="true"><i>H</i><i>O</i><i>P</i><i>E</i></span>
+        <b>It turns your colour for everyone</b>, with your name in the list, and you get <%= Seeds.points_for("word_hunt") %> seeds. Each word can only be found once, so be quick!</li>
+    </ol>
+    <p class="wh-guide-tip">The grid is huge: switch to <b>Move</b> to drag around it, then back to <b>Trace</b> to mark a word. Use − and + to zoom.</p>
+  </details>
 
   <div id="wh-found-feed" hidden>
     <% @finds.each do |find| %><%= render "word_hunts/find", find: find %><% end %>
