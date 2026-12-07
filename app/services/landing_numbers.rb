@@ -15,7 +15,7 @@ class LandingNumbers
   CACHE_KEY = "landing/numbers/v4" # v4: house accounts left out; v3: + prayers this month; v2: every member who joined
   TTL = 5.minutes
   BLOCKED = %i[banned].freeze
-  HOUSE_USERNAMES = %w[brethreign_stories].freeze
+  HOUSE_USERNAMES = %w[brethreign_stories BrethreignToons].freeze
 
   attr_reader :members, :countries, :prayers
 
