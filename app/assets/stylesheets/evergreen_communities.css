@@ -1,0 +1,133 @@
+/* Communities (/communities, /communities/:slug, /c/:code). Cream cards on
+   the page ground, a dark evergreen header, mint for the invite actions. */
+.cm { max-width: 760px; margin: 0 auto; padding: 18px 16px 64px; display: grid; gap: 16px; }
+.cm > * { min-width: 0; }
+.cm-kicker { margin: 0; display: inline-flex; align-items: center; gap: 6px; font: 800 12px/1 var(--fc-sans, "Sora", sans-serif); letter-spacing: .14em; text-transform: uppercase; color: var(--fc-accent); }
+html body .cm-kicker.is-gold { color: #d4af59 !important; }
+.cm-h1 { margin: 6px 0 0; font-family: "Fraunces", Georgia, serif; font-weight: 700; font-size: clamp(30px, 6vw, 40px); line-height: 1.08; letter-spacing: -.01em; color: var(--fc-ink); text-wrap: balance; }
+.cm-h1 em { font-style: italic; font-weight: 500; color: var(--fc-accent); }
+.cm-h2 { margin: 0; font-size: 20px; font-weight: 800; color: var(--fc-ink); line-height: 1.25; }
+.cm-h3 { margin: 0; font-size: 15.5px; font-weight: 800; color: var(--fc-ink); }
+.cm-lede { margin: 8px 0 0; max-width: 60ch; font-size: 15px; line-height: 1.55; color: var(--fc-muted); }
+.cm-muted { margin: 0; color: var(--fc-muted); }
+.cm-small { font-size: 12.5px; }
+.cm-label { font-size: 12.5px; font-weight: 700; color: var(--fc-muted); }
+.cm-label-caps { margin: 4px 0 0; display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--fc-muted); }
+.cm-empty { margin: 0; padding: 16px; border-radius: 16px; border: 1px dashed var(--fc-line-strong); color: var(--fc-muted); text-align: center; font-size: 14px; }
+
+.cm-card { background: var(--fc-surface); border: 1px solid var(--fc-line); border-radius: 20px; padding: 16px; display: grid; gap: 12px; }
+.cm-form { display: grid; gap: 12px; }
+.cm-field { display: grid; gap: 6px; margin: 0; padding: 0; border: 0; min-width: 0; }
+html body .cm-input { width: 100%; box-sizing: border-box; min-height: 44px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--fc-line-strong); background: var(--fc-bg); color: var(--fc-ink); font: inherit; font-size: 15px; resize: vertical; }
+.cm-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.cm-chip { position: relative; }
+.cm-chip input { position: absolute; opacity: 0; pointer-events: none; }
+.cm-chip span { display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 0 13px; border-radius: 999px; border: 1.5px solid var(--fc-line-strong); background: var(--fc-bg); color: var(--fc-muted); font-size: 13.5px; font-weight: 700; cursor: pointer; }
+.cm-chip input:checked + span { border-color: var(--fc-accent); background: var(--fc-accent-soft, color-mix(in srgb, var(--fc-accent) 12%, var(--fc-surface))); color: var(--fc-accent); }
+.cm-chip input:focus-visible + span { outline: 2px solid var(--fc-accent); outline-offset: 2px; }
+
+html body .cm-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 16px; border-radius: 13px; border: 0; font: inherit; font-weight: 800; font-size: 14.5px; cursor: pointer; text-decoration: none; }
+html body .cm-btn-primary { background: var(--fc-accent); color: var(--fc-on-accent, #fff); }
+html body .cm-btn-soft { background: var(--fc-surface-2); color: var(--fc-ink); border: 1px solid var(--fc-line); min-height: 38px; font-size: 13.5px; }
+html body .cm-btn-soft.is-on { background: var(--fc-accent-soft, color-mix(in srgb, var(--fc-accent) 14%, var(--fc-surface))); color: var(--fc-accent); }
+html body .cm-btn-whatsapp { background: #1fae5b; color: #fff; }
+html body .cm-btn-icon { width: 46px; padding: 0; background: var(--fc-surface); color: var(--fc-accent); border: 1.5px solid var(--fc-accent); }
+html body .cm-btn-mint { background: #3cdb9d; color: #07120d; }
+html body a.cm-btn-ghost-light, html body a.cm-btn-ghost-light:visited { background: transparent; color: #f5f1e6 !important; border: 1.5px solid rgba(245,241,230,.35); }
+html body a.cm-btn-mint, html body a.cm-btn-mint:visited { color: #07120d !important; }
+.cm-btn-wide { width: 100%; }
+html body .cm-btn-big { min-height: 54px; font-size: 16px; border-radius: 16px; }
+
+.cm-tile { flex: none; width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; color: #fffdf7; background: #0d6a4b; }
+.cm-tile.is-church { background: #0d6a4b; } .cm-tile.is-workplace { background: #2f5bd3; } .cm-tile.is-campus { background: #7b3fb8; }
+.cm-tile.is-family { background: #b3122e; } .cm-tile.is-friends { background: #c9821f; } .cm-tile.is-group { background: #0e7490; } .cm-tile.is-prayer { background: #8a5a10; }
+.cm-tile.is-center { margin: 0 auto; }
+.cm-badge { display: inline-flex; align-items: center; padding: 3px 8px; border-radius: 7px; font-size: 11px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; background: var(--fc-accent-soft, color-mix(in srgb, var(--fc-accent) 12%, var(--fc-surface))); color: var(--fc-accent); }
+.cm-badge.is-dark { background: rgba(60,219,157,.2); color: #3cdb9d; margin-right: 6px; }
+
+.cm-yours { display: grid; gap: 10px; }
+.cm-list { display: grid; gap: 10px; }
+.cm-row { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 18px; background: var(--fc-surface); border: 1px solid var(--fc-line); color: var(--fc-ink); text-decoration: none; }
+.cm-row:hover { border-color: var(--fc-accent); }
+.cm-row-main { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.cm-row-main strong { font-size: 15.5px; overflow-wrap: anywhere; }
+.cm-row-main span { font-size: 12.5px; color: var(--fc-muted); }
+
+/* the community page */
+.cm-room { gap: 14px; padding-top: 0; }
+.cm-head { margin: 0 -16px; padding: 16px 20px 18px; display: grid; gap: 12px; color: #f5f1e6; background: radial-gradient(420px 260px at 90% 0%, rgba(60,219,157,.22), transparent 70%), linear-gradient(170deg, #0f4a36, #07120d); }
+@media (min-width: 792px) { .cm-head { margin: 16px 0 0; border-radius: 24px; } }
+html body .cm-back { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 600; color: rgba(245,241,230,.75); text-decoration: none; }
+.cm-head-main { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.cm-head-tile { flex: none; width: 56px; height: 56px; border-radius: 18px; display: grid; place-items: center; background: #3cdb9d; color: #07120d; }
+.cm-head-tile.is-big { width: 66px; height: 66px; border-radius: 20px; }
+.cm-head-text { min-width: 0; display: grid; gap: 4px; }
+html body .cm-head-title { margin: 0; font-family: "Fraunces", Georgia, serif; font-size: 26px; line-height: 1.1; font-weight: 700; color: #fffdf7 !important; overflow-wrap: anywhere; }
+html body .cm-head-meta { margin: 0; display: flex; align-items: center; flex-wrap: wrap; gap: 4px; font-size: 13px; color: rgba(245,241,230,.8) !important; }
+html body .cm-head-desc { margin: 0; font-size: 14px; line-height: 1.45; color: rgba(245,241,230,.85) !important; }
+.cm-faces { display: flex; align-items: center; flex-wrap: wrap; }
+.cm-av { flex: none; width: 32px; height: 32px; border-radius: 50%; display: inline-grid; place-items: center; font-weight: 800; font-size: 13px; color: #fffdf7; background: #0d6a4b; }
+.cm-av.is-face { width: 32px; height: 32px; border: 2.5px solid #0b2a1e; margin-left: -8px; }
+.cm-faces .cm-av.is-face:first-child { margin-left: 0; }
+.cm-av.is-ring { width: 38px; height: 38px; border: 2px solid #3cdb9d; }
+html body .cm-faces-note { margin-left: 10px; font-size: 12.5px; color: rgba(245,241,230,.75) !important; }
+
+.cm-welcome { border: 1.5px solid #3cdb9d; }
+.cm-next { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+html body .cm-next a { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; background: var(--fc-bg); border: 1px solid var(--fc-line); color: var(--fc-ink); font-size: 14px; font-weight: 600; text-decoration: none; }
+.cm-num { flex: none; width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center; background: var(--fc-accent); color: var(--fc-on-accent, #fff); font-weight: 800; font-size: 13px; }
+
+.cm-invite { border: 1.5px solid #3cdb9d; scroll-margin-top: 80px; }
+.cm-invite-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+html body .cm-invite-link { width: 100%; box-sizing: border-box; height: 42px; padding: 0 12px; border-radius: 11px; border: 1px solid var(--fc-line); background: var(--fc-surface-2); color: var(--fc-accent); font: 600 14px var(--fc-sans, "Sora", sans-serif); }
+.cm-invite-actions { display: flex; gap: 8px; }
+.cm-invite-actions .cm-btn-whatsapp, .cm-invite-actions .cm-btn-primary { flex: 1; }
+
+.cm-tabs { display: flex; gap: 6px; padding: 4px; border-radius: 14px; background: var(--fc-surface-2); border: 1px solid var(--fc-line); }
+html body .cm-tab { flex: 1; min-height: 40px; display: grid; place-items: center; border-radius: 10px; font-size: 13.5px; font-weight: 700; color: var(--fc-muted); text-decoration: none; white-space: nowrap; }
+html body .cm-tab.is-on { background: var(--fc-surface); color: var(--fc-accent); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+
+.cm-stream, .cm-prayers, .cm-members { display: grid; gap: 10px; }
+.cm-compose { grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
+.cm-posts { display: grid; gap: 10px; }
+.cm-post { gap: 8px; }
+.cm-post-head { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.cm-post-head strong { font-size: 14px; color: var(--fc-ink); }
+.cm-post-x { margin-left: auto; }
+html body .cm-x { width: 32px; height: 32px; display: grid; place-items: center; border: 0; border-radius: 10px; background: transparent; color: var(--fc-muted); cursor: pointer; }
+.cm-post-text { margin: 0; font-size: 14.5px; line-height: 1.5; color: var(--fc-ink); overflow-wrap: anywhere; }
+.cm-post-text p { margin: 0 0 6px; }
+.cm-prayer-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.cm-prayer-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.cm-answered { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.cm-answered li { display: flex; justify-content: space-between; gap: 8px; padding: 10px 12px; border-radius: 12px; background: var(--fc-surface); border: 1px solid var(--fc-line); font-size: 14px; color: var(--fc-ink); }
+.cm-member-list { margin: 0; list-style: none; padding: 6px 14px; gap: 0; }
+.cm-member { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--fc-line); min-width: 0; }
+.cm-member:last-child { border-bottom: 0; }
+html body .cm-member-name { font-weight: 700; font-size: 14.5px; color: var(--fc-ink); text-decoration: none; overflow-wrap: anywhere; }
+.cm-member-x { margin-left: auto; }
+.cm-admin { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; padding-top: 6px; }
+html body .cm-quiet { border: 0; background: none; padding: 6px 4px; color: var(--fc-muted); font: inherit; font-size: 13px; font-weight: 600; text-decoration: underline; cursor: pointer; }
+html body .cm-quiet.is-danger { color: #b3122e; }
+html.theme-dark body .cm-quiet.is-danger { color: #ff8a9a; }
+.cm-confirm { justify-items: center; text-align: center; margin-top: 24px; }
+.cm-confirm-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+
+/* the invite page someone new sees: always dark evergreen */
+.cm-invite-page { min-height: calc(100dvh - 64px); background: radial-gradient(520px 380px at 85% 0%, rgba(60,219,157,.26), transparent 70%), linear-gradient(180deg, #0b2a1e, #06110c); color: #f5f1e6; }
+.cm-invite-inner { max-width: 520px; margin: 0 auto; padding: 28px 22px 40px; display: grid; gap: 18px; }
+.cm-invite-hero { display: flex; align-items: center; gap: 14px; min-width: 0; }
+html body .cm-invite-title { margin: 0; font-family: "Fraunces", Georgia, serif; font-size: clamp(28px, 7vw, 36px); line-height: 1.05; font-weight: 700; color: #fffdf7 !important; overflow-wrap: anywhere; }
+.cm-invite-card { padding: 14px 16px; border-radius: 18px; background: rgba(245,241,230,.07); border: 1px solid rgba(245,241,230,.16); display: grid; gap: 12px; }
+.cm-invite-from { display: flex; align-items: center; gap: 10px; }
+html body .cm-invite-from p { margin: 0; font-size: 14px; line-height: 1.4; color: #f5f1e6 !important; }
+.cm-invite-points { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; font-size: 14.5px; }
+html body .cm-invite-points li { display: flex; gap: 10px; color: rgba(245,241,230,.9) !important; }
+.cm-invite-points span { color: #3cdb9d; font-weight: 800; }
+.cm-invite-cta { display: grid; gap: 10px; margin-top: 6px; }
+html body .cm-invite-foot { margin: 0; text-align: center; font-size: 12.5px; color: rgba(245,241,230,.62) !important; }
+
+/* Feed left rail: your communities under the Communities link. */
+.eg-rail-community { padding-left: 14px; }
+.eg-rail-dot { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 7px; background: var(--fc-accent-soft, color-mix(in srgb, var(--fc-accent) 14%, var(--fc-surface))); color: var(--fc-accent); font-size: 11px; font-weight: 800; }
+.eg-rail-community-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

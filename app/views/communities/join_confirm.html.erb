@@ -1,0 +1,15 @@
+<% content_for(:title) { "Join #{@community.name} - Brethreign" } %>
+
+<div class="cm">
+  <section class="cm-card cm-confirm">
+    <span class="cm-tile is-<%= @community.kind %> is-center"><%= render_icon(@community.kind_icon, classes: "h-6 w-6") %></span>
+    <h1 class="cm-h2">Join “<%= @community.name %>”?</h1>
+    <p class="cm-muted"><span class="cm-badge"><%= @community.kind_label %></span> <%= pluralize(@community.members_count, "member") %> · Private</p>
+    <% if @community.description.present? %><p><%= @community.description %></p><% end %>
+    <p class="cm-muted cm-small">Members see each other's posts and prayers in the community.</p>
+    <div class="cm-confirm-actions">
+      <%= button_to "Join the community", community_invite_path(code: @code), method: :post, class: "cm-btn cm-btn-primary", form: { data: { turbo: false } } %>
+      <%= link_to "Not now", communities_path, class: "cm-btn cm-btn-soft" %>
+    </div>
+  </section>
+</div>

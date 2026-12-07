@@ -1,0 +1,7 @@
+<%# A member's avatar, or their initial on a tint. Locals: user, css (extra classes) %>
+<% css = local_assigns[:css].to_s %>
+<% if user.profile&.avatar&.attached? %>
+  <%= image_tag avatar_src(user.profile), class: "cm-av object-cover #{css}", alt: user.username, title: user.username %>
+<% else %>
+  <span class="cm-av <%= css %>" style="<%= avatar_tint_style(user.username) %>" title="<%= user.username %>"><%= user.username.first.upcase %></span>
+<% end %>

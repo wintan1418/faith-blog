@@ -86,16 +86,16 @@ class User < ApplicationRecord
   has_many :ai_moderation_reviews, dependent: :nullify
   has_many :prayer_intercessions, dependent: :destroy
   has_many :prayed_for_posts, through: :prayer_intercessions, source: :post
-  has_many :circle_memberships, dependent: :destroy
-  has_many :circles, through: :circle_memberships
-  has_many :owned_circles, class_name: "Circle", foreign_key: :owner_id, dependent: :destroy
-  has_many :circle_breaths, dependent: :destroy
-  has_many :circle_prayers, dependent: :destroy
+  has_many :community_memberships, dependent: :destroy
+  has_many :communities, through: :community_memberships
+  has_many :owned_communities, class_name: "Community", foreign_key: :owner_id, dependent: :destroy
+  has_many :community_breaths, dependent: :destroy
+  has_many :community_prayers, dependent: :destroy
   # Their own recent searches go with them; the anonymous search log keeps
   # the words but forgets who searched.
   has_many :recent_searches, dependent: :delete_all
   has_many :search_queries, dependent: :nullify
-  has_many :circle_prayer_amens, dependent: :destroy
+  has_many :community_prayer_amens, dependent: :destroy
   has_many :user_reading_plans, dependent: :destroy
   has_one  :bible_habit, dependent: :destroy
   has_many :bible_reading_days, dependent: :delete_all

@@ -85,25 +85,31 @@ Rails.application.routes.draw do
   # Wall of Answered Prayers — public celebration of every answered chain.
   get "answered", to: "answered_prayers#index", as: :answered_prayers
 
-  # Prayer Circles — private groups with a quiet stream + shared prayer list.
-  # The join route must precede resources so "join" is never read as a slug.
-  # The invite link shows a confirm page; joining is a POST (a GET must never
-  # change state — link previews and prefetchers follow links).
-  get "circles/join/:code", to: "circles#join_confirm", as: :join_circle
-  post "circles/join/:code", to: "circles#join"
-  resources :circles, param: :slug, only: [ :index, :show, :create, :destroy ] do
+  # Communities (they grew out of Prayer Circles): private groups with a
+  # stream and a shared prayer list, joined by invite link only. The invite is
+  # brethreign.com/c/<code>: GET shows the community (and, to someone new, a
+  # way to join Brethreign); joining is a POST (a GET must never change state:
+  # link previews and prefetchers follow links).
+  get "c/:code", to: "communities#join_confirm", as: :community_invite, constraints: { code: /[A-Za-z0-9]+/ }
+  post "c/:code", to: "communities#join", constraints: { code: /[A-Za-z0-9]+/ }
+  resources :communities, param: :slug, only: [ :index, :show, :create, :destroy ] do
     member do
       delete :leave
       post :rotate_invite
+      delete "members/:user_id", action: :remove_member, as: :remove_member
     end
-    resources :breaths, controller: "circle_breaths", only: [ :create, :destroy ]
-    resources :prayers, controller: "circle_prayers", only: [ :create, :destroy ] do
+    resources :breaths, controller: "community_breaths", only: [ :create, :destroy ]
+    resources :prayers, controller: "community_prayers", only: [ :create, :destroy ] do
       member do
         post :amen
         post :answered
       end
     end
   end
+  # Old Prayer Circle links (shared invites, bookmarks, the apps' menus) keep working.
+  get "circles/join/:code", to: redirect { |p, _| "/c/#{p[:code]}" }, constraints: { code: /[A-Za-z0-9]+/ }
+  get "circles", to: redirect("/communities")
+  get "circles/:slug", to: redirect { |p, _| "/communities/#{p[:slug]}" }
 
   # Rooms
   resources :rooms, only: [ :index, :show ] do

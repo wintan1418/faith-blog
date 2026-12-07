@@ -66,13 +66,13 @@ The Wall is a place to read slowly. Each testimony there was once someone's long
 
 ## Prayer Circles: close company
 
-Some prayers belong to a small group: your family, your cell group, the friends you've prayed with for years. That's what [Prayer Circles](/circles) are for.
+Some prayers belong to a small group: your family, your cell group, the friends you've prayed with for years. That's what [Prayer Circles](/communities) are for.
 
 A circle is a small, private room. It has a quiet stream that only its members can see, and one shared prayer list that you carry together. There are no ads in circles.
 
 To start one:
 
-1. **Go to Prayer Circles.** Open [/circles](/circles), or find Prayer Circles in the menu.
+1. **Go to Prayer Circles.** Open [/communities](/communities), or find Prayer Circles in the menu.
 2. **Name your circle.** For example, "Tuesday Cell Group" or "Family prayers".
 3. **Add what gathers you (optional).** A line about why you pray together.
 4. **Tap Gather the circle.**
