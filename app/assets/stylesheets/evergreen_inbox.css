@@ -1036,3 +1036,24 @@ body.hotwire-native .msg-search-row { padding-top: 12px; }
   .msg-compose-input::placeholder { font-size: 0.85rem; }
   .gif-tool-label { padding: 1px 3px; }
 }
+
+/* Recording bar on phones: Recording · time · (max 2:00) · Cancel · Stop in one
+   row that never spills. At 360px wide the Stop button used to poke out past the
+   bar's edge and "max 2:00" wrapped onto two lines. The buttons and timer keep
+   their size; the "max 2:00" hint gives way first. */
+.msg-page .msg-recording { gap: 10px; min-width: 0; padding-left: 16px; }
+.msg-page .msg-recording > * { flex: none; }
+.msg-page .msg-recording-dot { background: var(--fc-gold-fill, #dc2626); }
+.msg-page .msg-recording-label,
+.msg-page .msg-recording-time { white-space: nowrap; }
+.msg-page .msg-recording-max { flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.msg-page .msg-recording-cancel,
+.msg-page .msg-recording-stop { padding: 0 16px; white-space: nowrap; }
+@media (max-width: 420px) {
+  .msg-page .msg-recording { gap: 8px; padding-left: 14px; }
+  .msg-page .msg-recording-max { visibility: hidden; }
+  .msg-page .msg-recording-cancel,
+  .msg-page .msg-recording-stop { padding: 0 14px; }
+}
+.msg-page .msg-voice-preview { min-width: 0; }
+.msg-page .msg-voice-preview > :not(audio) { flex: none; }
