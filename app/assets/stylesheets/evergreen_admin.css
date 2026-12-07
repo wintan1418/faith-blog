@@ -323,3 +323,66 @@ html body a.jn-member { display: inline-flex; align-items: center; gap: 10px; te
 .adm-live-stat strong { font-size: 26px; line-height: 1.1; color: var(--fc-ink); font-variant-numeric: tabular-nums; }
 .adm-live-stat span { font-size: 12.5px; color: var(--fc-muted); }
 .fc-btn.adm-live-danger { color: #b91c1c; border-color: rgba(185, 28, 28, .35); }
+
+/* ── Phones: one "Menu" button with every section named ──────────────────
+   (replaces the strip of 27 unlabelled icons; the sidebar shows from 1024px). */
+.admin-mobile-menu { display: none; position: static; }
+@media (max-width: 1023px) {
+  .fc-admin .admin-topbar { position: sticky; }
+  .admin-mobile-menu { display: block; }
+  .fc-admin .admin-mobile-menu-btn {
+    list-style: none; cursor: pointer; user-select: none;
+    display: inline-flex; align-items: center; gap: 8px;
+    height: 44px; padding: 0 16px; border-radius: 999px;
+    border: 1px solid var(--fc-line-strong); background: var(--fc-surface); color: var(--fc-ink);
+    font-size: 0.9375rem; font-weight: 700;
+  }
+  .fc-admin .admin-mobile-menu-btn::-webkit-details-marker { display: none; }
+  .fc-admin .admin-mobile-menu[open] .admin-mobile-menu-btn { background: var(--fc-fill); border-color: var(--fc-fill); color: var(--fc-on-fill); }
+  .fc-admin .admin-mobile-sheet {
+    position: absolute; left: 0; right: 0; top: 100%; z-index: 50;
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 4px;
+    max-height: min(70vh, 640px); overflow-y: auto; overscroll-behavior: contain;
+    padding: 10px 12px 14px; background: var(--fc-surface);
+    border-bottom: 1px solid var(--fc-line-strong); box-shadow: 0 18px 40px rgba(7, 18, 13, .18);
+  }
+  .fc-admin .admin-mobile-item {
+    display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 14px; border-radius: 14px;
+    color: var(--fc-ink) !important; font-size: 0.9375rem; font-weight: 600; text-decoration: none;
+  }
+  .fc-admin .admin-mobile-item:hover { background: var(--fc-surface-2); }
+  .fc-admin .admin-mobile-item.is-active { background: var(--fc-accent-soft); color: var(--fc-accent) !important; font-weight: 700; }
+  /* Top bar: title on its own line, then App / Menu / theme / avatar in one row. */
+  .fc-admin .admin-topbar > div:last-child { width: 100%; justify-content: flex-start; flex-wrap: nowrap; }
+  .fc-admin .admin-topbar .admin-mobile-menu { margin-right: auto; }
+  .fc-admin .admin-topbar .fc-icon-btn { flex: none; }
+  .fc-admin .admin-page-title { white-space: normal; text-wrap: balance; }
+}
+
+/* ── Phones: tables become one card per row, each cell labelled with its
+   column (labels come from the header, added by the admin layout's script). */
+@media (max-width: 700px) {
+  .fc-admin .admin-content table.admin-cards:not(.jn-table) { min-width: 0 !important; width: 100%; }
+  .fc-admin .admin-content table.admin-cards:not(.jn-table) thead { display: none; }
+  .fc-admin .admin-content table.admin-cards:not(.jn-table) :is(tbody, tr, td) { display: block; width: 100%; }
+  .fc-admin .admin-content table.admin-cards:not(.jn-table) tr { padding: 14px 16px; border-bottom: 1px solid var(--fc-line); }
+  .fc-admin .admin-content table.admin-cards:not(.jn-table) tr:last-child { border-bottom: 0; }
+  .fc-admin .admin-content table.admin-cards:not(.jn-table) td {
+    padding: 4px 0 !important; border: 0 !important; text-align: left !important; white-space: normal !important;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; overflow-wrap: anywhere;
+  }
+  .fc-admin .admin-content table.admin-cards:not(.jn-table) td[data-label]::before {
+    content: attr(data-label); flex: 0 0 96px; font-size: 12px; font-weight: 700; color: var(--fc-muted);
+    text-transform: none; letter-spacing: 0;
+  }
+  /* The first cell is the row's title: full width, no label. */
+  .fc-admin .admin-content table.admin-cards:not(.jn-table) td:first-child { display: block; padding-bottom: 6px !important; }
+  .fc-admin .admin-content table.admin-cards:not(.jn-table) td:first-child::before { display: none; }
+  .fc-admin .admin-content table.admin-cards:not(.jn-table) td:first-child > * { max-width: 100%; }
+  /* Action buttons wrap instead of running off the card. */
+  .fc-admin .admin-content table.admin-cards:not(.jn-table) td :is(.flex, form) { flex-wrap: wrap; }
+  .fc-admin .admin-content table.admin-cards:not(.jn-table) td[data-label=""]::before,
+  .fc-admin .admin-content table.admin-cards:not(.jn-table) td:empty { display: none; }
+  /* Its scroll wrapper no longer needs to scroll. */
+  .fc-admin .admin-content .overflow-x-auto:has(> table.admin-cards) { overflow-x: visible; }
+}

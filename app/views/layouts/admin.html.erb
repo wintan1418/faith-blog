@@ -131,13 +131,30 @@
                 <span class="admin-back-to-app-label">App</span>
               <% end %>
 
-              <nav class="admin-mobile-nav" aria-label="Admin navigation">
-                <% admin_nav_items.each do |label, path, icon, active| %>
-                  <%= link_to path, class: "admin-mobile-link #{'is-active' if active}", title: label, aria: { label: label } do %>
-                    <%= render_icon(icon, classes: "h-5 w-5") %>
+              <%# Phones and tablets: one "Menu" button that opens every section
+                  by name (a row of 27 unlabelled icons fitted four on screen). %>
+              <details class="admin-mobile-menu" data-testid="admin-mobile-menu">
+                <summary class="admin-mobile-menu-btn" aria-label="Admin sections">
+                  <%= render_icon("grid", classes: "h-5 w-5") %>
+                  <span>Menu</span>
+                  <% if (pending_count + queue_count).positive? %>
+                    <span class="admin-count"><%= pending_count + queue_count %></span>
                   <% end %>
-                <% end %>
-              </nav>
+                </summary>
+                <nav class="admin-mobile-sheet" aria-label="Admin navigation">
+                  <% admin_nav_items.each do |label, path, icon, active| %>
+                    <%= link_to path, class: "admin-mobile-item #{'is-active' if active}", aria: ({ current: "page" } if active) do %>
+                      <span class="admin-side-icon"><%= render_icon(icon, classes: "h-5 w-5") %></span>
+                      <span class="min-w-0 flex-1"><%= label %></span>
+                      <% if label == "Reports" && pending_count.positive? %>
+                        <span class="admin-count"><%= pending_count %></span>
+                      <% elsif label == "Moderation" && queue_count.positive? %>
+                        <span class="admin-count"><%= queue_count %></span>
+                      <% end %>
+                    <% end %>
+                  <% end %>
+                </nav>
+              </details>
               <button type="button" class="fc-icon-btn" title="Toggle dark mode" aria-label="Toggle dark mode" data-controller="theme" data-action="theme#toggle">
                 <span data-theme-target="lightIcon"><%= render_icon("moon", classes: "h-4 w-4") %></span>
                 <span data-theme-target="darkIcon" class="hidden"><%= render_icon("sun", classes: "h-4 w-4") %></span>
@@ -173,5 +190,27 @@
         </div>
       </div>
     </div>
+    <script>
+      // Phones show each table row as a card (evergreen_admin.css). Give every
+      // cell its column's name so the card still reads "Status: Published".
+      (function() {
+        function labelTables(root) {
+          (root || document).querySelectorAll(".admin-content table").forEach(function(table) {
+            var heads = Array.prototype.map.call(table.querySelectorAll("thead th"), function(th) { return th.textContent.trim(); });
+            if (!heads.length) return;
+            table.classList.add("admin-cards");
+            table.querySelectorAll("tbody tr").forEach(function(tr) {
+              Array.prototype.forEach.call(tr.children, function(td, i) {
+                if (heads[i] && !td.hasAttribute("data-label")) td.setAttribute("data-label", heads[i]);
+              });
+            });
+          });
+        }
+        document.addEventListener("turbo:load", function() { labelTables(); });
+        document.addEventListener("turbo:frame-load", function(e) { labelTables(e.target); });
+        document.addEventListener("turbo:before-stream-render", function() { setTimeout(labelTables, 0); });
+        labelTables();
+      })();
+    </script>
   </body>
 </html>
