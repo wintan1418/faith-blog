@@ -478,6 +478,7 @@ Rails.application.routes.draw do
     end
     resources :rooms
     resources :posts do
+      post :unpin_all, on: :collection
       member do
         post :feature
         post :unfeature

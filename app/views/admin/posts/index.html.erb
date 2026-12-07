@@ -1,5 +1,33 @@
 <% content_for(:page_title) { "Posts" } %>
 
+<section class="mb-6 rounded-xl border border-gray-200 bg-white p-5 shadow-sm" aria-labelledby="pinned-title" data-testid="admin-pinned">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h2 id="pinned-title" class="text-lg font-semibold text-gray-900">Pinned breaths (<%= @pinned.size %>)</h2>
+      <p class="text-sm text-gray-600">Pinned breaths sit at the top of everyone's feed.</p>
+    </div>
+    <% if @pinned.any? %>
+      <%= button_to "Unpin all #{@pinned.size}", unpin_all_admin_posts_path, method: :post, class: "btn btn-secondary",
+                    data: { turbo_confirm: "Unpin all #{@pinned.size} breaths from the feed?" } %>
+    <% end %>
+  </div>
+  <% if @pinned.any? %>
+    <ul class="mt-4 divide-y divide-gray-100">
+      <% @pinned.each do |post| %>
+        <li class="flex flex-wrap items-center justify-between gap-3 py-2">
+          <span class="min-w-0 text-sm text-gray-800">
+            <%= link_to truncate(post.title.presence || post.content.to_plain_text, length: 90), post_path(post), class: "font-medium hover:underline" %>
+            <span class="text-gray-500">· <%= post.user&.username %></span>
+          </span>
+          <%= button_to "Unpin", unfeature_admin_post_path(post), method: :post, class: "btn btn-secondary btn-sm" %>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="mt-3 text-sm text-gray-600">Nothing is pinned right now.</p>
+  <% end %>
+</section>
+
 <div class="overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-sm">
   <table class="w-full min-w-[720px]">
     <thead class="border-b border-gray-200 bg-gray-50">
