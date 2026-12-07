@@ -19,7 +19,7 @@ class EvergreenComposerTest < ActionDispatch::IntegrationTest
       assert_select "a.eg-cmp-drafts-link[href=?]", drafts_path
       assert_select "button[aria-label=Close][data-action~='click->composer-modal#close']"
 
-      assert_select "[role=radiogroup] button[role=radio]", count: 4
+      assert_select ".eg-cmp-kinds button[role=radio]", count: 4
       %w[breath prayer verse thread].each do |mode|
         assert_select "button[role=radio][data-mode=?][data-action~='click->composer-mode#switch']", mode
       end
