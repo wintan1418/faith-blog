@@ -14,6 +14,10 @@
     <span class="gv-kicker"><%= render_icon("hand_heart", classes: "h-4 w-4") %> Support Brethreign</span>
     <h1 class="gv-title">Help us build a safe home <em>for believers.</em></h1>
     <p class="gv-lede">No ads. No selling your data. Just a calm place to talk about faith, work and life. Your gift keeps it free, and builds what our members keep asking for.</p>
+    <% numbers = LandingNumbers.current %>
+    <% if numbers.any? %>
+      <p class="gv-proof" data-testid="give-proof"><span aria-hidden="true"></span><%= number_with_delimiter(numbers.members) %> members<% if numbers.countries > 1 %> in <%= numbers.countries %> countries<% end %> · <%= Date.current.strftime("%-d %B %Y") %></p>
+    <% end %>
     <div class="gv-goal">
       <span class="gv-goal-amount">$<%= number_with_delimiter(nxt["total"]) %></span>
       <span class="gv-goal-label">for our next features: <%= nxt["features"].map(&:first).to_sentence %></span>
