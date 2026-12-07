@@ -18,6 +18,11 @@ class WordHuntSystemTest < ApplicationSystemTestCase
 
   teardown { Warden.test_reset! }
 
+  def touch(type, point = nil)
+    pts = point ? [ { x: point[0], y: point[1] } ] : []
+    page.driver.browser.execute_cdp("Input.dispatchTouchEvent", type: type, touchPoints: pts)
+  end
+
   def short_across = @hunt.words.find { |w| w["dr"].zero? && w["word"].length <= 6 }
   def last_of(w) = [ w["r"] + w["dr"] * (w["word"].length - 1), w["c"] + w["dc"] * (w["word"].length - 1) ]
 
@@ -63,8 +68,49 @@ class WordHuntSystemTest < ApplicationSystemTestCase
                          "return [ b.left + 10 + #{c} * #{CELL} + 17 - s.scrollLeft, b.top + 10 + #{r} * #{CELL} + 17 - s.scrollTop ].map(Math.round) })()")
   end
 
-  test "the guide opens the first time" do
+  test "on a phone: hold the first letter, then slide to the last" do
+    page.driver.browser.execute_cdp("Emulation.setTouchEmulationEnabled", enabled: true, maxTouchPoints: 1)
     visit word_hunt_path
-    assert_selector ".wh-guide[open]", text: "Press the first letter and slide to the last"
+    w = short_across
+    a, b = points_for(w)
+    touch("touchStart", a)
+    sleep 0.45 # hold until it lights up
+    touch("touchMove", [ (a[0] + b[0]) / 2, a[1] ])
+    touch("touchMove", b)
+    touch("touchEnd")
+    assert_selector ".wh-toast", text: "You found #{w['word']}"
+  end
+
+  test "on a phone: a quick one-finger swipe looks around and doesn't trace" do
+    page.driver.browser.execute_cdp("Emulation.setTouchEmulationEnabled", enabled: true, maxTouchPoints: 1)
+    visit word_hunt_path
+    w = short_across
+    a, b = points_for(w)
+    touch("touchStart", a)
+    touch("touchMove", [ a[0] - 30, a[1] + 40 ])
+    touch("touchMove", [ b[0], a[1] + 90 ])
+    touch("touchEnd")
+    sleep 0.6
+    assert_no_selector ".wh-toast", text: /found|Now tap|straight lines/
+    assert_equal 0, @hunt.finds.count
+  end
+
+  test "on a phone: tap the first letter, then the last" do
+    page.driver.browser.execute_cdp("Emulation.setTouchEmulationEnabled", enabled: true, maxTouchPoints: 1)
+    visit word_hunt_path
+    w = short_across
+    a, b = points_for(w)
+    touch("touchStart", a); touch("touchEnd")
+    assert_selector ".wh-toast", text: "Now tap the last letter"
+    touch("touchStart", b); touch("touchEnd")
+    assert_selector ".wh-toast", text: "You found #{w['word']}"
+  end
+
+  test "on a phone the grid comes first, with a one-line hint and the guide a tap away" do
+    visit word_hunt_path
+    assert_selector ".wh-hint", text: "Hold the first letter, then slide to the last"
+    assert_no_selector ".wh-guide[open]"
+    click_button "How to play"
+    assert_selector ".wh-guide[open]", text: "It turns your colour for everyone"
   end
 end
