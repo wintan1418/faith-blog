@@ -700,5 +700,4 @@ class Post < ApplicationRecord
   def settle_breath_length
     self.long_form = true if content.present? && content.to_plain_text.strip.length > SHORT_BREATH_LIMIT
   end
-
 end
