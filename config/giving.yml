@@ -63,14 +63,15 @@ shared:
       - [ "Tools and events", 3 ]
   roadmap:
     live:
-      - "Web and iPhone apps"
+      - "Web, iPhone and Android apps"
+      - "Live events, Advent and daily challenges"
       - "Daily Bible and prayer"
       - "Rooms and private messages"
       - "Pages for churches and businesses"
       - "Work, films and free courses"
       - "AI moderation and safety"
     later:
-      - "Android app (in review)"
+      - "Communities for churches, campuses and workplaces"
       - "Voice and video calls"
       - "Events and meetups"
       - "Job board and mentorship"
