@@ -1,7 +1,7 @@
 <%# The comment box on a breath's page. The create stream swaps it back in
     after posting, so it keeps this design (and Brotherly). %>
 <%= form_with model: [post, comment], id: "comment_form", class: "composer-form",
-              data: brotherly_comment_data("pristine-field").merge(composer_assistant_noun_value: "comment") do |f| %>
+              data: brotherly_comment_data("pristine-field draft-keeper").merge(composer_assistant_noun_value: "comment", draft_keeper_key_value: "comment-#{post.id}") do |f| %>
   <% if current_user.profile&.avatar&.attached? %>
     <%= image_tag avatar_src(current_user.profile), class: "composer-avatar object-cover" %>
   <% else %>

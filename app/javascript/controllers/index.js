@@ -74,7 +74,11 @@ import ComposerModalController from "./composer_modal_controller"
 application.register("composer-modal", ComposerModalController)
 
 import ComposerModeController from "./composer_mode_controller"
+import BreathLengthController from "./breath_length_controller"
+import DraftKeeperController from "./draft_keeper_controller"
 application.register("composer-mode", ComposerModeController)
+application.register("breath-length", BreathLengthController)
+application.register("draft-keeper", DraftKeeperController)
 
 import CopyTextController from "./copy_text_controller"
 application.register("copy-text", CopyTextController)

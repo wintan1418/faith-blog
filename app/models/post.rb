@@ -240,6 +240,7 @@ class Post < ApplicationRecord
   # One registration on purpose: Rails keeps only the last after_*_commit
   # for a given method name, so a separate on-create one was silently dropped.
   after_commit :broadcast_to_public_feed, on: %i[create update], if: :went_live_on_feed?
+  before_save :settle_breath_length
 
   after_create_commit -> { BadgeCheckJob.perform_later(user_id) }, if: -> { user_id.present? }
   after_destroy_commit :revoke_seeds_after_destroy
@@ -468,6 +469,16 @@ class Post < ApplicationRecord
     published.named.where(updated_at: since..).includes(:room)
   end
 
+  # Short breaths are quick thoughts up to this many characters; anything
+  # longer is a Long breath, whatever the composer said.
+  SHORT_BREATH_LIMIT = 500
+
+  # About how long a Long breath takes to read, for its label ("4 min read").
+  def reading_minutes
+    words = content.to_plain_text.split.size
+    [ (words / 200.0).ceil, 1 ].max
+  end
+
   private
 
   def set_published_at
@@ -685,4 +696,9 @@ class Post < ApplicationRecord
   def sync_scripture_citations
     ScriptureCitation.sync(self)
   end
+
+  def settle_breath_length
+    self.long_form = true if content.present? && content.to_plain_text.strip.length > SHORT_BREATH_LIMIT
+  end
+
 end

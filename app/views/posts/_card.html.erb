@@ -84,6 +84,9 @@
         <% if post.featured? %>
           <span class="eg-post-flag is-pinned eg-sub-item"><%= render_icon("pin", classes: "eg-flag-ico") %>Pinned</span>
         <% end %>
+        <% if post.long_form? && !post.threaded? %>
+          <span class="eg-post-flag is-long eg-sub-item" title="Long breath"><%= render_icon("bookopen", classes: "eg-flag-ico") %>Long read · <%= post.reading_minutes %> min</span>
+        <% end %>
         <% if post.threaded? %>
           <span class="eg-post-flag eg-sub-item" title="Open thread"><%= render_icon("thread", classes: "eg-flag-ico") %>Thread</span>
         <% end %>
