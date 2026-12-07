@@ -122,6 +122,8 @@ class Message < ApplicationRecord
   end
 
   def language_is_clean
+    return if sender&.moderation_exempt?
+
     errors.add(:base, CleanLanguage::MESSAGE) if CleanLanguage.offensive?(body)
   end
 
@@ -170,7 +172,7 @@ class Message < ApplicationRecord
   end
 
   def moderate
-    if body.blank? && !has_images?
+    if sender&.moderation_exempt? || (body.blank? && !has_images?)
       notify_recipient # voice note or Klipy GIF only (rated for all ages): nothing to read or look at
     elsif Ai::Moderation::Client.stub?
       MessageModerationJob.perform_now(self) # offline/test moderation decides right away
@@ -209,6 +211,7 @@ class Message < ApplicationRecord
     @edited_for_moderation = false
     return unless edited && !deleted? && !removed?
     return if body.blank? && !has_images?
+    return if sender&.moderation_exempt?
 
     update_columns(moderated_at: nil)
     if Ai::Moderation::Client.stub?
