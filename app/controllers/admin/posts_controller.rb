@@ -7,6 +7,15 @@ class Admin::PostsController < ApplicationController
 
   def index
     @pagy, @posts = pagy(Post.includes(:user, :room).order(created_at: :desc), items: 20)
+    @pinned = Post.where(featured: true).includes(:user).order(updated_at: :desc).to_a
+  end
+
+  # Clear every pin on the feed in one go (each one is logged, as a single unpin is).
+  def unpin_all
+    pinned = Post.where(featured: true).to_a
+    Post.where(id: pinned.map(&:id)).update_all(featured: false, updated_at: Time.current)
+    pinned.each { |post| ModerationLog.log_action(moderator: current_user, action: "unfeatured_post", target: post, notes: "Unpin all") }
+    redirect_to admin_posts_path, notice: pinned.any? ? "Unpinned #{helpers.pluralize(pinned.size, 'breath')}." : "Nothing was pinned."
   end
 
   def show
@@ -38,7 +47,7 @@ class Admin::PostsController < ApplicationController
   def unfeature
     @post.update(featured: false)
     ModerationLog.log_action(moderator: current_user, action: "unfeatured_post", target: @post)
-    redirect_to admin_post_path(@post), notice: "Post unfeatured."
+    redirect_back fallback_location: admin_post_path(@post), notice: "Post unpinned."
   end
 
   private
