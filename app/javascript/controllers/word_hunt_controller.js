@@ -13,8 +13,8 @@ const MAX_CELL = 56
 const FALLBACK_COLOR = "#3cdb9d"
 
 export default class extends Controller {
-  static targets = [ "scroller", "canvas", "spacer", "toast", "pos", "search", "hideFound" ]
-  static values = { url: String, hunt: Number, me: String, rows: Array }
+  static targets = [ "scroller", "canvas", "spacer", "toast", "pos", "search", "hideFound", "modeBtn", "guide", "share", "shareText" ]
+  static values = { url: String, hunt: Number, me: String, rows: Array, guest: Boolean, joinUrl: String, inviteUrl: String }
 
   connect() {
     this.n = this.rowsValue.length
@@ -36,17 +36,23 @@ export default class extends Controller {
 
     this.onScroll = () => this.schedule()
     this.onResize = () => { this.fitCanvas(); this.schedule() }
-    this.onDown = (e) => { this.down = { x: e.clientX, y: e.clientY, t: Date.now() } }
-    this.onUp = (e) => this.tap(e)
-    this.onMove = (e) => this.hover(e)
+    this.onDown = (e) => this.pointerDown(e)
+    this.onUp = (e) => this.pointerUp(e)
+    this.onMove = (e) => this.pointerMove(e)
+    this.onCancel = () => { this.drag = null; this.path = []; this.schedule() }
     this.onPick = (e) => this.pickCell(e.detail.r, e.detail.c)
     this.scrollerTarget.addEventListener("scroll", this.onScroll, { passive: true })
     this.scrollerTarget.addEventListener("pointerdown", this.onDown)
+    this.onMouseDown = (e) => e.preventDefault() // no focus-scroll on click; pointerDown focuses without scrolling
+    this.scrollerTarget.addEventListener("mousedown", this.onMouseDown)
     this.scrollerTarget.addEventListener("pointerup", this.onUp)
     this.scrollerTarget.addEventListener("pointermove", this.onMove)
+    this.scrollerTarget.addEventListener("pointercancel", this.onCancel)
     this.element.addEventListener("word-hunt:pick", this.onPick)
     window.addEventListener("resize", this.onResize)
 
+    this.setMode("trace")
+    this.showGuideOnce()
     this.layout()
     // Start where the action is: the middle of the grid.
     this.scrollerTarget.scrollLeft = (this.n * this.cellSize - this.scrollerTarget.clientWidth) / 2
@@ -58,8 +64,10 @@ export default class extends Controller {
     this.observer?.disconnect()
     this.scrollerTarget.removeEventListener("scroll", this.onScroll)
     this.scrollerTarget.removeEventListener("pointerdown", this.onDown)
+    this.scrollerTarget.removeEventListener("mousedown", this.onMouseDown)
     this.scrollerTarget.removeEventListener("pointerup", this.onUp)
     this.scrollerTarget.removeEventListener("pointermove", this.onMove)
+    this.scrollerTarget.removeEventListener("pointercancel", this.onCancel)
     this.element.removeEventListener("word-hunt:pick", this.onPick)
     window.removeEventListener("resize", this.onResize)
     cancelAnimationFrame(this.frame)
@@ -157,21 +165,80 @@ export default class extends Controller {
     return (r >= 0 && c >= 0 && r < this.n && c < this.n) ? [ r, c ] : null
   }
 
-  tap(event) {
+  // Trace mode (default): press the first letter and slide to the last, or
+  // tap the first letter and then the last. Move mode: drag scrolls the grid.
+  setMode(mode) {
+    this.mode = mode
+    this.scrollerTarget.classList.toggle("is-trace", mode === "trace")
+    this.modeBtnTargets.forEach((b) => b.setAttribute("aria-pressed", b.dataset.mode === mode ? "true" : "false"))
+  }
+  chooseMode(event) { this.setMode(event.currentTarget.dataset.mode) }
+
+  pointerDown(event) {
+    this.down = { x: event.clientX, y: event.clientY }
+    // Focus the board without the browser scrolling the page to it: a scroll
+    // between the first and the last tap moved the second tap onto the wrong row.
+    if (document.activeElement !== this.scrollerTarget) this.scrollerTarget.focus({ preventScroll: true })
+    if (this.mode !== "trace" || event.button > 0) return
+    const cell = this.cellAt(event)
+    if (!cell) return
+    this.drag = { start: cell, last: cell, moved: false }
+    try { this.scrollerTarget.setPointerCapture(event.pointerId) } catch (_) {}
+  }
+
+  pointerMove(event) {
+    if (this.drag) {
+      const cell = this.cellAt(event)
+      if (!cell) return
+      if (cell[0] !== this.drag.start[0] || cell[1] !== this.drag.start[1]) this.drag.moved = true
+      this.drag.last = cell
+      this.path = this.snap(this.drag.start, cell)
+      this.edgeScroll(event)
+      return this.schedule()
+    }
+    if (this.start && event.pointerType === "mouse") {
+      const cell = this.cellAt(event)
+      if (!cell) return
+      this.path = this.snap(this.start, cell)
+      this.schedule()
+    }
+  }
+
+  pointerUp(event) {
+    const drag = this.drag
+    this.drag = null
+    clearInterval(this.edgeTimer)
+    if (drag?.moved) {
+      const cells = this.path.length ? this.path : this.snap(drag.start, drag.last)
+      this.start = null
+      return this.submit(cells[0], cells[cells.length - 1])
+    }
     if (!this.down) return
     const moved = Math.hypot(event.clientX - this.down.x, event.clientY - this.down.y)
     this.down = null
-    if (moved > 10) return // that was a scroll, not a tap
+    if (moved > 10) return // a scroll, not a tap
     const cell = this.cellAt(event)
     if (cell) this.pickCell(cell[0], cell[1])
   }
 
-  hover(event) {
-    if (!this.start || event.pointerType !== "mouse") return
-    const cell = this.cellAt(event)
-    if (!cell) return
-    this.path = this.line(this.start, cell) || []
-    this.schedule()
+  // While tracing near the edge of the board, scroll it along.
+  edgeScroll(event) {
+    const el = this.scrollerTarget, rect = el.getBoundingClientRect(), edge = 36
+    const dx = event.clientX < rect.left + edge ? -1 : event.clientX > rect.right - edge ? 1 : 0
+    const dy = event.clientY < rect.top + edge ? -1 : event.clientY > rect.bottom - edge ? 1 : 0
+    clearInterval(this.edgeTimer)
+    if (dx || dy) this.edgeTimer = setInterval(() => { el.scrollLeft += dx * 12; el.scrollTop += dy * 12 }, 30)
+  }
+
+  // A forgiving straight line: snap the drag to the nearest of the 8 directions.
+  snap(a, b) {
+    const dr = b[0] - a[0], dc = b[1] - a[1]
+    const steps = Math.max(Math.abs(dr), Math.abs(dc))
+    if (!steps) return [ a ]
+    const oct = Math.round(Math.atan2(dr, dc) / (Math.PI / 4))
+    const sr = Math.round(Math.sin(oct * Math.PI / 4)), sc = Math.round(Math.cos(oct * Math.PI / 4))
+    return Array.from({ length: steps + 1 }, (_, i) => [ a[0] + sr * i, a[1] + sc * i ])
+      .filter(([ r, c ]) => r >= 0 && c >= 0 && r < this.n && c < this.n)
   }
 
   line(a, b) {
@@ -182,15 +249,21 @@ export default class extends Controller {
     return Array.from({ length: steps + 1 }, (_, i) => [ a[0] + sr * i, a[1] + sc * i ])
   }
 
-  async pickCell(r, c) {
+  pickCell(r, c) {
+    if (this.guestValue) return this.askToJoin()
     const here = [ Number(r), Number(c) ]
-    if (!this.start) { this.start = here; this.path = []; return this.schedule() }
+    if (!this.start) { this.start = here; this.path = []; this.say("Now tap the last letter of the word.", "news"); return this.schedule() }
     const from = this.start
     this.start = null
     if (from[0] === here[0] && from[1] === here[1]) { this.path = []; return this.schedule() }
     const cells = this.line(from, here)
     if (!cells) { this.path = []; this.schedule(); return this.say("Words go in straight lines: across, down or diagonal.", "miss") }
-    this.path = cells
+    this.submit(from, here)
+  }
+
+  async submit(from, to) {
+    if (this.guestValue) return this.askToJoin()
+    this.path = this.line(from, to) || []
     this.schedule()
     try {
       const res = await fetch(this.urlValue, {
@@ -198,11 +271,12 @@ export default class extends Controller {
         headers: { "Content-Type": "application/json", Accept: "application/json",
                    "X-CSRF-Token": document.querySelector("meta[name=csrf-token]")?.content || "" },
         credentials: "same-origin",
-        body: JSON.stringify({ hunt_id: this.huntValue, from, to: here })
+        body: JSON.stringify({ hunt_id: this.huntValue, from, to })
       })
       const data = await res.json().catch(() => ({}))
       this.say(data.message || (res.ok ? "" : "Couldn't check that one. Try again."), data.ok ? "hit" : "miss")
-      if (!data.ok) this.missUntil = Date.now() + 600
+      if (data.ok) this.offerShare(data.word)
+      else this.missUntil = Date.now() + 600
     } catch (_) {
       this.say("You're offline. Try again in a moment.", "miss")
     } finally {
@@ -210,6 +284,48 @@ export default class extends Controller {
       this.schedule()
     }
   }
+
+  // ── Guide, sharing, inviting ──────────────────────────────────────────
+
+  showGuideOnce() {
+    if (!this.hasGuideTarget) return
+    let seen = false
+    try { seen = localStorage.getItem("brethreign:word-hunt-guide") === "1" } catch (_) {}
+    this.guideTarget.open = !seen
+  }
+  guideToggled() {
+    if (this.hasGuideTarget && !this.guideTarget.open) { try { localStorage.setItem("brethreign:word-hunt-guide", "1") } catch (_) {} }
+  }
+  openGuide() { if (this.hasGuideTarget) { this.guideTarget.open = true; this.guideTarget.scrollIntoView({ block: "start", behavior: "smooth" }) } }
+
+  offerShare(word) {
+    if (!this.hasShareTarget) return
+    this.lastWord = word
+    if (this.hasShareTextTarget) this.shareTextTarget.textContent = `You found ${word}!`
+    this.shareTarget.hidden = false
+  }
+  closeShare() { if (this.hasShareTarget) this.shareTarget.hidden = true }
+
+  shareToFeed() {
+    const word = this.lastWord || "a word"
+    const text = `I just found ${word} in the live Word Hunt on Brethreign 🔎 ${this.foundCount()} words found so far by the community. Come and find one: ${this.inviteUrlValue}`
+    document.dispatchEvent(new CustomEvent("composer:prefill", { detail: { text } }))
+    this.closeShare()
+  }
+
+  async invite() {
+    const text = "Come play the giant live Bible Word Hunt with me on Brethreign. Every word you find gets your name on it."
+    const url = this.inviteUrlValue
+    try {
+      if (navigator.share) { await navigator.share({ title: "Word Hunt on Brethreign", text, url }); return }
+    } catch (_) { return }
+    try { await navigator.clipboard.writeText(`${text} ${url}`); this.say("Invite link copied. Paste it anywhere!", "hit") }
+    catch (_) { window.prompt?.("Copy this link", url) }
+  }
+
+  foundCount() { return this.painted.size }
+
+  askToJoin() { this.say("Join Brethreign free to play. Opening sign up…", "news"); setTimeout(() => { window.location.href = this.joinUrlValue }, 900) }
 
   // ── Finds ─────────────────────────────────────────────────────────────
 
