@@ -592,7 +592,7 @@ class Post < ApplicationRecord
     # The gate job classifies AND enforces (retro-hold/block + review row +
     # risk scoring) — the breath is already live, this runs behind it.
     # Proven authors skip the AI call entirely.
-    if user&.trusted_breather?
+    if user&.trusted_breather? || user&.moderation_exempt?
       record_trusted_moderation_skip
     else
       AiModerationGateJob.perform_later(id)
@@ -625,6 +625,7 @@ class Post < ApplicationRecord
     @edited_for_moderation = false
     return unless edited && published?
     return if saved_change_to_status? # just published: the first review covers it
+    return if user&.moderation_exempt?
 
     AiModerationGateJob.perform_later(id, recheck: true)
   end
@@ -681,6 +682,8 @@ class Post < ApplicationRecord
 
   # No offensive language in the title or text (instant, before saving; the AI gate still reviews).
   def language_is_clean
+    return if user&.moderation_exempt?
+
     text = [ title, content&.to_plain_text ].compact.join(" ")
     errors.add(:base, CleanLanguage::MESSAGE) if CleanLanguage.offensive?(text)
   end

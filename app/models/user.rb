@@ -285,6 +285,10 @@ class User < ApplicationRecord
   # members' privacy settings don't apply to them.
   def contact_privacy_exempt? = admin? || super_admin?
 
+  # The founder's account (super admin) isn't run through the word filter or
+  # the AI moderators: they were flagging the founder's own chats.
+  def moderation_exempt? = super_admin?
+
   # Never put the account email, password hash or tokens into a JSON
   # rendering by accident.
   SERIALIZE_EXCEPT = %w[email unconfirmed_email encrypted_password reset_password_token confirmation_token
