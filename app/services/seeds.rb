@@ -21,7 +21,8 @@ module Seeds
     "invite_joined"     => { points: 25,  daily_cap: 10, label: "A friend joins through your invite and posts" },
     "bible_read"        => { points: 3,   daily_cap: 1,  label: "Read your Bible today" },
     "bible_prayed"      => { points: 2,   daily_cap: 1,  label: "Pray after your reading" },
-    "feedback"          => { points: 5,   daily_cap: 1,  label: "Answer a Brethreign feedback survey" }
+    "feedback"          => { points: 5,   daily_cap: 1,  label: "Answer a Brethreign feedback survey" },
+    "word_hunt"         => { points: 5,   daily_cap: 10, label: "Find a word in the live Word Hunt" }
   }.freeze
 
   STREAK_BONUSES = { 7 => "streak_7", 30 => "streak_30", 100 => "streak_100" }.freeze
@@ -195,6 +196,12 @@ module Seeds
 
       award(user_id: response.user_id, kind: "feedback", source: response, at: at || response.submitted_at,
             notify: notify)
+    end
+  end
+
+  def word_found(find, at: nil, notify: true)
+    safely("word hunt find") do
+      award(user_id: find.user_id, kind: "word_hunt", source: find, at: at || find.created_at, notify: notify)
     end
   end
 

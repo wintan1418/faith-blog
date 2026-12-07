@@ -53,6 +53,17 @@
         </span>
       <% end %>
 
+      <%# ── Live, together: the shared Word Hunt ───────────────── %>
+      <%= link_to word_hunt_path, class: "fc-games-feature is-live", data: { testid: "games-word-hunt" } do %>
+        <span class="fc-games-feature-tile" aria-hidden="true"><%= render_icon("search", classes: "h-10 w-10") %></span>
+        <span class="fc-games-feature-copy">
+          <span class="fc-games-feature-kicker">Live · everyone together</span>
+          <span class="fc-games-feature-title">Word Hunt</span>
+          <span class="fc-games-feature-body">One giant grid for the whole community. Find a hidden Bible word and it's marked with your name, for everyone. +5 seeds a word.</span>
+        </span>
+        <span class="fc-games-feature-cta">Play <%= render_icon("arrowright", classes: "h-5 w-5") %></span>
+      <% end %>
+
       <%# ── All games ──────────────────────────────────────────── %>
       <section class="fc-games-section" aria-labelledby="all_games_heading">
         <h2 id="all_games_heading" class="fc-games-h2">All games</h2>

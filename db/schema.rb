@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_07_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_07_150000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -1671,6 +1671,28 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_120000) do
     t.index ["username"], name: "index_users_on_username_trgm", opclass: :gin_trgm_ops, using: :gin
   end
 
+  create_table "word_hunt_finds", force: :cascade do |t|
+    t.bigint "word_hunt_id", null: false
+    t.bigint "user_id", null: false
+    t.string "word", null: false
+    t.jsonb "cells", default: [], null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_word_hunt_finds_on_user_id"
+    t.index ["word_hunt_id", "word"], name: "index_word_hunt_finds_on_word_hunt_id_and_word", unique: true
+    t.index ["word_hunt_id"], name: "index_word_hunt_finds_on_word_hunt_id"
+  end
+
+  create_table "word_hunts", force: :cascade do |t|
+    t.string "title", null: false
+    t.integer "size", null: false
+    t.text "grid", null: false
+    t.jsonb "words", default: [], null: false
+    t.datetime "finished_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+  end
+
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "ai_moderation_reviews", "users"
@@ -1796,4 +1818,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_120000) do
   add_foreign_key "user_seen_quiz_questions", "bible_quiz_questions"
   add_foreign_key "user_seen_quiz_questions", "users"
   add_foreign_key "users", "users", column: "invited_by_id", on_delete: :nullify
+  add_foreign_key "word_hunt_finds", "users"
+  add_foreign_key "word_hunt_finds", "word_hunts"
 end

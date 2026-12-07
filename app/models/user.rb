@@ -55,6 +55,7 @@ class User < ApplicationRecord
 
   validates :accent_color, inclusion: { in: ->(_) { AccentPalette.slugs } }, allow_blank: true
   has_many :game_attempts, dependent: :destroy
+  has_many :word_hunt_finds, dependent: :destroy
   has_many :user_badges, dependent: :destroy
   has_many :seed_events, dependent: :delete_all
   has_many :seed_rank_ups, dependent: :destroy
