@@ -59,8 +59,6 @@ html body .wh-search { width: 100%; height: 40px; padding: 0 12px; border-radius
 }
 @media (max-width: 480px) { .wh-words { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
-/* Trace mode: the board takes the finger (drag traces a word); Move mode scrolls. */
-.wh-board-wrap.is-trace { touch-action: none; }
 .wh-tools { flex-wrap: wrap; }
 .wh-modes { display: inline-flex; padding: 3px; border-radius: 12px; background: var(--fc-surface); border: 1px solid var(--fc-line); }
 html body .wh-mode { height: 34px; padding: 0 12px; border: 0; border-radius: 9px; background: transparent; color: var(--fc-muted); font: 700 13.5px "Sora", sans-serif; cursor: pointer; }

@@ -11,9 +11,10 @@ import { Controller } from "@hotwired/stimulus"
 const MIN_CELL = 22
 const MAX_CELL = 56
 const FALLBACK_COLOR = "#3cdb9d"
+const HOLD_MS = 280 // hold a letter this long to start tracing on a phone
 
 export default class extends Controller {
-  static targets = [ "scroller", "canvas", "spacer", "toast", "pos", "search", "hideFound", "modeBtn", "guide", "share", "shareText" ]
+  static targets = [ "scroller", "canvas", "spacer", "toast", "pos", "search", "hideFound", "guide", "share", "shareText" ]
   static values = { url: String, hunt: Number, me: String, rows: Array, guest: Boolean, joinUrl: String, inviteUrl: String }
 
   connect() {
@@ -40,6 +41,10 @@ export default class extends Controller {
     this.onUp = (e) => this.pointerUp(e)
     this.onMove = (e) => this.pointerMove(e)
     this.onCancel = () => { this.drag = null; this.path = []; this.schedule() }
+    this.onTouchStart = (e) => this.touchStart(e)
+    this.onTouchMove = (e) => this.touchMove(e)
+    this.onTouchEnd = (e) => this.touchEnd(e)
+    this.onTouchCancel = () => { clearTimeout(this.holdTimer); this.touch = null; this.path = []; this.schedule() }
     this.onPick = (e) => this.pickCell(e.detail.r, e.detail.c)
     this.scrollerTarget.addEventListener("scroll", this.onScroll, { passive: true })
     this.scrollerTarget.addEventListener("pointerdown", this.onDown)
@@ -48,10 +53,13 @@ export default class extends Controller {
     this.scrollerTarget.addEventListener("pointerup", this.onUp)
     this.scrollerTarget.addEventListener("pointermove", this.onMove)
     this.scrollerTarget.addEventListener("pointercancel", this.onCancel)
+    this.scrollerTarget.addEventListener("touchstart", this.onTouchStart, { passive: true })
+    this.scrollerTarget.addEventListener("touchmove", this.onTouchMove, { passive: false })
+    this.scrollerTarget.addEventListener("touchend", this.onTouchEnd, { passive: false })
+    this.scrollerTarget.addEventListener("touchcancel", this.onTouchCancel)
     this.element.addEventListener("word-hunt:pick", this.onPick)
     window.addEventListener("resize", this.onResize)
 
-    this.setMode("trace")
     this.showGuideOnce()
     this.layout()
     // Start where the action is: the middle of the grid.
@@ -68,6 +76,10 @@ export default class extends Controller {
     this.scrollerTarget.removeEventListener("pointerup", this.onUp)
     this.scrollerTarget.removeEventListener("pointermove", this.onMove)
     this.scrollerTarget.removeEventListener("pointercancel", this.onCancel)
+    this.scrollerTarget.removeEventListener("touchstart", this.onTouchStart)
+    this.scrollerTarget.removeEventListener("touchmove", this.onTouchMove)
+    this.scrollerTarget.removeEventListener("touchend", this.onTouchEnd)
+    this.scrollerTarget.removeEventListener("touchcancel", this.onTouchCancel)
     this.element.removeEventListener("word-hunt:pick", this.onPick)
     window.removeEventListener("resize", this.onResize)
     cancelAnimationFrame(this.frame)
@@ -165,21 +177,17 @@ export default class extends Controller {
     return (r >= 0 && c >= 0 && r < this.n && c < this.n) ? [ r, c ] : null
   }
 
-  // Trace mode (default): press the first letter and slide to the last, or
-  // tap the first letter and then the last. Move mode: drag scrolls the grid.
-  setMode(mode) {
-    this.mode = mode
-    this.scrollerTarget.classList.toggle("is-trace", mode === "trace")
-    this.modeBtnTargets.forEach((b) => b.setAttribute("aria-pressed", b.dataset.mode === mode ? "true" : "false"))
-  }
-  chooseMode(event) { this.setMode(event.currentTarget.dataset.mode) }
-
+  // Touch (phones): one finger scrolls the grid. Hold a letter for a moment
+  // (it lights up), then slide to trace a word. Tapping the first letter and
+  // then the last also works. Mouse and pen: press and drag traces at once
+  // (the wheel and scrollbars move the grid).
   pointerDown(event) {
+    if (event.pointerType === "touch") return
     this.down = { x: event.clientX, y: event.clientY }
     // Focus the board without the browser scrolling the page to it: a scroll
     // between the first and the last tap moved the second tap onto the wrong row.
     if (document.activeElement !== this.scrollerTarget) this.scrollerTarget.focus({ preventScroll: true })
-    if (this.mode !== "trace" || event.button > 0) return
+    if (event.button > 0) return
     const cell = this.cellAt(event)
     if (!cell) return
     this.drag = { start: cell, last: cell, moved: false }
@@ -187,6 +195,7 @@ export default class extends Controller {
   }
 
   pointerMove(event) {
+    if (event.pointerType === "touch") return
     if (this.drag) {
       const cell = this.cellAt(event)
       if (!cell) return
@@ -205,6 +214,7 @@ export default class extends Controller {
   }
 
   pointerUp(event) {
+    if (event.pointerType === "touch") return
     const drag = this.drag
     this.drag = null
     clearInterval(this.edgeTimer)
@@ -216,9 +226,54 @@ export default class extends Controller {
     if (!this.down) return
     const moved = Math.hypot(event.clientX - this.down.x, event.clientY - this.down.y)
     this.down = null
-    if (moved > 10) return // a scroll, not a tap
+    if (moved > 10) return // a scroll, not a click
     const cell = this.cellAt(event)
     if (cell) this.pickCell(cell[0], cell[1])
+  }
+
+  touchStart(event) {
+    clearTimeout(this.holdTimer)
+    if (event.touches.length !== 1) { this.touch = null; return }
+    const t = event.touches[0]
+    const cell = this.cellAt(t)
+    if (!cell) { this.touch = null; return }
+    this.touch = { start: cell, x: t.clientX, y: t.clientY, tracing: false, moved: false }
+    this.holdTimer = setTimeout(() => {
+      if (!this.touch || this.touch.moved) return
+      this.touch.tracing = true
+      this.path = [ cell ]
+      navigator.vibrate?.(12)
+      this.schedule()
+    }, HOLD_MS)
+  }
+
+  touchMove(event) {
+    const tt = this.touch
+    if (!tt) return
+    const t = event.touches[0]
+    if (tt.tracing) {
+      event.preventDefault() // tracing: this finger draws, the grid stays still
+      const cell = this.cellAt(t)
+      if (cell) { this.path = this.snap(tt.start, cell); this.schedule() }
+      this.edgeScroll(t)
+      return
+    }
+    if (Math.hypot(t.clientX - tt.x, t.clientY - tt.y) > 8) { tt.moved = true; clearTimeout(this.holdTimer) } // a scroll
+  }
+
+  touchEnd(event) {
+    clearTimeout(this.holdTimer)
+    clearInterval(this.edgeTimer)
+    const tt = this.touch
+    this.touch = null
+    if (!tt) return
+    if (tt.tracing) {
+      event.preventDefault()
+      if (this.path.length > 1) { this.start = null; const p = this.path; return this.submit(p[0], p[p.length - 1]) }
+      this.path = []
+      return this.pickCell(tt.start[0], tt.start[1]) // held and let go on one letter: it's the first tap
+    }
+    if (!tt.moved) { event.preventDefault(); this.pickCell(tt.start[0], tt.start[1]) }
   }
 
   // While tracing near the edge of the board, scroll it along.

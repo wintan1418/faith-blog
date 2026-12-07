@@ -29,16 +29,12 @@
   <div class="wh-layout">
     <div class="wh-board-col">
       <div class="wh-tools">
-        <div class="wh-modes" role="group" aria-label="What dragging does">
-          <button type="button" class="wh-mode" data-mode="trace" data-word-hunt-target="modeBtn" data-action="word-hunt#chooseMode" aria-pressed="true">✏️ Trace</button>
-          <button type="button" class="wh-mode" data-mode="move" data-word-hunt-target="modeBtn" data-action="word-hunt#chooseMode" aria-pressed="false">✋ Move</button>
-        </div>
         <button type="button" class="wh-tool" data-action="word-hunt#zoomOut" aria-label="Zoom out">−</button>
         <button type="button" class="wh-tool" data-action="word-hunt#zoomIn" aria-label="Zoom in">+</button>
         <button type="button" class="wh-tool" data-action="word-hunt#openGuide" aria-label="How to play">?</button>
         <button type="button" class="wh-invite" data-action="word-hunt#invite">Invite friends</button>
       </div>
-      <p class="wh-hint">✏️ <b>Press the first letter and slide to the last</b> (or tap first, then last). <button type="button" class="wh-hint-link" data-action="word-hunt#openGuide">How to play</button></p>
+      <p class="wh-hint">✏️ <b>Hold the first letter, then slide to the last.</b> Or tap the first letter, then the last. Drag with one finger to look around. <button type="button" class="wh-hint-link" data-action="word-hunt#openGuide">How to play</button></p>
       <div class="wh-share" data-word-hunt-target="share" hidden>
         <strong data-word-hunt-target="shareText">You found a word!</strong>
         <button type="button" class="wh-share-btn" data-action="word-hunt#shareToFeed">Share to feed</button>
@@ -81,11 +77,11 @@
       <li><span class="wh-demo" aria-hidden="true"><i>M</i><i>A</i><i>N</i><i>N</i><i>A</i></span>
         <b>Find a word from the list</b> hiding in the letters. Words go across, down or diagonally, forwards or backwards.</li>
       <li><span class="wh-demo is-drag" aria-hidden="true"><i>G</i><i>R</i><i>A</i><i>C</i><i>E</i></span>
-        <b>Press the first letter and slide to the last.</b> Or tap the first letter, then tap the last.</li>
+        <b>Hold the first letter until it lights up, then slide to the last.</b> Or tap the first letter, then the last. On a computer, click and drag.</li>
       <li><span class="wh-demo is-found" aria-hidden="true"><i>H</i><i>O</i><i>P</i><i>E</i></span>
         <b>It turns your colour for everyone</b>, with your name in the list, and you get <%= Seeds.points_for("word_hunt") %> seeds. Each word can only be found once, so be quick!</li>
     </ol>
-    <p class="wh-guide-tip">The grid is huge: switch to <b>Move</b> to drag around it, then back to <b>Trace</b> to mark a word. Use − and + to zoom.</p>
+    <p class="wh-guide-tip">The grid is huge: drag with one finger to look around, and use − and + to zoom.</p>
   </details>
 
   <div id="wh-found-feed" hidden>
