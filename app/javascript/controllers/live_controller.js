@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
+import { copyText } from "../copy_text"
 
 // Live Moments: share the page (native share sheet, else copy the link),
 // count the characters left in an update, and, for guests who can't hold a
@@ -104,12 +105,7 @@ export default class extends Controller {
     } catch (e) {
       if (e?.name === "AbortError") return
     }
-    try {
-      await navigator.clipboard.writeText(url)
-      this.showToast()
-    } catch (e) {
-      window.prompt("Copy this link", url)
-    }
+    if (await copyText(url)) this.showToast()
   }
 
   showToast() {

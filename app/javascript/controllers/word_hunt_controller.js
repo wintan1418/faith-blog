@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
+import { copyText } from "../copy_text"
 
 // The live Word Hunt: a giant shared grid (110 × 110 letters).
 //
@@ -377,10 +378,12 @@ export default class extends Controller {
     const text = "Come play the giant live Bible Word Hunt with me on Brethreign. Every word you find gets your name on it."
     const url = this.inviteUrlValue
     try {
+      const native = window.BrethreignNative
+      if (typeof native?.share === "function") { native.share(`${text} ${url}`, "Word Hunt on Brethreign"); return }
       if (navigator.share) { await navigator.share({ title: "Word Hunt on Brethreign", text, url }); return }
-    } catch (_) { return }
-    try { await navigator.clipboard.writeText(`${text} ${url}`); this.say("Invite link copied. Paste it anywhere!", "hit") }
-    catch (_) { window.prompt?.("Copy this link", url) }
+    } catch (error) { if (error?.name === "AbortError") return }
+    if (await copyText(`${text} ${url}`)) this.say("Invite link copied. Paste it anywhere!", "hit")
+    else this.say("Couldn't copy here. Your invite link: " + url, "news")
   }
 
   foundCount() { return this.painted.size }
