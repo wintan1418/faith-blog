@@ -92,6 +92,10 @@ Rails.application.routes.draw do
   # link previews and prefetchers follow links).
   get "c/:code", to: "communities#join_confirm", as: :community_invite, constraints: { code: /[A-Za-z0-9]+/ }
   post "c/:code", to: "communities#join", constraints: { code: /[A-Za-z0-9]+/ }
+  # Admin → Outreach emails: the tracked start link and the opt-out.
+  get  "start/:token", to: "outreach_starts#show", as: :outreach_start
+  get  "outreach/opt-out/:token", to: "outreach_opt_outs#show", as: :outreach_opt_out
+  post "outreach/opt-out/:token", to: "outreach_opt_outs#create"
   resources :communities, param: :slug, only: [ :index, :show, :create, :destroy ] do
     member do
       delete :leave
@@ -439,6 +443,9 @@ Rails.application.routes.draw do
   # Admin namespace
   namespace :admin do
     root to: "dashboard#index"
+    resources :outreach_invites, path: "outreach" do
+      post :send_now, on: :member
+    end
     resources :testimonials, only: %i[index update]
     resources :app_waitlist_entries, only: :index, path: "app-waitlist" do
       post "notify/:platform", on: :collection, action: :notify, as: :notify, constraints: { platform: /ios|android/ }

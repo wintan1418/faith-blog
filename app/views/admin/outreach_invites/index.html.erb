@@ -1,0 +1,35 @@
+<% content_for(:page_title) { "Outreach" } %>
+
+<div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+  <p class="text-sm text-[var(--fc-muted)]">
+    Invite churches, organisations, campuses and teams to start a free community.
+    <%= pluralize(@invites.count(&:sent?), "sent") %> · <%= pluralize(@invites.count(&:community_id), "community", plural: "communities") %> created from them.
+  </p>
+  <%= link_to "+ New invitation", new_admin_outreach_invite_path, class: "fc-btn fc-btn-primary" %>
+</div>
+
+<% if @invites.any? %>
+  <ul class="fc-cms-list">
+    <% @invites.each do |invite| %>
+      <li class="fc-cms-row">
+        <div class="fc-cms-body" style="min-width: 0;">
+          <p class="fc-cms-text" style="overflow-wrap: anywhere;"><strong><%= invite.organisation_name %></strong><% if invite.contact_name.present? %> · <%= invite.contact_name %><% end %></p>
+          <p class="fc-cms-meta" style="overflow-wrap: anywhere;">
+            <%= invite.email %> · <%= invite.kind.humanize %>
+            <% if invite.sent_at %>· <%= invite.sent? ? "sent" : "queued" %> <%= invite.sent_at.strftime("%b %-d, %Y") %><% end %>
+            <% if invite.clicked_at %>· opened the link<% end %>
+            <% if invite.community %>· <%= link_to "Community created ✓", community_path(invite.community), class: "font-bold text-[var(--fc-accent)]" %><% end %>
+          </p>
+        </div>
+        <div class="fc-cms-actions">
+          <span class="fc-cms-status<%= ' is-on' if invite.sent? %>"><%= invite.status.capitalize %></span>
+          <%= link_to (invite.sendable? ? "Preview" : "Open"), admin_outreach_invite_path(invite), class: "fc-btn" %>
+        </div>
+      </li>
+    <% end %>
+  </ul>
+<% else %>
+  <div class="rounded-xl border border-dashed border-[var(--fc-line-strong)] p-8 text-center text-sm text-[var(--fc-muted)]">
+    No invitations yet. Start with a church or organisation you know.
+  </div>
+<% end %>

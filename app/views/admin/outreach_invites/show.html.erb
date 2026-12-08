@@ -1,0 +1,42 @@
+<% content_for(:page_title) { "Invitation to #{@invite.organisation_name}" } %>
+<% recent = @invite.recently_sent_elsewhere? %>
+
+<div class="mb-4 flex flex-wrap items-center gap-2 text-sm text-[var(--fc-muted)]">
+  <span class="fc-cms-status<%= ' is-on' if @invite.sent? %>"><%= @invite.status.capitalize %></span>
+  <span>To <strong class="text-[var(--fc-ink)]"><%= @invite.contact_name.presence || @invite.organisation_name %></strong> · <%= @invite.email %></span>
+  <span>· <%= @invite.kind.humanize %></span>
+</div>
+
+<% if @invite.opted_out? %>
+  <div class="mb-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-800" role="alert"><%= @invite.email %> asked not to be emailed. This can't be sent.</div>
+<% elsif recent && @invite.sendable? %>
+  <div class="mb-4 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm font-semibold text-amber-900" role="alert"><%= @invite.email %> was sent an invitation in the last 30 days.</div>
+<% end %>
+<% if @invite.failed? && @invite.failure.present? %>
+  <div class="mb-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800" role="alert">Last attempt failed: <%= @invite.failure %></div>
+<% end %>
+
+<div class="rounded-xl border border-[var(--fc-line-strong)] bg-[var(--fc-surface)] p-4 sm:p-6 mb-6" style="max-width: 640px;">
+  <p class="text-xs uppercase tracking-wider text-[var(--fc-muted)] font-bold mb-1">Subject</p>
+  <p class="text-lg font-bold text-[var(--fc-ink)] mb-4" style="overflow-wrap: anywhere;"><%= @invite.subject %></p>
+  <p class="text-xs uppercase tracking-wider text-[var(--fc-muted)] font-bold mb-2">Message</p>
+  <div class="text-[15px] leading-relaxed text-[var(--fc-ink)]" style="overflow-wrap: anywhere;"><%= simple_format(h(@invite.rendered_body(host: @host))) %></div>
+  <p class="mt-4"><span class="inline-block rounded-xl bg-[#0d6a4b] px-4 py-3 font-extrabold text-white">Start your free community</span></p>
+  <img src="/outreach/bring-your-community.jpg" alt="The poster sent with the email" class="mt-4 w-full rounded-xl" style="max-width: 560px;">
+  <p class="mt-4 border-t border-[var(--fc-line)] pt-3 text-xs text-[var(--fc-muted)]">Not for you? Reply STOP or use this link and we won't email you again.</p>
+</div>
+
+<div class="flex flex-wrap items-center gap-3">
+  <% if @invite.sendable? && !@invite.opted_out? %>
+    <%= form_with url: send_now_admin_outreach_invite_path(@invite), method: :post, class: "flex flex-wrap items-center gap-3",
+          data: { turbo_confirm: "Send this invitation to #{@invite.email}?" } do %>
+      <% if recent %>
+        <label class="inline-flex items-center gap-2 text-sm font-semibold"><input type="checkbox" name="send_again" value="1"> Send again anyway</label>
+      <% end %>
+      <button type="submit" class="fc-btn fc-btn-primary"><%= render_icon("send", classes: "h-4 w-4") %> Send to <%= @invite.email %></button>
+    <% end %>
+    <%= link_to "Edit", edit_admin_outreach_invite_path(@invite), class: "fc-btn" %>
+    <%= button_to "Delete", admin_outreach_invite_path(@invite), method: :delete, form_class: "inline", class: "fc-btn", data: { turbo_confirm: "Delete this invitation?" } %>
+  <% end %>
+  <%= link_to "All invitations", admin_outreach_invites_path, class: "fc-btn" %>
+</div>
