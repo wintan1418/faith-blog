@@ -1,0 +1,10 @@
+<%# Brethreign Tomorrow (/future): a dismissible feed banner so signed-in members find the tour. %>
+<aside class="ph-banner fut-banner" data-controller="dismiss-card" data-dismiss-card-key-value="future-tour-2026" data-testid="future-banner">
+  <span class="ph-banner-icon" aria-hidden="true"><%= render_icon("sunrise", classes: "h-5 w-5") %></span>
+  <div class="ph-banner-copy">
+    <strong>Take a tour of Brethreign Tomorrow</strong>
+    <span>Calls, reels, podcasts, live rooms and a job board are on the way. See where we're going.</span>
+  </div>
+  <%= link_to "Start the tour", future_path, class: "ph-banner-btn", data: { testid: "future-banner-link" } %>
+  <button type="button" class="ph-banner-close" data-action="dismiss-card#close" aria-label="Close"><%= render_icon("x", classes: "h-4 w-4") %></button>
+</aside>
