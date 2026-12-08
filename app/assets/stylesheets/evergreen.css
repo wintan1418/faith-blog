@@ -169,12 +169,12 @@ html nav.fc-topbar, html .fc-bottom-nav {
 }
 
 /* Connection notices (network_status.js): couldn't send / slow / offline.
-   Bottom centre, above the phone web's tab bar; in the apps the native tab
-   bar sits outside the page, so it hugs the bottom. */
+   Top centre, under the header: at the bottom it covered the chat and
+   comment Send buttons, the very thing you need when the network is back. */
 .fc-net-toast {
   position: fixed;
   left: 50%;
-  bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+  top: calc(68px + env(safe-area-inset-top, 0px));
   transform: translateX(-50%);
   z-index: 120;
   display: flex;
@@ -222,7 +222,4 @@ html nav.fc-topbar, html .fc-bottom-nav {
   line-height: 1;
   cursor: pointer;
 }
-@media (min-width: 1024px) {
-  .fc-net-toast { bottom: 24px; }
-}
-body.hotwire-native .fc-net-toast { bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
+body.hotwire-native .fc-net-toast { top: calc(12px + env(safe-area-inset-top, 0px)); }

@@ -45,6 +45,9 @@ class BadNetworkTest < ApplicationSystemTestCase
     find("#new_message textarea").fill_in(with: words)
 
     network(offline: true)
+    # The offline notice must never cover Send.
+    page.execute_script("window.dispatchEvent(new Event('offline'))")
+    assert_selector ".fc-net-toast[data-kind='offline']"
     find("#new_message [data-dm-composer-target='sendBtn']").click
 
     assert_selector ".fc-net-toast[data-kind='error']", text: "Couldn't send", wait: 10
