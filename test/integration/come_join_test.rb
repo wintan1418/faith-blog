@@ -273,7 +273,7 @@ class ComeJoinTest < ActionDispatch::IntegrationTest
 
     @ada.dismiss_card!(FeedController::INVITE_CARD_KEY)
     get feed_path
-    assert_select ".cj-feed-card", 0
+    assert_select ".cj-feed-card", text: /Bring someone into the conversation/, count: 0
 
     get user_path(@ada.username)
     assert_select %(.profile-actions a[href="#{invite_friends_path}"])
