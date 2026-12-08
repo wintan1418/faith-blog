@@ -13,8 +13,20 @@ class WellKnownController < ApplicationController
   ].freeze
 
   # Paths that open in the app (same list as the Android app's App Links).
-  APP_PATHS = %w[/posts /u/ /rooms /circles /feed /notifications /inbox /scripture
-                 /reading_plans /resources /games /answered /people].freeze
+  # Everything people share: breaths and short links, profiles and cards,
+  # rooms, communities and their invites, series and toons, Pages, games,
+  # live events and the seasonal pages. Sign-in, OAuth, password, email
+  # one-off links, outreach start/opt-out, giving and admin stay on the web.
+  APP_PATHS = %w[
+    /posts /b/ /u/ /in/ /join/ /people /my-connections /brethren_cards
+    /rooms /circles /communities /c/ /series /p/ /pages
+    /feed /notifications /inbox /bookmarks /search /invite
+    /scripture /reading_plans /resources /bible-today /blog /history
+    /games /answered /live/ /advent /grateful /pathways /picks/ /around
+  ].freeze
+
+  # The home page itself (shared as brethreign.com/?ref=…). Exact match only.
+  APP_EXACT_PATHS = %w[/].freeze
 
   IOS_BUNDLE_ID = "com.brethreign.app"
 
@@ -25,7 +37,8 @@ class WellKnownController < ApplicationController
     return head :not_found unless team_id
 
     expires_in 1.hour, public: true
-    components = APP_PATHS.map { |path| { "/" => "#{path}*" } }
+    components = APP_EXACT_PATHS.map { |path| { "/" => path } } +
+                 APP_PATHS.map { |path| { "/" => "#{path}*" } }
     render json: {
       applinks: { details: [ { appIDs: [ "#{team_id}.#{IOS_BUNDLE_ID}" ], components: components } ] }
     }
