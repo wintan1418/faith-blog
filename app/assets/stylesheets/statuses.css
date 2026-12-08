@@ -179,12 +179,20 @@
   box-shadow: 0 14px 30px rgba(7, 18, 13, 0.18);
   transition: background 0.25s ease;
 }
-html .st-preview .st-preview-input {
+/* Beat the site's dark-mode form rules (html.theme-dark textarea:focus paints a
+   dark surface), or dark-ink backgrounds like gold and mint turn the text invisible. */
+html .st-preview textarea.st-preview-input,
+html .st-preview textarea.st-preview-input:focus,
+html.theme-dark .st-preview textarea.st-preview-input,
+html.theme-dark .st-preview textarea.st-preview-input:focus {
   box-shadow: none !important;
   border: 0 !important;
   background: transparent !important;
   color: inherit !important;
+  -webkit-text-fill-color: currentColor;
+  caret-color: currentColor;
   padding: 0 !important;
+  outline: none !important;
 }
 .st-preview-input {
   width: 100%;
