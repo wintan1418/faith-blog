@@ -46,5 +46,6 @@ class EmailModeTest < ActionMailer::TestCase
     assert_not ApplicationMailer.essential?("NotificationMailer")
     assert_not ApplicationMailer.essential?("WeeklyDigestMailer")
     assert_not ApplicationMailer.essential?("BroadcastMailer")
+    assert ApplicationMailer.essential?("OutreachMailer"), "founder outreach is sent by hand, one at a time"
   end
 end

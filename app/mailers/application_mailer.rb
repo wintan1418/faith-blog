@@ -11,7 +11,9 @@ class ApplicationMailer < ActionMailer::Base
   #     notification emails used up the provider's daily allowance and
   #     sign-up codes stopped arriving.
   #   "all": every email, as before.
-  ESSENTIAL_MAILERS = %w[AccountSecurityMailer Devise::Mailer AdminAlertMailer DonationMailer].freeze
+  # OutreachMailer: one founder email at a time, sent by hand from the admin
+  # (30 an hour at most), so it can't drain the daily allowance.
+  ESSENTIAL_MAILERS = %w[AccountSecurityMailer Devise::Mailer AdminAlertMailer DonationMailer OutreachMailer].freeze
 
   def self.email_mode = ENV.fetch("EMAIL_MODE", Rails.env.production? ? "security" : "all")
   def self.essential?(mailer_name) = email_mode == "all" || ESSENTIAL_MAILERS.include?(mailer_name)

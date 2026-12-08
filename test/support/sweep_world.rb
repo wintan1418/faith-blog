@@ -73,6 +73,8 @@ module SweepWorld
     @community.community_memberships.find_or_create_by!(user: @other)
     @community_breath = CommunityBreath.create!(community: @community, user: @other, body: "Peace be with this community.")
     @community_prayer = CommunityPrayer.create!(community: @community, user: @other, title: "Pray for rain")
+    @outreach_invite = OutreachInvite.create!(organisation_name: "Sweep Org", email: "sweep-outreach@example.com", subject: "Hello",
+                                              body: "Hi {{invite_link}}", sent_by: @admin)
     @community_prayer.mark_answered!(by: @other)
 
     @conversation = Conversation.find_or_create_between!(@member, @other)
@@ -134,6 +136,8 @@ module SweepWorld
   def sweep_param_for(controller, name)
     case [ controller, name ]
     in [ "communities", "code" ] then @community.invite_code
+    in [ "admin/outreach_invites", "id" ] then @outreach_invite.id
+    in [ "outreach_starts" | "outreach_opt_outs", "token" ] then @outreach_invite.token
     in [ "communities", "slug" ] then @community.slug
     in [ "communities", "user_id" ] then @other.id
     in [ "community_breaths", "community_slug" ] then @community.slug

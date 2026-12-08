@@ -55,6 +55,7 @@ class CommunitiesController < ApplicationController
     if @community.save
       @community.community_memberships.create!(user: current_user, role: :owner)
       @community.starter_kit.create_welcome_post!
+      credit_outreach_invite(@community)
       redirect_to community_path(@community), notice: "“#{@community.name}” is ready. Share the invite link to bring your people in."
     else
       redirect_to communities_path, alert: @community.errors.full_messages.to_sentence
@@ -125,6 +126,14 @@ class CommunitiesController < ApplicationController
   end
 
   private
+
+  # Created after following an outreach email's start link: credit the invite.
+  def credit_outreach_invite(community)
+    token = session.delete(OutreachStartsController::SESSION_KEY)
+    return if token.blank?
+
+    OutreachInvite.where(token: token, community_id: nil).update_all(community_id: community.id, updated_at: Time.current)
+  end
 
   def set_community
     @community = Community.find_by!(slug: params[:slug])

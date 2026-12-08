@@ -1,0 +1,14 @@
+<% content_for(:title) { "Email preferences - Brethreign" } %>
+<div class="mystic-container max-w-xl py-14">
+  <div class="mystic-panel-strong p-6 text-center">
+    <% if @done %>
+      <h1 class="text-2xl font-bold">You won't hear from us again</h1>
+      <p class="mt-2 text-[var(--fc-muted)]"><%= @invite.email %> is off our outreach list. Sorry for the bother.</p>
+    <% else %>
+      <h1 class="text-2xl font-bold">Stop these emails?</h1>
+      <p class="mt-2 text-[var(--fc-muted)]">We'll never send another invitation to <strong><%= @invite.email %></strong>.</p>
+      <%= button_to "Yes, don't email me again", outreach_opt_out_path(token: @invite.token), method: :post, class: "fc-btn fc-btn-primary mt-5" %>
+    <% end %>
+    <p class="mt-6 text-sm"><%= link_to "Visit Brethreign", root_path %></p>
+  </div>
+</div>

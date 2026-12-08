@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_08_090000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_08_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -959,6 +959,37 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_090000) do
     t.index ["office_conversation_id"], name: "index_office_messages_on_office_conversation_id"
   end
 
+  create_table "outreach_invites", force: :cascade do |t|
+    t.string "organisation_name", null: false
+    t.string "contact_name"
+    t.string "email", null: false
+    t.integer "kind", default: 0, null: false
+    t.string "subject", null: false
+    t.text "body", null: false
+    t.integer "status", default: 0, null: false
+    t.string "token", null: false
+    t.bigint "sent_by_id"
+    t.bigint "community_id"
+    t.datetime "sent_at"
+    t.datetime "clicked_at"
+    t.string "failure"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index "lower((email)::text)", name: "index_outreach_invites_on_lower_email"
+    t.index ["community_id"], name: "index_outreach_invites_on_community_id"
+    t.index ["sent_by_id"], name: "index_outreach_invites_on_sent_by_id"
+    t.index ["token"], name: "index_outreach_invites_on_token", unique: true
+  end
+
+  create_table "outreach_opt_outs", force: :cascade do |t|
+    t.string "email", null: false
+    t.bigint "outreach_invite_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index "lower((email)::text)", name: "index_outreach_opt_outs_on_lower_email", unique: true
+    t.index ["outreach_invite_id"], name: "index_outreach_opt_outs_on_outreach_invite_id"
+  end
+
   create_table "page_follows", force: :cascade do |t|
     t.bigint "page_id", null: false
     t.bigint "user_id", null: false
@@ -1765,6 +1796,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_090000) do
   add_foreign_key "office_briefings", "users", column: "updated_by_id", on_delete: :nullify
   add_foreign_key "office_conversations", "users"
   add_foreign_key "office_messages", "office_conversations"
+  add_foreign_key "outreach_invites", "communities", on_delete: :nullify
+  add_foreign_key "outreach_invites", "users", column: "sent_by_id", on_delete: :nullify
+  add_foreign_key "outreach_opt_outs", "outreach_invites", on_delete: :nullify
   add_foreign_key "page_follows", "pages", on_delete: :cascade
   add_foreign_key "page_follows", "users", on_delete: :cascade
   add_foreign_key "page_memberships", "pages", on_delete: :cascade
