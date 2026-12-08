@@ -75,7 +75,10 @@ class NativeComposerPhotoTest < ApplicationSystemTestCase
   def open_composer
     visit feed_path
     assert_selector "body.hotwire-native"
-    page.execute_script(%(document.querySelector("[data-action~='click->composer-modal#open']").click()))
+    # Wait for the feed's compose button before clicking it: a raw
+    # querySelector right after <body> appears could run before it rendered.
+    trigger = find("[data-action~='click->composer-modal#open']", match: :first, visible: :all)
+    page.execute_script("arguments[0].click()", trigger)
     find("dialog.fc-composer-dialog trix-editor", visible: true)
     assert page.evaluate_async_script(<<~JS), "editor never loaded"
       const done = arguments[arguments.length - 1]

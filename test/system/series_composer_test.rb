@@ -64,7 +64,8 @@ class SeriesComposerSystemTest < ApplicationSystemTestCase
 
   def open_composer
     visit feed_path
-    page.execute_script(%(document.querySelector("[data-action~='click->composer-modal#open']").click()))
+    trigger = find("[data-action~='click->composer-modal#open']", match: :first, visible: :all)
+    page.execute_script("arguments[0].click()", trigger)
     find("dialog.fc-composer-dialog trix-editor", visible: true)
   end
 end

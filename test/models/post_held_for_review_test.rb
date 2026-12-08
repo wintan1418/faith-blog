@@ -5,8 +5,11 @@ require "test_helper"
 class PostHeldForReviewTest < ActiveSupport::TestCase
   setup { ENV["AI_MODERATION_STUB"] = "1" }
 
+  # Letters, not random digits: a random number could spell something the
+  # username filter (CleanLanguage) rejects, which failed this test at random.
   def make_user(role: nil)
-    suffix = SecureRandom.random_number(10**6).to_s.rjust(6, "0")
+    @user_seq = (@user_seq || 0) + 1
+    suffix = "held_" + @user_seq.to_s(26).tr("0-9a-p", "a-z")
     User.create!(
       username: "u_#{suffix}",
       email: "u_#{suffix}@example.com",
