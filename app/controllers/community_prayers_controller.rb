@@ -8,7 +8,7 @@ class CommunityPrayersController < ApplicationController
   def create
     prayer = @community.prayers.build(prayer_params.merge(user: current_user))
     if prayer.save
-      redirect_to community_path(@community, tab: "prayers"), notice: "Added to the prayer list. The community has been told."
+      redirect_to community_path(@community, tab: "prayers"), notice: @community.vocab[:added_notice]
     else
       redirect_to community_path(@community, tab: "prayers"), alert: prayer.errors.full_messages.to_sentence
     end
@@ -16,11 +16,11 @@ class CommunityPrayersController < ApplicationController
 
   def destroy
     unless @prayer.user_id == current_user.id || @community.owned_by?(current_user)
-      return redirect_to community_path(@community, tab: "prayers"), alert: "You can only remove prayers you added."
+      return redirect_to community_path(@community, tab: "prayers"), alert: @community.vocab[:remove_denied]
     end
 
     @prayer.destroy
-    redirect_to community_path(@community, tab: "prayers"), notice: "Prayer removed from the list."
+    redirect_to community_path(@community, tab: "prayers"), notice: @community.vocab[:removed_notice]
   end
 
   # Toggle "I prayed" on a list entry.
@@ -36,11 +36,11 @@ class CommunityPrayersController < ApplicationController
 
   def answered
     unless @prayer.user_id == current_user.id || @community.owned_by?(current_user)
-      return redirect_to community_path(@community, tab: "prayers"), alert: "Only the one who asked (or the owner) can mark it answered."
+      return redirect_to community_path(@community, tab: "prayers"), alert: @community.vocab[:done_denied]
     end
 
     @prayer.mark_answered!(by: current_user)
-    redirect_to community_path(@community, tab: "prayers"), notice: "Marked answered. The community rejoices with you."
+    redirect_to community_path(@community, tab: "prayers"), notice: @community.vocab[:done_notice]
   end
 
   private
