@@ -1,0 +1,200 @@
+# frozen_string_literal: true
+
+require "application_system_test_case"
+
+# Statuses on a 390px phone: making a text and a photo status, the strip's
+# seen/unseen rings, tapping and swiping through the viewer with real touch
+# events, reacting and replying, and Share to WhatsApp Status building an
+# image without leaving the page.
+class StatusesSystemTest < ApplicationSystemTestCase
+  include Warden::Test::Helpers
+
+  SHOTS = ENV["STATUS_SHOTS"]
+  SEEN = { welcomed_at: Time.current, tour_completed_at: Time.current, onboarding_dismissed_at: Time.current }.freeze
+  PHOTO = Rails.root.join("test/fixtures/files/status-photo.jpg")
+
+  setup do
+    ENV["AI_MODERATION_STUB"] = "1"
+    @author = create_member("stsys_author", **SEEN)
+    @friend = create_member("stsys_friend", **SEEN)
+    @other = create_member("stsys_other", **SEEN)
+    [ @author, @other ].each do |u|
+      ConnectionRequest.insert!({ sender_id: @friend.id, receiver_id: u.id, status: ConnectionRequest.statuses[:accepted],
+                                  created_at: Time.current, updated_at: Time.current })
+    end
+  end
+
+  teardown do
+    Warden.test_reset!
+    ENV.delete("AI_MODERATION_STUB")
+  end
+
+  def phone(touch: false)
+    page.driver.browser.execute_cdp("Emulation.setDeviceMetricsOverride", width: 390, height: 844, deviceScaleFactor: 2, mobile: true)
+    page.driver.browser.execute_cdp("Emulation.setTouchEmulationEnabled", enabled: true, maxTouchPoints: 1) if touch
+  end
+
+  def touch(type, point = nil)
+    pts = point ? [ { x: point[0], y: point[1] } ] : []
+    page.driver.browser.execute_cdp("Input.dispatchTouchEvent", type: type, touchPoints: pts)
+  end
+
+  def tap_at(x, y)
+    touch("touchStart", [ x, y ])
+    touch("touchEnd")
+  end
+
+  def swipe(from, to)
+    touch("touchStart", from)
+    3.times { |i| touch("touchMove", [ from[0] + (to[0] - from[0]) * (i + 1) / 3, from[1] + (to[1] - from[1]) * (i + 1) / 3 ]) }
+    touch("touchEnd")
+  end
+
+  def no_sideways_scroll!
+    assert page.evaluate_script("document.documentElement.scrollWidth <= window.innerWidth + 1"), "page scrolls sideways"
+  end
+
+  def shot(name)
+    return unless SHOTS
+
+    assert_no_selector "#fc-splash:not(.is-leaving)", visible: :all, wait: 6
+    sleep 0.4
+    page.execute_script(%(document.querySelectorAll("[class*='celebrat'], [data-controller*='celebration']").forEach(el => el.remove())))
+    sleep 0.35
+    page.save_screenshot(File.join(SHOTS, name))
+  end
+
+  # The phone tab bar is fixed to the bottom: bring a control to the middle first.
+  def press(selector)
+    el = find(selector)
+    page.execute_script("arguments[0].scrollIntoView({ block: 'center', behavior: 'instant' })", el)
+    el.click
+  end
+
+  def current_status_id = find("[data-testid=status-frame]")["data-status-id"].to_i
+
+  test "make a text status from a ready-made card" do
+    phone
+    login_as @author, scope: :user
+    visit new_status_path
+    assert_selector ".st-preview"
+    no_sideways_scroll!
+    shot("composer-text.png")
+    find("[data-testid=status-card-pray]").click
+    find(".st-preview-input").send_keys("my exams on Monday")
+    press(".st-swatch[title='Sunrise']")
+    shot("composer-text-filled.png")
+    press "[data-testid=status-submit]"
+
+    assert_selector "[data-testid=status-viewer] .st-v-text", text: "Please pray for me: my exams on Monday"
+    s = @author.statuses.last
+    assert_equal [ "pray", "sunrise" ], [ s.card, s.background ]
+    shot("viewer-mine-text.png")
+  end
+
+  test "make a photo status: resized in the browser, re-encoded on the server" do
+    phone
+    login_as @author, scope: :user
+    visit new_status_path
+    find("[data-testid=status-tab-photo]").click
+    find(".st-file", visible: :all).attach_file(PHOTO)
+    assert_selector ".st-photo-preview:not([hidden])"
+    find("#status_caption").fill_in(with: "Sunday lunch with the family")
+    no_sideways_scroll!
+    shot("composer-photo.png")
+    press "[data-testid=status-submit]"
+
+    assert_selector ".st-v-img.is-in", wait: 10
+    s = @author.statuses.last
+    assert s.kind_photo?
+    assert_equal "image/webp", s.image.blob.content_type
+    assert_operator s.image.blob.byte_size, :<, File.size(PHOTO)
+    shot("viewer-mine-photo.png")
+  end
+
+  test "the strip shows unseen, then seen" do
+    @author.statuses.create!(kind: :text, body: "Good morning!", background: "mint")
+    phone
+    login_as @friend, scope: :user
+    visit feed_path
+    assert_selector ".st-ring.is-unseen"
+    no_sideways_scroll!
+    shot("strip.png")
+    find("[data-testid=status-author]").click
+    assert_selector ".st-v-text", text: "Good morning!"
+    visit feed_path
+    assert_selector ".st-ring.is-seen"
+    assert_no_selector ".st-ring.is-unseen"
+  end
+
+  test "tap and swipe through the viewer with touch" do
+    one = @author.statuses.create!(kind: :text, body: "First thought", background: "evergreen")
+    two = @author.statuses.create!(kind: :text, body: "Second thought", background: "night")
+    @other.statuses.create!(kind: :text, body: "Hello from Ada", background: "gold")
+    phone(touch: true)
+    login_as @friend, scope: :user
+    visit feed_path
+    visit status_viewer_path(@author.username)
+    assert_selector ".st-v-text", text: "First thought"
+    no_sideways_scroll!
+    shot("viewer-text.png")
+
+    tap_at(330, 420) # right side: next
+    assert_selector ".st-v-text", text: "Second thought"
+    assert_equal two.id, current_status_id
+    tap_at(40, 420) # left side: back
+    assert_selector ".st-v-text", text: "First thought"
+    assert_equal one.id, current_status_id
+
+    swipe([ 300, 420 ], [ 80, 430 ]) # swipe left: next person
+    assert_selector ".st-v-text", text: "Hello from Ada"
+    swipe([ 80, 420 ], [ 320, 425 ]) # swipe right: previous person
+    assert_selector ".st-v-text", text: /thought/
+
+    swipe([ 200, 300 ], [ 205, 560 ]) # swipe down: close
+    assert_current_path feed_path
+    assert_equal 3, StatusView.where(viewer_id: @friend.id).count
+  end
+
+  test "react and reply" do
+    s = @author.statuses.create!(kind: :text, body: "Got the job!", background: "mint")
+    phone
+    login_as @friend, scope: :user
+    visit status_viewer_path(@author.username)
+    find("[data-testid=status-react-rooting]").click
+    assert_selector "[data-testid=status-react-rooting].is-on"
+    shot("viewer-react.png")
+    find("[data-testid=status-reply-input]").fill_in(with: "Congratulations!")
+    find("[data-testid=status-reply-send]").click
+    assert_selector ".st-v-toast", text: "Reply sent"
+    assert_equal "rooting", s.status_reactions.find_by(user: @friend).kind
+    assert_includes Message.last.body, "Congratulations!"
+  end
+
+  test "the author sees who viewed, and Share to WhatsApp Status makes an image without navigating" do
+    s = @author.statuses.create!(kind: :text, body: "Be still, and know.", background: "evergreen", font: "serif")
+    StatusView.create!(status: s, viewer: @friend)
+    phone
+    login_as @author, scope: :user
+    visit status_viewer_path(@author.username)
+    assert_selector "[data-testid=status-seen-by]", text: "Seen by 1"
+    find("[data-testid=status-seen-by]").click
+    assert_selector ".st-v-person", text: "stsys_friend"
+    shot("viewer-seen-by.png")
+    find(".st-v-sheet-head button").click
+
+    page.execute_script(<<~JS)
+      window.BrethreignNative = { shareImage: (dataUrl, text) => { window.__shared = { size: dataUrl.length, text: text, url: dataUrl } } }
+    JS
+    find("[data-testid=status-share-wa]").click
+    assert page.has_selector?("[data-testid=status-viewer][data-shared='1']", wait: 10)
+    shared = page.evaluate_script("window.__shared && { size: window.__shared.size, text: window.__shared.text }")
+    assert_operator shared["size"], :>, 20_000
+    assert_includes shared["text"], "/join/#{@author.username}"
+    assert_current_path status_viewer_path(@author.username)
+    if SHOTS
+      data = page.evaluate_script("window.__shared.url")
+      File.binwrite(File.join(SHOTS, "whatsapp-share.png"), Base64.decode64(data.split(",", 2).last))
+    end
+  end
+end

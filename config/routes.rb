@@ -205,6 +205,21 @@ Rails.application.routes.draw do
   delete "likes/:likeable_type/:likeable_id", to: "likes#destroy", as: :unlike
   resources :reports, only: [ :create ]
 
+  # Statuses: 24-hour text and photo posts (strip on the feed, full-screen viewer).
+  resource :status_settings, only: %i[show update], path: "statuses/settings"
+  resources :close_friends, only: %i[create destroy], path: "statuses/close-friends", param: :user_id
+  resources :status_mutes, only: %i[create destroy], path: "statuses/mutes", param: :user_id
+  resources :statuses, only: %i[new create destroy] do
+    member do
+      post :view
+      post :react
+      post :reply
+      post :report
+      get :viewers
+    end
+  end
+  get "status/:username", to: "statuses#show", as: :status_viewer, constraints: { username: %r{[^/.]+} }
+
   # Mentions autocomplete
   get "mentions", to: "users#mentions"
 
@@ -518,6 +533,9 @@ Rails.application.routes.draw do
         post :approve
         post :reject
       end
+    end
+    resources :statuses, only: [ :index ] do
+      member { post :remove }
     end
     resources :reports, only: [ :index, :show ] do
       member do

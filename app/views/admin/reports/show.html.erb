@@ -30,6 +30,20 @@
     <% end %>
   </dl>
 
+  <% if (reported_status = @report.reportable).is_a?(Status) %>
+    <div class="mt-5 rounded-lg border border-gray-200 p-4">
+      <p class="text-sm font-bold text-gray-500">Status by @<%= reported_status.user&.username %> · <%= reported_status.audience_label %><%= " · removed" if reported_status.removed_at %><%= " · expired" if !reported_status.removed_at && reported_status.expires_at.past? %></p>
+      <% if reported_status.image.attached? %>
+        <%= image_tag photo_src(reported_status.image, width: 600), alt: "", class: "mt-2", style: "max-width: 280px; border-radius: 10px;" %>
+      <% end %>
+      <p class="mt-2 whitespace-pre-wrap text-gray-900"><%= reported_status.body %></p>
+      <% unless reported_status.removed_at %>
+        <%= button_to "Remove status", remove_admin_status_path(reported_status), method: :post, class: "btn btn-danger mt-3",
+                      data: { turbo_confirm: "Remove this status? The author will be told." } %>
+      <% end %>
+    </div>
+  <% end %>
+
   <% if (question = @report.reportable).is_a?(BibleQuizQuestion) %>
     <%= render "admin/reports/quiz_question", question: question %>
   <% end %>

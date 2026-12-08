@@ -1,0 +1,35 @@
+<% content_for(:page_title) { "Statuses" } %>
+<p class="mb-4 text-sm text-[var(--fc-muted)]">
+  24-hour text and photo statuses. The AI checks every one; removing a status here hides it at once and tells the author.
+  <%= link_to (params[:removed] == "1" ? "Show live" : "Show removed"), admin_statuses_path(removed: (params[:removed] == "1" ? nil : "1")), class: "underline" %>
+</p>
+<% if @statuses.empty? %>
+  <p class="text-sm text-[var(--fc-muted)]">Nothing here right now.</p>
+<% end %>
+<ul class="fc-cms-list">
+  <% @statuses.each do |status| %>
+    <li class="fc-cms-row" id="<%= dom_id(status) %>">
+      <div class="fc-cms-body" style="min-width: 0; display: flex; gap: 12px; align-items: flex-start;">
+        <% if status.kind_photo? && status.image.attached? %>
+          <%= image_tag photo_src(status.image, width: 240), alt: "", width: 64, height: 64, loading: "lazy", style: "width: 64px; height: 64px; object-fit: cover; border-radius: 10px; flex: none;" %>
+        <% else %>
+          <span style="flex: none; width: 64px; height: 64px; border-radius: 10px; background: <%= status.background_css %>;"></span>
+        <% end %>
+        <div style="min-width: 0;">
+          <p class="fc-cms-text" style="overflow-wrap: anywhere;"><strong>@<%= status.user.username %></strong> · <%= status.body.to_s.truncate(160).presence || "Photo" %></p>
+          <p class="fc-cms-meta">
+            <%= time_ago_short(status.created_at) %> ago · <%= status.audience_label %> · <%= status.views_count %> views
+            <% if @reported_ids.include?(status.id) %> · <strong style="color: #c2410c;">Reported</strong><% end %>
+            <% if status.removed_at %> · removed<% end %>
+          </p>
+        </div>
+      </div>
+      <% unless status.removed_at %>
+        <div class="fc-cms-actions">
+          <%= button_to "Remove", remove_admin_status_path(status), method: :post, class: "fc-btn",
+                        data: { turbo_confirm: "Remove this status? The author will be told." } %>
+        </div>
+      <% end %>
+    </li>
+  <% end %>
+</ul>

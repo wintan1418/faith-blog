@@ -176,6 +176,8 @@
       <%# Happening now (Advent, #31DaysOfGrateful…) is the most-used part of the
           feed, so it comes first, above everything, on phones and computers. %>
       <%= render "feed/happening" %>
+      <%# Statuses: right under "Happening now", so they are on the first screen. %>
+      <%= render "statuses/strip", feed: @status_feed if @status_feed %>
 
       <%# Phones: the verse and a live night swipe
           sideways in one row, so the posts start on the first screen.

@@ -363,3 +363,9 @@ application.register("invite-share", InviteShareController)
 
 import FutureController from "./future_controller"
 application.register("future", FutureController)
+
+import StatusComposerController from "./status_composer_controller"
+application.register("status-composer", StatusComposerController)
+
+import StatusViewerController from "./status_viewer_controller"
+application.register("status-viewer", StatusViewerController)

@@ -1,0 +1,8 @@
+<% content_for(:title) { "#{@first.user.display_name}'s status - Brethreign" } %>
+<% content_for(:app_title) { "Status" } %>
+<div class="st-viewer" data-controller="status-viewer" data-testid="status-viewer" role="dialog" aria-modal="true"
+     aria-label="Statuses" tabindex="-1">
+  <script type="application/json" data-status-viewer-target="data"><%= raw json_escape(@payload.to_json) %></script>
+  <div class="st-v-stage" data-status-viewer-target="stage"></div>
+  <noscript><p class="st-v-noscript">Turn on JavaScript to watch statuses.</p></noscript>
+</div>
