@@ -1,0 +1,27 @@
+<%# Feed: "Say hello to everyone", for members who haven't posted yet (FeedController#load_first_breath_card). %>
+<%
+  prompts = [
+    { label: "Grateful for…", text: "One thing I'm grateful for today: " },
+    { label: "A small win", text: "A small win from my week: " },
+    { label: "Ask something", text: "A question for everyone: " }
+  ]
+%>
+<section class="cj-feed-card eng-hello" data-controller="onboarding"
+         data-onboarding-key-value="fc:<%= FeedController::FIRST_BREATH_CARD_KEY %>" aria-labelledby="eng-hello-title">
+  <span class="cj-feed-ico eng-hello-ico" aria-hidden="true">👋</span>
+  <div class="cj-feed-text">
+    <p class="cj-feed-title" id="eng-hello-title">Say hello to everyone 👋</p>
+    <p class="cj-feed-sub">Introduce yourself in one line: your name, where you're from, and what you do.</p>
+    <div class="eng-hello-actions">
+      <button type="button" class="eng-hello-go"
+              data-action="click->composer-modal#openWith"
+              data-composer-modal-prefill-param="Hi everyone! I'm ___ from ___, and I ___.">Introduce yourself</button>
+      <% prompts.each do |prompt| %>
+        <button type="button" class="eng-hello-chip"
+                data-action="click->composer-modal#openWith"
+                data-composer-modal-prefill-param="<%= prompt[:text] %>"><%= prompt[:label] %></button>
+      <% end %>
+    </div>
+  </div>
+  <button type="button" class="cj-feed-x eng-hello-x" data-action="click->onboarding#dismiss" aria-label="Hide this card"><%= render_icon("x", classes: "h-4 w-4") %></button>
+</section>

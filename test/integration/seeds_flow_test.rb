@@ -14,6 +14,9 @@ class SeedsFlowTest < ActionDispatch::IntegrationTest
     @author = create_member("flow_author", **seen)
     @me = create_member("flow_me", **seen)
     @room = Room.create!(name: "Flow Room", description: "x", is_public: true)
+    # Not the author's first breath (that pays a welcome bonus too: FirstBreathEngagementTest).
+    Post.create!(user: @author, room: @room, title: "An older breath", content: "Body",
+                 status: :published, moderation_status: :approved, published_at: 30.days.ago)
     @post = Post.create!(user: @author, room: @room, title: "A breath to comment on", content: "Body",
                          status: :published, moderation_status: :approved, published_at: Time.current)
     sign_in @me
@@ -167,7 +170,7 @@ class SeedsFlowTest < ActionDispatch::IntegrationTest
   test "the how-to-earn page lists the rules and ranks" do
     get seeds_guide_path
     assert_response :success
-    assert_select ".seed-rule", Seeds::RULES.size - 2 # three streak rules share a line
+    assert_select ".seed-rule", Seeds::RULES.size - 4 # the three streak rules share a line, and so do the three Friday Night Live places
     assert_select ".seed-rank-line", Seeds::Rank.all.size
   end
 end

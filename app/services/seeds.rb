@@ -25,8 +25,13 @@ module Seeds
     "word_hunt"         => { points: 5,   daily_cap: 10, label: "Find a word in the live Word Hunt" },
     "fnl_first"         => { points: 50,  daily_cap: nil, label: "Win Friday Night Live" },
     "fnl_second"        => { points: 30,  daily_cap: nil, label: "Come second at Friday Night Live" },
-    "fnl_third"         => { points: 20,  daily_cap: nil, label: "Come third at Friday Night Live" }
+    "fnl_third"         => { points: 20,  daily_cap: nil, label: "Come third at Friday Night Live" },
+    "welcome_reply"     => { points: 5,   daily_cap: 5,  label: "Welcome someone on their first breath" },
+    "first_reply"       => { points: 3,   daily_cap: 5,  label: "Be the first to reply to a breath that's been waiting" }
   }.freeze
+
+  # A breath "waiting for a reply": live this long with nobody answering yet.
+  WAITING_FOR_REPLY = 2.hours
 
   STREAK_BONUSES = { 7 => "streak_7", 30 => "streak_30", 100 => "streak_100" }.freeze
 
@@ -97,6 +102,13 @@ module Seeds
       end
       next paid if own || blocked
 
+      if substantial_comment?(comment)
+        # Saying hello on someone's first breath, or answering a breath that's
+        # been waiting: a little extra (WelcomeTeam, "Be the first to reply").
+        paid = award(user_id: comment.user_id, kind: "welcome_reply", source: comment, **context) || paid if post.first_breath?
+        paid = award(user_id: comment.user_id, kind: "first_reply", source: comment, **context) || paid if first_reply_to_waiting_breath?(post, comment)
+      end
+
       already = SeedEvent.exists?(user_id: post.user_id, kind: "comment_received",
                                   post_id: post.id, actor_id: comment.user_id)
       unless already
@@ -113,6 +125,16 @@ module Seeds
     return true if comment.respond_to?(:has_gif?) && comment.has_gif?
 
     comment.content&.body&.attachments.present?
+  end
+
+  # The first comment on a breath that had been live WAITING_FOR_REPLY with
+  # nobody answering.
+  def first_reply_to_waiting_breath?(post, comment)
+    live_at = post.published_at
+    at = comment.created_at || Time.current
+    return false unless live_at && at >= live_at + WAITING_FOR_REPLY
+
+    !post.comments.where.not(id: comment.id).where(created_at: ...at).exists?
   end
 
   def replying_on_own_breath?(post, comment)

@@ -11,6 +11,16 @@ class SeedsTest < ActiveSupport::TestCase
     @author = create_member("seed_author")
     @reader = create_member("seed_reader")
     @room = Room.create!(name: "Seeds Room #{SecureRandom.hex(2)}", description: "x", is_public: true)
+    # Old hands: their breaths here aren't first breaths, so a comment pays
+    # only what the rule under test says (first breaths: FirstBreathEngagementTest).
+    [ @author, @reader ].each { |member| old_hand!(member) }
+  end
+
+  def old_hand!(member)
+    Post.create!(user: member, room: @room, title: "Earlier #{member.username}", content: "An older breath",
+                 status: :published, moderation_status: :approved, published_at: 30.days.ago)
+    SeedEvent.where(user_id: member.id).delete_all
+    Seeds.recompute_totals!(member.id)
   end
 
   def breath(user = @author, **attrs)

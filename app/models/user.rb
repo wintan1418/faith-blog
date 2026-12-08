@@ -152,6 +152,12 @@ class User < ApplicationRecord
   # Members (the site health check's account never appears in member lists).
   scope :active, -> { where(active: true).where.not(email: SiteHealthCheck::EMAIL) }
   scope :verified, -> { where.not(verified_at: nil) }
+  # Told when someone posts for the first time, to say hello: every super
+  # admin, plus members who joined the welcome team (Settings → Notifications).
+  scope :welcome_team, -> { active.where("users.welcome_team OR users.role = ?", roles[:super_admin]) }
+
+  # Members with a few breaths behind them are asked to join the welcome team.
+  WELCOME_TEAM_INVITE_AFTER_BREATHS = 5
 
   # Member search. Usernames are public handles, so they always match; bio,
   # location and faith background only match on public profiles (a private

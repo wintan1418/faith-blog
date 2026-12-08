@@ -45,7 +45,8 @@ class Notification < ApplicationRecord
     live_event:             39,
     community_joined:       40,
     we_missed_you:          41,
-    friday_night_live:      42
+    friday_night_live:      42,
+    first_breath:           43
   }
 
   # Associations
@@ -64,7 +65,7 @@ class Notification < ApplicationRecord
     new_comment comment_reply new_follower mentioned post_liked comment_liked connection_request
     connection_accepted post_reshared direct_message breath_from_followee everyone_mention prayer_joined
     prayer_answered thread_new_voice community_breath community_prayer community_prayer_answered birthday skill_endorsed
-    series_new_part page_invite page_mentioned contact_shared community_joined
+    series_new_part page_invite page_mentioned contact_shared community_joined first_breath
   ].freeze
 
   before_create :conceal_anonymous_author
@@ -111,7 +112,8 @@ class Notification < ApplicationRecord
     rank_up: "sprout", series_new_part: "library", bible_reminder: "bookopen",
     page_invite: "building", page_new_follower: "userplus", page_verified: "badgecheck", page_mentioned: "megaphone",
     feedback_request: "chat", contact_shared: "mail", live_event: "megaphone",
-    community_joined: "userplus", we_missed_you: "sparkles", friday_night_live: "trophy"
+    community_joined: "userplus", we_missed_you: "sparkles", friday_night_live: "trophy",
+    first_breath: "sparkles"
   }.freeze
 
   def web_icon
@@ -191,6 +193,8 @@ class Notification < ApplicationRecord
       v[:notify_done, actor: notifiable.try(:user)&.display_name || "Someone", community: community_name_suffix] + e.(v[:notify_done_emoji])
     when :community_joined
       "#{actor&.display_name || 'Someone'} joined #{community_name_suffix}#{e.(" 👋")}"
+    when :first_breath
+      "#{actor&.display_name || 'Someone'} just posted for the first time. Say welcome#{e.(" 👋")}"
     when :content_removed
       if notifiable.is_a?(Page)
         "#{e.("🛡 ")}A picture on your page “#{notifiable.name}” was removed because it breaks our community guidelines. Please choose another."
@@ -250,7 +254,7 @@ class Notification < ApplicationRecord
       end
     when :badge_earned, :rank_up
       Rails.application.routes.url_helpers.user_path(user.username)
-    when :post_featured, :post_liked, :post_reshared, :mentioned, :breath_from_followee, :series_new_part, :everyone_mention, :prayer_joined, :prayer_answered, :post_blocked, :post_held_for_review, :post_moderation_approved, :comment_liked, :thread_new_voice
+    when :post_featured, :post_liked, :post_reshared, :mentioned, :breath_from_followee, :series_new_part, :everyone_mention, :prayer_joined, :prayer_answered, :post_blocked, :post_held_for_review, :post_moderation_approved, :comment_liked, :thread_new_voice, :first_breath
       post = underlying_post
       if post
         Rails.application.routes.url_helpers.post_path(post)
@@ -406,7 +410,7 @@ class Notification < ApplicationRecord
   def deliver_email_notification
     return unless user.email_notifications_enabled?
     return if direct_message? && !user.email_messages_enabled? # chat emails switched off on their own
-    return if birthday? || skill_endorsed? || app_update? || rank_up? || bible_reminder? || page_new_follower? || page_mentioned? || feedback_request? || contact_shared? || live_event? || we_missed_you? || friday_night_live? # a push and the alert are enough; no emails for these
+    return if birthday? || skill_endorsed? || app_update? || rank_up? || bible_reminder? || page_new_follower? || page_mentioned? || feedback_request? || contact_shared? || live_event? || we_missed_you? || friday_night_live? || first_breath? # a push and the alert are enough; no emails for these
     return if notifiable.is_a?(Message) && notifiable.quiet? # e.g. the welcome note, which has its own email
 
     NotificationMailer.with(notification: self).community_notification.deliver_later

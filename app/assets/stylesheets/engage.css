@@ -1,0 +1,142 @@
+/* Engagement: "Say hello to everyone", the welcome team card and
+   "Be the first to reply" (app/views/engage). */
+
+/* ── Say hello ── */
+.cj-feed-card.eng-hello { align-items: flex-start; }
+.eng-hello-ico { font-size: 1.25rem; }
+.eng-hello-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.65rem;
+}
+html .eng-hello-go {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 0.95rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--fc-fill);
+  color: var(--fc-on-fill);
+  font-size: 0.86rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+html .eng-hello-go:hover { background: var(--fc-fill-hover); }
+html .eng-hello-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 0.8rem;
+  border: 1px solid var(--fc-line);
+  border-radius: 999px;
+  background: var(--fc-card);
+  color: var(--fc-ink);
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+html .eng-hello-chip:hover { background: var(--fc-surface-3); }
+
+/* ── Welcome team ── */
+.eng-team-form { flex: none; margin: 0; }
+html .cj-feed-card .eng-team-go { border: 0; cursor: pointer; }
+
+/* ── First breath chip on a card ── */
+.eg-post-flag.is-first { color: var(--fc-accent); }
+
+/* ── Be the first to reply ── */
+.eng-wait {
+  margin: 0.25rem 0 1rem;
+  padding: 0.85rem 0 0.9rem;
+  border-top: 1px solid var(--fc-line);
+  border-bottom: 1px solid var(--fc-line);
+  min-width: 0;
+}
+.eng-wait-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0 0.25rem 0.6rem;
+}
+.eng-wait-title { margin: 0; color: var(--fc-ink); font-size: 0.98rem; font-weight: 800; }
+.eng-wait-sub { color: var(--fc-accent); font-size: 0.78rem; font-weight: 700; white-space: nowrap; }
+.eng-wait-row {
+  display: flex;
+  gap: 0.6rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  padding: 0 0.25rem 0.25rem;
+  scrollbar-width: none;
+}
+.eng-wait-row::-webkit-scrollbar { display: none; }
+.eng-wait-item {
+  flex: 0 0 min(15.5rem, 78%);
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  min-width: 0;
+  padding: 0.75rem;
+  border: 1px solid var(--fc-line);
+  border-radius: var(--fc-radius);
+  background: var(--fc-card);
+  scroll-snap-align: start;
+}
+.eng-wait-who { display: flex; align-items: center; gap: 0.45rem; min-width: 0; }
+.eng-wait-avatar {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: var(--fc-accent-soft);
+  color: var(--fc-accent);
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+.eng-wait-name {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--fc-ink);
+  font-size: 0.86rem;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.eng-wait-first {
+  flex: none;
+  margin-left: auto;
+  color: var(--fc-accent);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+.eng-wait-text {
+  margin: 0;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  color: var(--fc-muted);
+  font-size: 0.84rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+html .eng-wait-reply {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  margin-top: auto;
+  padding: 0 0.85rem;
+  border-radius: 999px;
+  background: var(--fc-accent-soft);
+  color: var(--fc-accent);
+  font-size: 0.82rem;
+  font-weight: 800;
+  text-decoration: none;
+}
+html .eng-wait-reply:hover { background: var(--fc-fill); color: var(--fc-on-fill); }

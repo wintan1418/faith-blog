@@ -358,6 +358,7 @@ Rails.application.routes.draw do
       get :delete # confirmation screen before destroy
     end
     resource :notifications, only: [ :edit, :update ]
+    resource :welcome_team, only: :update # join or leave the welcome team (first-breath alerts)
     resource :privacy, only: [ :edit, :update ] do
       post :dismiss_contact_notice
     end

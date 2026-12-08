@@ -20,6 +20,7 @@ module Settings
       update_feedback_surveys if params.key?(:feedback_surveys)
       toggle_card(WinBack::OPT_OUT_KEY, params[:we_missed_you]) if params.key?(:we_missed_you)
       toggle_card(FridayNightLive::OPT_OUT_KEY, params[:friday_night_live]) if params.key?(:friday_night_live)
+      current_user.update(welcome_team: params[:welcome_team] == "1") if params.key?(:welcome_team)
 
       current_user.room_memberships.find_each do |membership|
         membership.update(notifications_enabled: enabled_ids.include?(membership.id))

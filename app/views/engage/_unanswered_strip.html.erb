@@ -1,0 +1,30 @@
+<%# Feed: "Be the first to reply", breaths that have waited 2h+ with no answer (UnansweredBreaths). %>
+<section class="eng-wait" aria-labelledby="eng-wait-title">
+  <div class="eng-wait-head">
+    <h2 class="eng-wait-title" id="eng-wait-title">Be the first to reply 💬</h2>
+    <span class="eng-wait-sub">+<%= Seeds::RULES["first_reply"][:points] %> seeds</span>
+  </div>
+  <div class="eng-wait-row">
+    <% posts.each do |post| %>
+      <% excerpt = (post.display_title || post.content&.to_plain_text).to_s.squish %>
+      <article class="eng-wait-item">
+        <div class="eng-wait-who">
+          <% if post.anonymous? %>
+            <span class="eng-wait-avatar"><%= render_icon("users", classes: "h-4 w-4") %></span>
+            <span class="eng-wait-name">Anonymous</span>
+          <% else %>
+            <% if post.user.profile&.avatar&.attached? %>
+              <%= image_tag avatar_src(post.user.profile), class: "eng-wait-avatar object-cover", alt: "", loading: "lazy", decoding: "async" %>
+            <% else %>
+              <span class="eng-wait-avatar" style="<%= avatar_tint_style(post.user.username) %>"><%= post.user.username.first.upcase %></span>
+            <% end %>
+            <span class="eng-wait-name"><%= post.user.display_name %></span>
+          <% end %>
+          <% if post.first_breath? %><span class="eng-wait-first" title="Their first breath">👋 First</span><% end %>
+        </div>
+        <p class="eng-wait-text"><%= excerpt.truncate(90).presence || "Shared a photo" %></p>
+        <%= link_to "Reply", post_path(post, anchor: "comment_form"), class: "eng-wait-reply", data: { turbo_frame: "_top" } %>
+      </article>
+    <% end %>
+  </div>
+</section>

@@ -97,6 +97,15 @@
 
           <label class="mystic-panel flex items-center justify-between gap-4 p-4">
             <span>
+              <span class="block font-bold text-faith-dark">Welcome team</span>
+              <span class="text-sm text-faith-muted">Get a heads-up when someone posts for the first time, so you can be the first to say hello.<%= " As an admin, you're always on it." if current_user.super_admin? %></span>
+            </span>
+            <%= hidden_field_tag "welcome_team", "0", id: nil %>
+            <%= check_box_tag "welcome_team", "1", current_user.welcome_team? || current_user.super_admin?, disabled: current_user.super_admin?, class: "h-4 w-4 rounded border-faith-green/20 text-faith-green focus:ring-faith-green" %>
+          </label>
+
+          <label class="mystic-panel flex items-center justify-between gap-4 p-4">
+            <span>
               <span class="block font-bold text-faith-dark">Feedback surveys</span>
               <span class="text-sm text-faith-muted">Now and then, a 30-second question about how Brethreign is working for you.</span>
             </span>

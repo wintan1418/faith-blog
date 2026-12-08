@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_08_170000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_08_180000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -1162,6 +1162,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_170000) do
     t.bigint "page_id"
     t.jsonb "reading_share"
     t.boolean "long_form", default: false, null: false
+    t.boolean "first_breath", default: false, null: false
     t.index "\"left\"(search_title, 512)", name: "index_posts_search_title_exact", where: "((status = 1) AND (moderation_status = 0))"
     t.index ["featured"], name: "index_posts_on_featured"
     t.index ["kind"], name: "index_posts_on_kind"
@@ -1715,6 +1716,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_170000) do
     t.datetime "sessions_reset_at"
     t.boolean "contact_privacy_notice_pending", default: false, null: false
     t.boolean "email_messages_enabled", default: true, null: false
+    t.boolean "welcome_team", default: false, null: false
     t.index ["accent_color"], name: "index_users_on_accent_color"
     t.index ["android_app_version"], name: "index_users_on_android_app_version"
     t.index ["confirmation_token"], name: "index_users_on_confirmation_token", unique: true

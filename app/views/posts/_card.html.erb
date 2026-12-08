@@ -78,6 +78,9 @@
           <%= link_to post.room.name, room_path(post.room), class: "eg-post-room eg-sub-item" %>
         <% end %>
         <span class="fc-breath-time eg-sub-item" title="<%= posted_at.strftime("%A, %b %-d %Y · %-l:%M %p") %>"><%= time_ago_in_words(posted_at) %> ago</span>
+        <% if post.first_breath? && !post.anonymous? %>
+          <span class="eg-post-flag is-first eg-sub-item" title="Their first breath on Brethreign">👋 First breath</span>
+        <% end %>
         <% if local_assigns[:fresh] %>
           <span class="fc-new-dot" title="Posted since your last visit"><span aria-hidden="true"></span>New</span>
         <% end %>
