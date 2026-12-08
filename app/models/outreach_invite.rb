@@ -10,6 +10,9 @@ class OutreachInvite < ApplicationRecord
 
   enum :kind, { church: 0, organisation: 1, campus: 2, workplace: 3, other: 4 }, prefix: :kind, validate: true
   enum :status, { draft: 0, queued: 1, sent: 2, failed: 3 }, validate: true
+  # email: written and sent from the admin. link: a tracked start link the
+  # founder copies or shares himself (WhatsApp, LinkedIn, in person).
+  enum :channel, { email: 0, link: 1 }, prefix: :by, validate: true
 
   belongs_to :sent_by, class_name: "User", optional: true
   belongs_to :community, optional: true
@@ -19,22 +22,63 @@ class OutreachInvite < ApplicationRecord
 
   validates :organisation_name, presence: true, length: { maximum: 150 }
   validates :contact_name, length: { maximum: 120 }
-  validates :email, presence: true, length: { maximum: 254 }, format: { with: URI::MailTo::EMAIL_REGEXP }
-  validates :subject, presence: true, length: { maximum: 200 }
-  validates :body, presence: true, length: { maximum: 10_000 }
+  validates :email, presence: true, length: { maximum: 254 }, format: { with: URI::MailTo::EMAIL_REGEXP }, if: :by_email?
+  validates :email, length: { maximum: 254 }, format: { with: URI::MailTo::EMAIL_REGEXP }, allow_blank: true, if: :by_link?
+  validates :subject, presence: true, length: { maximum: 200 }, if: :by_email?
+  validates :body, presence: true, length: { maximum: 10_000 }, if: :by_email?
   validates :token, presence: true, uniqueness: true
 
   scope :recent, -> { order(created_at: :desc) }
+  scope :listed, -> { where(founder_link: false) }
+
+  # The admin's own reusable link (one each), made the first time it's needed.
+  def self.founder_link_for(admin)
+    find_or_create_by!(sent_by: admin, founder_link: true) do |invite|
+      invite.channel = :link
+      invite.kind = :other
+      invite.organisation_name = "Shared link (#{admin.display_name})"
+      invite.status = :sent
+      invite.sent_at = Time.current
+    end
+  rescue ActiveRecord::RecordNotUnique
+    find_by!(sent_by: admin, founder_link: true)
+  end
+
+  # Ready-to-paste messages with this invite's tracked link filled in.
+  def share_text(host: default_host)
+    hello = contact_name.present? ? "Hello #{contact_name}" : "Hello"
+    group = organisation_name.present? && !founder_link? ? organisation_name : "church, organisation or team"
+    <<~TEXT.strip
+      #{hello}, I'm Juwon, founder of Brethreign 👋
+
+      Brethreign is a kind social and professional network: people share updates, build professional profiles, find jobs and learn free tech skills, in a safe space where faith is welcome. #{reach_line}
+
+      We've just launched Communities: a free, private space for your #{group}, with one invite link. Your people sign up and land straight inside, already members. You also get ready-made invite messages and a printable QR poster.
+
+      Would you like to start one? It takes a minute:
+      👉 #{start_url(host: host)}
+    TEXT
+  end
+
+  def linkedin_text(host: default_host)
+    hi = contact_name.present? ? "Hi #{contact_name}" : "Hi"
+    who = organisation_name.present? && !founder_link? ? organisation_name : "your organisation"
+    "#{hi}, I'm building Brethreign, a social + professional network for kind conversations about work, life and faith. " \
+      "We've just launched free private Communities: one invite link brings your whole team, church or organisation in, with an invite kit and QR poster ready. " \
+      "Would #{who} like one? You can start in a minute: #{start_url(host: host)}"
+  end
 
   def opted_out? = OutreachOptOut.opted_out?(email)
 
   # Another invite to this address went out in the last 30 days.
   def recently_sent_elsewhere?
-    self.class.where("lower(email) = ?", email.to_s.downcase).where.not(id: id)
+    return false if email.blank?
+
+    self.class.by_email.where("lower(email) = ?", email.to_s.downcase).where.not(id: id)
         .where(status: %i[queued sent]).where(sent_at: RESEND_AFTER.ago..).exists?
   end
 
-  def sendable? = draft? || failed?
+  def sendable? = by_email? && (draft? || failed?)
 
   def start_url(host: default_host) = Rails.application.routes.url_helpers.outreach_start_url(token: token, host: host)
   def opt_out_url(host: default_host) = Rails.application.routes.url_helpers.outreach_opt_out_url(token: token, host: host)
@@ -46,8 +90,10 @@ class OutreachInvite < ApplicationRecord
   # [Organisation] are filled in live as the admin types (and stay editable).
   def self.template_subject = "A free private community for [Organisation] on Brethreign"
 
+  def self.reach_numbers = (LandingNumbers.current rescue LandingNumbers.new)
+
   def self.template_body
-    numbers = (LandingNumbers.current rescue LandingNumbers.new)
+    numbers = reach_numbers
     reach = numbers.any? ? "Today we have #{numbers.members} members in #{numbers.countries} countries, on the web, iPhone and Android." : "We're on the web, iPhone and Android."
     <<~TEXT
       Dear [Name],
@@ -74,15 +120,20 @@ class OutreachInvite < ApplicationRecord
   end
 
   def self.with_template(sent_by:)
-    new(sent_by: sent_by, kind: :church, subject: template_subject, body: template_body)
+    new(sent_by: sent_by, kind: :church, channel: :email, subject: template_subject, body: template_body)
   end
 
   private
 
+  def reach_line
+    numbers = self.class.reach_numbers
+    numbers.any? ? "#{numbers.members} members in #{numbers.countries} countries and growing." : "Free on the web, iPhone and Android."
+  end
+
   def default_host = Rails.application.config.action_mailer.default_url_options&.dig(:host) || "brethreign.com"
 
   def normalize
-    self.email = email.to_s.strip.downcase
+    self.email = email.to_s.strip.downcase.presence
     self.organisation_name = organisation_name.to_s.strip
     self.contact_name = contact_name.to_s.strip.presence
   end

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_08_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_08_130000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -962,10 +962,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_120000) do
   create_table "outreach_invites", force: :cascade do |t|
     t.string "organisation_name", null: false
     t.string "contact_name"
-    t.string "email", null: false
+    t.string "email"
     t.integer "kind", default: 0, null: false
-    t.string "subject", null: false
-    t.text "body", null: false
+    t.string "subject"
+    t.text "body"
     t.integer "status", default: 0, null: false
     t.string "token", null: false
     t.bigint "sent_by_id"
@@ -975,8 +975,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_120000) do
     t.string "failure"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "channel", default: 0, null: false
+    t.boolean "founder_link", default: false, null: false
+    t.integer "communities_count", default: 0, null: false
     t.index "lower((email)::text)", name: "index_outreach_invites_on_lower_email"
     t.index ["community_id"], name: "index_outreach_invites_on_community_id"
+    t.index ["sent_by_id", "founder_link"], name: "index_outreach_invites_one_founder_link", unique: true, where: "founder_link"
     t.index ["sent_by_id"], name: "index_outreach_invites_on_sent_by_id"
     t.index ["token"], name: "index_outreach_invites_on_token", unique: true
   end

@@ -132,4 +132,61 @@ class AdminOutreachTest < ActionDispatch::IntegrationTest
     get outreach_start_path(token: "nope")
     assert_redirected_to communities_path
   end
+
+  test "super admins get the share panel with their own tracked link; plain admins don't" do
+    boss = create_member("outreach_boss", role: :super_admin)
+    sign_in boss
+    get admin_outreach_invites_path
+    link = OutreachInvite.find_by!(sent_by: boss, founder_link: true)
+    assert link.by_link?
+    assert_select "section.outreach-panel", text: /Invite an organisation/
+    assert_select ".outreach-link", text: link.start_url
+    assert_select "a.outreach-wa[href*=?]", ERB::Util.url_encode(link.start_url)
+    assert_select "[data-outreach-share-text-value*=?]", "/start/#{link.token}"
+    assert_select "a[href='/outreach/bring-your-community.jpg'][download]"
+    get admin_outreach_invites_path # reused, not duplicated
+    assert_equal 1, OutreachInvite.where(sent_by: boss, founder_link: true).count
+
+    sign_in @admin
+    get admin_outreach_invites_path
+    assert_select "section.outreach-panel", count: 0
+    post create_link_admin_outreach_invites_path, params: { outreach_invite: { organisation_name: "Nope" } }
+    assert_not OutreachInvite.exists?(organisation_name: "Nope")
+  end
+
+  test "a link for one organisation is tracked, listed and has its own share buttons" do
+    boss = create_member("outreach_linker", role: :super_admin)
+    sign_in boss
+    post create_link_admin_outreach_invites_path, params: { outreach_invite: { organisation_name: "Northvale Logistics", contact_name: "Mrs Johnson", kind: "workplace" } }
+    link = OutreachInvite.find_by!(organisation_name: "Northvale Logistics")
+    assert link.by_link?
+    assert_nil link.email
+    assert_redirected_to admin_outreach_invites_path(made: link.id, anchor: "made-link")
+    follow_redirect!
+    assert_select "#made-link", text: /Northvale Logistics/
+    assert_select "#made-link [data-outreach-share-text-value*=?]", "Hello Mrs Johnson"
+    assert_includes link.share_text, link.start_url
+    assert_includes link.share_text, "Northvale Logistics"
+    assert_includes link.linkedin_text, link.start_url
+    assert_select ".fc-cms-row", text: /Northvale Logistics.*Shared link/m
+  end
+
+  test "communities started from the founder's reusable link are all counted" do
+    boss = create_member("outreach_counter", role: :super_admin)
+    link = OutreachInvite.founder_link_for(boss)
+    sign_in @member
+    get outreach_start_path(token: link.token)
+    post communities_path, params: { community: { name: "First From Link", kind: "group" } }
+    other = create_member("outreach_second")
+    sign_in other
+    get outreach_start_path(token: link.token)
+    post communities_path, params: { community: { name: "Second From Link", kind: "friends" } }
+    link.reload
+    assert_equal 2, link.communities_count
+    assert_equal Community.find_by!(name: "First From Link").id, link.community_id
+
+    sign_in boss
+    get admin_outreach_invites_path
+    assert_select ".outreach-count b", text: "2"
+  end
 end

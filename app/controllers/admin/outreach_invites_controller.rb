@@ -5,13 +5,29 @@
 # and the same address can't be emailed twice in 30 days without saying so.
 class Admin::OutreachInvitesController < ApplicationController
   before_action :authenticate_admin!
+  before_action :authenticate_super_admin!, only: :create_link
   before_action :set_invite, only: %i[show edit update destroy send_now]
   member_rate_limit to: 30, within: 1.hour, only: :send_now, name: "outreach-send",
                     message: "That's 30 invitations this hour. Please wait a little before sending more."
   layout "admin"
 
   def index
-    @invites = OutreachInvite.includes(:community, :sent_by).recent.limit(200)
+    @invites = OutreachInvite.listed.includes(:community, :sent_by).recent.limit(200)
+    @founder_link = OutreachInvite.founder_link_for(current_user) if current_user.super_admin?
+    @host = Rails.application.config.action_mailer.default_url_options&.dig(:host) || "brethreign.com"
+  end
+
+  # "Make a link for one organisation": a tracked start link to copy or share
+  # (no email). It shows straight away with its own share buttons.
+  def create_link
+    link = OutreachInvite.new(params.expect(outreach_invite: %i[organisation_name contact_name kind])
+                                     .merge(sent_by: current_user, channel: :link, status: :sent, sent_at: Time.current))
+    link.kind = :organisation if link.kind.blank?
+    if link.save
+      redirect_to admin_outreach_invites_path(made: link.id, anchor: "made-link"), notice: "Link ready for #{link.organisation_name}."
+    else
+      redirect_to admin_outreach_invites_path, alert: link.errors.full_messages.to_sentence
+    end
   end
 
   def new
