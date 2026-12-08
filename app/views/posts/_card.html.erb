@@ -44,7 +44,7 @@
         <span class="eg-avatar"><%= render_icon("users", classes: "h-5 w-5") %></span>
       <% elsif post.user.profile&.avatar&.attached? %>
         <%= link_to user_path(post.user.username), tabindex: -1, aria: { hidden: true } do %>
-          <%= image_tag avatar_src(post.user.profile), class: "eg-avatar object-cover", alt: "" %>
+          <%= image_tag avatar_src(post.user.profile), class: "eg-avatar object-cover", alt: "", loading: "lazy", decoding: "async" %>
         <% end %>
       <% else %>
         <%= link_to user_path(post.user.username), class: "eg-avatar", style: avatar_tint_style(post.user.username), tabindex: -1, aria: { hidden: true } do %>
@@ -152,7 +152,7 @@
       %>
       <div class="<%= grid_class %>" data-controller="lightbox">
         <% imgs.each do |img| %>
-          <%= image_tag photo_src(img), class: "fc-breath-media-image", alt: post.title, loading: "lazy" %>
+          <%= image_tag photo_src(img), class: "fc-breath-media-image", alt: post.title, loading: "lazy", decoding: "async" %>
         <% end %>
       </div>
     <% end %>

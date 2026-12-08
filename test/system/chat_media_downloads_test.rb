@@ -94,7 +94,7 @@ class ChatMediaDownloadsTest < ApplicationSystemTestCase
     # Choosing from the full picker reacts too.
     page.execute_script(<<~JS)
       document.querySelector("##{dom_id(@mine)} emoji-picker")
-        .dispatchEvent(new CustomEvent("emoji-click", { detail: { unicode: "🔥" } }))
+        .dispatchEvent(new CustomEvent("emoji-click", { detail: { unicode: "🔥" }, bubbles: true, composed: true }))
     JS
     assert_selector "##{dom_id(@mine)} .msg-reactions .msg-reaction", text: "🔥"
   end

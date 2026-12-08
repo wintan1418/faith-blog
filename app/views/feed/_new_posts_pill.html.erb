@@ -6,7 +6,7 @@
       <span class="fc-pill-faces" aria-hidden="true">
         <% authors.each do |author| %>
           <% if author.profile&.avatar&.attached? %>
-            <%= image_tag avatar_src(author.profile, 48), class: "fc-pill-face", alt: "" %>
+            <%= image_tag avatar_src(author.profile, 48), class: "fc-pill-face", alt: "", loading: "lazy", decoding: "async" %>
           <% else %>
             <span class="fc-pill-face is-initial" style="<%= avatar_tint_style(author.username) %>"><%= author.username.first.upcase %></span>
           <% end %>

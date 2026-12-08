@@ -252,7 +252,7 @@
                       title="More reactions" aria-label="More reactions"><%= render_icon("plus", classes: "h-4 w-4") %></button>
             </div>
             <div class="fc-reaction-picker hidden" data-emoji-reactions-target="picker">
-              <emoji-picker style="width: 300px; height: 340px;"></emoji-picker>
+              <%= lazy_emoji_picker(style: "width: 300px; height: 340px;") %>
             </div>
           </div>
         <% end %>

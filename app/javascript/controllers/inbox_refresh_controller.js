@@ -6,10 +6,13 @@ import { Controller } from "@hotwired/stimulus"
 // When the phone puts the app in the background that connection drops, so a
 // message that arrives meanwhile (the one you got a push for) never reaches the
 // list, and the chat was missing until a manual refresh. So: when the inbox
-// comes back into view, the connection comes back, or every 30s while it's on
-// screen, fetch the list again and swap in the fresh rows.
+// comes back into view or the connection comes back, fetch the list again and
+// swap in the fresh rows. While the live connection is up, new messages arrive
+// over it, so the timed check is a slow safety net (every 2 min); only while
+// it's down does it check every 30s. (Every 30s regardless re-downloaded the
+// whole inbox page on every phone, in every open inbox tab, all day.)
 export default class extends Controller {
-  static values = { every: { type: Number, default: 30000 } }
+  static values = { every: { type: Number, default: 30000 }, everyLive: { type: Number, default: 120000 } }
 
   connect() {
     this.hiddenAt = null
@@ -24,7 +27,7 @@ export default class extends Controller {
     window.addEventListener("pageshow", this.onPageShow)
 
     // The live stream reconnecting means we may have missed broadcasts.
-    const source = this.element.parentElement?.querySelector("turbo-cable-stream-source")
+    const source = this.source = this.element.parentElement?.querySelector("turbo-cable-stream-source")
     if (source) {
       let wasConnected = source.hasAttribute("connected")
       let dropped = false // the first connection after page load isn't a reconnect
@@ -42,7 +45,12 @@ export default class extends Controller {
     this.listObserver = new MutationObserver(() => { if (!this.swapping) this.liveChangedAt = Date.now() })
     this.listObserver.observe(this.element, { childList: true })
 
-    this.timer = setInterval(() => { if (!document.hidden) this.refresh() }, this.everyValue)
+    this.lastAt = Date.now() // the page itself is fresh
+    this.timer = setInterval(() => {
+      if (document.hidden) return
+      const live = this.source?.hasAttribute("connected")
+      if (Date.now() - (this.lastAt || 0) >= (live ? this.everyLiveValue : this.everyValue) - 500) this.refresh()
+    }, this.everyValue)
   }
 
   disconnect() {

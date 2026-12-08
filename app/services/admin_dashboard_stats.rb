@@ -349,4 +349,19 @@ class AdminDashboardStats
   rescue URI::InvalidURIError
     url.to_s.split("?").first
   end
+
+  # The traffic numbers scan every visit and page view (150k+ rows), which
+  # made Admin → Dashboard take ~2.6s to open. They describe days and weeks,
+  # so they're kept for 5 minutes per period; "online now" and the member
+  # lists stay live.
+  CACHED_FOR = 5.minutes
+  module CachedSections
+    %i[member_countries all_time kpis visitors_by_day page_views_by_day page_views
+       sources landing_pages top_pages countries devices].each do |name|
+      define_method(name) do |*args|
+        Rails.cache.fetch([ "admin-dashboard/v1", name, days, *args ], expires_in: CACHED_FOR) { super(*args) }
+      end
+    end
+  end
+  prepend CachedSections
 end
