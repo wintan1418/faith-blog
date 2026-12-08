@@ -13,6 +13,9 @@ class SeedsToastTest < ApplicationSystemTestCase
                                            tour_completed_at: Time.current, onboarding_dismissed_at: Time.current)
     author = create_member("seed_post_author")
     room = Room.create!(name: "Seed Room", description: "x", room_type: :general, is_public: true)
+    # Not the author's first breath (a comment there pays a welcome bonus too).
+    Post.create!(user: author, room: room, title: "An older breath", content: "Earlier",
+                 status: :published, moderation_status: :approved, published_at: 30.days.ago)
     @post = Post.create!(user: author, room: room, title: "Pray with me", content: "Grace and peace",
                          status: :published, moderation_status: :approved)
     login_as @member, scope: :user
