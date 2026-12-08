@@ -265,4 +265,37 @@ class StatusesSystemTest < ApplicationSystemTestCase
     no_sideways_scroll!
     shot("viewer-song.png")
   end
+
+  test "dark mode: the emoji button, music sheet, song field and song card stay readable" do
+    @author.statuses.create!(kind: :text, body: "On repeat", background: "night", song_url: "https://open.spotify.com/track/7",
+                             song_title: "Way Maker", song_artist: "Sinach")
+    phone
+    login_as @author, scope: :user
+    visit new_status_path
+    dark = "document.documentElement.classList.add('theme-dark'); document.body.classList.add('theme-dark')"
+    page.execute_script(dark)
+    style = ->(sel) { page.evaluate_script("(() => { const s = getComputedStyle(document.querySelector(#{sel.to_json})); return [s.color, s.backgroundColor] })()") }
+    contrast = lambda do |(fg, bg)|
+      lum = ->(c) { r, g, b = c.scan(/[\d.]+/).first(3).map { |v| v.to_f / 255 }.map { |v| v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055)**2.4 }; 0.2126 * r + 0.7152 * g + 0.0722 * b }
+      a, b = [ lum.(fg), lum.(bg) ].sort.reverse
+      (a + 0.05) / (b + 0.05)
+    end
+
+    press "[data-testid=status-music]"
+    find("[data-testid=status-music-song-tab]").click
+    field = find("[data-testid=status-song-input]")
+    field.click
+    field.fill_in(with: "https://open.spotify.com/track/7")
+    assert_operator contrast.(style.("[data-testid=status-song-input]")), :>=, 4.5, "song link field"
+    assert_operator contrast.([ style.(".st-music-card strong").first, style.("dialog.st-music-sheet").last ]), :>=, 4.5, "sheet title"
+    find("[role=tab][data-music-tab=library]").click
+    assert_operator contrast.([ style.(".st-track-title").first, style.(".st-track").last ]), :>=, 4.5, "track names"
+    shot("composer-music-dark.png")
+    find("button[aria-label=Done]").click
+
+    visit status_viewer_path(@author.username)
+    page.execute_script(dark)
+    assert_operator contrast.([ style.(".st-v-song strong").first, "rgb(240, 240, 240)" ]), :>=, 4.5, "song card title"
+    shot("viewer-song-dark.png")
+  end
 end
