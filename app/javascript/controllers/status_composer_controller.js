@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
+import { materializeEmojiPicker } from "../lazy_libs"
 
 // New status: a text card (background, font, ready-made cards) or a photo.
 // Photos are made ready in the browser before upload: turned upright, scaled
@@ -10,7 +11,9 @@ const QUALITY = 0.85
 
 export default class extends Controller {
   static targets = [ "form", "kind", "card", "tab", "textPanel", "photoPanel", "preview", "text", "count",
-                     "file", "photo", "dropEmpty", "photoNote", "caption", "audience", "community", "submit", "drop" ]
+                     "file", "photo", "dropEmpty", "photoNote", "caption", "audience", "community", "submit", "drop",
+                     "emojiButton", "emojiPop", "trackKey", "trackStart", "songUrl", "musicLabel", "musicClear", "musicSheet",
+                     "musicTab", "musicPanel", "startBox", "startLabel", "startRange", "songInput", "songNote" ]
   static values = { kind: String, backgrounds: Object }
 
   connect() {
@@ -146,11 +149,128 @@ export default class extends Controller {
       this.textTarget.focus()
       return
     }
+    this.stopPreview()
     this.submitTarget.disabled = true
     this.submitTarget.textContent = "Sharing…"
   }
 
+  // ── Emoji (the shared picker; its emoji data loads only when first opened) ──
+
+  toggleEmoji(event) {
+    event.preventDefault()
+    const open = this.emojiPopTarget.hidden
+    if (open) {
+      const picker = materializeEmojiPicker(this.emojiPopTarget)
+      if (picker && !picker.dataset.wired) {
+        picker.dataset.wired = "1"
+        picker.addEventListener("emoji-click", (e) => this.insertEmoji(e.detail.unicode))
+      }
+      this.caret = [ this.textTarget.selectionStart, this.textTarget.selectionEnd ]
+    }
+    this.emojiPopTarget.hidden = !open
+    this.emojiButtonTarget.setAttribute("aria-expanded", String(open))
+  }
+
+  insertEmoji(emoji) {
+    if (!emoji) return
+    const field = this.textTarget
+    const [ start, end ] = this.caret || [ field.selectionStart ?? field.value.length, field.selectionEnd ?? field.value.length ]
+    const next = field.value.slice(0, start) + emoji + field.value.slice(end)
+    if (next.length > field.maxLength) return
+    field.value = next
+    const at = start + emoji.length
+    this.caret = [ at, at ]
+    field.setSelectionRange(at, at)
+    this.typed()
+  }
+
+  // ── Music ──
+
+  openMusic() {
+    if (typeof this.musicSheetTarget.showModal === "function") this.musicSheetTarget.showModal()
+    else this.musicSheetTarget.setAttribute("open", "")
+  }
+
+  closeMusic() {
+    this.stopPreview()
+    if (this.songInputTarget.value.trim() && !this.trackKeyTarget.value) this.useSong()
+    if (typeof this.musicSheetTarget.close === "function") this.musicSheetTarget.close()
+    else this.musicSheetTarget.removeAttribute("open")
+  }
+
+  musicTab(event) {
+    const tab = event.currentTarget.dataset.musicTab
+    this.musicTabTargets.forEach(t => t.setAttribute("aria-selected", String(t.dataset.musicTab === tab)))
+    this.musicPanelTargets.forEach(p => { p.hidden = p.dataset.musicPanel !== tab })
+  }
+
+  pickTrack(event) {
+    const btn = event.currentTarget
+    const same = this.trackKeyTarget.value === btn.dataset.key
+    this.trackKeyTarget.value = btn.dataset.key
+    this.songUrlTarget.value = ""
+    this.songInputTarget.value = ""
+    this.element.querySelectorAll(".st-track").forEach(b => b.setAttribute("aria-pressed", String(b === btn)))
+    this.startBoxTarget.hidden = false
+    this.startRangeTarget.max = Math.max(0, Math.floor(Number(btn.dataset.seconds) - 15))
+    if (!same) { this.startRangeTarget.value = 0; this.startChanged() }
+    this.musicLabelTarget.textContent = `♪ ${btn.dataset.title}`
+    this.musicClearTarget.hidden = false
+    this.preview(btn.dataset.url)
+  }
+
+  startChanged() {
+    const at = Number(this.startRangeTarget.value) || 0
+    this.trackStartTarget.value = at
+    this.startLabelTarget.textContent = `${at}s`
+    if (this.audio) { this.audio.currentTime = at }
+  }
+
+  preview(url) {
+    this.stopPreview()
+    this.audio = new Audio(url)
+    this.audio.loop = true
+    this.audio.currentTime = Number(this.trackStartTarget.value) || 0
+    this.audio.play().catch(() => {})
+  }
+
+  stopPreview() {
+    if (!this.audio) return
+    this.audio.pause()
+    this.audio = null
+  }
+
+  songTyped() {
+    const value = this.songInputTarget.value.trim()
+    const ok = !value || /^https:\/\/(open\.spotify\.com|music\.apple\.com|(www\.|m\.|music\.)?youtube\.com|youtu\.be|(www\.)?audiomack\.com)\//i.test(value)
+    this.songNoteTarget.textContent = ok ? "" : "Use a Spotify, Apple Music, YouTube or Audiomack link."
+    if (ok && value) this.useSong()
+  }
+
+  useSong() {
+    const value = this.songInputTarget.value.trim()
+    this.songUrlTarget.value = value
+    this.trackKeyTarget.value = ""
+    this.startBoxTarget.hidden = true
+    this.element.querySelectorAll(".st-track").forEach(b => b.setAttribute("aria-pressed", "false"))
+    this.musicLabelTarget.textContent = value ? "♪ Song link added" : "Add music"
+    this.musicClearTarget.hidden = !value
+  }
+
+  clearMusic() {
+    this.stopPreview()
+    this.trackKeyTarget.value = ""
+    this.trackStartTarget.value = 0
+    this.songUrlTarget.value = ""
+    this.songInputTarget.value = ""
+    this.startBoxTarget.hidden = true
+    this.element.querySelectorAll(".st-track").forEach(b => b.setAttribute("aria-pressed", "false"))
+    this.musicLabelTarget.textContent = "Add music"
+    this.musicClearTarget.hidden = true
+  }
+
   disconnect() {
+    this.stopPreview()
     if (this.previewUrl) URL.revokeObjectURL(this.previewUrl)
   }
 }

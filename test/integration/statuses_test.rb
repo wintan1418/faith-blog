@@ -235,4 +235,59 @@ class StatusesTest < ActionDispatch::IntegrationTest
     patch status_settings_path, params: { status_replies_allowed: "0" }
     refute @author.reload.status_replies_allowed?
   end
+
+  test "a soundtrack and start point are saved and reach the viewer" do
+    sign_in @author
+    get new_status_path
+    assert_select "button[data-testid=status-track-worship-holy-ground]"
+    assert_select ".st-emoji-pop template[data-emoji-picker-template]", 1 # the emoji picker isn't built until opened
+    post statuses_path, params: { status: { kind: "text", body: "Peace 🕊️", background: "evergreen", audience: "followers",
+                                            soundtrack_key: "worship-holy-ground", soundtrack_start: "12" } }
+    s = @author.statuses.last
+    assert_equal [ "worship-holy-ground", 12, "Peace 🕊️" ], [ s.soundtrack_key, s.soundtrack_start, s.body ]
+
+    get status_viewer_path(@author.username)
+    payload = JSON.parse(Nokogiri::HTML(response.body).at("script[data-status-viewer-target=data]").text)
+    status = payload["authors"].first["statuses"].first
+    assert_equal "/status-tracks/worship-holy-ground.mp3", status["track"]["url"]
+    assert_equal 12, status["trackStart"]
+  end
+
+  test "unknown soundtracks are refused" do
+    sign_in @author
+    post statuses_path, params: { status: { kind: "text", body: "Hi", background: "mint", audience: "followers", soundtrack_key: "../../etc/passwd" } }
+    assert_response :unprocessable_entity
+  end
+
+  test "a song link becomes a Now listening card; other hosts are refused" do
+    sign_in @author
+    SongLink.stub(:get, ->(*) { { title: "Way Maker", author_name: "Sinach" }.to_json }) do
+      Rails.cache.clear
+      post statuses_path, params: { status: { kind: "text", body: "On repeat", background: "night", audience: "followers",
+                                              song_url: "https://open.spotify.com/track/7" } }
+    end
+    s = @author.statuses.last
+    assert_equal [ "Way Maker", "Sinach" ], [ s.song_title, s.song_artist ]
+    get status_viewer_path(@author.username)
+    song = JSON.parse(Nokogiri::HTML(response.body).at("script[data-status-viewer-target=data]").text)["authors"].first["statuses"].first["song"]
+    assert_equal({ "url" => "https://open.spotify.com/track/7", "title" => "Way Maker", "artist" => "Sinach", "service" => "Spotify" }, song)
+
+    assert_no_difference -> { Status.count } do
+      post statuses_path, params: { status: { kind: "text", body: "x", background: "night", audience: "followers", song_url: "https://evil.example/x" } }
+    end
+    assert_match "Spotify, Apple Music, YouTube or Audiomack", response.body
+  end
+
+  test "every soundtrack file exists, is small, and has its licence recorded" do
+    catalogue = YAML.load_file(Rails.root.join("config/status_tracks.yml"))["tracks"]
+    assert_operator catalogue.size, :>=, 12
+    assert_equal StatusTrack::MOODS.sort, catalogue.map { |t| t["mood"] }.uniq.sort
+    catalogue.each do |t|
+      path = Rails.root.join("public/status-tracks/#{t['key']}.mp3")
+      assert File.exist?(path), path.to_s
+      assert_operator File.size(path), :<, 600_000
+      assert t["licence"].present? && t["source"].present? && t.key?("attribution_required")
+      assert_operator t["seconds"], :>=, 30
+    end
+  end
 end

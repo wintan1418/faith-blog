@@ -61,6 +61,9 @@ class Status < ApplicationRecord
   validate :community_membership, if: :for_community?
   validate :daily_limit, on: :create
   validate :language_is_clean, if: :will_save_change_to_body?
+  validates :soundtrack_key, inclusion: { in: ->(_) { StatusTrack.keys } }, allow_nil: true
+  validates :soundtrack_start, numericality: { only_integer: true, greater_than_or_equal_to: 0, less_than: 120 }, allow_nil: true
+  validate :song_url_allowed
 
   after_create_commit :moderate
 
@@ -131,6 +134,22 @@ class Status < ApplicationRecord
 
   def self.reaction_label(kind) = REACTION_LABELS[kind] || REACTIONS[kind]
 
+  def soundtrack = (StatusTrack.find(soundtrack_key) if soundtrack_key.present?)
+
+  def song_service = (SongLink.service_for(song_url) if song_url.present?)
+
+  # Fill in the song's title and artist (Spotify/Apple/YouTube/Audiomack).
+  def look_up_song!
+    return if song_url.blank?
+
+    info = SongLink.lookup(song_url)
+    self.song_url = info.url
+    self.song_title = info.title
+    self.song_artist = info.artist
+  rescue SongLink::Invalid
+    errors.add(:song_url, "must be a Spotify, Apple Music, YouTube or Audiomack link")
+  end
+
   private
 
   def set_expiry
@@ -142,6 +161,17 @@ class Status < ApplicationRecord
     self.background = nil if kind_photo?
     self.font = nil if kind_photo?
     self.community_id = nil unless for_community?
+    self.soundtrack_key = soundtrack_key.presence
+    self.soundtrack_start = soundtrack_key ? soundtrack_start.to_i.clamp(0, 119) : nil
+    self.song_url = song_url.to_s.strip.presence
+  end
+
+  def song_url_allowed
+    return if song_url.blank?
+
+    SongLink.normalize(song_url)
+  rescue SongLink::Invalid
+    errors.add(:song_url, "must be a Spotify, Apple Music, YouTube or Audiomack link")
   end
 
   def photo_attached

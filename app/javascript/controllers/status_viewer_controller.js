@@ -27,11 +27,20 @@ export default class extends Controller {
     document.addEventListener("visibilitychange", this.onVisibility)
     document.documentElement.classList.add("st-viewer-open")
     this.reasons = new Set()
+    // Browsers only allow sound after a tap: soundtracks start muted until the
+    // first tap anywhere in the viewer, then stay on (per visit).
+    this.muted = true
+    this.audio = new Audio()
+    this.audio.loop = true
+    this.audio.preload = "auto"
+    this.onFirstTap = () => { if (this.muted && this.status?.track) this.setMuted(false) }
+    this.element.addEventListener("pointerup", this.onFirstTap, { once: true })
     this.render()
     this.element.focus({ preventScroll: true })
   }
 
   disconnect() {
+    this.stopSound()
     cancelAnimationFrame(this.frame)
     clearTimeout(this.holdTimer)
     document.removeEventListener("keydown", this.onKey)
@@ -85,12 +94,15 @@ export default class extends Controller {
         el("strong", { text: author.mine ? "You" : author.name }),
         el("span", { text: [ status.ago, status.audience ].filter(Boolean).join(" · ") })
       ]),
+      status.track ? this.soundButton() : null,
       el("button", { type: "button", class: "st-v-btn", "aria-label": "More", "data-testid": "status-more", onclick: () => this.openMenu() }, [ icon("more") ]),
       el("button", { type: "button", class: "st-v-btn", "aria-label": "Close", "data-testid": "status-close", onclick: () => this.close() }, [ icon("close") ])
     ])
 
     this.media = el("div", { class: "st-v-media" })
     this.media.append(status.kind === "photo" ? this.photo(status) : this.text(status))
+    if (status.track) this.media.append(el("div", { class: "st-v-track", "aria-hidden": "true" }, [ el("span", { text: "♪" }), el("span", { text: status.track.title }) ]))
+    if (status.song) this.media.append(this.songCard(status.song))
     this.bindGestures(this.media)
 
     frame.append(bars, head, this.media, author.mine ? this.mineFoot(status) : this.othersFoot(author, status))
@@ -101,6 +113,7 @@ export default class extends Controller {
     this.stageTarget.replaceChildren(frame)
 
     this.markViewed(status)
+    this.playSound(status)
     this.prefetch()
     if (status.kind === "photo") {
       this.duration = PHOTO_MS
@@ -202,12 +215,14 @@ export default class extends Controller {
   }
 
   pause(reason) {
+    if (reason === "hold" || reason === "hidden") this.audio?.pause()
     this.reasons.add(reason)
     this.paused = this.reasons.size
     this.element.classList.toggle("is-paused", this.reasons.has("hold"))
   }
 
   resume(reason) {
+    if ((reason === "hold" || reason === "hidden") && this.status?.track && this.audio?.src) this.audio.play().catch(() => {})
     this.reasons.delete(reason)
     this.paused = this.reasons.size
     this.element.classList.toggle("is-paused", this.reasons.has("hold"))
@@ -244,6 +259,7 @@ export default class extends Controller {
   }
 
   close() {
+    this.stopSound()
     cancelAnimationFrame(this.frame)
     const sameSite = document.referrer && new URL(document.referrer, location.href).origin === location.origin
     const turboBack = (history.state?.turbo?.restorationIndex || 0) > 0 // came here by a link on our site
@@ -253,6 +269,66 @@ export default class extends Controller {
     else if ((sameSite || turboBack) && history.length > 1) history.back()
     else if (window.Turbo) window.Turbo.visit("/feed")
     else location.href = "/feed"
+  }
+
+  // ── Sound ──────────────────────────────────────────────────────────
+
+  soundButton() {
+    this.soundBtn = el("button", {
+      type: "button", class: "st-v-btn st-v-sound", "data-testid": "status-sound",
+      "aria-label": this.muted ? "Turn sound on" : "Mute", "aria-pressed": String(!this.muted),
+      onclick: (e) => { e.stopPropagation(); this.setMuted(!this.muted) }
+    }, [ icon(this.muted ? "soundOff" : "soundOn") ])
+    return this.soundBtn
+  }
+
+  setMuted(muted) {
+    this.muted = muted
+    this.audio.muted = muted
+    if (!muted && this.audio.src && this.audio.paused) this.audio.play().catch(() => {})
+    if (this.soundBtn) {
+      this.soundBtn.replaceChildren(icon(muted ? "soundOff" : "soundOn"))
+      this.soundBtn.setAttribute("aria-label", muted ? "Turn sound on" : "Mute")
+      this.soundBtn.setAttribute("aria-pressed", String(!muted))
+    }
+    this.element.dataset.sound = muted ? "off" : "on"
+  }
+
+  playSound(status) {
+    if (!status.track) return this.stopSound()
+    const src = new URL(status.track.url, location.origin).href
+    if (this.audio.src !== src) {
+      this.audio.src = src
+    }
+    this.audio.muted = this.muted
+    const start = () => { try { this.audio.currentTime = status.trackStart || 0 } catch (_) { /* not seekable yet */ } }
+    if (this.audio.readyState >= 1) start()
+    else this.audio.addEventListener("loadedmetadata", start, { once: true })
+    this.audio.play().catch(() => {}) // muted autoplay is allowed; unmuted waits for the tap
+    this.element.dataset.sound = this.muted ? "off" : "on"
+  }
+
+  stopSound() {
+    if (!this.audio) return
+    this.audio.pause()
+    this.audio.removeAttribute("src")
+    this.audio.load()
+  }
+
+  songCard(song) {
+    const label = song.service ? `Listen on ${song.service}` : "Listen"
+    return el("a", {
+      class: "st-v-song", href: song.url, target: "_blank", rel: "noopener noreferrer", "data-testid": "status-song",
+      onpointerdown: (e) => e.stopPropagation(), onpointerup: (e) => e.stopPropagation()
+    }, [
+      el("span", { class: "st-v-song-ico", text: "♫", "aria-hidden": "true" }),
+      el("span", { class: "st-v-song-text" }, [
+        el("small", { text: "Now listening" }),
+        el("strong", { text: song.title || "A song" }),
+        song.artist ? el("span", { text: song.artist }) : null
+      ]),
+      el("span", { class: "st-v-song-go", text: label })
+    ])
   }
 
   // ── Gestures ───────────────────────────────────────────────────────
@@ -588,7 +664,9 @@ const PATHS = {
   flag: "M5 21V4m0 0h11l-2 4 2 4H5",
   mute: "M4 9v6h4l5 4V5L8 9H4zm12 0l5 6m0-6l-5 6",
   user: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-7 9a7 7 0 0 1 14 0",
-  plus: "M12 5v14M5 12h14"
+  plus: "M12 5v14M5 12h14",
+  soundOn: "M4 9v6h4l5 4V5L8 9H4zm12.5-1.5a6 6 0 0 1 0 9M19 5a9.5 9.5 0 0 1 0 14",
+  soundOff: "M4 9v6h4l5 4V5L8 9H4zm12 0l5 6m0-6l-5 6"
 }
 
 function icon(name) {

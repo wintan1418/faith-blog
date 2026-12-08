@@ -1,0 +1,128 @@
+# Status soundtracks: original instrumental loops, made for Brethreign.
+#
+# Licence: Brethreign owns these outright. They were synthesised from scratch
+# by script/status_tracks/make_tracks.py (oscillators, envelopes and noise; no
+# samples, recordings or third-party audio), so no attribution, payment or
+# third-party licence applies. Regenerate or add tracks with that script, then
+# encode: ffmpeg -i in.wav -af "lowpass=f=12000,loudnorm=I=-18:TP=-1.5" -c:a libmp3lame -b:a 96k out.mp3
+# (lo-fi tracks use lowpass=f=7000). Files live in public/status-tracks/<key>.mp3.
+tracks:
+  - key: calm-morning
+    title: "Morning Stillness"
+    mood: "Calm"
+    seconds: 37.5
+    licence: "Original work owned by Brethreign (synthesised in-house)"
+    source: "script/status_tracks/make_tracks.py"
+    attribution_required: false
+  - key: calm-still-waters
+    title: "Still Waters"
+    mood: "Calm"
+    seconds: 36.0
+    licence: "Original work owned by Brethreign (synthesised in-house)"
+    source: "script/status_tracks/make_tracks.py"
+    attribution_required: false
+  - key: calm-evening
+    title: "Evening Light"
+    mood: "Calm"
+    seconds: 37.2
+    licence: "Original work owned by Brethreign (synthesised in-house)"
+    source: "script/status_tracks/make_tracks.py"
+    attribution_required: false
+  - key: worship-holy-ground
+    title: "Holy Ground"
+    mood: "Worship"
+    seconds: 38.8
+    licence: "Original work owned by Brethreign (synthesised in-house)"
+    source: "script/status_tracks/make_tracks.py"
+    attribution_required: false
+  - key: worship-grace
+    title: "Grace Like Rain"
+    mood: "Worship"
+    seconds: 40.0
+    licence: "Original work owned by Brethreign (synthesised in-house)"
+    source: "script/status_tracks/make_tracks.py"
+    attribution_required: false
+  - key: worship-sanctuary
+    title: "Sanctuary"
+    mood: "Worship"
+    seconds: 38.7
+    licence: "Original work owned by Brethreign (synthesised in-house)"
+    source: "script/status_tracks/make_tracks.py"
+    attribution_required: false
+  - key: joy-sunrise
+    title: "Sunrise Dance"
+    mood: "Joy"
+    seconds: 38.6
+    licence: "Original work owned by Brethreign (synthesised in-house)"
+    source: "script/status_tracks/make_tracks.py"
+    attribution_required: false
+  - key: joy-celebrate
+    title: "Celebrate"
+    mood: "Joy"
+    seconds: 40.0
+    licence: "Original work owned by Brethreign (synthesised in-house)"
+    source: "script/status_tracks/make_tracks.py"
+    attribution_required: false
+  - key: joy-good-news
+    title: "Good News"
+    mood: "Joy"
+    seconds: 36.9
+    licence: "Original work owned by Brethreign (synthesised in-house)"
+    source: "script/status_tracks/make_tracks.py"
+    attribution_required: false
+  - key: focus-deep-work
+    title: "Deep Work"
+    mood: "Focus"
+    seconds: 36.0
+    licence: "Original work owned by Brethreign (synthesised in-house)"
+    source: "script/status_tracks/make_tracks.py"
+    attribution_required: false
+  - key: focus-steady
+    title: "Steady Mind"
+    mood: "Focus"
+    seconds: 34.7
+    licence: "Original work owned by Brethreign (synthesised in-house)"
+    source: "script/status_tracks/make_tracks.py"
+    attribution_required: false
+  - key: hope-new-mercies
+    title: "New Mercies"
+    mood: "Hope"
+    seconds: 37.7
+    licence: "Original work owned by Brethreign (synthesised in-house)"
+    source: "script/status_tracks/make_tracks.py"
+    attribution_required: false
+  - key: hope-rising
+    title: "Rising"
+    mood: "Hope"
+    seconds: 37.1
+    licence: "Original work owned by Brethreign (synthesised in-house)"
+    source: "script/status_tracks/make_tracks.py"
+    attribution_required: false
+  - key: hope-open-door
+    title: "Open Door"
+    mood: "Hope"
+    seconds: 36.4
+    licence: "Original work owned by Brethreign (synthesised in-house)"
+    source: "script/status_tracks/make_tracks.py"
+    attribution_required: false
+  - key: lofi-study-hall
+    title: "Study Hall"
+    mood: "Lo-fi"
+    seconds: 35.1
+    licence: "Original work owned by Brethreign (synthesised in-house)"
+    source: "script/status_tracks/make_tracks.py"
+    attribution_required: false
+  - key: lofi-rainy-sunday
+    title: "Rainy Sunday"
+    mood: "Lo-fi"
+    seconds: 34.7
+    licence: "Original work owned by Brethreign (synthesised in-house)"
+    source: "script/status_tracks/make_tracks.py"
+    attribution_required: false
+  - key: lofi-late-night
+    title: "Late Night Notes"
+    mood: "Lo-fi"
+    seconds: 33.3
+    licence: "Original work owned by Brethreign (synthesised in-house)"
+    source: "script/status_tracks/make_tracks.py"
+    attribution_required: false

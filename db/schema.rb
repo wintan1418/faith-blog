@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_09_090000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_09_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -1596,6 +1596,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_090000) do
     t.integer "reactions_count", default: 0, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "soundtrack_key"
+    t.integer "soundtrack_start"
+    t.string "song_url"
+    t.string "song_title"
+    t.string "song_artist"
     t.index ["community_id"], name: "index_statuses_on_community_id"
     t.index ["expires_at"], name: "index_statuses_on_expires_at"
     t.index ["user_id", "expires_at"], name: "index_statuses_on_user_id_and_expires_at"

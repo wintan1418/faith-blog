@@ -22,6 +22,7 @@ class StatusesController < ApplicationController
   def create
     @status = current_user.statuses.build(status_params)
     attach_photo if @status.kind_photo?
+    @status.look_up_song! if @status.song_url.present? && @status.errors.none?
 
     if @status.errors.none? && @status.save
       redirect_to status_viewer_path(current_user.username, status: @status.id), notice: "Your status is up for 24 hours."
@@ -153,7 +154,7 @@ class StatusesController < ApplicationController
   end
 
   def status_params
-    permitted = params.require(:status).permit(:kind, :body, :background, :font, :card, :audience, :community_id)
+    permitted = params.require(:status).permit(:kind, :body, :background, :font, :card, :audience, :community_id, :soundtrack_key, :soundtrack_start, :song_url)
     permitted[:card] = permitted[:card].presence
     permitted[:community_id] = nil unless permitted[:audience] == "community"
     permitted
@@ -234,7 +235,9 @@ class StatusesController < ApplicationController
               width: s.image_width, height: s.image_height, ago: helpers.time_ago_short(s.created_at),
               seen: mine || feed.seen_ids.include?(s.id), myReaction: (my_reactions[s.id] unless mine),
               audience: (s.audience_label if mine), views: (s.views_count if mine),
-              reactionsCount: (s.reactions_count if mine)
+              reactionsCount: (s.reactions_count if mine),
+              track: s.soundtrack&.as_json, trackStart: s.soundtrack_start.to_i,
+              song: (s.song_url.present? ? { url: s.song_url, title: s.song_title, artist: s.song_artist, service: SongLink::LABELS[s.song_service] } : nil)
             }
           end
         )
