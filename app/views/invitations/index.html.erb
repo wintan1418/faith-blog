@@ -11,6 +11,19 @@
       <p class="mystic-copy mt-2 max-w-2xl">Share your personal link anywhere. Anyone who joins through it is connected to you.</p>
     </div>
 
+    <nav class="cj-tabs" aria-label="Who are you inviting?">
+      <%= link_to invite_friends_path, class: "cj-tab #{'is-on' if @tab == :friend}", aria: { current: (@tab == :friend ? "page" : nil) }, data: { testid: "invite-tab-friend" } do %>
+        <%= render_icon("users", classes: "h-4 w-4") %><span><b>Invite a friend</b><small>Bring someone into the conversation</small></span>
+      <% end %>
+      <%= link_to invite_friends_path(for: "leader"), class: "cj-tab #{'is-on' if @tab == :leader}", aria: { current: (@tab == :leader ? "page" : nil) }, data: { testid: "invite-tab-leader" } do %>
+        <%= render_icon("building", classes: "h-4 w-4") %><span><b>Invite a leader or organisation</b><small>A pastor, team lead, club, business or school</small></span>
+      <% end %>
+    </nav>
+
+    <% if @tab == :leader %>
+      <%= render "invitations/leader", link: @leader_link %>
+    <% else %>
+
     <% if current_user.can_invite_by_link? %>
       <section class="cj-share" data-controller="invite-link" data-invite-link-message-value="<%= @invite_message %>"
                data-invite-link-title-value="Come join the conversation on Brethreign" data-invite-link-url-value="<%= @invite_url %>"
@@ -206,6 +219,7 @@
           </div>
         <% end %>
       </section>
+    <% end %>
     </div>
   </div>
 </div>

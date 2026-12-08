@@ -11,16 +11,16 @@
 
   <%= render "share_buttons", invite: founder_link, host: host %>
 
-  <div class="outreach-onepager" data-controller="outreach-share" data-outreach-share-image-value="/outreach/bring-your-community.jpg" data-outreach-share-url-value="<%= founder_link.start_url(host: host) %>" data-outreach-share-text-value="<%= founder_link.share_text(host: host) %>">
+  <div class="outreach-onepager" data-controller="invite-share" data-invite-share-image-value="/outreach/bring-your-community.jpg" data-invite-share-image-name-value="Brethreign-Bring-Your-Community.jpg" data-invite-share-url-value="<%= founder_link.start_url(host: host) %>" data-invite-share-text-value="<%= founder_link.share_text(host: host) %>">
     <img src="/outreach/bring-your-community.jpg" alt="The one-pager: Bring your people to Brethreign" width="120" height="150">
     <div class="outreach-onepager-body">
       <strong>The one-pager</strong>
       <span>Send it with your message.</span>
       <div class="outreach-buttons">
-        <a class="fc-btn" href="/outreach/bring-your-community.jpg" download="Brethreign-Bring-Your-Community.jpg" target="_blank" rel="noopener" data-turbo="false" data-outreach-share-target="webOnly">Download one-pager</a>
-        <button type="button" class="fc-btn" data-action="outreach-share#shareImage">Share image…</button>
+        <a class="fc-btn" href="/outreach/bring-your-community.jpg" download="Brethreign-Bring-Your-Community.jpg" target="_blank" rel="noopener" data-turbo="false" data-invite-share-target="webOnly">Download one-pager</a>
+        <button type="button" class="fc-btn" data-action="invite-share#shareImage">Share image…</button>
       </div>
-      <p class="outreach-status" data-outreach-share-target="status" role="status" aria-live="polite"></p>
+      <p class="outreach-status" data-invite-share-target="status" role="status" aria-live="polite"></p>
     </div>
   </div>
 

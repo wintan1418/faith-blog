@@ -142,7 +142,7 @@ class AdminOutreachTest < ActionDispatch::IntegrationTest
     assert_select "section.outreach-panel", text: /Invite an organisation/
     assert_select ".outreach-link", text: link.start_url
     assert_select "a.outreach-wa[href*=?]", ERB::Util.url_encode(link.start_url)
-    assert_select "[data-outreach-share-text-value*=?]", "/start/#{link.token}"
+    assert_select "[data-invite-share-text-value*=?]", "/start/#{link.token}"
     assert_select "a[href='/outreach/bring-your-community.jpg'][download]"
     get admin_outreach_invites_path # reused, not duplicated
     assert_equal 1, OutreachInvite.where(sent_by: boss, founder_link: true).count
@@ -164,7 +164,7 @@ class AdminOutreachTest < ActionDispatch::IntegrationTest
     assert_redirected_to admin_outreach_invites_path(made: link.id, anchor: "made-link")
     follow_redirect!
     assert_select "#made-link", text: /Northvale Logistics/
-    assert_select "#made-link [data-outreach-share-text-value*=?]", "Hello Mrs Johnson"
+    assert_select "#made-link [data-invite-share-text-value*=?]", "Hello Mrs Johnson"
     assert_includes link.share_text, link.start_url
     assert_includes link.share_text, "Northvale Logistics"
     assert_includes link.linkedin_text, link.start_url

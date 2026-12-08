@@ -164,3 +164,6 @@ html body .cm-template-text { resize: vertical; font-size: 13.5px; line-height: 
 .cm-pin-badge { margin: 0; display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--fc-accent); }
 .cm-post-pin { margin-left: auto; }
 .cm-post-pin + .cm-post-x { margin-left: 0; }
+
+.cm-leader-nudge { display: flex; align-items: center; gap: .4rem; flex-wrap: wrap; margin-top: .5rem; font-size: .9rem; }
+.cm-leader-nudge a { font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
