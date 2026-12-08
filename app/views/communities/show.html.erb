@@ -29,11 +29,11 @@
       <p class="cm-muted">You're also part of Brethreign now<% if @community.owner && !owner %>, and <%= @community.owner.username %> has been told you joined<% end %>.</p>
       <%= form_with url: community_breaths_path(@community), scope: :community_breath, class: "cm-form" do |f| %>
         <%= f.label :body, "Say hello to the group", class: "cm-label" %>
-        <%= f.text_area :body, value: "Hi everyone! I'm #{current_user.username}, I just joined. 🙏", rows: 2, maxlength: 2000, required: true, class: "cm-input" %>
+        <%= f.text_area :body, value: @community.vocab[:hello, name: current_user.username], rows: 2, maxlength: 2000, required: true, class: "cm-input" %>
         <%= f.submit "Post to #{@community.name}", class: "cm-btn cm-btn-primary cm-btn-wide" %>
       <% end %>
       <ul class="cm-next">
-        <li><%= link_to community_path(@community, tab: "prayers") do %><span class="cm-num">1</span>See what the group is praying for<% end %></li>
+        <li><%= link_to community_path(@community, tab: "prayers") do %><span class="cm-num">1</span><%= @community.vocab[:welcome_step] %><% end %></li>
         <li><%= link_to edit_settings_profile_path do %><span class="cm-num">2</span>Add your photo so people know you<% end %></li>
         <li><a href="#cm-invite"><span class="cm-num">3</span>Invite a friend with the link below</a></li>
       </ul>
@@ -62,7 +62,7 @@
 
   <nav class="cm-tabs" aria-label="Community sections">
     <%= link_to "Stream", community_path(@community), class: "cm-tab#{' is-on' if @tab == 'stream'}", "aria-current": (@tab == "stream" ? "page" : nil) %>
-    <%= link_to "Prayer list#{" · #{@open_prayers.size}" if @open_prayers.any?}", community_path(@community, tab: "prayers"), class: "cm-tab#{' is-on' if @tab == 'prayers'}", "aria-current": (@tab == "prayers" ? "page" : nil) %>
+    <%= link_to "#{@community.vocab[:list]}#{" · #{@open_prayers.size}" if @open_prayers.any?}", community_path(@community, tab: "prayers"), class: "cm-tab#{' is-on' if @tab == 'prayers'}", "aria-current": (@tab == "prayers" ? "page" : nil) %>
     <%= link_to "Members", community_path(@community, tab: "members"), class: "cm-tab#{' is-on' if @tab == 'members'}", "aria-current": (@tab == "members" ? "page" : nil) %>
   </nav>
 
@@ -80,7 +80,7 @@
       <%= button_to "New invite link", rotate_invite_community_path(@community), method: :post, form_class: "inline", class: "cm-quiet",
             data: { turbo_confirm: "Make a new invite link? The current one will stop working." } %>
       <%= button_to "Delete community", community_path(@community), method: :delete, form_class: "inline", class: "cm-quiet is-danger",
-            data: { turbo_confirm: "Delete “#{@community.name}”? Its posts and prayer list will be gone for everyone." } %>
+            data: { turbo_confirm: "Delete “#{@community.name}”? #{@community.vocab[:delete_note]}" } %>
     <% else %>
       <%= button_to "Leave community", leave_community_path(@community), method: :delete, form_class: "inline", class: "cm-quiet",
             data: { turbo_confirm: "Leave “#{@community.name}”?" } %>

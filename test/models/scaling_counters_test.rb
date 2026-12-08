@@ -44,7 +44,7 @@ class ScalingCountersTest < ActiveSupport::TestCase
     end
   end
 
-  test "a post view counts once per viewer per hour" do
+  test "a post view counts once per viewer per day" do
     original_cache = Rails.cache
     Rails.cache = ActiveSupport::Cache::MemoryStore.new
     room = Room.create!(name: "Views Room", description: "x", room_type: :general, is_public: true)

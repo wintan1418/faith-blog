@@ -355,3 +355,6 @@ application.register("whats-new", WhatsNewController)
 application.register("word-hunt", WordHuntController)
 application.register("poster-download", PosterDownloadController)
 application.register("outreach-template", OutreachTemplateController)
+
+import ImpressionsController from "./impressions_controller"
+application.register("impressions", ImpressionsController)

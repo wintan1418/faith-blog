@@ -134,6 +134,11 @@
             </div>
           <% end %>
 
+          <% if (views = @post.views_count.to_i).positive? %>
+            <p class="post-views" title="<%= number_with_delimiter(views) %> <%= views == 1 ? "view" : "views" %>">
+              <%= render_icon("views", classes: "post-views-ico") %><strong><%= compact_count(views) %></strong> <%= views == 1 ? "view" : "views" %>
+            </p>
+          <% end %>
           <%= render "posts/reactions_bar", post: @post %>
         </article>
 

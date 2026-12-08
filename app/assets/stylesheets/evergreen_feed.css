@@ -1364,3 +1364,12 @@ html .eg-feed .fc-tabs.eg-tabs {
 /* Happening now (Advent, #31DaysOfGrateful…) leads the feed in its own card. */
 .eg-main > .hn { padding: 12px 14px 10px; border-radius: 18px; background: var(--fc-surface); border: 1px solid var(--fc-line);
   box-shadow: 0 10px 24px -22px rgba(7, 18, 13, .6); }
+
+/* Views (impressions): a quiet bar icon + compact count at the end of the
+   engagement row, like X. No label; the number's title says "N views". */
+html body .eg-post .fc-breath-stats-meta { display: inline-flex; align-items: center; gap: 10px; white-space: nowrap; min-width: 0; }
+.fc-breath-views { display: inline-flex; align-items: center; gap: 4px; color: var(--fc-soft); font-variant-numeric: tabular-nums; }
+.fc-breath-views-ico { width: 15px; height: 15px; flex: none; }
+.post-views { display: flex; align-items: center; gap: 6px; margin: 14px 0 0; font-size: 14px; color: var(--fc-soft); }
+.post-views strong { color: var(--fc-ink); font-variant-numeric: tabular-nums; }
+.post-views-ico { width: 16px; height: 16px; }

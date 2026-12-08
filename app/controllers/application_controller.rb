@@ -204,4 +204,16 @@ class ApplicationController < ActionController::Base
   rescue StandardError => e
     Rails.logger.warn("[ahoy] #{e.class}: #{e.message}")
   end
+
+  # Who is seeing a breath, for impression counts: the member, or for a guest
+  # Ahoy's cookieless visitor id (masked IP + browser), so guests count too.
+  def impression_viewer_key
+    return "u#{current_user.id}" if current_user
+
+    token = (ahoy.visitor_token rescue nil).presence
+    token ? "v#{token}" : "ip#{Digest::SHA256.hexdigest(request.remote_ip.to_s).first(16)}"
+  end
+
+  # A search engine or other bot, by Ahoy's own check.
+  def impression_bot? = (ahoy.exclude? rescue false)
 end
