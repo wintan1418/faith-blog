@@ -38,6 +38,10 @@ class GuestGateSystemTest < ApplicationSystemTestCase
     assert_current_path root_path(browse: 1)
     assert_no_selector "dialog.guest-gate[open]"
 
+    # The join pop-up (its own test: landing_prompt_test.rb) opens after 10s
+    # or half way down the page and can sit over the footer. Snooze it so this
+    # test checks only that the guest gate leaves the legal links open.
+    page.execute_script("localStorage.setItem('lp:prompt-snooze-until', String(Date.now() + 86400000))")
     visit root_path
     within(".lp-footer") { click_link "Privacy" }
     assert_current_path privacy_path

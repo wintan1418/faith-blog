@@ -33,7 +33,8 @@ class NativeComposerTypingTest < ApplicationSystemTestCase
     visit feed_path
     assert_selector "body.hotwire-native"
 
-    page.execute_script(%(document.querySelector("[data-action~='click->composer-modal#open']").click()))
+    trigger = find("[data-action~='click->composer-modal#open']", match: :first, visible: :all)
+    page.execute_script("arguments[0].click()", trigger)
     editor = find("dialog.fc-composer-dialog trix-editor", visible: true)
     assert page.evaluate_async_script(<<~JS), "editor never loaded"
       const done = arguments[arguments.length - 1]

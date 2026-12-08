@@ -39,7 +39,21 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
                                       origin: ChromeResetForCurrentChrome.origin,
                                       storageTypes: "service_workers,cache_storage")
     end
+    reset_device_emulation
     browser_time_zone(BibleHabit::DEFAULT_ZONE)
+  end
+
+  # Tests that check phone widths call Emulation.setDeviceMetricsOverride (and
+  # Word Hunt turns on touch emulation) on the shared desktop browser. Those
+  # settings outlive the test, so in CI's random order the next "desktop" test
+  # ran at 390px with touch: the left rail and the header Give button were
+  # hidden, and hover/long-press tests behaved like a phone. Every test starts
+  # at its driver's real size, with a mouse.
+  def reset_device_emulation
+    return unless page.driver.respond_to?(:browser) && page.driver.browser.respond_to?(:execute_cdp)
+
+    page.driver.browser.execute_cdp("Emulation.clearDeviceMetricsOverride")
+    page.driver.browser.execute_cdp("Emulation.setTouchEmulationEnabled", enabled: false)
   end
 
   # The browser's own time zone. Pages send it to the server (the Daily Bible
