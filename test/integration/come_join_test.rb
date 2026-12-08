@@ -269,11 +269,14 @@ class ComeJoinTest < ActionDispatch::IntegrationTest
     get feed_path
     assert_select %(.eg-menu-item[href="#{invite_friends_path}"])
     assert_select %(.eg-more a[href="#{invite_friends_path}"])
-    assert_select ".cj-feed-card", text: /Bring someone into the conversation/
+    # Other feed cards share .cj-feed-card (Ada hasn't posted, so "Say hello"
+    # shows too); look for the invite card by its own key.
+    invite_card = %(.cj-feed-card[data-onboarding-key-value="fc:#{FeedController::INVITE_CARD_KEY}"])
+    assert_select invite_card, text: /Bring someone into the conversation/
 
     @ada.dismiss_card!(FeedController::INVITE_CARD_KEY)
     get feed_path
-    assert_select ".cj-feed-card", 0
+    assert_select invite_card, 0
 
     get user_path(@ada.username)
     assert_select %(.profile-actions a[href="#{invite_friends_path}"])
