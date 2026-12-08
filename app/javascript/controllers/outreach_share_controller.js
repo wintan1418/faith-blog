@@ -7,11 +7,17 @@ import { copyText } from "../copy_text"
 // the shared copyText helper (app bridge, clipboard, hidden textarea) and
 // never window.prompt(), which the app WebViews can't show.
 export default class extends Controller {
-  static targets = [ "status" ]
+  static targets = [ "status", "webOnly" ]
   static values = { url: String, text: String, linkedin: String, image: String }
 
   get native() { return window.BrethreignNative }
   get inApp() { return /Hotwire Native|Turbo Native/.test(navigator.userAgent) }
+
+  connect() {
+    // In the apps a link to the .jpg opens as a broken screen, so the plain
+    // download link is web-only; "Share image…" hands the file to the phone.
+    if (this.inApp) this.webOnlyTargets.forEach(el => { el.hidden = true })
+  }
 
   copyLink() { this.copy(this.urlValue, "Link copied") }
   copyMessage() { this.copy(this.textValue, "Message copied. Paste it anywhere.") }
@@ -35,29 +41,35 @@ export default class extends Controller {
 
   async shareImage() {
     const url = new URL(this.imageValue, window.location.origin).href
-    if (!this.inApp) {
-      try {
-        const blob = await (await fetch(url)).blob()
-        const file = new File([ blob ], "Brethreign-Bring-Your-Community.jpg", { type: blob.type || "image/jpeg" })
-        if (navigator.canShare?.({ files: [ file ] })) {
-          await navigator.share({ files: [ file ], text: this.textValue })
-          return
-        }
-      } catch (error) {
-        if (error?.name === "AbortError") return
+    const name = "Brethreign-Bring-Your-Community.jpg"
+    // Android app: the native bridge downloads the flyer and shares the file.
+    if (typeof this.native?.shareFile === "function") {
+      try { this.native.shareFile(url, name, "image/jpeg", this.textValue); return } catch (_) { /* fall through */ }
+    }
+    // iPhone app and phone browsers: share the file through the share sheet.
+    try {
+      const blob = await (await fetch(url)).blob()
+      const file = new File([ blob ], name, { type: blob.type || "image/jpeg" })
+      if (navigator.canShare?.({ files: [ file ] })) {
+        await navigator.share({ files: [ file ], text: this.textValue })
+        return
       }
-      const a = document.createElement("a")
-      a.href = url
-      a.download = "Brethreign-Bring-Your-Community.jpg"
-      a.rel = "noopener"
-      document.body.appendChild(a)
-      a.click()
-      a.remove()
-      this.say("Downloading the one-pager")
+    } catch (error) {
+      if (error?.name === "AbortError") return
+    }
+    if (this.inApp) {
+      // Never navigate to the .jpg inside the app: share the message instead.
+      this.share()
       return
     }
-    // In the apps: open the image on its own page; press and hold it to save or share.
-    window.location.href = url
+    const a = document.createElement("a")
+    a.href = url
+    a.download = name
+    a.rel = "noopener"
+    document.body.appendChild(a)
+    a.click()
+    a.remove()
+    this.say("Downloading the one-pager")
   }
 
   async copy(text, done) {
