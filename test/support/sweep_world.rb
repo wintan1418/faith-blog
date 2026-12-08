@@ -77,6 +77,8 @@ module SweepWorld
     @outreach_invite = OutreachInvite.create!(organisation_name: "Sweep Org", email: "sweep-outreach@example.com", subject: "Hello",
                                               body: "Hi {{invite_link}}", sent_by: @admin)
     @community_prayer.mark_answered!(by: @other)
+    Follow.find_or_create_by!(follower: @member, following: @other)
+    @status = Status.create!(user: @other, kind: :text, body: "A sweep status", background: "mint", audience: :followers)
 
     @conversation = Conversation.find_or_create_between!(@member, @other)
     @message = Message.create!(conversation: @conversation, sender: @other, body: "Hello brother!")
@@ -139,6 +141,9 @@ module SweepWorld
     in [ "communities", "code" ] then @community.invite_code
     in [ "admin/outreach_invites", "id" ] then @outreach_invite.id
     in [ "admin/friday_nights", "id" ] then @friday_night.id
+    in [ "statuses" | "admin/statuses", "id" ] then @status.id
+    in [ "statuses", "username" ] then @other.username
+    in [ "close_friends" | "status_mutes", "user_id" ] then @other.id
     in [ "outreach_starts" | "outreach_opt_outs", "token" ] then @outreach_invite.token
     in [ "communities", "slug" ] then @community.slug
     in [ "communities", "user_id" ] then @other.id

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_08_180000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_09_090000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -448,6 +448,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_180000) do
     t.datetime "created_at", null: false
     t.index ["created_at"], name: "index_city_changes_on_created_at"
     t.index ["user_id", "created_at"], name: "index_city_changes_on_user_id_and_created_at"
+  end
+
+  create_table "close_friendships", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "friend_id", null: false
+    t.datetime "created_at", null: false
+    t.index ["friend_id"], name: "index_close_friendships_on_friend_id"
+    t.index ["user_id", "friend_id"], name: "index_close_friendships_on_user_id_and_friend_id", unique: true
   end
 
   create_table "comments", force: :cascade do |t|
@@ -1541,6 +1549,58 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_180000) do
     t.index ["user_id"], name: "index_skill_endorsements_on_user_id"
   end
 
+  create_table "status_mutes", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "muted_id", null: false
+    t.datetime "created_at", null: false
+    t.index ["muted_id"], name: "index_status_mutes_on_muted_id"
+    t.index ["user_id", "muted_id"], name: "index_status_mutes_on_user_id_and_muted_id", unique: true
+  end
+
+  create_table "status_reactions", force: :cascade do |t|
+    t.bigint "status_id", null: false
+    t.bigint "user_id", null: false
+    t.string "kind", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["status_id", "user_id"], name: "index_status_reactions_on_status_id_and_user_id", unique: true
+    t.index ["user_id"], name: "index_status_reactions_on_user_id"
+  end
+
+  create_table "status_views", force: :cascade do |t|
+    t.bigint "status_id", null: false
+    t.bigint "viewer_id", null: false
+    t.datetime "created_at", null: false
+    t.index ["status_id", "viewer_id"], name: "index_status_views_on_status_id_and_viewer_id", unique: true
+    t.index ["viewer_id"], name: "index_status_views_on_viewer_id"
+  end
+
+  create_table "statuses", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.integer "kind", default: 0, null: false
+    t.text "body"
+    t.string "background"
+    t.string "font"
+    t.string "card"
+    t.integer "audience", default: 0, null: false
+    t.bigint "community_id"
+    t.datetime "expires_at", null: false
+    t.datetime "removed_at"
+    t.bigint "removed_by_id"
+    t.integer "moderation_status", default: 0, null: false
+    t.datetime "moderated_at"
+    t.integer "image_width"
+    t.integer "image_height"
+    t.text "placeholder"
+    t.integer "views_count", default: 0, null: false
+    t.integer "reactions_count", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["community_id"], name: "index_statuses_on_community_id"
+    t.index ["expires_at"], name: "index_statuses_on_expires_at"
+    t.index ["user_id", "expires_at"], name: "index_statuses_on_user_id_and_expires_at"
+  end
+
   create_table "suggestion_dismissals", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.bigint "dismissed_user_id", null: false
@@ -1717,6 +1777,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_180000) do
     t.boolean "contact_privacy_notice_pending", default: false, null: false
     t.boolean "email_messages_enabled", default: true, null: false
     t.boolean "welcome_team", default: false, null: false
+    t.boolean "status_replies_allowed", default: true, null: false
     t.index ["accent_color"], name: "index_users_on_accent_color"
     t.index ["android_app_version"], name: "index_users_on_android_app_version"
     t.index ["confirmation_token"], name: "index_users_on_confirmation_token", unique: true
@@ -1783,6 +1844,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_180000) do
   add_foreign_key "city_changes", "cities", column: "from_city_id", on_delete: :nullify
   add_foreign_key "city_changes", "cities", column: "to_city_id", on_delete: :nullify
   add_foreign_key "city_changes", "users", on_delete: :cascade
+  add_foreign_key "close_friendships", "users", column: "friend_id", on_delete: :cascade
+  add_foreign_key "close_friendships", "users", on_delete: :cascade
   add_foreign_key "comments", "comments", column: "parent_comment_id"
   add_foreign_key "comments", "posts"
   add_foreign_key "comments", "users"
@@ -1882,6 +1945,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_180000) do
   add_foreign_key "series_follows", "users", on_delete: :cascade
   add_foreign_key "skill_endorsements", "users"
   add_foreign_key "skill_endorsements", "users", column: "endorser_id"
+  add_foreign_key "status_mutes", "users", column: "muted_id", on_delete: :cascade
+  add_foreign_key "status_mutes", "users", on_delete: :cascade
+  add_foreign_key "status_reactions", "statuses", on_delete: :cascade
+  add_foreign_key "status_reactions", "users", on_delete: :cascade
+  add_foreign_key "status_views", "statuses", on_delete: :cascade
+  add_foreign_key "status_views", "users", column: "viewer_id", on_delete: :cascade
+  add_foreign_key "statuses", "communities"
+  add_foreign_key "statuses", "users"
   add_foreign_key "suggestion_dismissals", "users"
   add_foreign_key "suggestion_dismissals", "users", column: "dismissed_user_id"
   add_foreign_key "testimonials", "users"

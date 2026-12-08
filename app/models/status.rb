@@ -1,0 +1,185 @@
+# frozen_string_literal: true
+
+# A status: a text card or a photo that lasts 24 hours, shown to the audience
+# the author picks (followers, connections, close friends or one community).
+# Pictures are re-encoded on upload (StatusImage): resized, metadata stripped.
+class Status < ApplicationRecord
+  include AttachmentValidatable
+
+  LIFETIME = 24.hours
+  PURGE_AFTER = 7.days # expired statuses (and their photos) are deleted this long after expiring
+  DAILY_LIMIT = 30
+  TEXT_MAX = 280
+  CAPTION_MAX = 500
+  IMAGE_MAX_BYTES = 4.megabytes
+
+  # Backgrounds for text statuses: [css background, text colour].
+  BACKGROUNDS = {
+    "evergreen" => [ "linear-gradient(160deg,#0f4a36 0%,#07120d 100%)", "#f5f1e6" ],
+    "mint"      => [ "linear-gradient(160deg,#3cdb9d 0%,#0d8a5f 100%)", "#05140e" ],
+    "gold"      => [ "linear-gradient(160deg,#f3d58a 0%,#c99a2e 100%)", "#2a1d04" ],
+    "sunrise"   => [ "linear-gradient(170deg,#ffb36b 0%,#e5484d 55%,#7b3fb8 100%)", "#fff8f0" ],
+    "night"     => [ "linear-gradient(165deg,#1b2a6b 0%,#0a0f2c 100%)", "#eef1ff" ],
+    "ocean"     => [ "linear-gradient(160deg,#2f8fd3 0%,#123a7a 100%)", "#f2f8ff" ],
+    "rose"      => [ "linear-gradient(160deg,#f7a6c1 0%,#b3125e 100%)", "#fff5f9" ],
+    "plum"      => [ "linear-gradient(160deg,#9b6ad8 0%,#3d1a6e 100%)", "#f7f1ff" ],
+    "light"     => [ "#f5f1e6", "#14201b" ],
+    "dark"      => [ "#0b1110", "#eef4f1" ]
+  }.freeze
+  FONTS = %w[sans serif bold].freeze
+  CARDS = %w[verse grateful win pray open_to_work hiring].freeze
+
+  REACTIONS = {
+    "heart" => "❤️", "joy" => "😂", "wow" => "😮", "fire" => "🔥",
+    "prayed" => "🙏", "rooting" => "💪"
+  }.freeze
+  REACTION_LABELS = { "prayed" => "I prayed", "rooting" => "Rooting for you" }.freeze
+
+  enum :kind, { text: 0, photo: 1 }, prefix: :kind, validate: true
+  enum :audience, { followers: 0, connections: 1, close_friends: 2, community: 3 }, prefix: :for, validate: true
+  enum :moderation_status, { approved: 0, pending_review: 1, blocked: 2 }, prefix: :moderation
+
+  belongs_to :user
+  belongs_to :community, optional: true
+  belongs_to :removed_by, class_name: "User", optional: true
+  has_one_attached :image
+  has_many :status_views, dependent: :delete_all
+  has_many :status_reactions, dependent: :delete_all
+  has_many :reports, as: :reportable, dependent: :destroy
+  has_many :notifications, as: :notifiable, dependent: :delete_all
+
+  before_validation :set_expiry, on: :create
+  before_validation :normalize_text
+
+  validates :background, inclusion: { in: BACKGROUNDS.keys }, if: :kind_text?
+  validates :font, inclusion: { in: FONTS }, allow_nil: true
+  validates :card, inclusion: { in: CARDS }, allow_nil: true
+  validates :body, presence: true, length: { maximum: TEXT_MAX }, if: :kind_text?
+  validates :body, length: { maximum: CAPTION_MAX }, if: :kind_photo?
+  validate :photo_attached, if: :kind_photo?
+  validate :image_type_and_size
+  validate :community_membership, if: :for_community?
+  validate :daily_limit, on: :create
+  validate :language_is_clean, if: :will_save_change_to_body?
+
+  after_create_commit :moderate
+
+  scope :live, -> { where(removed_at: nil).where("statuses.expires_at > ?", Time.current) }
+  scope :expired_for_purge, -> { where("statuses.expires_at < ?", PURGE_AFTER.ago) }
+
+  # Every live status this member may see: their own (unless removed), and
+  # others' that are approved, by someone active and not blocked either way,
+  # whose audience includes them.
+  def self.visible_to(viewer)
+    return none unless viewer
+
+    blocked = viewer.blocked_user_ids
+    v = connection.quote(viewer.id)
+    connected = <<~SQL.squish
+      EXISTS (SELECT 1 FROM connection_requests cr WHERE cr.status = 1 AND
+        ((cr.sender_id = #{v} AND cr.receiver_id = statuses.user_id) OR (cr.receiver_id = #{v} AND cr.sender_id = statuses.user_id)))
+    SQL
+    follows = "EXISTS (SELECT 1 FROM follows f WHERE f.follower_id = #{v} AND f.following_id = statuses.user_id)"
+    close = "EXISTS (SELECT 1 FROM close_friendships cf WHERE cf.user_id = statuses.user_id AND cf.friend_id = #{v})"
+    member = "EXISTS (SELECT 1 FROM community_memberships cm WHERE cm.community_id = statuses.community_id AND cm.user_id = #{v})"
+    aud = audiences
+    others = live.moderation_approved.joins(:user).where(users: { active: true })
+                 .where.not(user_id: [ viewer.id, *blocked ])
+                 .where(<<~SQL.squish)
+                   (statuses.audience = #{aud[:followers]} AND (#{follows} OR #{connected}))
+                   OR (statuses.audience = #{aud[:connections]} AND #{connected})
+                   OR (statuses.audience = #{aud[:close_friends]} AND #{close})
+                   OR (statuses.audience = #{aud[:community]} AND #{member})
+                 SQL
+    live.where(user_id: viewer.id).or(live.where(id: others.select(:id)))
+  end
+
+  def visible_to?(viewer)
+    viewer.present? && Status.visible_to(viewer).exists?(id)
+  end
+
+  def live?
+    removed_at.nil? && expires_at > Time.current
+  end
+
+  def mine?(viewer) = viewer.present? && viewer.id == user_id
+
+  def background_css = BACKGROUNDS.fetch(background.presence || "evergreen").first
+  def text_color = BACKGROUNDS.fetch(background.presence || "evergreen").last
+
+  def audience_label
+    case audience
+    when "followers" then "Followers"
+    when "connections" then "Connections"
+    when "close_friends" then "Close friends"
+    when "community" then community&.name || "Community"
+    end
+  end
+
+  # Counts by reaction, e.g. { "heart" => 3, "prayed" => 2 }.
+  def reaction_counts
+    status_reactions.group(:kind).count
+  end
+
+  # Taken down by a moderator or the AI check (the author is told).
+  def remove!(by: nil, notify: true)
+    return if removed_at
+
+    update_columns(removed_at: Time.current, removed_by_id: by&.id, moderation_status: Status.moderation_statuses[:blocked])
+    Notification.create(user: user, notifiable: self, notification_type: :content_removed) if notify
+  end
+
+  def self.reaction_label(kind) = REACTION_LABELS[kind] || REACTIONS[kind]
+
+  private
+
+  def set_expiry
+    self.expires_at ||= Time.current + LIFETIME
+  end
+
+  def normalize_text
+    self.body = body.to_s.strip.gsub(/\r\n?/, "\n").gsub(/\n{3,}/, "\n\n").presence
+    self.background = nil if kind_photo?
+    self.font = nil if kind_photo?
+    self.community_id = nil unless for_community?
+  end
+
+  def photo_attached
+    errors.add(:image, "is needed for a photo status") unless image.attached?
+  end
+
+  def image_type_and_size
+    validate_image_attachment(:image, max_bytes: IMAGE_MAX_BYTES) if image.attached?
+  end
+
+  def community_membership
+    if community.nil? || !CommunityMembership.exists?(community_id: community_id, user_id: user_id)
+      errors.add(:community, "must be one you belong to")
+    end
+  end
+
+  def daily_limit
+    return if user.nil? || user.moderation_exempt?
+    return if Status.where(user_id: user_id).where(created_at: 24.hours.ago..).count < DAILY_LIMIT
+
+    errors.add(:base, "You've shared #{DAILY_LIMIT} statuses today. Try again tomorrow.")
+  end
+
+  def language_is_clean
+    return if user&.moderation_exempt?
+
+    errors.add(:base, CleanLanguage::MESSAGE) if CleanLanguage.offensive?(body)
+  end
+
+  def moderate
+    if user&.moderation_exempt? || (body.blank? && !image.attached?)
+      update_columns(moderated_at: Time.current)
+    elsif Ai::Moderation::Client.stub?
+      StatusModerationJob.perform_now(self)
+    else
+      StatusModerationJob.perform_later(self)
+    end
+  rescue StandardError => e
+    Rails.logger.warn("[Status##{id}] moderation enqueue failed: #{e.class}: #{e.message}")
+  end
+end

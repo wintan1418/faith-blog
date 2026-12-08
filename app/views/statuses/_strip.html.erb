@@ -1,0 +1,36 @@
+<%# Feed: the status strip (StatusFeed). Your own first, then unseen, then seen. locals: feed %>
+<% mine = feed.mine %>
+<section class="st-strip" aria-labelledby="st-strip-title" data-testid="status-strip">
+  <h2 class="st-strip-title" id="st-strip-title">Status</h2>
+  <div class="st-strip-row">
+    <div class="st-item st-item-me">
+      <% if mine %>
+        <%= link_to status_viewer_path(current_user.username), class: "st-ring is-mine", aria: { label: "Your status" } do %>
+          <%= render "statuses/avatar", user: current_user, size: 56 %>
+        <% end %>
+      <% else %>
+        <%= link_to new_status_path, class: "st-ring is-empty", aria: { label: "Add a status" } do %>
+          <%= render "statuses/avatar", user: current_user, size: 56 %>
+        <% end %>
+      <% end %>
+      <%= link_to new_status_path, class: "st-add", aria: { label: "Add a status" }, data: { testid: "status-add" } do %>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round"/></svg>
+      <% end %>
+      <span class="st-name"><%= mine ? "Your status" : "Add status" %></span>
+    </div>
+    <% feed.others.each do |author| %>
+      <%= link_to status_viewer_path(author.username), class: "st-item", data: { testid: "status-author", unseen: author.unseen } do %>
+        <span class="st-ring <%= author.unseen ? 'is-unseen' : 'is-seen' %>">
+          <%= render "statuses/avatar", user: author.user, size: 56 %>
+        </span>
+        <span class="st-name"><%= author.user.display_name %></span>
+      <% end %>
+    <% end %>
+    <% if feed.others.empty? %>
+      <%= link_to new_status_path, class: "st-hint" do %>
+        <strong>Share a status</strong>
+        <span>A thought, a photo or a prayer request, for 24 hours.</span>
+      <% end %>
+    <% end %>
+  </div>
+</section>

@@ -1,0 +1,129 @@
+<% content_for(:title) { "New status - Brethreign" } %>
+<% content_for(:app_title) { "New status" } %>
+<%
+  cards = [
+    { card: "verse", label: "Verse of today", icon: "📖", bg: "gold", font: "serif", text: @verse.to_s },
+    { card: "grateful", label: "I'm grateful for…", icon: "🌤", bg: "sunrise", font: "sans", text: "Today I'm grateful for " },
+    { card: "win", label: "Win of the week", icon: "🏆", bg: "mint", font: "bold", text: "Win of the week: " },
+    { card: "pray", label: "Pray for me", icon: "🙏", bg: "evergreen", font: "sans", text: "Please pray for me: " },
+    { card: "open_to_work", label: "Open to work", icon: "💼", bg: "ocean", font: "sans", text: "Open to work: I'm looking for a role in " },
+    { card: "hiring", label: "Hiring", icon: "📣", bg: "night", font: "bold", text: "We're hiring: " }
+  ].reject { |c| c[:text].blank? }
+  kind = @status.kind_photo? ? "photo" : "text"
+  close_count = current_user.close_friendships.count
+%>
+<div class="st-compose" data-controller="status-composer"
+     data-status-composer-kind-value="<%= kind %>"
+     data-status-composer-backgrounds-value="<%= Status::BACKGROUNDS.transform_values { |bg, ink| { bg: bg, ink: ink } }.to_json %>">
+  <header class="st-compose-head">
+    <%= link_to feed_path, class: "st-icon-btn", aria: { label: "Close" } do %>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+    <% end %>
+    <h1>New status</h1>
+    <%= link_to status_settings_path, class: "st-icon-btn", aria: { label: "Status settings" } do %>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+    <% end %>
+  </header>
+
+  <div class="st-tabs" role="tablist" aria-label="Status type">
+    <button type="button" role="tab" class="st-tab" data-status-composer-target="tab" data-kind="text"
+            aria-selected="<%= kind == 'text' %>" data-action="status-composer#switch">Aa Text</button>
+    <button type="button" role="tab" class="st-tab" data-status-composer-target="tab" data-kind="photo"
+            aria-selected="<%= kind == 'photo' %>" data-action="status-composer#switch" data-testid="status-tab-photo">📷 Photo</button>
+  </div>
+
+  <%= form_with model: @status, url: statuses_path, multipart: true, class: "st-form",
+                data: { status_composer_target: "form", action: "submit->status-composer#submit", turbo: false } do |f| %>
+    <%= f.hidden_field :kind, value: kind, data: { status_composer_target: "kind" } %>
+    <%= f.hidden_field :card, data: { status_composer_target: "card" } %>
+
+    <% if @status.errors.any? %>
+      <div class="st-errors" role="alert"><%= @status.errors.full_messages.to_sentence %></div>
+    <% end %>
+
+    <%# ── Text ── %>
+    <section class="st-panel" data-status-composer-target="textPanel" <%= "hidden" if kind == "photo" %>>
+      <div class="st-preview" data-status-composer-target="preview"
+           style="background: <%= Status::BACKGROUNDS[@status.background || 'evergreen'][0] %>; color: <%= Status::BACKGROUNDS[@status.background || 'evergreen'][1] %>;"
+           data-font="<%= @status.font || 'sans' %>">
+        <%= f.text_area :body, rows: 4, maxlength: Status::TEXT_MAX, placeholder: "Type a status",
+                        class: "st-preview-input", aria: { label: "Status text" },
+                        disabled: kind == "photo",
+                        data: { status_composer_target: "text", action: "input->status-composer#typed" } %>
+        <span class="st-count" data-status-composer-target="count"><%= @status.body.to_s.length %>/<%= Status::TEXT_MAX %></span>
+      </div>
+
+      <div class="st-row-label">Background</div>
+      <div class="st-swatches" role="radiogroup" aria-label="Background">
+        <% Status::BACKGROUNDS.each do |key, (bg, _ink)| %>
+          <label class="st-swatch" style="background: <%= bg %>;" title="<%= key.titleize %>">
+            <%= f.radio_button :background, key, checked: (@status.background || "evergreen") == key,
+                               class: "sr-only", data: { action: "status-composer#restyle" } %>
+            <span class="sr-only"><%= key.titleize %></span>
+          </label>
+        <% end %>
+      </div>
+
+      <div class="st-row-label">Font</div>
+      <div class="st-fonts" role="radiogroup" aria-label="Font">
+        <% { "sans" => "Clean", "serif" => "Classic", "bold" => "Bold" }.each do |key, label| %>
+          <label class="st-font-chip" data-font="<%= key %>">
+            <%= f.radio_button :font, key, checked: (@status.font || "sans") == key, class: "sr-only",
+                               data: { action: "status-composer#restyle" } %>
+            <span><%= label %></span>
+          </label>
+        <% end %>
+      </div>
+
+      <div class="st-row-label">Ready-made</div>
+      <div class="st-cards">
+        <% cards.each do |c| %>
+          <button type="button" class="st-card-btn" data-action="status-composer#useCard"
+                  data-card="<%= c[:card] %>" data-bg="<%= c[:bg] %>" data-font="<%= c[:font] %>" data-text="<%= c[:text] %>"
+                  data-testid="status-card-<%= c[:card] %>">
+            <span class="st-card-ico" style="background: <%= Status::BACKGROUNDS[c[:bg]][0] %>;"><%= c[:icon] %></span>
+            <span><%= c[:label] %></span>
+          </button>
+        <% end %>
+      </div>
+    </section>
+
+    <%# ── Photo ── %>
+    <section class="st-panel" data-status-composer-target="photoPanel" <%= "hidden" unless kind == "photo" %>>
+      <label class="st-drop" data-status-composer-target="drop">
+        <%= f.file_field :image, accept: "image/jpeg,image/png,image/webp,image/heic,image/heif",
+                         class: "st-file", disabled: kind != "photo",
+                         data: { status_composer_target: "file", action: "change->status-composer#picked" } %>
+        <img alt="" class="st-photo-preview" data-status-composer-target="photo" hidden>
+        <span class="st-drop-empty" data-status-composer-target="dropEmpty">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l2-2h6l2 2h3v12H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+          <strong>Choose a photo</strong>
+          <span>Sharp on every screen, light on data.</span>
+        </span>
+      </label>
+      <p class="st-photo-note" data-status-composer-target="photoNote" aria-live="polite"></p>
+      <%= f.text_area :body, rows: 2, maxlength: Status::CAPTION_MAX, placeholder: "Add a caption (optional)",
+                      class: "st-caption", id: "status_caption", aria: { label: "Caption" },
+                      disabled: kind != "photo", data: { status_composer_target: "caption" } %>
+    </section>
+
+    <div class="st-audience">
+      <label for="status_audience">Who can see it</label>
+      <div class="st-audience-row">
+        <%= f.select :audience,
+                     [ [ "Followers and connections", "followers" ], [ "Connections only", "connections" ],
+                       [ "Close friends (#{close_count})", "close_friends" ] ] +
+                     (@communities.any? ? [ [ "A community", "community" ] ] : []),
+                     {}, class: "st-select", data: { status_composer_target: "audience", action: "status-composer#audienceChanged" } %>
+        <% if @communities.any? %>
+          <%= f.select :community_id, @communities.map { |c| [ c.name, c.id ] }, {},
+                       class: "st-select", hidden: !@status.for_community?, aria: { label: "Community" },
+                       data: { status_composer_target: "community" } %>
+        <% end %>
+      </div>
+      <p class="st-audience-hint">Gone after 24 hours. <%= link_to "Close friends & privacy", status_settings_path %></p>
+    </div>
+
+    <button type="submit" class="st-submit" data-status-composer-target="submit" data-testid="status-submit">Share status</button>
+  <% end %>
+</div>

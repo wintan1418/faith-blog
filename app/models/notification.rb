@@ -46,7 +46,8 @@ class Notification < ApplicationRecord
     community_joined:       40,
     we_missed_you:          41,
     friday_night_live:      42,
-    first_breath:           43
+    first_breath:           43,
+    status_reaction:        44
   }
 
   # Associations
@@ -65,7 +66,7 @@ class Notification < ApplicationRecord
     new_comment comment_reply new_follower mentioned post_liked comment_liked connection_request
     connection_accepted post_reshared direct_message breath_from_followee everyone_mention prayer_joined
     prayer_answered thread_new_voice community_breath community_prayer community_prayer_answered birthday skill_endorsed
-    series_new_part page_invite page_mentioned contact_shared community_joined first_breath
+    series_new_part page_invite page_mentioned contact_shared community_joined first_breath status_reaction
   ].freeze
 
   before_create :conceal_anonymous_author
@@ -113,7 +114,7 @@ class Notification < ApplicationRecord
     page_invite: "building", page_new_follower: "userplus", page_verified: "badgecheck", page_mentioned: "megaphone",
     feedback_request: "chat", contact_shared: "mail", live_event: "megaphone",
     community_joined: "userplus", we_missed_you: "sparkles", friday_night_live: "trophy",
-    first_breath: "sparkles"
+    first_breath: "sparkles", status_reaction: "heart"
   }.freeze
 
   def web_icon
@@ -195,8 +196,12 @@ class Notification < ApplicationRecord
       "#{actor&.display_name || 'Someone'} joined #{community_name_suffix}#{e.(" 👋")}"
     when :first_breath
       "#{actor&.display_name || 'Someone'} just posted for the first time. Say welcome#{e.(" 👋")}"
+    when :status_reaction
+      status_reaction_text(e)
     when :content_removed
-      if notifiable.is_a?(Page)
+      if notifiable.is_a?(Status)
+        "#{e.("🛡 ")}Your status was removed because it appears to break our community guidelines."
+      elsif notifiable.is_a?(Page)
         "#{e.("🛡 ")}A picture on your page “#{notifiable.name}” was removed because it breaks our community guidelines. Please choose another."
       elsif notifiable.is_a?(PortfolioItem)
         "#{e.("🛡 ")}“#{notifiable.title.to_s.truncate(40)}” was hidden from your portfolio because it breaks our community guidelines. Edit it or remove it."
@@ -296,12 +301,16 @@ class Notification < ApplicationRecord
       Rails.application.routes.url_helpers.live_event_path(notifiable)
     when :we_missed_you
       notifiable.try(:path).presence || Rails.application.routes.url_helpers.feed_path
+    when :status_reaction
+      Rails.application.routes.url_helpers.status_viewer_path(user.username, status: notifiable_id)
     when :friday_night_live
       notifiable.try(:path).presence || Rails.application.routes.url_helpers.games_path
     when :app_update
       Rails.application.routes.url_helpers.app_update_store_path # straight on to the Play Store
     when :content_removed
-      if notifiable.is_a?(Page)
+      if notifiable.is_a?(Status)
+        Rails.application.routes.url_helpers.new_status_path
+      elsif notifiable.is_a?(Page)
         Rails.application.routes.url_helpers.manage_org_page_path(notifiable)
       elsif notifiable.is_a?(PortfolioItem)
         Rails.application.routes.url_helpers.edit_settings_portfolio_item_path(notifiable)
@@ -410,7 +419,7 @@ class Notification < ApplicationRecord
   def deliver_email_notification
     return unless user.email_notifications_enabled?
     return if direct_message? && !user.email_messages_enabled? # chat emails switched off on their own
-    return if birthday? || skill_endorsed? || app_update? || rank_up? || bible_reminder? || page_new_follower? || page_mentioned? || feedback_request? || contact_shared? || live_event? || we_missed_you? || friday_night_live? || first_breath? # a push and the alert are enough; no emails for these
+    return if birthday? || skill_endorsed? || app_update? || rank_up? || bible_reminder? || page_new_follower? || page_mentioned? || feedback_request? || contact_shared? || live_event? || we_missed_you? || friday_night_live? || first_breath? || status_reaction? # a push and the alert are enough; no emails for these
     return if notifiable.is_a?(Message) && notifiable.quiet? # e.g. the welcome note, which has its own email
 
     NotificationMailer.with(notification: self).community_notification.deliver_later
@@ -418,6 +427,22 @@ class Notification < ApplicationRecord
 
   # One chat notification per conversation: "Maria: See you at 7", or
   # "Maria sent you 3 messages" when several are waiting.
+  # "Ada reacted 🙏 to your status", or "Ada and 3 others reacted to your status"
+  # (one alert per status, refreshed as reactions come in; see StatusReaction).
+  def status_reaction_text(e)
+    name = actor&.display_name || "Someone"
+    others = notifiable.try(:reactions_count).to_i - 1
+    return "#{name} and #{others} #{others == 1 ? 'other' : 'others'} reacted to your status" if others.positive?
+
+    kind = notifiable.try(:status_reactions)&.find_by(user_id: actor_id)&.kind
+    mark = Status::REACTIONS[kind]
+    label = Status::REACTION_LABELS[kind]
+    if label == "I prayed" then "#{name} prayed for you#{e.(" 🙏")}"
+    elsif label then "#{name} is rooting for you#{e.(" 💪")}"
+    else "#{name} reacted#{e.(" #{mark}") if mark} to your status"
+    end
+  end
+
   def direct_message_text
     name = actor&.display_name || "Someone"
     conversation = notifiable.try(:conversation)

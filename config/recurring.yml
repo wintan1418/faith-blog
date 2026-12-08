@@ -11,6 +11,11 @@
 
 production:
 
+  # Statuses: delete those that expired over a week ago, photos included. See StatusPurgeJob.
+  status_purge:
+    class: StatusPurgeJob
+    schedule: "30 3 * * * UTC"
+
   # "We missed you" nudges: 5pm UTC (6pm Lagos · 5pm London). See WinBack.
   win_back:
     class: WinBackJob

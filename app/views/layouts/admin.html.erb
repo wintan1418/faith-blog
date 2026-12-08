@@ -64,6 +64,7 @@
       ["Where members join from", admin_joins_path, "globe", request.path.start_with?("/admin/joins")],
       ["Live Moments", admin_live_events_path, "megaphone", request.path.start_with?("/admin/live")],
       ["Friday Night Live", admin_friday_nights_path, "trophy", request.path.start_with?("/admin/friday-night-live")],
+      ["Statuses", admin_statuses_path, "image", request.path.start_with?("/admin/statuses")],
       ["Posts", admin_posts_path, "filetext", request.path.include?("/admin/posts")],
       ["Rooms", admin_rooms_path, "users", request.path.include?("/admin/rooms")],
       ["Pages", admin_pages_path, "building", request.path.start_with?("/admin/pages")],

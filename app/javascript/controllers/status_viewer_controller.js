@@ -1,0 +1,607 @@
+import { Controller } from "@hotwired/stimulus"
+
+// Full-screen status viewer. Tap right/left for next/previous, hold to pause,
+// swipe sideways to change person, swipe down to close; arrow keys and Escape
+// on a computer. Views are recorded as each status is shown. Your own
+// statuses show who saw them, a share-to-WhatsApp-Status button and delete.
+const TEXT_MS = 6000
+const PHOTO_MS = 7000
+const HOLD_MS = 220
+const SWIPE_X = 60
+const SWIPE_DOWN = 90
+const REPORT_REASONS = [ "Spam or a scam", "Nudity or sexual content", "Harassment or hate", "False information", "Something else" ]
+
+export default class extends Controller {
+  static targets = [ "data", "stage" ]
+
+  connect() {
+    this.payload = JSON.parse(this.dataTarget.textContent)
+    this.authors = this.payload.authors.filter(a => a.statuses.length)
+    this.viewed = new Set()
+    this.reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+    this.paused = 0 // a count: the hold, an open sheet, typing and a hidden tab can each pause it
+    this.locate()
+    this.onKey = this.key.bind(this)
+    this.onVisibility = () => document.hidden ? this.pause("hidden") : this.resume("hidden")
+    document.addEventListener("keydown", this.onKey)
+    document.addEventListener("visibilitychange", this.onVisibility)
+    document.documentElement.classList.add("st-viewer-open")
+    this.reasons = new Set()
+    this.render()
+    this.element.focus({ preventScroll: true })
+  }
+
+  disconnect() {
+    cancelAnimationFrame(this.frame)
+    clearTimeout(this.holdTimer)
+    document.removeEventListener("keydown", this.onKey)
+    document.removeEventListener("visibilitychange", this.onVisibility)
+    document.documentElement.classList.remove("st-viewer-open")
+  }
+
+  // Where to start: the status asked for, else this person's first unseen one.
+  locate() {
+    this.a = 0
+    this.s = 0
+    const wanted = this.payload.start
+    if (wanted) {
+      this.authors.forEach((author, ai) => author.statuses.forEach((status, si) => {
+        if (status.id === wanted) { this.a = ai; this.s = si }
+      }))
+      return
+    }
+    const first = this.authors[0]
+    if (!first.mine) {
+      const unseen = first.statuses.findIndex(st => !st.seen)
+      this.s = unseen === -1 ? 0 : unseen
+    }
+  }
+
+  get author() { return this.authors[this.a] }
+  get status() { return this.author.statuses[this.s] }
+
+  // ── Drawing ─────────────────────────────────────────────────────────
+
+  render() {
+    cancelAnimationFrame(this.frame)
+    this.reasons.clear()
+    this.paused = 0
+    const author = this.author
+    const status = this.status
+    const frame = el("div", { class: "st-v-frame", "data-testid": "status-frame", "data-status-id": status.id })
+
+    const bars = el("div", { class: "st-v-bars", "aria-hidden": "true" })
+    this.fill = null
+    author.statuses.forEach((_, i) => {
+      const fill = el("i")
+      fill.style.transform = `scaleX(${i < this.s ? 1 : 0})`
+      if (i === this.s) this.fill = fill
+      bars.append(el("span", { class: "st-v-bar" }, [ fill ]))
+    })
+
+    const head = el("header", { class: "st-v-head" }, [
+      avatar(author, 36),
+      el("div", { class: "st-v-who" }, [
+        el("strong", { text: author.mine ? "You" : author.name }),
+        el("span", { text: [ status.ago, status.audience ].filter(Boolean).join(" · ") })
+      ]),
+      el("button", { type: "button", class: "st-v-btn", "aria-label": "More", "data-testid": "status-more", onclick: () => this.openMenu() }, [ icon("more") ]),
+      el("button", { type: "button", class: "st-v-btn", "aria-label": "Close", "data-testid": "status-close", onclick: () => this.close() }, [ icon("close") ])
+    ])
+
+    this.media = el("div", { class: "st-v-media" })
+    this.media.append(status.kind === "photo" ? this.photo(status) : this.text(status))
+    this.bindGestures(this.media)
+
+    frame.append(bars, head, this.media, author.mine ? this.mineFoot(status) : this.othersFoot(author, status))
+    this.sheet = el("div", { class: "st-v-sheet", hidden: true, role: "dialog", "aria-modal": "true" })
+    frame.append(this.sheet)
+    this.toast = el("div", { class: "st-v-toast", role: "status", "aria-live": "polite" })
+    frame.append(this.toast)
+    this.stageTarget.replaceChildren(frame)
+
+    this.markViewed(status)
+    this.prefetch()
+    if (status.kind === "photo") {
+      this.duration = PHOTO_MS
+      this.waitForPhoto()
+    } else {
+      this.duration = Math.min(TEXT_MS + (status.body || "").length * 25, 10000)
+      this.start()
+    }
+  }
+
+  text(status) {
+    const card = el("div", { class: "st-v-text", "data-font": status.font, "data-size": sizeFor(status.body) })
+    card.style.background = status.background
+    card.style.color = status.color
+    card.append(el("p", { text: status.body || "" }))
+    return card
+  }
+
+  photo(status) {
+    const box = el("div", { class: "st-v-photo" })
+    if (status.placeholder) {
+      const blur = el("img", { class: "st-v-blur", alt: "", src: status.placeholder, "aria-hidden": "true" })
+      box.append(blur)
+    }
+    // crossorigin: the same copy can then be drawn for "Share to WhatsApp Status".
+    this.img = el("img", { class: "st-v-img", alt: status.body ? `Photo: ${status.body}` : "Photo", decoding: "async", crossorigin: "anonymous" })
+    if (status.width && status.height) { this.img.width = status.width; this.img.height = status.height }
+    this.img.src = status.image
+    box.append(this.img)
+    if (status.body) box.append(el("p", { class: "st-v-caption", text: status.body }))
+    return box
+  }
+
+  waitForPhoto() {
+    const img = this.img
+    const go = () => { img.classList.add("is-in"); this.start() }
+    if (img.complete && img.naturalWidth) return go()
+    this.pause("loading")
+    const done = () => { clearTimeout(timer); img.classList.add("is-in"); this.resume("loading"); if (!this.started) this.start() }
+    const timer = setTimeout(done, 8000)
+    img.addEventListener("load", done, { once: true })
+    img.addEventListener("error", done, { once: true })
+    this.started = false
+  }
+
+  othersFoot(author, status) {
+    const foot = el("footer", { class: "st-v-foot" })
+    const row = el("div", { class: "st-v-reacts", role: "group", "aria-label": "React" })
+    this.payload.reactions.forEach(r => {
+      const on = status.myReaction === r.kind
+      row.append(el("button", {
+        type: "button", class: `st-v-react${on ? " is-on" : ""}${r.label ? " has-label" : ""}`,
+        "aria-pressed": String(on), "aria-label": r.label || `React ${r.mark}`, "data-kind": r.kind,
+        "data-testid": `status-react-${r.kind}`, onclick: (e) => this.react(r, e.currentTarget)
+      }, r.label ? [ el("span", { text: r.mark }), el("small", { text: r.label }) ] : [ el("span", { text: r.mark }) ]))
+    })
+    foot.append(row)
+    if (author.canReply) {
+      const input = el("input", { type: "text", class: "st-v-reply-input", placeholder: `Reply to ${author.name}…`, maxlength: "1000",
+                                  "aria-label": "Reply", "data-testid": "status-reply-input",
+                                  onfocus: () => this.pause("typing"), onblur: () => this.resume("typing") })
+      const form = el("form", { class: "st-v-reply", onsubmit: (e) => { e.preventDefault(); this.reply(input) } }, [
+        input, el("button", { type: "submit", class: "st-v-send", "aria-label": "Send reply", "data-testid": "status-reply-send" }, [ icon("send") ])
+      ])
+      foot.append(form)
+    } else {
+      foot.append(el("p", { class: "st-v-note", text: "Reactions only. Connect to reply." }))
+    }
+    return foot
+  }
+
+  mineFoot(status) {
+    return el("footer", { class: "st-v-foot is-mine" }, [
+      el("button", { type: "button", class: "st-v-pill", "data-testid": "status-seen-by", onclick: () => this.openViewers() }, [
+        icon("eye"), el("span", { text: `Seen by ${status.views || 0}` }),
+        status.reactionsCount ? el("span", { class: "st-v-dim", text: ` · ${status.reactionsCount} reactions` }) : null
+      ]),
+      el("button", { type: "button", class: "st-v-pill is-wa", "data-testid": "status-share-wa", onclick: () => this.shareToWhatsApp() }, [
+        icon("share"), el("span", { text: "Share to WhatsApp Status" })
+      ])
+    ])
+  }
+
+  // ── Timing ─────────────────────────────────────────────────────────
+
+  start() {
+    this.started = true
+    this.elapsed = 0
+    this.last = performance.now()
+    const tick = (now) => {
+      if (!this.paused) this.elapsed += now - this.last
+      this.last = now
+      const p = Math.min(1, this.elapsed / this.duration)
+      if (this.fill) this.fill.style.transform = `scaleX(${p})`
+      if (p >= 1) return this.next()
+      this.frame = requestAnimationFrame(tick)
+    }
+    this.frame = requestAnimationFrame(tick)
+  }
+
+  pause(reason) {
+    this.reasons.add(reason)
+    this.paused = this.reasons.size
+    this.element.classList.toggle("is-paused", this.reasons.has("hold"))
+  }
+
+  resume(reason) {
+    this.reasons.delete(reason)
+    this.paused = this.reasons.size
+    this.element.classList.toggle("is-paused", this.reasons.has("hold"))
+  }
+
+  next() {
+    if (this.s < this.author.statuses.length - 1) { this.s += 1; return this.render() }
+    this.nextAuthor()
+  }
+
+  prev() {
+    if (this.s > 0) { this.s -= 1; return this.render() }
+    if (this.a > 0) {
+      this.a -= 1
+      this.s = this.author.statuses.length - 1
+      return this.render()
+    }
+    this.render() // first status: start it again
+  }
+
+  nextAuthor() {
+    if (this.a >= this.authors.length - 1) return this.close()
+    this.a += 1
+    const unseen = this.author.statuses.findIndex(st => !st.seen && !this.viewed.has(st.id))
+    this.s = unseen === -1 ? 0 : unseen
+    this.render()
+  }
+
+  prevAuthor() {
+    if (this.a === 0) return this.render()
+    this.a -= 1
+    this.s = 0
+    this.render()
+  }
+
+  close() {
+    cancelAnimationFrame(this.frame)
+    const sameSite = document.referrer && new URL(document.referrer, location.href).origin === location.origin
+    const turboBack = (history.state?.turbo?.restorationIndex || 0) > 0 // came here by a link on our site
+    // In the apps, visiting the previous screen's address (the feed, where the
+    // strip is) pops back to it; history.back would swap the page inside this screen.
+    if (/Hotwire Native|Turbo Native/.test(navigator.userAgent) && window.Turbo) window.Turbo.visit("/feed")
+    else if ((sameSite || turboBack) && history.length > 1) history.back()
+    else if (window.Turbo) window.Turbo.visit("/feed")
+    else location.href = "/feed"
+  }
+
+  // ── Gestures ───────────────────────────────────────────────────────
+
+  bindGestures(area) {
+    area.addEventListener("pointerdown", (e) => {
+      if (e.button > 0) return
+      this.gesture = { x: e.clientX, y: e.clientY, held: false }
+      area.setPointerCapture?.(e.pointerId)
+      clearTimeout(this.holdTimer)
+      this.holdTimer = setTimeout(() => { if (this.gesture) { this.gesture.held = true; this.pause("hold") } }, HOLD_MS)
+    })
+    area.addEventListener("pointermove", (e) => {
+      if (!this.gesture || this.reduced) return
+      const dy = e.clientY - this.gesture.y
+      if (dy > 0 && Math.abs(dy) > Math.abs(e.clientX - this.gesture.x)) this.media.style.transform = `translateY(${Math.min(dy, 200) / 2}px)`
+    })
+    const end = (e, cancelled) => {
+      clearTimeout(this.holdTimer)
+      const g = this.gesture
+      this.gesture = null
+      this.media.style.transform = ""
+      if (!g) return
+      if (g.held) this.resume("hold")
+      if (cancelled) return
+      const dx = e.clientX - g.x
+      const dy = e.clientY - g.y
+      if (dy > SWIPE_DOWN && dy > Math.abs(dx)) return this.close()
+      if (Math.abs(dx) > SWIPE_X && Math.abs(dx) > Math.abs(dy)) return dx < 0 ? this.nextAuthor() : this.prevAuthor()
+      if (g.held || Math.abs(dx) > 10 || Math.abs(dy) > 10) return
+      const box = area.getBoundingClientRect()
+      e.clientX - box.left < box.width * 0.33 ? this.prev() : this.next()
+    }
+    area.addEventListener("pointerup", (e) => end(e, false))
+    area.addEventListener("pointercancel", (e) => end(e, true))
+    area.addEventListener("contextmenu", (e) => e.preventDefault()) // long-press menus on phones
+  }
+
+  key(e) {
+    if (e.target.closest?.("input, textarea")) return
+    if (e.key === "ArrowRight") { e.preventDefault(); this.next() }
+    else if (e.key === "ArrowLeft") { e.preventDefault(); this.prev() }
+    else if (e.key === "Escape") { e.preventDefault(); this.sheet && !this.sheet.hidden ? this.closeSheet() : this.close() }
+    else if (e.key === " ") { e.preventDefault(); this.reasons.has("key") ? this.resume("key") : this.pause("key") }
+  }
+
+  // ── Server ─────────────────────────────────────────────────────────
+
+  post(path, body = {}) {
+    return fetch(path, {
+      method: "POST", keepalive: true, credentials: "same-origin",
+      headers: { "Content-Type": "application/json", Accept: "application/json", "X-CSRF-Token": this.payload.csrf },
+      body: JSON.stringify(body)
+    })
+  }
+
+  markViewed(status) {
+    if (this.author.mine || this.viewed.has(status.id)) return
+    this.viewed.add(status.id)
+    status.seen = true
+    this.post(`/statuses/${status.id}/view`).catch(() => {})
+  }
+
+  prefetch() {
+    const upcoming = this.author.statuses[this.s + 1] || this.authors[this.a + 1]?.statuses.find(st => !st.seen) || this.authors[this.a + 1]?.statuses[0]
+    if (upcoming?.image) { const img = new Image(); img.crossOrigin = "anonymous"; img.decoding = "async"; img.src = upcoming.image }
+  }
+
+  async react(reaction, button) {
+    const status = this.status
+    const before = status.myReaction
+    status.myReaction = before === reaction.kind ? null : reaction.kind
+    this.paintReactions(status)
+    if (status.myReaction) this.burst(reaction.mark, button)
+    try {
+      const res = await this.post(`/statuses/${status.id}/react`, { kind: reaction.kind })
+      const json = await res.json()
+      if (!res.ok) throw new Error(json.error)
+      status.myReaction = json.mine
+      this.paintReactions(status)
+    } catch (_) {
+      status.myReaction = before
+      this.paintReactions(status)
+      this.say("Couldn't react. Check your connection.")
+    }
+  }
+
+  paintReactions(status) {
+    this.stageTarget.querySelectorAll(".st-v-react").forEach(b => {
+      const on = b.dataset.kind === status.myReaction
+      b.classList.toggle("is-on", on)
+      b.setAttribute("aria-pressed", String(on))
+    })
+  }
+
+  burst(mark, button) {
+    if (this.reduced) return
+    const box = button.getBoundingClientRect()
+    const bit = el("span", { class: "st-v-burst", text: mark, "aria-hidden": "true" })
+    bit.style.left = `${box.left + box.width / 2}px`
+    bit.style.top = `${box.top}px`
+    document.body.append(bit)
+    setTimeout(() => bit.remove(), 900)
+  }
+
+  async reply(input) {
+    const text = input.value.trim()
+    if (!text) return
+    input.disabled = true
+    try {
+      const res = await this.post(`/statuses/${this.status.id}/reply`, { body: text })
+      const json = await res.json()
+      if (!res.ok || !json.ok) throw new Error(json.error || "Couldn't send")
+      input.value = ""
+      input.blur()
+      this.say("Reply sent to their inbox ✓")
+    } catch (error) {
+      this.say(error.message || "Couldn't send. Try again.")
+    } finally {
+      input.disabled = false
+    }
+  }
+
+  say(message) {
+    this.toast.textContent = message
+    this.toast.classList.add("is-on")
+    clearTimeout(this.toastTimer)
+    this.toastTimer = setTimeout(() => this.toast.classList.remove("is-on"), 2600)
+  }
+
+  // ── Sheets: menu, viewers, report ──────────────────────────────────
+
+  openSheet(title, children) {
+    this.pause("sheet")
+    this.sheet.replaceChildren(
+      el("div", { class: "st-v-sheet-card" }, [
+        el("div", { class: "st-v-sheet-head" }, [
+          el("strong", { text: title }),
+          el("button", { type: "button", class: "st-v-btn is-small", "aria-label": "Close", onclick: () => this.closeSheet() }, [ icon("close") ])
+        ]),
+        ...children
+      ])
+    )
+    this.sheet.hidden = false
+    this.sheet.onclick = (e) => { if (e.target === this.sheet) this.closeSheet() }
+  }
+
+  closeSheet() {
+    this.sheet.hidden = true
+    this.resume("sheet")
+  }
+
+  openMenu() {
+    const author = this.author
+    const status = this.status
+    if (author.mine) {
+      return this.openSheet("Your status", [
+        el("button", { type: "button", class: "st-v-item", onclick: () => this.openViewers() }, [ icon("eye"), el("span", { text: `Seen by ${status.views || 0}` }) ]),
+        el("button", { type: "button", class: "st-v-item", onclick: () => this.shareToWhatsApp() }, [ icon("share"), el("span", { text: "Share to WhatsApp Status" }) ]),
+        el("a", { class: "st-v-item", href: "/statuses/new" }, [ icon("plus"), el("span", { text: "Add another status" }) ]),
+        el("button", { type: "button", class: "st-v-item is-danger", "data-testid": "status-delete", onclick: () => this.confirmDelete() }, [ icon("trash"), el("span", { text: "Delete" }) ])
+      ])
+    }
+    this.openSheet(author.name, [
+      el("a", { class: "st-v-item", href: `/u/${encodeURIComponent(author.username)}` }, [ icon("user"), el("span", { text: "View profile" }) ]),
+      el("button", { type: "button", class: "st-v-item", "data-testid": "status-mute", onclick: () => this.mute() }, [ icon("mute"), el("span", { text: `Mute ${author.name}'s status` }) ]),
+      el("button", { type: "button", class: "st-v-item is-danger", "data-testid": "status-report", onclick: () => this.openReport() }, [ icon("flag"), el("span", { text: "Report" }) ])
+    ])
+  }
+
+  confirmDelete() {
+    this.openSheet("Delete this status?", [
+      el("p", { class: "st-v-sheet-text", text: "It disappears for everyone straight away." }),
+      el("button", { type: "button", class: "st-v-item is-danger", "data-testid": "status-delete-confirm", onclick: () => this.destroy() }, [ icon("trash"), el("span", { text: "Delete" }) ])
+    ])
+  }
+
+  async destroy() {
+    const status = this.status
+    try {
+      const res = await fetch(`/statuses/${status.id}`, {
+        method: "DELETE", credentials: "same-origin",
+        headers: { Accept: "application/json", "X-CSRF-Token": this.payload.csrf }
+      })
+      if (!res.ok) throw new Error()
+      this.closeSheet()
+      this.author.statuses.splice(this.s, 1)
+      if (!this.author.statuses.length) {
+        this.authors.splice(this.a, 1)
+        if (!this.authors.length) return this.close()
+        this.a = Math.min(this.a, this.authors.length - 1)
+        this.s = 0
+      } else {
+        this.s = Math.min(this.s, this.author.statuses.length - 1)
+      }
+      this.render()
+    } catch (_) {
+      this.say("Couldn't delete. Try again.")
+    }
+  }
+
+  async openViewers() {
+    const list = el("ul", { class: "st-v-people" }, [ el("li", { class: "st-v-dim", text: "Loading…" }) ])
+    this.openSheet("Seen by", [ list ])
+    try {
+      const res = await fetch(`/statuses/${this.status.id}/viewers`, { headers: { Accept: "application/json" }, credentials: "same-origin" })
+      const json = await res.json()
+      list.replaceChildren(...(json.people.length ? json.people.map(p => el("li", { class: "st-v-person" }, [
+        avatar(p, 36), el("span", { class: "st-v-person-name", text: p.name }),
+        p.reaction ? el("span", { class: "st-v-person-react", text: p.reaction }) : null,
+        el("span", { class: "st-v-dim", text: p.at })
+      ])) : [ el("li", { class: "st-v-dim", text: "No views yet." }) ]))
+    } catch (_) {
+      list.replaceChildren(el("li", { class: "st-v-dim", text: "Couldn't load. Try again." }))
+    }
+  }
+
+  async mute() {
+    const author = this.author
+    try {
+      const res = await fetch(`/statuses/mutes?user_id=${author.id}`, {
+        method: "POST", credentials: "same-origin",
+        headers: { Accept: "application/json", "X-CSRF-Token": this.payload.csrf }
+      })
+      if (!res.ok) throw new Error()
+      this.closeSheet()
+      this.say(`Muted. Unmute any time in Status privacy.`)
+      setTimeout(() => this.nextAuthor(), 900)
+    } catch (_) {
+      this.say("Couldn't mute. Try again.")
+    }
+  }
+
+  openReport() {
+    const choices = REPORT_REASONS.map(reason => el("button", {
+      type: "button", class: "st-v-item", onclick: () => this.report(reason)
+    }, [ el("span", { text: reason }) ]))
+    this.openSheet("Why are you reporting this?", [
+      el("p", { class: "st-v-sheet-text", text: "A moderator will look at it. They won't know it was you." }), ...choices
+    ])
+  }
+
+  async report(reason) {
+    try {
+      const res = await this.post(`/statuses/${this.status.id}/report`, { reason })
+      if (!res.ok) throw new Error()
+      this.closeSheet()
+      this.say("Thanks. A moderator will review it.")
+    } catch (_) {
+      this.say("Couldn't send the report. Try again.")
+    }
+  }
+
+  // ── Share to WhatsApp Status ───────────────────────────────────────
+
+  async shareToWhatsApp() {
+    this.pause("share")
+    this.say("Making your image…")
+    try {
+      const { renderStatusCard } = await import("../share/status_card")
+      const canvas = await renderStatusCard(this.status, this.author, this.payload)
+      const text = `Join me on Brethreign: ${this.payload.shareBase}`
+      const native = window.BrethreignNative
+      if (typeof native?.shareImage === "function") {
+        native.shareImage(canvas.toDataURL("image/png"), text)
+        this.say("Pick WhatsApp, then My status.")
+        return
+      }
+      const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/png"))
+      const file = new File([ blob ], "brethreign-status.png", { type: "image/png" })
+      if (navigator.canShare?.({ files: [ file ] })) {
+        try { await navigator.share({ files: [ file ], text }) } catch (error) { if (error?.name !== "AbortError") throw error }
+        return
+      }
+      if (/Hotwire Native|Turbo Native/.test(navigator.userAgent)) {
+        this.say("Update the Brethreign app to share images.")
+        return
+      }
+      const url = URL.createObjectURL(blob)
+      const a = el("a", { href: url, download: "brethreign-status.png" })
+      document.body.append(a)
+      a.click()
+      a.remove()
+      setTimeout(() => URL.revokeObjectURL(url), 4000)
+      this.say("Saved. Post it to your WhatsApp Status.")
+    } catch (_) {
+      this.say("Couldn't make the image. Try again.")
+    } finally {
+      this.element.dataset.shared = "1"
+      this.resume("share")
+    }
+  }
+}
+
+// ── Small DOM helpers (all user text goes in as textContent) ─────────
+
+function el(tag, attrs = {}, children = []) {
+  const node = document.createElement(tag)
+  for (const [ key, value ] of Object.entries(attrs)) {
+    if (value === null || value === undefined || value === false) continue
+    if (key === "text") node.textContent = value
+    else if (key.startsWith("on") && typeof value === "function") node[key] = value
+    else if (key === "hidden") node.hidden = !!value
+    else node.setAttribute(key, value === true ? "" : value)
+  }
+  children.filter(Boolean).forEach(child => node.append(child))
+  return node
+}
+
+function avatar(person, size) {
+  if (person.avatar) {
+    const img = el("img", { class: "st-v-av", src: person.avatar, alt: "", width: size, height: size })
+    return img
+  }
+  const span = el("span", { class: "st-v-av is-initial", text: person.initial || "?", "aria-hidden": "true" })
+  if (person.tint) span.setAttribute("style", person.tint)
+  span.style.width = span.style.height = `${size}px`
+  return span
+}
+
+function sizeFor(text = "") {
+  const n = (text || "").length
+  return n > 180 ? "s" : n > 90 ? "m" : "l"
+}
+
+const PATHS = {
+  close: "M6 6l12 12M18 6L6 18",
+  more: "M5 12h.01M12 12h.01M19 12h.01",
+  send: "M4 12l16-8-6 16-2.5-6.5z",
+  eye: "M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12zm10 3a3 3 0 1 0 0-6 3 3 0 0 0 0 6z",
+  share: "M12 3v12M7 8l5-5 5 5M5 14v6h14v-6",
+  trash: "M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13",
+  flag: "M5 21V4m0 0h11l-2 4 2 4H5",
+  mute: "M4 9v6h4l5 4V5L8 9H4zm12 0l5 6m0-6l-5 6",
+  user: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-7 9a7 7 0 0 1 14 0",
+  plus: "M12 5v14M5 12h14"
+}
+
+function icon(name) {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg")
+  svg.setAttribute("viewBox", "0 0 24 24")
+  svg.setAttribute("aria-hidden", "true")
+  const path = document.createElementNS("http://www.w3.org/2000/svg", "path")
+  path.setAttribute("d", PATHS[name])
+  path.setAttribute("fill", "none")
+  path.setAttribute("stroke", "currentColor")
+  path.setAttribute("stroke-width", name === "more" ? "3.4" : "2.2")
+  path.setAttribute("stroke-linecap", "round")
+  path.setAttribute("stroke-linejoin", "round")
+  svg.append(path)
+  return svg
+}

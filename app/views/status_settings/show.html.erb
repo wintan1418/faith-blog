@@ -1,0 +1,65 @@
+<% content_for(:title) { "Status privacy - Brethreign" } %>
+<% content_for(:app_title) { "Status privacy" } %>
+<div class="st-settings">
+  <header class="st-settings-head">
+    <%= link_to new_status_path, class: "st-back" do %>← New status<% end %>
+    <h1>Status privacy</h1>
+    <p>Statuses last 24 hours. Choose who can see each one when you post it.</p>
+  </header>
+
+  <section class="st-settings-card">
+    <h2>Replies</h2>
+    <%= form_with url: status_settings_path, method: :patch, class: "st-toggle-form", data: { controller: "auto-submit" } do %>
+      <%= hidden_field_tag :status_replies_allowed, "0", id: nil %>
+      <label class="st-toggle">
+        <%= check_box_tag :status_replies_allowed, "1", current_user.status_replies_allowed?, data: { action: "auto-submit#submit" } %>
+        <span><strong>Let connections reply</strong><small>Replies arrive in your inbox. Turn off to allow reactions only.</small></span>
+      </label>
+      <noscript><button type="submit" class="st-submit">Save</button></noscript>
+    <% end %>
+  </section>
+
+  <section class="st-settings-card">
+    <h2>Close friends <span class="st-pill"><%= @close_ids.size %></span></h2>
+    <p class="st-muted">Only these people see statuses you share with “Close friends”. They aren't told they're on the list.</p>
+    <%= form_with url: status_settings_path, method: :get, class: "st-search" do %>
+      <%= search_field_tag :q, @query, placeholder: "Search your people", aria: { label: "Search people" } %>
+    <% end %>
+    <% if @people.empty? %>
+      <p class="st-muted">Follow or connect with people to add them here.</p>
+    <% end %>
+    <ul class="st-people">
+      <% @people.each do |person| %>
+        <% on = @close_ids.include?(person.id) %>
+        <li class="st-person">
+          <%= render "statuses/avatar", user: person, size: 40 %>
+          <span class="st-person-name"><%= person.display_name %></span>
+          <% if on %>
+            <%= button_to "Remove", close_friend_path(person.id), method: :delete, class: "st-chip is-on", form_class: "st-inline",
+                          data: { testid: "close-remove-#{person.username}" } %>
+          <% else %>
+            <%= button_to "Add", close_friends_path(user_id: person.id), method: :post, class: "st-chip", form_class: "st-inline",
+                          data: { testid: "close-add-#{person.username}" } %>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  </section>
+
+  <section class="st-settings-card">
+    <h2>Muted</h2>
+    <% if @muted.empty? %>
+      <p class="st-muted">Nobody. Mute someone from their status (⋯ → Mute) to stop seeing it.</p>
+    <% else %>
+      <ul class="st-people">
+        <% @muted.each do |person| %>
+          <li class="st-person">
+            <%= render "statuses/avatar", user: person, size: 40 %>
+            <span class="st-person-name"><%= person.display_name %></span>
+            <%= button_to "Unmute", status_mute_path(person.id), method: :delete, class: "st-chip", form_class: "st-inline" %>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
+  </section>
+</div>

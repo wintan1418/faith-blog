@@ -1,0 +1,7 @@
+<%# A round photo or initial for the status strip and lists. locals: user, size (px) %>
+<% profile = user.profile %>
+<% if profile&.avatar&.attached? %>
+  <%= image_tag avatar_src(profile, size * 2), class: "st-av", alt: "", width: size, height: size, loading: "lazy", decoding: "async" %>
+<% else %>
+  <span class="st-av st-av-initial" style="<%= avatar_tint_style(user.username) %>" aria-hidden="true"><%= user.username.first.upcase %></span>
+<% end %>
