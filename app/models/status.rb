@@ -67,30 +67,30 @@ class Status < ApplicationRecord
   scope :live, -> { where(removed_at: nil).where("statuses.expires_at > ?", Time.current) }
   scope :expired_for_purge, -> { where("statuses.expires_at < ?", PURGE_AFTER.ago) }
 
+  AUDIENCE_SQL = <<~SQL.squish.freeze
+    (statuses.audience = :followers AND (
+       EXISTS (SELECT 1 FROM follows f WHERE f.follower_id = :viewer AND f.following_id = statuses.user_id)
+       OR EXISTS (SELECT 1 FROM connection_requests cr WHERE cr.status = :accepted AND
+         ((cr.sender_id = :viewer AND cr.receiver_id = statuses.user_id) OR (cr.receiver_id = :viewer AND cr.sender_id = statuses.user_id)))))
+    OR (statuses.audience = :connections AND
+       EXISTS (SELECT 1 FROM connection_requests cr WHERE cr.status = :accepted AND
+         ((cr.sender_id = :viewer AND cr.receiver_id = statuses.user_id) OR (cr.receiver_id = :viewer AND cr.sender_id = statuses.user_id))))
+    OR (statuses.audience = :close_friends AND
+       EXISTS (SELECT 1 FROM close_friendships cf WHERE cf.user_id = statuses.user_id AND cf.friend_id = :viewer))
+    OR (statuses.audience = :community AND
+       EXISTS (SELECT 1 FROM community_memberships cm WHERE cm.community_id = statuses.community_id AND cm.user_id = :viewer))
+  SQL
+
   # Every live status this member may see: their own (unless removed), and
   # others' that are approved, by someone active and not blocked either way,
-  # whose audience includes them.
+  # whose audience includes them. All values go in as bind parameters.
   def self.visible_to(viewer)
     return none unless viewer
 
-    blocked = viewer.blocked_user_ids
-    v = connection.quote(viewer.id)
-    connected = <<~SQL.squish
-      EXISTS (SELECT 1 FROM connection_requests cr WHERE cr.status = 1 AND
-        ((cr.sender_id = #{v} AND cr.receiver_id = statuses.user_id) OR (cr.receiver_id = #{v} AND cr.sender_id = statuses.user_id)))
-    SQL
-    follows = "EXISTS (SELECT 1 FROM follows f WHERE f.follower_id = #{v} AND f.following_id = statuses.user_id)"
-    close = "EXISTS (SELECT 1 FROM close_friendships cf WHERE cf.user_id = statuses.user_id AND cf.friend_id = #{v})"
-    member = "EXISTS (SELECT 1 FROM community_memberships cm WHERE cm.community_id = statuses.community_id AND cm.user_id = #{v})"
-    aud = audiences
+    binds = audiences.symbolize_keys.merge(viewer: viewer.id, accepted: ConnectionRequest.statuses[:accepted])
     others = live.moderation_approved.joins(:user).where(users: { active: true })
-                 .where.not(user_id: [ viewer.id, *blocked ])
-                 .where(<<~SQL.squish)
-                   (statuses.audience = #{aud[:followers]} AND (#{follows} OR #{connected}))
-                   OR (statuses.audience = #{aud[:connections]} AND #{connected})
-                   OR (statuses.audience = #{aud[:close_friends]} AND #{close})
-                   OR (statuses.audience = #{aud[:community]} AND #{member})
-                 SQL
+                 .where.not(user_id: [ viewer.id, *viewer.blocked_user_ids ])
+                 .where(AUDIENCE_SQL, binds)
     live.where(user_id: viewer.id).or(live.where(id: others.select(:id)))
   end
 
