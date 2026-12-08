@@ -340,3 +340,9 @@ html body .lp .lp-prompt .lp-prompt-text { margin: 0 0 4px; font-size: 15px; lin
 .lp-prompt-later { border: 0; background: transparent; color: rgba(245, 241, 230, .6); font: inherit; font-size: 14px; cursor: pointer; padding: 4px; }
 .lp-prompt-later:hover { color: #fff; }
 @media (prefers-reduced-motion: reduce) { .lp-prompt, .lp-sticky:not([hidden]) { transition: none; animation: none; } .lp-live-dot { animation: none; } }
+
+/* Brethreign Tomorrow teaser: a sunrise band linking to /future. */
+.lp-future { position: relative; overflow: hidden; text-align: center;
+  background: radial-gradient(80% 120% at 50% 120%, rgba(255, 190, 110, .55) 0%, rgba(229, 105, 70, .25) 30%, transparent 60%), var(--lp-night); }
+.lp-future-inner { display: grid; justify-items: center; gap: 16px; max-width: 760px; }
+.lp-future h2 { font-size: clamp(26px, 4vw, 40px); line-height: 1.1; letter-spacing: -.02em; }

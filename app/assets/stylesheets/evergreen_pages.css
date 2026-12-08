@@ -633,3 +633,5 @@ html body .adv-gate-actions a.adv-share.is-ghost, html body .adv-gate-actions a.
 html body .gv-hero p.gv-proof { display: inline-flex; align-items: center; gap: 8px; margin: 14px 0 0; padding: 6px 14px 6px 12px; border-radius: 999px;
   background: rgba(60, 219, 157, .14); border: 1px solid rgba(60, 219, 157, .35); font-weight: 700; font-size: 13.5px; color: #c6f6e1 !important; }
 .gv-proof span { width: 8px; height: 8px; border-radius: 50%; background: #3cdb9d; box-shadow: 0 0 0 4px rgba(60, 219, 157, .22); }
+.give-future-link { display: inline-flex; align-items: center; gap: 6px; margin-top: 4px; font-weight: 700; font-size: 14.5px; color: var(--fc-accent); text-decoration: none; }
+.give-future-link:hover { text-decoration: underline; }

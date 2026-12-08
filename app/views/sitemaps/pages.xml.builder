@@ -1,6 +1,6 @@
 xml.instruct! :xml, version: "1.0", encoding: "UTF-8"
 xml.urlset xmlns: "http://www.sitemaps.org/schemas/sitemap/0.9" do
-  [ [ root_url, "daily", 1.0 ], [ about_url, "monthly", 0.6 ], [ rooms_url, "daily", 0.7 ], [ resources_root_url, "weekly", 0.6 ] ].each do |loc, freq, priority|
+  [ [ root_url, "daily", 1.0 ], [ about_url, "monthly", 0.6 ], [ future_url, "weekly", 0.7 ], [ rooms_url, "daily", 0.7 ], [ resources_root_url, "weekly", 0.6 ] ].each do |loc, freq, priority|
     xml.url { xml.loc loc; xml.changefreq freq; xml.priority priority }
   end
   xml.url { xml.loc blog_url; xml.changefreq "weekly"; xml.priority 0.8 }

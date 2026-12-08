@@ -36,6 +36,9 @@ Rails.application.routes.draw do
 
   # Static pages
   get "about", to: "pages#about"
+  # Brethreign Tomorrow: the public tour of what we're building next.
+  get "future", to: "future#show", as: :future
+  get "roadmap", to: redirect("/future", status: 301)
   get "give", to: "giving#show", as: :give
   get "donation", to: "giving#show", as: :donation # the same page; the header's Give button links here
   post "give", to: "giving#create"

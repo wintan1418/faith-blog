@@ -13,6 +13,7 @@
     <span class="give-kicker"><%= render_icon("handheart", classes: "h-4 w-4") %> Support Brethreign</span>
     <h1 class="give-title">Keep this a safe home for believers</h1>
     <p class="give-lede">Brethreign has no ads and never sells your data. Your gift keeps it that way, and keeps it free for every brother and sister who needs a place to pray, share and be encouraged.</p>
+    <%= link_to future_path, class: "give-future-link", data: { testid: "give-future-link" } do %><%= render_icon("sunrise", classes: "h-4 w-4") %> See what your gift builds →<% end %>
   </header>
 
   <div class="give-grid">

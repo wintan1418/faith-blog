@@ -360,3 +360,6 @@ import ImpressionsController from "./impressions_controller"
 import InviteShareController from "./invite_share_controller"
 application.register("impressions", ImpressionsController)
 application.register("invite-share", InviteShareController)
+
+import FutureController from "./future_controller"
+application.register("future", FutureController)
