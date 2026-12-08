@@ -1,12 +1,14 @@
 <%# Brethreign Tomorrow (/future): a keynote-style tour of what we're building.
-    Chapters fade and rise in as they scroll into view, phones drift with a
-    light parallax, the media ladder lights up step by step and the road fills
-    as you read (future_controller.js). Without JavaScript, or with reduced
-    motion, everything is simply shown. Only features that are NOT live yet are
-    presented as coming; what's live sits in "Already here" with real links. %>
+    About the features, not dates: no timeline and no ship dates anywhere.
+    Each feature is a chapter with its own colour world (gradient mesh +
+    grain), a big promise and a live, animated graphic made from CSS/SVG.
+    A sticky icon bar tracks the chapters. future_controller.js reveals
+    things on scroll, runs only the chapter on screen, cycles the languages
+    and ticks the live viewer count; with reduced motion or without JS,
+    everything is simply shown, still. %>
 <% content_for(:title) { "Brethreign Tomorrow · A tour of what's coming" } %>
-<% content_for(:meta_description) { "Take the tour: calls, reels, podcasts, live rooms, events, a job board, mentorship and more are coming to Brethreign, the kind social and professional network. Built by one founder, no ads. Help build it." } %>
-<% content_for(:og_description) { "Calls, reels, podcasts, live rooms, a job board and mentorship: see where Brethreign is going, and help build it." } %>
+<% content_for(:meta_description) { "Take the tour: Brethreign in your language, calls, reels, live rooms, podcasts, events, a job board, mentorship and live streams are coming to the kind social and professional network. No ads. Help build it." } %>
+<% content_for(:og_description) { "Brethreign in your language, calls, reels, live rooms, podcasts, a job board and mentorship: see where Brethreign is going, and help build it." } %>
 <% content_for(:og_image) { "#{request.base_url}/future-img/og-future.jpg" } %>
 <% content_for(:bare_page) { "1" } %>
 <% n = @numbers %>
@@ -22,35 +24,49 @@
      { icon: "smartphone", title: "iPhone & Android", text: "Free on the App Store and Google Play.", href: app_download_path }
    ] %>
 <% ladder = [
-     { stage: "live", label: "Today", title: "Voice notes", img: "ada" },
-     { stage: "now", label: "Now", title: "Longer voice notes", img: "daniel" },
-     { stage: "now", label: "Now", title: "Video uploads", img: "team" },
-     { stage: "now", label: "Now", title: "Voice & video calls", img: "kwame" },
-     { stage: "next", label: "Next", title: "Reels", img: "naomi" },
-     { stage: "next", label: "Next", title: "Group calls", img: "amara" },
-     { stage: "next", label: "Next", title: "Podcasts", img: "mic" },
-     { stage: "later", label: "Later", title: "Live audio rooms", img: "stage" },
-     { stage: "later", label: "Later", title: "Video podcasts", img: "vodcast" },
-     { stage: "later", label: "Later", title: "Live streams", img: "worship" }
+     { live: true, title: "Voice notes", img: "ada" }, { title: "Longer voice notes", img: "daniel" },
+     { title: "Video uploads", img: "team" }, { title: "Voice & video calls", img: "kwame" },
+     { title: "Reels", img: "naomi" }, { title: "Group calls", img: "amara" }, { title: "Podcasts", img: "mic" },
+     { title: "Live audio rooms", img: "stage" }, { title: "Video podcasts", img: "vodcast" }, { title: "Live streams", img: "worship" }
+   ] %>
+<% languages = [
+     ["English", "en", "ltr", "Grateful for this community."],
+     ["Français", "fr", "ltr", "Reconnaissant pour cette communauté."],
+     ["Español", "es", "ltr", "Agradecido por esta comunidad."],
+     ["Português", "pt", "ltr", "Grato por esta comunidade."],
+     ["Yorùbá", "yo", "ltr", "Mo dúpẹ́ fún àwùjọ yìí."],
+     ["Igbo", "ig", "ltr", "Ekele diri obodo a."],
+     ["Hausa", "ha", "ltr", "Na gode da wannan al'umma."],
+     ["Kiswahili", "sw", "ltr", "Nashukuru kwa jumuiya hii."],
+     ["العربية", "ar", "rtl", "ممتن لهذا المجتمع."],
+     ["हिन्दी", "hi", "ltr", "इस समुदाय के लिए आभारी हूँ।"],
+     ["中文", "zh", "ltr", "感谢这个社区。"],
+     ["한국어", "ko", "ltr", "이 공동체에 감사해요."]
+   ] %>
+<% greetings = [["Hello", "en"], ["Bonjour", "fr"], ["Hola", "es"], ["Olá", "pt"], ["Ẹ n lẹ", "yo"], ["Ndewo", "ig"],
+                ["Sannu", "ha"], ["Habari", "sw"], ["مرحبا", "ar"], ["नमस्ते", "hi"], ["你好", "zh"], ["안녕하세요", "ko"]] %>
+<% chapters = [
+     { id: "languages", icon: "globe", label: "Your language" },
+     { id: "calls", icon: "smartphone", label: "Calls" },
+     { id: "reels", icon: "film", label: "Reels" },
+     { id: "rooms", icon: "mic", label: "Live rooms" },
+     { id: "podcasts", icon: "play", label: "Podcasts" },
+     { id: "events", icon: "calendar", label: "Events" },
+     { id: "jobs", icon: "briefcase", label: "Job board" },
+     { id: "mentor", icon: "handshake", label: "Mentorship" },
+     { id: "live", icon: "record", label: "Live streams" }
    ] %>
 <% more = [
-     { stage: "now", when: "Dec 2026", icon: "mic", title: "Longer voice notes", text: "Up to 15 minutes, with playback speed, a written transcript, and voice posts in rooms." },
-     { stage: "now", when: "Jan 2027", icon: "film", title: "Video uploads", text: "Video in breaths, rooms and comments, with automatic captions, light on mobile data." },
-     { stage: "next", when: "Mar 2027", icon: "users", title: "Group calls", text: "Up to 8 people from a group chat: study groups, accountability partners, project teams." },
-     { stage: "later", when: "Jun 2027", icon: "play", title: "Video podcasts", text: "Watch or just listen, from the same episode, with comments beside it." },
-     { stage: "later", when: "Jul 2027", icon: "hand_heart", title: "Creator support", text: "Back the writers, teachers and musicians you love, with memberships and tips." },
-     { stage: "later", when: "Aug 2027", icon: "graduationcap", title: "Courses & certificates", text: "Short courses from experts and organisations, with certificates for your profile." },
-     { stage: "later", when: "Sep 2027", icon: "globe", title: "Local languages", text: "Brethreign in French, Spanish, Portuguese, Yoruba, Swahili and more." },
-     { stage: "next", when: "2027", icon: "shieldcheck", title: "Teen & family safety centre", text: "Family controls, safer defaults for teens and clear help when something's wrong." }
+     { icon: "mic", title: "Longer voice notes", text: "Up to 15 minutes, with playback speed, a written transcript, and voice posts in rooms." },
+     { icon: "film", title: "Video uploads", text: "Video in breaths, rooms and comments, with automatic captions, light on mobile data." },
+     { icon: "users", title: "Group calls", text: "Up to 8 people from a group chat: study groups, accountability partners, project teams." },
+     { icon: "play", title: "Video podcasts", text: "Watch or just listen, from the same episode, with the conversation beside it." },
+     { icon: "hand_heart", title: "Creator support", text: "Back the writers, teachers and musicians you love, with memberships and tips." },
+     { icon: "graduationcap", title: "Courses & certificates", text: "Short courses from experts and organisations, with certificates for your profile." },
+     { icon: "shieldcheck", title: "Teen & family safety centre", text: "Family controls, safer defaults for teens and clear help when something's wrong." },
+     { icon: "sparkles", title: "And more, shaped by you", text: "Members vote on what we build next. Tell us what your community needs." }
    ] %>
-<% road = [
-     { month: "Dec 2026", stage: "now", items: ["Longer voice notes"] },
-     { month: "Jan 2027", stage: "now", items: ["Video uploads", "Voice & video calls"] },
-     { month: "Feb – Mar 2027", stage: "next", items: ["Reels", "Group calls", "Events"] },
-     { month: "Apr 2027", stage: "next", items: ["Podcasts", "Job board", "Mentorship matching"] },
-     { month: "May – Jun 2027", stage: "later", items: ["Live audio rooms", "Video podcasts"] },
-     { month: "Jul – Sep 2027", stage: "later", items: ["Live streams", "Creator support", "Courses", "Local languages"] }
-   ] %>
+<% check = capture do %><svg class="ft-tick" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" /></svg><% end %>
 
 <div class="ft" data-guest-gate-allow data-controller="future" data-testid="future-page"
      data-future-title-value="Brethreign Tomorrow: a tour of what's coming"
@@ -61,26 +77,21 @@
       <%= link_to root_path, class: "ft-brand", "aria-label": "Brethreign home" do %><%= render "shared/logo", css_class: "ft-logo" %><% end %>
       <nav class="ft-nav-links" aria-label="On this page">
         <a href="#already">Already here</a>
-        <a href="#ladder">The ladder</a>
-        <a href="#road">The road</a>
+        <a href="#languages">Your language</a>
+        <a href="#features">The features</a>
       </nav>
       <a class="ft-btn ft-btn-gold ft-btn-sm" href="#build">Help build it</a>
     </div>
   </header>
 
-  <%# ── Hero: the sun coming up over the horizon ──────────────────────── %>
+  <%# ── Hero ────────────────────────────────────────────────────────── %>
   <section class="ft-hero" aria-labelledby="ft-title">
-    <div class="ft-sky" aria-hidden="true">
-      <span class="ft-stars"></span>
-      <span class="ft-sun"></span>
-      <span class="ft-horizon"></span>
-      <span class="ft-rays"></span>
-    </div>
+    <div class="ft-sky" aria-hidden="true"><span class="ft-stars"></span><span class="ft-rays"></span><span class="ft-sun"></span><span class="ft-horizon"></span></div>
     <div class="ft-wrap ft-hero-grid">
       <div class="ft-hero-copy">
         <p class="ft-kicker"><%= render_icon("sunrise", classes: "h-4 w-4") %> A tour of what's coming</p>
         <h1 id="ft-title" class="ft-title">Brethreign <em>Tomorrow</em></h1>
-        <p class="ft-lede">Calls, reels, podcasts, live rooms, events, a job board and mentorship, all in one kind place for work, life and faith. Here's where we're going, and how you can help us get there.</p>
+        <p class="ft-lede">Your language. Your voice, on camera and live. Your next job, your next mentor. One kind place for work, life and faith. Here's what we're building, and how you can help.</p>
         <div class="ft-cta-row">
           <a class="ft-btn ft-btn-mint" href="#already">Start the tour <%= render_icon("arrowdown", classes: "h-5 w-5") %></a>
           <%= link_to donation_path(ref: "future-hero"), class: "ft-btn ft-btn-ghost" do %><%= render_icon("heart", classes: "h-5 w-5") %> Help build it<% end %>
@@ -95,18 +106,9 @@
         </dl>
       </div>
       <div class="ft-hero-phones" aria-hidden="true">
-        <div class="ft-hphone ft-hphone-a" data-parallax="0.12" style="background-image:url(<%= img.("naomi") %>)">
-          <span class="ft-pill">Reel · 0:24</span>
-          <span class="ft-hcap"><b>Naomi</b>Evening walk, evening gratitude.</span>
-        </div>
-        <div class="ft-hphone ft-hphone-b" data-parallax="-0.08" style="background-image:url(<%= img.("vodcast") %>)">
-          <span class="ft-pill ft-pill-live">● Live</span>
-          <span class="ft-hcap"><b>Faith at Work · Ep. 22</b>1.2k watching</span>
-        </div>
-        <div class="ft-hphone ft-hphone-c" data-parallax="0.18" style="background-image:url(<%= img.("zara") %>)">
-          <span class="ft-pill">Video call · 08:21</span>
-          <span class="ft-hcap"><b>Zara</b>Lagos ↔ Toronto</span>
-        </div>
+        <div class="ft-hphone ft-hphone-a" data-parallax="0.12" style="background-image:url(<%= img.("naomi") %>)"><span class="ft-pill">Reel</span><span class="ft-hcap"><b>Naomi</b>Evening walk, evening gratitude.</span></div>
+        <div class="ft-hphone ft-hphone-b" data-parallax="-0.08" style="background-image:url(<%= img.("vodcast") %>)"><span class="ft-pill ft-pill-live">● Live</span><span class="ft-hcap"><b>Faith at Work</b>1.2k watching</span></div>
+        <div class="ft-hphone ft-hphone-c" data-parallax="0.18" style="background-image:url(<%= img.("zara") %>)"><span class="ft-pill">Video call</span><span class="ft-hcap"><b>Zara</b>Lagos ↔ Toronto</span></div>
       </div>
     </div>
     <a class="ft-scroll-cue" href="#already" aria-label="Start the tour"><span></span></a>
@@ -142,238 +144,315 @@
       </div>
       <ol class="ft-ladder" data-ladder>
         <% ladder.each_with_index do |r, i| %>
-          <li class="ft-rung ft-s-<%= r[:stage] %>" style="--i: <%= i %>">
+          <li class="ft-rung<%= " is-live" if r[:live] %>" style="--i: <%= i %>; --hue: <%= 40 + i * 26 %>">
             <span class="ft-rung-dot" style="background-image:url(<%= img.(r[:img]) %>)"></span>
-            <span class="ft-rung-txt"><small><%= r[:label] %></small><b><%= r[:title] %></b></span>
+            <span class="ft-rung-txt"><% if r[:live] %><small>Live today</small><% end %><b><%= r[:title] %></b></span>
           </li>
         <% end %>
       </ol>
-      <div class="ft-legend" aria-label="Stages">
-        <span class="ft-s-live">Today</span><span class="ft-s-now">Now · Dec – Jan</span><span class="ft-s-next">Next · Feb – Apr</span><span class="ft-s-later">Later · May – Sep 2027</span>
-      </div>
+      <div class="ft-legend" aria-label="Key"><span class="is-live">Live today</span><span class="is-coming">Coming to Brethreign</span></div>
     </div>
   </section>
 
-  <%# ── Spotlights: the big features, each with its own screen ──────────── %>
-  <section class="ft-section ft-spots" aria-labelledby="ft-spots-title">
-    <div class="ft-wrap">
-      <div class="ft-head" data-reveal>
-        <p class="ft-eyebrow">Stop 3 · A closer look</p>
-        <h2 id="ft-spots-title">The features you'll hold in your hand.</h2>
+  <%# ── The feature chapters ──────────────────────────────────────────── %>
+  <div id="features" class="ft-chapters" data-testid="future-features">
+    <nav class="ft-prog" aria-label="Feature chapters" data-prog>
+      <% chapters.each do |c| %>
+        <a href="#<%= c[:id] %>" class="ft-prog-dot" data-prog-link="<%= c[:id] %>" aria-label="<%= c[:label] %>" title="<%= c[:label] %>"><%= render_icon(c[:icon], classes: "h-4 w-4") %></a>
+      <% end %>
+    </nav>
+
+    <%# 1 · Your language %>
+    <section id="languages" class="ft-ch ft-ch-lang" data-chapter="languages" data-testid="future-languages" aria-labelledby="ch-lang">
+      <div class="ft-mesh" aria-hidden="true"></div>
+      <div class="ft-wrap ft-ch-grid">
+        <div class="ft-ch-copy" data-reveal>
+          <p class="ft-ch-num"><%= render_icon("globe", classes: "h-4 w-4") %> Chapter 1 · Your language</p>
+          <h2 id="ch-lang" class="ft-ch-title">Brethreign speaks <em>your language.</em></h2>
+          <p class="ft-ch-promise">The whole app in the language you dream in, and everyone else's words translated in a tap.</p>
+          <ul class="ft-benefits">
+            <li><%= check %><span><b>Your language, everywhere.</b> Menus, buttons and notifications in English, Français, Español, Português, Yorùbá, Igbo, Hausa, Kiswahili, العربية, हिन्दी, 中文, 한국어 and more.</span></li>
+            <li><%= check %><span><b>See translation.</b> One tap translates breaths, comments and messages, so a reply from Seoul reads like it came from next door.</span></li>
+            <li><%= check %><span><b>Scripture in your language.</b> Read and share verses in the translation you grew up with.</span></li>
+          </ul>
+        </div>
+        <div class="ft-stage ft-stage-lang" aria-hidden="true">
+          <div class="ft-greet-orbit">
+            <svg class="ft-globe" viewBox="0 0 200 200"><defs><radialGradient id="g-glb" cx="38%" cy="32%" r="70%"><stop offset="0" stop-color="#7cf0c4"/><stop offset=".55" stop-color="#14805c"/><stop offset="1" stop-color="#062a1d"/></radialGradient></defs>
+              <circle cx="100" cy="100" r="78" fill="url(#g-glb)"/>
+              <g fill="none" stroke="rgba(255,255,255,.28)" stroke-width="1"><ellipse cx="100" cy="100" rx="78" ry="26"/><ellipse cx="100" cy="100" rx="78" ry="54"/><ellipse cx="100" cy="100" rx="26" ry="78"/><ellipse cx="100" cy="100" rx="54" ry="78"/><path d="M22 100h156M100 22v156"/></g>
+              <g class="ft-globe-dots" fill="#ffe3a0"><circle cx="98" cy="96" r="3"/><circle cx="92" cy="70" r="2.4"/><circle cx="58" cy="80" r="2.4"/><circle cx="132" cy="84" r="2.4"/><circle cx="150" cy="96" r="2.4"/><circle cx="118" cy="122" r="2.4"/></g>
+            </svg>
+            <div class="ft-ring ft-ring-a">
+              <% greetings.first(6).each_with_index do |(word, lang), i| %><span class="ft-greet" lang="<%= lang %>" style="--a: <%= i * 60 %>deg"><b><%= word %></b></span><% end %>
+            </div>
+            <div class="ft-ring ft-ring-b">
+              <% greetings.last(6).each_with_index do |(word, lang), i| %><span class="ft-greet" lang="<%= lang %>" style="--a: <%= i * 60 + 30 %>deg"><b><%= word %></b></span><% end %>
+            </div>
+          </div>
+          <div class="ft-translate" data-translate>
+            <div class="ft-tr-head"><span class="ft-av" style="background-image:url(<%= img.("ada") %>)"></span><span><b>Ada</b><small>Lagos</small></span><span class="ft-tr-lang" data-translate-lang>English</span></div>
+            <p class="ft-tr-text" data-translate-text lang="en" dir="ltr">Grateful for this community.</p>
+            <div class="ft-tr-foot"><span class="ft-tr-btn"><%= render_icon("globe", classes: "h-3.5 w-3.5") %> See translation</span><span class="ft-tr-dots"><% languages.size.times do |i| %><i data-translate-dot<%= ' class="on"'.html_safe if i.zero? %>></i><% end %></span></div>
+            <template data-translate-list><%= languages.to_json %></template>
+          </div>
+        </div>
       </div>
+    </section>
 
-      <%# Calls %>
-      <article class="ft-spot ft-s-now" data-reveal>
-        <div class="ft-spot-stage">
-          <div class="ft-phone ft-phone-dark" data-parallax="0.06">
-            <div class="ft-photo ft-full" style="background-image:url(<%= img.("zara") %>)"></div>
-            <div class="ft-pip" style="background-image:url(<%= img.("kwame") %>)"></div>
-            <span class="ft-pill ft-pill-tl">🔒 08:21</span>
-            <div class="ft-call-bar">
-              <b>Zara</b><span>Mentoring catch-up</span>
-              <div class="ft-call-btns"><i><svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg></i><i><svg viewBox="0 0 24 24"><path d="M17 10.5V7a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3.5l4 4v-11l-4 4z"/></svg></i><i class="end"><svg viewBox="0 0 24 24"><path d="M12 9c-1.6 0-3.15.25-4.6.72v3.1c0 .39-.23.74-.56.9-.98.49-1.87 1.12-2.66 1.85-.18.18-.43.28-.7.28-.28 0-.53-.11-.71-.29L.29 13.08a1 1 0 0 1 0-1.41C3.34 8.78 7.46 7 12 7s8.66 1.78 11.71 4.67a1 1 0 0 1 0 1.42l-2.48 2.48a1 1 0 0 1-1.41.01c-.79-.74-1.69-1.36-2.67-1.85a1 1 0 0 1-.56-.9v-3.1C15.15 9.25 13.6 9 12 9z"/></svg></i></div>
-            </div>
+    <%# 2 · Calls %>
+    <section id="calls" class="ft-ch ft-ch-calls ft-flip" data-chapter="calls" aria-labelledby="ch-calls">
+      <div class="ft-mesh" aria-hidden="true"></div>
+      <div class="ft-wrap ft-ch-grid">
+        <div class="ft-ch-copy" data-reveal>
+          <p class="ft-ch-num"><%= render_icon("smartphone", classes: "h-4 w-4") %> Chapter 2 · Voice &amp; video calls</p>
+          <h2 id="ch-calls" class="ft-ch-title">Call anyone, <em>anywhere.</em></h2>
+          <p class="ft-ch-promise">Lagos to London to Toronto, as close as the next room.</p>
+          <ul class="ft-benefits">
+            <li><%= check %><span><b>Rings like a real call</b>, right on your lock screen.</span></li>
+            <li><%= check %><span><b>Voice or video</b>, and switch mid-call.</span></li>
+            <li><%= check %><span><b>Holds on</b> when the network gets weak.</span></li>
+          </ul>
+        </div>
+        <div class="ft-stage ft-stage-calls" aria-hidden="true">
+          <div class="ft-map">
+          <svg class="ft-arcs" viewBox="0 0 400 300">
+            <defs><linearGradient id="g-arc" x1="0" x2="1"><stop offset="0" stop-color="#3cdb9d"/><stop offset="1" stop-color="#7fd6ff"/></linearGradient></defs>
+            <circle class="ft-arc-globe" cx="200" cy="420" r="300"/>
+            <path id="arc-1" class="ft-arc" d="M80 210 Q 150 40 230 150"/>
+            <path id="arc-2" class="ft-arc ft-arc-2" d="M230 150 Q 280 50 330 120"/>
+            <circle class="ft-arc-dot" r="5"><animateMotion dur="3s" repeatCount="indefinite"><mpath href="#arc-1"/></animateMotion></circle>
+            <circle class="ft-arc-dot ft-arc-dot-2" r="5"><animateMotion dur="3s" begin="1.5s" repeatCount="indefinite"><mpath href="#arc-2"/></animateMotion></circle>
+          </svg>
+          <div class="ft-city" style="--x: 20%; --y: 70%"><span class="ft-city-av" style="background-image:url(<%= img.("kwame") %>)"></span><b>Lagos</b></div>
+          <div class="ft-city ft-city-mid" style="--x: 57.5%; --y: 50%"><span class="ft-city-av" style="background-image:url(<%= img.("zara") %>)"></span><b>London</b></div>
+          <div class="ft-city" style="--x: 82.5%; --y: 40%"><span class="ft-city-av" style="background-image:url(<%= img.("marco") %>)"></span><b>Toronto</b></div>
+          </div>
+          <div class="ft-callcard">
+            <span class="ft-callcard-av" style="background-image:url(<%= img.("zara") %>)"></span>
+            <span class="ft-callcard-who"><b>Zara</b><small>Video call · 08:21</small></span>
+            <span class="ft-eq"><i></i><i></i><i></i><i></i><i></i></span>
           </div>
         </div>
-        <div class="ft-spot-copy">
-          <p class="ft-when"><span>Now</span> January 2027</p>
-          <h3>Voice &amp; video calls</h3>
-          <p>Call anyone you message. It rings on your lock screen like a phone call, switches between voice and video mid-call, and holds on when the network gets weak.</p>
-          <p class="ft-why"><b>Why it matters:</b> mentoring, catch-ups and prayer partners happen face to face.</p>
-        </div>
-      </article>
+      </div>
+    </section>
 
-      <%# Reels %>
-      <article class="ft-spot ft-spot-flip ft-s-next" data-reveal>
-        <div class="ft-spot-stage">
-          <div class="ft-phone ft-phone-dark" data-parallax="0.06">
-            <div class="ft-photo ft-full" style="background-image:url(<%= img.("naomi") %>)"></div>
-            <div class="ft-reel-top"><b>Reels</b><span>For you · Following</span></div>
-            <div class="ft-reel-side"><i>♡</i><small>1.4k</small><i>💬</i><small>86</small><i>🌱</i><small>Seed</small></div>
-            <div class="ft-reel-cap">
-              <span class="ft-who"><span class="ft-av" style="background-image:url(<%= img.("naomi") %>)"></span><b>Naomi</b><em>Follow</em></span>
-              <span>Evening walk, evening gratitude. What's one good thing from today?</span>
-              <small>♫ Original audio · 0:24</small>
-            </div>
-            <div class="ft-reel-progress"><i></i></div>
+    <%# 3 · Reels %>
+    <section id="reels" class="ft-ch ft-ch-reels" data-chapter="reels" aria-labelledby="ch-reels">
+      <div class="ft-mesh" aria-hidden="true"></div>
+      <div class="ft-wrap ft-ch-grid">
+        <div class="ft-ch-copy" data-reveal>
+          <p class="ft-ch-num"><%= render_icon("film", classes: "h-4 w-4") %> Chapter 3 · Reels</p>
+          <h2 id="ch-reels" class="ft-ch-title">Short video, <em>no rabbit hole.</em></h2>
+          <p class="ft-ch-promise">90-second stories that leave you lighter, not lost.</p>
+          <ul class="ft-benefits">
+            <li><%= check %><span><b>Ranked by kindness</b> and Seeds, never by outrage.</span></li>
+            <li><%= check %><span><b>A gentle stop</b> after a while. Never endless.</span></li>
+            <li><%= check %><span><b>Send a Seed</b> to say "this helped me".</span></li>
+          </ul>
+        </div>
+        <div class="ft-stage ft-stage-reels" aria-hidden="true">
+          <div class="ft-deck">
+            <% [["naomi", "Naomi", "Evening walk, evening gratitude."], ["sofia", "Sofia", "Three habits that saved my mornings."], ["tobi", "Tobi", "First week at the new job: what I learned."], ["lina", "Lina", "Worship with the whole family 🎶"]].each_with_index do |(p, who, cap), i| %>
+              <div class="ft-reel" style="--k: <%= i %>; background-image:url(<%= img.(p) %>)">
+                <span class="ft-reel-side"><i>♡</i><i>💬</i><i>🌱</i></span>
+                <span class="ft-reel-cap"><b><span class="ft-av" style="background-image:url(<%= img.(p) %>)"></span><%= who %></b><%= cap %></span>
+                <span class="ft-reel-bar"><i></i></span>
+              </div>
+            <% end %>
           </div>
         </div>
-        <div class="ft-spot-copy">
-          <p class="ft-when"><span>Next</span> February – March 2027</p>
-          <h3>Reels, without the rabbit hole</h3>
-          <p>Short vertical videos up to 90 seconds in their own swipeable feed. Ranked by kindness and Seeds, not outrage, with a gentle stop after a while. Never endless.</p>
-          <p class="ft-why"><b>Why it matters:</b> short video is where young people are. We'll offer it without the addictive design.</p>
-        </div>
-      </article>
+      </div>
+    </section>
 
-      <%# Live audio rooms %>
-      <article class="ft-spot ft-s-later" data-reveal>
-        <div class="ft-spot-stage">
-          <div class="ft-phone ft-phone-dark ft-room" data-parallax="0.06">
-            <div class="ft-room-top"><span class="ft-pill ft-pill-live">● Live</span><small>214 listening</small></div>
-            <b class="ft-room-title">Friday night: faith, work and burnout</b>
+    <%# 4 · Live audio rooms %>
+    <section id="rooms" class="ft-ch ft-ch-rooms ft-flip" data-chapter="rooms" aria-labelledby="ch-rooms">
+      <div class="ft-mesh" aria-hidden="true"></div>
+      <div class="ft-wrap ft-ch-grid">
+        <div class="ft-ch-copy" data-reveal>
+          <p class="ft-ch-num"><%= render_icon("mic", classes: "h-4 w-4") %> Chapter 4 · Live audio rooms</p>
+          <h2 id="ch-rooms" class="ft-ch-title">Pull up a chair. <em>The room is live.</em></h2>
+          <p class="ft-ch-promise">Hosts speak, guests join, hundreds listen in.</p>
+          <ul class="ft-benefits">
+            <li><%= check %><span><b>Raise your hand</b> and be invited on stage.</span></li>
+            <li><%= check %><span><b>React live</b> without interrupting.</span></li>
+            <li><%= check %><span><b>Record it</b>, and it becomes a podcast episode.</span></li>
+          </ul>
+        </div>
+        <div class="ft-stage ft-stage-rooms" aria-hidden="true">
+          <div class="ft-room">
+            <div class="ft-room-top"><span class="ft-live-pill">● Live</span><span>214 listening</span></div>
+            <p class="ft-room-title">Faith, work and burnout</p>
             <div class="ft-speakers">
-              <% [["daniel", "Daniel", true], ["zara", "Zara", false], ["marco", "Marco", false], ["grace", "Grace", true], ["tobi", "Tobi", false], ["hannah", "Hannah", false]].each do |p, name, on| %>
-                <span class="ft-spk<%= " on" if on %>"><span class="ft-av ft-av-lg" style="background-image:url(<%= img.(p) %>)"></span><%= name %></span>
+              <% [["daniel", "Daniel", 1.1], ["grace", "Grace", 0.8], ["zara", "Zara", 1.4], ["marco", "Marco", 0.95], ["tobi", "Tobi", 1.25], ["hannah", "Hannah", 0.7]].each_with_index do |(p, who, d), i| %>
+                <span class="ft-spk" style="--d: <%= d %>s; --dl: -<%= i * 0.37 %>s"><span class="ft-spk-ring"></span><span class="ft-av" style="background-image:url(<%= img.(p) %>)"></span><b><%= who %></b></span>
               <% end %>
             </div>
             <div class="ft-room-foot"><span class="ft-stack"><% %w[sam lina ada sofia].each do |p| %><span class="ft-av" style="background-image:url(<%= img.(p) %>)"></span><% end %></span><span class="ft-hand">✋ Ask to speak</span></div>
+            <div class="ft-floaters"><% %w[🙌 ❤️ 🔥 🙏 👏 ✨ 💚 🙌].each_with_index do |e, i| %><i style="--x: <%= 8 + (i * 11) % 80 %>%; --dl: <%= i * 0.7 %>s"><%= e %></i><% end %></div>
           </div>
         </div>
-        <div class="ft-spot-copy">
-          <p class="ft-when"><span>Later</span> May 2027</p>
-          <h3>Live audio rooms</h3>
-          <p>A host speaks, invited speakers join, and hundreds listen in. Raise a hand to ask a question. Record it, and it becomes a podcast episode.</p>
-          <p class="ft-why"><b>Why it matters:</b> Friday-night conversations, panels and teaching, open to the world.</p>
-        </div>
-      </article>
+      </div>
+    </section>
 
-      <%# Podcasts %>
-      <article class="ft-spot ft-spot-flip ft-s-next" data-reveal>
-        <div class="ft-spot-stage">
-          <div class="ft-phone" data-parallax="0.06">
-            <div class="ft-photo ft-pod-art" style="background-image:url(<%= img.("mic") %>)"><span class="ft-pill">Faith at Work</span></div>
-            <div class="ft-pod">
-              <b>Ep. 14 · Money without fear</b>
-              <small>Daniel &amp; Grace · 38 min</small>
-              <div class="ft-pod-bar"><i></i></div>
-              <div class="ft-pod-ctrl"><small>14:22</small><span>↺15</span><i class="ft-play"></i><span>30↻</span><small>−23:51</small></div>
-              <div class="ft-chips"><span>Subscribed ✓</span><span>Download</span><span>42 comments</span></div>
+    <%# 5 · Podcasts %>
+    <section id="podcasts" class="ft-ch ft-ch-pods" data-chapter="podcasts" aria-labelledby="ch-pods">
+      <div class="ft-mesh" aria-hidden="true"></div>
+      <div class="ft-wrap ft-ch-grid">
+        <div class="ft-ch-copy" data-reveal>
+          <p class="ft-ch-num"><%= render_icon("play", classes: "h-4 w-4") %> Chapter 5 · Podcasts</p>
+          <h2 id="ch-pods" class="ft-ch-title">Start a show. <em>Find your listeners.</em></h2>
+          <p class="ft-ch-promise">Anyone can publish. The audience and the conversation stay together.</p>
+          <ul class="ft-benefits">
+            <li><%= check %><span><b>Subscribe and download</b>, and pick up where you left off.</span></li>
+            <li><%= check %><span><b>Talk about each episode</b> right under it.</span></li>
+            <li><%= check %><span><b>Reach Spotify and Apple</b> too, with your own feed.</span></li>
+          </ul>
+        </div>
+        <div class="ft-stage ft-stage-pods" aria-hidden="true">
+          <div class="ft-pod">
+            <div class="ft-pod-art" style="background-image:url(<%= img.("mic") %>)"><span class="ft-pod-badge">Faith at Work</span></div>
+            <div class="ft-pod-body">
+              <b>Money without fear</b><small>Daniel &amp; Grace</small>
+              <div class="ft-wave">
+                <% heights = [30, 52, 40, 70, 46, 88, 60, 34, 74, 92, 56, 40, 66, 82, 48, 30, 58, 76, 64, 44, 86, 70, 38, 54, 80, 62, 36, 50, 72, 90, 58, 42, 68, 84, 52, 34, 60, 78, 46, 30] %>
+                <div class="ft-wave-bars"><% heights.each do |h| %><i style="--h: <%= h %>%"></i><% end %></div>
+                <div class="ft-wave-bars ft-wave-played"><% heights.each do |h| %><i style="--h: <%= h %>%"></i><% end %></div>
+                <span class="ft-wave-head"></span>
+              </div>
+              <div class="ft-pod-ctrl"><span>↺15</span><span class="ft-play"></span><span>30↻</span></div>
             </div>
           </div>
         </div>
-        <div class="ft-spot-copy">
-          <p class="ft-when"><span>Next</span> April 2027</p>
-          <h3>Podcasts</h3>
-          <p>Anyone can start a show. Subscribe, download, pick up where you left off, and talk about each episode right under it. An RSS feed takes your show to Spotify and Apple too.</p>
-          <p class="ft-why"><b>Why it matters:</b> creators and ministries already make this content. Here, the audience and the conversation stay together.</p>
-        </div>
-      </article>
+      </div>
+    </section>
 
-      <%# Events %>
-      <article class="ft-spot ft-s-next" data-reveal>
-        <div class="ft-spot-stage">
-          <div class="ft-phone" data-parallax="0.06">
-            <div class="ft-photo ft-ev-art" style="background-image:url(<%= img.("sunset") %>)"></div>
-            <div class="ft-ev">
-              <div class="ft-ev-head"><span class="ft-date"><b>MAR</b><span>14</span></span><span><b>Young Professionals Meetup</b><small>Atlanta · and online · 6 PM</small></span></div>
-              <div class="ft-ev-going"><span class="ft-stack"><% %w[daniel hannah tobi grace].each do |p| %><span class="ft-av" style="background-image:url(<%= img.(p) %>)"></span><% end %></span><small>86 going · 4 friends</small></div>
-              <div class="ft-ev-btns"><span class="ft-mini ft-mini-on">I'm going</span><span class="ft-mini">Remind me</span></div>
+    <%# 6 · Events %>
+    <section id="events" class="ft-ch ft-ch-events ft-flip" data-chapter="events" aria-labelledby="ch-events">
+      <div class="ft-mesh" aria-hidden="true"></div>
+      <div class="ft-wrap ft-ch-grid">
+        <div class="ft-ch-copy" data-reveal>
+          <p class="ft-ch-num"><%= render_icon("calendar", classes: "h-4 w-4") %> Chapter 6 · Events</p>
+          <h2 id="ch-events" class="ft-ch-title">From the feed <em>to the room.</em></h2>
+          <p class="ft-ch-promise">Meetups, services, webinars and conferences, in person and online.</p>
+          <ul class="ft-benefits">
+            <li><%= check %><span><b>RSVP in a tap</b>, with reminders and calendar invites.</span></li>
+            <li><%= check %><span><b>See who's going</b>, and events near you.</span></li>
+            <li><%= check %><span><b>A room opens</b> the moment it starts.</span></li>
+          </ul>
+        </div>
+        <div class="ft-stage ft-stage-events" aria-hidden="true">
+          <div class="ft-ticket" aria-hidden="true"><span>ADMIT ONE</span><b>Young Professionals</b><i></i></div>
+          <div class="ft-ev">
+            <div class="ft-cal">
+              <span class="ft-cal-top">FRI</span>
+              <span class="ft-cal-leaves"><i>12</i><i>13</i><i>14</i></span>
+            </div>
+            <div class="ft-ev-body">
+              <b>Young Professionals Meetup</b>
+              <small>Atlanta · and online · 6 PM</small>
+              <div class="ft-joiners"><% %w[daniel hannah tobi grace rosa sam].each_with_index do |p, i| %><span class="ft-av" style="--i: <%= i %>; background-image:url(<%= img.(p) %>)"></span><% end %><em>+86 going</em></div>
+              <span class="ft-rsvp">I'm going ✓</span>
             </div>
           </div>
         </div>
-        <div class="ft-spot-copy">
-          <p class="ft-when"><span>Next</span> March 2027</p>
-          <h3>Events</h3>
-          <p>Meetups, services, webinars and conferences, in person and online. RSVP, get reminders and calendar invites, see events near you, and a room opens when it starts.</p>
-          <p class="ft-why"><b>Why it matters:</b> communities need gatherings, not just feeds.</p>
-        </div>
-      </article>
+      </div>
+    </section>
 
-      <%# Job board %>
-      <article class="ft-spot ft-spot-flip ft-s-next" data-reveal>
-        <div class="ft-spot-stage">
-          <div class="ft-phone" data-parallax="0.06">
-            <div class="ft-app-top"><b>Jobs for you</b><span class="ft-chip-g">12 new</span></div>
-            <div class="ft-jobs">
-              <% [["KT", "#3a6fe0", "Frontend Developer", "Kingdom Tech · Remote · $70–90k"], ["CP", "#e0901a", "Finance Associate", "Covenant Partners · Accra · Hybrid"], ["HC", "#8a4fd1", "Youth Media Lead", "Hope Community · Houston · Part-time"]].each do |logo, c, title, sub| %>
-                <div class="ft-job"><span class="ft-logo" style="background:<%= c %>"><%= logo %></span><span><b><%= title %></b><small><%= sub %></small></span></div>
-              <% end %>
-              <div class="ft-job ft-job-hot"><span class="ft-av" style="background-image:url(<%= img.("rosa") %>)"></span><span><b>Rosa, recruiter</b><small>viewed your profile · 2h</small></span></div>
-              <span class="ft-mini ft-mini-on ft-mini-block">Apply with my Brethreign profile</span>
-            </div>
+    <%# 7 · Job board %>
+    <section id="jobs" class="ft-ch ft-ch-jobs" data-chapter="jobs" aria-labelledby="ch-jobs">
+      <div class="ft-mesh" aria-hidden="true"></div>
+      <div class="ft-wrap ft-ch-grid">
+        <div class="ft-ch-copy" data-reveal>
+          <p class="ft-ch-num"><%= render_icon("briefcase", classes: "h-4 w-4") %> Chapter 7 · Job board</p>
+          <h2 id="ch-jobs" class="ft-ch-title">Your next job <em>finds you.</em></h2>
+          <p class="ft-ch-promise">Roles from values-aligned employers, matched to your profile.</p>
+          <ul class="ft-benefits">
+            <li><%= check %><span><b>Matched to your skills</b>, not just keywords.</span></li>
+            <li><%= check %><span><b>Apply in one tap</b> with your Brethreign profile.</span></li>
+            <li><%= check %><span><b>Remote, hybrid and local</b>, worldwide.</span></li>
+          </ul>
+        </div>
+        <div class="ft-stage ft-stage-jobs" aria-hidden="true">
+          <div class="ft-jobs">
+            <% [["KT", "#3a6fe0", "Frontend Developer", "Kingdom Tech · Remote"], ["CP", "#e0901a", "Finance Associate", "Covenant Partners · Accra"], ["HC", "#8a4fd1", "Youth Media Lead", "Hope Community · Houston"]].each_with_index do |(logo, c, title, sub), i| %>
+              <div class="ft-job" style="--i: <%= i %>"><span class="ft-logo" style="background:<%= c %>"><%= logo %></span><span class="ft-job-txt"><b><%= title %></b><small><%= sub %></small></span><span class="ft-match-badge">Matched ✓</span><span class="ft-match-pct"><%= [96, 91, 88][i] %>%</span></div>
+            <% end %>
           </div>
         </div>
-        <div class="ft-spot-copy">
-          <p class="ft-when"><span>Next</span> April 2027</p>
-          <h3>A job board with values</h3>
-          <p>Jobs, internships and volunteer roles from values-aligned employers, matched to the skills on your profile. Apply in one tap with your Brethreign profile. Remote, hybrid and local, worldwide.</p>
-          <p class="ft-why"><b>Why it matters:</b> the professional side becomes real: from conversation to career.</p>
-        </div>
-      </article>
+      </div>
+    </section>
 
-      <%# Mentorship %>
-      <article class="ft-spot ft-s-next" data-reveal>
-        <div class="ft-spot-stage">
-          <div class="ft-phone" data-parallax="0.06">
-            <div class="ft-app-top"><b>Mentorship</b></div>
-            <div class="ft-match">
-              <div class="ft-match-pair"><span class="ft-av ft-av-xl" style="background-image:url(<%= img.("rosa") %>)"></span><span class="ft-match-spark">✦</span><span class="ft-av ft-av-xl" style="background-image:url(<%= img.("tobi") %>)"></span></div>
-              <b>You matched with Rosa</b>
-              <small>Product design · 12 years · Toronto</small>
-              <div class="ft-chips ft-chips-c"><span>Career change</span><span>Design</span><span>Lagos ↔ Toronto</span></div>
-              <small>Monthly video call · 3-month pairing</small>
-              <span class="ft-mini ft-mini-on ft-mini-block">Say hello</span>
-            </div>
+    <%# 8 · Mentorship %>
+    <section id="mentor" class="ft-ch ft-ch-mentor ft-flip" data-chapter="mentor" aria-labelledby="ch-mentor">
+      <div class="ft-mesh" aria-hidden="true"></div>
+      <div class="ft-wrap ft-ch-grid">
+        <div class="ft-ch-copy" data-reveal>
+          <p class="ft-ch-num"><%= render_icon("handshake", classes: "h-4 w-4") %> Chapter 8 · Mentorship</p>
+          <h2 id="ch-mentor" class="ft-ch-title">One good mentor <em>changes everything.</em></h2>
+          <p class="ft-ch-promise">We'll match you with someone who's walked the road ahead.</p>
+          <ul class="ft-benefits">
+            <li><%= check %><span><b>Matched on field and goals</b>, anywhere in the world.</span></li>
+            <li><%= check %><span><b>Monthly calls</b> and check-ins built in.</span></li>
+            <li><%= check %><span><b>Mentors earn Seeds</b> and a profile badge.</span></li>
+          </ul>
+        </div>
+        <div class="ft-stage ft-stage-mentor" aria-hidden="true">
+          <div class="ft-bond-box">
+          <svg class="ft-bond" viewBox="0 0 400 260"><defs><linearGradient id="g-bond" x1="0" x2="1"><stop offset="0" stop-color="#ffd27a"/><stop offset="1" stop-color="#ff8fb1"/></linearGradient></defs>
+            <path class="ft-bond-line" d="M88 150 C 150 40, 250 40, 312 150"/>
+          </svg>
+          <div class="ft-orb ft-orb-a"><span style="background-image:url(<%= img.("rosa") %>)"></span><b>Rosa</b><small>Product design · Toronto</small></div>
+          <div class="ft-orb ft-orb-b"><span style="background-image:url(<%= img.("tobi") %>)"></span><b>Tobi</b><small>Career change · Lagos</small></div>
+          <div class="ft-spark">✦</div>
+          </div>
+          <div class="ft-matched">You matched with Rosa</div>
+        </div>
+      </div>
+    </section>
+
+    <%# 9 · Live streams %>
+    <section id="live" class="ft-ch ft-ch-live" data-chapter="live" aria-labelledby="ch-live">
+      <div class="ft-mesh" aria-hidden="true"></div>
+      <div class="ft-wrap ft-ch-grid">
+        <div class="ft-ch-copy" data-reveal>
+          <p class="ft-ch-num"><%= render_icon("record", classes: "h-4 w-4") %> Chapter 9 · Live streams</p>
+          <h2 id="ch-live" class="ft-ch-title">Go live <em>to the world.</em></h2>
+          <p class="ft-ch-promise">Services, concerts, launches and teaching, shared by everyone, wherever they are.</p>
+          <ul class="ft-benefits">
+            <li><%= check %><span><b>Live chat and reactions</b> beside the stream.</span></li>
+            <li><%= check %><span><b>Replays</b> for anyone who missed it.</span></li>
+            <li><%= check %><span><b>Built for real-world</b> mobile data.</span></li>
+          </ul>
+        </div>
+        <div class="ft-stage ft-stage-live" aria-hidden="true">
+          <div class="ft-stream" style="background-image:url(<%= img.("worship") %>)">
+            <span class="ft-onair">LIVE</span>
+            <span class="ft-viewers"><%= render_icon("views", classes: "h-4 w-4") %> <b data-viewers>3,412</b> watching</span>
+            <div class="ft-chat"><span><b>Ada</b> Amen from Nairobi 🙌</span><span><b>Marco</b> Watching in Rome!</span><span><b>Grace</b> This is beautiful</span><span><b>Kwame</b> Greetings from Accra 💚</span></div>
+            <div class="ft-floaters ft-floaters-r"><% %w[❤️ 💚 🙌 ❤️ ✨ 💛].each_with_index do |e, i| %><i style="--x: <%= 70 + (i * 5) % 24 %>%; --dl: <%= i * 0.6 %>s"><%= e %></i><% end %></div>
+            <span class="ft-stream-cap"><b>Night of Worship</b><small>Hope Community</small></span>
           </div>
         </div>
-        <div class="ft-spot-copy">
-          <p class="ft-when"><span>Next</span> April 2027</p>
-          <h3>Mentorship matching</h3>
-          <p>We'll pair people who want guidance with experienced members who offer it, matched on field, goals and location, with monthly calls built in. Mentors earn Seeds and a badge.</p>
-          <p class="ft-why"><b>Why it matters:</b> one good mentor can change the direction of a whole life.</p>
-        </div>
-      </article>
-
-      <%# Live streams %>
-      <article class="ft-spot ft-spot-flip ft-s-later" data-reveal>
-        <div class="ft-spot-stage">
-          <div class="ft-phone ft-phone-wide ft-phone-dark" data-parallax="0.06">
-            <div class="ft-photo ft-full" style="background-image:url(<%= img.("worship") %>)"></div>
-            <span class="ft-pill ft-pill-live ft-pill-tl">● Live · 3.4k</span>
-            <div class="ft-stream-chat"><span>Ada: Amen from Nairobi 🙌</span><span>Marco: Watching in Rome!</span><span>Grace: This is beautiful</span></div>
-            <div class="ft-stream-cap"><b>Christmas Night of Worship</b><small>Hope Community · streaming now</small></div>
-          </div>
-        </div>
-        <div class="ft-spot-copy">
-          <p class="ft-when"><span>Later</span> July – September 2027</p>
-          <h3>Live streams</h3>
-          <p>Go live to your followers for services, concerts, launches and teaching, with live chat, replays and chapters. On our own servers, built to work on real-world mobile data.</p>
-          <p class="ft-why"><b>Why it matters:</b> the biggest moments of a community, shared by everyone, wherever they are.</p>
-        </div>
-      </article>
-    </div>
-  </section>
+      </div>
+    </section>
+  </div>
 
   <%# ── And there's more ───────────────────────────────────────────────── %>
   <section class="ft-section ft-more" aria-labelledby="ft-more-title">
     <div class="ft-wrap">
       <div class="ft-head" data-reveal>
-        <p class="ft-eyebrow">Stop 4 · And there's more</p>
+        <p class="ft-eyebrow">And there's more</p>
         <h2 id="ft-more-title">Big and small, all of it on the way.</h2>
       </div>
       <div class="ft-more-grid" data-testid="future-coming">
         <% more.each_with_index do |f, i| %>
-          <div class="ft-card ft-s-<%= f[:stage] %>" data-reveal style="--i: <%= i % 4 %>">
+          <div class="ft-card" data-reveal style="--i: <%= i % 4 %>; --hue: <%= 30 + i * 40 %>">
             <span class="ft-card-ico"><%= render_icon(f[:icon], classes: "h-5 w-5") %></span>
-            <p class="ft-when"><span><%= f[:stage].capitalize %></span> <%= f[:when] %></p>
             <h3><%= f[:title] %></h3>
             <p><%= f[:text] %></p>
           </div>
         <% end %>
-      </div>
-    </div>
-  </section>
-
-  <%# ── The road: a timeline that fills as you scroll ──────────────────── %>
-  <section id="road" class="ft-section ft-dark ft-road-sec" aria-labelledby="ft-road-title">
-    <div class="ft-wrap">
-      <div class="ft-head" data-reveal>
-        <p class="ft-eyebrow">Stop 5 · The road</p>
-        <h2 id="ft-road-title">December 2026 to September 2027.</h2>
-        <p class="ft-sub">Each feature ships on its own as soon as it's ready. These are honest targets, and they move faster with every person who helps.</p>
-      </div>
-      <div class="ft-road" data-road>
-        <span class="ft-road-line" aria-hidden="true"><i data-road-fill></i></span>
-        <ol class="ft-road-list">
-        <% road.each do |m| %>
-          <li class="ft-milestone ft-s-<%= m[:stage] %>" data-reveal>
-            <span class="ft-node" aria-hidden="true"></span>
-            <div class="ft-month"><%= m[:month] %></div>
-            <ul><% m[:items].each do |item| %><li><%= item %></li><% end %></ul>
-          </li>
-        <% end %>
-        </ol>
       </div>
     </div>
   </section>
@@ -396,7 +475,7 @@
 
   <%# ── The ask ────────────────────────────────────────────────────────── %>
   <section id="build" class="ft-build" aria-labelledby="ft-build-title">
-    <div class="ft-sky ft-sky-build" aria-hidden="true"><span class="ft-sun"></span><span class="ft-horizon"></span><span class="ft-rays"></span></div>
+    <div class="ft-sky ft-sky-build" aria-hidden="true"><span class="ft-rays"></span><span class="ft-sun"></span><span class="ft-horizon"></span></div>
     <div class="ft-wrap ft-build-inner" data-reveal>
       <p class="ft-kicker"><%= render_icon("heart", classes: "h-4 w-4") %> The last stop is you</p>
       <h2 id="ft-build-title">Help us build this future.</h2>
@@ -404,7 +483,7 @@
       <div class="ft-funds">
         <div><%= render_icon("laptop", classes: "h-6 w-6") %><b>Servers</b><span>Keeping Brethreign fast for members in <%= n.any? ? n.countries : "many" %> countries.</span></div>
         <div><%= render_icon("smartphone", classes: "h-6 w-6") %><b>Calls &amp; video</b><span>The infrastructure for calls, reels and live streams.</span></div>
-        <div><%= render_icon("shieldcheck", classes: "h-6 w-6") %><b>Safety</b><span>Moderation that keeps the place kind.</span></div>
+        <div><%= render_icon("globe", classes: "h-6 w-6") %><b>Languages &amp; safety</b><span>Translation, and moderation that keeps the place kind.</span></div>
       </div>
       <div class="ft-cta-row ft-cta-center">
         <%= link_to donation_path(ref: "future"), class: "ft-btn ft-btn-gold ft-btn-lg", data: { testid: "future-give" } do %><%= render_icon("heart", classes: "h-5 w-5") %> Give to Brethreign<% end %>

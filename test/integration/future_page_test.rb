@@ -35,12 +35,34 @@ class FuturePageTest < ActionDispatch::IntegrationTest
   test "the coming sections never present live features as future" do
     get future_path
     doc = Nokogiri::HTML(response.body)
-    # Feature names only (descriptions may mention Seeds or rooms in passing).
-    coming = doc.css(".ft-spot h3, .ft-more h3, #road .ft-milestone li, #ladder .ft-rung:not(.ft-s-live) b").map(&:text).join(" | ")
+    coming = doc.css(".ft-ch-title, .ft-ch-num, .ft-more h3, #ladder .ft-rung:not(.is-live) b").map(&:text).join(" | ")
     LIVE_FEATURES.each do |feature|
       refute_includes coming, feature, "#{feature} is live, so it belongs in 'Already here', not the coming sections"
     end
-    %w[Reels Podcasts Events Mentorship].each { |future| assert_includes coming, future }
+    %w[Reels Podcasts Events Mentorship].each { |future| assert_match(/#{future}/i, coming) }
+  end
+
+  test "the tour is about features, not dates: no timeline, months or years" do
+    get future_path
+    doc = Nokogiri::HTML(response.body)
+    assert_empty doc.css("#road, .ft-road, .ft-when"), "the timeline was removed"
+    features = doc.css("#ladder, [data-testid=future-features], [data-testid=future-coming]").map(&:text).join(" ")
+    months = %w[January February March April May June July August September October November December Jan Feb Mar Apr Jun Jul Aug Sep Sept Oct Nov Dec]
+    months.each { |m| refute_match(/\b#{m}\b/i, features, "#{m} should not appear in the feature sections") }
+    refute_match(/\b20\d\d\b/, features, "no years in the feature sections")
+    refute_match(/\b(Now|Next|Later)\b ·/, features)
+  end
+
+  test "multilingual is a headline chapter, with non-Latin scripts" do
+    get future_path
+    assert_select "[data-testid=future-languages] h2", text: /your language/i
+    assert_select "[data-testid=future-languages] .ft-greet[lang=ar]", text: "مرحبا"
+    assert_select "[data-testid=future-languages] .ft-greet[lang=zh]", text: "你好"
+    assert_select "[data-testid=future-languages] .ft-greet[lang=yo]"
+    assert_select "[data-testid=future-languages] [data-translate-text]", text: "Grateful for this community."
+    assert_select ".ft-prog a[href='#languages']"
+    # It comes first among the feature chapters.
+    assert_equal "languages", Nokogiri::HTML(response.body).css("[data-chapter]").first["data-chapter"]
   end
 
   test "/roadmap redirects to the tour" do
