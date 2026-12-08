@@ -1,11 +1,14 @@
 <% content_for(:page_title) { "Outreach" } %>
+<% if @founder_link %>
+  <%= render "share_panel", founder_link: @founder_link, host: @host, made: (OutreachInvite.by_link.find_by(id: params[:made], sent_by: current_user) if params[:made]) %>
+<% end %>
 
 <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
   <p class="text-sm text-[var(--fc-muted)]">
     Invite churches, organisations, campuses and teams to start a free community.
-    <%= pluralize(@invites.count(&:sent?), "sent") %> · <%= pluralize(@invites.count(&:community_id), "community", plural: "communities") %> created from them.
+    <%= pluralize(@invites.count { |i| i.by_email? && i.sent? }, "email") %> sent · <%= pluralize(@invites.count(&:by_link?), "link") %> made · <%= pluralize(@invites.count(&:community_id), "community", plural: "communities") %> created from them.
   </p>
-  <%= link_to "+ New invitation", new_admin_outreach_invite_path, class: "fc-btn fc-btn-primary" %>
+  <%= link_to "+ New email invitation", new_admin_outreach_invite_path, class: "fc-btn fc-btn-primary" %>
 </div>
 
 <% if @invites.any? %>
@@ -15,15 +18,19 @@
         <div class="fc-cms-body" style="min-width: 0;">
           <p class="fc-cms-text" style="overflow-wrap: anywhere;"><strong><%= invite.organisation_name %></strong><% if invite.contact_name.present? %> · <%= invite.contact_name %><% end %></p>
           <p class="fc-cms-meta" style="overflow-wrap: anywhere;">
-            <%= invite.email %> · <%= invite.kind.humanize %>
-            <% if invite.sent_at %>· <%= invite.sent? ? "sent" : "queued" %> <%= invite.sent_at.strftime("%b %-d, %Y") %><% end %>
+            <%= invite.by_link? ? "Shared link" : invite.email %> · <%= invite.kind.humanize %>
+            <% if invite.sent_at %>· <%= invite.by_link? ? "made" : (invite.sent? ? "sent" : "queued") %> <%= invite.sent_at.strftime("%b %-d, %Y") %><% end %>
             <% if invite.clicked_at %>· opened the link<% end %>
             <% if invite.community %>· <%= link_to "Community created ✓", community_path(invite.community), class: "font-bold text-[var(--fc-accent)]" %><% end %>
           </p>
         </div>
         <div class="fc-cms-actions">
           <span class="fc-cms-status<%= ' is-on' if invite.sent? %>"><%= invite.status.capitalize %></span>
-          <%= link_to (invite.sendable? ? "Preview" : "Open"), admin_outreach_invite_path(invite), class: "fc-btn" %>
+          <% if invite.by_link? %>
+            <%= link_to "Share", admin_outreach_invites_path(made: invite.id, anchor: "made-link"), class: "fc-btn" %>
+          <% else %>
+            <%= link_to (invite.sendable? ? "Preview" : "Open"), admin_outreach_invite_path(invite), class: "fc-btn" %>
+          <% end %>
         </div>
       </li>
     <% end %>

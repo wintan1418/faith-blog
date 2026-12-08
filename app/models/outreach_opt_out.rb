@@ -8,5 +8,5 @@ class OutreachOptOut < ApplicationRecord
   before_validation { self.email = email.to_s.strip.downcase }
   validates :email, presence: true, uniqueness: { case_sensitive: false }
 
-  def self.opted_out?(email) = where("lower(email) = ?", email.to_s.strip.downcase).exists?
+  def self.opted_out?(email) = email.present? && where("lower(email) = ?", email.to_s.strip.downcase).exists?
 end

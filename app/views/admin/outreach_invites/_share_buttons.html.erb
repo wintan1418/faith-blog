@@ -1,0 +1,17 @@
+<%# Copy / WhatsApp / share buttons for one tracked link. locals: invite, host %>
+<% text = invite.share_text(host: host) %>
+<div class="outreach-share" data-controller="outreach-share"
+     data-outreach-share-url-value="<%= invite.start_url(host: host) %>"
+     data-outreach-share-text-value="<%= text %>"
+     data-outreach-share-linkedin-value="<%= invite.linkedin_text(host: host) %>"
+     data-outreach-share-image-value="/outreach/bring-your-community.jpg">
+  <div class="outreach-link" style="overflow-wrap: anywhere;"><%= invite.start_url(host: host) %></div>
+  <div class="outreach-buttons">
+    <button type="button" class="fc-btn fc-btn-primary" data-action="outreach-share#copyLink">Copy link</button>
+    <button type="button" class="fc-btn" data-action="outreach-share#copyMessage">Copy message</button>
+    <a class="fc-btn outreach-wa" href="https://api.whatsapp.com/send?text=<%= ERB::Util.url_encode(text) %>" target="_blank" rel="noopener">WhatsApp</a>
+    <button type="button" class="fc-btn" data-action="outreach-share#share">Share…</button>
+    <button type="button" class="fc-btn" data-action="outreach-share#copyLinkedin">Copy LinkedIn message</button>
+  </div>
+  <p class="outreach-status" data-outreach-share-target="status" role="status" aria-live="polite"></p>
+</div>

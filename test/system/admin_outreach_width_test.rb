@@ -31,4 +31,23 @@ class AdminOutreachWidthTest < ApplicationSystemTestCase
   ensure
     Warden.test_reset!
   end
+
+  test "the share panel fits a phone and makes a link for one organisation" do
+    boss = create_member("outreach_phone_boss", role: :super_admin, welcomed_at: Time.current, tour_completed_at: Time.current, onboarding_dismissed_at: Time.current)
+    login_as boss, scope: :user
+    page.driver.browser.execute_cdp("Emulation.setDeviceMetricsOverride", width: 390, height: 844, deviceScaleFactor: 2, mobile: true)
+    visit admin_outreach_invites_path
+    assert_text "Invite an organisation"
+    assert_button "Copy link"
+    assert_link "WhatsApp"
+    assert_operator page.evaluate_script("document.documentElement.scrollWidth"), :<=, 391
+
+    find("summary", text: "Make a link for one organisation").click
+    fill_in "Organisation", with: "City Campus Club"
+    click_button "Make the link"
+    assert_selector "#made-link", text: "City Campus Club"
+    assert_operator page.evaluate_script("document.documentElement.scrollWidth"), :<=, 391
+  ensure
+    Warden.test_reset!
+  end
 end

@@ -132,7 +132,13 @@ class CommunitiesController < ApplicationController
     token = session.delete(OutreachStartsController::SESSION_KEY)
     return if token.blank?
 
-    OutreachInvite.where(token: token, community_id: nil).update_all(community_id: community.id, updated_at: Time.current)
+    invite = OutreachInvite.find_by(token: token)
+    return unless invite
+
+    # The first community made from the link is the one shown; reusable links
+    # (the founder's own) keep counting every community started from them.
+    invite.update_columns(community_id: invite.community_id || community.id, updated_at: Time.current)
+    OutreachInvite.update_counters(invite.id, communities_count: 1)
   end
 
   def set_community

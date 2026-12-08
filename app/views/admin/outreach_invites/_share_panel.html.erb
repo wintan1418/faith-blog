@@ -1,0 +1,45 @@
+<%# Super admins: invite organisations yourself, by copy or share, with a
+    tracked link (communities started from it are counted). %>
+<section class="outreach-panel" aria-labelledby="outreach-share-title">
+  <div class="outreach-panel-head">
+    <div>
+      <h2 id="outreach-share-title" class="outreach-panel-title">Invite an organisation</h2>
+      <p class="outreach-panel-sub">Your own link. Anyone who starts a community from it is counted here.</p>
+    </div>
+    <span class="outreach-count"><b><%= founder_link.communities_count %></b> <%= "community".pluralize(founder_link.communities_count) %> started from your link</span>
+  </div>
+
+  <%= render "share_buttons", invite: founder_link, host: host %>
+
+  <div class="outreach-onepager" data-controller="outreach-share" data-outreach-share-image-value="/outreach/bring-your-community.jpg" data-outreach-share-url-value="<%= founder_link.start_url(host: host) %>" data-outreach-share-text-value="<%= founder_link.share_text(host: host) %>">
+    <img src="/outreach/bring-your-community.jpg" alt="The one-pager: Bring your people to Brethreign" width="120" height="150">
+    <div class="outreach-onepager-body">
+      <strong>The one-pager</strong>
+      <span>Send it with your message.</span>
+      <div class="outreach-buttons">
+        <a class="fc-btn" href="/outreach/bring-your-community.jpg" download="Brethreign-Bring-Your-Community.jpg">Download one-pager</a>
+        <button type="button" class="fc-btn" data-action="outreach-share#shareImage">Share image…</button>
+      </div>
+      <p class="outreach-status" data-outreach-share-target="status" role="status" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <details class="outreach-make"<%= " open" if made %>>
+    <summary>Make a link for one organisation</summary>
+    <%= form_with model: OutreachInvite.new, url: create_link_admin_outreach_invites_path, scope: :outreach_invite, class: "outreach-make-form" do |f| %>
+      <%= f.label :organisation_name, "Organisation", class: "fc-admin-label" %>
+      <%= f.text_field :organisation_name, class: "fc-admin-input", maxlength: 150, required: true, placeholder: "Grace Chapel" %>
+      <%= f.label :contact_name, "Contact's name (optional)", class: "fc-admin-label" %>
+      <%= f.text_field :contact_name, class: "fc-admin-input", maxlength: 120, placeholder: "Pastor Ade" %>
+      <%= f.label :kind, "Type", class: "fc-admin-label" %>
+      <%= f.select :kind, OutreachInvite.kinds.keys.map { |k| [ k.humanize, k ] }, { selected: "church" }, class: "fc-admin-input" %>
+      <%= f.submit "Make the link", class: "fc-btn fc-btn-primary" %>
+    <% end %>
+    <% if made %>
+      <div id="made-link" class="outreach-made">
+        <p class="outreach-made-title">Link for <strong><%= made.organisation_name %></strong><% if made.contact_name.present? %> · <%= made.contact_name %><% end %></p>
+        <%= render "share_buttons", invite: made, host: host %>
+      </div>
+    <% end %>
+  </details>
+</section>

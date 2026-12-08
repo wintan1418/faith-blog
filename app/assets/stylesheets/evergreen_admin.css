@@ -386,3 +386,27 @@ html body a.jn-member { display: inline-flex; align-items: center; gap: 10px; te
   /* Its scroll wrapper no longer needs to scroll. */
   .fc-admin .admin-content .overflow-x-auto:has(> table.admin-cards) { overflow-x: visible; }
 }
+
+/* Admin → Outreach: the "Invite an organisation" share panel. */
+.outreach-panel { margin-bottom: 1.5rem; padding: 1rem; border-radius: 1rem; border: 1.5px solid color-mix(in srgb, var(--fc-accent) 45%, transparent); background: var(--fc-surface); display: grid; gap: .9rem; }
+.outreach-panel-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 1rem; align-items: flex-start; }
+.outreach-panel-title { margin: 0; font-size: 1.15rem; font-weight: 800; color: var(--fc-ink); }
+.outreach-panel-sub { margin: .15rem 0 0; font-size: .85rem; color: var(--fc-muted); }
+.outreach-count { font-size: .85rem; color: var(--fc-muted); }
+.outreach-count b { font-size: 1.1rem; color: var(--fc-accent); }
+.outreach-share { display: grid; gap: .6rem; min-width: 0; }
+.outreach-link { padding: .6rem .75rem; border-radius: .7rem; background: color-mix(in srgb, var(--fc-accent) 8%, var(--fc-surface)); font-weight: 700; font-size: .9rem; color: var(--fc-accent); }
+.outreach-buttons { display: flex; flex-wrap: wrap; gap: .5rem; }
+.outreach-buttons .fc-btn { min-height: 2.5rem; }
+html body a.fc-btn.outreach-wa, html body a.fc-btn.outreach-wa:visited { background: #1fae5b !important; border-color: #1fae5b !important; color: #fff !important; }
+.outreach-status { margin: 0; min-height: 1.1em; font-size: .82rem; font-weight: 600; color: var(--fc-accent); }
+.outreach-onepager { display: flex; gap: .9rem; align-items: flex-start; padding-top: .9rem; border-top: 1px solid var(--fc-line); }
+.outreach-onepager img { flex: none; width: 92px; height: auto; border-radius: .6rem; border: 1px solid var(--fc-line); }
+.outreach-onepager-body { display: grid; gap: .35rem; min-width: 0; }
+.outreach-onepager-body span { font-size: .85rem; color: var(--fc-muted); }
+.outreach-make { border-top: 1px solid var(--fc-line); padding-top: .8rem; }
+.outreach-make summary { cursor: pointer; font-weight: 800; color: var(--fc-ink); }
+.outreach-make-form { display: grid; gap: .4rem; margin-top: .75rem; max-width: 32rem; }
+.outreach-make-form .fc-btn { margin-top: .4rem; justify-self: start; }
+.outreach-made { margin-top: 1rem; padding: .85rem; border-radius: .8rem; background: color-mix(in srgb, var(--fc-accent) 6%, var(--fc-surface)); display: grid; gap: .5rem; scroll-margin-top: 5rem; }
+.outreach-made-title { margin: 0; font-size: .92rem; }

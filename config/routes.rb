@@ -445,6 +445,7 @@ Rails.application.routes.draw do
     root to: "dashboard#index"
     resources :outreach_invites, path: "outreach" do
       post :send_now, on: :member
+      post :create_link, on: :collection, path: "links"
     end
     resources :testimonials, only: %i[index update]
     resources :app_waitlist_entries, only: :index, path: "app-waitlist" do
