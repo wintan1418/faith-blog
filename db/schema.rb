@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_08_160000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_08_170000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -1003,6 +1003,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_160000) do
     t.index ["community_id"], name: "index_outreach_invites_on_community_id"
     t.index ["sent_by_id", "founder_link"], name: "index_outreach_invites_one_founder_link", unique: true, where: "founder_link"
     t.index ["sent_by_id"], name: "index_outreach_invites_on_sent_by_id"
+    t.index ["sent_by_id"], name: "index_outreach_invites_one_member_link", unique: true, where: "(channel = 2)"
     t.index ["token"], name: "index_outreach_invites_on_token", unique: true
   end
 

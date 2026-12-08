@@ -1,14 +1,16 @@
 import { Controller } from "@hotwired/stimulus"
 import { copyText } from "../copy_text"
 
-// Admin → Outreach share panel: copy the tracked link or a ready message,
-// open the phone's share sheet, or share the one-pager image.
+// Share a "start your community" invite: copy the tracked link or a ready
+// message, open the phone's share sheet, or share the one-pager image.
+// Used by Admin → Outreach and by members' "Invite a leader or
+// organisation" tab.
 // Works on the web and inside the iPhone/Android apps: copying goes through
 // the shared copyText helper (app bridge, clipboard, hidden textarea) and
 // never window.prompt(), which the app WebViews can't show.
 export default class extends Controller {
   static targets = [ "status", "webOnly" ]
-  static values = { url: String, text: String, linkedin: String, image: String }
+  static values = { url: String, text: String, linkedin: String, image: String, imageName: { type: String, default: "Brethreign-Start-Your-Community.jpg" } }
 
   get native() { return window.BrethreignNative }
   get inApp() { return /Hotwire Native|Turbo Native/.test(navigator.userAgent) }
@@ -41,7 +43,7 @@ export default class extends Controller {
 
   async shareImage() {
     const url = new URL(this.imageValue, window.location.origin).href
-    const name = "Brethreign-Bring-Your-Community.jpg"
+    const name = this.imageNameValue
     // Android app: the native bridge downloads the flyer and shares the file.
     if (typeof this.native?.shareFile === "function") {
       try { this.native.shareFile(url, name, "image/jpeg", this.textValue); return } catch (_) { /* fall through */ }

@@ -6,6 +6,8 @@ class InvitationsController < ApplicationController
   before_action :load_invite_link, only: %i[index create]
 
   def index
+    @tab = params[:for] == "leader" ? :leader : :friend
+    @leader_link = OutreachInvite.member_link_for(current_user) if @tab == :leader && current_user.can_invite_by_link?
     @invitation = current_user.sent_invitations.build
     @invitations = current_user.sent_invitations.includes(:invited_user).recent
   end

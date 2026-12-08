@@ -12,7 +12,9 @@ class OutreachInvite < ApplicationRecord
   enum :status, { draft: 0, queued: 1, sent: 2, failed: 3 }, validate: true
   # email: written and sent from the admin. link: a tracked start link the
   # founder copies or shares himself (WhatsApp, LinkedIn, in person).
-  enum :channel, { email: 0, link: 1 }, prefix: :by, validate: true
+  # member: any member's reusable "invite a leader or organisation" link
+  # (Invite friends → Invite a leader); it opens a short landing page.
+  enum :channel, { email: 0, link: 1, member: 2 }, prefix: :by, validate: true
 
   belongs_to :sent_by, class_name: "User", optional: true
   belongs_to :community, optional: true
@@ -29,7 +31,7 @@ class OutreachInvite < ApplicationRecord
   validates :token, presence: true, uniqueness: true
 
   scope :recent, -> { order(created_at: :desc) }
-  scope :listed, -> { where(founder_link: false) }
+  scope :listed, -> { where(founder_link: false).where.not(channel: :member) }
 
   # The admin's own reusable link (one each), made the first time it's needed.
   def self.founder_link_for(admin)
@@ -44,8 +46,23 @@ class OutreachInvite < ApplicationRecord
     find_by!(sent_by: admin, founder_link: true)
   end
 
+  # A member's own reusable leader-invite link (one each), made the first
+  # time they open the "Invite a leader or organisation" tab.
+  def self.member_link_for(user)
+    find_or_create_by!(sent_by: user, channel: :member) do |invite|
+      invite.kind = :other
+      invite.organisation_name = "Member link (@#{user.username})"
+      invite.status = :sent
+      invite.sent_at = Time.current
+    end
+  rescue ActiveRecord::RecordNotUnique
+    find_by!(sent_by: user, channel: :member)
+  end
+
   # Ready-to-paste messages with this invite's tracked link filled in.
   def share_text(host: default_host)
+    return member_share_text(host: host) if by_member?
+
     hello = contact_name.present? ? "Hello #{contact_name}" : "Hello"
     group = organisation_name.present? && !founder_link? ? organisation_name : "church, organisation or team"
     <<~TEXT.strip
@@ -60,7 +77,20 @@ class OutreachInvite < ApplicationRecord
     TEXT
   end
 
+  # A member's neutral message to a pastor, manager, club leader or business
+  # owner: no founder voice, no church-only wording.
+  def member_share_text(host: default_host)
+    sign_off = sent_by&.display_name.to_s.split.first.presence
+    <<~TEXT.strip
+      Hi! I use Brethreign, a kind social and professional network. They've just launched free private Communities: one link brings your whole team, club, church or organisation into its own space, with announcements, conversations and a shared support list.
+
+      I think it'd be great for your group. Have a look, it takes a minute to start one: #{start_url(host: host)}#{"\n\n– #{sign_off}" if sign_off}
+    TEXT
+  end
+
   def linkedin_text(host: default_host)
+    return member_share_text(host: host) if by_member?
+
     hi = contact_name.present? ? "Hi #{contact_name}" : "Hi"
     who = organisation_name.present? && !founder_link? ? organisation_name : "your organisation"
     "#{hi}, I'm building Brethreign, a social + professional network for kind conversations about work, life and faith. " \

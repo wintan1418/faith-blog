@@ -340,3 +340,19 @@ html .cj-feed-card .cj-feed-go:hover { background: var(--fc-fill-hover); }
   color: var(--fc-muted);
 }
 .cj-feed-x:hover { background: var(--fc-surface-3); color: var(--fc-ink); }
+
+/* Invite a friend / Invite a leader or organisation */
+.cj-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; margin: 0 0 1.25rem; }
+.cj-tab { display: flex; gap: .6rem; align-items: flex-start; min-width: 0; padding: .8rem .9rem; border-radius: 16px;
+  border: 1.5px solid var(--fc-line-strong); background: var(--fc-card); color: var(--fc-ink); text-decoration: none; }
+.cj-tab > svg { flex: none; margin-top: .15rem; }
+.cj-tab span { display: flex; flex-direction: column; gap: .15rem; min-width: 0; }
+.cj-tab b { font-size: .95rem; line-height: 1.25; }
+.cj-tab small { font-size: .78rem; line-height: 1.35; color: var(--fc-muted); }
+.cj-tab.is-on { border-color: var(--fc-accent); background: var(--fc-accent-soft); color: var(--fc-accent); }
+@media (max-width: 420px) { .cj-tab small { display: none; } .cj-tab { padding: .7rem .75rem; } }
+.cj-leader-copy { margin: .25rem 0 1rem; font-size: .95rem; line-height: 1.5; color: var(--fc-muted); }
+.cj-leader-onepager { display: flex; gap: .9rem; align-items: center; margin-top: 1rem; }
+.cj-leader-onepager img { flex: none; width: 72px; height: auto; border-radius: 10px; box-shadow: 0 4px 14px rgba(0, 0, 0, .12); }
+.cj-leader-onepager p { margin: 0; min-width: 0; font-size: .88rem; line-height: 1.45; color: var(--fc-muted); }
+.cj-leader-onepager a { font-weight: 700; color: var(--fc-accent); }

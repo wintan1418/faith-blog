@@ -1,0 +1,33 @@
+<% content_for(:title) { "Start a free community on Brethreign" } %>
+<% content_for(:meta_description) { "A free, private space for your team, church, club or organisation: one invite link brings your people in." } %>
+
+<div class="cm-invite-page" data-testid="leader-landing">
+  <div class="cm-invite-inner">
+    <p class="cm-kicker is-gold">You're invited</p>
+    <h1 class="cm-invite-title">Start a free community for your people</h1>
+
+    <% if @inviter %>
+      <div class="cm-invite-card">
+        <div class="cm-invite-from">
+          <%= render "communities/avatar", user: @inviter, css: "is-ring" %>
+          <p><b><%= @inviter.display_name %></b> thinks Brethreign would be great for your group.</p>
+        </div>
+      </div>
+    <% end %>
+
+    <p class="cm-invite-foot" style="text-align: left; font-size: 15px;">For a team at work, a church, a club, a campus group, a business or an organisation: a private space only your members can see.</p>
+
+    <ul class="cm-invite-points">
+      <li><span>✓</span>Announcements, updates and conversations</li>
+      <li><span>✓</span>A shared list where people help each other out</li>
+      <li><span>✓</span>One invite link: your people sign up and land straight inside</li>
+      <li><span>✓</span>Ready-made invite messages and a printable QR poster</li>
+    </ul>
+
+    <div class="cm-invite-cta">
+      <%= link_to "Start your free community", new_user_registration_path, class: "cm-btn cm-btn-mint cm-btn-wide cm-btn-big", data: { testid: "leader-start" } %>
+      <%= link_to "I already have an account", new_user_session_path, class: "cm-btn cm-btn-ghost-light cm-btn-wide" %>
+      <p class="cm-invite-foot">Free, and takes about a minute. You'll go straight to setting up your community.</p>
+    </div>
+  </div>
+</div>
