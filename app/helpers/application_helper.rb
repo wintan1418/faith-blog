@@ -103,7 +103,7 @@ module ApplicationHelper
       when :large, :xlarge then user.profile.avatar_large
       else user.profile.avatar_medium
       end
-      image_tag variant, class: css_class
+      image_tag variant, class: css_class, loading: "lazy", decoding: "async"
     else
       content_tag :div, class: "#{sizes[size]} rounded-full bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-white font-medium" do
         user.username[0].upcase

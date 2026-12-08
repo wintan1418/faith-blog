@@ -36,7 +36,7 @@
         <%= render "comments/assistant_panel" %>
         <div class="relative">
           <div data-emoji-picker-target="picker" class="hidden absolute right-0 z-50 mt-2">
-            <emoji-picker style="width: 320px; height: 360px;"></emoji-picker>
+            <%= lazy_emoji_picker(style: "width: 320px; height: 360px;") %>
           </div>
         </div>
       </div>

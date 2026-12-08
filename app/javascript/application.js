@@ -5,4 +5,5 @@ import "./native_back"
 import "./chat_downloads"
 import "./page_cleanup"
 import "./lazy_libs"
+import "./network_status"
 

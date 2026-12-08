@@ -1,5 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
-import { loadEmojiPicker } from "../lazy_libs"
+import { materializeEmojiPicker } from "../lazy_libs"
 
 export default class extends Controller {
   static targets = ["button", "picker", "editor"]
@@ -43,8 +43,8 @@ export default class extends Controller {
   }
 
   show() {
-    loadEmojiPicker()
     if (this.hasPickerTarget) {
+      materializeEmojiPicker(this.pickerTarget)
       this.pickerTarget.classList.remove("hidden")
       this.pickerVisible = true
       this.freeSheet()

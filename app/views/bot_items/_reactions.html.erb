@@ -16,6 +16,6 @@
     <span class="fc-react-label">Like<%= " · #{item.likes_count}" if item.likes_count.positive? %></span>
   </button>
   <div class="fc-reaction-picker hidden" data-emoji-reactions-target="picker">
-    <emoji-picker style="width: 320px; height: 360px;"></emoji-picker>
+    <%= lazy_emoji_picker(style: "width: 320px; height: 360px;") %>
   </div>
 </div>

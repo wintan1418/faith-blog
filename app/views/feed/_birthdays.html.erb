@@ -16,7 +16,7 @@
           <div class="fc-birthday-person">
             <%= link_to user_path(person.username), class: "fc-birthday-who" do %>
               <% if person.profile&.avatar&.attached? %>
-                <%= image_tag avatar_src(person.profile), class: "fc-avatar object-cover", alt: "" %>
+                <%= image_tag avatar_src(person.profile), class: "fc-avatar object-cover", alt: "", loading: "lazy", decoding: "async" %>
               <% else %>
                 <span class="fc-avatar" style="<%= avatar_tint_style(person.username) %>"><%= person.username.first.upcase %></span>
               <% end %>

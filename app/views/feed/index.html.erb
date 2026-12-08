@@ -230,7 +230,7 @@
       <div class="fc-panel fc-composer eg-composer">
         <div class="eg-composer-row">
           <% if current_user.profile&.avatar&.attached? %>
-            <%= image_tag avatar_src(current_user.profile), class: "eg-avatar object-cover", alt: "" %>
+            <%= image_tag avatar_src(current_user.profile), class: "eg-avatar object-cover", alt: "", loading: "lazy", decoding: "async" %>
           <% else %>
             <span class="eg-avatar" style="<%= avatar_tint_style(current_user.username) %>"><%= current_user.username.first.upcase %></span>
           <% end %>
@@ -288,7 +288,7 @@
           <span class="fc-join-faces">
             <% people.first(3).each do |person| %>
               <% if person.profile&.avatar&.attached? %>
-                <%= image_tag avatar_src(person.profile), class: "fc-avatar object-cover", alt: "" %>
+                <%= image_tag avatar_src(person.profile), class: "fc-avatar object-cover", alt: "", loading: "lazy", decoding: "async" %>
               <% else %>
                 <span class="fc-avatar" style="<%= avatar_tint_style(person.username) %>"><%= person.username.first.upcase %></span>
               <% end %>
@@ -594,7 +594,7 @@
             <div class="eg-person">
               <%= link_to user_path(user.username), class: "eg-person-avatar", aria: { label: user.username } do %>
                 <% if user.profile&.avatar&.attached? %>
-                  <%= image_tag avatar_src(user.profile), class: "eg-avatar object-cover", alt: "" %>
+                  <%= image_tag avatar_src(user.profile), class: "eg-avatar object-cover", alt: "", loading: "lazy", decoding: "async" %>
                 <% else %>
                   <span class="eg-avatar" style="<%= avatar_tint_style(user.username) %>"><%= user.username.first.upcase %></span>
                 <% end %>

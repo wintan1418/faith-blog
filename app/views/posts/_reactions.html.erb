@@ -23,7 +23,7 @@
       <span class="fc-react-label"><%= user_like ? "Liked" : "Like" %></span>
     </button>
     <div class="fc-reaction-picker hidden" data-emoji-reactions-target="picker">
-      <emoji-picker style="width: 320px; height: 360px;"></emoji-picker>
+      <%= lazy_emoji_picker(style: "width: 320px; height: 360px;") %>
     </div>
   <% else %>
     <%= link_to new_user_session_path, class: "fc-breath-action fc-react-btn", title: "Like" do %>

@@ -1,6 +1,17 @@
 # frozen_string_literal: true
 
 module ReactionsHelper
+  # An emoji picker that costs nothing until it's opened. Every breath card,
+  # comment and chat message has one, and a live <emoji-picker> opens the
+  # emoji database (IndexedDB) and re-checks its data on the CDN as soon as it
+  # is on the page: a feed of 20 breaths did that 20 times on every visit,
+  # which made switching Feed ↔ Inbox hang on phones. Inside a <template> the
+  # browser doesn't build it; the controllers turn it into a real picker the
+  # first time someone opens it (lazy_libs.js#materializeEmojiPicker).
+  def lazy_emoji_picker(**attributes)
+    tag.template(tag.emoji_picker(**attributes), data: { emoji_picker_template: true })
+  end
+
   # Facebook / LinkedIn-style "who reacted" label for a hover tooltip.
   # Given the Like records for a single emoji (user preloaded), returns up to
   # `limit` usernames then "and N others". Pass `total` when `likes` is only

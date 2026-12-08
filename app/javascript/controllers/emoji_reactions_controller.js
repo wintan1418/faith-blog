@@ -1,5 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
-import { loadEmojiPicker } from "../lazy_libs"
+import { materializeEmojiPicker } from "../lazy_libs"
 
 // Pop emoji picker, send the chosen emoji to /likes via fetch.
 // On success, reload the page (or replace the reactions partial) so
@@ -17,12 +17,11 @@ export default class extends Controller {
 
   connect() {
     this.boundOutsideClick = this.outsideClick.bind(this)
-    if (this.hasPickerTarget) {
-      const inner = this.pickerTarget.querySelector("emoji-picker")
-      if (inner && !inner._wired) {
-        inner.addEventListener("emoji-click", e => this.choose(e.detail.unicode))
-        inner._wired = true
-      }
+    // The picker is built on first open (materializeEmojiPicker); its
+    // emoji-click bubbles up to this wrapper, so listen here once.
+    if (this.hasPickerTarget && !this.pickerTarget._emojiWired) {
+      this.pickerTarget.addEventListener("emoji-click", e => this.choose(e.detail.unicode))
+      this.pickerTarget._emojiWired = true
     }
   }
 
@@ -161,7 +160,6 @@ export default class extends Controller {
 
   openPicker(button) {
     if (!this.hasPickerTarget) return
-    loadEmojiPicker()
     this.trigger = button
     this.show()
   }
@@ -170,7 +168,6 @@ export default class extends Controller {
     event.preventDefault()
     event.stopPropagation()
     if (!this.hasPickerTarget) return
-    loadEmojiPicker()
 
     const visible = !this.pickerTarget.classList.contains("hidden")
     if (visible) {
@@ -182,6 +179,7 @@ export default class extends Controller {
   }
 
   show() {
+    materializeEmojiPicker(this.pickerTarget)
     this.pickerTarget.classList.remove("hidden")
     this.place()
     this.hideQuick() // the full picker takes over from the quick pill

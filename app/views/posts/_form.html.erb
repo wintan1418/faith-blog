@@ -66,11 +66,8 @@
       <div data-emoji-picker-target="picker" 
            data-emoji-picker-target="editor"
            class="hidden absolute right-0 top-0 z-50 mb-2">
-        <emoji-picker 
-          style="width: 350px; height: 400px;"
-          skin-tone-emoji="👍"
-          class="rounded-lg shadow-xl border border-gray-200 dark:border-gray-700">
-        </emoji-picker>
+        <%= lazy_emoji_picker(style: "width: 350px; height: 400px;", "skin-tone-emoji": "👍",
+                              class: "rounded-lg shadow-xl border border-gray-200 dark:border-gray-700") %>
       </div>
     </div>
     

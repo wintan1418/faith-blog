@@ -167,3 +167,59 @@ html nav.fc-topbar, html .fc-bottom-nav {
   color: #ffffff !important;
   font-weight: 700 !important;
 }
+
+/* Connection notices (network_status.js): couldn't send / slow / offline.
+   Top centre, under the header: at the bottom it covered the chat and
+   comment Send buttons, the very thing you need when the network is back. */
+.fc-net-toast {
+  position: fixed;
+  left: 50%;
+  top: calc(68px + env(safe-area-inset-top, 0px));
+  transform: translateX(-50%);
+  z-index: 120;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  padding: 0.6rem 0.5rem 0.6rem 1rem;
+  border-radius: 16px;
+  background: var(--fc-ink, #14201b);
+  color: var(--fc-surface, #fffdf7);
+  box-shadow: 0 14px 34px -12px rgba(0, 0, 0, 0.45);
+  font-size: 0.86rem;
+  font-weight: 700;
+  line-height: 1.35;
+  animation: fc-toast-slide 200ms cubic-bezier(0.2, 0.9, 0.2, 1);
+}
+.fc-net-toast[hidden] { display: none; }
+.fc-net-toast[data-kind="error"] { background: #7f1d1d; color: #fff; }
+.fc-net-toast[data-kind="ok"] { background: #0d6a4b; color: #fff; }
+.fc-net-toast-text { min-width: 0; }
+.fc-net-toast-retry {
+  flex: none;
+  appearance: none;
+  border: 0;
+  border-radius: 999px;
+  padding: 0.4rem 0.8rem;
+  background: #3cdb9d;
+  color: #07120d;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+.fc-net-toast-close {
+  flex: none;
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  opacity: 0.75;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  font-size: 1.2rem;
+  line-height: 1;
+  cursor: pointer;
+}
+body.hotwire-native .fc-net-toast { top: calc(12px + env(safe-area-inset-top, 0px)); }

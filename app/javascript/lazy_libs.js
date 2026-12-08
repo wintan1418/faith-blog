@@ -4,6 +4,18 @@ const once = (load) => { let promise; return () => (promise ||= load()) }
 
 export const loadEditor = once(() => import("trix").then(() => import("@rails/actiontext")))
 export const loadEmojiPicker = once(() => import("emoji-picker-element"))
+
+// Pickers arrive as <template data-emoji-picker-template> (see
+// ReactionsHelper#lazy_emoji_picker) so a page full of breaths or messages
+// doesn't build dozens of pickers it never opens. The first time one is
+// opened, swap its template for the real <emoji-picker> and return it.
+export function materializeEmojiPicker(container) {
+  if (!container) return null
+  const template = container.querySelector("template[data-emoji-picker-template]")
+  if (template) template.replaceWith(template.content.cloneNode(true))
+  loadEmojiPicker()
+  return container.querySelector("emoji-picker")
+}
 export const loadTribute = once(() => import("tributejs").then((m) => m.default))
 export const loadChess = once(() => import("chess.js").then((m) => m.Chess))
 // The GIF picker panel. Unlike the others it may be retried after a failed load (flaky phone data).
@@ -19,7 +31,8 @@ function preload() {
   if (editors.some((e) => e.offsetParent !== null && !e.closest("dialog:not([open])"))) loadEditor()
   else if (editors.length) whenIdle(loadEditor)
 
-  if (document.querySelector("emoji-picker")) whenIdle(loadEmojiPicker)
+  // Only the code: pickers themselves are built when first opened.
+  if (document.querySelector("emoji-picker, template[data-emoji-picker-template]")) whenIdle(loadEmojiPicker)
 }
 
 document.addEventListener("turbo:load", preload)
