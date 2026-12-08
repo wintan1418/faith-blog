@@ -35,7 +35,7 @@ class PostsController < ApplicationController
     end
 
     @share_sharer = capture_share_ref
-    @post.record_view!(viewer_key) unless current_user == @post.user
+    @post.record_view!(viewer_key) unless current_user == @post.user || impression_bot?
     @new_comment = Comment.new
   end
 
@@ -350,9 +350,7 @@ class PostsController < ApplicationController
     nil
   end
 
-  def viewer_key
-    current_user ? "u#{current_user.id}" : "ip#{Digest::SHA256.hexdigest(request.remote_ip.to_s).first(16)}"
-  end
+  def viewer_key = impression_viewer_key
 
   # Pulls draft text from JSON or form params for the composer assistants.
   # Strips HTML so a Trix-rendered body comes through as plain words.

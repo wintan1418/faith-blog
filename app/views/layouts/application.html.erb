@@ -230,6 +230,8 @@
         <%= render "shared/story_ask" if story_ask_popup?(release_showing: unseen_release.present?) %>
       <% end %>
 
+      <%# Counts the breaths people actually see (see impressions_controller.js). %>
+      <div hidden data-controller="impressions" data-impressions-url-value="<%= impressions_path %>"></div>
       <%= render "shared/reactors_modal" %>
       <%= render "shared/guest_gate" if guest_gate? %>
 

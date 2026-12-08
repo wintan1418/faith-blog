@@ -260,17 +260,36 @@ class Post < ApplicationRecord
     increment!(:views_count)
   end
 
-  VIEW_WINDOW = 1.hour
+  # Impressions (views_count): how many people saw a breath, on the feed or
+  # on its own page. Each viewer counts once per post per day, so scrolling
+  # past it again or refreshing adds nothing.
+  VIEW_WINDOW = 1.day
+  IMPRESSION_BATCH = 50
 
-  # Counts a view at most once per viewer per hour, so refreshes and
-  # back-and-forth don't rewrite the post row on every page load.
-  # `viewer_key` is a user id or a hashed IP. Returns true when counted.
+  # One viewer, one breath (its own page). Returns true when counted.
   def record_view!(viewer_key)
-    key = "post_view/#{id}/#{viewer_key}"
-    return false unless Rails.cache.write(key, true, expires_in: VIEW_WINDOW, unless_exist: true)
+    self.class.record_impressions!([ id ], viewer_key: viewer_key).include?(id)
+  end
 
-    increment_views!
-    true
+  # A batch of breaths one viewer saw (the feed). Skips what this viewer has
+  # already been counted for today and, with `skip_user_id`, their own posts.
+  # One UPDATE for the whole batch. Returns the ids that were counted.
+  # The day's "seen" marks live in the cache: if the cache is down, nothing
+  # is counted (an undercount beats inflating the numbers).
+  def self.record_impressions!(ids, viewer_key:, skip_user_id: nil)
+    ids = Array(ids).map(&:to_i).select(&:positive?).uniq.first(IMPRESSION_BATCH)
+    return [] if ids.empty? || viewer_key.blank?
+
+    scope = where(id: ids)
+    scope = scope.where.not(user_id: skip_user_id) if skip_user_id
+    fresh = scope.pluck(:id).select do |pid|
+      Rails.cache.write("post_view/#{pid}/#{viewer_key}", true, expires_in: VIEW_WINDOW, unless_exist: true)
+    end
+    update_counters(fresh, views_count: 1) if fresh.any?
+    fresh
+  rescue StandardError => e
+    Rails.logger.warn("[impressions] #{e.class}: #{e.message}")
+    []
   end
 
   def author_name

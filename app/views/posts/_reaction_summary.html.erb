@@ -1,6 +1,7 @@
 <%# Engagement row above the action bar: the top reactions as small coloured
     icon circles + total on the left, "N comments · N reposts" on the right.
-    Hidden entirely when a breath has no engagement yet. Re-rendered by the
+    Views (impressions) sit at the end, X-style: a small bar icon and a
+    compact count. Hidden entirely when a breath has no engagement yet. Re-rendered by the
     like turbo-stream. Local: post %>
 <%
   counts       = reaction_counts_for(post)
@@ -8,7 +9,8 @@
   total        = counts.sum(&:last)
   comments     = post.comments_count.to_i
   reposts      = post.reshares_count.to_i
-  has_any      = total.positive? || comments.positive? || reposts.positive?
+  views        = post.views_count.to_i
+  has_any      = total.positive? || comments.positive? || reposts.positive? || views.positive?
   # The common reactions get an icon in a coloured circle; any other emoji a
   # member picked shows as itself.
   reaction_icons = {
@@ -44,6 +46,12 @@
     <% parts = [] %>
     <% parts << link_to(pluralize(comments, "comment"), post_path(post, anchor: "comments"), class: "fc-breath-stats-link") if comments.positive? %>
     <% parts << pluralize(reposts, "repost") if reposts.positive? %>
-    <%= safe_join(parts, " · ") %>
+    <% if parts.any? %><span><%= safe_join(parts, " · ") %></span><% end %>
+    <% if views.positive? %>
+      <span class="fc-breath-views" title="<%= number_with_delimiter(views) %> <%= views == 1 ? "view" : "views" %>"
+            aria-label="<%= number_with_delimiter(views) %> <%= views == 1 ? "view" : "views" %>">
+        <%= render_icon("views", classes: "fc-breath-views-ico") %><span aria-hidden="true"><%= compact_count(views) %></span>
+      </span>
+    <% end %>
   </span>
 </div>

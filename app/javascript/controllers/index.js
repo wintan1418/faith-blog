@@ -353,3 +353,6 @@ import PosterDownloadController from "./poster_download_controller"
 application.register("whats-new", WhatsNewController)
 application.register("word-hunt", WordHuntController)
 application.register("poster-download", PosterDownloadController)
+
+import ImpressionsController from "./impressions_controller"
+application.register("impressions", ImpressionsController)
