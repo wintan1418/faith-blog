@@ -13,6 +13,11 @@ class SeedsToastTest < ApplicationSystemTestCase
                                            tour_completed_at: Time.current, onboarding_dismissed_at: Time.current)
     author = create_member("seed_post_author")
     room = Room.create!(name: "Seed Room", description: "x", room_type: :general, is_public: true)
+    # An earlier breath, so @post isn't the author's first: replying to a first
+    # breath also earns the welcome bonus (+5 more), and this test is about the
+    # plain comment toast.
+    Post.create!(user: author, room: room, title: "Hello all", content: "Glad to be here",
+                 status: :published, moderation_status: :approved, created_at: 2.days.ago)
     @post = Post.create!(user: author, room: room, title: "Pray with me", content: "Grace and peace",
                          status: :published, moderation_status: :approved)
     login_as @member, scope: :user
