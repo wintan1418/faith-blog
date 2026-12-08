@@ -104,6 +104,24 @@
             <%= check_box_tag "feedback_surveys", "1", !current_user.card_dismissed?(FeedbackCampaign::OPT_OUT_KEY), class: "h-4 w-4 rounded border-faith-green/20 text-faith-green focus:ring-faith-green" %>
           </label>
 
+          <label class="mystic-panel flex items-center justify-between gap-4 p-4">
+            <span>
+              <span class="block font-bold text-faith-dark">“We missed you” notes</span>
+              <span class="text-sm text-faith-muted">When you've been away a few days, at most once a week: what you missed.</span>
+            </span>
+            <%= hidden_field_tag "we_missed_you", "0", id: nil %>
+            <%= check_box_tag "we_missed_you", "1", !current_user.card_dismissed?(WinBack::OPT_OUT_KEY), class: "h-4 w-4 rounded border-faith-green/20 text-faith-green focus:ring-faith-green" %>
+          </label>
+
+          <label class="mystic-panel flex items-center justify-between gap-4 p-4">
+            <span>
+              <span class="block font-bold text-faith-dark">Friday Night Live alerts</span>
+              <span class="text-sm text-faith-muted">A reminder and a “we're live” alert on Fridays, 8pm Lagos · 7pm London.</span>
+            </span>
+            <%= hidden_field_tag "friday_night_live", "0", id: nil %>
+            <%= check_box_tag "friday_night_live", "1", !current_user.card_dismissed?(FridayNightLive::OPT_OUT_KEY), class: "h-4 w-4 rounded border-faith-green/20 text-faith-green focus:ring-faith-green" %>
+          </label>
+
           <% if @room_memberships.any? %>
             <div class="space-y-3">
               <% @room_memberships.each do |membership| %>

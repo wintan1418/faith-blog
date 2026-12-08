@@ -22,7 +22,10 @@ module Seeds
     "bible_read"        => { points: 3,   daily_cap: 1,  label: "Read your Bible today" },
     "bible_prayed"      => { points: 2,   daily_cap: 1,  label: "Pray after your reading" },
     "feedback"          => { points: 5,   daily_cap: 1,  label: "Answer a Brethreign feedback survey" },
-    "word_hunt"         => { points: 5,   daily_cap: 10, label: "Find a word in the live Word Hunt" }
+    "word_hunt"         => { points: 5,   daily_cap: 10, label: "Find a word in the live Word Hunt" },
+    "fnl_first"         => { points: 50,  daily_cap: nil, label: "Win Friday Night Live" },
+    "fnl_second"        => { points: 30,  daily_cap: nil, label: "Come second at Friday Night Live" },
+    "fnl_third"         => { points: 20,  daily_cap: nil, label: "Come third at Friday Night Live" }
   }.freeze
 
   STREAK_BONUSES = { 7 => "streak_7", 30 => "streak_30", 100 => "streak_100" }.freeze
