@@ -176,6 +176,15 @@
     </div>
   </section>
 
+  <%# Brethreign Tomorrow teaser: the tour of what's coming (/future). %>
+  <section class="lp-section lp-dark lp-future" aria-labelledby="lp-future-title" data-testid="landing-future">
+    <div class="lp-wrap lp-future-inner" data-reveal>
+      <p class="lp-eyebrow">Brethreign Tomorrow</p>
+      <h2 id="lp-future-title">Calls, reels, podcasts, live rooms and a job board are on the way.</h2>
+      <%= link_to future_path, class: "lp-btn lp-btn-primary" do %>See where we're going <%= render_icon("arrowright", classes: "h-5 w-5") %><% end %>
+    </div>
+  </section>
+
   <section id="safety" class="lp-section" aria-labelledby="lp-safety-title">
     <div class="lp-wrap">
       <div class="lp-head" data-reveal>
@@ -232,6 +241,7 @@
         <%= link_to "Career pathways", pathways_path %>
         <%= link_to "Read the Bible", scripture_index_path %>
         <%= link_to "Get the app", app_download_path %>
+        <%= link_to "Brethreign Tomorrow", future_path %>
         <%= link_to "Give", donation_path %>
         <%= link_to "Privacy", privacy_path %>
         <%= link_to "Terms", terms_path %>
