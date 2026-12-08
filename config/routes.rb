@@ -463,6 +463,7 @@ Rails.application.routes.draw do
     end
     get "online", to: "online#index", as: :online
     get "joins", to: "joins#index", as: :joins # where new members join from
+    resources :friday_nights, path: "friday-night-live", only: %i[index update]
     resources :live_events, path: "live", except: %i[show destroy] do
       member do
         post :end_now

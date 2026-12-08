@@ -18,6 +18,8 @@ module Settings
         current_user.update(email_messages_enabled: ActiveModel::Type::Boolean.new.cast(params[:email_messages_enabled]) == true)
       end
       update_feedback_surveys if params.key?(:feedback_surveys)
+      toggle_card(WinBack::OPT_OUT_KEY, params[:we_missed_you]) if params.key?(:we_missed_you)
+      toggle_card(FridayNightLive::OPT_OUT_KEY, params[:friday_night_live]) if params.key?(:friday_night_live)
 
       current_user.room_memberships.find_each do |membership|
         membership.update(notifications_enabled: enabled_ids.include?(membership.id))
@@ -27,6 +29,15 @@ module Settings
     end
 
     private
+
+    # On = the opt-out key removed; off = remembered on the account.
+    def toggle_card(key, value)
+      if value == "1"
+        current_user.update_column(:dismissed_cards, current_user.dismissed_cards - [ key ])
+      else
+        current_user.dismiss_card!(key)
+      end
+    end
 
     # Surveys off = a remembered key on the account (FeedbackCampaign::OPT_OUT_KEY).
     def update_feedback_surveys

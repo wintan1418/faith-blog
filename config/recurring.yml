@@ -10,6 +10,30 @@
 #     schedule: at 5am every day
 
 production:
+
+  # "We missed you" nudges: 5pm UTC (6pm Lagos · 5pm London). See WinBack.
+  win_back:
+    class: WinBackJob
+    schedule: "0 17 * * * UTC"
+
+  # Today's leaders post: 6pm UTC (7pm Lagos · 6pm London), not on Fridays.
+  daily_board:
+    class: DailyBoardJob
+    schedule: "0 18 * * 0-4,6 UTC"
+
+  # Friday Night Live, 8pm Lagos · 7pm London (19:00 UTC). See FridayNightLive.
+  friday_night_remind:
+    class: FridayNightLiveJob
+    args: [ "remind" ]
+    schedule: "0 18 * * 5 UTC"
+  friday_night_live:
+    class: FridayNightLiveJob
+    args: [ "live" ]
+    schedule: "0 19 * * 5 UTC"
+  friday_night_results:
+    class: FridayNightLiveJob
+    args: [ "results" ]
+    schedule: "0 20 * * 5 UTC"
   site_health_check:
     class: SiteHealthCheckJob
     schedule: every 10 minutes

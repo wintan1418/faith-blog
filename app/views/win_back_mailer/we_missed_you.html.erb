@@ -1,0 +1,16 @@
+<div style="font-family: Sora, Helvetica, Arial, sans-serif; color: #07120d; line-height: 1.6; max-width: 600px; margin: 0 auto;">
+  <p style="margin: 0 0 6px; color: #6c7c72; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; font-weight: 800;">Brethreign</p>
+  <h1 style="font-family: 'Fraunces', Georgia, serif; font-size: 28px; line-height: 1.2; margin: 0 0 14px;">We missed you, <%= @user.display_name %> 💚</h1>
+  <% if @items.any? %>
+    <p style="margin: 0 0 12px; color: #52665a;">Here's what happened while you were away:</p>
+    <ul style="margin: 0 0 20px; padding-left: 18px; color: #07120d;">
+      <% @items.each do |item| %>
+        <li style="margin: 0 0 6px;"><%= item["text"] %></li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p style="margin: 0 0 20px; color: #52665a;">The community is here whenever you're ready to come back in.</p>
+  <% end %>
+  <p style="margin: 0 0 24px;"><%= link_to "Come and see", @open_url, style: "display: inline-block; background: #0d6a4b; color: #ffffff; padding: 12px 20px; border-radius: 12px; font-weight: 800; text-decoration: none;" %></p>
+  <p style="margin: 0; font-size: 12px; color: #6c7c72;">You get this at most once a week when you've been away for a few days. <%= link_to "Turn it off", @settings_url, style: "color: #6c7c72;" %>.</p>
+</div>

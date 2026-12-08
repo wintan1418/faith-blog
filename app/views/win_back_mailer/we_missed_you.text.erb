@@ -1,0 +1,9 @@
+We missed you, <%= @user.display_name %>!
+
+<% if @items.any? %>Here's what happened while you were away:
+<% @items.each do |item| %>- <%= item["text"] %>
+<% end %><% else %>The community is here whenever you're ready to come back in.
+<% end %>
+Come and see: <%= @open_url %>
+
+You get this at most once a week when you've been away for a few days. Turn it off: <%= @settings_url %>
