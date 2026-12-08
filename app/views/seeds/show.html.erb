@@ -21,9 +21,11 @@
            "bible_prayed" => "Once a day, when you say Amen to the prayer after your reading.",
            "invite_joined" => "Once per friend who joins through your invite link and publishes a breath or writes a comment. Up to #{@rules["invite_joined"][:daily_cap]} a day.",
            "feedback" => "Once per survey, when the Brethreign team asks how things are going.",
-           "word_hunt" => "Each word you find first in the live Word Hunt. Up to #{@rules["word_hunt"][:daily_cap]} a day."
+           "word_hunt" => "Each word you find first in the live Word Hunt. Up to #{@rules["word_hunt"][:daily_cap]} a day.",
+           "welcome_reply" => "A real comment on someone's very first breath, on top of the comment's seeds. Up to #{@rules["welcome_reply"][:daily_cap]} a day.",
+           "first_reply" => "The first comment on a breath that's waited #{Seeds::WAITING_FOR_REPLY.inspect} or more with no reply. Up to #{@rules["first_reply"][:daily_cap]} a day."
          } %>
-      <% [ %w[comment comment], %w[intercession pray], %w[breath leaf], %w[comment_received reply], %w[reaction_received heart], %w[bible_read bookopen], %w[bible_prayed pray], %w[badge trophy], %w[invite_joined userplus], %w[feedback chat], %w[word_hunt search] ].each do |kind, icon| %>
+      <% [ %w[comment comment], %w[intercession pray], %w[breath leaf], %w[comment_received reply], %w[reaction_received heart], %w[bible_read bookopen], %w[bible_prayed pray], %w[badge trophy], %w[invite_joined userplus], %w[feedback chat], %w[word_hunt search], %w[welcome_reply sparkles], %w[first_reply comment] ].each do |kind, icon| %>
         <% rule = @rules[kind] %>
         <li class="seed-rule">
           <span class="seed-rule-ico"><%= render_icon(icon, classes: "h-4 w-4") %></span>

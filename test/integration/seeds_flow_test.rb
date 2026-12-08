@@ -14,6 +14,9 @@ class SeedsFlowTest < ActionDispatch::IntegrationTest
     @author = create_member("flow_author", **seen)
     @me = create_member("flow_me", **seen)
     @room = Room.create!(name: "Flow Room", description: "x", is_public: true)
+    # Not the author's first breath (that pays a welcome bonus too: FirstBreathEngagementTest).
+    Post.create!(user: @author, room: @room, title: "An older breath", content: "Body",
+                 status: :published, moderation_status: :approved, published_at: 30.days.ago)
     @post = Post.create!(user: @author, room: @room, title: "A breath to comment on", content: "Body",
                          status: :published, moderation_status: :approved, published_at: Time.current)
     sign_in @me

@@ -18,6 +18,7 @@ module Settings
         current_user.update(email_messages_enabled: ActiveModel::Type::Boolean.new.cast(params[:email_messages_enabled]) == true)
       end
       update_feedback_surveys if params.key?(:feedback_surveys)
+      current_user.update(welcome_team: params[:welcome_team] == "1") if params.key?(:welcome_team)
 
       current_user.room_memberships.find_each do |membership|
         membership.update(notifications_enabled: enabled_ids.include?(membership.id))

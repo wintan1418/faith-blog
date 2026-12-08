@@ -684,6 +684,23 @@ class Post < ApplicationRecord
   def bump_author_streak
     bumped = user&.bump_breath_streak!
     Seeds.breath_published(self, streak_bumped: bumped.present?)
+    welcome_first_breath!
+  end
+
+  # A member's first live breath gets a small "First breath" chip, and the
+  # welcome team (FirstBreathWelcomeJob) hears about it so someone says hello
+  # soon. Runs on every path a breath goes live by (created live, published
+  # from a draft or schedule, released by moderation). Only for a named,
+  # personal breath, and only when the member has no other breath.
+  def welcome_first_breath!
+    return if first_breath? || anonymous? || page_id.present? || user_id.nil?
+    return unless feed_visible?
+    return if Post.where(user_id: user_id, status: :published).where.not(id: id).exists?
+
+    update_column(:first_breath, true)
+    FirstBreathWelcomeJob.perform_later(id)
+  rescue StandardError => e
+    Rails.logger.warn("[first-breath] post #{id}: #{e.class}: #{e.message}")
   end
 
   # Deleted: the author loses the seeds this breath earned them.

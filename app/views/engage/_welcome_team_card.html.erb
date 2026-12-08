@@ -1,0 +1,12 @@
+<%# Feed: "Join the welcome team", for members with a few breaths (FeedController#load_welcome_team_invite). %>
+<section class="cj-feed-card" data-controller="onboarding"
+         data-onboarding-key-value="fc:<%= FeedController::WELCOME_TEAM_CARD_KEY %>" aria-labelledby="eng-team-title">
+  <span class="cj-feed-ico" aria-hidden="true"><%= render_icon("sparkles", classes: "h-5 w-5") %></span>
+  <div class="cj-feed-text">
+    <p class="cj-feed-title" id="eng-team-title">Join the welcome team</p>
+    <p class="cj-feed-sub">Get a heads-up when someone posts for the first time, and be the first to say hello. +<%= Seeds::RULES["welcome_reply"][:points] %> seeds per welcome.</p>
+  </div>
+  <%= button_to "Join", settings_welcome_team_path, method: :patch, params: { welcome_team: "1" },
+                class: "cj-feed-go eng-team-go", form_class: "eng-team-form" %>
+  <button type="button" class="cj-feed-x" data-action="click->onboarding#dismiss" aria-label="Hide this card"><%= render_icon("x", classes: "h-4 w-4") %></button>
+</section>

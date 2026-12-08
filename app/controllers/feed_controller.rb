@@ -25,6 +25,9 @@ class FeedController < ApplicationController
       load_daily_bible
       load_feedback_prompt
       load_socials_card
+      load_first_breath_card
+      load_unanswered_breaths
+      load_welcome_team_invite
     end
     # Pinned breaths (admin-featured) lead the feed — a community noticeboard.
     @pinned_posts = feed_posts_scope.where(featured: true).recent.limit(2).to_a
@@ -367,6 +370,36 @@ class FeedController < ApplicationController
   rescue StandardError => e
     Rails.logger.warn("[feed] socials card failed: #{e.class}: #{e.message}")
     @socials_card = false
+  end
+
+  # "Say hello to everyone": for members who haven't posted yet, until they
+  # post or close it. A one-tap way into the composer with an easy prompt.
+  FIRST_BREATH_CARD_KEY = "first-breath"
+
+  def load_first_breath_card
+    @first_breath_card = !current_user.card_dismissed?(FIRST_BREATH_CARD_KEY) &&
+                         !current_user.posts.where(status: :published).exists?
+  rescue StandardError => e
+    Rails.logger.warn("[feed] first breath card failed: #{e.class}: #{e.message}")
+    @first_breath_card = false
+  end
+
+  # "Be the first to reply": breaths that have waited a while with no answer.
+  def load_unanswered_breaths
+    @unanswered_breaths = UnansweredBreaths.for(current_user)
+  end
+
+  # "Join the welcome team": members with a few breaths, until they join or close it.
+  WELCOME_TEAM_CARD_KEY = "welcome-team"
+
+  def load_welcome_team_invite
+    @welcome_team_invite = !current_user.welcome_team? && !current_user.super_admin? &&
+                           !current_user.card_dismissed?(WELCOME_TEAM_CARD_KEY) &&
+                           current_user.posts.where(status: :published)
+                                       .limit(User::WELCOME_TEAM_INVITE_AFTER_BREATHS).count >= User::WELCOME_TEAM_INVITE_AFTER_BREATHS
+  rescue StandardError => e
+    Rails.logger.warn("[feed] welcome team card failed: #{e.class}: #{e.message}")
+    @welcome_team_invite = false
   end
 
   # "Have you read your Bible today?" at the top of the feed. Never lets the feed fail.

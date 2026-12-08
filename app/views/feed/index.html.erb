@@ -265,6 +265,8 @@
         </div>
       </div>
 
+      <%= render "engage/first_breath_card" if @first_breath_card %>
+
       <%# Getting started: first steps that tick themselves, until done or hidden. %>
       <% if @onboarding || @onboarding_celebrate %>
         <%# Steps done on other pages tick here without a refresh (OnboardingChecklist.broadcast_refresh). %>
@@ -400,6 +402,12 @@
                   <%= render "bot_items/card", item: item.bot_item, my_reaction: @my_bot_reactions[item.bot_item.id] %>
                 <% else %>
                   <%= render "posts/card", post: item.post, reshared_by: item.reshared_by, fresh: feed_fresh?(item) %>
+                <% end %>
+                <% if @unanswered_breaths.present? && (index == 2 || (index == @items.size - 1 && index < 2)) %>
+                  <%= render "engage/unanswered_strip", posts: @unanswered_breaths %>
+                <% end %>
+                <% if @welcome_team_invite && (index == 9 || (index == @items.size - 1 && index < 9)) %>
+                  <%= render "engage/welcome_team_card" %>
                 <% end %>
                 <% if index == 3 && @suggestions %>
                   <%= render "shared/brethren_suggestions", suggestions: @suggestions, nudge: @suggestion_nudge %>
