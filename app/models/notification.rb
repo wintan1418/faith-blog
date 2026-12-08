@@ -113,7 +113,11 @@ class Notification < ApplicationRecord
   }.freeze
 
   def web_icon
-    WEB_ICONS[notification_type.to_sym] || "bell"
+    case notification_type.to_sym
+    when :community_prayer then community_vocab[:icon]
+    when :community_prayer_answered then community_vocab[:done_icon]
+    else WEB_ICONS[notification_type.to_sym] || "bell"
+    end
   end
 
   # Push and email text (keeps its emoji).
@@ -178,9 +182,11 @@ class Notification < ApplicationRecord
     when :community_breath
       "#{actor&.display_name || 'Someone'} posted in #{community_name_suffix}"
     when :community_prayer
-      "#{actor&.display_name || 'Someone'} added a prayer to #{community_name_suffix}#{e.(" 🙏")}"
+      v = community_vocab
+      v[:notify_added, actor: actor&.display_name || "Someone", community: community_name_suffix] + e.(v[:notify_added_emoji])
     when :community_prayer_answered
-      "A prayer in #{community_name_suffix} was marked answered#{e.(" 🌟")}"
+      v = community_vocab
+      v[:notify_done, actor: notifiable.try(:user)&.display_name || "Someone", community: community_name_suffix] + e.(v[:notify_done_emoji])
     when :community_joined
       "#{actor&.display_name || 'Someone'} joined #{community_name_suffix}#{e.(" 👋")}"
     when :content_removed
@@ -344,6 +350,11 @@ class Notification < ApplicationRecord
   end
 
   # "“<community name>”" when the notifiable still has its community, else fallback.
+  # The community's list wording (prayer for churches, support for the rest).
+  def community_vocab
+    Community::Vocabulary.for(notifiable.respond_to?(:community) ? notifiable.community&.kind : nil)
+  end
+
   def community_name_suffix(fallback = "your community")
     name = notifiable.respond_to?(:community) ? notifiable.community&.name : nil
     name.present? ? "“#{name}”" : fallback

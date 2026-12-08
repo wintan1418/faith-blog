@@ -1,9 +1,10 @@
-<section class="cm-prayers" aria-label="Prayer list">
+<% v = @community.vocab %>
+<section class="cm-prayers" aria-label="<%= v[:list_aria] %>">
   <%= form_with url: community_prayers_path(@community), scope: :community_prayer, class: "cm-card cm-form" do |f| %>
-    <%= f.label :title, "Add to the prayer list", class: "cm-label" %>
-    <%= f.text_field :title, placeholder: "What shall we carry?", maxlength: 160, required: true, class: "cm-input" %>
+    <%= f.label :title, v[:add_label], class: "cm-label" %>
+    <%= f.text_field :title, placeholder: v[:add_placeholder], maxlength: 160, required: true, class: "cm-input" %>
     <%= f.text_area :details, placeholder: "Details (optional)", maxlength: 1000, rows: 2, class: "cm-input", aria: { label: "Details" } %>
-    <%= f.submit "Add to the list", class: "cm-btn cm-btn-primary cm-btn-wide" %>
+    <%= f.submit v[:add_button], class: "cm-btn cm-btn-primary cm-btn-wide" %>
   <% end %>
 
   <% if @open_prayers.any? %>
@@ -12,30 +13,30 @@
         <header class="cm-prayer-head">
           <h3 class="cm-h3"><%= prayer.title %></h3>
           <% if prayer.user_id == current_user.id || @community.owned_by?(current_user) %>
-            <%= button_to community_prayer_path(@community, prayer), method: :delete, form_class: "inline", class: "cm-x", aria: { label: "Remove prayer" },
-                  data: { turbo_confirm: "Remove this prayer from the list?" } do %><%= render_icon("x", classes: "h-4 w-4") %><% end %>
+            <%= button_to community_prayer_path(@community, prayer), method: :delete, form_class: "inline", class: "cm-x", aria: { label: v[:remove_aria] },
+                  data: { turbo_confirm: v[:remove_confirm] } do %><%= render_icon("x", classes: "h-4 w-4") %><% end %>
           <% end %>
         </header>
         <% if prayer.details.present? %><p class="cm-post-text"><%= prayer.details %></p><% end %>
         <p class="cm-muted cm-small"><%= prayer.user.display_name.presence || prayer.user.username %> · <%= time_ago_in_words(prayer.created_at) %> ago</p>
         <div class="cm-prayer-actions">
-          <% prayed = prayer.prayed_by?(current_user) %>
-          <%= button_to amen_community_prayer_path(@community, prayer), method: :post, form_class: "inline", class: "cm-btn cm-btn-soft#{' is-on' if prayed}" do %>
-            <%= render_icon("pray", classes: "h-4 w-4") %> <%= prayed ? "Prayed" : "I prayed" %><% if prayer.amens_count.positive? %> · <%= prayer.amens_count %><% end %>
+          <% joined = prayer.prayed_by?(current_user) %>
+          <%= button_to amen_community_prayer_path(@community, prayer), method: :post, form_class: "inline", class: "cm-btn cm-btn-soft#{' is-on' if joined}" do %>
+            <%= render_icon(v[:join_icon], classes: "h-4 w-4") %> <%= joined ? v[:joined] : v[:join] %><% if prayer.amens_count.positive? %> · <%= prayer.amens_count %><% end %>
           <% end %>
           <% if prayer.user_id == current_user.id || @community.owned_by?(current_user) %>
             <%= button_to answered_community_prayer_path(@community, prayer), method: :post, form_class: "inline", class: "cm-btn cm-btn-soft",
-                  data: { turbo_confirm: "Mark “#{prayer.title}” answered? The community will be told." } do %><%= render_icon("answered", classes: "h-4 w-4") %> Answered<% end %>
+                  data: { turbo_confirm: v[:done_confirm, title: prayer.title] } do %><%= render_icon(v[:done_icon], classes: "h-4 w-4") %> <%= v[:done] %><% end %>
           <% end %>
         </div>
       </article>
     <% end %>
   <% else %>
-    <p class="cm-empty">Nothing on the list yet. Add what the community should carry.</p>
+    <p class="cm-empty"><%= v[:empty] %></p>
   <% end %>
 
   <% if @answered_prayers.any? %>
-    <h3 class="cm-label-caps"><%= render_icon("answered", classes: "h-4 w-4") %> Answered</h3>
+    <h3 class="cm-label-caps"><%= render_icon(v[:done_icon], classes: "h-4 w-4") %> <%= v[:done] %></h3>
     <ul class="cm-answered">
       <% @answered_prayers.each do |prayer| %>
         <li><span><%= prayer.title %></span><span class="cm-muted cm-small"><%= time_ago_in_words(prayer.answered_at) %> ago</span></li>
