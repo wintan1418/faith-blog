@@ -13,7 +13,7 @@
   posted_at       = post.published_at || post.created_at
   verified        = !post.anonymous? && !post.page_post? && post.user.respond_to?(:verified_at) && post.user.verified_at.present?
 %>
-<article class="fc-breath eg-post<%= ' fc-card-held-author' if post.held_for_review? %><%= ' is-prayer' if praying_request %><%= ' is-answered' if answered %><%= ' is-pinned' if post.featured? %>" id="<%= dom_id(post) %>">
+<article class="fc-breath eg-post<%= ' fc-card-held-author' if post.held_for_review? %><%= ' is-prayer' if praying_request %><%= ' is-answered' if answered %><%= ' is-pinned' if post.featured? %>" id="<%= dom_id(post) %>" data-impression-id="<%= post.id %>">
   <% if praying_request || answered %>
     <div class="eg-post-band">
       <%= render_icon(answered ? "answered" : "pray", classes: "eg-i18") %>
