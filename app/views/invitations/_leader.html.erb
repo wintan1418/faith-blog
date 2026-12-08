@@ -1,0 +1,59 @@
+<%# "Invite a leader or organisation": the member's reusable start link, a
+    neutral message and the one-pager. A community the leader starts from
+    the link is credited to this member. locals: link (OutreachInvite or nil) %>
+<% if link %>
+  <% host = request.host_with_port %>
+  <% url = link.start_url(host: host) %>
+  <% text = link.share_text(host: host) %>
+  <section class="cj-share cj-leader" aria-labelledby="cj-leader-title" data-testid="leader-panel"
+           data-controller="invite-share"
+           data-invite-share-url-value="<%= url %>"
+           data-invite-share-text-value="<%= text %>"
+           data-invite-share-image-value="/outreach/start-your-community.jpg">
+    <div class="cj-share-head">
+      <h2 id="cj-leader-title" class="cj-share-title"><%= render_icon("building", classes: "h-5 w-5") %> Invite a leader to start a community</h2>
+      <% if link.communities_count.positive? %>
+        <span class="cj-reward" data-testid="leader-count">Your invite led to <%= pluralize(link.communities_count, "community") %> 🎉</span>
+      <% end %>
+    </div>
+    <p class="cj-leader-copy">Know a pastor, a team lead, a club or group organiser, a business owner or a school? Send them this link. They can start a free, private Community and bring their whole group in with one invite link.</p>
+
+    <div class="fc-invite-link-row cj-link-row">
+      <input type="text" class="fc-invite-link-input" value="<%= url %>" readonly aria-label="Your leader invite link" onfocus="this.select()">
+      <button type="button" class="fc-btn fc-btn-primary" data-action="invite-share#copyLink">
+        <%= render_icon("copy", classes: "h-4 w-4") %><span>Copy link</span>
+      </button>
+    </div>
+
+    <div class="cj-share-row" role="group" aria-label="Share your leader invite">
+      <button type="button" class="cj-share-btn is-native" data-action="invite-share#share">
+        <%= render_icon("share", classes: "h-4 w-4") %> Share…
+      </button>
+      <a class="cj-share-btn is-whatsapp" href="https://api.whatsapp.com/send?text=<%= ERB::Util.url_encode(text) %>" target="_blank" rel="noopener">
+        <span class="cj-share-glyph" aria-hidden="true"><%= render_icon("chat", classes: "h-3.5 w-3.5") %></span> WhatsApp
+      </a>
+      <button type="button" class="cj-share-btn" data-action="invite-share#shareImage" data-testid="leader-share-image">
+        <%= render_icon("file", classes: "h-4 w-4") %> Share the one-pager
+      </button>
+    </div>
+
+    <div class="cj-message">
+      <label class="cj-message-label" for="cj-leader-message">Ready-to-send message</label>
+      <textarea id="cj-leader-message" class="cj-message-text" rows="5" readonly><%= text %></textarea>
+      <button type="button" class="fc-btn cj-message-copy" data-action="invite-share#copyMessage">
+        <%= render_icon("copy", classes: "h-4 w-4") %><span>Copy message</span>
+      </button>
+    </div>
+
+    <div class="cj-leader-onepager">
+      <img src="/outreach/start-your-community.jpg" alt="One-pager: Start a free community for your people" width="96" height="120" loading="lazy">
+      <p>The one-pager explains Communities in one picture. Send it with your message.
+        <a href="/outreach/start-your-community.jpg" download="Brethreign-Start-Your-Community.jpg" target="_blank" rel="noopener" data-turbo="false" data-invite-share-target="webOnly">Download it</a></p>
+    </div>
+    <p class="cj-fine" data-invite-share-target="status" role="status" aria-live="polite"></p>
+  </section>
+<% else %>
+  <section class="cj-share">
+    <p class="mystic-copy">Leader invites open once you're 18. You can still invite friends from the other tab.</p>
+  </section>
+<% end %>

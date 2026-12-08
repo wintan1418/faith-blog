@@ -170,7 +170,7 @@ class SeedsFlowTest < ActionDispatch::IntegrationTest
   test "the how-to-earn page lists the rules and ranks" do
     get seeds_guide_path
     assert_response :success
-    assert_select ".seed-rule", Seeds::RULES.size - 2 # three streak rules share a line
+    assert_select ".seed-rule", Seeds::RULES.size - 4 # the three streak rules share a line, and so do the three Friday Night Live places
     assert_select ".seed-rank-line", Seeds::Rank.all.size
   end
 end

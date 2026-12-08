@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_08_150000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_08_180000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -589,6 +589,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_150000) do
     t.index ["last_message_at"], name: "index_conversations_on_last_message_at"
   end
 
+  create_table "daily_leaderboards", force: :cascade do |t|
+    t.date "board_on", null: false
+    t.bigint "post_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["board_on"], name: "index_daily_leaderboards_on_board_on", unique: true
+  end
+
   create_table "donations", force: :cascade do |t|
     t.bigint "user_id"
     t.integer "amount_minor", null: false
@@ -695,6 +703,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_150000) do
     t.index ["follower_id", "following_id"], name: "index_follows_on_follower_id_and_following_id", unique: true
     t.index ["follower_id"], name: "index_follows_on_follower_id"
     t.index ["following_id"], name: "index_follows_on_following_id"
+  end
+
+  create_table "friday_nights", force: :cascade do |t|
+    t.date "night_on", null: false
+    t.string "activity", default: "word_hunt", null: false
+    t.boolean "skipped", default: false, null: false
+    t.datetime "reminder_sent_at"
+    t.datetime "live_sent_at"
+    t.datetime "results_at"
+    t.bigint "results_post_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["night_on"], name: "index_friday_nights_on_night_on", unique: true
   end
 
   create_table "game_attempts", force: :cascade do |t|
@@ -982,6 +1003,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_150000) do
     t.index ["community_id"], name: "index_outreach_invites_on_community_id"
     t.index ["sent_by_id", "founder_link"], name: "index_outreach_invites_one_founder_link", unique: true, where: "founder_link"
     t.index ["sent_by_id"], name: "index_outreach_invites_on_sent_by_id"
+    t.index ["sent_by_id"], name: "index_outreach_invites_one_member_link", unique: true, where: "(channel = 2)"
     t.index ["token"], name: "index_outreach_invites_on_token", unique: true
   end
 
@@ -1711,6 +1733,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_150000) do
     t.index ["username"], name: "index_users_on_username_trgm", opclass: :gin_trgm_ops, using: :gin
   end
 
+  create_table "win_back_nudges", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.date "sent_on", null: false
+    t.jsonb "items", default: [], null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id", "sent_on"], name: "index_win_back_nudges_on_user_id_and_sent_on", unique: true
+    t.index ["user_id"], name: "index_win_back_nudges_on_user_id"
+  end
+
   create_table "word_hunt_finds", force: :cascade do |t|
     t.bigint "word_hunt_id", null: false
     t.bigint "user_id", null: false
@@ -1861,6 +1893,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_150000) do
   add_foreign_key "user_seen_quiz_questions", "bible_quiz_questions"
   add_foreign_key "user_seen_quiz_questions", "users"
   add_foreign_key "users", "users", column: "invited_by_id", on_delete: :nullify
+  add_foreign_key "win_back_nudges", "users"
   add_foreign_key "word_hunt_finds", "users"
   add_foreign_key "word_hunt_finds", "word_hunts"
 end

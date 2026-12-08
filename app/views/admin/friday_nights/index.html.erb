@@ -1,0 +1,41 @@
+<% content_for(:page_title) { "Friday Night Live" } %>
+<p class="mb-5 text-sm text-[var(--fc-muted)]">
+  Every Friday, 8pm Lagos · 7pm London (19:00 UTC). Everyone gets a reminder an hour before and an alert when it starts.
+  At the end of the hour the Brethreign page posts the top 5 (pinned for a day) and the top 3 earn bonus seeds.
+</p>
+
+<ul class="fc-cms-list">
+  <% @nights.each do |night| %>
+    <li class="fc-cms-row" id="<%= dom_id(night) %>">
+      <div class="fc-cms-body" style="min-width: 0;">
+        <p class="fc-cms-text"><strong><%= night.night_on.strftime("%A %b %-d") %></strong></p>
+        <p class="fc-cms-meta"><%= night.skipped? ? "Skipped this week" : night.name %><% if night.reminder_sent_at %> · reminder sent<% end %><% if night.live_sent_at %> · live<% end %></p>
+      </div>
+      <div class="fc-cms-actions" style="flex-wrap: wrap;">
+        <%= form_with model: night, url: admin_friday_night_path(night), method: :patch, class: "flex flex-wrap items-center gap-2" do |f| %>
+          <%= f.select :activity, FridayNight::ACTIVITIES.map { |key, a| [ a[:name], key ] }, {}, class: "fc-admin-input", style: "max-width: 100%; width: auto;", aria: { label: "Activity" } %>
+          <%= f.hidden_field :skipped, value: night.skipped? ? "1" : "0" %>
+          <%= f.submit "Save", class: "fc-btn fc-btn-primary" %>
+        <% end %>
+        <%= button_to (night.skipped? ? "Bring back" : "Skip this week"), admin_friday_night_path(night), method: :patch,
+              params: { friday_night: { skipped: night.skipped? ? "0" : "1", activity: night.activity } }, class: "fc-btn" %>
+      </div>
+    </li>
+  <% end %>
+</ul>
+
+<% if @past.any? %>
+  <h2 class="mt-8 mb-3 text-sm font-bold uppercase tracking-wide text-[var(--fc-muted)]">Past Fridays</h2>
+  <ul class="fc-cms-list">
+    <% @past.each do |night| %>
+      <li class="fc-cms-row">
+        <div class="fc-cms-body" style="min-width: 0;">
+          <p class="fc-cms-text"><strong><%= night.night_on.strftime("%a %b %-d") %></strong> · <%= night.skipped? ? "Skipped" : night.name %></p>
+          <p class="fc-cms-meta">
+            <% if night.results_post_id %><%= link_to "Results post", post_path(night.results_post_id) %><% elsif night.results_at %>Nobody played<% else %>No results<% end %>
+          </p>
+        </div>
+      </li>
+    <% end %>
+  </ul>
+<% end %>

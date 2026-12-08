@@ -357,6 +357,6 @@ application.register("poster-download", PosterDownloadController)
 application.register("outreach-template", OutreachTemplateController)
 
 import ImpressionsController from "./impressions_controller"
-import OutreachShareController from "./outreach_share_controller"
+import InviteShareController from "./invite_share_controller"
 application.register("impressions", ImpressionsController)
-application.register("outreach-share", OutreachShareController)
+application.register("invite-share", InviteShareController)

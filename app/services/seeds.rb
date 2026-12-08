@@ -23,6 +23,9 @@ module Seeds
     "bible_prayed"      => { points: 2,   daily_cap: 1,  label: "Pray after your reading" },
     "feedback"          => { points: 5,   daily_cap: 1,  label: "Answer a Brethreign feedback survey" },
     "word_hunt"         => { points: 5,   daily_cap: 10, label: "Find a word in the live Word Hunt" },
+    "fnl_first"         => { points: 50,  daily_cap: nil, label: "Win Friday Night Live" },
+    "fnl_second"        => { points: 30,  daily_cap: nil, label: "Come second at Friday Night Live" },
+    "fnl_third"         => { points: 20,  daily_cap: nil, label: "Come third at Friday Night Live" },
     "welcome_reply"     => { points: 5,   daily_cap: 5,  label: "Welcome someone on their first breath" },
     "first_reply"       => { points: 3,   daily_cap: 5,  label: "Be the first to reply to a breath that's been waiting" }
   }.freeze

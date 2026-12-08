@@ -5,6 +5,7 @@
     <p class="cm-kicker"><%= render_icon("users", classes: "h-4 w-4") %> Communities</p>
     <h1 class="cm-h1">Your people, <em>in one place.</em></h1>
     <p class="cm-lede">Your church, your team at work, your campus, your family. Private, and joined by your invite link. New people join Brethreign and land straight inside.</p>
+    <p class="cm-lede cm-leader-nudge"><%= render_icon("building", classes: "h-4 w-4") %> Know a leader who'd love this? <%= link_to "Invite them", invite_friends_path(for: "leader"), data: { testid: "communities-invite-leader" } %></p>
   </header>
 
   <section class="cm-card cm-create" aria-labelledby="cm-create-title">
