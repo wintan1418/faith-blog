@@ -197,4 +197,72 @@ class StatusesSystemTest < ApplicationSystemTestCase
       File.binwrite(File.join(SHOTS, "whatsapp-share.png"), Base64.decode64(data.split(",", 2).last))
     end
   end
+
+  test "emoji: the picker opens on demand and inserts at the cursor" do
+    phone
+    login_as @author, scope: :user
+    visit new_status_path
+    assert_no_selector ".st-emoji-pop emoji-picker", visible: :all # not built until opened
+    field = find(".st-preview-input")
+    field.send_keys("Thank you Lord ")
+    press "[data-testid=status-emoji]"
+    assert_selector ".st-emoji-pop emoji-picker"
+    # Pick through the picker's own event (its shadow DOM is a library detail).
+    page.execute_script(%(document.querySelector(".st-emoji-pop emoji-picker").dispatchEvent(new CustomEvent("emoji-click", { detail: { unicode: "🙏" } }))))
+    assert_equal "Thank you Lord 🙏", field.value
+    no_sideways_scroll!
+    shot("composer-emoji.png")
+    press "[data-testid=status-submit]"
+    assert_selector ".st-v-text", text: "Thank you Lord 🙏"
+    assert_equal "Thank you Lord 🙏", @author.statuses.last.body
+  end
+
+  test "music sheet: pick a soundtrack and a start point" do
+    phone
+    login_as @author, scope: :user
+    visit new_status_path
+    find(".st-preview-input").send_keys("Quiet morning")
+    press "[data-testid=status-music]"
+    assert_selector "dialog.st-music-sheet[open]"
+    within("dialog.st-music-sheet") do
+      find("[data-testid=status-track-calm-morning]").click
+      assert_selector "[data-testid=status-track-calm-morning][aria-pressed=true]"
+      find("#st-start-range").set(8)
+    end
+    no_sideways_scroll!
+    shot("composer-music.png")
+    within("dialog.st-music-sheet") { find("button[aria-label=Done]").click }
+    assert_selector ".st-music-label", text: "Morning Stillness"
+    press "[data-testid=status-submit]"
+    assert_selector "[data-testid=status-viewer]"
+    s = @author.statuses.last
+    assert_equal [ "calm-morning", 8 ], [ s.soundtrack_key, s.soundtrack_start ]
+  end
+
+  test "viewer: soundtrack starts muted, the speaker turns it on, closing stops it; song card links out" do
+    @author.statuses.create!(kind: :text, body: "Holy ground", background: "evergreen", soundtrack_key: "worship-holy-ground", soundtrack_start: 4)
+    @author.statuses.create!(kind: :text, body: "On repeat", background: "night", song_url: "https://open.spotify.com/track/7",
+                             song_title: "Way Maker", song_artist: "Sinach")
+    phone
+    login_as @friend, scope: :user
+    visit status_viewer_path(@author.username)
+    assert_selector "[data-testid=status-sound][aria-pressed=false]"
+    assert_selector ".st-v-track", text: "Holy Ground"
+    assert_equal true, page.evaluate_script("document.querySelector('[data-testid=status-viewer]').dataset.sound === 'off'")
+    find("[data-testid=status-sound]").click
+    assert_selector "[data-testid=status-sound][aria-pressed=true]"
+    assert_selector "[data-testid=status-viewer][data-sound=on]"
+    shot("viewer-sound.png")
+
+    find("[data-testid=status-frame]").execute_script("") # stay on page
+    page.execute_script("document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }))")
+    song = find("[data-testid=status-song]")
+    assert_equal "https://open.spotify.com/track/7", song[:href]
+    assert_equal "_blank", song[:target]
+    assert_text "Way Maker"
+    assert_text "Listen on Spotify"
+    assert_no_selector "[data-testid=status-sound]"
+    no_sideways_scroll!
+    shot("viewer-song.png")
+  end
 end

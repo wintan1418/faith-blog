@@ -51,6 +51,11 @@
                         disabled: kind == "photo",
                         data: { status_composer_target: "text", action: "input->status-composer#typed" } %>
         <span class="st-count" data-status-composer-target="count"><%= @status.body.to_s.length %>/<%= Status::TEXT_MAX %></span>
+        <button type="button" class="st-emoji-btn" aria-label="Add emoji" aria-expanded="false" data-testid="status-emoji"
+                data-status-composer-target="emojiButton" data-action="status-composer#toggleEmoji">😊</button>
+      </div>
+      <div class="st-emoji-pop" data-status-composer-target="emojiPop" hidden>
+        <%= lazy_emoji_picker(class: "st-emoji-picker") %>
       </div>
 
       <div class="st-row-label">Background</div>
@@ -106,6 +111,60 @@
                       class: "st-caption", id: "status_caption", aria: { label: "Caption" },
                       disabled: kind != "photo", data: { status_composer_target: "caption" } %>
     </section>
+
+
+    <%# ── Music ── %>
+    <%= f.hidden_field :soundtrack_key, data: { status_composer_target: "trackKey" } %>
+    <%= f.hidden_field :soundtrack_start, value: @status.soundtrack_start.to_i, data: { status_composer_target: "trackStart" } %>
+    <%= f.hidden_field :song_url, data: { status_composer_target: "songUrl" } %>
+    <button type="button" class="st-music-btn" data-action="status-composer#openMusic" data-testid="status-music">
+      <span class="st-music-ico" aria-hidden="true">♪</span>
+      <span class="st-music-label" data-status-composer-target="musicLabel"><%= @status.soundtrack&.title || (@status.song_url.present? ? "Song link added" : "Add music") %></span>
+      <span class="st-music-clear" data-status-composer-target="musicClear" data-action="click->status-composer#clearMusic:stop" role="button" tabindex="0" aria-label="Remove music" <%= "hidden" unless @status.soundtrack_key.present? || @status.song_url.present? %>>✕</span>
+    </button>
+
+    <dialog class="st-music-sheet" data-status-composer-target="musicSheet" aria-labelledby="st-music-title">
+      <div class="st-music-card">
+        <header class="st-music-head">
+          <strong id="st-music-title">Music</strong>
+          <button type="button" class="st-icon-btn" aria-label="Done" data-action="status-composer#closeMusic">✓</button>
+        </header>
+        <div class="st-music-tabs" role="tablist">
+          <button type="button" role="tab" aria-selected="true" data-music-tab="library" data-status-composer-target="musicTab" data-action="status-composer#musicTab">Soundtracks</button>
+          <button type="button" role="tab" aria-selected="false" data-music-tab="song" data-status-composer-target="musicTab" data-action="status-composer#musicTab" data-testid="status-music-song-tab">Song link</button>
+        </div>
+        <section data-music-panel="library" data-status-composer-target="musicPanel">
+          <p class="st-music-note">Free instrumentals made for Brethreign. Tap to listen, then pick.</p>
+          <% StatusTrack.all.group_by(&:mood).each do |mood, tracks| %>
+            <h3 class="st-music-mood"><%= mood %></h3>
+            <ul class="st-tracks">
+              <% tracks.each do |track| %>
+                <li>
+                  <button type="button" class="st-track" data-action="status-composer#pickTrack"
+                          data-key="<%= track.key %>" data-title="<%= track.title %>" data-url="<%= track.url %>" data-seconds="<%= track.seconds %>"
+                          data-testid="status-track-<%= track.key %>" aria-pressed="<%= @status.soundtrack_key == track.key %>">
+                    <span class="st-track-play" aria-hidden="true">▶</span>
+                    <span class="st-track-title"><%= track.title %></span>
+                    <span class="st-track-len"><%= track.seconds.round %>s</span>
+                  </button>
+                </li>
+              <% end %>
+            </ul>
+          <% end %>
+          <div class="st-start" data-status-composer-target="startBox" <%= "hidden" unless @status.soundtrack_key.present? %>>
+            <label for="st-start-range">Start at <span data-status-composer-target="startLabel"><%= @status.soundtrack_start.to_i %>s</span></label>
+            <input type="range" id="st-start-range" min="0" max="30" step="1" value="<%= @status.soundtrack_start.to_i %>"
+                   data-status-composer-target="startRange" data-action="input->status-composer#startChanged">
+          </div>
+        </section>
+        <section data-music-panel="song" data-status-composer-target="musicPanel" hidden>
+          <p class="st-music-note">Paste a link to a song on Spotify, Apple Music, YouTube or Audiomack. We'll show a "Now listening" card; people tap it to listen there.</p>
+          <input type="url" class="st-caption" placeholder="https://open.spotify.com/track/…" inputmode="url" aria-label="Song link"
+                 value="<%= @status.song_url %>" data-status-composer-target="songInput" data-action="input->status-composer#songTyped" data-testid="status-song-input">
+          <p class="st-music-note" data-status-composer-target="songNote" aria-live="polite"></p>
+        </section>
+      </div>
+    </dialog>
 
     <div class="st-audience">
       <label for="status_audience">Who can see it</label>

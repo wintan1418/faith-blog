@@ -2,7 +2,7 @@
 // the text card or photo, the author's name, and a footer with the
 // Brethreign logo, a short join link and a QR code. Loaded on demand by the
 // status viewer.
-import { fitText, drawLines, roundRect, drawLockup, drawQR, loadImage, hexToRgba } from "./card_renderer"
+import { fitText, drawLines, roundRect, drawLockup, drawQR, loadImage, hexToRgba, STACK } from "./card_renderer"
 
 const W = 1080
 const H = 1920
@@ -20,6 +20,7 @@ export async function renderStatusCard(status, author, data) {
   else drawText(ctx, status)
 
   drawAuthor(ctx, author, status.kind === "photo" ? "#ffffff" : status.color)
+  drawMusic(ctx, status, status.kind === "photo" ? "#ffffff" : status.color)
   drawFooter(ctx, data)
   return canvas
 }
@@ -114,7 +115,7 @@ function cover(ctx, img, x, y, w, h) {
 function drawAuthor(ctx, author, color) {
   ctx.fillStyle = color
   ctx.globalAlpha = 0.92
-  ctx.font = `700 44px Inter, system-ui, sans-serif`
+  ctx.font = `700 44px ${STACK}`
   ctx.textAlign = "center"
   ctx.textBaseline = "alphabetic"
   ctx.fillText(`@${author.username}`, W / 2, 170)
@@ -139,14 +140,31 @@ function drawFooter(ctx, data) {
   const logoH = 64
   drawLockup(ctx, left, top + 48, logoH, "#3cdb9d", "#f5f1e6")
   ctx.fillStyle = "#f5f1e6"
-  ctx.font = `600 34px Inter, system-ui, sans-serif`
+  ctx.font = `600 34px ${STACK}`
   ctx.fillText("Join me on Brethreign", left, top + 170)
   ctx.fillStyle = hexToRgba("#3cdb9d", 1)
-  ctx.font = `700 30px Inter, system-ui, sans-serif`
+  ctx.font = `700 30px ${STACK}`
   const link = String(data.shareBase || "brethreign.com").replace(/^https?:\/\//, "")
   const maxW = qrX - left - 24
   let text = link
   while (ctx.measureText(text).width > maxW && text.length > 12) text = text.slice(0, -2)
   if (text !== link) text = `${text.slice(0, -1)}…`
   ctx.fillText(text, left, top + 220)
+}
+
+// "♪ Holy Ground" or "♫ Song — Artist" under the name, when the status has music.
+function drawMusic(ctx, status, color) {
+  const line = status.song ? `♫ ${[ status.song.title, status.song.artist ].filter(Boolean).join(" — ") || "Now listening"}`
+    : status.track ? `♪ ${status.track.title}` : null
+  if (!line) return
+  ctx.save()
+  ctx.fillStyle = color
+  ctx.globalAlpha = 0.8
+  ctx.font = `600 32px ${STACK}`
+  ctx.textAlign = "center"
+  let text = line
+  while (ctx.measureText(text).width > W - PAD * 2 && text.length > 8) text = text.slice(0, -2)
+  if (text !== line) text = `${text.slice(0, -1)}…`
+  ctx.fillText(text, W / 2, 222)
+  ctx.restore()
 }

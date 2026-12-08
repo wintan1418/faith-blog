@@ -1,0 +1,131 @@
+# frozen_string_literal: true
+
+require "net/http"
+require "resolv"
+require "ipaddr"
+
+# "Now listening": a link to a song on Spotify, Apple Music, YouTube or
+# Audiomack, shown as a card with the title and artist (no audio plays from
+# these services). The details come from the service's own oEmbed endpoint or
+# the page's OpenGraph tags, fetched server-side with a short timeout and
+# cached. Only those hosts are ever contacted, and only over HTTPS to public
+# addresses (no internal or private IPs), so a pasted link can't make the
+# server reach anything else.
+module SongLink
+  HOSTS = {
+    "open.spotify.com" => :spotify,
+    "music.apple.com" => :apple,
+    "www.youtube.com" => :youtube, "youtube.com" => :youtube, "m.youtube.com" => :youtube,
+    "music.youtube.com" => :youtube, "youtu.be" => :youtube,
+    "audiomack.com" => :audiomack, "www.audiomack.com" => :audiomack
+  }.freeze
+  LABELS = { spotify: "Spotify", apple: "Apple Music", youtube: "YouTube", audiomack: "Audiomack" }.freeze
+  OEMBED = {
+    spotify: "https://open.spotify.com/oembed?url=%s",
+    youtube: "https://www.youtube.com/oembed?format=json&url=%s"
+  }.freeze
+  TIMEOUT = 4
+  MAX_BYTES = 400_000
+  CACHE_FOR = 7.days
+
+  Info = Data.define(:url, :service, :title, :artist) do
+    def label = LABELS[service]
+  end
+
+  class Invalid < StandardError; end
+
+  module_function
+
+  # The tidy https URL for an allowed service, or raises Invalid.
+  def normalize(raw)
+    uri = URI.parse(raw.to_s.strip)
+    raise Invalid unless uri.is_a?(URI::HTTPS) && uri.host && HOSTS.key?(uri.host.downcase)
+    raise Invalid if uri.userinfo || (uri.port && uri.port != 443)
+
+    uri.fragment = nil
+    uri.to_s.first(500)
+  rescue URI::InvalidURIError
+    raise Invalid
+  end
+
+  def service_for(url) = HOSTS[URI.parse(url).host.downcase]
+
+  # Title and artist for a song link (cached). Never raises for network
+  # trouble: the card then just says "Listen on Spotify".
+  def lookup(raw)
+    url = normalize(raw)
+    service = service_for(url)
+    title, artist = Rails.cache.fetch([ "song-link/v1", url ], expires_in: CACHE_FOR) { fetch_details(url, service) || [ nil, nil ] }
+    Info.new(url: url, service: service, title: title.to_s.squish.first(120).presence, artist: artist.to_s.squish.first(120).presence)
+  end
+
+  def fetch_details(url, service)
+    if (template = OEMBED[service])
+      json = JSON.parse(get(format(template, CGI.escape(url))))
+      return [ json["title"], json["author_name"] ]
+    end
+    og(get(url))
+  rescue StandardError => e
+    Rails.logger.info("[SongLink] #{service} lookup failed: #{e.class}: #{e.message.to_s.first(120)}")
+    nil
+  end
+
+  # OpenGraph title, split "Song - Artist" / "Song by Artist" where the page does that.
+  def og(html)
+    doc = Nokogiri::HTML(html)
+    title = doc.at('meta[property="og:title"]')&.[]("content") || doc.at("title")&.text
+    artist = doc.at('meta[name="music:musician_description"]')&.[]("content") ||
+             doc.at('meta[property="music:musician"]')&.[]("content")
+    if artist.blank? && title.to_s =~ /\A(.+?)\s+(?:by|-|–)\s+(.+?)(?:\s+on\s+Apple Music| \| Audiomack)?\z/
+      title, artist = Regexp.last_match(1), Regexp.last_match(2)
+    end
+    artist = nil if artist.to_s.start_with?("http")
+    [ title, artist ]
+  end
+
+  # One HTTPS GET to an allowed host that resolves to a public address,
+  # following at most two redirects that stay on allowed hosts.
+  def get(url, redirects: 2)
+    uri = URI.parse(url)
+    raise Invalid unless uri.is_a?(URI::HTTPS) && HOSTS.key?(uri.host.downcase)
+
+    address = public_address!(uri.host)
+    http = Net::HTTP.new(uri.host, 443)
+    http.use_ssl = true
+    http.ipaddr = address
+    http.open_timeout = TIMEOUT
+    http.read_timeout = TIMEOUT
+    http.write_timeout = TIMEOUT
+    request = Net::HTTP::Get.new(uri.request_uri, "User-Agent" => "BrethreignBot/1.0 (+https://brethreign.com)", "Accept" => "text/html,application/json")
+    body = +""
+    response = http.request(request) do |res|
+      if res.is_a?(Net::HTTPSuccess)
+        res.read_body { |chunk| body << chunk; raise Invalid, "too large" if body.bytesize > MAX_BYTES }
+      end
+    end
+    if response.is_a?(Net::HTTPRedirection) && redirects.positive?
+      return get(URI.join(url, response["location"].to_s).to_s, redirects: redirects - 1)
+    end
+    raise Invalid, "HTTP #{response.code}" unless response.is_a?(Net::HTTPSuccess)
+
+    body
+  end
+
+  PRIVATE = %w[0.0.0.0/8 10.0.0.0/8 100.64.0.0/10 127.0.0.0/8 169.254.0.0/16 172.16.0.0/12 192.168.0.0/16
+               ::1/128 fc00::/7 fe80::/10 ::ffff:0:0/96].map { |r| IPAddr.new(r) }.freeze
+
+  def private_ip?(ip)
+    addr = IPAddr.new(ip.to_s)
+    PRIVATE.any? { |range| range.family == addr.family && range.include?(addr) }
+  rescue IPAddr::InvalidAddressError
+    true
+  end
+
+  def public_address!(host)
+    addresses = Resolv.getaddresses(host)
+    raise Invalid, "no address" if addresses.empty?
+    raise Invalid, "private address" if addresses.any? { |ip| private_ip?(ip) }
+
+    addresses.first
+  end
+end
