@@ -7,6 +7,7 @@ require "application_system_test_case"
 # shown straight away. FUTURE_SHOTS_DIR saves screenshots for design review.
 class FuturePageWidthTest < ApplicationSystemTestCase
   SHOTS = ENV["FUTURE_SHOTS_DIR"]
+  CHAPTERS = %w[languages calls reels rooms podcasts events jobs mentor live].freeze
 
   def size!(width, height, mobile: true)
     page.driver.browser.execute_cdp("Emulation.setDeviceMetricsOverride", width: width, height: height, deviceScaleFactor: 2, mobile: mobile)
@@ -48,21 +49,24 @@ class FuturePageWidthTest < ApplicationSystemTestCase
     visit future_path
     assert_selector "h1", text: /Brethreign\s+Tomorrow/
     fits!(390)
-    shot("phone-1-hero")
+    shot("phone-01-hero")
 
     scroll_through!
     fits!(390)
     assert_equal 0, page.evaluate_script("document.querySelectorAll('.ft [data-reveal]:not(.is-in)').length"),
                  "every chapter should be revealed after scrolling through"
     assert_selector "[data-testid=future-give][href^='/donation']"
+    # The sticky chapter bar follows the chapters, and the language card cycles.
+    page.execute_script("document.querySelector('#languages').scrollIntoView({behavior: 'instant', block: 'center'})")
+    sleep 3.2
+    refute_equal "Grateful for this community.", page.evaluate_script("document.querySelector('[data-translate-text]').textContent")
+    assert_selector ".ft-prog-dot.is-active[href='#languages']"
 
-    shot("phone-2-already", "#already")
-    shot("phone-3-ladder", "#ladder")
-    shot("phone-4-spot", ".ft-spot")
-    shot("phone-5-spot2", ".ft-spot:nth-of-type(3)")
-    shot("phone-6-more", ".ft-more")
-    shot("phone-7-road", "#road")
-    shot("phone-8-build", "#build")
+    shot("phone-02-already", "#already")
+    shot("phone-03-ladder", "#ladder")
+    CHAPTERS.each_with_index { |id, i| shot("phone-#{format('%02d', i + 4)}-#{id}", "##{id}") }
+    shot("phone-13-more", ".ft-more")
+    shot("phone-14-build", "#build")
   end
 
   test "with reduced motion every chapter is visible without scrolling" do
@@ -72,6 +76,10 @@ class FuturePageWidthTest < ApplicationSystemTestCase
     assert_selector "h1", text: /Brethreign\s+Tomorrow/
     opacity = page.evaluate_script("getComputedStyle(document.querySelector('#build [data-reveal]')).opacity")
     assert_equal "1", opacity
+    assert_equal "1", page.evaluate_script("getComputedStyle(document.querySelector('#calls .ft-stage')).opacity")
+    # The language card doesn't cycle with reduced motion.
+    sleep 3
+    assert_equal "Grateful for this community.", page.evaluate_script("document.querySelector('[data-translate-text]').textContent")
     fits!(390)
   end
 
@@ -80,15 +88,13 @@ class FuturePageWidthTest < ApplicationSystemTestCase
     visit future_path
     assert_selector "h1", text: /Brethreign\s+Tomorrow/
     fits!(1440)
-    shot("desk-1-hero")
+    shot("desk-01-hero")
     scroll_through!
-    shot("desk-2-already", "#already")
-    shot("desk-3-ladder", "#ladder")
-    shot("desk-4-spot", ".ft-spot")
-    shot("desk-5-spot-flip", ".ft-spot-flip")
-    shot("desk-6-more", ".ft-more")
-    shot("desk-7-road", "#road")
-    shot("desk-8-build", "#build")
+    shot("desk-02-already", "#already")
+    shot("desk-03-ladder", "#ladder")
+    CHAPTERS.each_with_index { |id, i| shot("desk-#{format('%02d', i + 4)}-#{id}", "##{id}") }
+    shot("desk-13-more", ".ft-more")
+    shot("desk-14-build", "#build")
 
     size!(820, 1180)
     visit future_path
