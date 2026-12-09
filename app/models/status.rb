@@ -35,12 +35,13 @@ class Status < ApplicationRecord
   }.freeze
   REACTION_LABELS = { "prayed" => "I prayed", "rooting" => "Rooting for you" }.freeze
 
-  enum :kind, { text: 0, photo: 1 }, prefix: :kind, validate: true
+  enum :kind, { text: 0, photo: 1, shared: 2 }, prefix: :kind, validate: true
   enum :audience, { followers: 0, connections: 1, close_friends: 2, community: 3 }, prefix: :for, validate: true
   enum :moderation_status, { approved: 0, pending_review: 1, blocked: 2 }, prefix: :moderation
 
   belongs_to :user
   belongs_to :community, optional: true
+  belongs_to :shareable, polymorphic: true, optional: true
   belongs_to :removed_by, class_name: "User", optional: true
   has_one_attached :image
   has_many :status_views, dependent: :delete_all
@@ -55,7 +56,8 @@ class Status < ApplicationRecord
   validates :font, inclusion: { in: FONTS }, allow_nil: true
   validates :card, inclusion: { in: CARDS }, allow_nil: true
   validates :body, presence: true, length: { maximum: TEXT_MAX }, if: :kind_text?
-  validates :body, length: { maximum: CAPTION_MAX }, if: :kind_photo?
+  validates :body, length: { maximum: CAPTION_MAX }, if: -> { kind_photo? || kind_shared? }
+  validates :shareable, presence: true, if: :kind_shared?
   validate :photo_attached, if: :kind_photo?
   validate :image_type_and_size
   validate :community_membership, if: :for_community?
@@ -158,8 +160,9 @@ class Status < ApplicationRecord
 
   def normalize_text
     self.body = body.to_s.strip.gsub(/\r\n?/, "\n").gsub(/\n{3,}/, "\n\n").presence
-    self.background = nil if kind_photo?
-    self.font = nil if kind_photo?
+    self.background = nil unless kind_text?
+    self.font = nil unless kind_text?
+    self.shareable = nil unless kind_shared?
     self.community_id = nil unless for_community?
     self.soundtrack_key = soundtrack_key.presence
     self.soundtrack_start = soundtrack_key ? soundtrack_start.to_i.clamp(0, 119) : nil

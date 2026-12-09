@@ -17,6 +17,7 @@ export async function renderStatusCard(status, author, data) {
   const ctx = canvas.getContext("2d")
 
   if (status.kind === "photo") await drawPhoto(ctx, status)
+  else if (status.kind === "shared") await drawShared(ctx, status)
   else drawText(ctx, status)
 
   drawAuthor(ctx, author, status.kind === "photo" ? "#ffffff" : status.color)
@@ -188,4 +189,48 @@ function drawMusic(ctx, status, color) {
   if (text !== line) text = `${text.slice(0, -1)}…`
   ctx.fillText(text, W / 2, 222)
   ctx.restore()
+}
+
+// A shared breath: a white card on evergreen with the author, the excerpt and
+// the photo if there is one; the sharer's caption under it.
+async function drawShared(ctx, status) {
+  fillGradient(ctx, "linear-gradient(160deg,#0f4a36 0%,#07120d 100%)")
+  const c = status.shared
+  if (!c) return
+  const x = PAD, w = W - PAD * 2
+  let y = 300
+  let img = null
+  if (c.image) { try { img = await loadImage(c.image) } catch (_) { img = null } }
+  const textW = w - 96
+  const body = fitText(ctx, [ c.title, c.excerpt ].filter(Boolean).join("\n"), { sizes: [ 46, 42, 38, 34 ], weight: 500, maxWidth: textW, maxHeight: img ? 330 : 640, lineHeight: 1.4 })
+  const imgH = img ? Math.min(560, Math.round(textW / (img.naturalWidth / img.naturalHeight))) : 0
+  const cardH = 48 + 70 + 28 + body.height + (img ? imgH + 32 : 0) + 96
+  ctx.save()
+  ctx.shadowColor = "rgba(0,0,0,0.4)"
+  ctx.shadowBlur = 50
+  roundRect(ctx, x, y, w, cardH, 40)
+  ctx.fillStyle = "#ffffff"
+  ctx.fill()
+  ctx.restore()
+  ctx.fillStyle = "#07120d"
+  ctx.font = `800 40px ${STACK}`
+  ctx.fillText(c.author, x + 48, y + 48 + 44)
+  let cy = y + 48 + 70 + 28
+  drawLines(ctx, body.lines, x + 48, cy, { size: body.size, weight: 500, lh: body.lh, color: "#22302a" })
+  cy += body.height + 16
+  if (img) {
+    ctx.save()
+    roundRect(ctx, x + 48, cy, textW, imgH, 24)
+    ctx.clip()
+    cover(ctx, img, x + 48, cy, textW, imgH)
+    ctx.restore()
+    cy += imgH + 16
+  }
+  ctx.fillStyle = "#0d6a4b"
+  ctx.font = `800 32px ${STACK}`
+  ctx.fillText("Read it on Brethreign", x + 48, y + cardH - 44)
+  if (status.body) {
+    const cap = fitText(ctx, status.body, { sizes: [ 44, 40, 36 ], weight: 600, maxWidth: w, maxHeight: 200, lineHeight: 1.35 })
+    cap.lines.forEach((line, i) => drawLines(ctx, [ line ], x + (w - line.width) / 2, y + cardH + 50 + i * cap.lh, { size: cap.size, weight: 600, lh: cap.lh, color: "#f5f1e6" }))
+  }
 }

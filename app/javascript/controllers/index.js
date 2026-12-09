@@ -376,3 +376,6 @@ application.register("status-viewer", StatusViewerController)
 
 import StatusStripController from "./status_strip_controller"
 application.register("status-strip", StatusStripController)
+
+import StatusShareFormController from "./status_share_form_controller"
+application.register("status-share-form", StatusShareFormController)

@@ -142,6 +142,7 @@ module SweepWorld
     in [ "admin/outreach_invites", "id" ] then @outreach_invite.id
     in [ "admin/friday_nights", "id" ] then @friday_night.id
     in [ "statuses" | "admin/statuses", "id" ] then @status.id
+    in [ "status_shares", "type" ] then "Post"
     in [ "statuses", "username" ] then @other.username
     in [ "close_friends" | "status_mutes", "user_id" ] then @other.id
     in [ "outreach_starts" | "outreach_opt_outs", "token" ] then @outreach_invite.token

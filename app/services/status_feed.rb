@@ -46,7 +46,7 @@ class StatusFeed
       muted = StatusMute.where(user_id: @viewer.id).select(:muted_id)
       Status.visible_to(@viewer)
             .where("statuses.user_id = ? OR statuses.user_id NOT IN (?)", @viewer.id, muted)
-            .includes(:community, image_attachment: :blob, user: { profile: { avatar_attachment: :blob } })
+            .includes(:community, :shareable, image_attachment: :blob, user: { profile: { avatar_attachment: :blob } })
             .order(:created_at)
             .to_a
     end
