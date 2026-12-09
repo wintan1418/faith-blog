@@ -1,5 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 import { materializeEmojiPicker } from "../lazy_libs"
+import { averageColour, backdropFor } from "../status_colour"
 
 // New status: a text card (background, font, ready-made cards) or a photo.
 // Photos are made ready in the browser before upload: turned upright, scaled
@@ -111,8 +112,8 @@ export default class extends Controller {
     this.previewUrl = URL.createObjectURL(file)
     this.photoTarget.src = this.previewUrl
     this.photoTarget.hidden = false
-    this.photoBackdropTarget.src = this.previewUrl
     this.photoBackdropTarget.hidden = false
+    averageColour(this.previewUrl).then(colour => { if (colour) this.photoBackdropTarget.style.background = backdropFor(colour) })
     this.captionTyped()
     this.dropEmptyTarget.hidden = true
     this.dropTarget.classList.add("has-photo")

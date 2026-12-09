@@ -164,6 +164,37 @@ class StatusSongSystemTest < ApplicationSystemTestCase
     assert_equal [ day.song.youtube_id, day.song.start ], [ s.song_youtube_id, s.song_start ]
     assert_equal day.song.start, page.evaluate_script("window.__yt.options.playerVars.start")
     assert_selector ".st-v-img.is-in", wait: 10
+    assert_selector ".st-v-toast.is-on", text: "Shared to your Status ✓"
     shot("song-christmas.png")
+
+    # Again: today's card is replaced, with a clear message (never silent).
+    visit christmas_path
+    el = find("[data-testid=christmas-share-status]")
+    page.execute_script("arguments[0].scrollIntoView({ block: 'center', behavior: 'instant' })", el)
+    el.click
+    assert_selector ".st-v-toast.is-on", text: "Updated your Status ✓", wait: 15
+    assert_equal 1, Christmas2026.todays_statuses(@author, day).count
+    assert_not Status.exists?(s.id)
+    assert_selector ".st-v-img.is-in", wait: 10
+    shot("AFTER-christmas-390x844-light.png")
+  end
+
+  test "Christmas share refusals show a message on the page" do
+    skip "outside the Christmas season" unless Christmas2026.current
+    phone
+    login_as @author, scope: :user
+    visit christmas_path
+    page.execute_script(<<~JS)
+      const real = window.fetch
+      window.fetch = (url, opts) => String(url).includes("/christmas/status")
+        ? Promise.resolve(new Response(JSON.stringify({ ok: false, error: "You've shared a lot in the last hour. Try again in a little while." }), { status: 429, headers: { "Content-Type": "application/json" } }))
+        : real(url, opts)
+    JS
+    el = find("[data-testid=christmas-share-status]")
+    page.execute_script("arguments[0].scrollIntoView({ block: 'center', behavior: 'instant' })", el)
+    el.click
+    assert_selector "[data-christmas-target=status]", text: "a lot in the last hour"
+    assert_current_path christmas_path
+    assert_not find("[data-testid=christmas-share-status]").disabled?, "the button works again"
   end
 end

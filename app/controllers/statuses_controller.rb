@@ -51,6 +51,10 @@ class StatusesController < ApplicationController
     return redirect_to(feed_path, notice: "That status isn't available any more.") if queue.empty?
 
     @payload = viewer_payload(queue, feed, start_status: params[:status].to_i)
+    # A confirmation to show on arrival ("Shared to your Status ✓"): from a
+    # redirect's flash, or from the Christmas page's fetch (?shared=…).
+    toast = flash[:notice].presence || params[:shared].to_s.first(80).presence
+    @payload[:toast] = toast if toast
     @first = queue.first
   end
 
@@ -160,6 +164,7 @@ class StatusesController < ApplicationController
   def status_params
     permitted = params.require(:status).permit(:kind, :body, :background, :font, :card, :audience, :community_id, :soundtrack_key, :soundtrack_start, :song_url, :song_start)
     permitted[:card] = permitted[:card].presence
+    permitted[:card] = nil if permitted[:card] == "christmas" # only /christmas makes those
     permitted[:community_id] = nil unless permitted[:audience] == "community"
     permitted
   end

@@ -87,7 +87,11 @@ class StatusLayoutTest < ApplicationSystemTestCase
     sleep 0.3
     if status.kind_photo?
       covered = page.evaluate_script("(() => { const b = document.querySelector('.st-v-backdrop').getBoundingClientRect(); const f = document.querySelector('.st-v-photo').getBoundingClientRect(); return b.left <= f.left && b.right >= f.right && b.top <= f.top && b.bottom >= f.bottom })()")
-      assert covered, "#{label}: the blurred backdrop covers the whole screen (no bare edges)"
+      assert covered, "#{label}: the backdrop covers the whole screen (no bare edges)"
+      look = page.evaluate_script("(() => { const b = document.querySelector('.st-v-backdrop'); const s = getComputedStyle(b); return [b.tagName, s.backgroundImage, s.filter] })()")
+      assert_equal "DIV", look[0], "#{label}: the backdrop is a colour, not a copy of the picture"
+      refute_match(/url\(/, look[1], "#{label}: no image in the backdrop, so no text can show through")
+      assert_match(/radial-gradient/, look[1])
     end
     b = boxes
     assert_apart("#{label} light", b.slice(:image, :caption, :tile, :foot, :text, :card, :shareCaption))

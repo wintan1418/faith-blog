@@ -1,6 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 import { markSeen } from "../status_seen"
 import { loadYouTube, soundWanted, rememberSound } from "../status_youtube"
+import { averageColour, backdropFor } from "../status_colour"
 
 // Full-screen status viewer. Tap right/left for next/previous, hold to pause,
 // swipe sideways to change person, swipe down to close; arrow keys and Escape
@@ -43,6 +44,7 @@ export default class extends Controller {
     }
     this.element.addEventListener("pointerup", this.onFirstTap, { once: true })
     this.render()
+    if (this.payload.toast) setTimeout(() => this.say(this.payload.toast), 150)
     this.element.focus({ preventScroll: true })
   }
 
@@ -213,14 +215,15 @@ export default class extends Controller {
     // A column: (song tile) · the photo, whole, in the space left · the caption.
     // Nothing is ever drawn on top of the picture.
     const box = el("div", { class: "st-v-photo" })
-    const backdrop = el("img", { class: "st-v-backdrop", alt: "", "aria-hidden": "true", src: status.placeholder || status.image })
+    // Behind the photo: a glow in its main colour (never the picture itself).
+    const backdrop = el("div", { class: "st-v-backdrop", "aria-hidden": "true", "data-testid": "status-backdrop" })
     box.append(backdrop)
+    averageColour(status.placeholder).then(colour => { if (colour) backdrop.style.background = backdropFor(colour) })
     const frame = el("div", { class: "st-v-photo-frame" })
     if (status.placeholder) frame.append(el("img", { class: "st-v-blur", alt: "", src: status.placeholder, "aria-hidden": "true" }))
     // crossorigin: the same copy can then be drawn for "Share to WhatsApp Status".
     this.img = el("img", { class: "st-v-img", alt: status.body ? `Photo: ${status.body}` : "Photo", decoding: "async", crossorigin: "anonymous" })
     if (status.width && status.height) { this.img.width = status.width; this.img.height = status.height }
-    this.img.addEventListener("load", () => { backdrop.src = this.img.currentSrc || this.img.src }, { once: true })
     this.img.src = status.image
     frame.append(this.img)
     box.append(frame)
