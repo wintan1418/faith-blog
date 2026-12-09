@@ -95,6 +95,28 @@ class ChristmasPageTest < ActionDispatch::IntegrationTest
     travel_to(Time.utc(2026, 12, 27, 9)) { get feed_path; assert_select "[data-testid=happening-christmas]", false }
   end
 
+  test "the badge counts the 12 Days in phase 2, and days to Christmas only for carols" do
+    {
+      Time.utc(2026, 12, 9, 9)  => [ "16 days to Christmas", "Carols on the way · 9 Dec" ],
+      Time.utc(2026, 12, 14, 9) => [ "12 Days of Christmas · Day 12", "Day 12 of 12" ],
+      Time.utc(2026, 12, 24, 9) => [ "12 Days of Christmas · Day 2", "Day 2 of 12" ],
+      Time.utc(2026, 12, 25, 9) => [ "Day 1 · Christmas Day 🎄", "Day 1 of 12 · Christmas Day" ]
+    }.each do |time, (badge, kicker)|
+      travel_to(time) do
+        get christmas_path
+        assert_select ".xm-head .xm-kicker", text: badge
+        assert_select ".xm-card-kicker", text: kicker
+        assert_no_match(/\d+ days to Christmas/, css_select(".xm-card").text) unless time.day < 14
+        card = JSON.parse(css_select("[data-controller=christmas]").first["data-christmas-card-value"])
+        assert_no_match(/days to Christmas/, card["bandKicker"])
+      end
+    end
+    travel_to(Time.utc(2026, 12, 14, 9)) do
+      get christmas_path
+      assert_no_match(/11 days to Christmas/, response.body)
+    end
+  end
+
   test "members can turn the two Christmas alerts off" do
     sign_in @member
     patch settings_notifications_path, params: { christmas_countdown: "0", email_notifications_enabled: "1" }

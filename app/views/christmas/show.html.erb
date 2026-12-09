@@ -15,7 +15,7 @@
 <% ref = ShareReferral.ref_for(user_signed_in? ? current_user : nil, nil) %>
 <% link = christmas_url(day: day.slug, ref: ref) %>
 <% card = { slug: day.slug, twelve: day.twelve?, christmas: day.christmas?, number: day.number, dayOfMonth: day.date.day,
-            bandKicker: (day.twelve? ? "The 12 Days of Christmas" : "Carols on the way · #{day.date.strftime('%-d December')}"),
+            bandKicker: day.card_kicker,
             lead: (day.twelve? ? day.lead : nil), headline: (day.twelve? ? day.headline : song.title),
             verse: day.verse, reference: day.verse_ref, song: "#{song.title} · #{song.artist}",
             username: ref, link: link } %>
@@ -30,8 +30,7 @@
     <p class="xm-kicker">
       <% if @preview %>Starts 9 December
       <% elsif @today > Christmas2026::CHRISTMAS %>Merry Christmas
-      <% elsif @today == Christmas2026::CHRISTMAS %>Christmas Day
-      <% else %><%= pluralize(Christmas2026.days_to_christmas(@today), "day") %> to Christmas<% end %>
+      <% else %><%= @current.badge %><% end %>
     </p>
     <h1>Christmas on <em>Brethreign</em></h1>
     <p class="xm-lede">A carol a day, then the 12 Days of Christmas: a verse, a short thought and the song of the day, all the way to Christmas morning.</p>
