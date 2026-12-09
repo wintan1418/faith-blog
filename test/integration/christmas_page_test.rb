@@ -81,7 +81,8 @@ class ChristmasPageTest < ActionDispatch::IntegrationTest
     travel_to(Time.utc(2026, 12, 9, 9)) do
       get feed_path
       assert_select "a[data-testid=happening-christmas].is-todo[href=?]", christmas_path
-      assert_select "[data-testid=happening-christmas]", text: /Carols.*Song 1 of 5/m
+      assert_select "[data-testid=happening-christmas] .hn-num", text: "16"
+      assert_select "[data-testid=happening-christmas]", text: /days to go/
       get christmas_path
       get feed_path
       assert_select "a[data-testid=happening-christmas]:not(.is-todo)"
@@ -90,6 +91,21 @@ class ChristmasPageTest < ActionDispatch::IntegrationTest
       get feed_path
       assert_select "[data-testid=happening-christmas]", text: /12 Days.*Day 12/m
       assert_select "a[data-testid=happening-christmas].is-todo", 1, "a new day brings the dot back"
+    end
+    travel_to(Time.utc(2026, 12, 13, 9)) do
+      get feed_path
+      assert_select "[data-testid=happening-christmas] .hn-num", text: "12"
+      assert_select "[data-testid=happening-christmas]", text: /days to go/
+    end
+    travel_to(Time.utc(2026, 12, 13, 23, 30)) do # 00:30 on the 14th in Lagos: the 12 Days have begun
+      get feed_path
+      assert_select "[data-testid=happening-christmas]", text: /12 Days.*Day 12/m
+    end
+    travel_to(Time.utc(2026, 12, 25, 9)) do
+      get feed_path
+      assert_select "[data-testid=happening-christmas] .hn-num", text: "★"
+      assert_select "[data-testid=happening-christmas]", text: /Day 1 · Christmas/
+      assert_no_match(/days to go/, css_select("[data-testid=happening-christmas]").text)
     end
     travel_to(Time.utc(2026, 12, 8, 9)) { get feed_path; assert_select "[data-testid=happening-christmas]", false }
     travel_to(Time.utc(2026, 12, 27, 9)) { get feed_path; assert_select "[data-testid=happening-christmas]", false }

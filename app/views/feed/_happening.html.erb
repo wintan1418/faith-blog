@@ -17,11 +17,14 @@
 <% if Christmas2026.live? %>
   <% xday = Christmas2026.current %>
   <% xseen = !user_signed_in? || Christmas2026.seen?(current_user) %>
-  <% xlabel = xday.twelve? ? (xday.christmas? ? "Christmas" : "12 Days") : "Carols" %>
-  <% xsub = xday.twelve? ? (xday.christmas? ? "Merry Christmas" : "Day #{xday.number}") : "Song #{(xday.date - Christmas2026::FIRST).to_i + 1} of 5" %>
-  <% xface = xday.twelve? ? tag.span(xday.christmas? ? "★" : xday.number, class: "hn-num") : render_icon("music", classes: "h-6 w-6") %>
+  <%# Carols (9–13 Dec): the days left to Christmas, 16 down to 12, on the Lagos day.
+      The 12 Days (14–25 Dec): that day's number, then the star on Christmas Day. %>
+  <% xleft = Christmas2026.days_to_christmas %>
+  <% xlabel = xday.twelve? ? (xday.christmas? ? "Christmas" : "12 Days") : "Christmas" %>
+  <% xsub = xday.twelve? ? (xday.christmas? ? "Day 1 · Christmas" : "Day #{xday.number}") : "🎄 days to go" %>
+  <% xface = tag.span(xday.twelve? ? (xday.christmas? ? "★" : xday.number) : xleft, class: "hn-num") %>
   <% items.unshift({ key: "christmas", href: christmas_path, label: xlabel, sub: xsub, face: xface, todo: !xseen,
-                     aria: xday.twelve? ? "The 12 Days of Christmas: #{xday.headline}" : "Carols on the way: today's song" }) %>
+                     aria: xday.twelve? ? "The 12 Days of Christmas: #{xday.headline}" : "#{xleft} days to Christmas: today's carol" }) %>
 <% end %>
 <% if items.any? %>
   <section class="hn" aria-label="Happening now" data-testid="happening-now">
