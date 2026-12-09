@@ -32,7 +32,9 @@ class Page < ApplicationRecord
   COVER_MAX_BYTES = 10.megabytes
 
   enum :category, CATEGORIES.keys.each_with_index.to_h, validate: true
-  enum :status, { active: 0, suspended: 1 }, validate: true
+  # prepared: set up by Brethreign for its leader and hidden until they claim it
+  # (PageClaim); its first posts wait as drafts.
+  enum :status, { active: 0, suspended: 1, prepared: 2 }, validate: true
   enum :verification_status, { unrequested: 0, requested: 1, approved: 2, declined: 3 }, prefix: :verification
   enum :plan, { free: 0, pro: 1 }, prefix: :plan
 
@@ -50,6 +52,7 @@ class Page < ApplicationRecord
   has_many :reports, as: :reportable, dependent: :destroy
   has_many :notifications, as: :notifiable, dependent: :destroy
   has_many :ai_moderation_reviews, as: :reviewable, dependent: :destroy
+  has_many :claims, class_name: "PageClaim", dependent: :delete_all
 
   has_one_attached :logo
   has_one_attached :cover
@@ -150,7 +153,8 @@ class Page < ApplicationRecord
 
   def staff?(user) = user.respond_to?(:admin_or_moderator?) && user.admin_or_moderator?
 
-  # A suspended page is gone for everyone but its own people and staff.
+  # A suspended or prepared (not yet claimed) page is gone for everyone but
+  # its own people and staff.
   def visible_to?(viewer)
     active? || editor?(viewer) || staff?(viewer)
   end
@@ -159,6 +163,12 @@ class Page < ApplicationRecord
 
   # Posts the public may see on the page.
   def public_posts = Post.published.where(page_id: id)
+
+  # Drafts waiting for the owner to publish (a prepared page's first posts).
+  def waiting_drafts = posts.where(status: :draft).order(:created_at)
+
+  # The claim link a prepared page is waiting on, if any.
+  def live_claim = claims.live.order(created_at: :desc).first
 
   # ── Creating one ────────────────────────────────────────────────────
 

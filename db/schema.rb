@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_09_170000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_09_190000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -1024,6 +1024,25 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_170000) do
     t.index ["outreach_invite_id"], name: "index_outreach_opt_outs_on_outreach_invite_id"
   end
 
+  create_table "page_claims", force: :cascade do |t|
+    t.bigint "page_id", null: false
+    t.bigint "prepared_by_id", null: false
+    t.bigint "claimed_by_id"
+    t.string "token", null: false
+    t.string "leader_name", limit: 120
+    t.boolean "keep_helper", default: true, null: false
+    t.datetime "expires_at", null: false
+    t.datetime "opened_at"
+    t.datetime "claimed_at"
+    t.datetime "revoked_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["claimed_by_id"], name: "index_page_claims_on_claimed_by_id"
+    t.index ["page_id"], name: "index_page_claims_on_page_id"
+    t.index ["prepared_by_id"], name: "index_page_claims_on_prepared_by_id"
+    t.index ["token"], name: "index_page_claims_on_token", unique: true
+  end
+
   create_table "page_follows", force: :cascade do |t|
     t.bigint "page_id", null: false
     t.bigint "user_id", null: false
@@ -1910,6 +1929,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_170000) do
   add_foreign_key "outreach_invites", "communities", on_delete: :nullify
   add_foreign_key "outreach_invites", "users", column: "sent_by_id", on_delete: :nullify
   add_foreign_key "outreach_opt_outs", "outreach_invites", on_delete: :nullify
+  add_foreign_key "page_claims", "pages", on_delete: :cascade
+  add_foreign_key "page_claims", "users", column: "claimed_by_id"
+  add_foreign_key "page_claims", "users", column: "prepared_by_id"
   add_foreign_key "page_follows", "pages", on_delete: :cascade
   add_foreign_key "page_follows", "users", on_delete: :cascade
   add_foreign_key "page_memberships", "pages", on_delete: :cascade

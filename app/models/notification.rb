@@ -48,7 +48,8 @@ class Notification < ApplicationRecord
     friday_night_live:      42,
     first_breath:           43,
     status_reaction:        44,
-    christmas_countdown:    45
+    christmas_countdown:    45,
+    page_claimed:           46
   }
 
   # Associations
@@ -115,7 +116,8 @@ class Notification < ApplicationRecord
     page_invite: "building", page_new_follower: "userplus", page_verified: "badgecheck", page_mentioned: "megaphone",
     feedback_request: "chat", contact_shared: "mail", live_event: "megaphone",
     community_joined: "userplus", we_missed_you: "sparkles", friday_night_live: "trophy",
-    first_breath: "sparkles", status_reaction: "heart", christmas_countdown: "gift"
+    first_breath: "sparkles", status_reaction: "heart", christmas_countdown: "gift",
+    page_claimed: "badgecheck"
   }.freeze
 
   def web_icon
@@ -236,6 +238,8 @@ class Notification < ApplicationRecord
       followers_alert_text
     when :page_verified
       "#{page_name_for_alert} is now verified#{e.(" ✓")}"
+    when :page_claimed
+      "#{actor&.display_name || 'Its leader'} claimed #{page_name_for_alert}#{e.(" 🎉")}"
     when :page_mentioned
       "#{notifiable.try(:author_name) || 'Someone'} mentioned your page"
     when :feedback_request
@@ -293,7 +297,7 @@ class Notification < ApplicationRecord
       chapter ? routes.scripture_page_path(chapter.slug) : routes.feed_path
     when :page_invite
       Rails.application.routes.url_helpers.org_page_path(notifiable.page) # the invite banner is there
-    when :page_new_follower, :page_verified
+    when :page_new_follower, :page_verified, :page_claimed
       Rails.application.routes.url_helpers.org_page_path(notifiable)
     when :page_mentioned
       post = underlying_post

@@ -1,0 +1,80 @@
+<% content_for(:page_title) { "Prepare a page" } %>
+<p class="mb-4 text-sm text-[var(--fc-muted)]">
+  Set up a page for a church, ministry or organisation from its public details. It stays hidden, and its first posts stay drafts,
+  until its leader claims it with the private link you'll get next. Only use information they've made public.
+</p>
+
+<%= form_with model: @page, url: admin_prepared_pages_path, scope: :page, local: true, multipart: true, class: "fc-admin-form", data: { testid: "prepare-page-form" } do |f| %>
+  <% if @page.errors.any? %>
+    <div class="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-800 mb-4" role="alert">
+      <%= @page.errors.full_messages.to_sentence %>
+    </div>
+  <% end %>
+
+  <div class="fc-admin-field">
+    <%= f.label :name, "Page name", class: "fc-admin-label" %>
+    <%= f.text_field :name, class: "fc-admin-input", maxlength: 80, required: true, placeholder: "The Generational Awakening" %>
+  </div>
+  <div class="fc-admin-field">
+    <%= f.label :handle, "Handle (brethreign.com/p/…)", class: "fc-admin-label" %>
+    <%= f.text_field :handle, class: "fc-admin-input", maxlength: 30, required: true, pattern: "[A-Za-z0-9_]{3,30}", placeholder: "generationalawakening" %>
+    <p class="fc-admin-hint">Letters, numbers and underscores. The leader can change it later.</p>
+  </div>
+  <div class="fc-admin-field">
+    <%= f.label :category, "Type", class: "fc-admin-label" %>
+    <%= f.select :category, Page::CATEGORIES.map { |key, c| [ c[:label], key ] }, {}, class: "fc-admin-input" %>
+  </div>
+  <div class="fc-admin-field">
+    <%= label_tag :leader_name, "Leader's name (for the welcome)", class: "fc-admin-label" %>
+    <%= text_field_tag :leader_name, params[:leader_name], class: "fc-admin-input", maxlength: 120, placeholder: "Harry Bryans" %>
+  </div>
+  <div class="fc-admin-field">
+    <%= f.label :tagline, class: "fc-admin-label" %>
+    <%= f.text_field :tagline, class: "fc-admin-input", maxlength: 160 %>
+  </div>
+  <div class="fc-admin-field">
+    <%= f.label :about, class: "fc-admin-label" %>
+    <%= f.text_area :about, class: "fc-admin-input", rows: 5, maxlength: 5000 %>
+  </div>
+  <div class="fc-admin-field">
+    <%= f.label :location, class: "fc-admin-label" %>
+    <%= f.text_field :location, class: "fc-admin-input", maxlength: 100, placeholder: "Tournai, Belgium" %>
+  </div>
+  <div class="fc-admin-field">
+    <%= f.label :website, class: "fc-admin-label" %>
+    <%= f.url_field :website, class: "fc-admin-input", maxlength: 255, placeholder: "https://…" %>
+  </div>
+  <% Page::SOCIAL_NETWORKS.each do |key, label| %>
+    <div class="fc-admin-field">
+      <%= label_tag "page_socials_#{key}", label, class: "fc-admin-label" %>
+      <%= url_field_tag "page[socials][#{key}]", @page.socials.to_h[key], id: "page_socials_#{key}", class: "fc-admin-input", maxlength: 255, placeholder: "https://…" %>
+    </div>
+  <% end %>
+  <div class="fc-admin-field">
+    <%= f.label :logo, class: "fc-admin-label" %>
+    <%= f.file_field :logo, accept: "image/png,image/jpeg,image/webp", class: "fc-admin-input" %>
+  </div>
+  <div class="fc-admin-field">
+    <%= f.label :cover, "Cover picture", class: "fc-admin-label" %>
+    <%= f.file_field :cover, accept: "image/png,image/jpeg,image/webp", class: "fc-admin-input" %>
+  </div>
+
+  <% 2.times do |i| %>
+    <div class="fc-admin-field">
+      <%= label_tag "drafts_#{i}_text", "First post #{i + 1} (draft, optional)", class: "fc-admin-label" %>
+      <%= text_area_tag "drafts[#{i}][text]", params.dig(:drafts, i.to_s, :text), id: "drafts_#{i}_text", class: "fc-admin-input", rows: 4, maxlength: 5000 %>
+      <%= file_field_tag "drafts[#{i}][image]", accept: "image/png,image/jpeg,image/webp", class: "fc-admin-input mt-2", "aria-label": "Picture for first post #{i + 1}" %>
+      <p class="fc-admin-hint">Waits as a draft. The leader publishes it after claiming.</p>
+    </div>
+  <% end %>
+
+  <label class="fc-admin-field flex items-center gap-2 text-sm font-semibold">
+    <%= check_box_tag :keep_helper, "1", params.key?(:keep_helper) ? params[:keep_helper] == "1" : true %>
+    Keep Brethreign as a helper (admin) after they claim it
+  </label>
+
+  <div class="mt-4 flex flex-wrap gap-2">
+    <%= f.submit "Prepare the page", class: "fc-btn fc-btn-primary" %>
+    <%= link_to "Cancel", admin_outreach_invites_path, class: "fc-btn" %>
+  </div>
+<% end %>
