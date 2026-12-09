@@ -93,4 +93,13 @@ class NativeGoogleSignInTest < ActionDispatch::IntegrationTest
   ensure
     ENV["GOOGLE_IOS_CLIENT_ID"] = saved
   end
+
+  test "when Google can't be reached the app gets a clear message, not a crash" do
+    Google::Auth::IDTokens.stub(:forget_sources!, nil) do
+      post_token(Errno::ECONNRESET)
+    end
+    assert_response :service_unavailable
+    assert_equal new_user_session_path, response.parsed_body["location"]
+    assert_match "couldn't reach Google", response.parsed_body["error"]
+  end
 end

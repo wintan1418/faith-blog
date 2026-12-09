@@ -19,7 +19,7 @@ class Users::NativeGoogleSessionsController < ApplicationController
   end
 
   def create
-    payload = Google::Auth::IDTokens.verify_oidc(params.require(:id_token), aud: self.class.audiences)
+    payload = GoogleIdToken.verify(params.require(:id_token), aud: self.class.audiences)
     return refuse("Your Google email isn't verified.", :unauthorized) unless payload["email_verified"]
 
     user = User.from_google(google_auth(payload))
@@ -38,6 +38,8 @@ class Users::NativeGoogleSessionsController < ApplicationController
     render json: { location: after_sign_in_path_for(user) }
   rescue Google::Auth::IDTokens::VerificationError, ActionController::ParameterMissing
     refuse("Google sign in could not be completed. Please try again.", :unauthorized)
+  rescue GoogleIdToken::Unavailable
+    refuse("We couldn't reach Google just now. Please try again in a moment.", :service_unavailable)
   rescue ActiveRecord::RecordInvalid => e
     refuse(e.record.errors.full_messages.to_sentence, :unprocessable_entity)
   end
