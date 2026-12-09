@@ -72,7 +72,8 @@ class Users::RegistrationsController < Devise::RegistrationsController
     stored = stored_location_for(resource)
     return feed_path if hotwire_native_app?
 
-    email_verification_path(return_to: stored.presence)
+    # A page waiting to be claimed is where they're going, whatever they browsed.
+    email_verification_path(return_to: pending_page_claim_path || stored.presence)
   end
 
   def after_inactive_sign_up_path_for(resource)

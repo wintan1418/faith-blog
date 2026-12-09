@@ -21,11 +21,18 @@ self.addEventListener("activate", (event) => {
   self.clients.claim();
 });
 
+// Links that must always come straight from the network, never a cached
+// page or the offline screen: a page claim, a community invite, an outreach
+// start link. (The worker never redirects; it only caches /feed and /offline
+// on install, which is why those two show up right after it registers.)
+const NEVER_CACHE = [/^\/claim\//, /^\/c\//, /^\/start\//];
+
 // Network-first for navigation requests, cache-fallback for offline.
 self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET") return;
   if (req.mode !== "navigate" && req.destination !== "document") return;
+  if (NEVER_CACHE.some((re) => re.test(new URL(req.url).pathname))) return;
 
   event.respondWith(
     fetch(req).catch(() =>

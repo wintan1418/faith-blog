@@ -114,6 +114,8 @@ class ApplicationController < ActionController::Base
 
   def after_sign_in_path_for(resource)
     stored = stored_location_for(resource)
+    # A page waiting to be claimed wins over wherever they were browsing.
+    return pending_page_claim_path if pending_page_claim_path
     # The mobile apps always land on the feed; they reload every tab after sign-in.
     return feed_path if hotwire_native_app?
 

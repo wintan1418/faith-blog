@@ -78,4 +78,16 @@ class PageClaimWidthTest < ApplicationSystemTestCase
     fits!
     shot("admin-claim-link-phone")
   end
+
+  test "signed in, the claim button sits above the fold on a phone" do
+    harry = create_member("claim_sys_fold", **SEEN)
+    login_as harry, scope: :user
+    phone!
+    visit page_claim_path(token: @claim.token)
+    button = find("[data-testid=page-claim-button]")
+    bottom = page.evaluate_script("arguments[0].getBoundingClientRect().bottom", button)
+    assert_operator bottom, :<=, 844, "the Claim button should be visible without scrolling"
+    fits!
+    shot("claim-phone-signed-in")
+  end
 end

@@ -17,7 +17,12 @@ class PageClaimsController < ApplicationController
     @page = @claim.page
     @preparer_viewing = user_signed_in? && current_user.id == @claim.prepared_by_id
     @claim.mark_opened! if @claim.usable? && !@preparer_viewing && !current_user&.super_admin?
-    remember_page_claim(@claim) if @claim.usable? && !user_signed_in?
+    if @claim.usable? && !@preparer_viewing
+      remember_page_claim(@claim) unless user_signed_in? && session[PendingPageClaim::KEY] == @claim.token
+      session[PendingPageClaim::RETURNED_KEY] = true if user_signed_in?
+    elsif session[PendingPageClaim::KEY] == @claim.token
+      forget_page_claim
+    end
     render :show, status: (@claim.usable? || @claim.claimed? ? :ok : :gone)
   end
 
@@ -29,7 +34,7 @@ class PageClaimsController < ApplicationController
     end
 
     @claim.claim!(current_user)
-    session.delete(PendingPageClaim::KEY)
+    forget_page_claim
     redirect_to org_page_path(@claim.page), flash: { page_claimed: true, notice: "#{@claim.page.name} is yours. Welcome!" }
   rescue PageClaim::NotClaimable => e
     redirect_to page_claim_path(token: @claim.token), alert: e.message

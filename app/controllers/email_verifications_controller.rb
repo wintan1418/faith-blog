@@ -38,7 +38,7 @@ class EmailVerificationsController < ApplicationController
     result = SecurityCode.check(user: current_user, purpose: :verify_email, code: params[:code], email: current_user.email)
     if result.ok?
       EmailVerification.verified!(current_user, request: request)
-      redirect_to safe_return_to || feed_path, status: :see_other, notice: "Thank you! Your email is verified."
+      redirect_to pending_page_claim_path || safe_return_to || feed_path, status: :see_other, notice: "Thank you! Your email is verified."
     else
       SecurityEvent.record!(:code_failed, user: current_user, request: request, purpose: "verify_email")
       refuse(CODE_ERRORS.fetch(result.status, CODE_ERRORS[:wrong]))
@@ -50,7 +50,7 @@ class EmailVerificationsController < ApplicationController
   def confirm
     status, user = EmailVerification.redeem_link(params[:token], request: request)
     signed_in_as_owner = user_signed_in? && user && current_user.id == user.id
-    destination = signed_in_as_owner ? feed_path : (user_signed_in? ? feed_path : new_user_session_path)
+    destination = signed_in_as_owner ? (pending_page_claim_path || feed_path) : (user_signed_in? ? feed_path : new_user_session_path)
     case status
     when :verified
       redirect_to destination, notice: "Thank you! Your email is verified."
