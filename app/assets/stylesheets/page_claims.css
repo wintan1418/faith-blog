@@ -39,16 +39,42 @@ html .pc-card p.pc-sub { color: #4b5a53 !important; }
 html .pc-card p.pc-tagline { color: #0d6a4b !important; }
 html .pc-card p.pc-draft { color: #5a4310 !important; }
 
-/* On the claimed page: "Your first post is ready" */
-.pg-drafts { margin: 0 0 1rem; padding: 1rem 1.1rem; border-radius: 1.2rem; background: #fff6dc; border: 1px solid #f0d58c; display: flex; flex-direction: column; gap: .7rem; }
-.pg-drafts h2 { margin: 0; font-size: 1.05rem; font-weight: 800; color: #3f2f08; }
-.pg-draft { background: #fffdf7; border-radius: .9rem; padding: .8rem .9rem; border: 1px solid #efe6cf; display: flex; flex-direction: column; gap: .6rem; }
-.pg-draft p { margin: 0; font-size: .93rem; line-height: 1.5; color: #2b3832; overflow-wrap: anywhere; }
-.pg-draft-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
-.pg-draft-actions form { display: inline; }
-html .pc-shell p.pc-kicker { color: #e9cf8e !important; }
-html .pc-shell .pc-points li { color: rgba(245,241,230,.88) !important; }
-html .pc-shell .pc-points span { color: #3cdb9d !important; }
+/* On a page: posts waiting to be published (only its managers see these). */
+.pg-drafts {
+  --pg-draft-bg: #fff8e6; --pg-draft-line: #e6c56f; --pg-draft-ink: #3f2f08; --pg-draft-card: #fffdf7;
+  margin: 0 0 14px; padding: 14px; border-radius: 18px; background: var(--pg-draft-bg);
+  border: 1.5px dashed var(--pg-draft-line); display: flex; flex-direction: column; gap: 10px;
+}
+html.theme-dark .pg-drafts { --pg-draft-bg: #2a2412; --pg-draft-line: #8a7234; --pg-draft-ink: #f3e3b5; --pg-draft-card: #15130c; }
+.pg-drafts-private { margin: 0; display: inline-flex; align-items: center; gap: 6px; width: max-content; max-width: 100%;
+  padding: 3px 10px; border-radius: 999px; background: rgba(0,0,0,.06); font-size: 12px; font-weight: 700; color: var(--pg-draft-ink); }
+html.theme-dark .pg-drafts-private { background: rgba(255,255,255,.08); }
+.pg-drafts-title { margin: 0; font-size: 17px; font-weight: 800; color: var(--pg-draft-ink); }
+html .pg-drafts .pg-drafts-title, html .pg-drafts .pg-drafts-private { color: var(--pg-draft-ink) !important; }
+.pg-draft { background: var(--pg-draft-card); border: 1px solid var(--fc-line); border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.pg-draft-head { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.pg-draft-logo { width: 40px; height: 40px; border-radius: 12px; flex: none; object-fit: cover; }
+.pg-draft-who { min-width: 0; display: flex; flex-direction: column; line-height: 1.2; }
+.pg-draft-who strong { font-size: 15px; color: var(--fc-ink); overflow-wrap: anywhere; }
+.pg-draft-who span { font-size: 13px; color: var(--fc-muted); }
+.pg-draft-chip { margin-left: auto; flex: none; padding: 3px 9px; border-radius: 999px; background: #f6e3a8; color: #5a4310;
+  font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+html .pg-draft .pg-draft-chip { color: #5a4310 !important; }
+.pg-draft-body { min-width: 0; overflow-wrap: anywhere; }
+.pg-draft-body a { word-break: break-all; }
+.pg-draft-media { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 6px; border-radius: 12px; overflow: hidden; }
+.pg-draft-media img { width: 100%; max-height: 320px; object-fit: cover; display: block; }
+.pg-draft-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-top: 4px; border-top: 1px solid var(--fc-line); }
+.pg-draft-actions form { display: inline; margin: 0; }
+.pg-draft-actions .pg-btn { min-height: 40px; }
+.pg-draft-discard { margin-left: auto; background: none; border: 0; padding: 8px 4px; font-size: 14px; font-weight: 700; color: var(--fc-muted); cursor: pointer; }
+.pg-draft-discard:hover { color: #b42318; }
+.pg-drafts-note { margin: 0 0 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 9px 12px; border-radius: 12px;
+  border: 1px dashed var(--fc-line-strong); font-size: 14px; color: var(--fc-soft); }
+.pg-drafts-note span { color: var(--fc-muted); font-size: 12.5px; }
+
+/* The page's logo always sits on top of the cover's edge. */
+.pg-hero-logo { position: relative; z-index: 2; }
 
 /* Signed in: the claim button comes first, above the preview. */
 .pc-cta-top { margin: 0; }

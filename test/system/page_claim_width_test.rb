@@ -90,4 +90,31 @@ class PageClaimWidthTest < ApplicationSystemTestCase
     fits!
     shot("claim-phone-signed-in")
   end
+
+  test "the owner's drafts card and the visitor's page header fit a phone" do
+    harry = create_member("claim_sys_owner", **SEEN)
+    @claim.claim!(harry)
+    login_as harry, scope: :user
+    phone!
+    visit org_page_path(@claim.page)
+    assert_selector "[data-testid=page-draft]"
+    fits!
+    shot("drafts-owner-phone")
+    page.execute_script("document.documentElement.classList.add('theme-dark'); document.body.classList.add('theme-dark')")
+    shot("drafts-owner-phone-dark")
+
+    logout(:user)
+    visit org_page_path(@claim.page)
+    assert_no_selector "[data-testid=page-drafts]"
+    logo = page.evaluate_script(<<~JS)
+      (() => {
+        const logo = document.querySelector('.pg-hero-logo'), cover = document.querySelector('.pg-cover')
+        const at = logo.getBoundingClientRect(), x = at.left + at.width / 2, y = at.top + 6
+        return { onTop: logo.contains(document.elementFromPoint(x, y)) || document.elementFromPoint(x, y) === logo }
+      })()
+    JS
+    assert logo["onTop"], "the logo should sit on top of the cover's edge"
+    fits!
+    shot("page-header-guest-phone")
+  end
 end
