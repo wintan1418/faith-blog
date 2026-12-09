@@ -210,16 +210,20 @@ export default class extends Controller {
   // WhatsApp-style: the whole photo (never cropped) on a blurred copy of
   // itself, and the caption in a band at the bottom, above the reply bar.
   photo(status) {
+    // A column: (song tile) · the photo, whole, in the space left · the caption.
+    // Nothing is ever drawn on top of the picture.
     const box = el("div", { class: "st-v-photo" })
     const backdrop = el("img", { class: "st-v-backdrop", alt: "", "aria-hidden": "true", src: status.placeholder || status.image })
     box.append(backdrop)
-    if (status.placeholder) box.append(el("img", { class: "st-v-blur", alt: "", src: status.placeholder, "aria-hidden": "true" }))
+    const frame = el("div", { class: "st-v-photo-frame" })
+    if (status.placeholder) frame.append(el("img", { class: "st-v-blur", alt: "", src: status.placeholder, "aria-hidden": "true" }))
     // crossorigin: the same copy can then be drawn for "Share to WhatsApp Status".
     this.img = el("img", { class: "st-v-img", alt: status.body ? `Photo: ${status.body}` : "Photo", decoding: "async", crossorigin: "anonymous" })
     if (status.width && status.height) { this.img.width = status.width; this.img.height = status.height }
     this.img.addEventListener("load", () => { backdrop.src = this.img.currentSrc || this.img.src }, { once: true })
     this.img.src = status.image
-    box.append(this.img)
+    frame.append(this.img)
+    box.append(frame)
     if (status.body) box.append(this.caption(status.body))
     return box
   }

@@ -169,7 +169,8 @@ module Christmas2026
     song = { song_url: day.song.url, song_title: day.song.title, song_artist: day.song.artist,
              song_youtube_id: day.song.youtube_id, song_start: day.song.start.to_i }
     if image
-      status = user.statuses.build(kind: :photo, body: status_caption(day), audience: :followers, **song,
+      # No caption: the card already carries the day's title, verse and song.
+      status = user.statuses.build(kind: :photo, audience: :followers, **song,
                                    image_width: image.width, image_height: image.height, placeholder: image.placeholder)
       status.image.attach(io: image.io, filename: "christmas-#{day.slug}.webp", content_type: image.content_type)
       status
@@ -178,8 +179,4 @@ module Christmas2026
     end
   end
 
-  # A short caption under the card picture (the card itself carries the verse).
-  def status_caption(day)
-    day.twelve? ? "#{day.lead} #{day.headline} 🎁" : "🎶 Carols on the way: #{day.song.title}"
-  end
 end

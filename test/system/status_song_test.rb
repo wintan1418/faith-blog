@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "application_system_test_case"
+require_relative "../support/fake_youtube"
 
 # Song statuses: YouTube's own player as a visible tile in the viewer, muted
 # until a tap, in step with the viewer, and a fallback when embedding is off.
@@ -11,34 +12,7 @@ class StatusSongSystemTest < ApplicationSystemTestCase
   SEEN = { welcomed_at: Time.current, tour_completed_at: Time.current, onboarding_dismissed_at: Time.current }.freeze
   SHOTS = ENV["STATUS_SHOTS"]
 
-  FAKE_YT = <<~JS
-    (() => {
-      const log = (window.__yt = { calls: [], players: [], options: null })
-      class Player {
-        constructor(id, options) {
-          log.options = options
-          this.options = options
-          const holder = document.getElementById(id)
-          const frame = document.createElement("div")
-          frame.className = "fake-yt"
-          frame.style.cssText = "width:100%;height:100%;background:linear-gradient(135deg,#c4302b,#282828);"
-          holder?.replaceWith(frame)
-          this.frame = frame
-          log.players.push(this)
-          setTimeout(() => options.events?.onReady?.({ target: this }), 30)
-        }
-        playVideo() { log.calls.push("play") }
-        pauseVideo() { log.calls.push("pause") }
-        stopVideo() { log.calls.push("stop") }
-        mute() { log.calls.push("mute") }
-        unMute() { log.calls.push("unmute") }
-        setVolume(v) { log.calls.push("volume:" + v) }
-        destroy() { log.calls.push("destroy"); this.frame?.remove() }
-      }
-      window.YT = { Player, PlayerState: { ENDED: 0, PLAYING: 1, PAUSED: 2 } }
-      log.fire = (name, data) => log.players[log.players.length - 1].options.events[name]({ data, target: log.players[log.players.length - 1] })
-    })()
-  JS
+  FAKE_YT = FakeYouTube::SCRIPT
 
   setup do
     ENV["AI_MODERATION_STUB"] = "1"

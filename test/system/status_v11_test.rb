@@ -94,7 +94,7 @@ class StatusV11Test < ApplicationSystemTestCase
       foot = rect(".st-v-foot")
       image = rendered_image_box
       assert_in_delta foot[:top], band[:bottom], 2, "#{shape}: the caption sits right above the reply bar"
-      assert_operator band[:top], :>, (image[:top] + image[:bottom]) / 2, "#{shape}: the caption never covers the middle of the photo"
+      assert_operator band[:top], :>=, image[:bottom] - 1, "#{shape}: the caption sits under the photo, never on it"
       assert_equal "left", page.evaluate_script("getComputedStyle(document.querySelector('.st-v-caption')).textAlign")
 
       lines = page.evaluate_script("(() => { const p = document.querySelector('.st-v-caption-text'); return Math.round(p.clientHeight / parseFloat(getComputedStyle(p).lineHeight)) })()")
