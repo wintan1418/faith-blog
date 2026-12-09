@@ -270,7 +270,8 @@ class StatusesTest < ActionDispatch::IntegrationTest
     assert_equal [ "Way Maker", "Sinach" ], [ s.song_title, s.song_artist ]
     get status_viewer_path(@author.username)
     song = JSON.parse(Nokogiri::HTML(response.body).at("script[data-status-viewer-target=data]").text)["authors"].first["statuses"].first["song"]
-    assert_equal({ "url" => "https://open.spotify.com/track/7", "title" => "Way Maker", "artist" => "Sinach", "service" => "Spotify" }, song)
+    assert_equal({ "url" => "https://open.spotify.com/track/7", "title" => "Way Maker", "artist" => "Sinach", "service" => "Spotify",
+                  "youtubeId" => nil, "start" => 0 }, song)
 
     assert_no_difference -> { Status.count } do
       post statuses_path, params: { status: { kind: "text", body: "x", background: "night", audience: "followers", song_url: "https://evil.example/x" } }

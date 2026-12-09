@@ -66,6 +66,7 @@ class Status < ApplicationRecord
   validates :soundtrack_key, inclusion: { in: ->(_) { StatusTrack.keys } }, allow_nil: true
   validates :soundtrack_start, numericality: { only_integer: true, greater_than_or_equal_to: 0, less_than: 120 }, allow_nil: true
   validate :song_url_allowed
+  validates :song_youtube_id, format: { with: SongLink::YOUTUBE_ID }, allow_nil: true
 
   after_create_commit :moderate
 
@@ -140,6 +141,16 @@ class Status < ApplicationRecord
 
   def song_service = (SongLink.service_for(song_url) if song_url.present?)
 
+  SONG_CLIP_SECONDS = 30
+
+  # A YouTube song plays in the viewer through YouTube's own player, from
+  # song_start (the author's pick, or ?t= in the link) for about 30 seconds.
+  def attach_youtube(url = song_url)
+    self.song_youtube_id = SongLink.youtube_id(url)
+    picked = song_start.to_i.positive? ? song_start.to_i : (SongLink.start_from(url) || 0)
+    self.song_start = song_youtube_id ? picked.clamp(0, SongLink::MAX_START) : nil
+  end
+
   # Fill in the song's title and artist (Spotify/Apple/YouTube/Audiomack).
   def look_up_song!
     return if song_url.blank?
@@ -148,6 +159,7 @@ class Status < ApplicationRecord
     self.song_url = info.url
     self.song_title = info.title
     self.song_artist = info.artist
+    attach_youtube(info.url)
   rescue SongLink::Invalid
     errors.add(:song_url, "must be a Spotify, Apple Music, YouTube or Audiomack link")
   end
@@ -167,6 +179,10 @@ class Status < ApplicationRecord
     self.soundtrack_key = soundtrack_key.presence
     self.soundtrack_start = soundtrack_key ? soundtrack_start.to_i.clamp(0, 119) : nil
     self.song_url = song_url.to_s.strip.presence
+    if song_url.nil?
+      self.song_youtube_id = nil
+      self.song_start = nil
+    end
   end
 
   def song_url_allowed

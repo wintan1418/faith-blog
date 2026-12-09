@@ -85,5 +85,15 @@ class Christmas2026Test < ActiveSupport::TestCase
     assert_includes status.body, "Peace"
     assert_equal day.song.url, status.song_url
     assert_equal "Silent Night (Live)", status.song_title
+    assert_equal day.song.youtube_id, status.song_youtube_id
+    assert_equal day.song.start, status.song_start
+  end
+
+  test "every Christmas song has a chorus start and a real YouTube id" do
+    Christmas2026.days.each do |day|
+      assert_match SongLink::YOUTUBE_ID, day.song.youtube_id, day.date.to_s
+      assert_kind_of Integer, day.song.start, day.date.to_s
+      assert_operator day.song.start, :<, 300, "#{day.date}: start is in the first five minutes"
+    end
   end
 end

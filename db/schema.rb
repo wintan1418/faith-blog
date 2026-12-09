@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_09_150000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_09_170000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -1603,6 +1603,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_150000) do
     t.string "song_artist"
     t.string "shareable_type"
     t.bigint "shareable_id"
+    t.string "song_youtube_id"
+    t.integer "song_start"
     t.index ["community_id"], name: "index_statuses_on_community_id"
     t.index ["expires_at"], name: "index_statuses_on_expires_at"
     t.index ["shareable_type", "shareable_id"], name: "index_statuses_on_shareable"

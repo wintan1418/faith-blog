@@ -66,6 +66,37 @@ class ChristmasPageTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "with the card picture, share to my Status makes a photo status with the song at its chorus" do
+    sign_in @member
+    travel_to(Time.utc(2026, 12, 14, 9)) do
+      day = Christmas2026.current
+      png = Rack::Test::UploadedFile.new(Rails.root.join("test/fixtures/files/status-photo.jpg"), "image/png")
+      assert_difference("Status.count", 1) { post christmas_status_path, params: { image: png } }
+      status = Status.order(:id).last
+      assert status.kind_photo?
+      assert status.image.attached?
+      assert_equal "image/webp", status.image.blob.content_type
+      assert_equal [ day.song.youtube_id, day.song.start ], [ status.song_youtube_id, status.song_start ]
+      assert_operator status.song_start, :>, 0, "starts at the chorus, not the intro"
+      assert_includes status.body, "Hope"
+      assert_redirected_to status_viewer_path(@member.username, status: status.id)
+    end
+  end
+
+  test "a broken picture falls back to the text card, still with the song" do
+    sign_in @member
+    travel_to(Time.utc(2026, 12, 14, 9)) do
+      Dir.mktmpdir do |dir|
+        path = File.join(dir, "x.png")
+        File.write(path, "not a picture")
+        post christmas_status_path, params: { image: Rack::Test::UploadedFile.new(path, "image/png") }
+      end
+      status = Status.order(:id).last
+      assert status.kind_text?
+      assert_equal Christmas2026.current.song.youtube_id, status.song_youtube_id
+    end
+  end
+
   test "share to my Status needs an account and the season" do
     post christmas_status_path
     assert_redirected_to new_user_session_path
