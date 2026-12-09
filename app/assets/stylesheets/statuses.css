@@ -491,9 +491,18 @@ html.st-viewer-open, html.st-viewer-open body { overflow: hidden; overscroll-beh
   backdrop-filter: blur(6px);
 }
 html .st-viewer .st-v-seemore { color: inherit !important; }
-/* Photo: the whole picture (never cropped) between the header and the reply
-   bar, on a blurred copy of itself; the caption is a band at its bottom. */
-.st-v-photo { background: #000; overflow: hidden; }
+/* Photo: a column between the header and the reply bar: (the song tile's
+   space) · the whole picture in what's left, object-fit: contain · the
+   caption band. The caption never sits on the picture, so text inside cards
+   (the Christmas card's footer) is never covered. */
+.st-v-photo {
+  background: #000;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  padding: calc(env(safe-area-inset-top, 0px) + 64px) 0 var(--st-foot-h, 0px);
+}
+.st-v-media.has-player .st-v-photo { padding-top: calc(env(safe-area-inset-top, 0px) + 66px + 216px + 12px); }
 .st-v-backdrop {
   position: absolute;
   inset: -40px;
@@ -502,27 +511,17 @@ html .st-viewer .st-v-seemore { color: inherit !important; }
   object-fit: cover;
   filter: blur(28px) brightness(0.55) saturate(1.15);
 }
-.st-v-blur, .st-v-img {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: calc(env(safe-area-inset-top, 0px) + 64px);
-  bottom: var(--st-foot-h, 0px);
-  width: 100%;
-  height: calc(100% - env(safe-area-inset-top, 0px) - 64px - var(--st-foot-h, 0px));
-  object-fit: contain;
-}
+.st-v-photo-frame { position: relative; flex: 1 1 auto; min-height: 0; margin: 0 0.5rem; }
+.st-v-blur, .st-v-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .st-v-blur { filter: blur(18px); opacity: 0.9; }
 .st-v-img { opacity: 0; transition: opacity 0.35s ease; }
 .st-v-img.is-in { opacity: 1; }
 .st-v-caption {
-  position: absolute;
+  position: relative;
   z-index: 2;
-  left: 0;
-  right: 0;
-  bottom: var(--st-foot-h, 0px);
-  padding: 2.6rem max(1rem, env(safe-area-inset-left, 0px)) 0.75rem max(1rem, env(safe-area-inset-right, 0px));
-  background: linear-gradient(to bottom, transparent, rgba(0, 0, 0, 0.75) 55%);
+  flex: none;
+  padding: 0.6rem max(1rem, env(safe-area-inset-left, 0px)) 0.7rem max(1rem, env(safe-area-inset-right, 0px));
+  background: rgba(0, 0, 0, 0.55);
   text-align: left;
 }
 .st-v-caption-text {
@@ -537,7 +536,15 @@ html .st-viewer .st-v-seemore { color: inherit !important; }
   line-clamp: 3;
   overflow: hidden;
 }
-.st-v-caption.is-open { background: linear-gradient(to bottom, transparent, rgba(0, 0, 0, 0.88) 18%); padding-top: 3.5rem; }
+/* Opened: grows upwards over the picture on a darker scrim (the timer waits). */
+.st-v-caption.is-open {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: var(--st-foot-h, 0px);
+  padding-top: 3.5rem;
+  background: linear-gradient(to bottom, transparent, rgba(0, 0, 0, 0.9) 18%);
+}
 .st-v-caption.is-open .st-v-caption-text { -webkit-line-clamp: unset; line-clamp: none; max-height: 52vh; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; }
 .st-v-more {
   margin-top: 0.15rem;
@@ -923,7 +930,8 @@ html .st-viewer .st-v-more { opacity: 0.85; }
 html.theme-dark .st-tool { background: var(--fc-surface-2); color: var(--fc-ink); }
 
 /* Composer photo preview: whole photo on its blurred copy, caption band like the viewer */
-.st-drop.has-photo { min-height: 340px; }
+.st-drop.has-photo { min-height: 340px; display: flex; flex-direction: column; align-items: stretch; }
+.st-drop.has-photo .st-photo-preview { flex: 1 1 auto; min-height: 0; }
 .st-photo-backdrop {
   position: absolute;
   inset: -30px;
@@ -936,12 +944,10 @@ html.theme-dark .st-tool { background: var(--fc-surface-2); color: var(--fc-ink)
 .st-photo-backdrop[hidden], .st-photo-caption[hidden] { display: none; }
 .st-photo-preview { position: relative; width: 100%; height: 100%; max-height: 60vh; object-fit: contain; pointer-events: none; }
 .st-photo-caption {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  padding: 2rem 0.9rem 0.7rem;
-  background: linear-gradient(to bottom, transparent, rgba(0, 0, 0, 0.75) 55%);
+  position: relative;
+  flex: none;
+  padding: 0.55rem 0.9rem 0.65rem;
+  background: rgba(0, 0, 0, 0.6);
   color: #fff;
   font-size: 0.92rem;
   line-height: 1.4;
@@ -1117,10 +1123,20 @@ html .st-viewer .st-v-yt-sound, html .st-viewer .st-v-yt-sound span { color: #07
 }
 html .st-viewer .st-v-yt-fallback, html .st-viewer .st-v-yt-fallback strong, html .st-viewer .st-v-yt-fallback span, html .st-viewer .st-v-yt-fallback small { color: #07120d !important; }
 /* The status itself moves below the tile. */
-.st-v-media.has-player .st-v-blur,
-.st-v-media.has-player .st-v-img {
-  top: calc(env(safe-area-inset-top, 0px) + 66px + 216px + 10px);
-  height: calc(100% - env(safe-area-inset-top, 0px) - 66px - 226px - var(--st-foot-h, 0px));
+.st-v-media.has-player .st-v-text { padding-top: calc(env(safe-area-inset-top, 0px) + 66px + 216px + 16px); }
+.st-v-media.has-player .st-v-shared { padding-top: calc(env(safe-area-inset-top, 0px) + 66px + 216px + 16px); }
+
+/* Short phones (iPhone SE and similar): one swipeable row of reactions, so the
+   picture keeps its room between the song tile and the reply bar. */
+@media (max-height: 700px) {
+  .st-v-reacts { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+  .st-v-reacts::-webkit-scrollbar { display: none; }
+  .st-v-react { height: 38px; min-width: 38px; }
+  .st-v-foot { gap: 0.4rem; padding-top: 0.45rem; padding-bottom: 0.55rem; }
+  .st-v-reply-input, .st-v-send { height: 42px; }
+  .st-v-send { width: 42px; }
 }
-.st-v-media.has-player .st-v-text { padding-top: calc(66px + 226px); }
-.st-v-media.has-player .st-v-shared { padding-top: calc(66px + 226px); }
+
+/* The blurred backdrops bleed past the edges (so the blur has no fade at the
+   sides); the site's img { max-width: 100% } would cut them short. */
+.st-v-backdrop, .st-photo-backdrop { max-width: none; max-height: none; }

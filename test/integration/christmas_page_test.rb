@@ -78,7 +78,7 @@ class ChristmasPageTest < ActionDispatch::IntegrationTest
       assert_equal "image/webp", status.image.blob.content_type
       assert_equal [ day.song.youtube_id, day.song.start ], [ status.song_youtube_id, status.song_start ]
       assert_operator status.song_start, :>, 0, "starts at the chorus, not the intro"
-      assert_includes status.body, "Hope"
+      assert_nil status.body, "no caption: the card already says it"
       assert_redirected_to status_viewer_path(@member.username, status: status.id)
     end
   end
