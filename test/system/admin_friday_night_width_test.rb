@@ -24,12 +24,15 @@ class AdminFridayNightWidthTest < ApplicationSystemTestCase
     within("##{ActionView::RecordIdentifier.dom_id(first_night)}") do
       click_button "Bring back"
     end
-    assert_text first_night.night_on.strftime("%a %b %-d")
+    # Wait for the saved notice itself: the date (and the activity names in the
+    # select) are already on the page, so waiting for them doesn't wait for the save.
+    assert_text "#{first_night.night_on.strftime('%a %b %-d')}: #{first_night.name}."
+    assert_not first_night.reload.skipped?
     within("##{ActionView::RecordIdentifier.dom_id(first_night)}") do
       find("select").select("Toon premiere")
       click_button "Save"
     end
-    assert_text "Toon premiere"
+    assert_text "#{first_night.night_on.strftime('%a %b %-d')}: Toon premiere."
     assert_equal "toon", first_night.reload.activity
     assert_not first_night.skipped?
     assert_operator page.evaluate_script("document.documentElement.scrollWidth"), :<=, 391
