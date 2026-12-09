@@ -243,8 +243,8 @@ class StatusV11Test < ApplicationSystemTestCase
       assert fits, "#{n} chars: the text stays on screen"
       no_sideways_scroll!
       if n == 690
-        # On a small phone 690 characters can't fit even at the smallest size.
-        page.driver.browser.execute_cdp("Emulation.setDeviceMetricsOverride", width: 360, height: 640, deviceScaleFactor: 2, mobile: true)
+        # On the smallest phone (320x568) 690 characters can't fit even at the smallest size.
+        page.driver.browser.execute_cdp("Emulation.setDeviceMetricsOverride", width: 320, height: 568, deviceScaleFactor: 2, mobile: true)
         visit status_viewer_path(@author.username, status: @author.statuses.order(:id).last.id)
         assert_selector "[data-testid=status-see-more]"
         shot("viewer-long-text-clamped.png")

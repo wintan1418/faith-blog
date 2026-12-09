@@ -178,5 +178,4 @@ module Christmas2026
       user.statuses.build(kind: :text, body: status_body(day), background: "evergreen", font: "serif", audience: :followers, **song)
     end
   end
-
 end
