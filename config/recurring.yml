@@ -26,6 +26,11 @@ production:
     class: DailyBoardJob
     schedule: "0 18 * * 0-4,6 UTC"
 
+  # Christmas 2026: carols 9–13 Dec, the 12 Days 14–25 Dec, 6am UTC (7am Lagos · 6am London). See Christmas2026.
+  christmas_day:
+    class: ChristmasDayJob
+    schedule: "0 6 9-25 12 * UTC"
+
   # Friday Night Live, 8pm Lagos · 7pm London (19:00 UTC). See FridayNightLive.
   friday_night_remind:
     class: FridayNightLiveJob

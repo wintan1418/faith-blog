@@ -1,0 +1,110 @@
+<%# Christmas 2026 on Brethreign (Christmas2026, config/christmas_2026.yml):
+    carols on the way (9–13 Dec), then "the 12 Days of Christmas" counting
+    down to Christmas Day. Today's day is open, earlier days can be
+    revisited, later ones stay wrapped. The song of the day is the star: an
+    official YouTube upload, loaded only when someone taps play. Remove after
+    the season. %>
+<% day = @day %>
+<% song = day.song %>
+<% content_for(:title) { day.twelve? ? "#{day.headline} · The 12 Days of Christmas on Brethreign" : "#{song.title} · Carols on the way · Brethreign" } %>
+<% content_for(:meta_description) { "Christmas on Brethreign: a carol a day, then the 12 Days of Christmas. A verse, a short thought and the song of the day, counting down to Christmas." } %>
+<% content_for(:og_title) { day.twelve? ? "#{day.lead} #{day.headline}" : "Carols on the way: #{song.title}" } %>
+<% content_for(:og_description) { "“#{day.verse.truncate(140, separator: ' ')}” (#{day.verse_ref}) · Song of the day: #{song.label}" } %>
+<% content_for(:og_image) { song.thumbnail_url } %>
+
+<% ref = ShareReferral.ref_for(user_signed_in? ? current_user : nil, nil) %>
+<% link = christmas_url(day: day.slug, ref: ref) %>
+<% card = { slug: day.slug, twelve: day.twelve?, christmas: day.christmas?, number: day.number, dayOfMonth: day.date.day,
+            bandKicker: (day.twelve? ? "The 12 Days of Christmas" : "Carols on the way · #{day.date.strftime('%-d December')}"),
+            lead: (day.twelve? ? day.lead : nil), headline: (day.twelve? ? day.headline : song.title),
+            verse: day.verse, reference: day.verse_ref, song: "#{song.title} · #{song.artist}",
+            username: ref, link: link } %>
+
+<div class="xm-page" data-guest-gate-allow data-controller="christmas"
+     data-christmas-card-value="<%= card.to_json %>"
+     data-christmas-embed-value="<%= song.embed_url %>"
+     data-christmas-link-value="<%= link %>">
+  <div class="xm-snow" aria-hidden="true"><% 18.times do |i| %><i style="--i: <%= i %>"></i><% end %></div>
+
+  <header class="xm-head">
+    <p class="xm-kicker">
+      <% if @preview %>Starts 9 December
+      <% elsif @today > Christmas2026::CHRISTMAS %>Merry Christmas
+      <% elsif @today == Christmas2026::CHRISTMAS %>Christmas Day
+      <% else %><%= pluralize(Christmas2026.days_to_christmas(@today), "day") %> to Christmas<% end %>
+    </p>
+    <h1>Christmas on <em>Brethreign</em></h1>
+    <p class="xm-lede">A carol a day, then the 12 Days of Christmas: a verse, a short thought and the song of the day, all the way to Christmas morning.</p>
+  </header>
+
+  <ol class="xm-days" aria-label="Days of the countdown" data-testid="christmas-days">
+    <% @days.each do |d| %>
+      <% open = !@preview && Christmas2026.unlocked?(d, @today) %>
+      <% label = d.twelve? ? (d.christmas? ? "★" : d.number.to_s) : "♪" %>
+      <% state = d == day ? "is-current" : (open ? "is-open" : "is-locked") %>
+      <li>
+        <% if open %>
+          <%= link_to christmas_path(day: d.slug), class: "xm-day #{state} #{d.twelve? ? 'is-twelve' : 'is-carol'}", "aria-current": (d == day ? "true" : nil),
+                      "aria-label": d.twelve? ? "Day #{d.number}: #{d.headline}" : "#{d.date.strftime('%-d Dec')}: #{d.song.title}", data: { testid: "christmas-day-#{d.slug}" } do %>
+            <span class="xm-day-num"><%= label %></span><span class="xm-day-date"><%= d.date.strftime("%-d Dec") %></span>
+          <% end %>
+        <% else %>
+          <span class="xm-day is-locked <%= d.twelve? ? 'is-twelve' : 'is-carol' %>" aria-label="Opens <%= d.date.strftime('%-d December') %>" data-testid="christmas-locked-<%= d.slug %>">
+            <span class="xm-day-num" aria-hidden="true">🎁</span><span class="xm-day-date"><%= d.date.strftime("%-d Dec") %></span>
+          </span>
+        <% end %>
+      </li>
+    <% end %>
+  </ol>
+
+  <article class="xm-card<%= ' is-twelve' if day.twelve? %>" id="today" data-testid="christmas-today">
+    <p class="xm-card-kicker"><%= @preview ? "A first look" : day.kicker %></p>
+    <% if day.twelve? %>
+      <p class="xm-lead"><%= day.lead %></p>
+      <h2 class="xm-gift"><%= day.headline %> <span aria-hidden="true">🎁</span></h2>
+    <% else %>
+      <h2 class="xm-gift is-carol"><%= day.title %></h2>
+    <% end %>
+
+    <div class="xm-song" data-testid="christmas-song">
+      <div class="xm-player" data-christmas-target="player">
+        <button type="button" class="xm-play" data-action="christmas#play" aria-label="Play <%= song.label %>" data-testid="christmas-play"
+                style="background-image: linear-gradient(180deg, rgba(6,17,12,0.05), rgba(6,17,12,0.7)), url('<%= song.thumbnail_url %>');">
+          <span class="xm-play-btn" aria-hidden="true"><%= render_icon("play", classes: "h-7 w-7") %></span>
+          <span class="xm-song-tag">🎶 Song of the day</span>
+        </button>
+      </div>
+      <div class="xm-song-meta">
+        <div><strong><%= song.title %></strong><span><%= song.artist %></span></div>
+        <%= link_to "Open in YouTube", song.url, class: "xm-yt", target: "_blank", rel: "noopener", data: { turbo: false } %>
+      </div>
+    </div>
+
+    <blockquote class="xm-verse">
+      <p>“<%= day.verse %>”</p>
+      <cite><%= day.verse_ref %> · KJV</cite>
+    </blockquote>
+    <p class="xm-reflection"><%= day.reflection %></p>
+
+    <div class="xm-share" aria-label="Share today's card">
+      <% if user_signed_in? && !@preview && day == @current %>
+        <%= button_to christmas_status_path, class: "xm-btn is-status", form: { "data-turbo": "false" }, data: { testid: "christmas-share-status" } do %>
+          <%= render_icon("sparkles", classes: "h-5 w-5") %> Share to my Status
+        <% end %>
+      <% elsif !user_signed_in? %>
+        <%= link_to new_user_registration_path, class: "xm-btn is-status" do %>
+          <%= render_icon("sparkles", classes: "h-5 w-5") %> Join free to share it to your Status
+        <% end %>
+      <% end %>
+      <button type="button" class="xm-btn is-picture" data-action="christmas#shareCard" data-testid="christmas-share-picture">
+        <%= render_icon("send", classes: "h-5 w-5") %> Share to WhatsApp &amp; more
+      </button>
+      <button type="button" class="xm-btn is-ghost" data-action="christmas#copyLink" data-testid="christmas-copy-link">
+        <%= render_icon("link", classes: "h-5 w-5") %> Copy link
+      </button>
+      <p class="xm-status" data-christmas-target="status" role="status" aria-live="polite"></p>
+    </div>
+  </article>
+
+  <p class="xm-foot">Songs play from their artists' official YouTube channels. Merry Christmas, brethren. 🎄</p>
+</div>

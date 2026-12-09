@@ -131,6 +131,15 @@
             <%= check_box_tag "friday_night_live", "1", !current_user.card_dismissed?(FridayNightLive::OPT_OUT_KEY), class: "h-4 w-4 rounded border-faith-green/20 text-faith-green focus:ring-faith-green" %>
           </label>
 
+          <label class="mystic-panel flex items-center justify-between gap-4 p-4">
+            <span>
+              <span class="block font-bold text-faith-dark">Christmas countdown alerts</span>
+              <span class="text-sm text-faith-muted">Two alerts only: when the 12 Days of Christmas begin, and on Christmas Day.</span>
+            </span>
+            <%= hidden_field_tag "christmas_countdown", "0", id: nil %>
+            <%= check_box_tag "christmas_countdown", "1", !current_user.card_dismissed?(Christmas2026::OPT_OUT_KEY), class: "h-4 w-4 rounded border-faith-green/20 text-faith-green focus:ring-faith-green" %>
+          </label>
+
           <% if @room_memberships.any? %>
             <div class="space-y-3">
               <% @room_memberships.each do |membership| %>

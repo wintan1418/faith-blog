@@ -47,7 +47,8 @@ class Notification < ApplicationRecord
     we_missed_you:          41,
     friday_night_live:      42,
     first_breath:           43,
-    status_reaction:        44
+    status_reaction:        44,
+    christmas_countdown:    45
   }
 
   # Associations
@@ -114,7 +115,7 @@ class Notification < ApplicationRecord
     page_invite: "building", page_new_follower: "userplus", page_verified: "badgecheck", page_mentioned: "megaphone",
     feedback_request: "chat", contact_shared: "mail", live_event: "megaphone",
     community_joined: "userplus", we_missed_you: "sparkles", friday_night_live: "trophy",
-    first_breath: "sparkles", status_reaction: "heart"
+    first_breath: "sparkles", status_reaction: "heart", christmas_countdown: "gift"
   }.freeze
 
   def web_icon
@@ -216,6 +217,8 @@ class Notification < ApplicationRecord
       notifiable.try(:message).presence || "We missed you on Brethreign#{e.(" 💚")}"
     when :friday_night_live
       notifiable.try(:alert_text, emoji: emoji, at: created_at).presence || "Friday Night Live is on Brethreign"
+    when :christmas_countdown
+      Christmas2026.alert_text_for(notifiable, emoji: emoji)
     when :live_event
       "#{e.("🔴 ")}#{notifiable.try(:title)} is live on Brethreign. Watch, check in and share the moments with brethren everywhere."
     when :app_update
@@ -305,6 +308,8 @@ class Notification < ApplicationRecord
       Rails.application.routes.url_helpers.status_viewer_path(user.username, status: notifiable_id)
     when :friday_night_live
       notifiable.try(:path).presence || Rails.application.routes.url_helpers.games_path
+    when :christmas_countdown
+      Rails.application.routes.url_helpers.christmas_path
     when :app_update
       Rails.application.routes.url_helpers.app_update_store_path # straight on to the Play Store
     when :content_removed
@@ -419,7 +424,7 @@ class Notification < ApplicationRecord
   def deliver_email_notification
     return unless user.email_notifications_enabled?
     return if direct_message? && !user.email_messages_enabled? # chat emails switched off on their own
-    return if birthday? || skill_endorsed? || app_update? || rank_up? || bible_reminder? || page_new_follower? || page_mentioned? || feedback_request? || contact_shared? || live_event? || we_missed_you? || friday_night_live? || first_breath? || status_reaction? # a push and the alert are enough; no emails for these
+    return if birthday? || skill_endorsed? || app_update? || rank_up? || bible_reminder? || page_new_follower? || page_mentioned? || feedback_request? || contact_shared? || live_event? || we_missed_you? || friday_night_live? || first_breath? || status_reaction? || christmas_countdown? # a push and the alert are enough; no emails for these
     return if notifiable.is_a?(Message) && notifiable.quiet? # e.g. the welcome note, which has its own email
 
     NotificationMailer.with(notification: self).community_notification.deliver_later
