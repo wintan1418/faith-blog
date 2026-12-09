@@ -49,3 +49,7 @@ html .pc-card p.pc-draft { color: #5a4310 !important; }
 html .pc-shell p.pc-kicker { color: #e9cf8e !important; }
 html .pc-shell .pc-points li { color: rgba(245,241,230,.88) !important; }
 html .pc-shell .pc-points span { color: #3cdb9d !important; }
+
+/* Signed in: the claim button comes first, above the preview. */
+.pc-cta-top { margin: 0; }
+.pc-btn.is-big { min-height: 3.7rem; font-size: 1.15rem; }

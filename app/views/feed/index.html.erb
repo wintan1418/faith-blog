@@ -224,6 +224,7 @@
       </div>
 
       <%= render "shared/get_app", variant: :strip %>
+      <%= render "feed/page_claim_banner", claim: pending_page_claim if pending_page_claim %>
       <%= render "shared/product_hunt_banner" if ProductHuntDay.live? && !current_user.card_dismissed?(ProductHuntDay::DISMISS_KEY) %>
       <%= render "feed/future_banner" unless current_user.card_dismissed?("future-tour-2026") %>
       <%= render "daily_bible/card", habit: @bible_habit, readers: @bible_readers if @bible_habit %>

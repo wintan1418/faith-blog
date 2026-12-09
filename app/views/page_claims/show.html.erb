@@ -7,7 +7,9 @@
     <% if @claim.usable? %>
       <p class="pc-kicker"><%= render_icon("badgecheck", classes: "h-4 w-4") %> Prepared for you by Brethreign</p>
       <h1 class="pc-title"><%= first ? "#{first}, " : "" %><span><%= @page.name %></span>'s page is ready for you</h1>
-      <p class="pc-lede">We set it up from your public details so you don't have to start from scratch. Claim it, then change anything you like.</p>
+      <% unless user_signed_in? %>
+        <p class="pc-lede">We set it up from your public details so you don't have to start from scratch. Claim it, then change anything you like.</p>
+      <% end %>
     <% elsif @claim.claimed? %>
       <p class="pc-kicker">Already claimed</p>
       <h1 class="pc-title"><span><%= @page.name %></span> has been claimed</h1>
@@ -16,6 +18,13 @@
       <p class="pc-kicker">This link can't be used</p>
       <h1 class="pc-title"><%= @claim.problem %></h1>
       <p class="pc-lede">Reply to the person who sent it, or write to <b>social@brethreign.com</b>, and we'll send a fresh one.</p>
+    <% end %>
+
+    <% if @claim.usable? && user_signed_in? && !@preparer_viewing %>
+      <div class="pc-cta pc-cta-top">
+        <%= button_to "Claim your page", page_claim_path(token: @claim.token), class: "pc-btn is-primary is-big", form: { data: { turbo: false } }, data: { testid: "page-claim-button" } %>
+        <p class="pc-note">Signed in as @<%= current_user.username %>. One tap and <%= @page.name %> is yours.</p>
+      </div>
     <% end %>
 
     <% if @claim.usable? %>
@@ -53,8 +62,7 @@
         <% if @preparer_viewing %>
           <p class="pc-note">You prepared this page. Send this link to <%= @claim.leader_name.presence || "its leader" %> to claim it.</p>
         <% elsif user_signed_in? %>
-          <%= button_to "Claim your page", page_claim_path(token: @claim.token), class: "pc-btn is-primary", form: { data: { turbo: false } }, data: { testid: "page-claim-button" } %>
-          <p class="pc-note">Signed in as @<%= current_user.username %>. You'll be the owner of <%= @page.name %>.</p>
+          <%# the Claim button is at the top for signed-in members %>
         <% else %>
           <%= link_to "Sign up free and claim it", new_user_registration_path, class: "pc-btn is-primary", data: { testid: "page-claim-signup" } %>
           <%= link_to "I already have an account", new_user_session_path, class: "pc-btn is-ghost" %>

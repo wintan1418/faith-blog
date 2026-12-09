@@ -1,0 +1,9 @@
+<%# A page Brethreign prepared for this member is waiting to be claimed (PendingPageClaim). %>
+<aside class="ph-banner pc-feed-banner" data-testid="page-claim-banner">
+  <span class="ph-banner-icon" aria-hidden="true"><%= render_icon("badgecheck", classes: "h-5 w-5") %></span>
+  <div class="ph-banner-copy">
+    <strong>Your page “<%= claim.page.name %>” is waiting</strong>
+    <span>It's set up and ready. Claim it to post in its name.</span>
+  </div>
+  <%= link_to "Claim it", page_claim_path(token: claim.token), class: "ph-banner-btn", data: { testid: "page-claim-banner-link", turbo: false } %>
+</aside>
