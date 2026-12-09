@@ -369,3 +369,6 @@ application.register("status-composer", StatusComposerController)
 
 import StatusViewerController from "./status_viewer_controller"
 application.register("status-viewer", StatusViewerController)
+
+import StatusStripController from "./status_strip_controller"
+application.register("status-strip", StatusStripController)

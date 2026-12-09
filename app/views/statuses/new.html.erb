@@ -43,6 +43,12 @@
 
     <%# ── Text ── %>
     <section class="st-panel" data-status-composer-target="textPanel" <%= "hidden" if kind == "photo" %>>
+      <div class="st-tools">
+        <button type="button" class="st-tool" aria-label="Add emoji" aria-expanded="false" data-testid="status-emoji"
+                data-field="text" data-status-composer-target="emojiButton" data-action="status-composer#toggleEmoji">
+          <span aria-hidden="true">😊</span> Emoji
+        </button>
+      </div>
       <div class="st-preview" data-status-composer-target="preview"
            style="background: <%= Status::BACKGROUNDS[@status.background || 'evergreen'][0] %>; color: <%= Status::BACKGROUNDS[@status.background || 'evergreen'][1] %>;"
            data-font="<%= @status.font || 'sans' %>">
@@ -51,11 +57,6 @@
                         disabled: kind == "photo",
                         data: { status_composer_target: "text", action: "input->status-composer#typed" } %>
         <span class="st-count" data-status-composer-target="count"><%= @status.body.to_s.length %>/<%= Status::TEXT_MAX %></span>
-        <button type="button" class="st-emoji-btn" aria-label="Add emoji" aria-expanded="false" data-testid="status-emoji"
-                data-status-composer-target="emojiButton" data-action="status-composer#toggleEmoji">😊</button>
-      </div>
-      <div class="st-emoji-pop" data-status-composer-target="emojiPop" hidden>
-        <%= lazy_emoji_picker(class: "st-emoji-picker") %>
       </div>
 
       <div class="st-row-label">Background</div>
@@ -99,7 +100,9 @@
         <%= f.file_field :image, accept: "image/jpeg,image/png,image/webp,image/heic,image/heif",
                          class: "st-file", disabled: kind != "photo",
                          data: { status_composer_target: "file", action: "change->status-composer#picked" } %>
+        <img alt="" class="st-photo-backdrop" data-status-composer-target="photoBackdrop" hidden aria-hidden="true">
         <img alt="" class="st-photo-preview" data-status-composer-target="photo" hidden>
+        <span class="st-photo-caption" data-status-composer-target="captionPreview" hidden></span>
         <span class="st-drop-empty" data-status-composer-target="dropEmpty">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l2-2h6l2 2h3v12H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
           <strong>Choose a photo</strong>
@@ -107,11 +110,19 @@
         </span>
       </label>
       <p class="st-photo-note" data-status-composer-target="photoNote" aria-live="polite"></p>
-      <%= f.text_area :body, rows: 2, maxlength: Status::CAPTION_MAX, placeholder: "Add a caption (optional)",
-                      class: "st-caption", id: "status_caption", aria: { label: "Caption" },
-                      disabled: kind != "photo", data: { status_composer_target: "caption" } %>
+      <div class="st-caption-row">
+        <%= f.text_area :body, rows: 2, maxlength: Status::CAPTION_MAX, placeholder: "Add a caption (optional)",
+                        class: "st-caption", id: "status_caption", aria: { label: "Caption" },
+                        disabled: kind != "photo", data: { status_composer_target: "caption", action: "input->status-composer#captionTyped" } %>
+        <button type="button" class="st-tool st-tool-icon" aria-label="Add emoji to caption" aria-expanded="false" data-testid="status-caption-emoji"
+                data-field="caption" data-status-composer-target="emojiButton" data-action="status-composer#toggleEmoji"><span aria-hidden="true">😊</span></button>
+      </div>
     </section>
 
+
+    <div class="st-emoji-pop" data-status-composer-target="emojiPop" hidden>
+      <%= lazy_emoji_picker(class: "st-emoji-picker") %>
+    </div>
 
     <%# ── Music ── %>
     <%= f.hidden_field :soundtrack_key, data: { status_composer_target: "trackKey" } %>

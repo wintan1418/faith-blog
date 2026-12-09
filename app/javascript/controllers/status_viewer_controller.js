@@ -1,10 +1,10 @@
 import { Controller } from "@hotwired/stimulus"
+import { markSeen } from "../status_seen"
 
 // Full-screen status viewer. Tap right/left for next/previous, hold to pause,
 // swipe sideways to change person, swipe down to close; arrow keys and Escape
 // on a computer. Views are recorded as each status is shown. Your own
 // statuses show who saw them, a share-to-WhatsApp-Status button and delete.
-const TEXT_MS = 6000
 const PHOTO_MS = 7000
 const HOLD_MS = 220
 const SWIPE_X = 60
@@ -111,6 +111,8 @@ export default class extends Controller {
     this.toast = el("div", { class: "st-v-toast", role: "status", "aria-live": "polite" })
     frame.append(this.toast)
     this.stageTarget.replaceChildren(frame)
+    const foot = frame.querySelector(".st-v-foot")
+    frame.style.setProperty("--st-foot-h", `${foot ? foot.offsetHeight : 0}px`)
 
     this.markViewed(status)
     this.playSound(status)
@@ -119,32 +121,79 @@ export default class extends Controller {
       this.duration = PHOTO_MS
       this.waitForPhoto()
     } else {
-      this.duration = Math.min(TEXT_MS + (status.body || "").length * 25, 10000)
+      this.duration = readingTime(status.body)
       this.start()
     }
   }
 
+  // Text: the type steps down as the status gets longer. If it still doesn't
+  // fit, it's clamped with a fade and a "See more" that opens the full text in
+  // a scrollable panel over the same background (the timer waits meanwhile).
   text(status) {
     const card = el("div", { class: "st-v-text", "data-font": status.font, "data-size": sizeFor(status.body) })
     card.style.background = status.background
     card.style.color = status.color
-    card.append(el("p", { text: status.body || "" }))
+    const body = el("div", { class: "st-v-text-body" }, [ el("p", { text: status.body || "" }) ])
+    card.append(body)
+    requestAnimationFrame(() => {
+      if (body.scrollHeight <= body.clientHeight + 2) return
+      card.classList.add("is-clamped")
+      const toggle = el("button", {
+        type: "button", class: "st-v-seemore", "data-testid": "status-see-more", text: "See more",
+        onpointerdown: (e) => e.stopPropagation(), onpointerup: (e) => e.stopPropagation(),
+        onclick: (e) => {
+          e.stopPropagation()
+          const open = card.classList.toggle("is-open")
+          toggle.textContent = open ? "See less" : "See more"
+          toggle.dataset.testid = open ? "status-see-less" : "status-see-more"
+          body.scrollTop = 0
+          open ? this.pause("seemore") : this.resume("seemore")
+        }
+      })
+      card.append(toggle)
+    })
+    // Scrolling the open panel must not count as a tap or swipe.
+    body.addEventListener("pointerdown", (e) => { if (card.classList.contains("is-open")) e.stopPropagation() })
+    body.addEventListener("pointerup", (e) => { if (card.classList.contains("is-open")) e.stopPropagation() })
     return card
   }
 
+  // WhatsApp-style: the whole photo (never cropped) on a blurred copy of
+  // itself, and the caption in a band at the bottom, above the reply bar.
   photo(status) {
     const box = el("div", { class: "st-v-photo" })
-    if (status.placeholder) {
-      const blur = el("img", { class: "st-v-blur", alt: "", src: status.placeholder, "aria-hidden": "true" })
-      box.append(blur)
-    }
+    const backdrop = el("img", { class: "st-v-backdrop", alt: "", "aria-hidden": "true", src: status.placeholder || status.image })
+    box.append(backdrop)
+    if (status.placeholder) box.append(el("img", { class: "st-v-blur", alt: "", src: status.placeholder, "aria-hidden": "true" }))
     // crossorigin: the same copy can then be drawn for "Share to WhatsApp Status".
     this.img = el("img", { class: "st-v-img", alt: status.body ? `Photo: ${status.body}` : "Photo", decoding: "async", crossorigin: "anonymous" })
     if (status.width && status.height) { this.img.width = status.width; this.img.height = status.height }
+    this.img.addEventListener("load", () => { backdrop.src = this.img.currentSrc || this.img.src }, { once: true })
     this.img.src = status.image
     box.append(this.img)
-    if (status.body) box.append(el("p", { class: "st-v-caption", text: status.body }))
+    if (status.body) box.append(this.caption(status.body))
     return box
+  }
+
+  caption(text) {
+    const p = el("p", { class: "st-v-caption-text", text })
+    const band = el("div", { class: "st-v-caption", "data-testid": "status-caption" }, [ p ])
+    // Scrolling an opened caption must not count as a tap or swipe.
+    band.addEventListener("pointerdown", (e) => { if (band.classList.contains("is-open")) e.stopPropagation() })
+    band.addEventListener("pointerup", (e) => { if (band.classList.contains("is-open")) e.stopPropagation() })
+    requestAnimationFrame(() => {
+      if (p.scrollHeight <= p.clientHeight + 2) return
+      const more = el("button", { type: "button", class: "st-v-more", "data-testid": "status-caption-more", text: "more",
+        onpointerdown: (e) => e.stopPropagation(), onpointerup: (e) => e.stopPropagation(),
+        onclick: (e) => {
+          e.stopPropagation()
+          const open = band.classList.toggle("is-open")
+          more.textContent = open ? "less" : "more"
+          open ? this.pause("caption") : this.resume("caption")
+        } })
+      band.append(more)
+    })
+    return band
   }
 
   waitForPhoto() {
@@ -386,6 +435,7 @@ export default class extends Controller {
   }
 
   markViewed(status) {
+    markSeen([ status.id ]) // the feed strip greys the ring straight away (status_strip_controller)
     if (this.author.mine || this.viewed.has(status.id)) return
     this.viewed.add(status.id)
     status.seen = true
@@ -651,7 +701,13 @@ function avatar(person, size) {
 
 function sizeFor(text = "") {
   const n = (text || "").length
-  return n > 180 ? "s" : n > 90 ? "m" : "l"
+  return n > 450 ? "xxs" : n > 300 ? "xs" : n > 180 ? "s" : n > 90 ? "m" : "l"
+}
+
+// 5 seconds, plus about a second for every 25 words, up to 15 seconds.
+function readingTime(text = "") {
+  const words = (text || "").trim().split(/\s+/).filter(Boolean).length
+  return Math.min(15000, 5000 + Math.round((words / 25) * 1000))
 }
 
 const PATHS = {
