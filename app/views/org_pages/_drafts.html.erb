@@ -1,0 +1,48 @@
+<%# Posts waiting on a page (a prepared page's first posts). Only the page's
+    managers ever see this: the owner gets the publish card, a helper admin a
+    one-line note. locals: page, drafts %>
+<% owner = page.owner %>
+<% claim = page.claims.where(claimed_by: owner).where.not(claimed_at: nil).first if owner %>
+<% owner_name = claim&.leader_first_name || (owner && "@#{owner.username}") || "The owner" %>
+<% if page.owner?(current_user) %>
+  <section class="pg-drafts" data-testid="page-drafts" aria-labelledby="pg-drafts-title">
+    <p class="pg-drafts-private"><%= render_icon("lock", classes: "h-3.5 w-3.5") %> Only page managers can see this</p>
+    <h2 id="pg-drafts-title" class="pg-drafts-title">
+      <%= drafts.size == 1 ? "Your first post is ready to publish" : "#{drafts.size} posts are ready to publish" %>
+    </h2>
+    <% drafts.each do |draft| %>
+      <article class="pg-draft" data-testid="page-draft">
+        <header class="pg-draft-head">
+          <%= page_logo(page, classes: "pg-draft-logo", px: 80) %>
+          <div class="pg-draft-who">
+            <strong><%= page.name %></strong>
+            <span>@<%= page.handle %></span>
+          </div>
+          <span class="pg-draft-chip">Draft</span>
+        </header>
+        <div class="pg-draft-body">
+          <%= render_rich_social_text(draft.content, class_name: "fc-breath-copy is-rich is-untitled") %>
+        </div>
+        <% if draft.images.attached? %>
+          <div class="pg-draft-media">
+            <% draft.images.first(4).each do |img| %>
+              <%= image_tag photo_src(img), alt: "", loading: "lazy", decoding: "async" %>
+            <% end %>
+          </div>
+        <% end %>
+        <footer class="pg-draft-actions">
+          <%= button_to "Publish", publish_org_page_draft_path(page, draft), class: "pg-btn is-primary", data: { testid: "page-draft-publish" } %>
+          <%= link_to "Edit", edit_post_path(draft), class: "pg-btn" %>
+          <%= button_to "Discard", org_page_draft_path(page, draft), method: :delete, class: "pg-draft-discard",
+                        form: { data: { turbo_confirm: "Discard this draft? It hasn't been published." } } %>
+        </footer>
+      </article>
+    <% end %>
+  </section>
+<% elsif page.manager?(current_user) %>
+  <p class="pg-drafts-note" data-testid="page-drafts-note">
+    <%= render_icon("lock", classes: "h-3.5 w-3.5") %>
+    <%= owner_name %> has <%= pluralize(drafts.size, "post") %> waiting to publish.
+    <span>Only page managers see this.</span>
+  </p>
+<% end %>
