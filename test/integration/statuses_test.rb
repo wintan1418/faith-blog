@@ -290,4 +290,17 @@ class StatusesTest < ActionDispatch::IntegrationTest
       assert_operator t["seconds"], :>=, 30
     end
   end
+
+  test "text and captions up to 700 characters; longer is refused" do
+    sign_in @author
+    post statuses_path, params: { status: { kind: "text", body: "a" * 700, background: "mint", audience: "followers" } }
+    assert_equal 700, @author.statuses.last.body.length
+    assert_no_difference -> { Status.count } do
+      post statuses_path, params: { status: { kind: "text", body: "a" * 701, background: "mint", audience: "followers" } }
+    end
+    assert_response :unprocessable_entity
+    get new_status_path
+    assert_select "textarea.st-preview-input[maxlength=700]"
+    assert_select "textarea#status_caption[maxlength=700]"
+  end
 end

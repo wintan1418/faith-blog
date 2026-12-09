@@ -50,20 +50,31 @@ function drawText(ctx, status) {
   const weight = status.font === "bold" ? 800 : status.font === "serif" ? 500 : 600
   const base = status.font === "serif" ? { italic: true } : {}
   const room = { top: 300, bottom: H - FOOT_H - 80 }
-  const fit = fitText(ctx, status.body || "", {
-    sizes: [ 104, 92, 82, 72, 64, 56, 50, 44 ], weight, maxWidth: W - PAD * 2,
-    maxHeight: room.bottom - room.top, lineHeight: 1.28, base
-  })
-  const y = room.top + (room.bottom - room.top - fit.height) / 2
-  // Centre each line.
+  const sizes = [ 104, 92, 82, 72, 64, 56, 50, 44, 40, 36, 33 ]
+  let fit = fitText(ctx, status.body || "", { sizes, weight, maxWidth: W - PAD * 2, maxHeight: room.bottom - room.top, lineHeight: 1.28, base })
+  // Still too long at the smallest size: cut it and point to the full text.
+  if (fit.clipped) {
+    fit = fitText(ctx, status.body || "", { sizes, weight, maxWidth: W - PAD * 2, maxHeight: room.bottom - room.top, lineHeight: 1.28, base, reserveLines: 1.6 })
+  }
+  const more = fit.clipped ? Math.round(fit.lh * 1.6) : 0
+  const y = room.top + (room.bottom - room.top - fit.height - more) / 2
   ctx.save()
   fit.lines.forEach((line, i) => {
     const offset = (W - PAD * 2 - line.width) / 2
     drawLines(ctx, [ line ], PAD + offset, y + i * fit.lh, { size: fit.size, weight, lh: fit.lh, color: status.color })
   })
+  if (fit.clipped) {
+    ctx.font = `700 ${Math.max(30, Math.round(fit.size * 0.85))}px ${STACK}`
+    ctx.fillStyle = status.color
+    ctx.globalAlpha = 0.85
+    ctx.textAlign = "center"
+    ctx.fillText("… Read more on Brethreign", W / 2, y + fit.height + fit.lh * 1.1)
+  }
   ctx.restore()
 }
 
+// The whole photo on a blurred copy of itself; the caption in a band at the
+// bottom of the photo area (left-aligned, at most four lines), like the viewer.
 async function drawPhoto(ctx, status) {
   ctx.fillStyle = "#07120d"
   ctx.fillRect(0, 0, W, H)
@@ -71,18 +82,17 @@ async function drawPhoto(ctx, status) {
   try { img = await loadImage(status.image) } catch (_) { img = null }
   if (!img) return
 
-  // Blurred fill behind, then the whole photo on top.
   ctx.save()
-  ctx.filter = "blur(40px) brightness(0.55)"
+  ctx.filter = "blur(40px) brightness(0.5)"
   cover(ctx, img, -60, -60, W + 120, H + 120)
   ctx.restore()
 
-  const box = { x: PAD / 2, y: 260, w: W - PAD, h: H - 260 - FOOT_H - (status.body ? 260 : 90) }
+  const area = { x: PAD / 2, y: 260, w: W - PAD, h: H - 260 - FOOT_H - 60 }
   const ratio = img.naturalWidth / img.naturalHeight
-  let w = box.w, h = w / ratio
-  if (h > box.h) { h = box.h; w = h * ratio }
+  let w = area.w, h = w / ratio
+  if (h > area.h) { h = area.h; w = h * ratio }
   const x = (W - w) / 2
-  const y = box.y + (box.h - h) / 2
+  const y = area.y + (area.h - h) / 2
   ctx.save()
   ctx.shadowColor = "rgba(0,0,0,0.45)"
   ctx.shadowBlur = 50
@@ -96,13 +106,24 @@ async function drawPhoto(ctx, status) {
   ctx.drawImage(img, x, y, w, h)
   ctx.restore()
 
-  if (status.body) {
-    const fit = fitText(ctx, status.body, { sizes: [ 50, 44, 40, 36 ], weight: 600, maxWidth: W - PAD * 2, maxHeight: 210, lineHeight: 1.3 })
-    const top = y + h + 44
-    fit.lines.forEach((line, i) => {
-      drawLines(ctx, [ line ], PAD + (W - PAD * 2 - line.width) / 2, top + i * fit.lh, { size: fit.size, weight: 600, lh: fit.lh, color: "#ffffff" })
-    })
-  }
+  if (!status.body) return
+  const textW = area.w - 72
+  const fit = fitText(ctx, status.body, { sizes: [ 44, 40, 36, 33 ], weight: 600, maxWidth: textW, maxHeight: 4 * Math.round(33 * 1.35), lineHeight: 1.35 })
+  const lines = fit.lines.slice(0, 4)
+  const bandH = lines.length * fit.lh + 110
+  const bottom = area.y + area.h
+  const top = bottom - bandH
+  const g = ctx.createLinearGradient(0, top, 0, bottom)
+  g.addColorStop(0, "rgba(0,0,0,0)")
+  g.addColorStop(0.45, "rgba(0,0,0,0.75)")
+  g.addColorStop(1, "rgba(0,0,0,0.78)")
+  ctx.save()
+  roundRect(ctx, area.x, top, area.w, bandH, 36)
+  ctx.clip()
+  ctx.fillStyle = g
+  ctx.fillRect(area.x, top, area.w, bandH)
+  ctx.restore()
+  drawLines(ctx, lines, area.x + 36, bottom - 36 - lines.length * fit.lh, { size: fit.size, weight: 600, lh: fit.lh, color: "#ffffff" })
 }
 
 function cover(ctx, img, x, y, w, h) {

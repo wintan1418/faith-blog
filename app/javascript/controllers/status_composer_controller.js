@@ -12,7 +12,7 @@ const QUALITY = 0.85
 export default class extends Controller {
   static targets = [ "form", "kind", "card", "tab", "textPanel", "photoPanel", "preview", "text", "count",
                      "file", "photo", "dropEmpty", "photoNote", "caption", "audience", "community", "submit", "drop",
-                     "emojiButton", "emojiPop", "trackKey", "trackStart", "songUrl", "musicLabel", "musicClear", "musicSheet",
+                     "emojiButton", "emojiPop", "photoBackdrop", "captionPreview", "trackKey", "trackStart", "songUrl", "musicLabel", "musicClear", "musicSheet",
                      "musicTab", "musicPanel", "startBox", "startLabel", "startRange", "songInput", "songNote" ]
   static values = { kind: String, backgrounds: Object }
 
@@ -37,13 +37,14 @@ export default class extends Controller {
     this.captionTarget.disabled = !photo
     this.fileTarget.disabled = !photo
     this.tabTargets.forEach(tab => tab.setAttribute("aria-selected", String(tab.dataset.kind === kind)))
+    if (this.hasEmojiPopTarget) this.emojiPopTarget.hidden = true
   }
 
   typed() {
     const length = this.textTarget.value.length
     this.countTarget.textContent = `${length}/${this.textTarget.maxLength}`
     // Long statuses get smaller type so they still fit the card.
-    const size = length > 180 ? "s" : length > 90 ? "m" : "l"
+    const size = length > 450 ? "xxs" : length > 300 ? "xs" : length > 180 ? "s" : length > 90 ? "m" : "l"
     this.previewTarget.dataset.size = size
   }
 
@@ -109,6 +110,9 @@ export default class extends Controller {
     this.previewUrl = URL.createObjectURL(file)
     this.photoTarget.src = this.previewUrl
     this.photoTarget.hidden = false
+    this.photoBackdropTarget.src = this.previewUrl
+    this.photoBackdropTarget.hidden = false
+    this.captionTyped()
     this.dropEmptyTarget.hidden = true
     this.dropTarget.classList.add("has-photo")
   }
@@ -158,22 +162,29 @@ export default class extends Controller {
 
   toggleEmoji(event) {
     event.preventDefault()
-    const open = this.emojiPopTarget.hidden
-    if (open) {
+    const button = event.currentTarget
+    const field = button.dataset.field === "caption" ? this.captionTarget : this.textTarget
+    const opening = this.emojiPopTarget.hidden || this.emojiField !== field
+    if (opening) {
       const picker = materializeEmojiPicker(this.emojiPopTarget)
       if (picker && !picker.dataset.wired) {
         picker.dataset.wired = "1"
         picker.addEventListener("emoji-click", (e) => this.insertEmoji(e.detail.unicode))
       }
-      this.caret = [ this.textTarget.selectionStart, this.textTarget.selectionEnd ]
+      this.emojiField = field
+      this.caret = [ field.selectionStart ?? field.value.length, field.selectionEnd ?? field.value.length ]
+      // Under the field it's for, so it never hides behind the phone keyboard.
+      const anchor = field === this.captionTarget ? this.captionTarget.closest(".st-caption-row") : this.previewTarget
+      anchor.after(this.emojiPopTarget)
     }
-    this.emojiPopTarget.hidden = !open
-    this.emojiButtonTarget.setAttribute("aria-expanded", String(open))
+    this.emojiPopTarget.hidden = !opening
+    this.emojiButtonTargets.forEach(b => b.setAttribute("aria-expanded", String(opening && b === button)))
+    if (opening) this.emojiPopTarget.scrollIntoView({ block: "nearest", behavior: "smooth" })
   }
 
   insertEmoji(emoji) {
-    if (!emoji) return
-    const field = this.textTarget
+    const field = this.emojiField || this.textTarget
+    if (!emoji || field.disabled) return
     const [ start, end ] = this.caret || [ field.selectionStart ?? field.value.length, field.selectionEnd ?? field.value.length ]
     const next = field.value.slice(0, start) + emoji + field.value.slice(end)
     if (next.length > field.maxLength) return
@@ -181,7 +192,14 @@ export default class extends Controller {
     const at = start + emoji.length
     this.caret = [ at, at ]
     field.setSelectionRange(at, at)
-    this.typed()
+    if (field === this.textTarget) this.typed()
+    else this.captionTyped()
+  }
+
+  captionTyped() {
+    const text = this.captionTarget.value.trim()
+    this.captionPreviewTarget.textContent = text
+    this.captionPreviewTarget.hidden = !text || this.photoTarget.hidden
   }
 
   // ── Music ──

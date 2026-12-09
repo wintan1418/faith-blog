@@ -9,8 +9,8 @@ class Status < ApplicationRecord
   LIFETIME = 24.hours
   PURGE_AFTER = 7.days # expired statuses (and their photos) are deleted this long after expiring
   DAILY_LIMIT = 30
-  TEXT_MAX = 280
-  CAPTION_MAX = 500
+  TEXT_MAX = 700    # the same as WhatsApp
+  CAPTION_MAX = 700
   IMAGE_MAX_BYTES = 4.megabytes
 
   # Backgrounds for text statuses: [css background, text colour].
