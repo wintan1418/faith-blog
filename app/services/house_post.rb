@@ -13,13 +13,13 @@ module HousePost
     official.memberships.where(role: :owner, status: :active).first&.user || official.created_by
   end
 
-  def create!(html, tag:, featured: false)
+  def create!(html, tag:, featured: false, title: nil)
     official = page
     author = poster(official)
     return unless official && author
 
     Post.create!(user: author, page: official, kind: :breath, status: :published,
-                 content: html, tag_list: tag, featured: featured)
+                 content: html, tag_list: tag, featured: featured, title: title)
   end
 
   # Members who show on public boards: not staff, not house or test accounts.

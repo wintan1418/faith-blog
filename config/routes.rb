@@ -38,6 +38,9 @@ Rails.application.routes.draw do
   get "about", to: "pages#about"
   # Brethreign Tomorrow: the public tour of what we're building next.
   get "future", to: "future#show", as: :future
+  # Christmas 2026: carols on the way and the 12 Days of Christmas (Christmas2026). Remove after the season.
+  get  "christmas", to: "christmas#show", as: :christmas
+  post "christmas/status", to: "christmas#share_status", as: :christmas_status
   get "roadmap", to: redirect("/future", status: 301)
   get "give", to: "giving#show", as: :give
   get "donation", to: "giving#show", as: :donation # the same page; the header's Give button links here

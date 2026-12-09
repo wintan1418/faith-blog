@@ -1,0 +1,172 @@
+# Christmas 2026 on Brethreign: carols on the way (9–13 Dec), then the
+# 12 Days of Christmas counting down to Christmas Day (14–25 Dec).
+# Songs are official uploads only, linked and embedded from YouTube, never
+# hosted here. Each one was checked against YouTube's oEmbed endpoint on
+# 9 Dec 2026: `verified_author` is the channel that published it.
+# Verses are KJV. Remove this file, Christmas2026 and its views after the season.
+- date: 2026-12-09
+  phase: carols
+  title: "Bring what you have"
+  gift: "Carols on the way"
+  verse_ref: "Romans 12:1"
+  verse: "I beseech you therefore, brethren, by the mercies of God, that ye present your bodies a living sacrifice, holy, acceptable unto God, which is your reasonable service."
+  reflection: "The little drummer had no fine gift, only the one thing he could do, and it was enough. Bring Him what you have today."
+  song: { title: "Little Drummer Boy", artist: "Pentatonix", youtube_id: "qJ_MGWio-vc", url: "https://www.youtube.com/watch?v=qJ_MGWio-vc", verified_author: "Pentatonix" }
+
+- date: 2026-12-10
+  phase: carols
+  title: "Come, Emmanuel"
+  gift: "Carols on the way"
+  verse_ref: "Isaiah 7:14"
+  verse: "Therefore the Lord himself shall give you a sign; Behold, a virgin shall conceive, and bear a son, and shall call his name Immanuel."
+  reflection: "“O come, O come, Emmanuel”: an honest ache for God to come close. He came then, and He comes near now."
+  song: { title: "O Come, O Come, Emmanuel", artist: "Lauren Daigle", youtube_id: "fmjDX4fYDzo", url: "https://www.youtube.com/watch?v=fmjDX4fYDzo", verified_author: "Lauren Daigle" }
+
+- date: 2026-12-11
+  phase: carols
+  title: "A thrill of hope"
+  gift: "Carols on the way"
+  verse_ref: "Isaiah 9:2"
+  verse: "The people that walked in darkness have seen a great light: they that dwell in the land of the shadow of death, upon them hath the light shined."
+  reflection: "“Till He appeared and the soul felt its worth.” Jesus came so every soul, yours too, would know its worth to God."
+  song: { title: "O Holy Night", artist: "Céline Dion", youtube_id: "Vb_Pw2uZO0U", url: "https://www.youtube.com/watch?v=Vb_Pw2uZO0U", verified_author: "CelineDionVEVO" }
+
+- date: 2026-12-12
+  phase: carols
+  title: "Pondering it all"
+  gift: "Carols on the way"
+  verse_ref: "Luke 2:19"
+  verse: "But Mary kept all these things, and pondered them in her heart."
+  reflection: "Mary didn't rush to make sense of it all; she kept it and pondered it. Some of what God is doing in you is still unfolding."
+  song: { title: "Mary, Did You Know?", artist: "Pentatonix", youtube_id: "ifCWN5pJGIE", url: "https://www.youtube.com/watch?v=ifCWN5pJGIE", verified_author: "PentatonixVEVO" }
+
+- date: 2026-12-13
+  phase: carols
+  title: "Glory in the highest"
+  gift: "Carols on the way"
+  verse_ref: "Luke 2:13–14"
+  verse: "And suddenly there was with the angel a multitude of the heavenly host praising God, and saying, Glory to God in the highest, and on earth peace, good will toward men."
+  reflection: "Heaven couldn't keep quiet about Jesus. Tomorrow the 12 Days of Christmas begin: let's go in singing."
+  song: { title: "Hark! The Herald-Angels Sing", artist: "King's College Choir, Cambridge", youtube_id: "9Bwn0k0k8xI", url: "https://www.youtube.com/watch?v=9Bwn0k0k8xI", verified_author: "KingsCollegeChoir" }
+
+- date: 2026-12-14
+  phase: twelve
+  day: 12
+  title: "Hope"
+  gift: "hope"
+  alert: "🎄 The 12 Days of Christmas start today. Day 12: hope."
+  verse_ref: "Romans 15:13"
+  verse: "Now the God of hope fill you with all joy and peace in believing, that ye may abound in hope, through the power of the Holy Ghost."
+  reflection: "Hope isn't wishful thinking; it's poured in by the Holy Ghost. Receive it from the God of hope today."
+  song: { title: "Noel (Live)", artist: "Chris Tomlin ft. Lauren Daigle", youtube_id: "5Vwu-t7QRaE", url: "https://www.youtube.com/watch?v=5Vwu-t7QRaE", verified_author: "ChrisTomlinVEVO" }
+
+- date: 2026-12-15
+  phase: twelve
+  day: 11
+  title: "Peace"
+  gift: "peace"
+  verse_ref: "John 14:27"
+  verse: "Peace I leave with you, my peace I give unto you: not as the world giveth, give I unto you. Let not your heart be troubled, neither let it be afraid."
+  reflection: "December is loud. Jesus doesn't promise a quiet season; He gives His own peace in the middle of it."
+  song: { title: "Silent Night (Live)", artist: "Pentatonix", youtube_id: "sme8N2pzRx8", url: "https://www.youtube.com/watch?v=sme8N2pzRx8", verified_author: "PentatonixVEVO" }
+
+- date: 2026-12-16
+  phase: twelve
+  day: 10
+  title: "Joy"
+  gift: "joy"
+  verse_ref: "Luke 2:10"
+  verse: "And the angel said unto them, Fear not: for, behold, I bring you good tidings of great joy, which shall be to all people."
+  reflection: "The first Christmas news went to shepherds on a night shift. Great joy for all people, including you."
+  song: { title: "Go Tell It On The Mountain", artist: "Kirk Franklin", youtube_id: "W0xHko42gHY", url: "https://www.youtube.com/watch?v=W0xHko42gHY", verified_author: "Kirk Franklin - Topic" }
+
+- date: 2026-12-17
+  phase: twelve
+  day: 9
+  title: "Light"
+  gift: "light"
+  verse_ref: "John 8:12"
+  verse: "Then spake Jesus again unto them, saying, I am the light of the world: he that followeth me shall not walk in darkness, but shall have the light of life."
+  reflection: "Every light this season points to the Light who came into a dark world. Walk close to Him."
+  song: { title: "Light Of The World", artist: "Lauren Daigle", youtube_id: "_cLhaZIBSpo", url: "https://www.youtube.com/watch?v=_cLhaZIBSpo", verified_author: "LaurenDaigleVEVO" }
+
+- date: 2026-12-18
+  phase: twelve
+  day: 8
+  title: "Rest"
+  gift: "rest"
+  verse_ref: "Matthew 11:28"
+  verse: "Come unto me, all ye that labour and are heavy laden, and I will give you rest."
+  reflection: "Rest isn't something you earn after finishing everything. It's an invitation to come to Him now."
+  song: { title: "What Child Is This (Live)", artist: "Andrea Bocelli", youtube_id: "EbvwwwTqeRo", url: "https://www.youtube.com/watch?v=EbvwwwTqeRo", verified_author: "AndreaBocelliVEVO" }
+
+- date: 2026-12-19
+  phase: twelve
+  day: 7
+  title: "A new song"
+  gift: "a new song"
+  verse_ref: "Psalm 40:3"
+  verse: "And he hath put a new song in my mouth, even praise unto our God: many shall see it, and fear, and shall trust in the LORD."
+  reflection: "The angels sang Gloria over a feed trough. God can put a new song of praise in your mouth too."
+  song: { title: "Angels We Have Heard on High", artist: "Pentatonix", youtube_id: "VAMzAIH12yc", url: "https://www.youtube.com/watch?v=VAMzAIH12yc", verified_author: "PentatonixVEVO" }
+
+- date: 2026-12-20
+  phase: twelve
+  day: 6
+  title: "Forgiveness"
+  gift: "forgiveness"
+  verse_ref: "Ephesians 4:32"
+  verse: "And be ye kind one to another, tenderhearted, forgiving one another, even as God for Christ's sake hath forgiven you."
+  reflection: "We forgive because we've been forgiven first. The cradle leads to the cross, where our debt was cancelled."
+  song: { title: "O Come Let Us Adore Him", artist: "Maverick City Music ft. Chandler Moore & Jekalyn Carr", youtube_id: "k7EU7EvhYGc", url: "https://www.youtube.com/watch?v=k7EU7EvhYGc", verified_author: "TRIBL" }
+
+- date: 2026-12-21
+  phase: twelve
+  day: 5
+  title: "Family"
+  gift: "family"
+  verse_ref: "Psalm 68:6"
+  verse: "God setteth the solitary in families."
+  reflection: "Some have a full house this Christmas, some feel alone. Through Jesus, nobody has to spend it without family."
+  song: { title: "O Come All Ye Faithful (Bless The Lord)", artist: "The Spirituals Choir", youtube_id: "pGgsEG1tKYw", url: "https://www.youtube.com/watch?v=pGgsEG1tKYw", verified_author: "The Spirituals Choir" }
+
+- date: 2026-12-22
+  phase: twelve
+  day: 4
+  title: "Provision"
+  gift: "provision"
+  verse_ref: "Philippians 4:19"
+  verse: "But my God shall supply all your need according to his riches in glory by Christ Jesus."
+  reflection: "The God who provided a stable when the inn was full will supply every need, from riches that never run out."
+  song: { title: "Heavenly Hosts", artist: "for KING + COUNTRY", youtube_id: "Xx2xHa-A0KQ", url: "https://www.youtube.com/watch?v=Xx2xHa-A0KQ", verified_author: "for KING + COUNTRY" }
+
+- date: 2026-12-23
+  phase: twelve
+  day: 3
+  title: "Courage"
+  gift: "courage"
+  verse_ref: "Joshua 1:9"
+  verse: "Have not I commanded thee? Be strong and of a good courage; be not afraid, neither be thou dismayed: for the LORD thy God is with thee whithersoever thou goest."
+  reflection: "Mary said yes, Joseph stayed, the wise men travelled far: ordinary people made brave because God was with them."
+  song: { title: "Born Is The King (It's Christmas)", artist: "Hillsong Worship", youtube_id: "Qf6OoAZbAQg", url: "https://www.youtube.com/watch?v=Qf6OoAZbAQg", verified_author: "Hillsong Worship" }
+
+- date: 2026-12-24
+  phase: twelve
+  day: 2
+  title: "His presence"
+  gift: "His presence"
+  verse_ref: "Matthew 1:23"
+  verse: "Behold, a virgin shall be with child, and shall bring forth a son, and they shall call his name Emmanuel, which being interpreted is, God with us."
+  reflection: "Emmanuel: God with us, here in the mess and the joy. Before the gifts tonight, spend a moment simply with Him."
+  song: { title: "Once in Royal David's City", artist: "King's College Choir, Cambridge", youtube_id: "PtiCLJvyePw", url: "https://www.youtube.com/watch?v=PtiCLJvyePw", verified_author: "KingsCollegeChoir" }
+
+- date: 2026-12-25
+  phase: twelve
+  day: 1
+  title: "A Saviour"
+  gift: "a Saviour"
+  alert: "🎄 Merry Christmas from Brethreign! Unto you is born a Saviour."
+  verse_ref: "Luke 2:11"
+  verse: "For unto you is born this day in the city of David a Saviour, which is Christ the Lord."
+  reflection: "Hope, peace, joy, light, rest, a new song, forgiveness, family, provision, courage and His presence, all wrapped up in a Child. Merry Christmas, brethren."
+  song: { title: "Joy to the World", artist: "Whitney Houston", youtube_id: "l1zHFT4zsa8", url: "https://www.youtube.com/watch?v=l1zHFT4zsa8", verified_author: "whitneyhoustonVEVO" }

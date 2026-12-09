@@ -16,6 +16,10 @@ application.register("admin-trailer", AdminTrailerController)
 import AdventShareController from "./advent_share_controller"
 application.register("advent-share", AdventShareController)
 
+// Christmas 2026 countdown (/christmas). Remove after the season.
+import ChristmasController from "./christmas_controller"
+application.register("christmas", ChristmasController)
+
 import AroundHelloController from "./around_hello_controller"
 application.register("around-hello", AroundHelloController)
 

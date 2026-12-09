@@ -1,0 +1,227 @@
+/* Christmas 2026 (/christmas and the feed's "Happening now" item): evergreen,
+   red and gold, a little snow. Remove after the season with Christmas2026. */
+
+.xm-page {
+  --xm-green: #0b2a1e;
+  --xm-pine: #0d6a4b;
+  --xm-red: #b3122e;
+  --xm-gold: #d4af59;
+  --xm-cream: #fffaf0;
+  position: relative;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 1.25rem max(16px, env(safe-area-inset-right, 0px)) 3rem max(16px, env(safe-area-inset-left, 0px));
+  overflow: hidden;
+}
+
+/* Snow: a light drift behind everything, still for reduced motion. */
+.xm-snow { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
+.xm-snow i {
+  position: absolute;
+  top: -12px;
+  left: calc((var(--i) * 5.7%) + 1%);
+  width: calc(4px + (var(--i) * 0.17px));
+  height: calc(4px + (var(--i) * 0.17px));
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--xm-gold) 35%, #fff);
+  opacity: 0.55;
+  animation: xm-fall calc(9s + (var(--i) * 0.6s)) linear infinite;
+  animation-delay: calc(var(--i) * -0.9s);
+}
+@keyframes xm-fall {
+  to { transform: translate3d(calc(14px - (var(--i) * 1.4px)), 110vh, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .xm-snow i { animation: none; top: calc(var(--i) * 5%); }
+}
+.xm-page > *:not(.xm-snow) { position: relative; z-index: 1; }
+
+.xm-head { text-align: center; padding: 0.75rem 0 1.25rem; }
+html body .xm-head .xm-kicker {
+  display: inline-block;
+  margin: 0 0 0.6rem;
+  padding: 0.35rem 0.9rem;
+  border-radius: 999px;
+  background: var(--xm-red);
+  color: #fff !important;
+  font-weight: 800;
+  font-size: 0.85rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+html .xm-head h1 {
+  margin: 0;
+  font-family: var(--fc-serif) !important;
+  font-weight: 800;
+  font-size: clamp(2rem, 7vw, 3rem);
+  line-height: 1.05;
+  color: var(--fc-ink) !important;
+  text-wrap: balance;
+}
+.xm-head h1 em { font-style: italic; font-weight: 600; color: var(--xm-pine); }
+html.theme-dark .xm-head h1 em { color: #3cdb9d; }
+html body .xm-head .xm-lede { margin: 0.7rem auto 0; max-width: 34rem; color: var(--fc-muted); font-size: 1rem; line-height: 1.5; }
+
+/* The 17 days as little boxes: past ones open, today glowing, later ones wrapped. */
+.xm-days {
+  list-style: none;
+  margin: 0 0 1.25rem;
+  padding: 0.25rem 0 0.5rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(56px, 1fr));
+  gap: 0.5rem;
+}
+html body a.xm-day, html body a.xm-day:visited, .xm-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  aspect-ratio: 1;
+  border-radius: 14px;
+  text-decoration: none;
+  border: 1.5px solid var(--fc-line, #e3dbc8);
+  background: var(--fc-surface, #fffdf7);
+  color: var(--fc-ink);
+}
+.xm-day-num { font-family: var(--fc-serif); font-weight: 800; font-size: 1.25rem; line-height: 1; }
+.xm-day-date { font-size: 0.62rem; font-weight: 700; color: var(--fc-muted); white-space: nowrap; }
+.xm-day.is-twelve.is-open { border-color: color-mix(in srgb, var(--xm-red) 40%, transparent); }
+.xm-day.is-twelve .xm-day-num { color: var(--xm-red); }
+html.theme-dark .xm-day.is-twelve .xm-day-num { color: #ff8a9a; }
+.xm-day.is-carol .xm-day-num { color: var(--xm-pine); }
+html.theme-dark .xm-day.is-carol .xm-day-num { color: #3cdb9d; }
+html body a.xm-day.is-current {
+  background: linear-gradient(160deg, #134a35, var(--xm-green));
+  border-color: var(--xm-gold);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--xm-gold) 35%, transparent), 0 8px 22px rgba(11, 42, 30, 0.3);
+}
+html body a.xm-day.is-current .xm-day-num { color: var(--xm-gold); }
+html body a.xm-day.is-current .xm-day-date { color: #f5f1e6; }
+.xm-day.is-locked { opacity: 0.62; border-style: dashed; }
+.xm-day.is-locked .xm-day-num { font-size: 1.1rem; }
+
+/* Today's card */
+.xm-card {
+  background: var(--fc-surface, #fffdf7);
+  border: 1px solid var(--fc-line, #e3dbc8);
+  border-radius: 24px;
+  padding: 1.25rem;
+  box-shadow: 0 18px 40px rgba(11, 42, 30, 0.12);
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+html body .xm-card .xm-card-kicker { margin: 0; font-size: 0.78rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--xm-red) !important; }
+html.theme-dark body .xm-card .xm-card-kicker { color: #ff8a9a !important; }
+html body .xm-card .xm-lead { margin: 0; font-family: var(--fc-serif) !important; font-style: italic !important; font-size: 1.15rem; color: var(--fc-muted) !important; }
+html body .xm-card .xm-gift {
+  margin: -0.3rem 0 0;
+  font-family: var(--fc-serif) !important;
+  font-weight: 800 !important;
+  font-size: clamp(2.2rem, 9vw, 3.4rem) !important;
+  line-height: 1.02 !important;
+  color: var(--xm-red) !important;
+  text-wrap: balance;
+}
+html body .xm-card .xm-gift.is-carol { font-size: clamp(1.7rem, 6.5vw, 2.4rem) !important; color: var(--fc-ink) !important; }
+html.theme-dark body .xm-card .xm-gift { color: #ff8a9a !important; }
+html.theme-dark body .xm-card .xm-gift.is-carol { color: var(--fc-ink) !important; }
+
+/* The song: the star of the card. */
+.xm-song { border-radius: 18px; overflow: hidden; background: var(--xm-green); color: #f5f1e6; }
+.xm-player { position: relative; aspect-ratio: 16 / 9; background: #06110c; }
+.xm-play {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  background-size: cover;
+  background-position: center;
+  display: grid;
+  place-items: center;
+}
+.xm-play-btn {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--xm-red);
+  color: #fff;
+  box-shadow: 0 0 0 8px rgba(179, 18, 46, 0.28), 0 10px 30px rgba(0, 0, 0, 0.45);
+  transition: transform 0.2s ease;
+}
+.xm-play:hover .xm-play-btn, .xm-play:focus-visible .xm-play-btn { transform: scale(1.07); }
+.xm-song-tag {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  background: rgba(6, 17, 12, 0.7);
+  color: var(--xm-gold);
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+.xm-frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.xm-song-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.85rem 1rem;
+}
+.xm-song-meta > div { display: flex; flex-direction: column; min-width: 0; }
+html .xm-song-meta strong { color: #fffdf7; font-size: 1.05rem; line-height: 1.25; }
+html .xm-song-meta span { color: #c6dccf; font-size: 0.88rem; }
+html body a.xm-yt, html body a.xm-yt:visited {
+  flex: none;
+  padding: 0.45rem 0.8rem;
+  border-radius: 999px;
+  border: 1.5px solid rgba(212, 175, 89, 0.6);
+  color: var(--xm-gold);
+  font-size: 0.8rem;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.xm-verse { margin: 0; padding: 0.25rem 0 0.25rem 1rem; border-left: 4px solid var(--xm-gold); }
+html .xm-verse p { margin: 0; font-family: var(--fc-serif); font-style: italic; font-size: 1.12rem; line-height: 1.5; color: var(--fc-ink); }
+.xm-verse cite { display: block; margin-top: 0.35rem; font-style: normal; font-weight: 800; font-size: 0.82rem; color: var(--xm-pine); }
+html.theme-dark .xm-verse cite { color: #3cdb9d; }
+html body .xm-card .xm-reflection { margin: 0; color: var(--fc-muted); font-size: 1rem; line-height: 1.55; }
+
+/* Sharing, made prominent. */
+.xm-share { display: flex; flex-direction: column; gap: 0.6rem; padding-top: 0.35rem; }
+.xm-share form { margin: 0; }
+html body .xm-btn, html body a.xm-btn, html body a.xm-btn:visited {
+  width: 100%;
+  min-height: 52px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 16px;
+  font-weight: 800;
+  font-size: 1rem;
+  text-decoration: none;
+  cursor: pointer;
+  border: 1.5px solid transparent;
+}
+html body .xm-btn.is-status { background: linear-gradient(135deg, var(--xm-red), #8f0f26); color: #fff; box-shadow: 0 10px 22px rgba(179, 18, 46, 0.28); }
+html body .xm-btn.is-picture { background: var(--xm-pine); color: #fff; }
+html body .xm-btn.is-ghost { background: transparent; color: var(--fc-ink); border-color: var(--fc-line-strong, #d6ccb6); }
+.xm-status { min-height: 1.2em; margin: 0; text-align: center; font-size: 0.85rem; font-weight: 700; color: var(--xm-pine); }
+.xm-foot { margin: 1.25rem 0 0; text-align: center; color: var(--fc-muted); font-size: 0.82rem; }
+
+@media (min-width: 720px) {
+  .xm-card { padding: 1.75rem; }
+  .xm-days { grid-template-columns: repeat(9, minmax(0, 1fr)); }
+}
+
+/* The feed's "Happening now" item. */
+.hn-item.is-christmas { --hn-ring: conic-gradient(#b3122e, #d4af59, #0d6a4b, #b3122e); --hn-face: #0b2a1e; --hn-ink: #d4af59; }
+.hn-item.is-christmas .hn-num { font-family: var(--fc-serif); }
