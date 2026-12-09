@@ -43,9 +43,25 @@ module Christmas2026
 
     def kicker
       return "Carols on the way · #{date.strftime('%-d %b')}" if carols?
-      return "Christmas Day" if christmas?
+      return "Day 1 of 12 · Christmas Day" if christmas?
 
-      "Day #{number} of 12 · #{days_to_christmas} days to Christmas"
+      "Day #{number} of 12"
+    end
+
+    # The big badge at the top of /christmas. Carols count down the days to
+    # Christmas; the 12 Days show their own count, so the two never disagree.
+    def badge
+      return "#{days_to_christmas} days to Christmas" if carols?
+      return "Day 1 · Christmas Day 🎄" if christmas?
+
+      "12 Days of Christmas · Day #{number}"
+    end
+
+    def card_kicker
+      return "Carols on the way · #{date.strftime('%-d December')}" if carols?
+      return "Day 1 · Christmas Day" if christmas?
+
+      "12 Days of Christmas · Day #{number}"
     end
 
     def post_title
