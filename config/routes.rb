@@ -100,6 +100,9 @@ Rails.application.routes.draw do
   post "c/:code", to: "communities#join", constraints: { code: /[A-Za-z0-9]+/ }
   # Admin → Outreach emails: the tracked start link and the opt-out.
   get  "start/:token", to: "outreach_starts#show", as: :outreach_start
+  # A prepared page's private claim link (Admin → Outreach → Prepare a page).
+  get  "claim/:token", to: "page_claims#show", as: :page_claim, constraints: { token: /[A-Za-z0-9_-]{16,64}/ }
+  post "claim/:token", to: "page_claims#create", constraints: { token: /[A-Za-z0-9_-]{16,64}/ }
   get  "outreach/opt-out/:token", to: "outreach_opt_outs#show", as: :outreach_opt_out
   post "outreach/opt-out/:token", to: "outreach_opt_outs#create"
   resources :communities, param: :slug, only: [ :index, :show, :create, :destroy ] do
@@ -201,6 +204,8 @@ Rails.application.routes.draw do
     delete "team/:id", to: "page_memberships#destroy"
     post "team/:id/accept", to: "page_memberships#accept", as: :accept_org_page_invite
     post "transfer", to: "page_memberships#transfer", as: :transfer_org_page
+    post "drafts/:id/publish", to: "page_drafts#publish", as: :publish_org_page_draft
+    delete "drafts/:id", to: "page_drafts#destroy", as: :org_page_draft
   end
 
   # Likes (polymorphic)
@@ -467,6 +472,12 @@ Rails.application.routes.draw do
   # Admin namespace
   namespace :admin do
     root to: "dashboard#index"
+    resources :prepared_pages, path: "outreach/pages", param: :handle, only: %i[new create show] do
+      member do
+        post :revoke
+        post :new_link, path: "link"
+      end
+    end
     resources :outreach_invites, path: "outreach" do
       post :send_now, on: :member
       post :create_link, on: :collection, path: "links"

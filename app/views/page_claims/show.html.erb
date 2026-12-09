@@ -1,0 +1,66 @@
+<% first = @claim.leader_first_name %>
+<% content_for(:title) { "#{@page.name}'s page is ready - Brethreign" } %>
+<% content_for(:head) do %><meta name="robots" content="noindex, nofollow"><% end %>
+
+<div class="pc-shell" data-testid="page-claim">
+  <div class="pc-inner">
+    <% if @claim.usable? %>
+      <p class="pc-kicker"><%= render_icon("badgecheck", classes: "h-4 w-4") %> Prepared for you by Brethreign</p>
+      <h1 class="pc-title"><%= first ? "#{first}, " : "" %><span><%= @page.name %></span>'s page is ready for you</h1>
+      <p class="pc-lede">We set it up from your public details so you don't have to start from scratch. Claim it, then change anything you like.</p>
+    <% elsif @claim.claimed? %>
+      <p class="pc-kicker">Already claimed</p>
+      <h1 class="pc-title"><span><%= @page.name %></span> has been claimed</h1>
+      <p class="pc-lede"><%= link_to "Visit the page", org_page_path(@page), class: "pc-link" %> to follow along.</p>
+    <% else %>
+      <p class="pc-kicker">This link can't be used</p>
+      <h1 class="pc-title"><%= @claim.problem %></h1>
+      <p class="pc-lede">Reply to the person who sent it, or write to <b>social@brethreign.com</b>, and we'll send a fresh one.</p>
+    <% end %>
+
+    <% if @claim.usable? %>
+      <article class="pc-card" aria-label="Preview of <%= @page.name %>">
+        <div class="pc-cover">
+          <% if @page.cover.attached? %><%= image_tag page_cover_src(@page, width: 1200), alt: "" %><% end %>
+        </div>
+        <div class="pc-card-body">
+          <%= page_logo(@page, classes: "pc-logo", px: 192) %>
+          <h2 class="pc-name"><%= @page.name %></h2>
+          <p class="pc-sub"><%= render_icon(@page.category_icon, classes: "h-4 w-4") %><%= @page.category_label %><% if @page.location.present? %> · <%= @page.location %><% end %></p>
+          <% if @page.tagline.present? %><p class="pc-tagline"><%= @page.tagline %></p><% end %>
+          <% if @page.about.present? %><p class="pc-about"><%= @page.about.truncate(320) %></p><% end %>
+          <% links = [ (["Website", @page.website] if @page.website.present?) ].compact + @page.socials.map { |k, url| [ Page::SOCIAL_NETWORKS[k], url ] } %>
+          <% if links.any? %>
+            <ul class="pc-links">
+              <% links.each do |label, url| %><li><%= render_icon("link", classes: "h-3.5 w-3.5") %><%= label %></li><% end %>
+            </ul>
+          <% end %>
+          <% drafts = @page.waiting_drafts.count %>
+          <% if drafts.positive? %>
+            <p class="pc-draft"><%= render_icon("sparkles", classes: "h-4 w-4") %><%= drafts == 1 ? "Your first post is written and waiting" : "#{drafts} posts are written and waiting" %>. Nothing goes out until you publish.</p>
+          <% end %>
+        </div>
+      </article>
+
+      <ul class="pc-points">
+        <li><span>✓</span>You become the page's owner</li>
+        <li><span>✓</span>Posts go out in <%= @page.name %>'s name</li>
+        <li><span>✓</span>People in many countries can follow along</li>
+        <li><span>✓</span>Free, and you can edit everything</li>
+      </ul>
+
+      <div class="pc-cta">
+        <% if @preparer_viewing %>
+          <p class="pc-note">You prepared this page. Send this link to <%= @claim.leader_name.presence || "its leader" %> to claim it.</p>
+        <% elsif user_signed_in? %>
+          <%= button_to "Claim your page", page_claim_path(token: @claim.token), class: "pc-btn is-primary", form: { data: { turbo: false } }, data: { testid: "page-claim-button" } %>
+          <p class="pc-note">Signed in as @<%= current_user.username %>. You'll be the owner of <%= @page.name %>.</p>
+        <% else %>
+          <%= link_to "Sign up free and claim it", new_user_registration_path, class: "pc-btn is-primary", data: { testid: "page-claim-signup" } %>
+          <%= link_to "I already have an account", new_user_session_path, class: "pc-btn is-ghost" %>
+          <p class="pc-note">Takes a minute. You'll come straight back here to claim it.</p>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+</div>

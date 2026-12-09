@@ -5,6 +5,7 @@ class ApplicationController < ActionController::Base
   include FriendlyRateLimits
   include PendingSeriesFollow
   include PendingCommunityInvite
+  include PendingPageClaim
 
   before_action :check_device_session
   before_action :set_current_viewer

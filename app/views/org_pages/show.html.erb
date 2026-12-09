@@ -6,6 +6,9 @@
 <% content_for(:og_description) { description } %>
 <% content_for(:og_url) { org_page_url(@page) } %>
 <% content_for(:canonical) { org_page_url(@page) } %>
+<% unless @page.active? %>
+  <% content_for(:head) do %><meta name="robots" content="noindex, nofollow"><% end %>
+<% end %>
 <% if @page.active? %>
   <% og_version = (PageOgCard.new(@page).version rescue nil) %>
   <% if og_version %>
@@ -38,6 +41,27 @@
         <%= button_to "Decline", org_page_team_member_path(@page, @invite), method: :delete, class: "pg-btn" %>
       </div>
     </div>
+  <% end %>
+  <% if @page.prepared? %>
+    <div class="pg-banner is-warn" role="status" data-testid="page-prepared-banner">
+      <%= render_icon("shield", classes: "pg-banner-icon") %>
+      <p>Prepared for its leader and hidden until they claim it. Only staff can see it. <%= link_to "Claim link and status", admin_prepared_page_path(@page) if current_user&.super_admin? %></p>
+    </div>
+  <% end %>
+  <% if @page.active? && @page.manager?(current_user) && (drafts = @page.waiting_drafts.to_a).any? %>
+    <section class="pg-drafts" data-testid="page-drafts">
+      <h2><%= flash[:page_claimed] ? "Welcome! " : "" %><%= drafts.size == 1 ? "Your first post is ready: publish it?" : "#{drafts.size} posts are ready to publish" %></h2>
+      <% drafts.each do |draft| %>
+        <div class="pg-draft">
+          <p><%= draft.content.to_plain_text.truncate(280) %></p>
+          <div class="pg-draft-actions">
+            <%= button_to "Publish as #{@page.name}", publish_org_page_draft_path(@page, draft), class: "pg-btn is-primary", data: { testid: "page-draft-publish" } %>
+            <%= link_to "Edit first", edit_post_path(draft), class: "pg-btn" %>
+            <%= button_to "Discard", org_page_draft_path(@page, draft), method: :delete, class: "pg-btn", form: { data: { turbo_confirm: "Discard this draft?" } } %>
+          </div>
+        </div>
+      <% end %>
+    </section>
   <% end %>
   <% if @page.suspended? %>
     <div class="pg-banner is-warn" role="status">

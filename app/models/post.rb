@@ -132,6 +132,7 @@ class Post < ApplicationRecord
   validates :slug, presence: true, uniqueness: true
   validate :max_images_count
   validate :series_belongs_to_author
+  validate :page_is_live_to_publish
   validate :page_post_allowed, if: -> { page_id.present? && (new_record? || will_save_change_to_page_id?) }
   validate :page_post_not_anonymous, if: -> { page_id.present? }
   before_save :place_in_series, if: :will_save_change_to_series_id?
@@ -514,6 +515,14 @@ class Post < ApplicationRecord
 
   # Only the author's own series, and never for an anonymous breath (the
   # series page carries the author's name).
+  # A prepared page (not yet claimed by its leader) can't speak: its posts
+  # stay drafts until the owner publishes them.
+  def page_is_live_to_publish
+    return unless page&.prepared? && (published? || scheduled?)
+
+    errors.add(:base, "This page hasn't been claimed yet, so it can't publish. Its posts wait as drafts.")
+  end
+
   def series_belongs_to_author
     return if series_id.blank?
 
@@ -534,7 +543,9 @@ class Post < ApplicationRecord
   end
 
   def page_post_allowed
-    if page.nil? || !page.active?
+    if page&.prepared? && draft?
+      errors.add(:base, "You can only post as a page you help run") unless page.editor?(user)
+    elsif page.nil? || !page.active?
       errors.add(:page, "isn't available")
     elsif !page.editor?(user)
       errors.add(:base, "You can only post as a page you help run")

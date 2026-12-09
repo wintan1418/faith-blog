@@ -11,6 +11,35 @@
   <%= link_to "+ New email invitation", new_admin_outreach_invite_path, class: "fc-btn fc-btn-primary" %>
 </div>
 
+<% if current_user.super_admin? %>
+  <section class="mb-8" data-testid="prepared-pages">
+    <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h2 class="text-base font-extrabold">Prepared pages</h2>
+        <p class="text-sm text-[var(--fc-muted)]">Set a page up for a leader, then send them a private link to claim it.</p>
+      </div>
+      <%= link_to "+ Prepare a page", new_admin_prepared_page_path, class: "fc-btn fc-btn-primary" %>
+    </div>
+    <% claims = PageClaim.includes(:page, :claimed_by).recent.limit(100).to_a.uniq(&:page_id) %>
+    <% if claims.any? %>
+      <ul class="fc-cms-list">
+        <% claims.each do |claim| %>
+          <li class="fc-cms-row">
+            <div class="fc-cms-body" style="min-width: 0;">
+              <p class="fc-cms-text" style="overflow-wrap: anywhere;"><strong><%= claim.page.name %></strong><% if claim.leader_name.present? %> · <%= claim.leader_name %><% end %></p>
+              <p class="fc-cms-meta">@<%= claim.page.handle %> · prepared <%= claim.created_at.strftime("%b %-d") %></p>
+            </div>
+            <div class="fc-cms-actions">
+              <span class="fc-cms-status<%= ' is-on' if claim.claimed? %>"><%= claim.state_label %></span>
+              <%= link_to "Open", admin_prepared_page_path(claim.page), class: "fc-btn" %>
+            </div>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
+  </section>
+<% end %>
+
 <% if @invites.any? %>
   <ul class="fc-cms-list">
     <% @invites.each do |invite| %>

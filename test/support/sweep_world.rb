@@ -123,6 +123,15 @@ module SweepWorld
     @page_post = Post.create!(user: @member, page: @org_page, content: "News from the chapel.", status: :published,
                               moderation_status: :approved)
     PageFollow.create!(page: @org_page, user: @admin)
+    # A page Brethreign prepared for its leader (hidden until claimed), with a
+    # waiting draft and its claim link.
+    prep = PagePreparation.new(prepared_by: @admin, leader_name: "Sweep Leader",
+                               page_attrs: { name: "Sweep Ministry", handle: "sweepministry", category: "ministry" },
+                               drafts: [ { text: "A first post waiting for its leader." } ])
+    prep.save || raise(prep.page.errors.full_messages.to_sentence)
+    @prepared_page = prep.page
+    @page_claim = prep.claim
+    @prepared_draft = @prepared_page.waiting_drafts.first
     Notification.create!(user: @other, actor: @member, notifiable: @page_invite, notification_type: :page_invite)
     Notification.create!(user: @member, notifiable: @org_page, notification_type: :page_verified)
     Notification.create!(user: @member, actor: @other, notifiable: @member, notification_type: :birthday)
@@ -195,6 +204,9 @@ module SweepWorld
     in [ "org_pages" | "page_follows" | "page_memberships" | "page_og_images" | "admin/pages", "handle" ] then @org_page.handle
     in [ "page_og_images", "format" ] then "jpg"
     in [ "page_memberships", "id" ] then @page_invite.id
+    in [ "page_claims", "token" ] then @page_claim.token
+    in [ "admin/prepared_pages" | "page_drafts", "handle" ] then @prepared_page.handle
+    in [ "page_drafts", "id" ] then @prepared_draft.slug
     in [ "admin/users", "id" ] then @member.id
     in [ "admin/rooms", "id" ] then @room.to_param
     in [ "admin/posts", "id" ] then @post.to_param
