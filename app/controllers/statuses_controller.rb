@@ -5,6 +5,10 @@
 # the viewer). Every action checks Status.visible_to, so a direct link or a
 # hand-made request never reaches a status its audience doesn't include.
 class StatusesController < ApplicationController
+  # Songs play through YouTube's own player (privacy-enhanced domain only).
+  content_security_policy only: :show do |policy|
+    policy.frame_src :self, "https://www.youtube-nocookie.com"
+  end
   before_action :authenticate_user!
   before_action :set_status, only: %i[view react reply report viewers destroy]
 
@@ -154,7 +158,7 @@ class StatusesController < ApplicationController
   end
 
   def status_params
-    permitted = params.require(:status).permit(:kind, :body, :background, :font, :card, :audience, :community_id, :soundtrack_key, :soundtrack_start, :song_url)
+    permitted = params.require(:status).permit(:kind, :body, :background, :font, :card, :audience, :community_id, :soundtrack_key, :soundtrack_start, :song_url, :song_start)
     permitted[:card] = permitted[:card].presence
     permitted[:community_id] = nil unless permitted[:audience] == "community"
     permitted
@@ -238,7 +242,8 @@ class StatusesController < ApplicationController
               reactionsCount: (s.reactions_count if mine),
               track: s.soundtrack&.as_json, trackStart: s.soundtrack_start.to_i,
               shared: (StatusShare.card(s.shareable, viewer: current_user, helpers: helpers, url_helpers: self) if s.kind_shared? && s.shareable),
-              song: (s.song_url.present? ? { url: s.song_url, title: s.song_title, artist: s.song_artist, service: SongLink::LABELS[s.song_service] } : nil)
+              song: (s.song_url.present? ? { url: s.song_url, title: s.song_title, artist: s.song_artist, service: SongLink::LABELS[s.song_service],
+                                             youtubeId: s.song_youtube_id, start: s.song_start.to_i } : nil)
             }
           end
         )

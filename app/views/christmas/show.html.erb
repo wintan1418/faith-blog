@@ -87,7 +87,7 @@
 
     <div class="xm-share" aria-label="Share today's card">
       <% if user_signed_in? && !@preview && day == @current %>
-        <%= button_to christmas_status_path, class: "xm-btn is-status", form: { "data-turbo": "false" }, data: { testid: "christmas-share-status" } do %>
+        <%= button_to christmas_status_path, class: "xm-btn is-status", form: { "data-turbo": "false", "data-action": "submit->christmas#shareStatus" }, data: { testid: "christmas-share-status" } do %>
           <%= render_icon("sparkles", classes: "h-5 w-5") %> Share to my Status
         <% end %>
       <% elsif !user_signed_in? %>

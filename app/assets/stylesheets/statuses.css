@@ -1044,3 +1044,83 @@ html .st-av.st-av-initial, html .st-v-av.is-initial {
   background: var(--fc-avatar-bg, #0d6a4b);
   color: var(--fc-avatar-fg, #fff);
 }
+
+/* ── Song statuses: YouTube's own player as a visible tile (≥ 200×200) ── */
+.st-v-yt {
+  position: absolute;
+  z-index: 3;
+  top: calc(env(safe-area-inset-top, 0px) + 66px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(calc(100% - 24px), 380px);
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem;
+  border-radius: 1.2rem;
+  background: rgba(7, 18, 13, 0.62);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+}
+.st-v-yt-frame {
+  position: relative;
+  flex: none;
+  width: 200px;
+  height: 200px;
+  border-radius: 0.9rem;
+  overflow: hidden;
+  background: #000;
+}
+.st-v-yt-frame iframe, .st-v-yt-player { width: 100%; height: 100%; border: 0; display: block; }
+.st-v-yt-sound {
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 36px;
+  padding: 0 0.85rem;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.95);
+  color: #07120d;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+}
+.st-v-yt-sound[hidden] { display: none; }
+.st-v-yt-meta { min-width: 0; display: flex; flex-direction: column; gap: 0.2rem; line-height: 1.25; }
+.st-v-yt-meta strong { font-size: 0.95rem; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+.st-v-yt-meta span { font-size: 0.8rem; opacity: 0.8; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.st-v-yt-link { font-size: 0.75rem; font-weight: 800; color: #3cdb9d; text-decoration: none; margin-top: 0.2rem; }
+html .st-viewer .st-v-yt-meta strong, html .st-viewer .st-v-yt-meta span { color: #fff !important; }
+html .st-viewer .st-v-yt-link { color: #3cdb9d !important; }
+html .st-viewer .st-v-yt-sound, html .st-viewer .st-v-yt-sound span { color: #07120d !important; }
+.st-v-yt-fallback {
+  position: absolute;
+  z-index: 3;
+  top: calc(env(safe-area-inset-top, 0px) + 66px);
+  left: 1rem;
+  right: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: 1rem;
+  background: rgba(255, 255, 255, 0.94);
+  text-decoration: none;
+}
+html .st-viewer .st-v-yt-fallback, html .st-viewer .st-v-yt-fallback strong, html .st-viewer .st-v-yt-fallback span, html .st-viewer .st-v-yt-fallback small { color: #07120d !important; }
+/* The status itself moves below the tile. */
+.st-v-media.has-player .st-v-blur,
+.st-v-media.has-player .st-v-img {
+  top: calc(env(safe-area-inset-top, 0px) + 66px + 216px + 10px);
+  height: calc(100% - env(safe-area-inset-top, 0px) - 66px - 226px - var(--st-foot-h, 0px));
+}
+.st-v-media.has-player .st-v-text { padding-top: calc(66px + 226px); }
+.st-v-media.has-player .st-v-shared { padding-top: calc(66px + 226px); }

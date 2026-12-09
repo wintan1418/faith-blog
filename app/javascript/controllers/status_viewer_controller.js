@@ -1,11 +1,14 @@
 import { Controller } from "@hotwired/stimulus"
 import { markSeen } from "../status_seen"
+import { loadYouTube, soundWanted, rememberSound } from "../status_youtube"
 
 // Full-screen status viewer. Tap right/left for next/previous, hold to pause,
 // swipe sideways to change person, swipe down to close; arrow keys and Escape
 // on a computer. Views are recorded as each status is shown. Your own
 // statuses show who saw them, a share-to-WhatsApp-Status button and delete.
 const PHOTO_MS = 7000
+const SONG_MS = 30000 // a song status plays about 30 seconds of its clip
+const YT_ERRORS = [ 2, 5, 100, 101, 150 ] // bad id, HTML5 error, removed, embedding not allowed
 const HOLD_MS = 220
 const SWIPE_X = 60
 const SWIPE_DOWN = 90
@@ -29,11 +32,15 @@ export default class extends Controller {
     this.reasons = new Set()
     // Browsers only allow sound after a tap: soundtracks start muted until the
     // first tap anywhere in the viewer, then stay on (per visit).
-    this.muted = true
+    this.muted = !soundWanted()
     this.audio = new Audio()
     this.audio.loop = true
     this.audio.preload = "auto"
-    this.onFirstTap = () => { if (this.muted && this.status?.track) this.setMuted(false) }
+    this.onFirstTap = () => {
+      if (!this.muted) return
+      if (this.status?.track) this.setMuted(false)
+      if (this.status?.song?.youtubeId) this.unmuteSong()
+    }
     this.element.addEventListener("pointerup", this.onFirstTap, { once: true })
     this.render()
     this.element.focus({ preventScroll: true })
@@ -41,6 +48,7 @@ export default class extends Controller {
 
   disconnect() {
     this.stopSound()
+    this.stopSong()
     cancelAnimationFrame(this.frame)
     clearTimeout(this.holdTimer)
     document.removeEventListener("keydown", this.onKey)
@@ -102,7 +110,13 @@ export default class extends Controller {
     this.media = el("div", { class: "st-v-media" })
     this.media.append(status.kind === "photo" ? this.photo(status) : status.kind === "shared" ? this.sharedCard(status) : this.text(status))
     if (status.track) this.media.append(el("div", { class: "st-v-track", "aria-hidden": "true" }, [ el("span", { text: "♪" }), el("span", { text: status.track.title }) ]))
-    if (status.song) this.media.append(this.songCard(status.song))
+    this.stopSong()
+    if (status.song?.youtubeId) {
+      this.media.classList.add("has-player")
+      this.media.append(this.songTile(status))
+    } else if (status.song) {
+      this.media.append(this.songCard(status.song))
+    }
     this.bindGestures(this.media)
 
     frame.append(bars, head, this.media, author.mine ? this.mineFoot(status) : this.othersFoot(author, status))
@@ -117,7 +131,11 @@ export default class extends Controller {
     this.markViewed(status)
     this.playSound(status)
     this.prefetch()
-    if (status.kind === "photo") {
+    if (status.song?.youtubeId) {
+      this.duration = SONG_MS
+      if (status.kind === "photo") this.waitForPhoto()
+      else this.start()
+    } else if (status.kind === "photo") {
       this.duration = PHOTO_MS
       this.waitForPhoto()
     } else {
@@ -299,6 +317,7 @@ export default class extends Controller {
     this.reasons.add(reason)
     this.paused = this.reasons.size
     this.element.classList.toggle("is-paused", this.reasons.has("hold"))
+    if (reason !== "loading") this.syncSong()
   }
 
   resume(reason) {
@@ -306,6 +325,7 @@ export default class extends Controller {
     this.reasons.delete(reason)
     this.paused = this.reasons.size
     this.element.classList.toggle("is-paused", this.reasons.has("hold"))
+    if (reason !== "loading") this.syncSong()
   }
 
   next() {
@@ -340,6 +360,7 @@ export default class extends Controller {
 
   close() {
     this.stopSound()
+    this.stopSong()
     cancelAnimationFrame(this.frame)
     const sameSite = document.referrer && new URL(document.referrer, location.href).origin === location.origin
     const turboBack = (history.state?.turbo?.restorationIndex || 0) > 0 // came here by a link on our site
@@ -393,6 +414,106 @@ export default class extends Controller {
     this.audio.pause()
     this.audio.removeAttribute("src")
     this.audio.load()
+  }
+
+  // ── Song (YouTube's own player, visible, at least 200x200 as YouTube asks) ──
+
+  songTile(status) {
+    const song = status.song
+    const holder = el("div", { class: "st-v-yt-player", id: `st-yt-${status.id}-${Date.now()}` })
+    this.songChip = el("button", {
+      type: "button", class: "st-v-yt-sound", "data-testid": "status-song-sound", hidden: !this.muted,
+      onpointerdown: (e) => e.stopPropagation(), onpointerup: (e) => e.stopPropagation(),
+      onclick: (e) => { e.stopPropagation(); this.unmuteSong() }
+    }, [ el("span", { text: "🔊", "aria-hidden": "true" }), el("span", { text: "Tap for sound" }) ])
+    const tile = el("div", { class: "st-v-yt", "data-testid": "status-song-tile",
+                             onpointerdown: (e) => e.stopPropagation(), onpointerup: (e) => e.stopPropagation() }, [
+      el("div", { class: "st-v-yt-frame" }, [ holder, this.songChip ]),
+      el("div", { class: "st-v-yt-meta" }, [
+        el("strong", { text: song.title || "Now playing" }),
+        song.artist ? el("span", { text: song.artist }) : null,
+        el("a", { class: "st-v-yt-link", href: song.url, target: "_blank", rel: "noopener noreferrer", text: "Open on YouTube" })
+      ])
+    ])
+    this.songTileEl = tile
+    this.startSong(holder, song)
+    return tile
+  }
+
+  async startSong(holder, song) {
+    const token = (this.songToken = Symbol("song"))
+    let YT
+    try { YT = await loadYouTube() } catch (_) { return this.songFailed() }
+    if (token !== this.songToken || !holder.isConnected) return
+    const start = Math.max(0, song.start || 0)
+    this.ytReady = false
+    this.yt = new YT.Player(holder.id, {
+      host: "https://www.youtube-nocookie.com",
+      width: "100%", height: "100%", videoId: song.youtubeId,
+      playerVars: { start, end: start + 32, autoplay: 1, mute: 1, playsinline: 1, controls: 0, rel: 0, modestbranding: 1, iv_load_policy: 3, fs: 0, disablekb: 1 },
+      events: {
+        onReady: (e) => {
+          if (token !== this.songToken) return
+          this.ytReady = true
+          if (this.muted) e.target.mute()
+          else { e.target.unMute(); e.target.setVolume(100) }
+          this.syncSong()
+        },
+        onStateChange: (e) => {
+          if (token !== this.songToken) return
+          if (e.data === YT.PlayerState?.ENDED || e.data === 0) this.next()
+        },
+        onError: (e) => {
+          if (token !== this.songToken) return
+          if (YT_ERRORS.includes(Number(e?.data))) this.songFailed()
+        }
+      }
+    })
+  }
+
+  // Follows the viewer: plays while the status runs, pauses while it's held,
+  // a sheet is open or the full text/caption is open.
+  syncSong() {
+    if (!this.yt || !this.ytReady) return
+    try { this.paused ? this.yt.pauseVideo() : this.yt.playVideo() } catch (_) { /* player gone */ }
+  }
+
+  unmuteSong() {
+    this.muted = false
+    rememberSound(true)
+    if (this.songChip) this.songChip.hidden = true
+    this.element.dataset.sound = "on"
+    if (!this.yt || !this.ytReady) return
+    try {
+      this.yt.unMute()
+      this.yt.setVolume(100)
+      this.yt.playVideo() // inside the tap: Android's WebView needs the gesture to start sound
+    } catch (_) { /* player gone */ }
+  }
+
+  // Embedding blocked or the video gone: a link to YouTube instead.
+  songFailed() {
+    const song = this.status?.song
+    this.stopSong()
+    if (!this.songTileEl || !song) return
+    const fallback = el("a", { class: "st-v-yt-fallback", href: song.url, target: "_blank", rel: "noopener noreferrer", "data-testid": "status-song-fallback",
+                               onpointerdown: (e) => e.stopPropagation(), onpointerup: (e) => e.stopPropagation() }, [
+      el("span", { class: "st-v-song-ico", text: "▶", "aria-hidden": "true" }),
+      el("span", { class: "st-v-song-text" }, [
+        el("small", { text: "Can't play here" }),
+        el("strong", { text: song.title || "This song" }),
+        el("span", { text: "Open on YouTube" })
+      ])
+    ])
+    this.songTileEl.replaceWith(fallback)
+    this.songTileEl = fallback
+  }
+
+  stopSong() {
+    this.songToken = null
+    this.ytReady = false
+    if (this.yt) { try { this.yt.stopVideo?.(); this.yt.destroy?.() } catch (_) { /* already gone */ } }
+    this.yt = null
   }
 
   songCard(song) {

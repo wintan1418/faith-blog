@@ -36,6 +36,36 @@ export default class extends Controller {
     }
   }
 
+  // "Share to my Status": draw today's card (story size) and send it with the
+  // form, so the status is the card picture with the song on it. If drawing
+  // fails, the form is sent as is and the server makes a text status.
+  async shareStatus(event) {
+    const form = event.target
+    if (form.dataset.sending) return
+    event.preventDefault()
+    form.dataset.sending = "1"
+    const button = form.querySelector("button")
+    if (button) button.disabled = true
+    this.say("Putting today's card on your Status…")
+    let image = null
+    try {
+      const { renderChristmasCard } = await loadCard()
+      const canvas = renderChristmasCard(this.cardValue, { format: "story", theme: "light" })
+      image = await new Promise(resolve => canvas.toBlob(resolve, "image/png"))
+    } catch (_) { image = null }
+    const body = new FormData(form)
+    if (image) body.append("image", image, "christmas-card.png")
+    try {
+      const response = await fetch(form.action, { method: "POST", body, credentials: "same-origin", redirect: "follow", headers: { Accept: "text/html" } })
+      if (response.redirected) { window.Turbo ? window.Turbo.visit(response.url) : (location.href = response.url); return }
+      throw new Error(`HTTP ${response.status}`)
+    } catch (_) {
+      this.say("Couldn't post your status. Please try again.")
+      delete form.dataset.sending
+      if (button) button.disabled = false
+    }
+  }
+
   async copyLink(event) {
     event?.preventDefault()
     this.say(await copyText(this.linkValue) ? "Link copied" : "Couldn't copy. Press and hold the link to copy it.")

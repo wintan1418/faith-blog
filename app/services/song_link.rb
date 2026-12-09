@@ -34,7 +34,50 @@ module SongLink
 
   class Invalid < StandardError; end
 
+  YOUTUBE_ID = /\A[A-Za-z0-9_-]{11}\z/
+  MAX_START = 3 * 60 * 60
+
   module_function
+
+  # The 11-character video id of a YouTube link, or nil.
+  def youtube_id(url)
+    uri = URI.parse(url.to_s)
+    return nil unless uri.host && HOSTS[uri.host.downcase] == :youtube
+
+    query = URI.decode_www_form(uri.query.to_s).to_h
+    id = if uri.host.downcase == "youtu.be" then uri.path.delete_prefix("/").split("/").first
+    elsif (m = uri.path.match(%r{\A/(?:shorts|embed|live)/([^/?#]+)})) then m[1]
+    else query["v"]
+    end
+    id if id.to_s.match?(YOUTUBE_ID)
+  rescue URI::InvalidURIError, ArgumentError
+    nil
+  end
+
+  # Seconds from "t=90", "t=1m30s", "t=1h2m3s", "start=95" or "?t=01:30" in a link.
+  def start_from(url)
+    uri = URI.parse(url.to_s)
+    params = URI.decode_www_form(uri.query.to_s).to_h
+    params.merge!(URI.decode_www_form(uri.fragment.to_s).to_h) if uri.fragment.to_s.include?("=")
+    parse_time(params["t"] || params["start"])
+  rescue URI::InvalidURIError, ArgumentError
+    nil
+  end
+
+  # "90", "90s", "1m30s", "1h2m3s", "1:30", "01:02:03" → seconds (nil if not a time).
+  def parse_time(raw)
+    value = raw.to_s.strip.downcase
+    return nil if value.empty?
+
+    seconds =
+      if value.match?(/\A\d+\z/) then value.to_i
+      elsif (m = value.match(/\A(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?\z/)) && m.captures.any?
+        m[1].to_i * 3600 + m[2].to_i * 60 + m[3].to_i
+      elsif value.match?(/\A\d{1,2}(?::\d{1,2}){1,2}\z/)
+        value.split(":").map(&:to_i).reduce(0) { |sum, part| sum * 60 + part }
+      end
+    seconds&.clamp(0, MAX_START)
+  end
 
   # The tidy https URL for an allowed service, or raises Invalid.
   def normalize(raw)

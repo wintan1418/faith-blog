@@ -128,6 +128,7 @@
     <%= f.hidden_field :soundtrack_key, data: { status_composer_target: "trackKey" } %>
     <%= f.hidden_field :soundtrack_start, value: @status.soundtrack_start.to_i, data: { status_composer_target: "trackStart" } %>
     <%= f.hidden_field :song_url, data: { status_composer_target: "songUrl" } %>
+    <%= f.hidden_field :song_start, value: @status.song_start.to_i, data: { status_composer_target: "songStart" } %>
     <button type="button" class="st-music-btn" data-action="status-composer#openMusic" data-testid="status-music">
       <span class="st-music-ico" aria-hidden="true">♪</span>
       <span class="st-music-label" data-status-composer-target="musicLabel"><%= @status.soundtrack&.title || (@status.song_url.present? ? "Song link added" : "Add music") %></span>
@@ -173,6 +174,12 @@
           <input type="url" class="st-caption" placeholder="https://open.spotify.com/track/…" inputmode="url" aria-label="Song link"
                  value="<%= @status.song_url %>" data-status-composer-target="songInput" data-action="input->status-composer#songTyped" data-testid="status-song-input">
           <p class="st-music-note" data-status-composer-target="songNote" aria-live="polite"></p>
+          <div class="st-start" data-status-composer-target="songStartBox" <%= "hidden" unless SongLink.youtube_id(@status.song_url) %>>
+            <label for="st-song-start">Play from <span data-status-composer-target="songStartLabel"><%= format("%d:%02d", @status.song_start.to_i / 60, @status.song_start.to_i % 60) %></span> for 30 seconds</label>
+            <input type="range" id="st-song-start" min="0" max="600" step="1" value="<%= @status.song_start.to_i %>"
+                   data-status-composer-target="songStartRange" data-action="input->status-composer#songStartChanged" data-testid="status-song-start">
+            <p class="st-music-note">Tip: paste a YouTube link with ?t=1m20s to start there.</p>
+          </div>
         </section>
       </div>
     </dialog>

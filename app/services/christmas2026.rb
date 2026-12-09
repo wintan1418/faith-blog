@@ -18,7 +18,7 @@ module Christmas2026
   OPT_OUT_KEY = "no-christmas-alerts"
   SEEN_PREFIX = "christmas-seen-"
 
-  Song = Data.define(:title, :artist, :youtube_id, :url, :verified_author) do
+  Song = Data.define(:title, :artist, :youtube_id, :url, :verified_author, :start) do
     def embed_url = "https://www.youtube-nocookie.com/embed/#{youtube_id}?rel=0&modestbranding=1&playsinline=1"
     def thumbnail_url = "https://i.ytimg.com/vi/#{youtube_id}/hqdefault.jpg"
     def label = "#{title}, #{artist}"
@@ -76,7 +76,7 @@ module Christmas2026
 
   def days
     @days ||= YAML.load_file(Rails.root.join("config/christmas_2026.yml"), permitted_classes: [ Date ]).map do |d|
-      song = Song.new(**d.fetch("song").symbolize_keys.slice(:title, :artist, :youtube_id, :url, :verified_author))
+      song = Song.new(**d.fetch("song").symbolize_keys.slice(:title, :artist, :youtube_id, :url, :verified_author, :start).reverse_merge(start: 0))
       Day.new(date: d["date"], phase: d["phase"], number: d["day"], title: d["title"], gift: d["gift"], alert: d["alert"],
               verse_ref: d["verse_ref"], verse: d["verse"], reflection: d["reflection"], song: song)
     end.freeze
@@ -162,9 +162,24 @@ module Christmas2026
     "#{text}\n\n“#{day.verse.truncate(150, separator: ' ')}” #{day.verse_ref}".truncate(Status::TEXT_MAX)
   end
 
-  def build_status(user, day)
-    user.statuses.build(kind: :text, body: status_body(day), background: "evergreen", font: "serif",
-                        audience: :followers, song_url: day.song.url, song_title: day.song.title,
-                        song_artist: day.song.artist)
+  # Today's card on the member's Status with the song attached at its chorus.
+  # With the card picture (drawn in their browser, share/christmas_card.js) it's
+  # a photo status; without one (no JavaScript) it falls back to a text card.
+  def build_status(user, day, image: nil)
+    song = { song_url: day.song.url, song_title: day.song.title, song_artist: day.song.artist,
+             song_youtube_id: day.song.youtube_id, song_start: day.song.start.to_i }
+    if image
+      status = user.statuses.build(kind: :photo, body: status_caption(day), audience: :followers, **song,
+                                   image_width: image.width, image_height: image.height, placeholder: image.placeholder)
+      status.image.attach(io: image.io, filename: "christmas-#{day.slug}.webp", content_type: image.content_type)
+      status
+    else
+      user.statuses.build(kind: :text, body: status_body(day), background: "evergreen", font: "serif", audience: :followers, **song)
+    end
+  end
+
+  # A short caption under the card picture (the card itself carries the verse).
+  def status_caption(day)
+    day.twelve? ? "#{day.lead} #{day.headline} 🎁" : "🎶 Carols on the way: #{day.song.title}"
   end
 end

@@ -21,7 +21,8 @@ class ChristmasController < ApplicationController
     day = Christmas2026.current
     return redirect_to(christmas_path, alert: "The Christmas countdown starts on 9 December.") unless day
 
-    status = Christmas2026.build_status(current_user, day)
+    image = card_image
+    status = Christmas2026.build_status(current_user, day, image: image)
     if status.save
       redirect_to status_viewer_path(current_user.username, status: status.id), notice: "Today's Christmas card is on your Status for 24 hours. 🎄"
     else
@@ -30,6 +31,17 @@ class ChristmasController < ApplicationController
   end
 
   private
+
+  # The day card picture the browser drew (a 1080x1920 PNG), re-encoded and
+  # stripped like every status photo. Missing or unreadable: a text status instead.
+  def card_image
+    upload = params[:image]
+    return nil unless upload.respond_to?(:path)
+
+    StatusImage.process(upload)
+  rescue StatusImage::Invalid
+    nil
+  end
 
   # The feed's "Happening now" dot clears once you've opened today's day.
   # One key, replaced each day, so it never pushes older cards out of the list.

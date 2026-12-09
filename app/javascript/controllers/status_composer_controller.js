@@ -13,7 +13,8 @@ export default class extends Controller {
   static targets = [ "form", "kind", "card", "tab", "textPanel", "photoPanel", "preview", "text", "count",
                      "file", "photo", "dropEmpty", "photoNote", "caption", "audience", "community", "submit", "drop",
                      "emojiButton", "emojiPop", "photoBackdrop", "captionPreview", "trackKey", "trackStart", "songUrl", "musicLabel", "musicClear", "musicSheet",
-                     "musicTab", "musicPanel", "startBox", "startLabel", "startRange", "songInput", "songNote" ]
+                     "musicTab", "musicPanel", "startBox", "startLabel", "startRange", "songInput", "songNote",
+                     "songStart", "songStartBox", "songStartLabel", "songStartRange" ]
   static values = { kind: String, backgrounds: Object }
 
   connect() {
@@ -263,6 +264,18 @@ export default class extends Controller {
     const ok = !value || /^https:\/\/(open\.spotify\.com|music\.apple\.com|(www\.|m\.|music\.)?youtube\.com|youtu\.be|(www\.)?audiomack\.com)\//i.test(value)
     this.songNoteTarget.textContent = ok ? "" : "Use a Spotify, Apple Music, YouTube or Audiomack link."
     if (ok && value) this.useSong()
+    const youtube = ok && /youtube\.com|youtu\.be/i.test(value)
+    this.songStartBoxTarget.hidden = !youtube
+    if (youtube) {
+      const t = startFromLink(value)
+      if (t !== null) { this.songStartRangeTarget.value = Math.min(t, Number(this.songStartRangeTarget.max)); this.songStartChanged() }
+    }
+  }
+
+  songStartChanged() {
+    const at = Number(this.songStartRangeTarget.value) || 0
+    this.songStartTarget.value = at
+    this.songStartLabelTarget.textContent = `${Math.floor(at / 60)}:${String(at % 60).padStart(2, "0")}`
   }
 
   useSong() {
@@ -281,6 +294,8 @@ export default class extends Controller {
     this.trackStartTarget.value = 0
     this.songUrlTarget.value = ""
     this.songInputTarget.value = ""
+    this.songStartTarget.value = 0
+    this.songStartBoxTarget.hidden = true
     this.startBoxTarget.hidden = true
     this.element.querySelectorAll(".st-track").forEach(b => b.setAttribute("aria-pressed", "false"))
     this.musicLabelTarget.textContent = "Add music"
@@ -291,4 +306,20 @@ export default class extends Controller {
     this.stopPreview()
     if (this.previewUrl) URL.revokeObjectURL(this.previewUrl)
   }
+}
+
+// Seconds from a YouTube link's ?t= / &start= ("90", "1m30s", "1:30"), else null.
+export function startFromLink(link) {
+  let raw = null
+  try {
+    const url = new URL(link)
+    raw = url.searchParams.get("t") || url.searchParams.get("start") || new URLSearchParams(url.hash.slice(1)).get("t")
+  } catch (_) { return null }
+  if (!raw) return null
+  const value = raw.trim().toLowerCase()
+  if (/^\d+$/.test(value)) return Number(value)
+  const hms = value.match(/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?$/)
+  if (hms && (hms[1] || hms[2] || hms[3])) return Number(hms[1] || 0) * 3600 + Number(hms[2] || 0) * 60 + Number(hms[3] || 0)
+  if (/^\d{1,2}(:\d{1,2}){1,2}$/.test(value)) return value.split(":").reduce((sum, part) => sum * 60 + Number(part), 0)
+  return null
 }
