@@ -13375,7 +13375,7 @@ html.dark nav.post-toc {
 .composer-input,
 .composer-input.trix-content {
   width: 100% !important;
-  min-height: 110px !important;
+  min-height: 96px !important;
   background: var(--post-bg) !important;
   border: 1px solid var(--post-sage-line) !important;
   border-radius: var(--post-radius) !important;
@@ -13409,6 +13409,17 @@ html.dark nav.post-toc {
   color: var(--post-sage);
 }
 .composer-spacer { flex: 1; }
+
+/* Comments don't need the full rich-text toolbar; it overflowed ("broke out")
+   on phones. Hide it like the breath composer does, and let the action row wrap. */
+.composer-expanded trix-toolbar { display: none !important; }
+.composer-input.trix-content { max-width: 100% !important; overflow-wrap: anywhere; }
+.composer-input.trix-content * { max-width: 100%; }
+.composer-toolbar { flex-wrap: wrap; row-gap: 8px; }
+@media (max-width: 420px) {
+  .composer-toolbar .fc-btn { padding-inline: 14px; }
+  .composer-spacer { flex-basis: 100%; height: 0; }
+}
 
 /* ── Right rail cards ── */
 .post-rail-card {
