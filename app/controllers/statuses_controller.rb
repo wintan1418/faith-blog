@@ -237,6 +237,7 @@ class StatusesController < ApplicationController
               audience: (s.audience_label if mine), views: (s.views_count if mine),
               reactionsCount: (s.reactions_count if mine),
               track: s.soundtrack&.as_json, trackStart: s.soundtrack_start.to_i,
+              shared: (StatusShare.card(s.shareable, viewer: current_user, helpers: helpers, url_helpers: self) if s.kind_shared? && s.shareable),
               song: (s.song_url.present? ? { url: s.song_url, title: s.song_title, artist: s.song_artist, service: SongLink::LABELS[s.song_service] } : nil)
             }
           end

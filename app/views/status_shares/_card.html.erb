@@ -1,0 +1,15 @@
+<%# A shared breath as a card (the share page preview; the viewer draws the same in JS). locals: card %>
+<div class="st-shared-card">
+  <div class="st-shared-head">
+    <% if card[:avatar] %>
+      <img class="st-shared-av" src="<%= card[:avatar] %>" alt="" width="40" height="40">
+    <% else %>
+      <span class="st-shared-av is-initial" style="<%= card[:tint] %>"><%= card[:initial] %></span>
+    <% end %>
+    <strong><%= card[:author] %></strong>
+  </div>
+  <% if card[:title] %><p class="st-shared-title"><%= card[:title] %></p><% end %>
+  <% if card[:excerpt].present? %><p class="st-shared-excerpt"><%= card[:excerpt] %></p><% end %>
+  <% if card[:image] %><img class="st-shared-img" src="<%= card[:image] %>" alt="" loading="lazy"><% end %>
+  <span class="st-shared-open">Tap to open</span>
+</div>

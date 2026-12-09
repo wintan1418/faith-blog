@@ -100,7 +100,7 @@ export default class extends Controller {
     ])
 
     this.media = el("div", { class: "st-v-media" })
-    this.media.append(status.kind === "photo" ? this.photo(status) : this.text(status))
+    this.media.append(status.kind === "photo" ? this.photo(status) : status.kind === "shared" ? this.sharedCard(status) : this.text(status))
     if (status.track) this.media.append(el("div", { class: "st-v-track", "aria-hidden": "true" }, [ el("span", { text: "♪" }), el("span", { text: status.track.title }) ]))
     if (status.song) this.media.append(this.songCard(status.song))
     this.bindGestures(this.media)
@@ -156,6 +156,37 @@ export default class extends Controller {
     body.addEventListener("pointerdown", (e) => { if (card.classList.contains("is-open")) e.stopPropagation() })
     body.addEventListener("pointerup", (e) => { if (card.classList.contains("is-open")) e.stopPropagation() })
     return card
+  }
+
+  // A breath someone put on their status: a card that opens the breath, and
+  // their caption under it. If this viewer can't see the breath (deleted, or
+  // its room went private) a quiet notice shows instead.
+  sharedCard(status) {
+    const stage = el("div", { class: "st-v-shared" })
+    const c = status.shared
+    if (!c) {
+      stage.append(el("p", { class: "st-v-shared-gone", text: "This breath isn't available any more." }))
+      return stage
+    }
+    const head = el("div", { class: "st-shared-head" }, [
+      c.avatar ? el("img", { class: "st-shared-av", src: c.avatar, alt: "", width: 40, height: 40 })
+               : (() => { const s = el("span", { class: "st-shared-av is-initial", text: c.initial }); if (c.tint) s.setAttribute("style", c.tint); return s })(),
+      el("strong", { text: c.author })
+    ])
+    const card = el("a", {
+      class: "st-shared-card", href: c.url, "data-testid": "status-shared-card", "data-turbo": "true",
+      onpointerdown: (e) => e.stopPropagation(), onpointerup: (e) => e.stopPropagation()
+    }, [
+      head,
+      c.title ? el("p", { class: "st-shared-title", text: c.title }) : null,
+      c.excerpt ? el("p", { class: "st-shared-excerpt", text: c.excerpt }) : null,
+      c.image ? el("img", { class: "st-shared-img", src: c.image, alt: "", loading: "lazy", crossorigin: "anonymous" }) : null,
+      el("span", { class: "st-shared-open", text: "Tap to open" })
+    ])
+    card.addEventListener("click", () => this.stopSound())
+    stage.append(card)
+    if (status.body) stage.append(el("p", { class: "st-v-shared-caption", text: status.body }))
+    return stage
   }
 
   // WhatsApp-style: the whole photo (never cropped) on a blurred copy of

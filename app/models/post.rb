@@ -50,6 +50,8 @@ class Post < ApplicationRecord
   enum :moderation_status, { approved: 0, pending_review: 1, blocked: 2 }, prefix: :moderation
 
   has_many :prayer_intercessions, dependent: :destroy
+  # Statuses that share this breath go when it does.
+  has_many :status_shares, class_name: "Status", as: :shareable, dependent: :destroy
   has_many :intercessors, through: :prayer_intercessions, source: :user
 
   scope :prayer_requests,   -> { where(prayer_status: %i[prayer_pending prayer_answered]) }

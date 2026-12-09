@@ -1,0 +1,48 @@
+<% content_for(:title) { "Share to my Status - Brethreign" } %>
+<% content_for(:app_title) { "Share to my Status" } %>
+<% card = StatusShare.card(@shareable, viewer: current_user, helpers: self, url_helpers: self) %>
+<div class="st-compose st-share-compose">
+  <header class="st-compose-head">
+    <%= link_to (request.referer.presence || feed_path), class: "st-icon-btn", aria: { label: "Close" } do %>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+    <% end %>
+    <h1>Share to my Status</h1>
+    <span class="st-icon-btn" aria-hidden="true" style="visibility: hidden;"></span>
+  </header>
+
+  <% if card %>
+    <div class="st-share-stage" data-testid="share-preview">
+      <%= render "status_shares/card", card: card %>
+    </div>
+  <% end %>
+
+  <% if @refusal %>
+    <p class="st-errors" role="alert" data-testid="share-refusal"><%= @refusal %></p>
+    <%= link_to "Back", (card ? card[:url] : feed_path), class: "st-submit st-submit-link" %>
+  <% else %>
+    <%= form_with model: @status, url: status_shares_path(type: @shareable.class.name, id: @shareable.id), method: :post, class: "st-form",
+                  data: { controller: "status-share-form", turbo: false } do |f| %>
+      <% if @status.errors.any? %>
+        <div class="st-errors" role="alert"><%= @status.errors.full_messages.to_sentence %></div>
+      <% end %>
+      <%= f.text_area :body, rows: 2, maxlength: Status::CAPTION_MAX, placeholder: "Add a caption (optional)",
+                      class: "st-caption", id: "status_caption", aria: { label: "Caption" } %>
+      <div class="st-audience">
+        <label for="status_audience">Who can see it</label>
+        <div class="st-audience-row">
+          <%= f.select :audience,
+                       [ [ "Followers and connections", "followers" ], [ "Connections only", "connections" ],
+                         [ "Close friends (#{current_user.close_friendships.count})", "close_friends" ] ] +
+                       (@communities.any? ? [ [ "A community", "community" ] ] : []),
+                       {}, class: "st-select", data: { action: "status-share-form#audienceChanged", status_share_form_target: "audience" } %>
+          <% if @communities.any? %>
+            <%= f.select :community_id, @communities.map { |c| [ c.name, c.id ] }, {}, class: "st-select", hidden: !@status.for_community?,
+                         aria: { label: "Community" }, data: { status_share_form_target: "community" } %>
+          <% end %>
+        </div>
+        <p class="st-audience-hint">On your status for 24 hours. People tap the card to open the breath.</p>
+      </div>
+      <button type="submit" class="st-submit" data-testid="share-submit">Share to my Status</button>
+    <% end %>
+  <% end %>
+</div>
