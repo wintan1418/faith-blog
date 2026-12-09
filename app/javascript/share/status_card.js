@@ -83,10 +83,16 @@ async function drawPhoto(ctx, status) {
   try { img = await loadImage(status.image) } catch (_) { img = null }
   if (!img) return
 
-  ctx.save()
-  ctx.filter = "blur(40px) brightness(0.5)"
-  cover(ctx, img, -60, -60, W + 120, H + 120)
-  ctx.restore()
+  // Behind the photo: a glow in its main colour, never the picture itself.
+  const [ r, g, b ] = averageOf(img)
+  const mix = (k) => `rgb(${Math.round(r * k)}, ${Math.round(g * k)}, ${Math.round(b * k)})`
+  const glow = ctx.createRadialGradient(W / 2, H * 0.38, 0, W / 2, H * 0.38, H * 0.75)
+  glow.addColorStop(0, mix(0.85))
+  glow.addColorStop(0.45, mix(0.45))
+  glow.addColorStop(0.75, mix(0.18))
+  glow.addColorStop(1, "#050b08")
+  ctx.fillStyle = glow
+  ctx.fillRect(0, 0, W, H)
 
   // The caption gets its own band under the picture (never over it, so text
   // inside card pictures stays readable); the picture fits the space above.
@@ -233,5 +239,21 @@ async function drawShared(ctx, status) {
   if (status.body) {
     const cap = fitText(ctx, status.body, { sizes: [ 44, 40, 36 ], weight: 600, maxWidth: w, maxHeight: 200, lineHeight: 1.35 })
     cap.lines.forEach((line, i) => drawLines(ctx, [ line ], x + (w - line.width) / 2, y + cardH + 50 + i * cap.lh, { size: cap.size, weight: 600, lh: cap.lh, color: "#f5f1e6" }))
+  }
+}
+
+function averageOf(img) {
+  try {
+    const c = document.createElement("canvas")
+    c.width = c.height = 8
+    const x = c.getContext("2d", { willReadFrequently: true })
+    x.drawImage(img, 0, 0, 8, 8)
+    const d = x.getImageData(0, 0, 8, 8).data
+    let r = 0, g = 0, b = 0
+    for (let i = 0; i < d.length; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2] }
+    const n = d.length / 4
+    return [ r / n, g / n, b / n ]
+  } catch (_) {
+    return [ 29, 90, 68 ]
   }
 }

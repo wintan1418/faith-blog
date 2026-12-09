@@ -27,7 +27,7 @@ class Status < ApplicationRecord
     "dark"      => [ "#0b1110", "#eef4f1" ]
   }.freeze
   FONTS = %w[sans serif bold].freeze
-  CARDS = %w[verse grateful win pray open_to_work hiring].freeze
+  CARDS = %w[verse grateful win pray open_to_work hiring christmas].freeze # christmas: the /christmas day card
 
   REACTIONS = {
     "heart" => "❤️", "joy" => "😂", "wow" => "😮", "fire" => "🔥",

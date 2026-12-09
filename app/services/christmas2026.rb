@@ -165,8 +165,14 @@ module Christmas2026
   # Today's card on the member's Status with the song attached at its chorus.
   # With the card picture (drawn in their browser, share/christmas_card.js) it's
   # a photo status; without one (no JavaScript) it falls back to a text card.
+  # This member's live statuses made from this day's card (marked card: "christmas";
+  # their other statuses, even with the same song, are never touched).
+  def todays_statuses(user, day)
+    user.statuses.live.where(card: "christmas", song_youtube_id: day.song.youtube_id)
+  end
+
   def build_status(user, day, image: nil)
-    song = { song_url: day.song.url, song_title: day.song.title, song_artist: day.song.artist,
+    song = { card: "christmas", song_url: day.song.url, song_title: day.song.title, song_artist: day.song.artist,
              song_youtube_id: day.song.youtube_id, song_start: day.song.start.to_i }
     if image
       # No caption: the card already carries the day's title, verse and song.

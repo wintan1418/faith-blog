@@ -5,7 +5,9 @@
 # put today's card on their Status in one tap.
 class ChristmasController < ApplicationController
   before_action :authenticate_user!, only: :share_status
-  member_rate_limit to: 5, within: 1.hour, only: :share_status, name: "christmas-status"
+  # Sharing again replaces today's card, so a few retries are harmless.
+  member_rate_limit to: 12, within: 1.hour, only: :share_status, name: "christmas-status",
+                    message: "You've shared a lot in the last hour. Try again in a little while."
 
   def show
     @today = Christmas2026.today
@@ -17,20 +19,35 @@ class ChristmasController < ApplicationController
     mark_seen if user_signed_in? && @current
   end
 
+  # The page posts this with fetch and asks for JSON, so every outcome, a
+  # refusal included, comes back as a message it can show (a redirect would
+  # be followed silently and its flash lost). Without JavaScript: redirects.
   def share_status
     day = Christmas2026.current
-    return redirect_to(christmas_path, alert: "The Christmas countdown starts on 9 December.") unless day
+    return share_refused("The Christmas countdown starts on 9 December.") unless day
 
-    image = card_image
-    status = Christmas2026.build_status(current_user, day, image: image)
-    if status.save
-      redirect_to status_viewer_path(current_user.username, status: status.id), notice: "Today's Christmas card is on your Status for 24 hours. 🎄"
-    else
-      redirect_to christmas_path, alert: status.errors.full_messages.to_sentence.presence || "Couldn't post your status."
+    previous = Christmas2026.todays_statuses(current_user, day).to_a
+    status = Christmas2026.build_status(current_user, day, image: card_image)
+    return share_refused(status.errors.full_messages.to_sentence.presence || "Couldn't post your status. Please try again.") unless status.save
+
+    # One Christmas card at a time: sharing again replaces today's.
+    previous.each { |old| old.image.purge_later if old.image.attached?; old.destroy }
+    message = previous.any? ? "Updated your Status ✓" : "Shared to your Status ✓"
+    url = status_viewer_path(current_user.username, status: status.id)
+    respond_to do |format|
+      format.json { render json: { ok: true, url: url, message: message } }
+      format.html { redirect_to url, notice: message }
     end
   end
 
   private
+
+  def share_refused(message)
+    respond_to do |format|
+      format.json { render json: { ok: false, error: message }, status: :unprocessable_entity }
+      format.html { redirect_to christmas_path, alert: message }
+    end
+  end
 
   # The day card picture the browser drew (a 1080x1920 PNG), re-encoded and
   # stripped like every status photo. Missing or unreadable: a text status instead.

@@ -83,6 +83,62 @@ class ChristmasPageTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "sharing again replaces today's card, and the page always gets a message (JSON)" do
+    sign_in @member
+    travel_to(Time.utc(2026, 12, 14, 9)) do
+      png = -> { Rack::Test::UploadedFile.new(Rails.root.join("test/fixtures/files/status-photo.jpg"), "image/png") }
+      post christmas_status_path, params: { image: png.call }, headers: { "Accept" => "application/json" }
+      first = response.parsed_body
+      assert first["ok"]
+      assert_equal "Shared to your Status ✓", first["message"]
+      first_id = Status.where(user_id: @member.id).order(:id).last.id
+      assert_equal status_viewer_path(@member.username, status: first_id), first["url"]
+
+      post christmas_status_path, params: { image: png.call }, headers: { "Accept" => "application/json" }
+      second = response.parsed_body
+      assert_equal "Updated your Status ✓", second["message"]
+      assert_not Status.exists?(first_id), "the earlier card is replaced"
+      assert_equal 1, Christmas2026.todays_statuses(@member, Christmas2026.current).count
+    end
+  end
+
+  test "replacing never touches the member's other statuses, even with the same song" do
+    sign_in @member
+    travel_to(Time.utc(2026, 12, 14, 9)) do
+      song = Christmas2026.current.song
+      mine = @member.statuses.create!(kind: :text, body: "Love this one", background: "night", song_url: song.url, song_youtube_id: song.youtube_id)
+      post christmas_status_path, headers: { "Accept" => "application/json" }
+      post christmas_status_path, headers: { "Accept" => "application/json" }
+      assert Status.exists?(mine.id)
+      assert_equal "Updated your Status ✓", response.parsed_body["message"]
+      assert_equal 1, Christmas2026.todays_statuses(@member, Christmas2026.current).count
+    end
+  end
+
+  test "refusals come back as a message, never silently" do
+    sign_in @member
+    travel_to(Time.utc(2026, 12, 1, 9)) do
+      post christmas_status_path, headers: { "Accept" => "application/json" }
+      assert_response :unprocessable_entity
+      assert_match(/starts on 9 December/, response.parsed_body["error"])
+    end
+    travel_to(Time.utc(2026, 12, 14, 9)) do
+      13.times { post christmas_status_path, headers: { "Accept" => "application/json" } }
+      assert_response :too_many_requests
+      assert_match(/a lot in the last hour/, response.parsed_body["error"])
+    end
+  end
+
+  test "the viewer shows the confirmation" do
+    sign_in @member
+    travel_to(Time.utc(2026, 12, 14, 9)) do
+      post christmas_status_path
+      follow_redirect!
+      payload = JSON.parse(Nokogiri::HTML(response.body).at("script[data-status-viewer-target=data]").text)
+      assert_equal "Shared to your Status ✓", payload["toast"]
+    end
+  end
+
   test "a broken picture falls back to the text card, still with the song" do
     sign_in @member
     travel_to(Time.utc(2026, 12, 14, 9)) do

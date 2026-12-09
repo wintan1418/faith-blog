@@ -100,7 +100,7 @@
         <%= f.file_field :image, accept: "image/jpeg,image/png,image/webp,image/heic,image/heif",
                          class: "st-file", disabled: kind != "photo",
                          data: { status_composer_target: "file", action: "change->status-composer#picked" } %>
-        <img alt="" class="st-photo-backdrop" data-status-composer-target="photoBackdrop" hidden aria-hidden="true">
+        <span class="st-photo-backdrop" data-status-composer-target="photoBackdrop" hidden aria-hidden="true"></span>
         <img alt="" class="st-photo-preview" data-status-composer-target="photo" hidden>
         <span class="st-photo-caption" data-status-composer-target="captionPreview" hidden></span>
         <span class="st-drop-empty" data-status-composer-target="dropEmpty">

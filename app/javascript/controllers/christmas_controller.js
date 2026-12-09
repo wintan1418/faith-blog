@@ -55,15 +55,24 @@ export default class extends Controller {
     } catch (_) { image = null }
     const body = new FormData(form)
     if (image) body.append("image", image, "christmas-card.png")
+    let result = null
     try {
-      const response = await fetch(form.action, { method: "POST", body, credentials: "same-origin", redirect: "follow", headers: { Accept: "text/html" } })
-      if (response.redirected) { window.Turbo ? window.Turbo.visit(response.url) : (location.href = response.url); return }
-      throw new Error(`HTTP ${response.status}`)
-    } catch (_) {
-      this.say("Couldn't post your status. Please try again.")
-      delete form.dataset.sending
-      if (button) button.disabled = false
+      const response = await fetch(form.action, {
+        method: "POST", body, credentials: "same-origin",
+        headers: { Accept: "application/json", "X-CSRF-Token": document.querySelector("meta[name=csrf-token]")?.content || "" }
+      })
+      result = await response.json().catch(() => null)
+    } catch (_) { result = null }
+    if (result?.ok && result.url) {
+      this.say(result.message || "Shared to your Status ✓")
+      const go = result.url + (result.url.includes("?") ? "&" : "?") + "shared=" + encodeURIComponent(result.message || "")
+      window.Turbo ? window.Turbo.visit(go) : (location.href = go)
+      return
     }
+    // Never silent: say why it didn't work.
+    this.say(result?.error || "Couldn't post your status. Check your connection and try again.", 6000)
+    delete form.dataset.sending
+    if (button) button.disabled = false
   }
 
   async copyLink(event) {
@@ -71,11 +80,11 @@ export default class extends Controller {
     this.say(await copyText(this.linkValue) ? "Link copied" : "Couldn't copy. Press and hold the link to copy it.")
   }
 
-  say(message) {
+  say(message, ms = 3000) {
     if (!this.hasStatusTarget) return
     this.statusTarget.textContent = message
     clearTimeout(this.timer)
-    this.timer = setTimeout(() => { this.statusTarget.textContent = "" }, 3000)
+    this.timer = setTimeout(() => { this.statusTarget.textContent = "" }, ms)
   }
 
   disconnect() { clearTimeout(this.timer) }
