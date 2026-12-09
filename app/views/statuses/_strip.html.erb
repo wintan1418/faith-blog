@@ -1,11 +1,12 @@
 <%# Feed: the status strip (StatusFeed). Your own first, then unseen, then seen. locals: feed %>
 <% mine = feed.mine %>
-<section class="st-strip" aria-labelledby="st-strip-title" data-testid="status-strip">
+<section class="st-strip" aria-labelledby="st-strip-title" data-testid="status-strip" data-controller="status-strip">
   <h2 class="st-strip-title" id="st-strip-title">Status</h2>
   <div class="st-strip-row">
     <div class="st-item st-item-me">
       <% if mine %>
-        <%= link_to status_viewer_path(current_user.username), class: "st-ring is-mine", aria: { label: "Your status" } do %>
+        <%= link_to status_viewer_path(current_user.username), class: "st-ring is-mine is-unseen", aria: { label: "Your status" },
+                    data: { status_strip_target: "mine", status_ids: mine.statuses.map(&:id).join(" ") } do %>
           <%= render "statuses/avatar", user: current_user, size: 56 %>
         <% end %>
       <% else %>
@@ -19,7 +20,9 @@
       <span class="st-name"><%= mine ? "Your status" : "Add status" %></span>
     </div>
     <% feed.others.each do |author| %>
-      <%= link_to status_viewer_path(author.username), class: "st-item", data: { testid: "status-author", unseen: author.unseen } do %>
+      <%= link_to status_viewer_path(author.username), class: "st-item",
+                  data: { testid: "status-author", unseen: author.unseen, status_strip_target: "author",
+                          status_ids: author.statuses.map(&:id).join(" "), latest: author.latest_at.to_f } do %>
         <span class="st-ring <%= author.unseen ? 'is-unseen' : 'is-seen' %>">
           <%= render "statuses/avatar", user: author.user, size: 56 %>
         </span>

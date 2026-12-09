@@ -96,7 +96,8 @@ class StatusTest < ActiveSupport::TestCase
 
   test "text needs words; photo needs a picture; limits apply" do
     refute @author.statuses.build(kind: :text, body: " ", background: "evergreen").valid?
-    refute @author.statuses.build(kind: :text, body: "x" * 281, background: "evergreen").valid?
+    assert @author.statuses.build(kind: :text, body: "x" * 700, background: "evergreen").valid?
+    refute @author.statuses.build(kind: :text, body: "x" * 701, background: "evergreen").valid?
     refute @author.statuses.build(kind: :text, body: "Hi", background: "neon").valid?
     photo = @author.statuses.build(kind: :photo, body: "caption")
     refute photo.valid?
