@@ -68,6 +68,7 @@ class PageClaim < ApplicationRecord
       page.claims.live.where.not(id: id).update_all(revoked_at: Time.current) # one owner, one link
     end
     notify_preparer
+    PageWelcomeJob.perform_later(page) # the public welcome, an alert and a note from the founder
     true
   end
 

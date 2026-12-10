@@ -49,7 +49,8 @@ class Notification < ApplicationRecord
     first_breath:           43,
     status_reaction:        44,
     christmas_countdown:    45,
-    page_claimed:           46
+    page_claimed:           46,
+    page_welcomed:          47
   }
 
   # Associations
@@ -117,7 +118,7 @@ class Notification < ApplicationRecord
     feedback_request: "chat", contact_shared: "mail", live_event: "megaphone",
     community_joined: "userplus", we_missed_you: "sparkles", friday_night_live: "trophy",
     first_breath: "sparkles", status_reaction: "heart", christmas_countdown: "gift",
-    page_claimed: "badgecheck"
+    page_claimed: "badgecheck", page_welcomed: "sparkles"
   }.freeze
 
   def web_icon
@@ -240,6 +241,8 @@ class Notification < ApplicationRecord
       "#{page_name_for_alert} is now verified#{e.(" ✓")}"
     when :page_claimed
       "#{actor&.display_name || 'Its leader'} claimed #{page_name_for_alert}#{e.(" 🎉")}"
+    when :page_welcomed
+      "Welcome to Brethreign! #{page_name_for_alert} is live and ready for your first post#{e.(" 🎉")}"
     when :page_mentioned
       "#{notifiable.try(:author_name) || 'Someone'} mentioned your page"
     when :feedback_request
@@ -297,7 +300,7 @@ class Notification < ApplicationRecord
       chapter ? routes.scripture_page_path(chapter.slug) : routes.feed_path
     when :page_invite
       Rails.application.routes.url_helpers.org_page_path(notifiable.page) # the invite banner is there
-    when :page_new_follower, :page_verified, :page_claimed
+    when :page_new_follower, :page_verified, :page_claimed, :page_welcomed
       Rails.application.routes.url_helpers.org_page_path(notifiable)
     when :page_mentioned
       post = underlying_post
@@ -428,6 +431,7 @@ class Notification < ApplicationRecord
   def deliver_email_notification
     return unless user.email_notifications_enabled?
     return if direct_message? && !user.email_messages_enabled? # chat emails switched off on their own
+    return if page_welcomed? # the founder's inbox note that goes with it is emailed
     return if birthday? || skill_endorsed? || app_update? || rank_up? || bible_reminder? || page_new_follower? || page_mentioned? || feedback_request? || contact_shared? || live_event? || we_missed_you? || friday_night_live? || first_breath? || status_reaction? || christmas_countdown? # a push and the alert are enough; no emails for these
     return if notifiable.is_a?(Message) && notifiable.quiet? # e.g. the welcome note, which has its own email
 

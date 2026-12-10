@@ -5,7 +5,7 @@
 # a private claim link for its leader. Super admins only.
 class Admin::PreparedPagesController < ApplicationController
   before_action :authenticate_super_admin!
-  before_action :set_page, only: %i[show revoke new_link]
+  before_action :set_page, only: %i[show revoke new_link welcome]
   member_rate_limit to: 20, within: 1.hour, only: :create, name: "prepare-page"
   layout "admin"
 
@@ -39,6 +39,15 @@ class Admin::PreparedPagesController < ApplicationController
 
     PagePreparation.new_link!(@page, by: current_user)
     redirect_to admin_prepared_page_path(@page), notice: "New link ready. The old one no longer works."
+  end
+
+  # Send Brethreign's welcome to a claimed page that hasn't had it (PageWelcome).
+  def welcome
+    if PageWelcome.deliver(@page)
+      redirect_to admin_prepared_page_path(@page), notice: "Welcome sent: a post from @#{OfficialPage::HANDLE}, an alert and a note in the owner's inbox."
+    else
+      redirect_to admin_prepared_page_path(@page), alert: @page.welcomed_at ? "This page has already been welcomed." : "The page has to be claimed before it can be welcomed."
+    end
   end
 
   private
