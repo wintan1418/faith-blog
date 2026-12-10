@@ -167,8 +167,11 @@ class FeedController < ApplicationController
     posts = posts.where(published_at: ..feed_as_of)
     # A Page's post is the Page speaking: it takes turns as the Page, not as the member who runs it
     # (otherwise every bot Page and the official Page share one founder's turns and sink).
-    entries = posts.limit(POSTS_BUFFER).pluck(:id, :published_at, :created_at, :user_id, :page_id)
-                   .map { |id, published_at, created_at, user_id, page_id| { kind: :post, id: id, at: published_at || created_at, author_id: FeedMix.author_key(user_id, page_id) } }
+    entries = posts.limit(POSTS_BUFFER).pluck(:id, :published_at, :created_at, :user_id, :page_id, :series_id, :series_position)
+                   .map do |id, published_at, created_at, user_id, page_id, series_id, part|
+                     { kind: :post, id: id, at: published_at || created_at, author_id: FeedMix.author_key(user_id, page_id),
+                       series_id: series_id, part: part }
+                   end
     if reshares
       # A repost is grouped with the author of the post it shares: that's whose words fill the card.
       # Only reposts of breaths the viewer may read (not drafted, archived, held, or in a closed room).

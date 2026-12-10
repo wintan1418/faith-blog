@@ -47,4 +47,52 @@ class FeedMixTest < ActiveSupport::TestCase
     ranked = [ entry(1, :a, 5), entry(2, :a, 1), entry(3, :a, 9), entry(4, :b, 2) ]
     assert_equal [ 1, 2, 4, 3 ], FeedMix.call(ranked, seed: "s", keep_order: true).map { |e| e[:id] }
   end
+
+  # ── A chain posted in one go reads in part order ──
+
+  def part(id, number, at:, author: 1, series: 9)
+    { kind: :post, id: id, at: at, author_id: author, series_id: series, part: number }
+  end
+
+  test "parts of a series posted together appear in part order, in the places the mix gave them" do
+    now = Time.utc(2026, 12, 10, 19, 0)
+    chain = (1..12).map { |n| part(100 + n, n, at: now + n.seconds) }
+    others = (1..40).map { |i| { kind: :post, id: 500 + i, at: now - i.minutes, author_id: 50 + i } }
+
+    plain = FeedMix.call((chain + others).map { |e| e.except(:series_id, :part) }, seed: "viewer:day")
+    mixed = FeedMix.call(chain + others, seed: "viewer:day")
+
+    assert_equal (1..12).to_a, mixed.select { |e| e[:series_id] }.map { |e| e[:part] }, "part 1 first, then 2, 3..."
+    assert_equal plain.each_index.select { |i| plain[i][:author_id] == 1 }, mixed.each_index.select { |i| mixed[i][:series_id] },
+                 "the chain keeps the same places in the feed"
+    assert_equal plain.reject { |e| e[:author_id] == 1 }.map { |e| e[:id] }, mixed.reject { |e| e[:series_id] }.map { |e| e[:id] },
+                 "nobody else's card moves"
+  end
+
+  test "parts posted days apart stay newest first" do
+    now = Time.utc(2026, 12, 10, 19, 0)
+    parts = [ part(1, 1, at: now - 6.days), part(2, 2, at: now - 3.days), part(3, 3, at: now - 2.hours) ]
+
+    mixed = FeedMix.call(parts, seed: "viewer:day")
+
+    assert_equal [ 3, 2, 1 ], mixed.map { |e| e[:part] }
+  end
+
+  test "two series by one author are each put in order on their own" do
+    now = Time.utc(2026, 12, 10, 19, 0)
+    a = (1..3).map { |n| part(10 + n, n, at: now + n.seconds, series: 1) }
+    b = (1..3).map { |n| part(20 + n, n, at: now + 10.seconds + n.seconds, series: 2) }
+
+    mixed = FeedMix.call(a + b, seed: "viewer:day")
+
+    assert_equal [ 1, 2, 3 ], mixed.select { |e| e[:series_id] == 1 }.map { |e| e[:part] }
+    assert_equal [ 1, 2, 3 ], mixed.select { |e| e[:series_id] == 2 }.map { |e| e[:part] }
+  end
+
+  test "an order asked for (Trending) is left alone" do
+    now = Time.utc(2026, 12, 10, 19, 0)
+    parts = [ part(3, 3, at: now), part(1, 1, at: now + 1.second), part(2, 2, at: now + 2.seconds) ]
+
+    assert_equal [ 3, 1, 2 ], FeedMix.call(parts, seed: "x", keep_order: true).map { |e| e[:part] }
+  end
 end
