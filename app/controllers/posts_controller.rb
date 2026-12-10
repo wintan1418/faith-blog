@@ -406,7 +406,7 @@ class PostsController < ApplicationController
   end
 
   def post_params
-    params.expect(post: [ :title, :content, :room_id, :status, :kind, :prayer_status, :long_form, :anonymous, :allow_comments, :tag_list, :scheduled_for, :voice_note, :voice_duration_ms, :quoted_post_id, :page_id, images: [] ])
+    params.expect(post: [ :title, :content, :room_id, :status, :kind, :prayer_status, :long_form, :card, :anonymous, :allow_comments, :tag_list, :scheduled_for, :voice_note, :voice_duration_ms, :quoted_post_id, :page_id, images: [] ])
   end
 
   # Resolve ?quote=ID for the new-post flow. Only accept posts the viewer is

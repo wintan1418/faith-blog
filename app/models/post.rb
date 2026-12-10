@@ -304,6 +304,10 @@ class Post < ApplicationRecord
   # Written as a page (and shown as it).
   def page_post? = page_id.present? && page.present?
 
+  # A card breath (posts.card) is for a short thought: never a long breath, a
+  # thread or a prayer request. The views ask this before drawing the card.
+  def card_allowed? = kind_breath? && !long_form? && prayer_status_not_a_prayer?
+
   def reading_time
     word_count = content.to_plain_text.split.size
     minutes = (word_count / 200.0).ceil
@@ -751,5 +755,7 @@ class Post < ApplicationRecord
 
   def settle_breath_length
     self.long_form = true if content.present? && content.to_plain_text.strip.length > SHORT_BREATH_LIMIT
+    # A card is for a short thought: never a long breath, a thread or a prayer.
+    self.card = false if card? && !card_allowed?
   end
 end

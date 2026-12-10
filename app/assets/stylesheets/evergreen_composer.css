@@ -980,7 +980,7 @@ html.theme-dark .fc-brotherly-btn { color: #6ff0bd; border-color: rgba(60, 219, 
 .fc-inline-reply .eg-bro-hello, .cm-compose .eg-bro-hello, .composer-form .eg-bro-hello { flex: 1 1 150px; }
 
 /* ── Short breath / Long breath (Breath mode only) ────────────────────── */
-.eg-cmp-length { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.eg-cmp-length { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .eg-cmp:not([data-mode="breath"]) .eg-cmp-length { display: none; }
 .eg-cmp-length-opt {
   display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0;

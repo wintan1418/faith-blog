@@ -1,19 +1,21 @@
 import { Controller } from "@hotwired/stimulus"
 
-// Short breath or Long breath, in the composer (Breath mode only).
+// Short breath, Card breath or Long breath, in the composer (Breath mode only).
 //   Short: no title, a live count up to the limit; over it, Breathe is held
 //          back with a nudge to switch to Long.
+//   Card:  a Short breath shown on a designed card (post[card]).
 //   Long:  a title and a roomier editor, no limit.
-// The choice goes to post[long_form]; the server also marks anything over the
-// limit as long, whatever this says.
+// The choice goes to post[long_form] and post[card]; the server also marks
+// anything over the limit as long (and so not a card), whatever this says.
 export default class extends Controller {
-  static targets = [ "option", "field", "count" ]
+  static targets = [ "option", "field", "cardField", "count" ]
   static values = { limit: { type: Number, default: 500 } }
 
   connect() {
     this.onChange = () => this.update()
     this.element.addEventListener("trix-change", this.onChange)
     this.element.addEventListener("trix-initialize", this.onChange)
+    this.card = this.hasCardFieldTarget && this.cardFieldTarget.value === "true"
     this.setLong(this.fieldTarget.value === "true", { clearTitle: false })
   }
 
@@ -24,6 +26,7 @@ export default class extends Controller {
 
   choose(event) {
     event.preventDefault()
+    this.card = event.currentTarget.dataset.card === "true"
     this.setLong(event.currentTarget.dataset.long === "true", { clearTitle: true })
     if (this.long) this.element.querySelector(".eg-cmp-title")?.focus()
     else this.element.querySelector("trix-editor")?.focus()
@@ -34,8 +37,11 @@ export default class extends Controller {
   setLong(long, { clearTitle }) {
     this.long = long
     this.fieldTarget.value = long ? "true" : "false"
+    if (long) this.card = false
+    if (this.hasCardFieldTarget) this.cardFieldTarget.value = this.card ? "true" : "false"
+    this.element.classList.toggle("is-card", !!this.card)
     this.optionTargets.forEach((opt) => {
-      const on = (opt.dataset.long === "true") === long
+      const on = (opt.dataset.long === "true") === long && (opt.dataset.card === "true") === !!this.card
       opt.classList.toggle("is-active", on)
       opt.setAttribute("aria-checked", on ? "true" : "false")
     })

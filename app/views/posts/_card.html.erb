@@ -118,9 +118,14 @@
     plain_text   = post.content.to_plain_text.to_s
     # Rich cards show ~6 lines behind a fade curtain (max-height 9.5em),
     # so the "…more" affordance kicks in around ~280 chars.
-    likely_overflow = plain_text.length > 280 || plain_text.lines.size > 6
+    card_breath = post.card? && post.card_allowed?
+    # A card breath is short and shown whole.
+    likely_overflow = !card_breath && (plain_text.length > 280 || plain_text.lines.size > 6)
   %>
-  <div class="fc-breath-body eg-post-body" data-controller="expand-text scripture">
+  <div class="fc-breath-body eg-post-body<%= ' cbreath' if card_breath %>" data-controller="expand-text scripture">
+    <% if card_breath && (series_label = series_part_label(post)) %>
+      <%= link_to series_path(post.series), class: "cbreath-series" do %><%= series_label %> · <%= post.series.title %><% end %>
+    <% end %>
     <% if post.display_title %>
       <%= link_to post.display_title, post_path(post), class: "fc-breath-title" %>
     <% end %>
