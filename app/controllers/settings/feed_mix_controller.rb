@@ -2,7 +2,7 @@
 
 # "Make your feed yours": which categories a member's main feed shows.
 # Everything (the default), just people, or their own mix.
-class Settings::FeedController < ApplicationController
+class Settings::FeedMixController < ApplicationController
   before_action :authenticate_user!
 
   def update
