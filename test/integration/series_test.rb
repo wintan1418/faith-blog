@@ -136,6 +136,26 @@ class SeriesFlowTest < ActionDispatch::IntegrationTest
     assert_select ".sr-only-you", text: /Prayer request/
   end
 
+  test "the series page shows short untitled parts in full, and titled or long ones as a link" do
+    short = Post.create!(user: @writer, content: "<p>1/3</p><p>They did not ask for a teaching. They asked for His address.</p>",
+                         status: :published, moderation_status: :approved, series: @series, series_position: 1)
+    titled = breath("Part two has a title", series: @series, series_position: 2)
+    long = Post.create!(user: @writer, content: "<p>#{'A long untitled breath. ' * 40}</p>", status: :published,
+                        moderation_status: :approved, series: @series, series_position: 3)
+    assert long.long_form?
+    sign_in @reader
+
+    get series_path(@series)
+
+    assert_select "#part-#{short.id} .sr-item-breath", text: /They did not ask for a teaching\. They asked for His address\./
+    assert_select "#part-#{short.id} .sr-item-open a[href=?]", post_path(short)
+    assert_select "#part-#{short.id} .sr-item-title", count: 0
+    assert_select "#part-#{titled.id} .sr-item-title a", text: "Part two has a title"
+    assert_select "#part-#{titled.id} .sr-item-breath", count: 0
+    assert_select "#part-#{long.id} .sr-item-title a"
+    assert_select "#part-#{long.id} .sr-item-breath", count: 0
+  end
+
   test "a breath that isn't public gets no series card for readers" do
     breath("Public one", series: @series)
     room = Room.create!(name: "Series Hidden Room", description: "x", is_public: false)

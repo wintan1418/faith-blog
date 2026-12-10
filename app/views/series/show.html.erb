@@ -108,9 +108,17 @@
                 <span class="sr-only-you" title="Only you can see this part here"><%= reason %></span>
               <% end %>
             </p>
+            <% if part.display_title.blank? && !part.long_form? && part.content.present? %>
+              <%# A short, untitled breath (a chain of thoughts): read it right here, in full. %>
+              <div class="sr-item-breath" data-controller="scripture">
+                <%= render_rich_social_text(part.content, class_name: "sr-item-copy") %>
+              </div>
+              <p class="sr-item-open"><%= link_to "Open this part", post_path(part) %></p>
+            <% else %>
             <h2 class="sr-item-title"><%= link_to series_part_title(part), post_path(part) %></h2>
             <% if part.display_title %>
               <p class="sr-item-excerpt"><%= truncate(part.content&.to_plain_text.to_s.squish, length: 180, separator: " ") %></p>
+            <% end %>
             <% end %>
           </div>
           <% if @author %>
