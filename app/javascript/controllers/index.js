@@ -117,6 +117,9 @@ application.register("expand-text", ExpandTextController)
 import FeedTabsController from "./feed_tabs_controller"
 application.register("feed-tabs", FeedTabsController)
 
+import FeedPickerController from "./feed_picker_controller"
+application.register("feed-picker", FeedPickerController)
+
 import FeedbackController from "./feedback_controller"
 application.register("feedback", FeedbackController)
 

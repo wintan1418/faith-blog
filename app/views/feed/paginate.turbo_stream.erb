@@ -3,7 +3,7 @@
     <% if item.bot? %>
       <%= render "bot_items/card", item: item.bot_item, my_reaction: @my_bot_reactions[item.bot_item.id] %>
     <% else %>
-      <%= render "posts/card", post: item.post, reshared_by: item.reshared_by, fresh: feed_fresh?(item) %>
+      <%= render "posts/card", post: item.post, reshared_by: item.reshared_by, fresh: feed_fresh?(item), show_category: true %>
     <% end %>
   <% end %>
 <% end %>

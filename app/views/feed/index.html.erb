@@ -373,6 +373,8 @@
         </button>
       </div>
 
+      <%= render "feed/category_bar" if action_name == "index" %>
+
       <div data-controller="new-posts-pill"
            data-new-posts-pill-url-value="<%= feed_new_posts_path %>"
            data-new-posts-pill-since-value="<%= time_param_value(feed_as_of) %>"
@@ -409,7 +411,7 @@
                 <% if item.bot? %>
                   <%= render "bot_items/card", item: item.bot_item, my_reaction: @my_bot_reactions[item.bot_item.id] %>
                 <% else %>
-                  <%= render "posts/card", post: item.post, reshared_by: item.reshared_by, fresh: feed_fresh?(item) %>
+                  <%= render "posts/card", post: item.post, reshared_by: item.reshared_by, fresh: feed_fresh?(item), show_category: true %>
                 <% end %>
                 <% if @unanswered_breaths.present? && (index == 2 || (index == @items.size - 1 && index < 2)) %>
                   <%= render "engage/unanswered_strip", posts: @unanswered_breaths %>
@@ -454,8 +456,16 @@
               <div class="fc-empty-mark" aria-hidden="true">
                 <%= render_icon("chat", classes: "h-7 w-7") %>
               </div>
+              <% if @category %>
+                <h2 class="fc-empty-title">Nothing in <%= @category.name %> yet.</h2>
+                <p class="fc-empty-text">New posts land here as they come in. Try another category, or see everything.</p>
+              <% elsif @feed_mix&.any? %>
+                <h2 class="fc-empty-title">Nothing in your mix yet.</h2>
+                <p class="fc-empty-text">Add more categories with the tune button above, or take a breath yourself.</p>
+              <% else %>
               <h2 class="fc-empty-title">Quiet here for now.</h2>
               <p class="fc-empty-text">Be the first to take a breath — share a verse, a prayer, or what's on your heart.</p>
+              <% end %>
               <div class="fc-empty-actions">
                 <button type="button"
                         class="fc-btn fc-btn-primary"

@@ -1,0 +1,85 @@
+/* "Make your feed yours": the tune button + category chips above the feed, the
+   picker sheet, and the small category label on cards. Prefix: fcat- (unused
+   elsewhere; check before adding a new prefix, see comment_css_collision_test). */
+.fcat { margin: 0.7rem 0 0.8rem; min-width: 0; }
+.fcat-row { display: flex; align-items: center; gap: 0.5rem; min-width: 0; }
+.fcat-tune {
+  position: relative; flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 999px;
+  border: 1px solid var(--fc-line-strong); background: var(--fc-surface); color: var(--fc-accent); cursor: pointer;
+}
+.fcat-tune.is-on { border-color: var(--fc-accent); background: var(--fc-accent-soft); }
+.fcat-tune.is-on::after { content: ""; position: absolute; top: 9px; right: 9px; width: 8px; height: 8px; border-radius: 50%; background: var(--fc-accent); box-shadow: 0 0 0 2px var(--fc-surface); }
+.fcat-chips {
+  display: flex; gap: 0.45rem; flex: 1; min-width: 0; overflow-x: auto; white-space: nowrap; scrollbar-width: none;
+  padding: 2px 1.5rem 2px 0; -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent); mask-image: linear-gradient(90deg, #000 88%, transparent);
+}
+.fcat-chips::-webkit-scrollbar { display: none; }
+.fcat-chip {
+  flex: none; display: inline-flex; align-items: center; height: 36px; padding: 0 0.9rem; border-radius: 999px; box-sizing: border-box;
+  border: 1px solid var(--fc-line-strong); background: var(--fc-surface); color: var(--fc-ink) !important;
+  font: 500 0.875rem var(--fc-sans); text-decoration: none !important;
+}
+.fcat-chip:hover { border-color: var(--fc-accent); }
+.fcat-chip.is-active { background: var(--fc-accent); border-color: var(--fc-accent); color: var(--fc-on-accent, #fff) !important; font-weight: 600; }
+.fcat-subs { display: flex; gap: 1.1rem; margin-top: 0.6rem; padding: 0 0.2rem; border-bottom: 1px solid var(--fc-line); overflow-x: auto; scrollbar-width: none; white-space: nowrap; }
+.fcat-subs::-webkit-scrollbar { display: none; }
+.fcat-sub { flex: none; padding: 0.35rem 0 0.55rem; font: 600 0.82rem var(--fc-sans); color: var(--fc-muted) !important; text-decoration: none !important; min-height: 32px; }
+.fcat-sub.is-active { color: var(--fc-ink) !important; box-shadow: inset 0 -2px 0 var(--fc-accent); }
+
+/* The label on a card. */
+.fcat-label {
+  display: inline-flex; align-items: center; padding: 1px 8px; border-radius: 9px; font: 600 0.7rem/1.5 var(--fc-sans);
+  color: var(--fcat-c, var(--fc-accent)); background: color-mix(in srgb, var(--fcat-c, var(--fc-accent)) 12%, transparent);
+}
+html.theme-dark .fcat-label { color: color-mix(in srgb, var(--fcat-c, var(--fc-accent)) 55%, #fff); background: color-mix(in srgb, var(--fcat-c, var(--fc-accent)) 26%, transparent); }
+
+/* The sheet: from the bottom on phones, centred on wider screens. */
+.fcat-sheet {
+  position: fixed; inset: auto 0 0 0; width: 100%; max-width: 34rem; margin: 0 auto; padding: 0; border: 0;
+  border-radius: 28px 28px 0 0; background: var(--fc-surface); color: var(--fc-ink);
+  box-shadow: 0 -20px 50px rgba(0, 0, 0, 0.3); max-height: calc(100dvh - 2.5rem); overflow: hidden;
+}
+.fcat-sheet[open] { display: flex; }
+.fcat-sheet::backdrop { background: rgba(5, 10, 8, 0.6); }
+@media (min-width: 640px) { .fcat-sheet { inset: 0; margin: auto; height: fit-content; border-radius: 24px; } }
+.fcat-form { display: flex; flex-direction: column; width: 100%; min-height: 0; padding: 0.6rem 1.25rem 0; box-sizing: border-box; }
+.fcat-grip { align-self: center; flex: none; width: 40px; height: 5px; border-radius: 3px; background: var(--fc-line-strong); margin-bottom: 0.8rem; }
+@media (min-width: 640px) { .fcat-grip { display: none; } .fcat-form { padding-top: 1.25rem; } }
+.fcat-sheet-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.75rem; flex: none; }
+html body .fcat-title { margin: 0; font: 700 1.6rem/1.1 var(--fc-display, "Fraunces", Georgia, serif); color: var(--fc-ink); }
+html body .fcat-lede { margin: 0.35rem 0 0; font: 400 0.875rem/1.45 var(--fc-sans); color: var(--fc-muted); }
+.fcat-close { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 999px; background: var(--fc-surface-2); color: var(--fc-ink); cursor: pointer; }
+.fcat-modes { display: flex; gap: 0.5rem; margin: 1rem 0 0.9rem; flex: none; }
+.fcat-mode { flex: 1; min-width: 0; position: relative; cursor: pointer; }
+.fcat-mode input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.fcat-mode span {
+  display: grid; place-items: center; height: 44px; border-radius: 14px; border: 1px solid var(--fc-line-strong); box-sizing: border-box;
+  background: var(--fc-surface); font: 600 0.8rem var(--fc-sans); color: var(--fc-ink); text-align: center;
+}
+.fcat-mode input:checked + span { border: 2px solid var(--fc-accent); background: var(--fc-accent-soft); color: var(--fc-accent); font-weight: 700; }
+.fcat-mode input:focus-visible + span, .fcat-tile:has(input:focus-visible) { outline: 2px solid var(--fc-accent); outline-offset: 2px; }
+.fcat-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; overflow-y: auto; overscroll-behavior: contain; min-height: 0; padding: 2px 2px 0.5rem; }
+.fcat-tile {
+  position: relative; display: flex; align-items: center; gap: 0.6rem; min-height: 64px; padding: 0.7rem; border-radius: 16px; box-sizing: border-box;
+  border: 1px solid var(--fc-line-strong); background: var(--fc-surface); cursor: pointer; min-width: 0;
+}
+.fcat-tile input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.fcat-tile:has(input:checked) { border: 2px solid var(--fc-accent); background: var(--fc-accent-soft); padding: calc(0.7rem - 1px); }
+.fcat-tile-icon { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 12px; color: var(--fcat-c); background: color-mix(in srgb, var(--fcat-c) 12%, transparent); }
+html.theme-dark .fcat-tile-icon { color: color-mix(in srgb, var(--fcat-c) 50%, #fff); background: color-mix(in srgb, var(--fcat-c) 28%, transparent); }
+.fcat-tile-text { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.fcat-tile-text strong { font: 600 0.875rem/1.25 var(--fc-sans); color: var(--fc-ink); }
+.fcat-tile-text small { font: 400 0.72rem/1.3 var(--fc-sans); color: var(--fc-muted); }
+.fcat-tick { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--fc-line-strong); box-sizing: border-box; color: transparent; }
+.fcat-tile:has(input:checked) .fcat-tick { background: var(--fc-accent); border-color: var(--fc-accent); color: var(--fc-on-accent, #fff); }
+/* Two tiles across a phone leave room for the name only. */
+@media (max-width: 520px) {
+  .fcat-tile-text small { display: none; }
+  .fcat-tile { min-height: 56px; gap: 0.5rem; padding: 0.55rem 0.6rem; }
+  .fcat-tile:has(input:checked) { padding: calc(0.55rem - 1px) calc(0.6rem - 1px); }
+  .fcat-tile-icon { width: 32px; height: 32px; border-radius: 10px; }
+  .fcat-tile-text strong { font-size: 0.82rem; }
+}
+.fcat-foot { flex: none; padding: 0.75rem 0 calc(1rem + env(safe-area-inset-bottom)); }
+.fcat-save { width: 100%; height: 54px; border: 0; border-radius: 27px; background: var(--fc-accent); color: var(--fc-on-accent, #fff); font: 700 1rem var(--fc-sans); cursor: pointer; }
+.fcat-save:disabled { opacity: 0.5; cursor: not-allowed; }

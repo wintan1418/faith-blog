@@ -1,0 +1,52 @@
+<%# The "Make your feed yours" sheet: Everything / Just people / My mix, and a
+    tile per category. Saved to the account (Settings::FeedController), so it
+    is the same on the web and in the apps. %>
+<%
+  mix = @feed_mix
+  mode = if mix.empty? then "everything" elsif mix == [ "people" ] then "people" else "mix" end
+  on = ->(key) { mix.empty? || mix.include?(key) }
+%>
+<dialog class="fcat-sheet" data-feed-picker-target="dialog" aria-labelledby="fcat-title" data-turbo-temporary
+        data-action="click->feed-picker#backdrop">
+  <%= form_with url: settings_feed_path, method: :patch, class: "fcat-form", data: { turbo_frame: "_top" } do %>
+    <span class="fcat-grip" aria-hidden="true"></span>
+    <header class="fcat-sheet-head">
+      <div>
+        <h2 id="fcat-title" class="fcat-title">Make your feed yours</h2>
+        <p class="fcat-lede">Pick what you want to see. You can change it any time.</p>
+      </div>
+      <button type="button" class="fcat-close" aria-label="Close" data-action="click->feed-picker#close">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </header>
+
+    <div class="fcat-modes" role="radiogroup" aria-label="Quick choice">
+      <% [ [ "everything", "Everything" ], [ "people", "Just people" ], [ "mix", "My mix" ] ].each do |value, label| %>
+        <label class="fcat-mode">
+          <input type="radio" name="mode" value="<%= value %>" <%= "checked" if mode == value %>
+                 data-feed-picker-target="mode" data-action="change->feed-picker#modeChanged">
+          <span><%= label %></span>
+        </label>
+      <% end %>
+    </div>
+
+    <div class="fcat-tiles">
+      <% FeedCategories::ALL.each do |category| %>
+        <label class="fcat-tile">
+          <input type="checkbox" name="categories[]" value="<%= category.key %>" <%= "checked" if on.(category.key) %>
+                 data-feed-picker-target="tile" data-action="change->feed-picker#tileChanged">
+          <span class="fcat-tile-icon" style="--fcat-c: <%= category.color %>"><%= render_icon(category.icon, classes: "h-5 w-5") %></span>
+          <span class="fcat-tile-text">
+            <strong><%= category.name %></strong>
+            <small><%= category.blurb %></small>
+          </span>
+          <span class="fcat-tick" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></span>
+        </label>
+      <% end %>
+    </div>
+
+    <div class="fcat-foot">
+      <button type="submit" class="fcat-save" data-feed-picker-target="save">Show my feed</button>
+    </div>
+  <% end %>
+</dialog>

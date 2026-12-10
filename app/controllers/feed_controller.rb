@@ -7,18 +7,21 @@ class FeedController < ApplicationController
   before_action :load_onboarding_progress, unless: :next_page?, except: :new_posts
   # The pill's background check isn't a page view.
   skip_after_action :track_page_view, only: :new_posts
-  helper_method :feed_next_page_url, :feed_fresh?, :feed_as_of, :time_param_value
+  helper_method :feed_next_page_url, :feed_fresh?, :feed_as_of, :time_param_value, :feed_filter_params
 
   # How many recent posts/reposts the feed looks at (ids and times only). Wide
   # enough that a burst from one author can be spread out among other members.
   POSTS_BUFFER    = 200
+  # Updates pieces a category chip looks at (News alone brings in hundreds a day).
+  CATEGORY_BOTS_BUFFER = 150
   RESHARES_BUFFER = 60
   PER_PAGE        = 20
   # Community-wide sidebar bits are the same for everyone: refresh every few minutes.
   SIDEBAR_TTL     = 5.minutes
 
   def index
-    unless next_page?
+    load_feed_filter
+    unless next_page? || @category
       load_suggestions
       load_around_card
       load_invite_card
@@ -26,18 +29,31 @@ class FeedController < ApplicationController
       load_feedback_prompt
       load_socials_card
       load_first_breath_card
-      load_unanswered_breaths
+      # "Be the first to reply" is members' breaths: not for a mix without People.
+      load_unanswered_breaths if @feed_filter.empty? || @feed_filter.include?("people")
       load_welcome_team_invite
       load_status_strip
     end
     # Pinned breaths (admin-featured) lead the feed — a community noticeboard.
-    @pinned_posts = feed_posts_scope.where(featured: true).recent.limit(2).to_a
+    # A category chip shows only that category, so nothing is pinned above it.
+    @pinned_posts = @category ? [] : feed_posts_scope.where(featured: true).recent.limit(2).to_a
 
     posts    = Post.published.where.not(id: @pinned_posts.map(&:id)).recent
     reshares = Reshare.order(created_at: :desc)
+    if @feed_filter.any?
+      # Their mix, or the chip they tapped: only posts in those categories,
+      # and only reposts of such posts.
+      wanted = FeedCategories.posts_scope(@feed_filter)
+      posts = @news_topic ? Post.none : posts.merge(wanted)
+      reshares = @news_topic ? nil : reshares.where(post_id: wanted.select(:id))
+    end
     # Posts newer than the last visit come first and get a small "New" dot.
     @feed_fresh_after = snapshot? ? param_time(:seen) : current_user.feed_seen_at
-    @items = paged_feed(posts: posts, reshares: reshares, fresh_after: @feed_fresh_after, bot_items: feed_bot_items)
+    @items = if @category
+      paged_feed(posts: posts, reshares: reshares, fresh_after: @feed_fresh_after, timeline_bots: category_bot_items)
+    else
+      paged_feed(posts: posts, reshares: reshares, fresh_after: @feed_fresh_after, bot_items: feed_bot_items)
+    end
     # They've now seen the top of the feed (written at most once a minute).
     current_user.mark_feed_seen!(feed_as_of) unless params[:page].to_i > 1
     respond_to_feed
@@ -138,7 +154,7 @@ class FeedController < ApplicationController
   # `as_of` (the time page one was built), mixed with the same seed. So paging
   # never repeats or skips a card even while new posts arrive; those wait for
   # the New posts pill. FeedMix spreads out runs from one author.
-  def paged_feed(posts:, reshares: nil, keep_order: false, fresh_after: nil, bot_items: nil)
+  def paged_feed(posts:, reshares: nil, keep_order: false, fresh_after: nil, bot_items: nil, timeline_bots: nil)
     # Nothing from people you've blocked (or who blocked you), nor their reposts.
     # Anonymous breaths stay: leaving one out because of a block would tell
     # the blocker who wrote it (Post.without_blocked_authors).
@@ -164,6 +180,12 @@ class FeedController < ApplicationController
     entries = FeedMix.call(entries, seed: "#{current_user.id}:#{feed_as_of.to_date}",
                                     fresh_after: fresh_after, keep_order: keep_order)
     entries = interleave_bot_items(entries, bot_items) if bot_items
+    # A category chip: its Updates pieces sit among the posts by time, newest
+    # first (taking turns would starve a category with few posts, like Sports).
+    if timeline_bots.present?
+      entries = (entries + timeline_bots.map { |id, at| { kind: :bot, id: id, at: at, author_id: "bot" } })
+                .sort_by { |e| -e[:at].to_f }
+    end
 
     @pagy, page = pagy_array(entries, items: PER_PAGE)
 
@@ -205,9 +227,50 @@ class FeedController < ApplicationController
   # Members' breaths always lead the feed.
   FEED_BOT_GAPS = [ 2, 3 ].freeze
 
+  # The chip a member tapped (?c=news), or else the mix they saved. Empty means everything.
+  def load_feed_filter
+    @feed_mix = current_user.feed_mix
+    @category = FeedCategories.find(params[:c])
+    @feed_filter = @category ? [ @category.key ] : @feed_mix
+    if @category&.key == "news" && FeedCategories::NEWS_TOPICS[params[:t].to_s]
+      @news_topic_key = params[:t].to_s
+      @news_topic = FeedCategories::NEWS_TOPICS[@news_topic_key]
+    end
+  end
+
+  # What the chip and its sub-tab add to a link (paging, the chips themselves).
+  def feed_filter_params
+    { c: @category&.key, t: @news_topic_key }
+  end
+
+  # A chip's Updates pieces as [id, published_at], newest first. Tapping a chip
+  # is an explicit ask, so bots the member hid from their mix still show here.
+  def category_bot_items
+    bots = FeedCategories.bots_for(@feed_filter)
+    return [] if bots.empty?
+
+    scope = BotItem.live.where(bot: bots, published_at: ..feed_as_of)
+    scope = scope.where(bot: "news", topic: @news_topic) if @news_topic
+    scope.order(published_at: :desc, id: :desc).limit(CATEGORY_BOTS_BUFFER).pluck(:id, :published_at)
+  end
+
+  # The bots that take turns in the main feed. With a saved mix: only bots in
+  # the picked categories, plus Sports and all the News when those are picked
+  # (they aren't in the everyday turns).
+  def feed_bot_turns
+    turns = FEED_BOT_TURNS.reject { |t| current_user.hidden_bots.include?(t[:bot]) }
+    return turns if @feed_filter.blank?
+
+    wanted = FeedCategories.bots_for(@feed_filter) - current_user.hidden_bots
+    turns = turns.select { |t| wanted.include?(t[:bot]) }
+    turns = turns.reject { |t| t[:bot] == "news" } + [ { bot: "news", fresh: 2.days } ] if wanted.include?("news")
+    turns += [ { bot: "sports", fresh: 2.days } ] if wanted.include?("sports")
+    turns
+  end
+
   # Newest first per turn, from this visit's snapshot, minus bots the member hid.
   def feed_bot_items
-    turns = FEED_BOT_TURNS.reject { |t| current_user.hidden_bots.include?(t[:bot]) }
+    turns = feed_bot_turns
     return if turns.empty?
 
     per_turn = POSTS_BUFFER / FEED_BOT_GAPS.min / turns.size + 1
@@ -278,7 +341,8 @@ class FeedController < ApplicationController
   end
 
   def feed_next_page_url
-    url_for(page: @pagy.next, as_of: time_param_value(feed_as_of), seen: @feed_fresh_after && time_param_value(@feed_fresh_after))
+    url_for(page: @pagy.next, as_of: time_param_value(feed_as_of),
+            seen: @feed_fresh_after && time_param_value(@feed_fresh_after), **feed_filter_params)
   end
 
   def feed_posts_scope

@@ -572,6 +572,10 @@ class User < ApplicationRecord
 
   def card_dismissed?(key) = dismissed_cards.include?(User.dismissal_key(key))
 
+  # "Make your feed yours": the categories they picked for the main feed
+  # (FeedCategories keys). Empty means everything.
+  def feed_mix = FeedCategories.normalize(feed_categories)
+
   def dismiss_card!(key)
     key = User.dismissal_key(key)
     return false unless key
