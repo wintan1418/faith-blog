@@ -427,6 +427,13 @@ html.theme-dark .sr-item-num { color: var(--fc-accent); }
 }
 .sr-item-title a { color: var(--fc-ink); text-decoration: none; }
 .sr-item-title a:hover { color: var(--fc-accent); text-decoration: underline; }
+/* A short untitled part is read in full on the series page. */
+.sr-item-breath { margin: 6px 0 0; font-size: 16px; line-height: 1.6; color: var(--fc-ink); overflow-wrap: anywhere; }
+.sr-item-breath p { margin: 0 0 0.55em; }
+.sr-item-breath p:last-child { margin-bottom: 0; }
+.sr-item-open { margin: 6px 0 0; font-size: 13px; font-weight: 700; }
+.sr-item-open a { color: var(--fc-accent); text-decoration: none; }
+.sr-item-open a:hover { text-decoration: underline; }
 .sr-item-excerpt {
   margin: 6px 0 0;
   font-size: 14.5px;
