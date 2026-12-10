@@ -73,6 +73,7 @@
               <div class="profile-owner-actions">
                 <%= link_to "Edit Profile", edit_settings_profile_path, class: "btn btn-secondary" %>
                 <%= link_to "My card", card_path(@user.username), class: "btn btn-secondary" %>
+                <%= link_to "Create a page", new_org_page_path, class: "btn btn-secondary" %>
               </div>
             <% end %>
           </div>
