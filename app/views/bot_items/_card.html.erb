@@ -6,6 +6,7 @@
     <div class="fc-bot-who">
       <p class="fc-bot-name"><%= bot.name %> <span class="fc-bot-badge">Bot</span></p>
       <p class="fc-bot-meta">
+        <% if (feed_category = FeedCategories.for_bot_item(item)) %><span class="fcat-label" style="--fcat-c: <%= feed_category.color %>"><%= feed_category.short %></span> <% end %>
         <% if item.topic_label %><span class="fc-bot-topic"><%= item.topic_label %></span> · <% end %>
         via <%= item.source_name %> · <%= time_ago_short(item.published_at) %>
       </p>

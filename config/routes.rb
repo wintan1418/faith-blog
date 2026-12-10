@@ -387,6 +387,7 @@ Rails.application.routes.draw do
     end
     resource :notifications, only: [ :edit, :update ]
     resource :welcome_team, only: :update # join or leave the welcome team (first-breath alerts)
+    resource :feed, only: :update, controller: "feed" # "Make your feed yours": the categories in the main feed
     resource :privacy, only: [ :edit, :update ] do
       post :dismiss_contact_notice
     end

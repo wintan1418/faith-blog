@@ -77,6 +77,9 @@
         <% if post.room %>
           <%= link_to post.room.name, room_path(post.room), class: "eg-post-room eg-sub-item" %>
         <% end %>
+        <% if local_assigns[:show_category] && (feed_category = FeedCategories.for_post(post)) %>
+          <span class="fcat-label eg-sub-item" style="--fcat-c: <%= feed_category.color %>"><%= feed_category.short %></span>
+        <% end %>
         <span class="fc-breath-time eg-sub-item" title="<%= posted_at.strftime("%A, %b %-d %Y · %-l:%M %p") %>"><%= time_ago_in_words(posted_at) %> ago</span>
         <% if post.first_breath? && !post.anonymous? %>
           <span class="eg-post-flag is-first eg-sub-item" title="Their first breath on Brethreign">👋 First breath</span>

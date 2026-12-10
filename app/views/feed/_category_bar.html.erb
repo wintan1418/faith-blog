@@ -1,0 +1,35 @@
+<%# "Make your feed yours": the tune button, the category chips and (under News)
+    its sub-tabs. Lives inside the feed_stream frame, so a chip swaps just the
+    stream. Locals: none (reads @category, @feed_mix, @news_topic_key). %>
+<% mixed = @feed_mix.any? %>
+<div class="fcat" data-controller="feed-picker">
+  <div class="fcat-row">
+    <button type="button" class="fcat-tune<%= ' is-on' if mixed %>" data-action="click->feed-picker#open"
+            aria-label="Choose your feed<%= ' (your mix is on)' if mixed %>" title="Choose what you see">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>
+    </button>
+    <div class="fcat-chips" role="navigation" aria-label="Categories" data-feed-picker-target="chips">
+      <%= link_to (mixed ? "My mix" : "All"), feed_path,
+            class: "fcat-chip#{' is-active' unless @category}", aria: { current: (@category ? nil : "true") },
+            data: { turbo_frame: "feed_stream", turbo_action: "advance" } %>
+      <% FeedCategories::ALL.each do |category| %>
+        <%= link_to category.short, feed_path(c: category.key),
+              class: "fcat-chip#{' is-active' if @category == category}", aria: { current: (@category == category ? "true" : nil) },
+              data: { turbo_frame: "feed_stream", turbo_action: "advance" } %>
+      <% end %>
+    </div>
+  </div>
+
+  <% if @category&.key == "news" %>
+    <div class="fcat-subs" role="navigation" aria-label="News topics">
+      <% FeedCategories::NEWS_TOPIC_LABELS.each do |key, label| %>
+        <% active = key == (@news_topic_key || "top") %>
+        <%= link_to label, feed_path(c: "news", t: (key unless key == "top")),
+              class: "fcat-sub#{' is-active' if active}", aria: { current: (active ? "true" : nil) },
+              data: { turbo_frame: "feed_stream", turbo_action: "advance" } %>
+      <% end %>
+    </div>
+  <% end %>
+
+  <%= render "feed/category_sheet" %>
+</div>
