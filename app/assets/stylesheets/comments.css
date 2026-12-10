@@ -115,8 +115,15 @@
   border: 1.5px solid var(--fc-line-strong, rgba(0,0,0,0.14)); border-radius: 12px;
   background: var(--fc-surface, #fff); font-size: 0.95rem; color: var(--fc-ink);
 }
-.cm-form-actions { display: flex; align-items: center; justify-content: flex-end; gap: 0.4rem; margin-top: 0.4rem; }
-.cm-form-tools { display: flex; align-items: center; gap: 0.1rem; margin-right: auto; }
+.cm-form-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0.4rem; margin-top: 0.4rem; min-width: 0; }
+.cm-form-tools { display: flex; align-items: center; gap: 0.1rem; margin-right: auto; min-width: 0; }
+/* The reply box must never be wider than its comment: a grid item is as wide
+   as its widest child unless told otherwise, and the tools + Cancel + Reply
+   row is wider than a nested reply on a phone ("the reply box breaks out"). */
+.cm-replyform, .cm-editform, .cm-compose { min-width: 0; }
+.cm-compose { max-width: 100%; }
+.cm-compose-body { grid-template-columns: minmax(0, 1fr); min-width: 0; }
+.cm-replyform .fc-inline-reply-input, .cm-editform .fc-inline-reply-input { box-sizing: border-box; max-width: 100%; }
 .cm-btn {
   min-height: 34px; padding: 0.35rem 0.9rem;
   border: 0; border-radius: 999px; background: none;
@@ -130,6 +137,12 @@
   .cm--reply .cm-row { grid-template-columns: 28px minmax(0, 1fr); gap: 0.45rem; }
   .cm--reply .cm-avatar .fc-avatar { width: 28px; height: 28px; }
   .cm-thread { padding-left: 0.55rem; }
+  /* On a phone the reply box uses the full width of its comment, under the avatar too. */
+  .cm--root > .cm-row .cm-replyform, .cm--root > .cm-row .cm-editform { margin-left: calc(-36px - 0.5rem); }
+  .cm--reply > .cm-row .cm-replyform, .cm--reply > .cm-row .cm-editform { margin-left: calc(-28px - 0.45rem); }
+  /* Tools, Cancel and Reply stay on one row. */
+  .cm-form-actions { gap: 0.25rem; }
+  .cm-form-actions .cm-btn { padding: 0.35rem 0.7rem; }
   .cm-actions .fc-reaction-add-label { display: none; }
 }
 
