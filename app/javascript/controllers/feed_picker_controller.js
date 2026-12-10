@@ -9,6 +9,14 @@ export default class extends Controller {
 
   connect() {
     this.refresh()
+    // /feed?pick=1 (the "What's new" button) opens the sheet, once: the
+    // marker is dropped from the address so Back or a reload doesn't reopen it.
+    const url = new URL(window.location.href)
+    if (url.searchParams.has("pick") && this.hasDialogTarget) {
+      url.searchParams.delete("pick")
+      window.history.replaceState(window.history.state, "", url)
+      this.open()
+    }
     // Keep the open chip in view when the row scrolls.
     const active = this.hasChipsTarget && this.chipsTarget.querySelector(".is-active")
     if (active && this.chipsTarget.scrollWidth > this.chipsTarget.clientWidth) {

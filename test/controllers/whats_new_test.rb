@@ -32,6 +32,13 @@ class WhatsNewTest < ActionDispatch::IntegrationTest
     assert_select "dialog.wn", count: 0
   end
 
+  test "the feed filter release offers a button that opens the picker" do
+    @release.update!(body: "🎯 Make your feed yours — Pick the categories you care about. [[feed_mix]]")
+    get feed_path
+
+    assert_select "dialog.wn .wn-action a[href=?]", feed_path(pick: 1), text: "Choose my feed"
+  end
+
   test "brand-new members don't get older releases" do
     @release.update_column(:published_at, 1.month.ago)
     get feed_path
