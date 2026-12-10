@@ -477,6 +477,7 @@ Rails.application.routes.draw do
       member do
         post :revoke
         post :new_link, path: "link"
+        post :welcome
       end
     end
     resources :outreach_invites, path: "outreach" do

@@ -46,4 +46,17 @@
   </div>
 <% end %>
 
+<% unless @page.prepared? %>
+  <section class="outreach-panel mb-6" data-testid="welcome-panel">
+    <h3 class="font-extrabold mb-1">Brethreign's welcome</h3>
+    <% if @page.welcomed_at %>
+      <p class="text-sm text-[var(--fc-muted)]">Sent on <%= @page.welcomed_at.strftime("%b %-d, %Y") %>: a welcome post from @<%= OfficialPage::HANDLE %>, an alert to the people who run the page, and a note from you in the owner's inbox.</p>
+    <% else %>
+      <p class="text-sm text-[var(--fc-muted)] mb-3">Sends three things, once: a public welcome post from @<%= OfficialPage::HANDLE %>, an alert to the people who run this page, and a personal note from you in the owner's inbox.</p>
+      <%= button_to "Send welcome", welcome_admin_prepared_page_path(@page), class: "fc-btn fc-btn-primary",
+            form: { data: { turbo_confirm: "Send Brethreign's welcome to #{@page.name}? The post is public." } } %>
+    <% end %>
+  </section>
+<% end %>
+
 <%= link_to "← Back to Outreach", admin_outreach_invites_path, class: "text-sm font-bold" %>

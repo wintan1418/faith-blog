@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_10_200000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_10_210000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -1098,6 +1098,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_200000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.jsonb "socials", default: {}, null: false
+    t.datetime "welcomed_at"
     t.index "lower((handle)::text)", name: "index_pages_on_lower_handle", unique: true
     t.index ["city_id"], name: "index_pages_on_city_id"
     t.index ["created_by_id"], name: "index_pages_on_created_by_id"
