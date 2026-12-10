@@ -17,7 +17,14 @@ require "zlib"
 #
 # Entries are hashes: { kind:, id:, at:, author_id: }. Entries newer than
 # `fresh_after` (the viewer's last visit) are placed before older ones.
+#
+# A chain posted in one go (parts of one series published within SERIES_BURST
+# of each other, e.g. "1/30" to "30/30") keeps the places the rules above gave
+# it, but its parts fill those places in part order: the reader meets part 1
+# first, then 2, then 3. Entries may carry { series_id:, part: } for this.
+# Parts posted days apart are left newest first.
 class FeedMix
+  SERIES_BURST  = 1.hour
   MAX_RUN       = 2
   WINDOW        = 10
   MAX_IN_WINDOW = 3
@@ -36,7 +43,7 @@ class FeedMix
   end
 
   def call
-    mix(@keep_order ? @entries : shuffled)
+    series_bursts_in_order(mix(@keep_order ? @entries : shuffled))
   end
 
   private
@@ -62,6 +69,28 @@ class FeedMix
               remaining.index { |e| run_ok?(out, e) } ||
               0
       out << remaining.delete_at(index)
+    end
+    out
+  end
+
+  # Parts of one series published together swap places among themselves so
+  # the lowest part number comes first. Nobody else's card moves.
+  def series_bursts_in_order(out)
+    return out if @keep_order
+
+    parts = out.each_with_index.select { |entry, _| entry[:series_id] && entry[:part] }
+    parts.group_by { |entry, _| entry[:series_id] }.each_value do |members|
+      next if members.size < 2
+
+      members.sort_by { |entry, _| entry[:at] }
+             .slice_when { |(earlier, _), (later, _)| later[:at] - earlier[:at] > SERIES_BURST }
+             .each do |burst|
+        next if burst.size < 2
+
+        places = burst.map(&:last).sort
+        in_order = burst.map(&:first).sort_by { |entry| [ entry[:part], entry[:at], entry[:id] ] }
+        places.zip(in_order) { |place, entry| out[place] = entry }
+      end
     end
     out
   end
