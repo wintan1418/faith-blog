@@ -418,18 +418,19 @@ class PostsController < ApplicationController
     candidate = Post.friendly.find_by(slug: id) || Post.find_by(id: id)
     return unless candidate
     return unless candidate.visible_to?(current_user)
-    return if candidate.user_id == current_user.id
 
+    # Your own breath can be quoted too: to add a thought, or to call people to it.
     @post.quoted_post = candidate
   end
 
   # Defence-in-depth at submit time: only allow saving a quoted_post_id that
-  # the viewer can actually see and that isn't their own post.
+  # the viewer can actually see. (Quoting your own breath is fine; a breath
+  # can't quote itself: the model refuses that.)
   def sanitize_quoted_post!(post)
     return unless post.quoted_post_id.present?
 
     target = Post.find_by(id: post.quoted_post_id)
-    if target.nil? || !target.visible_to?(current_user) || target.user_id == current_user.id
+    if target.nil? || !target.visible_to?(current_user)
       post.quoted_post_id = nil
     end
   end
