@@ -22,6 +22,9 @@
               <% if slide.action == "updates" %>
                 <div class="wn-action"><%= link_to "Open Updates", feed_updates_path, class: "fc-btn fc-btn-primary" %></div>
               <% end %>
+              <% if slide.action == "feed_mix" %>
+                <div class="wn-action"><%= link_to "Choose my feed", feed_path(pick: 1), class: "fc-btn fc-btn-primary", data: { action: "whats-new#markSeen", turbo: false } %></div>
+              <% end %>
               <% if slide.action == "professional" %>
                 <div class="wn-action"><%= link_to "Open my professional profile", user_path(current_user.username, tab: "professional"), class: "fc-btn fc-btn-primary", data: { action: "whats-new#markSeen" } %></div>
               <% end %>
