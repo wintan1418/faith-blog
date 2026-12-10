@@ -158,6 +158,9 @@
             <%= link_to pages_directory_path, class: "fc-dropdown-item eg-menu-item" do %>
               <%= render_icon("building", classes: "eg-menu-ico") %> Pages
             <% end %>
+            <%= link_to new_org_page_path, class: "fc-dropdown-item eg-menu-item" do %>
+              <%= render_icon("plus", classes: "eg-menu-ico") %> Create a page
+            <% end %>
             <%= link_to communities_path, class: "fc-dropdown-item eg-menu-item" do %>
               <%= render_icon("users", classes: "eg-menu-ico") %> Communities
             <% end %>
