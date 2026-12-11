@@ -68,7 +68,7 @@ class SeoBasicsTest < ActionDispatch::IntegrationTest
 
   test "pages carry a canonical link, a JPEG preview and structured data" do
     get root_path
-    assert_select "title", text: /A faith-powered community for everyday conversation/
+    assert_select "title", text: /A kind community for everyday conversation/
     assert_select "link[rel=canonical][href=?]", root_url
     assert_select "meta[property='og:image'][content$='/og/mint.jpg']"
     assert_select "script[type='application/ld+json']", text: /"Organization"/

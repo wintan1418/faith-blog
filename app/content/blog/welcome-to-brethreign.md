@@ -1,6 +1,6 @@
 ---
-title: "Welcome to Brethreign, a safe online home for Christians"
-description: "Brethreign is a free Christian social network where believers share, pray, read the Bible, chat and grow together. Here's what you'll find."
+title: "Welcome to Brethreign, a kind community for everyday conversation"
+description: "Brethreign is a free, kind community for everyday conversation about work, family and life, open to everyone. Here's what you'll find."
 category: News
 order: 11
 cover: [feed, profile-top]
@@ -8,11 +8,11 @@ cover_title: "Welcome to Brethreign"
 featured: false
 ---
 
-Brethreign is a free Christian social network: a calm, safe place online where believers can share what's on their heart, pray for one another, read the Bible together and stay close to the people they walk with. This page explains what it is, who it's for and what you can do once you join.
+Brethreign is a free, kind community for everyday conversation: a calm, safe place online where anyone can share what's on their heart, talk about work, family and life, and stay close to the people they walk with. It is open to everyone, whatever you believe, and prayer and Bible reading are there for those who want them. This page explains what it is, who it's for and what you can do once you join.
 
-## A home for believers, wherever you are
+## A home for kind conversation, wherever you are
 
-Church fellowship doesn't stop when the service ends. Most of us keep it going in group chats, phone calls and the odd social media post squeezed between adverts and arguments. Brethreign gives that fellowship a home of its own.
+Good conversation is hard to find online. Most of us make do with group chats, phone calls and the odd social media post squeezed between arguments. Brethreign gives that conversation a home of its own.
 
 It's for any Christian, anywhere. Members join from around the world, and the site works on any phone or computer. There's also an Android app on Google Play, in testing now and opening to everyone in January 2027.
 
@@ -70,8 +70,6 @@ Rooms are themed spaces anyone can join. There are rooms for prayer and Bible st
 **It's built to be safe.** AI checks breaths, comments, chats, photos and portfolio pieces for abuse, explicit content, occult content and scams. You can report anything in one tap, and our moderators, who are real people, review it. Our [Community Guidelines](/guidelines) set out what's welcome.
 
 **Your privacy is yours to set.** You can make your profile private in Settings → Privacy. Prayer requests can be anonymous. Your Brethren Card, which holds personal details like your WhatsApp number, is only ever shown to people you've connected with.
-
-**Some places stay quiet.** There are no ads in prayer, chats or Prayer Circles.
 
 **It's free.** Every member gets everything described here at no cost.
 

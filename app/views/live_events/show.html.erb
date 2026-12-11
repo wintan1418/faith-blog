@@ -75,7 +75,7 @@
         <span class="lv-guest-prompt">What's happening where you are? Share a moment…</span>
         <span class="lv-send">Join free to post</span>
       <% end %>
-      <p class="lv-join-note">Free, calm and ad-free. Takes a minute. Already a member? <%= link_to "Sign in", new_user_session_path(return_to: live_event_path(@event)), data: { turbo_frame: "_top" } %></p>
+      <p class="lv-join-note">Free and calm. Takes a minute. Already a member? <%= link_to "Sign in", new_user_session_path(return_to: live_event_path(@event)), data: { turbo_frame: "_top" } %></p>
     <% end %>
 
     <% invite_url = live_event_url(@event, utm_source: "invite", utm_medium: "live", utm_campaign: @event.slug, utm_content: current_user&.username) %>

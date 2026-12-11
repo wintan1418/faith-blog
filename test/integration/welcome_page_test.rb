@@ -19,7 +19,7 @@ class WelcomePageTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "h1#lp-title", text: "Find your people. Find room to breathe."
     assert_select "h1 em.lp-accent", "breathe."
-    assert_select ".lp-eyebrow", text: /faith-powered community/i
+    assert_select ".lp-eyebrow", text: /Open to everyone/i
     assert_select ".lp-lede", text: /Everyday conversation about relationships, work and purpose/
     assert_select ".lp-hero .lp-join a[href=?]", new_user_registration_path, text: /Join free/
     assert_select "a[href=?]", new_user_session_path, text: "Sign in"
@@ -35,7 +35,7 @@ class WelcomePageTest < ActionDispatch::IntegrationTest
     assert_select "nav.fc-topbar", false
     # Link previews still work on "/".
     assert_select "meta[property='og:title'][content*=?]", "Brethreign"
-    assert_select "meta[property='og:description'][content*=?]", "faith-powered community"
+    assert_select "meta[property='og:description'][content*=?]", "kind community"
     assert_select "meta[property='og:image']"
   end
 
@@ -43,12 +43,12 @@ class WelcomePageTest < ActionDispatch::IntegrationTest
     get root_path
 
     assert_select ".lp-nav svg.br-logo"
-    assert_select ".lp-hero-art .lp-phone img", count: 2 # prayer in front, a Room behind: the community itself
+    assert_select ".lp-hero-art .lp-phone img", count: 2 # the feed in front, a Room behind: the community itself
     assert_select ".lp-float", false
     assert_select ".lp-marquee", false
     assert_select ".lp-films", false
     assert_select ".lp-tile[data-tile]", 4
-    %w[rooms prayer bible pages].each { |key| assert_select ".lp-tile[data-tile=?] img[loading=lazy][width][height]", key }
+    %w[feed rooms pages prayer].each { |key| assert_select ".lp-tile[data-tile=?] img[loading=lazy][width][height]", key }
     # The hero has one clear way in; the store badges live in the final band.
     assert_select ".lp-hero .sb-badge", false
     assert_select ".lp-hero a[href=?]", app_download_path(ref: "landing-hero"), text: "Get the app"

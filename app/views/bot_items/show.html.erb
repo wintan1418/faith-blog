@@ -32,7 +32,7 @@
   <% unless user_signed_in? %>
     <section class="fc-pick-join">
       <h2><%= @item.bot == "music" ? "A new song every morning." : @item.bot == "tech" ? "Free tech learning, every day." : "More like this, every day." %></h2>
-      <p>Brethreign is a faith-powered community for everyday conversation. Join free for songs, films, free courses and kind conversations.</p>
+      <p>Brethreign is a kind community for everyday conversation, open to everyone. Join free for songs, films, free courses and kind conversations.</p>
       <div class="fc-pick-actions">
         <%= link_to "Join free", new_user_registration_path, class: "fc-btn fc-btn-primary" %>
         <%= link_to "Sign in", new_user_session_path, class: "fc-btn" %>

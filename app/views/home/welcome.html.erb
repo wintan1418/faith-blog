@@ -4,17 +4,17 @@
     Sections fade up gently as they come into view (landing_controller.js);
     nothing moves by itself, and reduced motion switches it off. The public
     feed is behind "Look around first". %>
-<% content_for(:title) { "Brethreign · A faith-powered community for everyday conversation" } %>
-<% content_for(:meta_description) { "Brethreign is a faith-powered community for everyday conversation about relationships, work and purpose. Join Rooms, pray together, read the Bible daily and follow your church and communities. No ads. Free on the web, Android and iPhone." } %>
-<% content_for(:og_description) { "A faith-powered community for everyday conversation. Find your people. Find room to breathe. Free on the web, Android and iPhone." } %>
+<% content_for(:title) { "Brethreign · A kind community for everyday conversation" } %>
+<% content_for(:meta_description) { "Brethreign is a kind community for everyday conversation about relationships, work, money and purpose. Open to everyone. Join Rooms, follow people and communities, and talk without the outrage. Free on the web, Android and iPhone." } %>
+<% content_for(:og_description) { "A kind community for everyday conversation, open to everyone. Find your people. Find room to breathe. Free on the web, Android and iPhone." } %>
 <% content_for(:bare_page) { "1" } %>
 <% numbers = @landing_numbers || LandingNumbers.new %>
 <% stories = @landing_testimonials || [] %>
 <% tiles = [
-     { key: "rooms", icon: "users", title: "Rooms", text: "Real conversation about work, family, money and faith. Disagree kindly.", image: "landing/rooms.jpg", alt: "A conversation in a Brethreign Room" },
-     { key: "prayer", icon: "heart", title: "Prayer", text: "Pray with a small circle, and see the prayers that were answered.", image: "landing/prayer.jpg", alt: "A Prayer Circle's shared prayer list" },
-     { key: "bible", icon: "bookopen", title: "Daily Bible", text: "A chapter a day on a reading plan you choose.", image: "landing/bible.jpg", alt: "Bible reading plans" },
-     { key: "pages", icon: "building", title: "Pages", text: "Follow your church, favourite creators and ministries.", image: "landing/pages.jpg", alt: "A church's Page on Brethreign" }
+     { key: "feed", icon: "home", title: "Your feed", text: "Short posts from real people, in the mix you choose. No outrage algorithm.", image: "landing/feed.jpg", alt: "The Brethreign feed" },
+     { key: "rooms", icon: "users", title: "Rooms", text: "Real conversation about work, family, money and life. Disagree kindly.", image: "landing/rooms.jpg", alt: "A conversation in a Brethreign Room" },
+     { key: "pages", icon: "building", title: "Pages", text: "Follow the creators, communities and organisations you care about.", image: "landing/pages.jpg", alt: "A Page on Brethreign" },
+     { key: "prayer", icon: "heart", title: "Faith, if you want it", text: "Prayer circles and daily Bible reading are there for those who want them.", image: "landing/prayer.jpg", alt: "A Prayer Circle's shared list" }
    ] %>
 
 <% happening = @happening || [] %>
@@ -43,15 +43,15 @@
     <svg class="lp-hero-rings" viewBox="0 0 600 600" aria-hidden="true"><circle cx="300" cy="300" r="140"/><circle cx="300" cy="300" r="200"/><circle cx="300" cy="300" r="260"/></svg>
     <div class="lp-wrap lp-hero-grid">
       <div class="lp-hero-copy">
-        <p class="lp-eyebrow">A faith-powered community</p>
+        <p class="lp-eyebrow">Open to everyone</p>
         <h1 id="lp-title" class="lp-title"><span class="lp-line">Find your people.</span> <span class="lp-line">Find room to <em class="lp-accent">breathe.</em></span></h1>
-        <p class="lp-lede">Everyday conversation about relationships, work and purpose, with people who share your values. No ads. No outrage algorithm.</p>
+        <p class="lp-lede">Everyday conversation about relationships, work and purpose, with people who keep it kind. Whatever you believe, you are welcome. No outrage algorithm.</p>
         <%# One clear way in: join (email or Google), with looking around and
             the apps as quiet links, not five buttons competing. %>
         <div class="lp-join" data-landing-join-target="hero">
           <%= link_to new_user_registration_path, class: "lp-btn lp-btn-primary lp-btn-block", data: { action: "landing-join#track", landing_join_event_param: "hero_join" } do %>Join free <%= render_icon("arrowright", classes: "h-5 w-5") %><% end %>
           <div class="lp-google" data-action="click->landing-join#track" data-landing-join-event-param="hero_google"><%= render "devise/shared/google_sign_in", divider: nil %></div>
-          <p class="lp-join-note">Free · no ads · takes under a minute</p>
+          <p class="lp-join-note">Free · takes under a minute</p>
           <p class="lp-quiet-links">
             <%= link_to "Look around first", root_path(browse: 1), data: { action: "landing-join#track", landing_join_event_param: "hero_browse" } %>
             <span aria-hidden="true">·</span>
@@ -60,9 +60,9 @@
         </div>
       </div>
       <div class="lp-hero-art" aria-hidden="true">
-        <%# The heart of it: brethren praying together and talking in a Room. %>
+        <%# The heart of it: the feed in front, a Room's conversation behind. %>
         <div class="lp-phone lp-phone-back"><%= image_tag "landing/rooms.jpg", alt: "", width: 640, height: 1385 %></div>
-        <div class="lp-phone lp-phone-front"><%= image_tag "landing/prayer.jpg", alt: "", width: 640, height: 1385, fetchpriority: "high" %></div>
+        <div class="lp-phone lp-phone-front"><%= image_tag "landing/feed.jpg", alt: "", width: 640, height: 1385, fetchpriority: "high" %></div>
       </div>
     </div>
   </section>
@@ -97,8 +97,7 @@
         <p class="lp-proof-line">
           <span class="lp-nowrap"><strong data-testid="member-count" data-count-to="<%= numbers.members %>"><%= number_with_delimiter(numbers.members) %></strong> <%= "member".pluralize(numbers.members) %></span>
           <% if numbers.countries > 1 %><span aria-hidden="true">·</span> <span class="lp-nowrap"><strong data-testid="country-count" data-count-to="<%= numbers.countries %>"><%= numbers.countries %></strong> countries</span><% end %>
-          <% if numbers.prayers.positive? %><span aria-hidden="true">·</span> <span class="lp-nowrap"><strong data-testid="prayer-count"><%= number_with_delimiter(numbers.prayers) %></strong> prayers prayed this month</span><% end %>
-          <span aria-hidden="true">·</span> <span class="lp-nowrap">Free and ad-free</span>
+          <span aria-hidden="true">·</span> <span class="lp-nowrap">Free to join</span>
         </p>
         <div class="lp-goal">
           <div class="lp-progress" role="progressbar" aria-valuemin="0" aria-valuemax="<%= numbers.goal %>" aria-valuenow="<%= numbers.members %>" aria-label="<%= numbers.members %> of <%= numbers.goal %> members">
@@ -189,13 +188,13 @@
     <div class="lp-wrap">
       <div class="lp-head" data-reveal>
         <h2 id="lp-safety-title" class="lp-h2">The internet, without the noise</h2>
-        <p class="lp-text">Built on Christian values, open to anyone who joins the conversation kindly. <%= link_to "About Brethreign", about_path, class: "lp-link" %></p>
+        <p class="lp-text">Open to everyone, whatever you believe. The one rule is kindness. <%= link_to "About Brethreign", about_path, class: "lp-link" %></p>
       </div>
       <ul class="lp-safety" role="list" data-reveal>
         <li><%= render_icon("shieldcheck", classes: "h-5 w-5") %><div><h3>Every post checked</h3><p>AI and human moderation before anything spreads.</p></div></li>
         <li><%= render_icon("alerttriangle", classes: "h-5 w-5") %><div><h3>Scam checks</h3><p>Messages are screened for common scam patterns.</p></div></li>
         <li><%= render_icon("users", classes: "h-5 w-5") %><div><h3>Teen protections</h3><p>Younger members get safer defaults.</p></div></li>
-        <li><%= render_icon("shield", classes: "h-5 w-5") %><div><h3>No ads, ever</h3><p>We never sell your data. Two-step sign-in.</p></div></li>
+        <li><%= render_icon("shield", classes: "h-5 w-5") %><div><h3>Your data stays yours</h3><p>We never sell your data. Two-step sign-in.</p></div></li>
       </ul>
     </div>
   </section>
@@ -214,7 +213,7 @@
 
   <%# Phones: once the hero's buttons scroll away, Join stays one tap away. %>
   <div class="lp-sticky" data-landing-join-target="sticky" hidden>
-    <span>Pray, share and breathe with brethren</span>
+    <span>Talk, share and breathe with kind people</span>
     <%= link_to "Join free", new_user_registration_path, class: "lp-btn lp-btn-primary lp-btn-sm", data: { action: "landing-join#track", landing_join_event_param: "sticky_join" } %>
   </div>
 
@@ -222,9 +221,9 @@
       never if they've already started joining). %>
   <div class="lp-prompt lp-dark" data-landing-join-target="prompt" role="dialog" aria-modal="false" aria-labelledby="lp-prompt-title" hidden>
     <button type="button" class="lp-prompt-close" data-action="landing-join#dismiss" aria-label="Not now"><%= render_icon("x", classes: "h-5 w-5") %></button>
-    <p class="lp-prompt-kicker">Free · no ads · under a minute</p>
+    <p class="lp-prompt-kicker">Free · under a minute</p>
     <h2 id="lp-prompt-title" class="lp-prompt-title">Come breathe with us</h2>
-    <p class="lp-prompt-text"><%= happening.any? ? "Pray with brethren, open today's Advent door and share what you're grateful for." : "Pray with brethren, talk about life and faith kindly, and read the Bible together." %></p>
+    <p class="lp-prompt-text"><%= happening.any? ? "Talk about work, family and life with kind people, and share what you're grateful for today." : "Talk about work, family and life with kind people. Everyone is welcome." %></p>
     <%= link_to new_user_registration_path(utm_source: "landing-prompt"), class: "lp-btn lp-btn-primary lp-btn-block", data: { action: "landing-join#track", landing_join_event_param: "prompt_join" } do %>Join free <%= render_icon("arrowright", classes: "h-5 w-5") %><% end %>
     <div class="lp-google" data-action="click->landing-join#track" data-landing-join-event-param="prompt_google"><%= render "devise/shared/google_sign_in", divider: nil %></div>
     <%= link_to app_download_path(ref: "landing-prompt"), class: "lp-prompt-app", data: { landing_join_target: "appLink", action: "landing-join#track", landing_join_event_param: "prompt_app" } do %>
@@ -235,11 +234,10 @@
 
   <footer class="lp-footer" aria-label="About Brethreign">
     <div class="lp-wrap lp-footer-inner">
-      <div class="lp-footer-brand"><%= render "shared/logo", css_class: "lp-logo" %><p>A faith-powered community for everyday conversation.</p></div>
+      <div class="lp-footer-brand"><%= render "shared/logo", css_class: "lp-logo" %><p>A kind community for everyday conversation. Open to everyone.</p></div>
       <nav>
         <%= link_to "About", about_path %>
         <%= link_to "Career pathways", pathways_path %>
-        <%= link_to "Read the Bible", scripture_index_path %>
         <%= link_to "Get the app", app_download_path %>
         <%= link_to "Brethreign Tomorrow", future_path %>
         <%= link_to "Give", donation_path %>
