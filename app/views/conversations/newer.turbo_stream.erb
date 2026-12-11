@@ -1,0 +1,8 @@
+<%# Messages the open chat missed. Turbo's append leaves out any already on screen (same id). %>
+<% previous = @previous %>
+<% @newer.each do |msg| %>
+  <%= turbo_stream.append "messages" do %>
+    <%= render "conversations/message", message: msg, previous: previous, viewer_id: current_user.id %>
+  <% end %>
+  <% previous = msg %>
+<% end %>

@@ -58,6 +58,14 @@
     </div>
   </header>
 
+  <%# Communities: the apps have no site menu, so the way in is here on the Rooms tab. %>
+  <%= link_to communities_path, class: "rm-communities", data: { testid: "rooms-communities" } do %>
+    <span class="rm-communities-ico"><%= render_icon("building", classes: "h-5 w-5") %></span>
+    <span class="rm-communities-text"><strong>Communities</strong><small>Private spaces for your church, team, campus or family. Open yours or start one.</small></span>
+    <%= render_icon("chevronright", classes: "h-4 w-4") %>
+  <% end %>
+
+
   <section class="fc-page-body">
     <% if @rooms.any? %>
       <div class="fc-room-grid">
