@@ -197,9 +197,9 @@ export default class extends Controller {
   fit() {
     if (window.innerWidth > 760) { this.panelTarget.style.maxHeight = ""; return }
     const form = this.element
-    if (form.classList.contains("srch-form") && form.getBoundingClientRect().top > 120) {
-      form.scrollIntoView({ block: "start" })
-    }
+    // Lift the box towards the top so the list has room (search page and feed).
+    const lift = form.classList.contains("srch-form") ? 120 : form.classList.contains("fcat-searchbox") ? 170 : null
+    if (lift && form.getBoundingClientRect().top > lift) form.scrollIntoView({ block: "start" })
     this.measure()
     requestAnimationFrame(() => this.measure())
     setTimeout(() => this.measure(), 350)

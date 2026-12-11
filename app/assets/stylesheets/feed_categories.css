@@ -161,3 +161,36 @@ html.theme-dark .fcat-tile-icon { color: color-mix(in srgb, var(--fcat-c) 50%, #
   .hn-pill.is-advent.is-todo .hn-pill-face { background: #2b1d02; color: #f2b632; }
   .hn-pill.is-grateful.is-todo .hn-pill-face { background: #0f6a4b; color: #fff; }
 }
+
+/* Feed tabs: a soft fade on the edge that has more tabs to scroll to. */
+.fc-tabs.more-right { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 34px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 34px), transparent); }
+.fc-tabs.more-left { -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 34px), transparent); mask-image: linear-gradient(to left, #000 calc(100% - 34px), transparent); }
+.fc-tabs.more-left.more-right { -webkit-mask-image: linear-gradient(to right, transparent, #000 34px, #000 calc(100% - 34px), transparent); mask-image: linear-gradient(to right, transparent, #000 34px, #000 calc(100% - 34px), transparent); }
+
+/* Phones: the feed's search bar is a real box you type in. */
+.fcat-searchbox { display: none; }
+@media (max-width: 760px) {
+  a.fcat-tune.fcat-search { display: none; }
+  .fcat-searchbox { position: relative; flex: 1; min-width: 0; height: 40px; display: flex; align-items: center; gap: 8px; padding: 0 14px; margin: 0;
+    border: 1px solid var(--fc-accent); border-radius: 999px; background: var(--fc-accent-soft); color: var(--fc-accent); }
+  .fcat-searchbox:focus-within { background: var(--fc-surface); box-shadow: 0 0 0 3px var(--fc-accent-glow); }
+  .fcat-searchbox svg { flex: none; }
+  html .fcat-search-input { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; outline: 0; background: transparent; box-shadow: none;
+    color: var(--fc-ink); font: 600 16px/1 "Sora", sans-serif; text-overflow: ellipsis; -webkit-appearance: none; appearance: none; }
+  html .fcat-search-input:focus { outline: 0; box-shadow: none; }
+  html .fcat-search-input::placeholder { color: var(--fc-accent); opacity: 1; font-size: 0.92rem; }
+  html .fcat-search-input::-webkit-search-cancel-button { display: none; }
+  /* The list spans the whole row, not just the box. */
+  .fcat-row { position: relative; }
+  .fcat-searchbox { position: static; }
+  .fcat-searchbox .srch-dd { top: calc(100% + 6px); }
+}
+
+@media (max-width: 760px) {
+  /* Clear of the top bar and the feed tabs, which stay pinned while scrolling. */
+  .fcat-searchbox { scroll-margin-top: 132px; }
+  body.hotwire-native .fcat-searchbox { scroll-margin-top: 72px; }
+  /* While typing, the box takes the row. */
+  .fcat-row:has(.fcat-searchbox:focus-within) .fcat-now { display: none; }
+  html body .fcat-searchbox input.fcat-search-input { border: 0 !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; }
+}

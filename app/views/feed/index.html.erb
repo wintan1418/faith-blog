@@ -160,14 +160,15 @@
 
     <main class="fc-main eg-main">
       <%
-        # One notice at a time, most important first; none while the
-        # verify-email banner is showing. The next shows once this one is
+        # One notice at a time, most important first; none while a banner
+        # (app update, verify email) is showing above the page. The next shows once this one is
         # done or closed.
-        joiners = Array(@new_member_announcements).select(&:user).reject { |a| a.user_id == current_user.id } # never "welcome yourself"
+        # "So-and-so just joined" is for the founder's eyes only.
+        joiners = current_user.id == WelcomeNote.sender&.id ? Array(@new_member_announcements).select(&:user).reject { |a| a.user_id == current_user.id } : []
         join_key = "join-#{joiners.map(&:id).max}"
         release_ready = @release_announcement && @release_announcement.slides.size < 2 &&
                         !current_user.card_dismissed?("release-#{@release_announcement.id}")
-        notice = if show_verify_email_banner? then nil
+        notice = if top_banner? then nil
                  elsif release_ready then :release
                  elsif joiners.any? && !current_user.card_dismissed?(join_key) then :joins
                  elsif @around_card then :around
@@ -225,6 +226,8 @@
           then the get-the-app strip. %>
       <% if pending_page_claim %>
         <%= render "feed/page_claim_banner", claim: pending_page_claim %>
+      <% elsif top_banner? || @first_breath_card %>
+        <%# Already one thing asking for attention: the rest wait their turn. %>
       <% elsif ProductHuntDay.live? && !current_user.card_dismissed?(ProductHuntDay::DISMISS_KEY) %>
         <%= render "shared/product_hunt_banner" %>
       <% elsif !current_user.card_dismissed?("future-tour-2026") %>

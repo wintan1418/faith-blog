@@ -207,9 +207,10 @@
       <div id="seed_toasts" class="seed-toasts">
         <%= render "seeds/rank_up_modal", user: current_user if user_signed_in? && current_user.rank_up_pending? %>
       </div>
-      <%= render "shared/app_update_banner" if outdated_android_app? %>
-      <%= render "shared/ios_update_banner" if outdated_ios_app? %>
-      <%= render "shared/verify_email_banner" if show_verify_email_banner? %>
+      <%# One banner at a time (ApplicationHelper#top_banner). %>
+      <%= render "shared/app_update_banner" if top_banner == :android_update %>
+      <%= render "shared/ios_update_banner" if top_banner == :ios_update %>
+      <%= render "shared/verify_email_banner" if top_banner == :verify_email %>
       <%= render "shared/contact_privacy_notice" if user_signed_in? && current_user.contact_privacy_notice_pending? && controller_path != "settings/privacies" %>
       <%# Brethreign Celebrates: a light strip on the main pages (the feed has the full banner). %>
       <%= render "celebrations/strip", celebration: current_celebration if celebration_strip_page? && current_celebration %>
