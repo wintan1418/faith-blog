@@ -8,6 +8,10 @@
             aria-label="Choose your feed<%= ' (your mix is on)' if mixed %>" title="Choose what you see">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>
     </button>
+    <%# Search, one tap from the feed (the apps hide the site header, where it used to live). %>
+    <%= link_to search_path, class: "fcat-tune fcat-search", aria: { label: "Search" }, title: "Search", data: { turbo_frame: "_top" } do %>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <% end %>
     <div class="fcat-chips" role="navigation" aria-label="Categories" data-feed-picker-target="chips">
       <%= link_to (mixed ? "My mix" : "All"), feed_path,
             class: "fcat-chip#{' is-active' unless @category}", aria: { current: (@category ? nil : "true") },
