@@ -216,6 +216,18 @@ module ApplicationHelper
   end
 
   # Banner inside the app when Play has a newer version. "Not now" hides it for a week.
+  # One banner at a time above every page, most pressing first: an app update,
+  # then verifying the email. The feed holds its own notices back while one shows.
+  def top_banner
+    @top_banner ||= if outdated_android_app? then :android_update
+                    elsif outdated_ios_app? then :ios_update
+                    elsif show_verify_email_banner? then :verify_email
+                    else :none
+                    end
+  end
+
+  def top_banner? = top_banner != :none
+
   def outdated_android_app?
     android_update_available? && !current_user&.card_dismissed?(android_update_card_key)
   end

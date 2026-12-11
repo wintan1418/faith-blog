@@ -7,7 +7,13 @@ require "test_helper"
 class GetAppTest < ActionDispatch::IntegrationTest
   include Devise::Test::IntegrationHelpers
 
-  setup { @me = create_member("app_sharer", welcomed_at: Time.current, tour_completed_at: Time.current) }
+  setup do
+    @me = create_member("app_sharer", welcomed_at: Time.current, tour_completed_at: Time.current)
+    # Nothing else asking for attention: email verified, and the hello card closed.
+    @me.mark_email_verified!
+    @me.dismiss_card!(FeedController::FIRST_BREATH_CARD_KEY)
+    @me.dismiss_card!("future-tour-2026") # the strip shows once the tour notice is closed
+  end
 
   test "the feed shows Get the app on the website, not in the apps" do
     sign_in @me

@@ -18,10 +18,14 @@ export default class extends Controller {
     this.setTopOffset()
     this.onResize = () => { this.place(this.activeTab(), false); this.setTopOffset() }
     window.addEventListener("resize", this.onResize)
+    // A soft fade on whichever edge has more tabs to scroll to.
+    this.onScroll = () => this.markEdges()
+    this.element.addEventListener("scroll", this.onScroll, { passive: true })
 
     // Fonts shifting widths after first paint would leave the thumb misplaced.
     requestAnimationFrame(() => {
       this.place(this.activeTab(), false)
+      this.markEdges()
       // On a narrow screen the row scrolls: keep the open tab in view.
       const tab = this.activeTab()
       if (tab && this.element.scrollWidth > this.element.clientWidth) {
@@ -32,8 +36,16 @@ export default class extends Controller {
 
   disconnect() {
     window.removeEventListener("resize", this.onResize)
+    this.element.removeEventListener("scroll", this.onScroll)
     this.thumb?.remove()
     this.element.classList.remove("has-thumb")
+  }
+
+  markEdges() {
+    const el = this.element
+    const more = el.scrollWidth - el.clientWidth
+    el.classList.toggle("more-right", more > 4 && el.scrollLeft < more - 4)
+    el.classList.toggle("more-left", more > 4 && el.scrollLeft > 4)
   }
 
   setTopOffset() {

@@ -23,6 +23,20 @@
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       <span class="fcat-search-label">Search Brethreign</span>
     <% end %>
+    <%# Phones: type right here. Suggestions drop down under the box, and Enter
+        opens the full results, so search is one tap, not a page and a tap. %>
+    <%= form_with url: search_path, method: :get, class: "fcat-searchbox", role: "search",
+                  data: { turbo_frame: "_top", controller: "search-suggest", search_suggest_url_value: search_suggest_path,
+                          search_suggest_clear_url_value: search_recent_path,
+                          action: "focusout->search-suggest#focusout" } do %>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="search" name="q" autocomplete="off" spellcheck="false" class="fcat-search-input" placeholder="Search Brethreign"
+             aria-label="Search Brethreign" role="combobox" aria-autocomplete="list" aria-expanded="false"
+             aria-controls="fcat-search-listbox" enterkeyhint="search"
+             data-search-suggest-target="input"
+             data-action="input->search-suggest#input keydown->search-suggest#keydown focus->search-suggest#focus click->search-suggest#focus">
+      <div id="fcat-search-listbox" class="srch-dd" role="listbox" aria-label="Suggestions" hidden data-search-suggest-target="panel"></div>
+    <% end %>
     <div class="fcat-chips" role="navigation" aria-label="Categories" data-feed-picker-target="chips">
       <%= link_to (mixed ? "My mix" : "All"), feed_path,
             class: "fcat-chip#{' is-active' unless @category}", aria: { current: (@category ? nil : "true") },
