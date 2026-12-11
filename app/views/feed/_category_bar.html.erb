@@ -7,7 +7,17 @@
     <button type="button" class="fcat-tune<%= ' is-on' if mixed %>" data-action="click->feed-picker#open"
             aria-label="Choose your feed<%= ' (your mix is on)' if mixed %>" title="Choose what you see">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>
+      <span class="fcat-tune-label">Filter</span>
     </button>
+    <%# Phones: the chips are folded into the sheet, so the row says what is showing. %>
+    <span class="fcat-now">
+      <% if @category %>
+        <%= link_to "#{@category.short} ✕", feed_path, class: "fcat-now-clear", aria: { label: "Showing #{@category.name}. Back to your feed" },
+              data: { turbo_frame: "feed_stream", turbo_action: "advance" } %>
+      <% else %>
+        <%= mixed ? (@feed_mix == [ "people" ] ? "Just people" : "My mix · #{@feed_mix.size}") : "Everything" %>
+      <% end %>
+    </span>
     <%# Search, one tap from the feed (the apps hide the site header, where it used to live). %>
     <%= link_to search_path, class: "fcat-tune fcat-search", aria: { label: "Search" }, title: "Search", data: { turbo_frame: "_top" } do %>
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>

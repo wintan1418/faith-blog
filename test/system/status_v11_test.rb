@@ -168,7 +168,7 @@ class StatusV11Test < ApplicationSystemTestCase
     @other.statuses.create!(kind: :text, body: "Two", background: "gold")
     phone
     login_as @friend, scope: :user
-    visit feed_path
+    visit conversations_path
     assert_selector "[data-testid=status-author][data-unseen=true]", count: 2
     shot("strip-unseen-light.png")
     first = all("[data-testid=status-author]").first
@@ -176,14 +176,14 @@ class StatusV11Test < ApplicationSystemTestCase
     first.click
     assert_selector "[data-testid=status-viewer]"
     find("[data-testid=status-close]").click # history back: Turbo restores its cached copy of the feed
-    assert_current_path feed_path
+    assert_current_path conversations_path
     seen = find("[data-testid=status-author][data-unseen=false]")
     assert_equal first_name, seen.text
     assert seen.find(".st-ring")[:class].include?("is-seen")
     assert_equal first_name, all("[data-testid=status-author]").last.text, "seen people move after unseen ones"
 
     visit new_status_path
-    visit feed_path # a fresh page from the server
+    visit conversations_path # a fresh page from the server
     assert_selector "[data-testid=status-author][data-unseen=false]", text: first_name
     assert_equal first_name, all("[data-testid=status-author]").last.text
     page.go_back
@@ -195,7 +195,7 @@ class StatusV11Test < ApplicationSystemTestCase
     @author.statuses.create!(kind: :text, body: "Mine", background: "mint")
     phone
     login_as @author, scope: :user
-    visit feed_path
+    visit conversations_path
     assert_selector ".st-item-me .st-ring.is-unseen"
     find(".st-item-me .st-ring").click
     assert_selector ".st-v-text", text: "Mine"
@@ -208,7 +208,7 @@ class StatusV11Test < ApplicationSystemTestCase
     @other.statuses.create!(kind: :text, body: "Seen one", background: "gold").tap { |s| StatusView.create!(status: s, viewer: @friend) }
     phone
     login_as @friend, scope: :user
-    visit feed_path
+    visit conversations_path
     anim = ->(sel, pseudo) { page.evaluate_script("getComputedStyle(document.querySelector(#{sel.to_json}), '#{pseudo}').animationName") }
     assert_equal "st-ring-spin", anim.(".st-ring.is-unseen", "::before")
     assert_match(/st-ring-glow/, anim.(".st-ring.is-unseen", "::after"))
@@ -216,12 +216,16 @@ class StatusV11Test < ApplicationSystemTestCase
     dark!
     shot("strip-unseen-dark.png")
 
-    page.execute_script("window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' })")
+    # The inbox list is short in this test: add room below, then scroll the strip away.
+    page.execute_script(<<~JS)
+      const list = document.querySelector(".msg-list"); const pad = document.createElement("div"); pad.style.height = "3000px"; list.appendChild(pad)
+      list.scrollTop = 99999; window.scrollTo({ top: document.body.scrollHeight, behavior: "instant" })
+    JS
     assert_selector ".st-strip.is-offscreen", wait: 3
     assert_equal "paused", page.evaluate_script("getComputedStyle(document.querySelector('.st-ring.is-unseen'), '::before').animationPlayState")
 
     page.driver.browser.execute_cdp("Emulation.setEmulatedMedia", features: [ { name: "prefers-reduced-motion", value: "reduce" } ])
-    visit feed_path
+    visit conversations_path
     assert_equal "none", anim.(".st-ring.is-unseen", "::before")
   ensure
     page.driver.browser.execute_cdp("Emulation.setEmulatedMedia", features: [])

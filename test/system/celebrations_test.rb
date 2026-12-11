@@ -25,6 +25,15 @@ module CelebrationSystemSteps
     teardown { Warden.test_reset! }
   end
 
+  # Phones and the apps: the pop-up greets once; the banner is not shown there.
+  def check_popup_only
+    visit feed_path
+    assert_selector "dialog#celebration-popup[open]", wait: 5
+    find("dialog#celebration-popup .cel-close").click
+    assert_no_selector "dialog#celebration-popup[open]", wait: 3
+    assert wait_until { @member.reload.card_dismissed?(@occasion.popup_key) }, "pop-up wasn't remembered"
+  end
+
   def check_popup_banner_and_card
     visit feed_path
     assert_selector "dialog#celebration-popup[open]", wait: 5
@@ -98,17 +107,15 @@ class CelebrationsPhoneTest < ApplicationSystemTestCase
     options.add_emulation(device_metrics: { width: 390, height: 844, pixelRatio: 3, touch: true })
   end
 
-  test "390px: pop-up once, share card, dismiss" do
-    check_popup_banner_and_card
+  test "390px: the pop-up shows once" do
+    check_popup_only
   end
 
-  test "390px: the banner fits without sideways scrolling" do
+  test "390px: the banner steps aside on phones and nothing scrolls sideways" do
     @member.dismiss_card!(@occasion.popup_key)
     visit feed_path
-    assert_selector "#celebration-banner"
+    assert_no_selector "#celebration-banner", visible: true
     assert_equal 0, page.evaluate_script("document.documentElement.scrollWidth - document.documentElement.clientWidth")
-    right = page.evaluate_script(%(Math.round(document.querySelector("#celebration-banner").getBoundingClientRect().right)))
-    assert_operator right, :<=, 390
   end
 end
 
@@ -124,9 +131,10 @@ class CelebrationsNativeTest < ApplicationSystemTestCase
     options.add_emulation(device_metrics: { width: 412, height: 900, pixelRatio: 2.625, touch: true })
   end
 
-  test "in the app: banner and pop-up work in body.hotwire-native" do
+  test "in the app: the pop-up works and the banner steps aside in body.hotwire-native" do
     visit feed_path
     assert_selector "body.hotwire-native"
-    check_popup_banner_and_card
+    check_popup_only
+    assert_no_selector "#celebration-banner", visible: true
   end
 end

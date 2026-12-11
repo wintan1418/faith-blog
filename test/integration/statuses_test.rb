@@ -91,7 +91,7 @@ class StatusesTest < ActionDispatch::IntegrationTest
     text_status(audience: :connections)
     sign_in @fan
     get status_viewer_path(@author.username)
-    assert_redirected_to feed_path
+    assert_redirected_to conversations_path
 
     sign_in @friend
     get status_viewer_path(@author.username)

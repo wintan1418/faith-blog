@@ -92,3 +92,34 @@ html.theme-dark .fcat-tile-icon { color: color-mix(in srgb, var(--fcat-c) 50%, #
 .eg-rooms-row { display: flex; align-items: center; gap: 0.6rem; padding: 0.8rem 1rem; margin: 0 0 0.8rem; border-radius: 14px; background: var(--fc-accent-soft); color: var(--fc-ink); text-decoration: none; font-size: 0.95rem; min-width: 0; }
 .eg-rooms-row > span:first-of-type { flex: 1; min-width: 0; }
 .eg-rooms-row-go { display: inline-flex; align-items: center; gap: 0.2rem; font-weight: 600; color: var(--fc-accent); white-space: nowrap; }
+
+/* ── Calmer phone feed (Dec 2026) ──────────────────────────────────────
+   Phones and the apps: the Today card leads with Happening now folded in as
+   pills; the celebration card, Today's reading, Your walk and the inline
+   composer step aside; the chips fold into the Filter sheet. Computers keep
+   the fuller layout. */
+.hn-pills, .fcat-tune-label, .fcat-now, .fcat-one { display: none; }
+@media (max-width: 760px) {
+  .eg-main > .cel-banner, .eg-main > .hn, .eg-main > .db-card, .eg-main > .eg-walkstrip,
+  html .eg-feed .eg-main > .fc-panel.eg-composer { display: none !important; }
+
+  .hn-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; position: relative; z-index: 1; }
+  .hn-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 4px; border-radius: 999px; text-decoration: none;
+    background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.28); color: #fff !important; font: 700 12px/1 "Sora", sans-serif; }
+  .hn-pill-face { display: grid; place-items: center; min-width: 22px; height: 22px; padding: 0 5px; border-radius: 999px; background: #fff; color: #0f6a4b; font: 800 11px/1 "Sora", sans-serif; }
+  .hn-pill-face .hn-num { font: inherit; color: inherit; }
+  .hn-pill-face svg { width: 13px; height: 13px; }
+  .hn-pill.is-todo { border-color: #f0cf74; }
+  .hn-pill.is-todo .hn-pill-face { background: #f0cf74; color: #3d2f07; }
+
+  .fcat-row { gap: 0.5rem; }
+  .fcat-chips { display: none; }
+  .fcat-tune:not(.fcat-search) { width: auto; padding: 0 14px 0 12px; display: inline-flex; align-items: center; gap: 7px; font: 700 13px/1 "Sora", sans-serif; }
+  .fcat-tune-label { display: inline; }
+  .fcat-now { display: block; flex: 1; min-width: 0; font-size: 0.9rem; color: var(--fc-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .fcat-now-clear { display: inline-block; padding: 7px 12px; border-radius: 999px; background: var(--fc-accent); color: #fff !important; font-weight: 700; text-decoration: none; }
+  .fcat-one { display: block; padding-top: 0.75rem; margin-top: 0.5rem; border-top: 1px solid var(--fc-line); }
+  .fcat-one-title { margin: 0 0 0.5rem; font-size: 0.86rem; color: var(--fc-muted); }
+  .fcat-one-row { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .fcat-onechip { padding: 7px 12px; border-radius: 999px; border: 1px solid var(--fc-line-strong); background: var(--fc-surface); color: var(--fc-ink); font-size: 0.86rem; font-weight: 600; text-decoration: none; }
+}

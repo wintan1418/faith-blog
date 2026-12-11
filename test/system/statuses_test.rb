@@ -116,13 +116,13 @@ class StatusesSystemTest < ApplicationSystemTestCase
     @author.statuses.create!(kind: :text, body: "Good morning!", background: "mint")
     phone
     login_as @friend, scope: :user
-    visit feed_path
+    visit conversations_path
     assert_selector ".st-ring.is-unseen"
     no_sideways_scroll!
     shot("strip.png")
     find("[data-testid=status-author]").click
     assert_selector ".st-v-text", text: "Good morning!"
-    visit feed_path
+    visit conversations_path
     assert_selector ".st-ring.is-seen"
     assert_no_selector ".st-ring.is-unseen"
   end
@@ -133,7 +133,7 @@ class StatusesSystemTest < ApplicationSystemTestCase
     @other.statuses.create!(kind: :text, body: "Hello from Ada", background: "gold")
     phone(touch: true)
     login_as @friend, scope: :user
-    visit feed_path
+    visit conversations_path
     visit status_viewer_path(@author.username)
     assert_selector ".st-v-text", text: "First thought"
     no_sideways_scroll!
@@ -152,7 +152,7 @@ class StatusesSystemTest < ApplicationSystemTestCase
     assert_selector ".st-v-text", text: /thought/
 
     swipe([ 200, 300 ], [ 205, 560 ]) # swipe down: close
-    assert_current_path feed_path
+    assert_current_path conversations_path
     assert_equal 3, StatusView.where(viewer_id: @friend.id).count
   end
 
