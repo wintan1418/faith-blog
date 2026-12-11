@@ -8,7 +8,7 @@ cover_title: "Welcome to Brethreign"
 featured: false
 ---
 
-Brethreign is a free, kind community for everyday conversation: a calm, safe place online where anyone can share what's on their heart, talk about work, family and life, and stay close to the people they walk with. It is open to everyone, whatever you believe, and prayer and Bible reading are there for those who want them. This page explains what it is, who it's for and what you can do once you join.
+Brethreign is a free, kind community for everyday conversation: a calm, safe place online where anyone can share what's on their heart, talk about work, family and life, and stay close to the people they walk with. It is built on Christian values and open to everyone, with prayer and Bible reading alongside the everyday talk. This page explains what it is, who it's for and what you can do once you join.
 
 ## A home for kind conversation, wherever you are
 

@@ -14,7 +14,7 @@
      { key: "feed", icon: "home", title: "Your feed", text: "Short posts from real people, in the mix you choose. No outrage algorithm.", image: "landing/feed.jpg", alt: "The Brethreign feed" },
      { key: "rooms", icon: "users", title: "Rooms", text: "Real conversation about work, family, money and life. Disagree kindly.", image: "landing/rooms.jpg", alt: "A conversation in a Brethreign Room" },
      { key: "pages", icon: "building", title: "Pages", text: "Follow the creators, communities and organisations you care about.", image: "landing/pages.jpg", alt: "A Page on Brethreign" },
-     { key: "prayer", icon: "heart", title: "Faith, if you want it", text: "Prayer circles and daily Bible reading are there for those who want them.", image: "landing/prayer.jpg", alt: "A Prayer Circle's shared list" }
+     { key: "prayer", icon: "heart", title: "Prayer and Bible", text: "Pray with a small circle and read a chapter a day.", image: "landing/prayer.jpg", alt: "A Prayer Circle's shared list" }
    ] %>
 
 <% happening = @happening || [] %>
@@ -45,7 +45,7 @@
       <div class="lp-hero-copy">
         <p class="lp-eyebrow">Open to everyone</p>
         <h1 id="lp-title" class="lp-title"><span class="lp-line">Find your people.</span> <span class="lp-line">Find room to <em class="lp-accent">breathe.</em></span></h1>
-        <p class="lp-lede">Everyday conversation about relationships, work and purpose, with people who keep it kind. Whatever you believe, you are welcome. No outrage algorithm.</p>
+        <p class="lp-lede">Everyday conversation about relationships, work and purpose, with people who keep it kind. No outrage algorithm.</p>
         <%# One clear way in: join (email or Google), with looking around and
             the apps as quiet links, not five buttons competing. %>
         <div class="lp-join" data-landing-join-target="hero">
@@ -188,7 +188,7 @@
     <div class="lp-wrap">
       <div class="lp-head" data-reveal>
         <h2 id="lp-safety-title" class="lp-h2">The internet, without the noise</h2>
-        <p class="lp-text">Open to everyone, whatever you believe. The one rule is kindness. <%= link_to "About Brethreign", about_path, class: "lp-link" %></p>
+        <p class="lp-text">Built on Christian values, open to anyone who joins the conversation kindly. <%= link_to "About Brethreign", about_path, class: "lp-link" %></p>
       </div>
       <ul class="lp-safety" role="list" data-reveal>
         <li><%= render_icon("shieldcheck", classes: "h-5 w-5") %><div><h3>Every post checked</h3><p>AI and human moderation before anything spreads.</p></div></li>
@@ -238,6 +238,7 @@
       <nav>
         <%= link_to "About", about_path %>
         <%= link_to "Career pathways", pathways_path %>
+        <%= link_to "Read the Bible", scripture_index_path %>
         <%= link_to "Get the app", app_download_path %>
         <%= link_to "Brethreign Tomorrow", future_path %>
         <%= link_to "Give", donation_path %>
