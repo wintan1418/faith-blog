@@ -32,7 +32,6 @@ class FeedController < ApplicationController
       # "Be the first to reply" is members' breaths: not for a mix without People.
       load_unanswered_breaths if @feed_filter.empty? || @feed_filter.include?("people")
       load_welcome_team_invite
-      load_status_strip
     end
     # Pinned breaths (admin-featured) lead the feed — a community noticeboard.
     # A category chip shows only that category, so nothing is pinned above it.
@@ -443,15 +442,6 @@ class FeedController < ApplicationController
   # "Say hello to everyone": for members who haven't posted yet, until they
   # post or close it. A one-tap way into the composer with an easy prompt.
   FIRST_BREATH_CARD_KEY = "first-breath"
-
-  # Statuses: who has one for this member right now (their own first).
-  def load_status_strip
-    @status_feed = StatusFeed.new(current_user)
-    @status_feed.authors
-  rescue StandardError => e
-    Rails.logger.warn("[Feed] status strip skipped: #{e.class}: #{e.message}")
-    @status_feed = nil
-  end
 
   def load_first_breath_card
     @first_breath_card = !current_user.card_dismissed?(FIRST_BREATH_CARD_KEY) &&

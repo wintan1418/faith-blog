@@ -180,8 +180,7 @@
       <%# Happening now (Advent, #31DaysOfGrateful…) is the most-used part of the
           feed, so it comes first, above everything, on phones and computers. %>
       <%= render "feed/happening" %>
-      <%# Statuses: right under "Happening now", so they are on the first screen. %>
-      <%= render "statuses/strip", feed: @status_feed if @status_feed %>
+      <%# Statuses and who is online now live in the inbox, where you act on them. %>
 
       <%# Phones: the verse and a live night swipe
           sideways in one row, so the posts start on the first screen.
@@ -205,9 +204,6 @@
           <% if verse_reference.present? %>
             <span class="eg-today-ref"><%= verse_reference %></span>
           <% end %>
-          <div class="eg-today-online">
-            <%= render "presence/strip", online: OnlinePresence.new(current_user) %>
-          </div>
           <% if verse_chapter.present? %>
             <button type="button"
                     class="eg-today-read"

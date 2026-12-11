@@ -72,16 +72,19 @@ class StatusesTest < ActionDispatch::IntegrationTest
     assert_match "photo we can use", response.body
   end
 
-  test "the feed shows the strip with unseen, then seen" do
+  test "the inbox shows the strip with unseen, then seen" do
     s = text_status
     sign_in @fan
-    get feed_path
+    get conversations_path
     assert_select "[data-testid=status-strip] a[data-testid=status-author][data-unseen=true]", 1
     post view_status_path(s), as: :json
     assert_response :no_content
-    get feed_path
+    get conversations_path
     assert_select "[data-testid=status-strip] a[data-testid=status-author][data-unseen=false]", 1
     assert_equal 1, s.reload.views_count
+    # The feed no longer carries the strip.
+    get feed_path
+    assert_select "[data-testid=status-strip]", false
   end
 
   test "the viewer page carries only what the viewer may see" do
@@ -216,10 +219,10 @@ class StatusesTest < ActionDispatch::IntegrationTest
     text_status
     sign_in @fan
     post status_mutes_path(user_id: @author.id), as: :json
-    get feed_path
+    get conversations_path
     assert_select "a[data-testid=status-author]", 0
     delete status_mute_path(@author.id)
-    get feed_path
+    get conversations_path
     assert_select "a[data-testid=status-author]", 1
   end
 
