@@ -30,3 +30,11 @@ html body .cbreath .fc-breath-title { color: #fffdf7 !important; }
 }
 .cbreath-series:hover { background: rgba(245, 241, 230, 0.18); }
 @media (min-width: 640px) { .cbreath { padding: 1.6rem 1.7rem 1.7rem; } html body .cbreath .fc-breath-copy, html body .cbreath .fc-social-text, html body .cbreath .fc-breath-copy p, html body .cbreath .fc-social-text p { font-size: 1.3rem; } }
+
+/* The breath's own page wraps the words in .trix-content, which the page colours
+   dark in light mode. On the card they are always light, in both themes. */
+html body .post-body.cbreath .trix-content,
+html body .post-body.cbreath .trix-content :is(div, p, li, blockquote, strong, em, b, i, span, h1, h2, h3, h4) {
+  color: #f5f1e6 !important;
+}
+html body .post-body.cbreath .trix-content { font-size: 1.18rem; line-height: 1.5; }
