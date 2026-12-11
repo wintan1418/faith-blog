@@ -141,3 +141,23 @@ html.theme-dark .fcat-tile-icon { color: color-mix(in srgb, var(--fcat-c) 50%, #
   details.fcat-one > summary::after { content: " ›"; }
   details.fcat-one[open] > summary { margin-bottom: 0.5rem; }
 }
+
+/* Today card pills: solid, sharp colours so Christmas, Advent, Grateful and Rooms stand out on the green. */
+@media (max-width: 760px) {
+  .hn-pills { gap: 6px; margin-top: 8px; }
+  .hn-pill { padding: 5px 10px 5px 5px; gap: 5px; border: 0; font-size: 12px; box-shadow: 0 2px 0 rgba(0, 0, 0, 0.18); }
+  .hn-pill-face { min-width: 22px; height: 22px; font-size: 11px; }
+  .hn-pill.is-christmas { background: #c8102e; color: #fff !important; }
+  .hn-pill.is-christmas .hn-pill-face { background: #fff; color: #c8102e; }
+  .hn-pill.is-advent { background: #f2b632; color: #2b1d02 !important; }
+  .hn-pill.is-advent .hn-pill-face { background: #2b1d02; color: #f2b632; }
+  .hn-pill.is-grateful { background: #fffdf7; color: #0b3d2e !important; }
+  .hn-pill.is-grateful .hn-pill-face { background: #0f6a4b; color: #fff; }
+  .hn-pill.is-rooms { background: #3cdb9d; color: #062a1d !important; }
+  .hn-pill.is-rooms .hn-pill-face { background: #062a1d; color: #3cdb9d; }
+  /* Still waiting for you today: a gold ring on top of the pill's own colour. */
+  .hn-pill.is-todo { box-shadow: 0 0 0 2px #ffe08a, 0 2px 0 rgba(0, 0, 0, 0.18); }
+  .hn-pill.is-christmas.is-todo .hn-pill-face { background: #fff; color: #c8102e; }
+  .hn-pill.is-advent.is-todo .hn-pill-face { background: #2b1d02; color: #f2b632; }
+  .hn-pill.is-grateful.is-todo .hn-pill-face { background: #0f6a4b; color: #fff; }
+}
