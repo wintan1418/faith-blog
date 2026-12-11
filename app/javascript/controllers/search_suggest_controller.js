@@ -26,9 +26,16 @@ export default class extends Controller {
       if (!this.element.contains(event.target)) this.close()
     }
     document.addEventListener("click", this.boundDocumentClick)
+    // The keyboard opening or closing changes how much room the list has.
+    this.boundRefit = () => { if (!this.panelTarget.hidden) this.fit() }
+    window.visualViewport?.addEventListener("resize", this.boundRefit)
+    this.boundMeasure = () => this.measure()
+    window.addEventListener("scroll", this.boundMeasure, { passive: true })
   }
 
   disconnect() {
+    window.visualViewport?.removeEventListener("resize", this.boundRefit)
+    window.removeEventListener("scroll", this.boundMeasure)
     clearTimeout(this.timer)
     this.request?.abort()
     document.removeEventListener("click", this.boundDocumentClick)
@@ -185,8 +192,33 @@ export default class extends Controller {
     else window.location.href = href
   }
 
+  // Phones: bring the box to the top and keep the list above the keyboard and
+  // the bottom tab bar, so it scrolls inside itself and never covers them.
+  fit() {
+    if (window.innerWidth > 760) { this.panelTarget.style.maxHeight = ""; return }
+    const form = this.element
+    if (form.classList.contains("srch-form") && form.getBoundingClientRect().top > 120) {
+      form.scrollIntoView({ block: "start" })
+    }
+    this.measure()
+    requestAnimationFrame(() => this.measure())
+    setTimeout(() => this.measure(), 350)
+  }
+
+  measure() {
+    if (this.panelTarget.hidden || window.innerWidth > 760) return
+    const view = window.visualViewport
+    const height = view ? view.height : window.innerHeight
+    const nav = document.querySelector(".fc-bottom-nav")
+    const navBox = nav ? nav.getBoundingClientRect() : null
+    const navTop = navBox && navBox.height > 0 ? navBox.top : height
+    const room = Math.min(height, navTop) - this.panelTarget.getBoundingClientRect().top - 10
+    this.panelTarget.style.maxHeight = `${Math.max(room, 160)}px`
+  }
+
   show() {
     this.panelTarget.hidden = false
+    this.fit()
     this.inputTarget.setAttribute("aria-expanded", "true")
   }
 
