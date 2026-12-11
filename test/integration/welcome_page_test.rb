@@ -60,7 +60,7 @@ class WelcomePageTest < ActionDispatch::IntegrationTest
     assert_select "[data-guest-gate-allow].lp"
   end
 
-  test "every member number on the welcome page comes from the same count" do
+  test "the welcome page says it is gathering momentum, with no member count" do
     create_member("welcome_second")
     gone = create_member("welcome_gone")
     gone.update!(active: false)
@@ -76,13 +76,11 @@ class WelcomePageTest < ActionDispatch::IntegrationTest
     assert LandingNumbers.members_scope.exists?(gone.id)
 
     get root_path
-    shown = css_select("[data-testid=member-count]").first.text.delete(",").to_i
-    next_member = css_select("[data-testid=next-member] strong").first.text.delete("#,").to_i
-    bar = css_select(".lp-progress").first
-    assert_equal members, shown
-    assert_equal members + 1, next_member
-    assert_equal members, bar["aria-valuenow"].to_i
-    assert_equal 1000, bar["aria-valuemax"].to_i
+    # The page says it's growing, without a head count, a goal bar or "you could be #N".
+    assert_select "[data-testid=landing-numbers]", text: /gathering momentum/
+    assert_select "[data-testid=member-count]", false
+    assert_select ".lp-progress", false
+    assert_no_match(/You could be|Help us reach/, response.body)
     assert_select "[data-testid=country-count]", "2" # US and NG; not the banned member's GB or a guest's FR
     assert_no_match(/\b13 nations\b|strong\./, response.body)
   end

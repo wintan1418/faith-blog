@@ -18,8 +18,9 @@ class AuthPitchTest < ActionDispatch::IntegrationTest
       assert_response :success
       members = LandingNumbers.members_scope.count
       assert_not LandingNumbers.members_scope.exists?(stories.id), "the anonymous-stories account isn't a person"
-      assert_select "[data-testid=auth-proof]", text: /#{members} members in 2 countries/
-      assert_select ".auth-proof-mobile", text: /#{members} members/
+      assert_select "[data-testid=auth-proof]", text: /Gathering momentum in 2 countries/
+      assert_select ".auth-proof-mobile", text: /Gathering momentum/
+      assert_no_match(/#{members} members/, response.body)
       assert_select "[data-testid=auth-advent]", text: /Door 5/
       assert_select ".ap-verse figcaption", text: "Genesis 2:7"
     end
