@@ -433,6 +433,13 @@ html.theme-dark a.pfw-by { color: var(--fc-ink); }
 .ot-who legend { font-size: 0.75rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--fc-muted); margin-bottom: 0.3rem; }
 .ot-who label { display: flex; align-items: center; gap: 0.5rem; font-weight: 600; color: var(--fc-ink); }
 .profile-owner-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+/* On a phone the buttons sit in two even columns instead of wrapping at ragged widths;
+   an odd one out takes the full row. */
+@media (max-width: 640px) {
+  .profile-owner-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
+  .profile-owner-actions .btn { justify-content: center; text-align: center; white-space: nowrap; padding-inline: 0.5rem; }
+  .profile-owner-actions .btn:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
 
 /* ── Skill endorsements ─────────────────────────────────────────────── */
 .sk-list { display: grid; }
