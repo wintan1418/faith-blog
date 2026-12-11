@@ -786,3 +786,7 @@ html.theme-dark body .msg-page .msg-item.is-mine .msg-bubble .msg-body .message-
 html.theme-dark body .msg-page .msg-item.is-mine .msg-bubble .msg-body .message-edit .message-edit-save {
   background: #07120d !important; color: #3cdb9d !important;
 }
+
+/* Status and "online now" at the top of the inbox (moved from the feed). */
+.msg-status { padding: 0 0.9rem; min-width: 0; }
+.msg-status .st-strip { margin: 0.5rem 0 0.25rem; }
