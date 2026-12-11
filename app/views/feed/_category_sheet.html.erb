@@ -35,6 +35,7 @@
       <% end %>
     </div>
 
+    <div class="fcat-scroll">
     <div class="fcat-tiles">
       <% FeedCategories::ALL.each do |category| %>
         <label class="fcat-tile">
@@ -51,18 +52,19 @@
     </div>
 
     <%# Phones: look at one topic for now (the chips that used to sit above the feed). %>
-    <div class="fcat-one">
-      <p class="fcat-one-title">Or look at just one for now</p>
+    <details class="fcat-one">
+      <summary class="fcat-one-title">Look at just one topic for now</summary>
       <div class="fcat-one-row">
         <% FeedCategories::ALL.each do |category| %>
           <%= link_to category.short, feed_path(c: category.key), class: "fcat-onechip", data: { turbo_frame: "_top" } %>
         <% end %>
       </div>
-    </div>
+    </details>
     <label class="fcat-rooms">
       <input type="checkbox" name="rooms" value="1" <%= "checked" if current_user.rooms_in_feed? %>>
       <span><strong>Show posts from Rooms too</strong><small>Off, they stay in their rooms. On, they also appear in your feed.</small></span>
     </label>
+    </div>
     <div class="fcat-foot">
       <button type="submit" class="fcat-save" data-feed-picker-target="save">Show my feed</button>
     </div>

@@ -61,7 +61,7 @@ class AdventTest < ActionDispatch::IntegrationTest
       assert_select "a.hn-item.is-advent[href=?]", advent_path(day: 5)
       get feed_path, headers: { "User-Agent" => "Brethreign/1.0.14; Hotwire Native Android; Turbo Native Android" }
       assert_select "a.hn-item.is-advent[href=?]", advent_path(day: 5)
-      assert_select "a.xmas-strip[href=?]", advent_path(day: 5)
+      assert_select ".xmas-strip", count: 0
     end
     travel_to Time.zone.local(2026, 12, 26, 12) do
       get feed_path

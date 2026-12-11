@@ -21,6 +21,7 @@
     <%# Search, one tap from the feed (the apps hide the site header, where it used to live). %>
     <%= link_to search_path, class: "fcat-tune fcat-search", aria: { label: "Search" }, title: "Search", data: { turbo_frame: "_top" } do %>
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <span class="fcat-search-label">Search Brethreign</span>
     <% end %>
     <div class="fcat-chips" role="navigation" aria-label="Categories" data-feed-picker-target="chips">
       <%= link_to (mixed ? "My mix" : "All"), feed_path,

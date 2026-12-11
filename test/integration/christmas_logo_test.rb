@@ -78,14 +78,13 @@ class ChristmasLogoTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "in the apps the feed opens with a Christmas strip (the native bar hides the hat)" do
+  test "the apps no longer open the feed with a Christmas strip" do
     member = User.create!(username: "xmas_app", email: "xapp@example.com", password: SecureRandom.base58(16))
     app = { "User-Agent" => "Brethreign/1.0.14; Hotwire Native Android; Turbo Native Android" }
     sign_in member
     travel_to Time.zone.local(2026, 12, 3, 12) do
       get feed_path, headers: app
-      assert_select ".xmas-strip strong", text: "Santa came early"
-      assert_select ".xmas-strip .br-logo-hat"
+      assert_select ".xmas-strip", count: 0
       get feed_path
       assert_select ".xmas-strip", count: 0
     end
