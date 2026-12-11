@@ -576,6 +576,12 @@ class User < ApplicationRecord
   # (FeedCategories keys). Empty means everything.
   def feed_mix = FeedCategories.normalize(feed_categories)
 
+  # Posts made inside rooms stay in their rooms unless the member asks for them
+  # on the main feed (the switch in "Make your feed yours"). Kept beside the
+  # categories as its own marker, which FeedCategories.normalize ignores.
+  ROOMS_IN_FEED = "rooms"
+  def rooms_in_feed? = Array(feed_categories).include?(ROOMS_IN_FEED)
+
   def dismiss_card!(key)
     key = User.dismissal_key(key)
     return false unless key

@@ -83,3 +83,12 @@ html.theme-dark .fcat-tile-icon { color: color-mix(in srgb, var(--fcat-c) 50%, #
 .fcat-foot { flex: none; padding: 0.75rem 0 calc(1rem + env(safe-area-inset-bottom)); }
 .fcat-save { width: 100%; height: 54px; border: 0; border-radius: 27px; background: var(--fc-accent); color: var(--fc-on-accent, #fff); font: 700 1rem var(--fc-sans); cursor: pointer; }
 .fcat-save:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* Rooms: the opt-in switch in the sheet, and the one row on the feed. */
+.fcat-rooms { display: flex; gap: 0.75rem; align-items: flex-start; padding: 0.85rem 0.2rem; margin-top: 0.5rem; border-top: 1px solid var(--fc-line); cursor: pointer; }
+.fcat-rooms input { width: 22px; height: 22px; margin-top: 2px; accent-color: var(--fc-accent); flex: none; }
+.fcat-rooms strong { display: block; font-size: 0.98rem; }
+.fcat-rooms small { display: block; color: var(--fc-muted); font-size: 0.86rem; line-height: 1.35; }
+.eg-rooms-row { display: flex; align-items: center; gap: 0.6rem; padding: 0.8rem 1rem; margin: 0 0 0.8rem; border-radius: 14px; background: var(--fc-accent-soft); color: var(--fc-ink); text-decoration: none; font-size: 0.95rem; min-width: 0; }
+.eg-rooms-row > span:first-of-type { flex: 1; min-width: 0; }
+.eg-rooms-row-go { display: inline-flex; align-items: center; gap: 0.2rem; font-weight: 600; color: var(--fc-accent); white-space: nowrap; }

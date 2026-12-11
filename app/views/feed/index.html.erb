@@ -354,6 +354,15 @@
         </section>
       <% end %>
 
+      <%# Room posts are read in their rooms now; this one row says there is something new there. %>
+      <% if @rooms_today.to_i.positive? %>
+        <%= link_to rooms_path, class: "eg-rooms-row", data: { testid: "rooms-row" } do %>
+          <%= render_icon("users", classes: "h-5 w-5") %>
+          <span><strong><%= pluralize(@rooms_today, "new breath") %></strong> in Rooms today</span>
+          <span class="eg-rooms-row-go">Open Rooms <%= render_icon("chevronright", classes: "h-4 w-4") %></span>
+        <% end %>
+      <% end %>
+
       <%# The stream (tabs + list) lives in a frame so switching tabs swaps
           just this region — no full page reload. target: "_top" keeps every
           link inside the cards navigating normally; only the tab links opt

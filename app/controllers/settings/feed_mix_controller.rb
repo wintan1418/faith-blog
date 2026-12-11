@@ -11,7 +11,8 @@ class Settings::FeedMixController < ApplicationController
     when "mix"    then FeedCategories.normalize(params[:categories])
     else []
     end
-    current_user.update!(feed_categories: picked)
+    stored = params[:rooms] == "1" ? picked + [ User::ROOMS_IN_FEED ] : picked
+    current_user.update!(feed_categories: stored)
     redirect_to feed_path, status: :see_other, notice: notice_for(picked)
   end
 
