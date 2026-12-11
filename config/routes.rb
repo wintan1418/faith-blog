@@ -441,6 +441,7 @@ Rails.application.routes.draw do
       post :archive
       post :mark_read
       get :earlier
+      get :newer
     end
     resources :messages, only: [ :create, :update, :destroy ] do
       member do

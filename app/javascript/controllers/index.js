@@ -53,6 +53,9 @@ application.register("chart-tip", ChartTipController)
 import ChatScrollController from "./chat_scroll_controller"
 application.register("chat-scroll", ChatScrollController)
 
+import ChatCatchupController from "./chat_catchup_controller"
+application.register("chat-catchup", ChatCatchupController)
+
 import ChessPuzzleController from "./chess_puzzle_controller"
 application.register("chess-puzzle", ChessPuzzleController)
 

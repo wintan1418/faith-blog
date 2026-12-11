@@ -2,7 +2,7 @@
 
 class ConversationsController < ApplicationController
   before_action :authenticate_user!
-  before_action :set_conversation, only: [ :show, :archive, :mark_read, :earlier ]
+  before_action :set_conversation, only: [ :show, :archive, :mark_read, :earlier, :newer ]
 
   def index
     @filter = params[:filter] == "unread" ? "unread" : "all"
@@ -54,6 +54,22 @@ class ConversationsController < ApplicationController
     @older = thread_scope.where(created_at: ...before.created_at).order(created_at: :desc).limit(THREAD_PAGE).to_a.reverse
     @has_earlier = @older.any? && thread_scope.where(created_at: ...@older.first.created_at).exists?
     @seam = thread_scope.find(before.id)
+    respond_to do |format|
+      format.turbo_stream
+      format.html { redirect_to conversation_path(@conversation) }
+    end
+  end
+
+  # Catch-up for an open chat: anything that arrived after the last message on
+  # screen. The live stream can drop on a phone (the app sleeps, the network
+  # changes); the chat asks here when it wakes and on a slow timer, so a
+  # message never waits for the reader to leave and come back.
+  def newer
+    after = @conversation.messages.find_by(id: params[:after])
+    scope = thread_scope.order(:created_at)
+    scope = scope.where("messages.created_at > ? OR (messages.created_at = ? AND messages.id > ?)", after.created_at, after.created_at, after.id) if after
+    @newer = scope.limit(THREAD_PAGE).to_a
+    @previous = after && thread_scope.find_by(id: after.id)
     respond_to do |format|
       format.turbo_stream
       format.html { redirect_to conversation_path(@conversation) }

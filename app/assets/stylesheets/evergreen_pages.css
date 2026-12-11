@@ -635,3 +635,12 @@ html body .gv-hero p.gv-proof { display: inline-flex; align-items: center; gap: 
 .gv-proof span { width: 8px; height: 8px; border-radius: 50%; background: #3cdb9d; box-shadow: 0 0 0 4px rgba(60, 219, 157, .22); }
 .give-future-link { display: inline-flex; align-items: center; gap: 6px; margin-top: 4px; font-weight: 700; font-size: 14.5px; color: var(--fc-accent); text-decoration: none; }
 .give-future-link:hover { text-decoration: underline; }
+
+/* Rooms page: the way into Communities (the apps have no site menu). Prefix: rm-communities. */
+.rm-communities { display: flex; align-items: center; gap: 0.75rem; margin: 0.9rem 16px 0; max-width: 72rem; padding: 0.85rem 1rem; border-radius: 16px; text-decoration: none;
+  background: var(--fc-accent-soft); border: 1px solid var(--fc-accent); color: var(--fc-ink); min-width: 0; }
+.rm-communities-ico { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--fc-accent); color: #fff; }
+.rm-communities-text { flex: 1; min-width: 0; }
+.rm-communities-text strong { display: block; font-size: 1rem; }
+.rm-communities-text small { display: block; font-size: 0.85rem; line-height: 1.35; color: var(--fc-muted); }
+@media (min-width: 1184px) { .rm-communities { margin-inline: auto; } }
