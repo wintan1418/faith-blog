@@ -4,14 +4,15 @@
 - Founder: Juwon Oluwadare, also known as Wintan. Title: Chief Steward, Brethreign.
 - Sign-off for letters and emails: "Yours faithfully, Oluwadare Juwon (Wintan), Chief Steward, Brethreign".
 - Official email for anything outward-facing: wintan1418@gmail.com. Website: brethreign.com.
-- Based in Lagos, Nigeria. Brethreign is a global platform, not a Nigerian one: write for believers everywhere.
+- Based in Lagos, Nigeria. Brethreign is a global platform, not a Nigerian one: write for everyone, everywhere.
 - Small team on stipends today. Never name team members publicly unless the founder asks.
 
 ## What Brethreign is
-A free, safe online home for Christians: short posts called "breaths", prayer (prayer requests, "Praying" counts, the Wall of Answered Prayers, private Prayer Circles), themed Rooms, the Bible with reading plans, private chats with scam protection, Bible games, and Brethreign Professional (a faith-and-work profile, portfolio, LinkedIn import, Brethren Card for connecting).
+A free, kind community for everyday conversation, open to everyone: short posts called "breaths", prayer (prayer requests, "Praying" counts, the Wall of Answered Prayers, private Prayer Circles), themed Rooms, the Bible with reading plans, private chats with scam protection, Bible games, and Brethreign Professional (a faith-and-work profile, portfolio, LinkedIn import, Brethren Card for connecting).
 - Web is live at brethreign.com. Android app on Google Play testing tracks, public launch planned January 2027. iPhone app in progress.
 - Safety in four layers: AI checks posts, chats, photos and portfolios; scam warnings in chats; one-tap reports; human moderators decide.
-- Promise: no ads in prayer requests, private chats or prayer circles, ever. Free for every member.
+- Promise: free for every member, and we never sell member data. Do NOT promise "no ads": ads may come later.
+- Positioning: a kind community for everyday conversation, open to everyone whatever they believe. Faith features (prayer, Bible) are there for those who want them; never describe Brethreign as a Christian or religious network.
 - Multilingual support is coming: French, Portuguese, Spanish and Swahili first (to be confirmed).
 - Games: Bible Quiz (16 themes, Easy/Medium/Hard/Mixed, 5/10/20 questions), Chess Puzzle of the Day (Lichess, 1–5 points once a day), Chess Ladder (10 stages, 3 tries, practice only), Church History quiz and the Church History Arena (60 figures across six eras), Verse Memory (KJV), Character Match, Reference Scramble, 4 Pics 1 Word. Weekly leaderboard resets every Monday; monthly on the 1st; weekly champions per game; badges Scholar (10 rounds) and Perfect Round.
 - Blog at brethreign.com/blog: guides with real screenshots in five categories (Guides, Professional, Community, Safety, News).

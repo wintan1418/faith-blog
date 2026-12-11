@@ -68,7 +68,7 @@ The Wall is a place to read slowly. Each testimony there was once someone's long
 
 Some prayers belong to a small group: your family, your cell group, the friends you've prayed with for years. That's what [Prayer Circles](/communities) are for.
 
-A circle is a small, private room. It has a quiet stream that only its members can see, and one shared prayer list that you carry together. There are no ads in circles.
+A circle is a small, private room. It has a quiet stream that only its members can see, and one shared prayer list that you carry together.
 
 To start one:
 

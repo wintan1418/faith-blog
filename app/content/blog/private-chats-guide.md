@@ -69,7 +69,7 @@ Private does not mean unprotected. Brethreign's AI checks chats for abuse, expli
 - **Removed messages.** A message that breaks the community guidelines is removed and shown as "This message was removed for breaking our community guidelines". You can see an example in the screenshot above, where a request for bank details and an OTP was taken down.
 - **Reporting.** You can report anything in one tap, and our moderators, who are real people, review it.
 
-There are also no ads in your chats.
+
 
 <aside class="bl-note"><b>Good to know.</b> Brethreign will never ask you for money. If anyone in a chat asks you for money, a password or a code, do not reply, and report them.</aside>
 

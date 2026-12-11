@@ -66,20 +66,20 @@ class HomeController < ApplicationController
   # active part of Brethreign, and the best reason to join today.
   def load_happening
     @happening = []
-    if Advent.live? && (door = Advent.door(Advent.opened_through))
-      @happening << { key: "advent", href: advent_path, kicker: "Advent · door #{door.day}", title: door.ref,
-                      text: door.verse.to_s.truncate(110, separator: " "), cta: "Open today's door" }
-    end
     if Gratitude.live?
       sharing = GratitudeEntry.where(year: Gratitude.year).distinct.count(:user_id)
       @happening << { key: "grateful", href: grateful_path, kicker: "#31DaysOfGrateful · day #{Gratitude.day_today}",
                       title: "What are you grateful for today?",
-                      text: sharing.positive? ? "#{sharing} brethren are sharing a thank-you a day this December." : "One thank-you a day, all through December.",
+                      text: sharing.positive? ? "#{sharing} members are sharing a thank-you a day this December." : "One thank-you a day, all through December.",
                       cta: "Share yours" }
+    end
+    if Advent.live? && (door = Advent.door(Advent.opened_through))
+      @happening << { key: "advent", href: advent_path, kicker: "Advent calendar · door #{door.day}", title: "Count down to Christmas",
+                      text: "A carol and a kind act behind every door.", cta: "Open today's door" }
     end
     if (event = LiveEvent.current)
       @happening.unshift({ key: "live", href: live_event_path(event), kicker: event.live? ? "🔴 Live now" : "Coming up tonight",
-                           title: event.title, text: event.tagline.presence || "Watch, check in and pray together.", cta: event.live? ? "Join the moment" : "See what's on" })
+                           title: event.title, text: event.tagline.presence || "Watch, check in and share the moment.", cta: event.live? ? "Join the moment" : "See what's on" })
     end
   rescue StandardError => e
     Rails.logger.warn("[welcome] happening failed: #{e.class}: #{e.message}")

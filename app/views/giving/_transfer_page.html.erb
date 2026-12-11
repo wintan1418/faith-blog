@@ -12,8 +12,8 @@
 <section class="gv-hero">
   <div class="gv-hero-inner">
     <span class="gv-kicker"><%= render_icon("hand_heart", classes: "h-4 w-4") %> Support Brethreign</span>
-    <h1 class="gv-title">Help us build a safe home <em>for believers.</em></h1>
-    <p class="gv-lede">No ads. No selling your data. Just a calm place to talk about faith, work and life. Your gift keeps it free, and builds what our members keep asking for.</p>
+    <h1 class="gv-title">Help us build a kind home <em>for everyone.</em></h1>
+    <p class="gv-lede">No selling your data. Just a calm place to talk about faith, work and life. Your gift keeps it free, and builds what our members keep asking for.</p>
     <% numbers = LandingNumbers.current %>
     <% if numbers.any? %>
       <p class="gv-proof" data-testid="give-proof"><span aria-hidden="true"></span><%= number_with_delimiter(numbers.members) %> members<% if numbers.countries > 1 %> in <%= numbers.countries %> countries<% end %> · <%= Date.current.strftime("%-d %B %Y") %></p>
@@ -146,7 +146,7 @@
   <section class="gv-card" aria-labelledby="gv-where-title">
     <h2 id="gv-where-title" class="gv-h3"><%= render_icon("shield", classes: "h-5 w-5") %> Our promise</h2>
     <ul class="gv-promises">
-      <li><%= render_icon("check", classes: "h-4 w-4") %> Free for everyone. No ads, no paywall, no selling data. Ever.</li>
+      <li><%= render_icon("check", classes: "h-4 w-4") %> Free for everyone. No paywall, no selling data. Ever.</li>
       <li><%= render_icon("check", classes: "h-4 w-4") %> A safe community, with moderation against scams and abuse.</li>
       <li><%= render_icon("check", classes: "h-4 w-4") %> Fair pay for the people behind it. Our developers, moderators and media team serve as volunteers today.</li>
       <li><%= render_icon("check", classes: "h-4 w-4") %> You'll hear back from us: every giver gets an update on what their gift built.</li>

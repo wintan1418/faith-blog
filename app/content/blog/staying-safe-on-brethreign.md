@@ -8,7 +8,7 @@ cover_title: "Staying safe on Brethreign"
 featured: false
 ---
 
-Brethreign is meant to be a safe online home for believers. That takes work on our side and a few good habits on yours. This article explains how we protect the community, which settings put you in control, and the simple rules that will keep you safe on Brethreign and everywhere else online.
+Brethreign is meant to be a safe, kind place online for everyone. That takes work on our side and a few good habits on yours. This article explains how we protect the community, which settings put you in control, and the simple rules that will keep you safe on Brethreign and everywhere else online.
 
 ## How Brethreign keeps the community safe
 
@@ -34,10 +34,6 @@ When a message breaks our community guidelines, it is removed and you see "This 
 ### People who review reports
 
 Technology catches a lot, but it cannot catch everything. If you see something that is not right, report it in one tap. Our moderators, who are real people, review what you report.
-
-### No ads in your private spaces
-
-There are no ads in prayer, chats or Prayer Circles. The places where you are most open stay free of selling.
 
 ## What you control
 
