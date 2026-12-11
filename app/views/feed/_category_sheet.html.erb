@@ -45,6 +45,10 @@
       <% end %>
     </div>
 
+    <label class="fcat-rooms">
+      <input type="checkbox" name="rooms" value="1" <%= "checked" if current_user.rooms_in_feed? %>>
+      <span><strong>Show posts from Rooms too</strong><small>Off, they stay in their rooms. On, they also appear in your feed.</small></span>
+    </label>
     <div class="fcat-foot">
       <button type="submit" class="fcat-save" data-feed-picker-target="save">Show my feed</button>
     </div>

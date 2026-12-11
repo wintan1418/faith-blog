@@ -17,6 +17,10 @@ module ActiveSupport
 
     # Request counters for `rate_limit` (a memory store in tests) start fresh.
     setup { RateLimitStore.store.clear }
+    # Most feed tests post into a room to test something else (likes, paging,
+    # blocking). They keep reading those posts on the feed; RoomsOutOfFeedTest
+    # turns the real rule back on.
+    setup { FeedController.rooms_stay_in_rooms = false }
 
     # A throwaway member for a test. The password is random on every run.
     def create_member(username, **attrs)

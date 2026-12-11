@@ -7,6 +7,10 @@ class FeedController < ApplicationController
   before_action :load_onboarding_progress, unless: :next_page?, except: :new_posts
   # The pill's background check isn't a page view.
   skip_after_action :track_page_view, only: :new_posts
+  # The rule that room posts stay in their rooms. Always on; the older feed
+  # tests, which post into rooms to test other things, switch it off.
+  class_attribute :rooms_stay_in_rooms, default: true
+
   helper_method :feed_next_page_url, :feed_fresh?, :feed_as_of, :time_param_value, :feed_filter_params
 
   # How many recent posts/reposts the feed looks at (ids and times only). Wide
@@ -46,6 +50,16 @@ class FeedController < ApplicationController
       wanted = FeedCategories.posts_scope(@feed_filter)
       posts = @news_topic ? Post.none : posts.merge(wanted)
       reshares = @news_topic ? nil : reshares.where(post_id: wanted.select(:id))
+    end
+    # Breaths made inside a room are read in that room: the main feed leaves
+    # them out unless the member switched them on. A tapped chip still shows
+    # its rooms (Faith brings the prayer room), since that is a deliberate look.
+    # Prayer requests are the exception: they stay, so the family can pray.
+    if self.class.rooms_stay_in_rooms && !@category && !current_user.rooms_in_feed?
+      prayer_rooms = Room.prayers.select(:id)
+      posts = posts.where(room_id: nil).or(posts.where(room_id: prayer_rooms))
+      @rooms_today = Post.published.where.not(room_id: nil).where.not(room_id: prayer_rooms)
+                         .in_rooms_visible_to(current_user).where(published_at: 24.hours.ago..).count
     end
     # Posts newer than the last visit come first and get a small "New" dot.
     @feed_fresh_after = snapshot? ? param_time(:seen) : current_user.feed_seen_at
