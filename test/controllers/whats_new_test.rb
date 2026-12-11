@@ -76,13 +76,14 @@ class WhatsNewTest < ActionDispatch::IntegrationTest
   test "a line marked for phones shows on phones and in the apps, not on computers" do
     member = User.create!(username: "wn_phones", email: "wn_phones@example.com", password: SecureRandom.base58(16))
     member.update_column(:created_at, 2.days.ago)
-    Announcement.create!(kind: :release, title: "Moved", body: "🧹 For everyone — yes\n🔍 Search moved — the green bar [[phones]]")
+    Announcement.create!(kind: :release, title: "Moved", body: "🧹 For everyone — yes\n🔍 Search moved — the green bar [[phone_search]]")
     sign_in member
     get feed_path
     assert_select "dialog.wn .wn-title", text: "For everyone"
     assert_select "dialog.wn .wn-title", text: "Search moved", count: 0
     get feed_path, headers: { "User-Agent" => "Mozilla/5.0 (iPhone; CPU iPhone OS 19_0 like Mac OS X) Mobile/15E148" }
     assert_select "dialog.wn .wn-title", text: "Search moved"
+    assert_select "dialog.wn .wna .wna-search.wna-hl" # the slide carries a picture of the search bar
     get feed_path, headers: { "User-Agent" => "Brethreign/1.0.14; Hotwire Native Android; Turbo Native Android" }
     assert_select "dialog.wn .wn-title", text: "Search moved"
   end
