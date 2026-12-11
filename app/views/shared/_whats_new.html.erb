@@ -1,6 +1,10 @@
 <%# "What's new": an animated walk-through of the latest release, shown once per person. %>
 <% if release %>
-  <% slides = release.slides %>
+  <%# A line ending in [[phones]] is about the phone layout: computers skip it. %>
+  <% on_phone = hotwire_native_app? || request.user_agent.to_s.match?(/Mobi|Android|iPhone|iPod/i) %>
+  <% slides = release.slides.reject { |slide| slide.action.to_s.start_with?("phone") && !on_phone } %>
+  <%# Markers that draw a small picture of the new screen in place of the icon ([[phone_...]] ones are phones only). %>
+  <% pictured = %w[moved_status moved_online moved_rooms moved_filter feed_mix search reading write tidy] %>
   <dialog class="wn" data-controller="whats-new" data-turbo-temporary
           data-whats-new-seen-url-value="<%= seen_whats_new_path(release) %>" aria-labelledby="wn-heading">
     <div class="wn-card">
@@ -13,10 +17,14 @@
         <div class="wn-track" data-whats-new-target="track">
           <% slides.each_with_index do |slide, i| %>
             <section class="wn-slide<%= ' is-active' if i.zero? %>" data-whats-new-target="slide" aria-hidden="<%= i.zero? ? 'false' : 'true' %>">
+              <% if pictured.include?(slide.action.to_s.delete_prefix("phone_")) && release.title.to_s.match?(/moved/i) %>
+                <%= render "shared/whats_new_art", action: slide.action %>
+              <% else %>
               <div class="wn-emoji-wrap" aria-hidden="true">
                 <span class="wn-spark is-1"></span><span class="wn-spark is-2"></span><span class="wn-spark is-3"></span>
                 <span class="wn-emoji"><%= render_icon(emoji_icon_name(slide.emoji), classes: "h-12 w-12") %></span>
               </div>
+              <% end %>
               <h2 class="wn-title"><%= slide.title %></h2>
               <% if slide.text %><p class="wn-text"><%= slide.text %></p><% end %>
               <% if slide.action == "updates" %>

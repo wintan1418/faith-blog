@@ -1,0 +1,40 @@
+<%# A small picture of the new screen for a "What's new" slide, with the thing
+    that moved ringed. locals: action (the slide's [[marker]]). Prefix: wna. %>
+<% art = action.to_s.delete_prefix("phone_") %>
+<div class="wna" aria-hidden="true">
+  <% case art %>
+  <% when "moved_status" %>
+    <div class="wna-bar"><b>Inbox</b></div>
+    <div class="wna-row wna-hl"><span class="wna-ring is-add"></span><span class="wna-ring"></span><span class="wna-ring"></span><span class="wna-ring"></span><em>Status</em></div>
+    <div class="wna-line"><i></i><u></u></div><div class="wna-line"><i></i><u class="is-short"></u></div>
+  <% when "moved_online" %>
+    <div class="wna-bar"><b>Inbox</b></div>
+    <div class="wna-row"><span class="wna-ring"></span><span class="wna-ring"></span><span class="wna-ring"></span></div>
+    <div class="wna-row wna-hl"><span class="wna-face"></span><span class="wna-face"></span><span class="wna-face"></span><em>Active now</em></div>
+    <div class="wna-line"><i></i><u></u></div>
+  <% when "moved_rooms" %>
+    <div class="wna-card"><b>The Married Room</b><small>3 new breaths</small></div>
+    <div class="wna-card"><b>Brethren in Tech</b><small>5 new breaths</small></div>
+    <div class="wna-nav"><span>Feed</span><span class="wna-hl">Rooms</span><span class="wna-mid"></span><span>Bible</span><span>Profile</span></div>
+  <% when "feed_mix", "moved_filter" %>
+    <div class="wna-tabs"><b>Recent</b><span>Threads</span><span>Trending</span></div>
+    <div class="wna-row"><span class="wna-pill wna-hl">Filter</span><span class="wna-muted">Everything</span><span class="wna-search">Search</span></div>
+    <div class="wna-post"></div>
+  <% when "search" %>
+    <div class="wna-tabs"><b>Recent</b><span>Threads</span><span>Trending</span></div>
+    <div class="wna-row"><span class="wna-pill">Filter</span><span class="wna-search wna-hl">Search Brethreign</span></div>
+    <div class="wna-post"></div>
+  <% when "reading" %>
+    <div class="wna-card"><b>Today's reading</b><small>John 1</small></div>
+    <div class="wna-card"><b>Your walk</b><small>Streak, chapters, prayers</small></div>
+    <div class="wna-nav"><span>Feed</span><span>Rooms</span><span class="wna-mid"></span><span class="wna-hl">Bible</span><span>Profile</span></div>
+  <% when "write" %>
+    <div class="wna-bar"><b>Brethreign</b><span class="wna-pencil wna-hl">✎</span></div>
+    <div class="wna-post"></div>
+    <div class="wna-nav"><span>Feed</span><span>Rooms</span><span class="wna-mid wna-hl"></span><span>Bible</span><span>Profile</span></div>
+  <% when "tidy" %>
+    <div class="wna-today"><b>Today</b><span class="wna-dots"><i></i><i></i><i></i></span></div>
+    <div class="wna-row"><span class="wna-pill">Filter</span><span class="wna-search">Search</span></div>
+    <div class="wna-post"></div><div class="wna-post"></div>
+  <% end %>
+</div>
