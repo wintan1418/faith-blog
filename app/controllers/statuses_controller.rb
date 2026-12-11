@@ -48,7 +48,7 @@ class StatusesController < ApplicationController
                                 .includes(:community, image_attachment: :blob).to_a : []
       queue = statuses.any? ? [ StatusFeed::Author.new(user: author, statuses: statuses, unseen: true) ] : []
     end
-    return redirect_to(feed_path, notice: "That status isn't available any more.") if queue.empty?
+    return redirect_to(conversations_path, notice: "That status isn't available any more.") if queue.empty?
 
     @payload = viewer_payload(queue, feed, start_status: params[:status].to_i)
     # A confirmation to show on arrival ("Shared to your Status ✓"): from a
@@ -65,7 +65,7 @@ class StatusesController < ApplicationController
     @status.destroy
     respond_to do |format|
       format.json { render json: { ok: true } }
-      format.html { redirect_to feed_path, notice: "Status deleted." }
+      format.html { redirect_to conversations_path, notice: "Status deleted." }
     end
   end
 
@@ -157,7 +157,7 @@ class StatusesController < ApplicationController
 
     respond_to do |format|
       format.json { render json: { ok: false, error: "That status isn't available any more." }, status: :not_found }
-      format.any { redirect_to feed_path, notice: "That status isn't available any more." }
+      format.any { redirect_to conversations_path, notice: "That status isn't available any more." }
     end
   end
 

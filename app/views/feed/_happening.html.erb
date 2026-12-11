@@ -26,7 +26,17 @@
   <% items.unshift({ key: "christmas", href: christmas_path, label: xlabel, sub: xsub, face: xface, todo: !xseen,
                      aria: xday.twelve? ? "The 12 Days of Christmas: #{xday.headline}" : "#{xleft} days to Christmas: today's carol" }) %>
 <% end %>
-<% if items.any? %>
+<% if items.any? && local_assigns[:variant] == :pills %>
+  <%# Phones: the same items as small pills along the bottom of the Today card. %>
+  <div class="hn-pills" aria-label="Happening now" data-testid="happening-pills">
+    <% items.each do |item| %>
+      <%= link_to item[:href], class: "hn-pill is-#{item[:key]}#{' is-todo' if item[:todo]}#{' is-done' if item[:done]}", "aria-label": item[:aria] do %>
+        <span class="hn-pill-face"><%= item[:done] ? render_icon("check", classes: "h-3 w-3") : item[:face] %></span>
+        <span><%= item[:label] %></span>
+      <% end %>
+    <% end %>
+  </div>
+<% elsif items.any? %>
   <section class="hn" aria-label="Happening now" data-testid="happening-now">
     <p class="hn-title">Happening now</p>
     <div class="hn-row">

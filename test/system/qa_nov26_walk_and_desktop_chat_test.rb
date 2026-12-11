@@ -48,62 +48,19 @@ class QaNov26PhoneWalkTest < ApplicationSystemTestCase
     Warden.test_reset!
   end
 
-  test "Your walk shows near the top of the phone feed, scrolls sideways, folds, and its stats lead somewhere" do
+  test "the phone feed opens on the Today card with Happening now inside it, and posts follow" do
     visit feed_path
     assert_selector "body.hotwire-native"
-    find("#your-walk", visible: true)
-    # Folded to one line by default (Dec 2026 feed cleanup): the peek shows.
-    refute page.evaluate_script("document.querySelector('#your-walk').open")
-    assert_selector "#your-walk .eg-walkstrip-peek", visible: true
-    find("#your-walk summary").click
-    assert_selector "#your-walk .eg-walkstat", minimum: 4, visible: true
+    # Calmer phone feed (Dec 2026): Today's reading, Your walk and the inline composer step aside.
+    assert_no_selector "#your-walk", visible: true
+    assert_no_selector "#daily_bible_card", visible: true
+    assert_no_selector ".eg-composer", visible: true
     assert_no_selector "aside.eg-left", visible: true # the desktop rail stays hidden on phones
-
-    # Below the Today and Daily Bible cards, and in the first screenful.
-    tops = page.evaluate_script(<<~JS)
-      ({ today: document.querySelector(".eg-today").getBoundingClientRect().bottom,
-         bible: document.querySelector("#daily_bible_card").getBoundingClientRect().bottom,
-         walk: document.querySelector("#your-walk").getBoundingClientRect().top,
-         row: document.querySelector(".eg-walkstrip-row").scrollWidth > document.querySelector(".eg-walkstrip-row").clientWidth,
-         pageScroll: document.documentElement.scrollWidth > document.documentElement.clientWidth })
-    JS
-    assert_operator tops["walk"], :>, tops["today"]
-    assert_operator tops["walk"], :>=, tops["bible"]
-    assert tops["row"], "the stat cards scroll sideways"
-    refute tops["pageScroll"], "the page itself doesn't scroll sideways"
-    shot("390-y4wn-walk-strip-light")
-
-    # Opened stays open next time; folded again stays folded.
-    visit feed_path
-    find("#your-walk")
-    assert page.evaluate_script("document.querySelector('#your-walk').open")
-    find("#your-walk summary").click
-    assert_no_selector "#your-walk .eg-walkstat", visible: true
-    assert_selector "#your-walk .eg-walkstrip-peek", visible: true
-    shot("390-y4wn-walk-folded-light")
-    visit feed_path
-    find("#your-walk")
-    refute page.evaluate_script("document.querySelector('#your-walk').open")
-    find("#your-walk summary").click
-    assert_selector "#your-walk .eg-walkstat", visible: true
-
-    # Dark.
-    go_dark
-    visit feed_path
-    assert_selector "html.theme-dark"
-    find("#your-walk", visible: true)
-    shot("390-y4wn-walk-strip-dark")
-
-    # Tapping the plan opens it; See all opens the whole walk.
-    find("#your-walk a.eg-walkstat.is-plan").click
-    assert_current_path reading_plan_path("psalms-30")
-    visit feed_path
-    row = find("#your-walk .eg-walkstrip-row")
-    page.execute_script("arguments[0].scrollLeft = arguments[0].scrollWidth", row)
-    find("#your-walk a.eg-walkstat.is-more").click
-    assert_current_path walk_path
-    assert_selector "section.eg-walk", text: "Prayed this week"
-    shot("390-y4wn-walk-page-dark")
+    assert_selector ".eg-today", visible: true
+    # The chips are folded into the Filter sheet.
+    assert_selector ".fcat-tune-label", text: "Filter", visible: true
+    assert_no_selector ".fcat-chips", visible: true
+    refute page.evaluate_script("document.documentElement.scrollWidth > document.documentElement.clientWidth"), "the page itself doesn't scroll sideways"
   end
 end
 

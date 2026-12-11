@@ -16,7 +16,7 @@
      data-status-composer-kind-value="<%= kind %>"
      data-status-composer-backgrounds-value="<%= Status::BACKGROUNDS.transform_values { |bg, ink| { bg: bg, ink: ink } }.to_json %>">
   <header class="st-compose-head">
-    <%= link_to feed_path, class: "st-icon-btn", aria: { label: "Close" } do %>
+    <%= link_to conversations_path, class: "st-icon-btn", aria: { label: "Close" } do %>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
     <% end %>
     <h1>New status</h1>

@@ -371,12 +371,12 @@ export default class extends Controller {
     cancelAnimationFrame(this.frame)
     const sameSite = document.referrer && new URL(document.referrer, location.href).origin === location.origin
     const turboBack = (history.state?.turbo?.restorationIndex || 0) > 0 // came here by a link on our site
-    // In the apps, visiting the previous screen's address (the feed, where the
+    // In the apps, visiting the previous screen's address (the inbox, where the
     // strip is) pops back to it; history.back would swap the page inside this screen.
-    if (/Hotwire Native|Turbo Native/.test(navigator.userAgent) && window.Turbo) window.Turbo.visit("/feed")
+    if (/Hotwire Native|Turbo Native/.test(navigator.userAgent) && window.Turbo) window.Turbo.visit("/inbox")
     else if ((sameSite || turboBack) && history.length > 1) history.back()
-    else if (window.Turbo) window.Turbo.visit("/feed")
-    else location.href = "/feed"
+    else if (window.Turbo) window.Turbo.visit("/inbox")
+    else location.href = "/inbox"
   }
 
   // ── Sound ──────────────────────────────────────────────────────────
