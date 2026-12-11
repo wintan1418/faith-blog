@@ -74,6 +74,12 @@
                 <%= link_to "Edit Profile", edit_settings_profile_path, class: "btn btn-secondary" %>
                 <%= link_to "My card", card_path(@user.username), class: "btn btn-secondary" %>
                 <%= link_to "Create a page", new_org_page_path, class: "btn btn-secondary" %>
+                <%# The apps have no site header, so its Give button is missing there. The www
+                    address is a different host, which makes the app hand the giving page to
+                    the phone's browser instead of taking the gift inside the app. %>
+                <% if hotwire_native_app? %>
+                  <%= link_to "Support Brethreign", "https://www.brethreign.com/donation", class: "btn btn-secondary" %>
+                <% end %>
               </div>
             <% end %>
           </div>
