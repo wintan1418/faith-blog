@@ -31,6 +31,8 @@ class RoomsOutOfFeedTest < ActionDispatch::IntegrationTest
     assert_select "#post_#{@prayer_post.id}"
     assert_select "#post_#{@room_post.id}", false
     assert_select "a[data-testid=rooms-row][href=?]", rooms_path, text: /1 new breath/
+    # Phones show the same count as a pill inside the Today card.
+    assert_select ".eg-today a[data-testid=rooms-pill][href=?]", rooms_path, text: /1\s+new in Rooms/
   end
 
   test "switching Rooms on in the picker brings room posts back, and it sticks" do
