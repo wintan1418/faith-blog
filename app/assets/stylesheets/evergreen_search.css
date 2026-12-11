@@ -296,3 +296,15 @@ html .eg-search .eg-search-dd { left: 0; right: auto; width: min(420px, calc(100
   }
   html .eg-search-wrap.is-open .eg-search .eg-search-dd { left: 0; right: 0; width: auto; top: calc(100% + 8px); }
 }
+
+/* Phones: the hint never runs under the Search button, and the box sits clear
+   of the sticky header when it's brought into view. */
+html .srch-input { text-overflow: ellipsis; }
+html .srch-input::placeholder { text-overflow: ellipsis; }
+@media (max-width: 760px) {
+  .srch-page .srch-form { scroll-margin-top: 76px; }
+  .srch-page .srch-tips { display: none; }
+  /* Room to scroll the box up to the top while someone is typing. */
+  .srch-page:focus-within { min-height: calc(100dvh + 320px); }
+  .srch-page:focus-within .srch-title { visibility: hidden; }
+}
