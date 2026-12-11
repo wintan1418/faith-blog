@@ -91,25 +91,19 @@
     </section>
   <% end %>
 
-  <% if numbers.any? %>
-    <section class="lp-proof" aria-label="Brethreign in numbers" data-testid="landing-numbers">
-      <div class="lp-wrap lp-proof-inner" data-reveal>
-        <p class="lp-proof-line">
-          <span class="lp-nowrap"><strong data-testid="member-count" data-count-to="<%= numbers.members %>"><%= number_with_delimiter(numbers.members) %></strong> <%= "member".pluralize(numbers.members) %></span>
-          <% if numbers.countries > 1 %><span aria-hidden="true">·</span> <span class="lp-nowrap"><strong data-testid="country-count" data-count-to="<%= numbers.countries %>"><%= numbers.countries %></strong> countries</span><% end %>
-          <span aria-hidden="true">·</span> <span class="lp-nowrap">Free to join</span>
-        </p>
-        <div class="lp-goal">
-          <div class="lp-progress" role="progressbar" aria-valuemin="0" aria-valuemax="<%= numbers.goal %>" aria-valuenow="<%= numbers.members %>" aria-label="<%= numbers.members %> of <%= numbers.goal %> members">
-            <span style="width: <%= numbers.percent %>%"></span>
-          </div>
-          <p>Help us reach <%= number_with_delimiter(numbers.goal) %>.
-            <%= link_to new_user_registration_path, class: "lp-next", data: { testid: "next-member" } do %>You could be <strong>#<%= number_with_delimiter(numbers.next_member) %></strong><% end %>
-          </p>
-        </div>
+  <%# No head count here: just that it's growing, and where from. %>
+  <section class="lp-proof" aria-label="Brethreign is growing" data-testid="landing-numbers">
+    <div class="lp-wrap lp-proof-inner" data-reveal>
+      <p class="lp-proof-line">
+        <span class="lp-nowrap"><strong>We're gathering momentum</strong></span>
+        <% if numbers.countries > 1 %><span aria-hidden="true">·</span> <span class="lp-nowrap">Members in <strong data-testid="country-count"><%= numbers.countries %></strong> countries</span><% end %>
+        <span aria-hidden="true">·</span> <span class="lp-nowrap">Free to join</span>
+      </p>
+      <div class="lp-goal">
+        <p><%= link_to "Come and be part of it", new_user_registration_path, class: "lp-next", data: { testid: "next-member" } %></p>
       </div>
-    </section>
-  <% end %>
+    </div>
+  </section>
 
   <% if stories.any? %>
     <%# Every approved story, three at a time on glass cards that float and fade
@@ -121,7 +115,7 @@
       <div class="lp-wrap">
         <div class="lp-head" data-reveal>
           <h2 id="lp-stories-title" class="lp-h2">In their own words</h2>
-          <p class="lp-text"><%= stories.size %> members on what Brethreign means to them.</p>
+          <p class="lp-text">Members on what Brethreign means to them.</p>
         </div>
         <div class="lp-glass-stage" data-landing-target="stage" aria-live="polite" tabindex="0" aria-label="Members' stories">
           <% stories.first(3).each_with_index do |t, i| %>
