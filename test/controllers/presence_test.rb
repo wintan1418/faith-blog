@@ -61,17 +61,16 @@ class PresenceTest < ActionDispatch::IntegrationTest
 
   # ── Feed strip ──
 
-  test "feed shows who else is online, without me" do
+  test "inbox shows who else is online, without me" do
     @me.update_column(:last_seen_at, Time.current)
     @friend.update_column(:last_seen_at, Time.current)
     sign_in @me
 
-    get feed_path
+    get conversations_path
     assert_response :success
-    assert_select "turbo-frame#online_now .fc-online" do
-      assert_select ".fc-online-head strong", "1"
-      assert_select "a.fc-online-person[href=?]", user_path(@friend.username)
-      assert_select "a.fc-online-person[href=?]", user_path(@me.username), false
+    assert_select ".msg-active" do
+      assert_select "a.msg-active-person[href=?]", user_path(@friend.username)
+      assert_select "a.msg-active-person[href=?]", user_path(@me.username), false
     end
   end
 

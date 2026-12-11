@@ -31,8 +31,8 @@ class EvergreenFeedTest < ActionDispatch::IntegrationTest
       assert_select "blockquote.eg-today-verse"
       assert_select ".eg-today-ref"
       assert_select "button.eg-today-read[data-action='click->bible-drawer#open click->bible-drawer#openChapter'][data-reference]"
-      # Presence keeps refreshing itself, now from inside the strip.
-      assert_select "turbo-frame#online_now[data-controller='frame-refresh']"
+      # Who is online now lives in the inbox, not on the feed.
+      assert_select "turbo-frame#online_now", false
     end
     # The old date row, Daily Breath card and full online card are gone.
     assert_select ".fc-masthead", false

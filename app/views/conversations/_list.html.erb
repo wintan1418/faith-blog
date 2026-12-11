@@ -1,9 +1,12 @@
 <%# Left pane on computers, the whole screen on phones. %>
 <% filter = local_assigns.fetch(:filter, "all") %>
 <% active = local_assigns[:active] %>
-<%# "Active now": people you already chat with who are online and share their status. %>
-<% active_now = conversations.filter_map { |c| (u = c.other_participant_for(current_user)) && u.visible_online? ? [ u, c ] : nil }.uniq { |u, _| u.id }.first(8) %>
-
+<%# "Active now": people you already chat with who are online (a tap opens the chat),
+    then everyone else who is online and shares it (a tap opens their profile).
+    This is the one place that shows who is online; the feed no longer does. %>
+<% chatting = conversations.filter_map { |c| (u = c.other_participant_for(current_user)) && u.visible_online? ? [ u, conversation_path(c) ] : nil }.uniq { |u, _| u.id } %>
+<% others = OnlinePresence.new(current_user).users.reject { |u| chatting.any? { |c, _| c.id == u.id } }.map { |u| [ u, user_path(u.username) ] } %>
+<% active_now = (chatting + others).first(12) %>
 <aside class="msg-list" aria-label="Conversations">
   <header class="msg-list-head">
     <h1 class="msg-list-title">Messages</h1>
@@ -28,12 +31,16 @@
     Your chats are private. Messages between connected brethren aren't read by anyone; we only check photos and a stranger's first messages, and anything you report.
   </p>
 
+  <%# Statuses: moved here from the feed. %>
+  <% if @status_feed %>
+    <div class="msg-status"><%= render "statuses/strip", feed: @status_feed %></div>
+  <% end %>
   <% if active_now.any? %>
     <section class="msg-active" aria-labelledby="msg_active_label">
       <p class="msg-active-label" id="msg_active_label">Active now</p>
       <div class="msg-active-row">
-        <% active_now.each do |person, chat| %>
-          <%= link_to conversation_path(chat), class: "msg-active-person", aria: { label: "#{person.display_name}, active now" } do %>
+        <% active_now.each do |person, href| %>
+          <%= link_to href, class: "msg-active-person", aria: { label: "#{person.display_name}, active now" } do %>
             <%= render "conversations/avatar", user: person, size: "h-12 w-12", online: true %>
             <span class="msg-active-name" aria-hidden="true"><%= person.display_name.split.first %></span>
           <% end %>
