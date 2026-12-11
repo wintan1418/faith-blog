@@ -12,7 +12,7 @@ A free, kind community for everyday conversation, open to everyone: short posts 
 - Web is live at brethreign.com. Android app on Google Play testing tracks, public launch planned January 2027. iPhone app in progress.
 - Safety in four layers: AI checks posts, chats, photos and portfolios; scam warnings in chats; one-tap reports; human moderators decide.
 - Promise: free for every member, and we never sell member data. Do NOT promise "no ads": ads may come later.
-- Positioning: a kind community for everyday conversation, open to everyone whatever they believe. Faith features (prayer, Bible) are there for those who want them; never describe Brethreign as a Christian or religious network.
+- Positioning: a kind community for everyday conversation, built on Christian values and open to everyone. We identify with the gospel and never hide it, but public copy leads with everyday life (work, family, money, purpose), not with religion.
 - Multilingual support is coming: French, Portuguese, Spanish and Swahili first (to be confirmed).
 - Games: Bible Quiz (16 themes, Easy/Medium/Hard/Mixed, 5/10/20 questions), Chess Puzzle of the Day (Lichess, 1–5 points once a day), Chess Ladder (10 stages, 3 tries, practice only), Church History quiz and the Church History Arena (60 figures across six eras), Verse Memory (KJV), Character Match, Reference Scramble, 4 Pics 1 Word. Weekly leaderboard resets every Monday; monthly on the 1st; weekly champions per game; badges Scholar (10 rounds) and Perfect Round.
 - Blog at brethreign.com/blog: guides with real screenshots in five categories (Guides, Professional, Community, Safety, News).
