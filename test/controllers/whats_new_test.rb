@@ -72,4 +72,18 @@ class WhatsNewTest < ActionDispatch::IntegrationTest
     assert_select "dialog.wn a[href=?]", edit_settings_professional_path(anchor: "open-to"), text: "Choose what I'm open to"
     assert_select "dialog.wn a[href=?]", card_path(@user.username), text: "See my card"
   end
+
+  test "a line marked for phones shows on phones and in the apps, not on computers" do
+    member = User.create!(username: "wn_phones", email: "wn_phones@example.com", password: SecureRandom.base58(16))
+    member.update_column(:created_at, 2.days.ago)
+    Announcement.create!(kind: :release, title: "Moved", body: "🧹 For everyone — yes\n🔍 Search moved — the green bar [[phones]]")
+    sign_in member
+    get feed_path
+    assert_select "dialog.wn .wn-title", text: "For everyone"
+    assert_select "dialog.wn .wn-title", text: "Search moved", count: 0
+    get feed_path, headers: { "User-Agent" => "Mozilla/5.0 (iPhone; CPU iPhone OS 19_0 like Mac OS X) Mobile/15E148" }
+    assert_select "dialog.wn .wn-title", text: "Search moved"
+    get feed_path, headers: { "User-Agent" => "Brethreign/1.0.14; Hotwire Native Android; Turbo Native Android" }
+    assert_select "dialog.wn .wn-title", text: "Search moved"
+  end
 end

@@ -1,6 +1,8 @@
 <%# "What's new": an animated walk-through of the latest release, shown once per person. %>
 <% if release %>
-  <% slides = release.slides %>
+  <%# A line ending in [[phones]] is about the phone layout: computers skip it. %>
+  <% on_phone = hotwire_native_app? || request.user_agent.to_s.match?(/Mobi|Android|iPhone|iPod/i) %>
+  <% slides = release.slides.reject { |slide| slide.action == "phones" && !on_phone } %>
   <dialog class="wn" data-controller="whats-new" data-turbo-temporary
           data-whats-new-seen-url-value="<%= seen_whats_new_path(release) %>" aria-labelledby="wn-heading">
     <div class="wn-card">
