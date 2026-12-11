@@ -25,6 +25,7 @@ class FeedController < ApplicationController
 
   def index
     load_feed_filter
+    offer_interests
     unless next_page? || @category
       load_suggestions
       load_around_card
@@ -244,6 +245,21 @@ class FeedController < ApplicationController
   FEED_BOT_GAPS = [ 2, 3 ].freeze
 
   # The chip a member tapped (?c=news), or else the mix they saved. Empty means everything.
+  # Sign-up ends here: a new member's first feed opens the picker once, asking
+  # what they are interested in, so their feed starts with what they chose.
+  # Covers every way in (email, Google, Apple, the apps). Members from before
+  # this existed were told about the picker in What's new instead.
+  INTERESTS_KEY = "feed-interests"
+  INTERESTS_SINCE = Time.utc(2026, 12, 11)
+  def offer_interests
+    return unless action_name == "index" && request.format.html? && params[:page].blank? && params[:c].blank?
+    return if current_user.created_at < INTERESTS_SINCE || current_user.feed_categories.any?
+    return if current_user.card_dismissed?(INTERESTS_KEY)
+
+    current_user.dismiss_card!(INTERESTS_KEY)
+    @offer_interests = true
+  end
+
   def load_feed_filter
     @feed_mix = current_user.feed_mix
     @category = FeedCategories.find(params[:c])

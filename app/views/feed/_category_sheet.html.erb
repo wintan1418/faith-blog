@@ -12,8 +12,13 @@
     <span class="fcat-grip" aria-hidden="true"></span>
     <header class="fcat-sheet-head">
       <div>
-        <h2 id="fcat-title" class="fcat-title">Make your feed yours</h2>
-        <p class="fcat-lede">Pick what you want to see. You can change it any time.</p>
+        <% if @offer_interests %>
+          <h2 id="fcat-title" class="fcat-title">Welcome! What are you interested in?</h2>
+          <p class="fcat-lede">Untick anything you'd rather not see, and your feed starts with the rest. You can change it any time with Filter.</p>
+        <% else %>
+          <h2 id="fcat-title" class="fcat-title">Make your feed yours</h2>
+          <p class="fcat-lede">Pick what you want to see. You can change it any time.</p>
+        <% end %>
       </div>
       <button type="button" class="fcat-close" aria-label="Close" data-action="click->feed-picker#close">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>

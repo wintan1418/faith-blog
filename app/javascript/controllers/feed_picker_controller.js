@@ -6,6 +6,7 @@ import { Controller } from "@hotwired/stimulus"
 // can't be pressed with nothing picked.
 export default class extends Controller {
   static targets = ["dialog", "mode", "tile", "save", "chips"]
+  static values = { auto: Boolean }
 
   connect() {
     this.refresh()
@@ -17,6 +18,8 @@ export default class extends Controller {
       window.history.replaceState(window.history.state, "", url)
       this.open()
     }
+    // A new member's first feed: the picker opens by itself, once (the server decides).
+    if (this.autoValue && this.hasDialogTarget) this.open()
     // Keep the open chip in view when the row scrolls.
     const active = this.hasChipsTarget && this.chipsTarget.querySelector(".is-active")
     if (active && this.chipsTarget.scrollWidth > this.chipsTarget.clientWidth) {
