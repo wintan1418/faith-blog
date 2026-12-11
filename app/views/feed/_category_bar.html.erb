@@ -2,7 +2,7 @@
     its sub-tabs. Lives inside the feed_stream frame, so a chip swaps just the
     stream. Locals: none (reads @category, @feed_mix, @news_topic_key). %>
 <% mixed = @feed_mix.any? %>
-<div class="fcat" data-controller="feed-picker">
+<div class="fcat" data-controller="feed-picker" data-feed-picker-auto-value="<%= @offer_interests ? true : false %>">
   <div class="fcat-row">
     <button type="button" class="fcat-tune<%= ' is-on' if mixed %>" data-action="click->feed-picker#open"
             aria-label="Choose your feed<%= ' (your mix is on)' if mixed %>" title="Choose what you see">
