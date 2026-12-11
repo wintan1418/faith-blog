@@ -13,6 +13,7 @@ class ConversationsController < ApplicationController
     # Computers show the newest conversation beside the list; phones show the list only.
     @conversation = @conversations.first
     load_thread if @conversation
+    load_status_strip
   end
 
   # "New message": pick one of your connections.
@@ -146,5 +147,14 @@ class ConversationsController < ApplicationController
     Conversation.where(id: active_ids)
                 .includes(conversation_participants: { user: { profile: { avatar_attachment: :blob } } })
                 .recent
+  end
+
+  # Statuses sit at the top of the inbox: who has one for this member right now (their own first).
+  def load_status_strip
+    @status_feed = StatusFeed.new(current_user)
+    @status_feed.authors
+  rescue StandardError => e
+    Rails.logger.warn("[Inbox] status strip skipped: #{e.class}: #{e.message}")
+    @status_feed = nil
   end
 end
