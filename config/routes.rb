@@ -71,6 +71,10 @@ Rails.application.routes.draw do
   get "advent", to: "advent#show", as: :advent # Advent on Brethreign, a door a day in December
   get "grateful", to: "grateful#show", as: :grateful # #31DaysOfGrateful, one thanks a day in December
   # Tech Bro's pathways: beginner to job-ready, with free resources.
+  # Celebrate a milestone on the feed: a new position, a course completed, a wedding…
+  get "celebrate", to: "milestones#new", as: :new_milestone
+  post "celebrate", to: "milestones#create", as: :milestones
+
   get "pathways", to: "pathways#index", as: :pathways
   get "pathways/:slug", to: "pathways#show", as: :pathway
   post "pathways/:slug/stages/:number", to: "pathways#stage", as: :pathway_stage

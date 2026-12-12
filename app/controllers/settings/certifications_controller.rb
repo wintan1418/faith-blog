@@ -13,7 +13,7 @@ module Settings
     def create
       @certification = current_user.certifications.new(certification_params)
       if @certification.save
-        redirect_to edit_settings_professional_path, notice: "Certification added."
+        redirect_to edit_settings_professional_path(celebrate: "certification-#{@certification.id}"), notice: "Certification added."
       else
         render :new, status: :unprocessable_entity
       end

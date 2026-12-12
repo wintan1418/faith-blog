@@ -19,7 +19,7 @@ module Settings
     def create
       @experience = current_user.experiences.new(experience_params)
       if @experience.save
-        redirect_to edit_settings_professional_path, notice: "Experience added."
+        redirect_to edit_settings_professional_path(celebrate: "experience-#{@experience.id}"), notice: "Experience added."
       else
         render :new, status: :unprocessable_entity
       end

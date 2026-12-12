@@ -94,6 +94,8 @@
 
           <% if @post.reading_reflection? %>
             <%= render "posts/reading_card", post: @post %>
+          <% elsif @post.milestone? %>
+            <%= render "posts/milestone_card", post: @post %>
           <% else %>
             <div class="post-body<%= ' cbreath' if @post.card? && @post.card_allowed? %>" data-toc-target="body" data-controller="scripture">
               <%= render_rich_social_text(@post.content, class_name: "fc-social-text") %>

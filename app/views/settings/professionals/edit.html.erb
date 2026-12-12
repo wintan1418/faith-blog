@@ -11,6 +11,19 @@
     <%= render "settings/tabs", active: :professional %>
 
     <div class="pro-settings">
+      <%# Just added a role, school or certificate: offer to share it as a milestone. %>
+      <% kind, id = params[:celebrate].to_s.split("-", 2) %>
+      <% nudge = case kind
+                 when "experience" then current_user.experiences.find_by(id: id)&.then { |e| [ "Starting as #{e.title} at #{e.organization}?", new_milestone_path(kind: "new_position", experience: e.id) ] }
+                 when "certification" then current_user.certifications.find_by(id: id)&.then { |c| [ "Earned #{c.name}?", new_milestone_path(kind: "certification", certification: c.id) ] }
+                 when "education" then current_user.educations.find_by(id: id)&.then { |e| [ "Graduated from #{e.school}?", new_milestone_path(kind: "graduation", education: e.id) ] }
+                 end %>
+      <% if nudge %>
+        <div class="mile-nudge" data-testid="milestone-nudge">
+          <p>🎉 <%= nudge.first %> Share the good news with your brethren.</p>
+          <%= link_to "Celebrate it", nudge.last, class: "fc-btn-primary" %>
+        </div>
+      <% end %>
       <%= link_to new_settings_linkedin_import_path, class: "li-banner" do %>
         <span class="li-banner-mark" aria-hidden="true">in</span>
         <span class="li-banner-text"><b>Import from LinkedIn</b><span>Bring your roles, education and skills across in a minute.</span></span>

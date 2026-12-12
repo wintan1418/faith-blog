@@ -1,0 +1,70 @@
+<% content_for(:title) { "Celebrate a milestone - Brethreign" } %>
+<%# "Celebrate": pick the occasion, fill in a line or two, see the card, share. %>
+<% kinds = Milestone::KINDS.values %>
+<% kinds_json = Milestone::KINDS.transform_values { |k| { emoji: k.emoji, card: k.card, sentence: k.sentence, sentence_with_org: k.sentence_with_org, fields: k.fields } } %>
+<div class="mile-page">
+  <header class="mile-head">
+    <h1 class="mile-h1">Celebrate a milestone</h1>
+    <p class="mile-lede">Share good news with your brethren. They can congratulate you in one tap.</p>
+  </header>
+
+  <%= form_with url: milestones_path, method: :post, class: "mile-form",
+                data: { controller: "milestone-form", milestone_form_kinds_value: kinds_json.to_json, turbo_frame: "_top" } do %>
+    <fieldset class="mile-kinds">
+      <legend class="mile-label">What are you celebrating?</legend>
+      <% Milestone::GROUPS.each do |group, name| %>
+        <p class="mile-group"><%= name %></p>
+        <div class="mile-tiles">
+          <% kinds.select { |k| k.group == group }.each do |kind| %>
+            <label class="mile-tile">
+              <input type="radio" name="kind" value="<%= kind.key %>" <%= "checked" if kind == @kind %>
+                     data-milestone-form-target="kind" data-action="change->milestone-form#refresh">
+              <span class="mile-tile-face"><span class="mile-tile-emoji" aria-hidden="true"><%= kind.emoji %></span><%= kind.label %></span>
+            </label>
+          <% end %>
+        </div>
+      <% end %>
+    </fieldset>
+
+    <div class="mile-fields">
+      <% { "title" => @prefill[:title], "org" => @prefill[:org], "years" => @prefill[:years] }.each do |name, value| %>
+        <% spec = @kind.field(name.to_sym) %>
+        <label class="mile-field" data-milestone-form-target="field" data-name="<%= name %>">
+          <span class="mile-label" data-milestone-form-target="label"><%= spec ? spec[:label] : name.humanize %></span>
+          <input type="<%= name == 'years' ? 'number' : 'text' %>" name="<%= name %>" value="<%= value %>"
+                 <%= name == "years" ? 'min="1" max="80" inputmode="numeric"'.html_safe : "maxlength=\"#{Milestone::TITLE_MAX}\"".html_safe %>
+                 placeholder="<%= spec ? spec[:hint] : "" %>" autocomplete="off" class="mile-input"
+                 data-milestone-form-target="input" data-action="input->milestone-form#preview">
+        </label>
+      <% end %>
+    </div>
+
+    <label class="mile-field">
+      <span class="mile-label">Say more <small>(optional)</small></span>
+      <textarea name="note" rows="3" maxlength="<%= Milestone::NOTE_MAX %>" class="mile-input mile-note"
+                placeholder="Who helped you get here? What are you grateful for?"></textarea>
+    </label>
+
+    <label class="mile-check">
+      <input type="checkbox" name="thanks" value="1" checked data-milestone-form-target="thanks" data-action="change->milestone-form#preview">
+      <span>Add “<%= Milestone::THANKS %>”</span>
+    </label>
+
+    <div class="mile-preview" aria-live="polite">
+      <p class="mile-label">How it will look</p>
+      <div class="mile-card mile-card--preview">
+        <div class="mile-banner"><span class="mile-emoji" data-milestone-form-target="emoji" aria-hidden="true"><%= @kind.emoji %></span></div>
+        <div class="mile-body">
+          <p class="mile-kicker" data-milestone-form-target="cardTitle"><%= @kind.card %></p>
+          <p class="mile-sentence" data-milestone-form-target="sentence"><%= @kind.sentence %>!</p>
+          <p class="mile-thanks" data-milestone-form-target="thanksLine"><%= Milestone::THANKS %></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="mile-actions">
+      <%= link_to "Cancel", feed_path, class: "mile-cancel" %>
+      <button type="submit" class="fc-btn-primary mile-submit">Share milestone</button>
+    </div>
+  <% end %>
+</div>

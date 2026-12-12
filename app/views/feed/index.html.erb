@@ -241,6 +241,7 @@
       <%= render "feed/walk_strip", plan: @user_reading_plan, habit: @bible_habit, prayer_room: @prayer_room %>
 
       <%= render "feed/birthdays", birthdays: @birthdays_today %>
+      <%= render "feed/work_anniversaries", roles: @work_anniversaries, mine: @my_work_anniversary %>
 
       <%# The Daily Breath question is the composer's prompt. %>
       <div class="fc-panel fc-composer eg-composer">
@@ -275,6 +276,9 @@
           <button type="button" class="eg-chip is-voice" data-action="click->composer-modal#open">
             <%= render_icon("mic", classes: "h-5 w-5") %> Voice
           </button>
+          <%= link_to new_milestone_path, class: "eg-chip is-celebrate", data: { turbo_frame: "_top", testid: "celebrate-chip" } do %>
+            <%= render_icon("award", classes: "h-5 w-5") %> Celebrate
+          <% end %>
           <% if breathed_today %>
             <p class="fc-composer-done"><%= render_icon("answered", classes: "h-4 w-4") %> You breathed today</p>
           <% end %>

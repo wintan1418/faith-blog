@@ -113,6 +113,10 @@
     <div class="eg-post-body">
       <%= render "posts/reading_card", post: post %>
     </div>
+  <% elsif post.milestone? %>
+    <div class="eg-post-body">
+      <%= render "posts/milestone_card", post: post %>
+    </div>
   <% else %>
   <%
     plain_text   = post.content.to_plain_text.to_s

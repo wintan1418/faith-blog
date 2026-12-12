@@ -385,3 +385,6 @@ application.register("status-strip", StatusStripController)
 
 import StatusShareFormController from "./status_share_form_controller"
 application.register("status-share-form", StatusShareFormController)
+
+import MilestoneFormController from "./milestone_form_controller"
+application.register("milestone-form", MilestoneFormController)

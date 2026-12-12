@@ -11,6 +11,8 @@
   <div class="fc-composer-panel">
     <header class="fc-composer-bar eg-cmp-bar">
       <h2 class="fc-composer-bar-title eg-cmp-bar-title" id="composer-dialog-title">New breath</h2>
+      <%# Good news to share? The milestone form, one tap from the composer. %>
+      <%= link_to new_milestone_path, class: "eg-cmp-drafts-link mile-open", data: { testid: "celebrate-link" } do %><%= render_icon("award", classes: "h-4 w-4") %> Celebrate<% end %>
       <%= link_to drafts_path, class: "eg-cmp-drafts-link" do %>
         Drafts<% if draft_count.positive? %> <span class="eg-cmp-drafts-count">(<%= draft_count %>)</span><% end %>
       <% end %>

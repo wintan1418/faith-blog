@@ -167,7 +167,12 @@ class Notification < ApplicationRecord
     when :direct_message
       direct_message_text
     when :breath_from_followee
-      "#{actor&.display_name || 'Someone'} breathed"
+      milestone = notifiable.respond_to?(:milestone_info) ? notifiable.milestone_info : nil
+      if milestone
+        "#{actor&.display_name || 'Someone'} #{milestone.about}. Say congratulations#{e.(" 🎉")}"
+      else
+        "#{actor&.display_name || 'Someone'} breathed"
+      end
     when :everyone_mention
       "#{actor&.display_name || 'Someone'} mentioned everyone"
     when :thread_new_voice

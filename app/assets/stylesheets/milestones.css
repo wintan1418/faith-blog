@@ -1,0 +1,83 @@
+/* Milestones ("Celebrate"): the card on the feed and the form that makes it.
+   Colours are fixed on the banner (it reads the same in light and dark); the
+   body uses the theme's own surface and ink. */
+.mile-card {
+  border: 1px solid var(--fc-line-strong); border-radius: 18px; overflow: hidden;
+  background: var(--fc-surface); color: var(--fc-ink);
+}
+.mile-banner {
+  position: relative; height: 112px; display: grid; place-items: center; overflow: hidden;
+  background: radial-gradient(120% 140% at 50% 0%, #17805f 0%, #0e5c43 55%, #0a3f2f 100%);
+}
+.mile-card[data-kind="wedding"] .mile-banner, .mile-card[data-kind="new_baby"] .mile-banner { background: radial-gradient(120% 140% at 50% 0%, #c0486b 0%, #8f2447 55%, #5f1730 100%); }
+.mile-card[data-kind="certification"] .mile-banner, .mile-card[data-kind="course"] .mile-banner, .mile-card[data-kind="graduation"] .mile-banner { background: radial-gradient(120% 140% at 50% 0%, #2f6fb8 0%, #1d4f8c 55%, #12335c 100%); }
+.mile-card[data-kind="baptism"] .mile-banner { background: radial-gradient(120% 140% at 50% 0%, #c99a2e 0%, #9a7016 55%, #6a4c0c 100%); }
+.mile-emoji {
+  position: relative; display: grid; place-items: center; width: 68px; height: 68px; border-radius: 50%;
+  background: #fffdf7; font-size: 34px; line-height: 1; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25), 0 0 0 5px rgba(255, 253, 247, 0.22);
+}
+.mile-confetti i { position: absolute; width: 8px; height: 14px; border-radius: 2px; opacity: 0.9; }
+.mile-confetti i:nth-child(1) { left: 8%; top: 22%; background: #f2b632; transform: rotate(24deg); }
+.mile-confetti i:nth-child(2) { left: 22%; top: 62%; background: #3cdb9d; transform: rotate(-32deg); }
+.mile-confetti i:nth-child(3) { left: 34%; top: 14%; background: #fffdf7; transform: rotate(60deg); width: 6px; height: 10px; }
+.mile-confetti i:nth-child(4) { right: 30%; top: 66%; background: #f2b632; transform: rotate(-14deg); width: 6px; height: 10px; }
+.mile-confetti i:nth-child(5) { right: 18%; top: 20%; background: #ff8fa3; transform: rotate(40deg); }
+.mile-confetti i:nth-child(6) { right: 7%; top: 58%; background: #fffdf7; transform: rotate(-50deg); }
+.mile-body { padding: 14px 16px 16px; text-align: center; }
+.mile-kicker { margin: 0 0 4px; font: 800 11px/1.3 "Sora", sans-serif; letter-spacing: 0.08em; text-transform: uppercase; color: var(--fc-accent); }
+.mile-sentence { margin: 0; font: 700 1.12rem/1.35 "Sora", sans-serif; color: var(--fc-ink); overflow-wrap: anywhere; }
+.mile-note-copy { margin-top: 10px; text-align: left; color: var(--fc-ink); font-size: 0.97rem; line-height: 1.55; }
+.mile-thanks { margin: 10px 0 0; font-style: italic; font-weight: 600; color: var(--fc-muted); }
+.mile-cheers { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; padding: 0 12px 14px; }
+.mile-cheer-form { margin: 0; }
+.mile-cheer {
+  min-height: 40px; padding: 0 14px; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--fc-accent); background: var(--fc-accent-soft); color: var(--fc-accent);
+  font: 700 0.86rem/1 "Sora", sans-serif;
+}
+.mile-cheer:hover { background: var(--fc-accent); color: #fff; }
+
+/* The form. */
+.mile-page { max-width: 640px; margin: 0 auto; padding: 20px 16px 96px; color: var(--fc-ink); }
+.mile-h1 { margin: 0; font: 800 1.6rem/1.2 "Sora", sans-serif; }
+.mile-lede { margin: 6px 0 18px; color: var(--fc-muted); }
+.mile-form { display: grid; gap: 16px; }
+.mile-kinds { margin: 0; padding: 0; border: 0; min-width: 0; }
+.mile-label { display: block; margin: 0 0 6px; padding: 0; font: 700 0.9rem/1.3 "Sora", sans-serif; color: var(--fc-ink); }
+.mile-label small { font-weight: 500; color: var(--fc-muted); }
+.mile-group { margin: 12px 0 6px; font: 800 11px/1 "Sora", sans-serif; letter-spacing: 0.08em; text-transform: uppercase; color: var(--fc-muted); }
+.mile-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.mile-tile { position: relative; display: block; cursor: pointer; }
+.mile-tile input { position: absolute; opacity: 0; inset: 0; }
+.mile-tile-face {
+  display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 12px; border-radius: 14px;
+  border: 1px solid var(--fc-line-strong); background: var(--fc-surface); font: 600 0.9rem/1.2 "Sora", sans-serif;
+}
+.mile-tile-emoji { font-size: 1.25rem; }
+.mile-tile input:checked + .mile-tile-face { border-color: var(--fc-accent); background: var(--fc-accent-soft); box-shadow: 0 0 0 2px var(--fc-accent-glow); }
+.mile-tile input:focus-visible + .mile-tile-face { outline: 2px solid var(--fc-accent); outline-offset: 2px; }
+.mile-fields { display: grid; gap: 12px; }
+.mile-field { display: block; }
+html .mile-input {
+  width: 100%; box-sizing: border-box; min-height: 46px; padding: 10px 14px; border-radius: 12px;
+  border: 1px solid var(--fc-line-strong); background: var(--fc-surface); color: var(--fc-ink); font-size: 16px;
+}
+html .mile-input:focus { outline: none; border-color: var(--fc-accent); box-shadow: 0 0 0 3px var(--fc-accent-glow); }
+.mile-note { resize: vertical; }
+.mile-check { display: flex; align-items: center; gap: 10px; font-weight: 600; cursor: pointer; }
+.mile-check input { width: 20px; height: 20px; accent-color: var(--fc-accent); }
+.mile-actions { display: flex; align-items: center; justify-content: flex-end; gap: 14px; }
+.mile-cancel { color: var(--fc-muted); font-weight: 600; text-decoration: none; }
+.mile-submit { min-height: 46px; padding: 0 22px; }
+html .eg-chip.is-celebrate { text-decoration: none; background: var(--fc-accent-soft); color: var(--fc-accent); }
+/* The profile's "share this" nudge after adding a role, school or certificate. */
+.mile-nudge {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin: 0 0 16px; padding: 12px 16px; border-radius: 14px;
+  border: 1px solid var(--fc-accent); background: var(--fc-accent-soft); color: var(--fc-ink);
+}
+.mile-nudge p { margin: 0; flex: 1 1 220px; font-weight: 600; }
+
+.mile-open { display: inline-flex; align-items: center; gap: 5px; }
+.tb-celebrate { display: inline-flex; align-items: center; min-height: 40px; margin-left: 10px; padding: 0 14px; border-radius: 999px;
+  border: 1px solid var(--fc-accent); background: var(--fc-accent-soft); color: var(--fc-accent); font-weight: 700; text-decoration: none; }
+.mile-anniv .fc-birthday-btn { text-decoration: none; }
