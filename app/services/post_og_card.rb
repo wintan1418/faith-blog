@@ -148,7 +148,7 @@ class PostOgCard
   end
 
   # A milestone's preview leads with what is being celebrated.
-  def title_text = milestone ? clean("#{milestone.sentence}!") : clean(post.title.to_s)
+  def title_text = milestone ? clean("#{milestone.sentence(plural: post.page_id.present?)}!") : clean(post.title.to_s)
 
   def milestone = post.milestone? ? post.milestone_info : nil
 
