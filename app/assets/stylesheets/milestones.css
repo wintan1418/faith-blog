@@ -78,3 +78,6 @@ html .eg-chip.is-celebrate { text-decoration: none; background: var(--fc-accent-
 .mile-nudge p { margin: 0; flex: 1 1 220px; font-weight: 600; }
 
 .mile-open { display: inline-flex; align-items: center; gap: 5px; }
+.tb-celebrate { display: inline-flex; align-items: center; min-height: 40px; margin-left: 10px; padding: 0 14px; border-radius: 999px;
+  border: 1px solid var(--fc-accent); background: var(--fc-accent-soft); color: var(--fc-accent); font-weight: 700; text-decoration: none; }
+.mile-anniv .fc-birthday-btn { text-decoration: none; }

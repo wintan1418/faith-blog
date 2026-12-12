@@ -52,6 +52,11 @@
         <% if user_signed_in? %>
           <%= button_to (done ? "Done ✓ (undo)" : "Mark stage #{stage.number} done"), pathway_stage_path(@pathway.slug, stage.number),
                         class: "tb-btn#{' is-done' if done}", form: { data: { turbo: false } }, data: { testid: "pathway-stage-#{stage.number}" } %>
+          <% if done %>
+            <%# Finished a stage: share it as a milestone, filled in. %>
+            <%= link_to "Celebrate this", new_milestone_path(kind: "course", title: "#{@pathway.title}, stage #{stage.number}: #{stage.title}", org: "Brethreign Career Pathways"),
+                        class: "tb-celebrate", data: { testid: "pathway-celebrate-#{stage.number}" } %>
+          <% end %>
         <% end %>
       </li>
     <% end %>

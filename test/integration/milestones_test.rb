@@ -96,4 +96,41 @@ class MilestonesTest < ActionDispatch::IntegrationTest
     note = Notification.new(user: @friend, actor: @me, notifiable: breath, notification_type: :breath_from_followee)
     assert_match(/has been promoted to Team Lead at Kuda\. Say congratulations/, note.message)
   end
+
+  test "a finished pathway stage offers to celebrate it" do
+    pathway = Pathways.all.first
+    PathwayProgress.create!(user: @me, pathway: pathway.slug, stage: 1)
+    sign_in @me
+
+    get pathway_path(pathway.slug)
+    assert_select "[data-testid=pathway-celebrate-1][href*=?]", "kind=course"
+    assert_select "[data-testid=pathway-celebrate-2]", false
+  end
+
+  test "work anniversaries show in the first week of the month: your own to celebrate, connections' to congratulate" do
+    ConnectionRequest.new(sender: @me, receiver: @friend, status: :accepted).save!(validate: false)
+    @friend.experiences.create!(title: "Nurse", organization: "City Hospital", start_on: Date.new(2023, 12, 1), current: true)
+    @me.experiences.create!(title: "Designer", organization: "Kuda", start_on: Date.new(2024, 12, 1), current: true)
+    sign_in @me
+
+    travel_to Time.zone.local(2026, 12, 3, 10) do
+      get feed_path
+      assert_select "[data-testid=work-anniversaries]", text: /3 years at City Hospital/
+      assert_select "[data-testid=my-work-anniversary]", text: /You mark 2 years at Kuda/
+      assert_select "[data-testid=my-work-anniversary] a[href*=?]", "kind=work_anniversary"
+    end
+    travel_to Time.zone.local(2026, 12, 20, 10) do
+      get feed_path
+      assert_select "[data-testid=work-anniversaries]", false
+      assert_select "[data-testid=my-work-anniversary]", false
+    end
+  end
+
+  test "the link preview leads with what is being celebrated" do
+    breath = @me.posts.create!(content: "<div>Hello</div>", status: :published, moderation_status: :approved,
+                               milestone: Milestone.build(kind: "graduation", title: "BSc Nursing", org: "UNILAG"))
+    card = PostOgCard.new(breath)
+    assert_equal "I've graduated with BSc Nursing from UNILAG!", card.send(:title_text)
+    assert_equal "Graduated", card.send(:label)
+  end
 end

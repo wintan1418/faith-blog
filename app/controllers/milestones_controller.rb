@@ -41,7 +41,8 @@ class MilestonesController < ApplicationController
     elsif (education = current_user.educations.find_by(id: params[:education]))
       { title: [ education.qualification, education.field_of_study ].compact_blank.join(", "), org: education.school }
     else
-      { title: params[:title].to_s.first(Milestone::TITLE_MAX), org: params[:org].to_s.first(Milestone::ORG_MAX) }
+      { title: params[:title].to_s.first(Milestone::TITLE_MAX), org: params[:org].to_s.first(Milestone::ORG_MAX),
+        years: params[:years].to_i.clamp(0, 80).nonzero? }
     end
   end
 end

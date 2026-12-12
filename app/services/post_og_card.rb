@@ -95,7 +95,7 @@ class PostOgCard
   def content_key
     @content_key ||= Digest::SHA256.hexdigest([
       DESIGN, post.title.to_s, body_text.first(600), post.anonymous?, shown_name, shown_handle, shown_verified?,
-      palette[:accent], avatar_blob&.id, label, reading&.data&.to_json
+      palette[:accent], avatar_blob&.id, label, reading&.data&.to_json, milestone&.data&.to_json
     ].join("\u0001")).first(10)
   end
 
@@ -147,7 +147,10 @@ class PostOgCard
     @body_text ||= clean(post.content&.to_plain_text.to_s)
   end
 
-  def title_text = clean(post.title.to_s)
+  # A milestone's preview leads with what is being celebrated.
+  def title_text = milestone ? clean("#{milestone.sentence}!") : clean(post.title.to_s)
+
+  def milestone = post.milestone? ? post.milestone_info : nil
 
   # "Read your Bible, pray every day" shared from a chapter: drawn as a
   # reading card (chapter, key verse or burden, "Read John 1").
@@ -155,6 +158,7 @@ class PostOgCard
 
   def label
     return "Read your Bible, pray every day" if reading
+    return milestone.card_title if milestone
     return "Answered prayer" if post.prayer_status_prayer_answered?
     return "Prayer request" if post.prayer_status_prayer_pending?
 

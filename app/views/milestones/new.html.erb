@@ -27,7 +27,7 @@
     </fieldset>
 
     <div class="mile-fields">
-      <% { "title" => @prefill[:title], "org" => @prefill[:org], "years" => nil }.each do |name, value| %>
+      <% { "title" => @prefill[:title], "org" => @prefill[:org], "years" => @prefill[:years] }.each do |name, value| %>
         <% spec = @kind.field(name.to_sym) %>
         <label class="mile-field" data-milestone-form-target="field" data-name="<%= name %>">
           <span class="mile-label" data-milestone-form-target="label"><%= spec ? spec[:label] : name.humanize %></span>
