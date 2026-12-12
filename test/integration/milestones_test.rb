@@ -22,6 +22,7 @@ class MilestonesTest < ActionDispatch::IntegrationTest
     assert_equal "I'm starting a new position as Product Designer at Paystack", info.sentence
     assert_equal "I'm happy to share that I'm starting a new position as Product Designer at Paystack!", info.announcement
     assert_equal "is starting a new position as Product Designer at Paystack", info.about
+    assert_equal "We're starting a new position as Product Designer at Paystack", info.sentence(plural: true) # a Page speaks as "we"
     assert_equal "I'm celebrating 3 years at Acme", Milestone.new(Milestone.kind("work_anniversary"), Milestone.build(kind: "work_anniversary", years: 3, org: "Acme")).sentence
   end
 

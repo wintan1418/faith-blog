@@ -110,9 +110,11 @@ class Milestone
   def years_label = years && "#{years} #{'year'.pluralize(years)}"
 
   # "I'm starting a new position as Product Designer at Acme"
-  def sentence
+  # A Page speaks as "we": "We've launched …".
+  def sentence(plural: false)
     template = org ? kind.sentence_with_org : kind.sentence
-    format(template, title: title, org: org, years: years_label)
+    line = format(template, title: title, org: org, years: years_label)
+    plural ? line.sub(/\AI'm /, "We're ").sub(/\AI've /, "We've ") : line
   end
 
   # What the member is saying, whole: "I'm happy to share that … !"
