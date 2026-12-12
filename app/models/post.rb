@@ -112,6 +112,12 @@ class Post < ApplicationRecord
   belongs_to :quoted_post, class_name: "Post", optional: true
   has_many :quoting_posts, class_name: "Post", foreign_key: :quoted_post_id, dependent: :nullify
 
+  # The founder's anonymous breaths are held by the house stories account, so
+  # nothing links them back: comments the founder then writes under one show as
+  # any member's would (no "Author" tag, no mask), and it is not among their breaths.
+  HOUSE_STORIES_USERNAME = "brethreign_stories"
+  before_validation :hand_to_house_stories, on: :create
+
   validate :cannot_quote_self
   after_create  :bump_quoted_reshares_count, if: -> { quoted_post_id.present? }
   after_create  :notify_quoted_post_author,  if: -> { quoted_post_id.present? }
@@ -684,6 +690,13 @@ class Post < ApplicationRecord
 
   def fanout_to_followers
     BreathFanoutJob.perform_later(id)
+  end
+
+  def hand_to_house_stories
+    return unless anonymous? && page_id.nil? && user&.super_admin?
+
+    house = User.find_by(username: HOUSE_STORIES_USERNAME)
+    self.user = house if house
   end
 
   def went_live_on_feed?
