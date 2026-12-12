@@ -12,7 +12,7 @@ module Settings
     def create
       @education = current_user.educations.new(education_params)
       if @education.save
-        redirect_to edit_settings_professional_path, notice: "Education added."
+        redirect_to edit_settings_professional_path(celebrate: "education-#{@education.id}"), notice: "Education added."
       else
         render :new, status: :unprocessable_entity
       end

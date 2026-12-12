@@ -362,6 +362,16 @@ class Post < ApplicationRecord
 
   # "Read your Bible, pray every day" shared from a chapter (ReadingShare):
   # drawn as a reading card in place of the plain body.
+  # A milestone shared to the feed (new position, course completed…): Milestone.
+  def milestone? = milestone.present? && milestone_info.present?
+
+  def milestone_info
+    return @milestone_info if defined?(@milestone_info) && @milestone_info_for == milestone
+
+    @milestone_info_for = milestone
+    @milestone_info = Milestone.from(self)
+  end
+
   def reading_reflection? = reading_share.present? && reading_share_info.present?
 
   def reading_share_info

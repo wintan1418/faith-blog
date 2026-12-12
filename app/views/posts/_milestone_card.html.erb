@@ -1,0 +1,27 @@
+<%# A milestone shared to the feed (Milestone): the occasion, what the member is
+    saying, their own words, and one-tap congratulations for everyone else.
+    Shown in place of the plain body. Locals: post (milestone?). %>
+<% info = post.milestone_info %>
+<section class="mile-card" aria-label="<%= info.card_title %>" data-testid="milestone-card" data-kind="<%= info.kind.key %>">
+  <div class="mile-banner">
+    <span class="mile-confetti" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+    <span class="mile-emoji" aria-hidden="true"><%= info.emoji %></span>
+  </div>
+  <div class="mile-body">
+    <p class="mile-kicker"><%= info.card_title %></p>
+    <p class="mile-sentence"><%= info.sentence %>!</p>
+    <% note = post.content.to_plain_text.to_s.strip %>
+    <% unless note.blank? || note == info.announcement %>
+      <div class="mile-note-copy" data-controller="scripture"><%= render_rich_social_text(post.content, class_name: "fc-social-text") %></div>
+    <% end %>
+    <% if info.thanks? %><p class="mile-thanks"><%= Milestone::THANKS %></p><% end %>
+  </div>
+  <% if user_signed_in? && post.user_id != current_user.id && post.allow_comments? && !post.comments.exists?(user_id: current_user.id) %>
+    <div class="mile-cheers" data-testid="milestone-cheers">
+      <% Milestone::CHEERS.each do |cheer| %>
+        <%= button_to cheer, post_comments_path(post), params: { comment: { content: cheer } }, method: :post,
+              class: "mile-cheer", form_class: "mile-cheer-form", form: { data: { turbo: false } } %>
+      <% end %>
+    </div>
+  <% end %>
+</section>

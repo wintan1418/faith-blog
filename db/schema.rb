@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_10_220000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_12_000045) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -1192,6 +1192,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_220000) do
     t.boolean "long_form", default: false, null: false
     t.boolean "first_breath", default: false, null: false
     t.boolean "card", default: false, null: false
+    t.jsonb "milestone"
     t.index "\"left\"(search_title, 512)", name: "index_posts_search_title_exact", where: "((status = 1) AND (moderation_status = 0))"
     t.index ["featured"], name: "index_posts_on_featured"
     t.index ["kind"], name: "index_posts_on_kind"
