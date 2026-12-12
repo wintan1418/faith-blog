@@ -5,6 +5,8 @@
   <% slides = release.slides.reject { |slide| slide.action.to_s.start_with?("phone") && !on_phone } %>
   <%# Markers that draw a small picture of the new screen in place of the icon ([[phone_...]] ones are phones only). %>
   <% pictured = %w[moved_status moved_online moved_rooms moved_filter feed_mix search reading write tidy] %>
+  <%# Celebrate (milestones) slides are always pictured. %>
+  <% celebrate_art = %w[celebrate_card celebrate_cheers celebrate_how] %>
   <dialog class="wn" data-controller="whats-new" data-turbo-temporary
           data-whats-new-seen-url-value="<%= seen_whats_new_path(release) %>" aria-labelledby="wn-heading">
     <div class="wn-card">
@@ -17,7 +19,7 @@
         <div class="wn-track" data-whats-new-target="track">
           <% slides.each_with_index do |slide, i| %>
             <section class="wn-slide<%= ' is-active' if i.zero? %>" data-whats-new-target="slide" aria-hidden="<%= i.zero? ? 'false' : 'true' %>">
-              <% if pictured.include?(slide.action.to_s.delete_prefix("phone_")) && release.title.to_s.match?(/moved/i) %>
+              <% if celebrate_art.include?(slide.action.to_s) || (pictured.include?(slide.action.to_s.delete_prefix("phone_")) && release.title.to_s.match?(/moved/i)) %>
                 <%= render "shared/whats_new_art", action: slide.action %>
               <% else %>
               <div class="wn-emoji-wrap" aria-hidden="true">
@@ -27,6 +29,9 @@
               <% end %>
               <h2 class="wn-title"><%= slide.title %></h2>
               <% if slide.text %><p class="wn-text"><%= slide.text %></p><% end %>
+              <% if slide.action == "celebrate" %>
+                <div class="wn-action"><%= link_to "Celebrate something", new_milestone_path, class: "fc-btn fc-btn-primary", data: { action: "whats-new#markSeen", testid: "wn-celebrate" } %></div>
+              <% end %>
               <% if slide.action == "updates" %>
                 <div class="wn-action"><%= link_to "Open Updates", feed_updates_path, class: "fc-btn fc-btn-primary" %></div>
               <% end %>

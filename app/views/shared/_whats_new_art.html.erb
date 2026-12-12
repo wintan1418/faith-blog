@@ -3,6 +3,17 @@
 <% art = action.to_s.delete_prefix("phone_") %>
 <div class="wna" aria-hidden="true">
   <% case art %>
+  <% when "celebrate_card" %>
+    <div class="wna-mile"><span>💼</span></div>
+    <div class="wna-mile-body"><small>Starting a new position</small><b>I'm starting a new position as Product Designer!</b></div>
+  <% when "celebrate_cheers" %>
+    <div class="wna-mile is-short"><span>🎓</span></div>
+    <div class="wna-mile-body"><b>I've graduated!</b></div>
+    <div class="wna-row wna-hl wna-cheers"><span class="wna-pill">Congratulations! 🎉</span><span class="wna-pill">Well deserved 👏</span></div>
+  <% when "celebrate_how" %>
+    <div class="wna-bar"><b>New breath</b><span class="wna-pill wna-hl">Celebrate</span></div>
+    <div class="wna-post"></div>
+    <div class="wna-nav"><span>Feed</span><span>Rooms</span><span class="wna-mid wna-hl"></span><span>Bible</span><span>Profile</span></div>
   <% when "moved_status" %>
     <div class="wna-bar"><b>Inbox</b></div>
     <div class="wna-row wna-hl"><span class="wna-ring is-add"></span><span class="wna-ring"></span><span class="wna-ring"></span><span class="wna-ring"></span><em>Status</em></div>

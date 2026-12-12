@@ -148,3 +148,13 @@ html dialog.wn[open] { position: fixed; inset: 0; margin: auto; height: fit-cont
 .wna-row.wna-hl { background: #fff; }
 @keyframes wna-pulse { 50% { outline-color: rgba(224, 165, 43, 0.25); } }
 @media (prefers-reduced-motion: reduce) { .wna-hl { animation: none; } }
+
+/* Celebrate (milestones) pictures. */
+.wna-mile { height: 62px; border-radius: 12px 12px 0 0; display: grid; place-items: center; background: radial-gradient(120% 140% at 50% 0%, #17805f 0%, #0e5c43 60%, #0a3f2f 100%); }
+.wna-mile.is-short { height: 46px; background: radial-gradient(120% 140% at 50% 0%, #2f6fb8 0%, #1d4f8c 60%, #12335c 100%); }
+.wna-mile span { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: #fffdf7; font-size: 18px; }
+.wna-mile-body { margin-top: -7px; padding: 8px 8px 10px; border-radius: 0 0 12px 12px; background: #fffdf7; text-align: center; display: grid; gap: 3px; }
+.wna-mile-body small { font-size: 8px; letter-spacing: .06em; text-transform: uppercase; color: #0f6a4b; }
+.wna-mile-body b { font-size: 12px; line-height: 1.25; }
+.wna-cheers { flex-wrap: wrap; justify-content: center; }
+.wna-cheers .wna-pill { font-size: 9.5px; }

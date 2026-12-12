@@ -133,4 +133,16 @@ class MilestonesTest < ActionDispatch::IntegrationTest
     assert_equal "I've graduated with BSc Nursing from UNILAG!", card.send(:title_text)
     assert_equal "Graduated", card.send(:label)
   end
+
+  test "the What's new pop-up pictures Celebrate and links straight to the form" do
+    Announcement.create!(kind: :release, title: "Celebrate your good news", published_at: Time.current,
+                         body: "🎉 Celebrate your good news — Share it as a card. [[celebrate_card]]\n👏 One tap — Cheer others on. [[celebrate_cheers]]\n✍️ Where — Tap Breathe, then Celebrate. [[celebrate_how]]\n🙌 Try it now — Go on. [[celebrate]]")
+    @me.update_columns(created_at: 2.days.ago)
+    sign_in @me
+
+    get feed_path
+    assert_select "dialog.wn .wn-slide", 4
+    assert_select "dialog.wn .wna", 3
+    assert_select "dialog.wn [data-testid=wn-celebrate][href=?]", new_milestone_path
+  end
 end
