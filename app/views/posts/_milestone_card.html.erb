@@ -12,7 +12,7 @@
     <p class="mile-sentence"><%= info.sentence(plural: post.page_id.present?) %>!</p>
     <% note = post.content.to_plain_text.to_s.strip %>
     <% unless note.blank? || note == info.announcement %>
-      <div class="mile-note-copy" data-controller="scripture"><%= render_rich_social_text(post.content, class_name: "fc-social-text") %></div>
+      <div class="mile-note-copy<%= ' is-short' if note.length <= 140 && note.lines.size <= 2 %>" data-controller="scripture"><%= render_rich_social_text(post.content, class_name: "fc-social-text") %></div>
     <% end %>
     <% if info.thanks? %><p class="mile-thanks"><%= Milestone::THANKS %></p><% end %>
   </div>
