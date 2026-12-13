@@ -1,0 +1,9 @@
+<li class="py-3 text-sm">
+  <%= link_to post_path(post), target: "_blank", rel: "noopener", class: "flex flex-wrap items-baseline justify-between gap-3 rounded-lg px-2 py-1 -mx-2 hover:bg-gray-50", data: { testid: "breath-link" } do %>
+    <span class="min-w-0 flex-1 text-gray-800">
+      <%= truncate(post.title.presence || post.content&.to_plain_text.to_s.squish, length: 140).presence || "(no text)" %>
+      <% if post.anonymous? %><span class="ml-1 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800">posted anonymously</span><% end %>
+    </span>
+    <span class="whitespace-nowrap text-xs text-gray-500"><%= time_ago_in_words(post.created_at) %> ago · <%= post.status %> · <%= pluralize(post.comments_count, "comment") %></span>
+  <% end %>
+</li>

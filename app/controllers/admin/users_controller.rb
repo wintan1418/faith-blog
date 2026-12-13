@@ -4,7 +4,7 @@ class Admin::UsersController < ApplicationController
   before_action :authenticate_admin!
   layout "admin"
   before_action :set_user, only: [ :show, :edit, :update, :destroy, :suspend, :activate, :make_moderator, :make_admin,
-                                   :security, :resend_verification, :reset_two_factor ]
+                                   :security, :breaths, :resend_verification, :reset_two_factor ]
   # Role changes and deleting accounts are for super admins only; and nobody
   # can act on themselves or on someone of equal or higher rank.
   before_action :require_super_admin!, only: [ :destroy, :make_moderator, :make_admin ]
@@ -34,13 +34,18 @@ class Admin::UsersController < ApplicationController
   # activity and recent breaths. Actions stay on the list and Security pages.
   def show
     @profile = @user.profile
-    @recent_posts = @user.posts.order(created_at: :desc).limit(8)
+    @recent_posts = visible_breaths.limit(8)
     @stats = {
-      "Breaths" => @user.posts.count, "Comments" => @user.comments.count,
+      "Breaths" => visible_breaths.count, "Comments" => @user.comments.count,
       "Followers" => @user.followers_count, "Following" => @user.following_count,
       "Rooms" => @user.rooms.count, "Seeds" => @user.seeds_total.to_i,
       "Reports made" => @user.reports.count, "Reports about them" => @user.reports_about.count
     }
+  end
+
+  # Every breath this member has written, newest first, each one a click away.
+  def breaths
+    @pagy, @posts = pagy(visible_breaths.includes(:room), items: 25)
   end
 
   def edit
@@ -135,6 +140,13 @@ class Admin::UsersController < ApplicationController
     when "suspended" then scope.where(active: false)
     else scope
     end
+  end
+
+  # A member's breaths as this admin may see them: only the super admin can
+  # tell which anonymous breaths are theirs, so everyone else gets the named ones.
+  def visible_breaths
+    scope = @user.posts.order(created_at: :desc)
+    current_user.can_unmask_anonymous? ? scope : scope.where(anonymous: false)
   end
 
   def set_user
