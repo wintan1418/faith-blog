@@ -18,7 +18,7 @@
             <span class="cw-pill is-<%= ask.kind %>"><%= ask.is_offer? ? "Offer" : "Ask" %></span>
             <span class="cm-muted cm-small"><%= time_ago_in_words(ask.created_at) %> ago</span></header>
           <p class="cw-goal"><%= ask.title %></p>
-          <% if ask.details.present? %><div class="cm-post-text"><%= simple_format(ask.details) %></div><% end %>
+          <% if ask.details.present? %><div class="cm-post-text cw-text"><%= community_text(ask.details) %></div><% end %>
           <div class="cw-row">
             <% if ask.user_id == current_user.id %>
               <%= button_to "Mark as sorted", close_community_ask_path(@community, ask), method: :post, form_class: "inline", class: "cm-btn" %>

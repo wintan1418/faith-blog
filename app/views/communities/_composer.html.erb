@@ -1,0 +1,28 @@
+<%# The post editor: formatting buttons, a channel picker, a live count, a draft kept on this device. %>
+<%= form_with url: community_breaths_path(@community), scope: :community_breath, class: "cm-card cw-editor", id: "cm-compose",
+      data: { controller: "community-editor", community_editor_key_value: "community-#{@community.id}", action: "submit->community-editor#sent" } do |f| %>
+  <div class="cw-editor-top">
+    <%= render "communities/avatar", user: current_user %>
+    <% if @channels.any? %>
+      <label class="cw-editor-where"><span class="sr-only">Post in</span>
+        <%= f.select :channel, [ [ "General", "" ] ] + @channels.map { |c| [ "# #{c.name}", c.slug ] }, { selected: @channel&.slug.to_s }, class: "cw-select", data: { testid: "composer-channel" } %>
+      </label>
+    <% else %>
+      <span class="cm-muted cm-small">Posting to <%= @community.name %></span>
+    <% end %>
+    <span class="cw-count" data-community-editor-target="count" aria-live="polite"></span>
+  </div>
+  <%= f.label :body, "Write a post", class: "sr-only" %>
+  <%= f.text_area :body, placeholder: "Share a win, a question or a word of encouragement…", maxlength: 2000, required: true, rows: 2, class: "cm-input cw-editor-text",
+        data: { community_editor_target: "input", action: "input->community-editor#changed keydown->community-editor#keys" } %>
+  <div class="cw-editor-bar">
+    <div class="cw-tools" role="toolbar" aria-label="Formatting">
+      <button type="button" class="cw-tool" data-action="community-editor#bold" title="Bold" aria-label="Bold"><b>B</b></button>
+      <button type="button" class="cw-tool" data-action="community-editor#italic" title="Italic" aria-label="Italic"><i>I</i></button>
+      <button type="button" class="cw-tool" data-action="community-editor#list" title="List" aria-label="List"><span aria-hidden="true">≡</span></button>
+      <button type="button" class="cw-tool" data-action="community-editor#link" title="Link" aria-label="Link"><%= render_icon("link", classes: "h-4 w-4") %></button>
+    </div>
+    <span class="cw-hint cm-small cm-muted">Ctrl + Enter to post</span>
+    <%= f.submit "Post", class: "cm-btn cm-btn-primary cw-post", data: { community_editor_target: "submit" } %>
+  </div>
+<% end %>

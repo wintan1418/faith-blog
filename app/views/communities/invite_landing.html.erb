@@ -28,6 +28,12 @@
     <ul class="cm-invite-points">
       <li><span>✓</span>Announcements and what's on</li>
       <li><span>✓</span><%= @community.vocab[:invite_bullet] %></li>
+      <% if @community.workspace? %>
+        <% names = @community.channels.ordered.limit(5).pluck(:name) %>
+        <% if names.any? %><li><span>✓</span>Channels for <%= names.to_sentence %></li><% end %>
+        <li><span>✓</span>A weekly check-in: say what you will do, then say how it went</li>
+        <li><span>✓</span>A board to ask for help and offer it</li>
+      <% end %>
       <li><span>✓</span>Only members see what's shared inside</li>
     </ul>
 

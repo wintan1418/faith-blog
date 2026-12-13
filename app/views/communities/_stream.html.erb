@@ -16,13 +16,7 @@
       <% end %>
     </nav>
   <% end %>
-  <%= form_with url: community_breaths_path(@community), scope: :community_breath, class: "cm-card cm-compose", id: "cm-compose" do |f| %>
-    <% where = @channel ? "##{@channel.name}" : @community.name %>
-    <%= f.hidden_field :channel, value: @channel&.slug %>
-    <%= f.label :body, "Share something with #{where}", class: "sr-only" %>
-    <%= f.text_area :body, placeholder: "Share something with #{where}…", maxlength: 2000, required: true, rows: 2, class: "cm-input" %>
-    <%= f.submit "Post", class: "cm-btn cm-btn-primary" %>
-  <% end %>
+  <%= render "communities/composer" %>
 
   <% if @breaths.any? %>
     <div class="cm-posts">
@@ -46,7 +40,7 @@
             <% end %>
           </header>
           <% if breath.channel && !@channel %><p class="cw-tagline"><%= link_to "# #{breath.channel.name}", community_path(@community, channel: breath.channel.slug), class: "cw-tag" %></p><% end %>
-          <div class="cm-post-text"><%= simple_format(breath.body) %></div>
+          <div class="cm-post-text cw-text"><%= community_text(breath.body) %></div>
         </article>
       <% end %>
     </div>

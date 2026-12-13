@@ -4,6 +4,8 @@ require "test_helper"
 
 # A community as a team space: channels, the weekly check-in, the asks board.
 class CommunityWorkspaceTest < ActionDispatch::IntegrationTest
+  include ActionMailer::TestHelper
+
   setup do
     @owner = create_member("table_host")
     @member = create_member("table_member")
@@ -108,6 +110,54 @@ class CommunityWorkspaceTest < ActionDispatch::IntegrationTest
     assert ask.reload.closed?
     get community_path(@community, tab: "asks")
     assert_select ".cw-sorted li", /payments lawyer/
+  end
+
+  test "posts keep simple formatting and nothing a member types can run as markup" do
+    post community_breaths_path(@community), params: { community_breath: { body: "**Big news** and *thanks*\n\n- one\n- two\n\nSee https://example.com/deck. <script>alert(1)</script>" } }
+    get community_path(@community)
+    assert_select ".cw-text strong", "Big news"
+    assert_select ".cw-text em", "thanks"
+    assert_select ".cw-text ul.cw-ul li", 2
+    assert_select ".cw-text a[href='https://example.com/deck'][rel~=nofollow]"
+    assert_no_match "<script>alert(1)</script>", response.body
+    assert_select "#cm-compose select[data-testid=composer-channel] option", 5
+  end
+
+  test "the owner invites a whole group by email, once each, and nobody else can" do
+    include_jobs = ActionMailer::Base.deliveries.size
+    assert_enqueued_emails 2 do
+      post community_invites_path(@community), params: { community_invite: { emails: "ada@example.com, Tunde@Example.com\nnot-an-email #{@member.email}", note: "We are moving here" } }
+    end
+    assert_equal %w[ada@example.com tunde@example.com], @community.email_invites.order(:email).pluck(:email)
+    assert_match "2 invites sent", flash[:notice]
+    assert_match "1 not a valid address", flash[:notice]
+    assert_match "1 already invited or already a member", flash[:notice]
+    assert_equal include_jobs, ActionMailer::Base.deliveries.size
+
+    assert_enqueued_emails 0 do
+      post community_invites_path(@community), params: { community_invite: { emails: "ada@example.com" } }
+    end
+
+    mail = CommunityInviteMailer.with(invite: @community.email_invites.first, note: "We are moving here").invite
+    assert_equal [ "ada@example.com" ], mail.to
+    assert_match "Founders Table", mail.subject
+    assert_match "/c/#{@community.invite_code}", mail.html_part.body.to_s
+    assert_match "We are moving here", mail.text_part.body.to_s
+
+    sign_out @owner
+    sign_in @member
+    post community_invites_path(@community), params: { community_invite: { emails: "sneaky@example.com" } }
+    assert_redirected_to community_path(@community)
+    assert_not @community.email_invites.exists?(email: "sneaky@example.com")
+    get community_path(@community)
+    assert_select "[data-testid=email-invites]", 0
+  end
+
+  test "the public invite page says what is inside" do
+    sign_out @owner
+    get community_invite_path(code: @community.invite_code)
+    assert_match "Channels for Introductions, Wins, Asks, and Prayer", response.body
+    assert_match "A weekly check-in", response.body
   end
 
   test "outsiders see nothing, and a family group has no workspace tabs" do

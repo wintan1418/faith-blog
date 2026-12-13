@@ -1,0 +1,6 @@
+<p style="font-size:18px;margin:0 0 12px"><strong><%= @inviter.display_name.presence || @inviter.username %></strong> invited you to join <strong><%= @community.name %></strong> on Brethreign.</p>
+<% if @note.present? %><p style="margin:0 0 14px;padding:12px 14px;border-left:4px solid #0f6b4b;background:#f4f1e8">“<%= @note %>”</p><% end %>
+<% if @community.description.present? %><p style="margin:0 0 14px;color:#555"><%= @community.description %></p><% end %>
+<p style="margin:0 0 18px">It is a private <%= @community.kind_label.downcase %> community: only members see what is shared inside.</p>
+<p style="margin:0 0 20px"><a href="<%= @join_url %>" style="display:inline-block;background:#0f6b4b;color:#fff;font-weight:bold;text-decoration:none;padding:13px 22px;border-radius:999px">Join <%= @community.name %></a></p>
+<p style="font-size:13px;color:#777;margin:0">Joining is free and takes about 30 seconds. If you were not expecting this, you can ignore this email and you will not hear from us again.</p>
