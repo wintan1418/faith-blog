@@ -62,6 +62,10 @@
           <span class="fc-breath-handle">@<%= post.page.handle %></span>
         <% elsif post.anonymous? %>
           <span class="fc-breath-name">Anonymous</span>
+          <%# Only the super admin sees who is behind an anonymous breath. %>
+          <% if user_signed_in? && current_user.can_unmask_anonymous? && post.user %>
+            <%= link_to "@#{post.user.username}", user_path(post.user.username), class: "sau-who", title: "Only you can see this", data: { testid: "anonymous-author" } %>
+          <% end %>
         <% else %>
           <%= link_to post.user.display_name, user_path(post.user.username), class: "fc-breath-name" %>
           <% if verified %>

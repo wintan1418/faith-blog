@@ -23,6 +23,10 @@
       <span class="post-author-avatar"><%= render_icon("users", classes: "h-5 w-5") %></span>
       <div class="post-author-meta">
         <p class="post-author-name">Anonymous</p>
+        <%# Only the super admin sees who is behind an anonymous breath. %>
+        <% if user_signed_in? && current_user.can_unmask_anonymous? && post.user %>
+          <%= link_to "@#{post.user.username}", user_path(post.user.username), class: "sau-who", title: "Only you can see this", data: { testid: "anonymous-author" } %>
+        <% end %>
       </div>
     <% else %>
       <% if post.user.profile&.avatar&.attached? %>
