@@ -5,6 +5,13 @@ class NotificationsController < ApplicationController
 
   def index
     @pagy, @notifications = pagy(current_user.notifications.activity.recent.includes(actor: { profile: { avatar_attachment: :blob } }))
+    # Loaded first, so this visit still shows which ones are new; then opening
+    # the page counts as having seen them, and the badges drop at once (as the
+    # bell panel does). A prefetch is not a visit.
+    @notifications = @notifications.to_a
+    return if request.headers["X-Sec-Purpose"] == "prefetch" || @notifications.none?(&:unread?)
+
+    Notification.mark_all_as_read!(current_user)
   end
 
   # Lazy-loaded fragment for the navbar bell modal. Renders without

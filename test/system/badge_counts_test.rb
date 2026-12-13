@@ -81,17 +81,18 @@ class BadgeCountsTest < ApplicationSystemTestCase
     assert_no_selector ".msg-filter-count"
   end
 
-  test "opening one alert lowers the bell's count as it is tapped" do
+  test "opening the alerts page clears the bell's count, and still shows which alerts are new" do
     2.times { Notification.create!(user: @me, actor: @friend, notifiable: @friend, notification_type: :new_follower) }
-    visit notifications_path
+    visit feed_path
     assert_selector BELL_BADGE, text: "2"
-    assert_selector ".alr-row.is-unread", count: 2
 
-    # Stop the tap from leaving the page, so what it changed here can be seen.
+    visit notifications_path
+    assert_selector ".alr-row.is-unread", count: 2
+    assert_no_selector BELL_BADGE
+
+    # Tapping a row takes away its "new" mark straight away.
     page.execute_script("document.addEventListener('turbo:click', (e) => e.preventDefault(), { once: true }); document.querySelector('.alr-link').addEventListener('click', (e) => e.preventDefault())")
     find(".alr-link", match: :first).click
-
-    assert_selector BELL_BADGE, text: "1"
     assert_selector ".alr-row.is-unread", count: 1
   end
 

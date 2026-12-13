@@ -51,6 +51,21 @@ class InboxAlertsSidebarTest < ActionDispatch::IntegrationTest
     assert_includes streams.last.to_html, %(data-live-badges-notifications-value="0")
   end
 
+  test "opening the alerts page counts as seeing them: rows still show as new this once, then the count is zero" do
+    2.times { Notification.create!(user: @ada, actor: @ben, notifiable: @ben, notification_type: :new_follower) }
+    sign_in @ada
+    get notifications_path, headers: { "X-Sec-Purpose" => "prefetch" }
+    assert_equal 2, @ada.notifications.unread.count, "a prefetch is not a visit"
+
+    get notifications_path
+    assert_select ".alr-row.is-unread", 2
+    assert_equal 0, @ada.notifications.unread.count
+
+    get notifications_path
+    assert_select ".alr-row.is-unread", 0
+    assert_select ".alr-row", 2
+  end
+
   test "mark all read tells the member's open pages, and says nothing when there was nothing unread" do
     Notification.create!(user: @ada, actor: @ben, notifiable: @ben, notification_type: :new_follower)
     sign_in @ada
