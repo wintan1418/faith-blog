@@ -28,6 +28,7 @@ class Community < ApplicationRecord
   has_many :channels, class_name: "CommunityChannel", dependent: :destroy
   has_many :checkins, class_name: "CommunityCheckin", dependent: :destroy
   has_many :asks, class_name: "CommunityAsk", dependent: :destroy
+  has_many :email_invites, class_name: "CommunityEmailInvite", dependent: :destroy
 
   validates :name, presence: true, length: { maximum: 60 }
   validates :description, length: { maximum: 500 }, allow_blank: true

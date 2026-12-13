@@ -391,3 +391,6 @@ application.register("status-share-form", StatusShareFormController)
 
 import MilestoneFormController from "./milestone_form_controller"
 application.register("milestone-form", MilestoneFormController)
+
+import CommunityEditorController from "./community_editor_controller"
+application.register("community-editor", CommunityEditorController)

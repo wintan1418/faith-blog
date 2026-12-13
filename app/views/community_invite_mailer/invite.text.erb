@@ -1,0 +1,9 @@
+<%= @inviter.display_name.presence || @inviter.username %> invited you to join <%= @community.name %> on Brethreign.
+<% if @note.present? %>
+"<%= @note %>"
+<% end %>
+It is a private <%= @community.kind_label.downcase %> community: only members see what is shared inside.
+
+Join here: <%= @join_url %>
+
+Joining is free. If you were not expecting this, you can ignore this email and you will not hear from us again.

@@ -55,6 +55,11 @@ class WriteRouteSweepTest < ActionDispatch::IntegrationTest
     in [ "community_breaths" | "community_prayers", "community_slug" ] then @community.slug
     in [ "community_breaths", "id" ] then @community_breath.id
     in [ "community_prayers", "id" ] then @community_prayer.id
+    in [ "community_invites" | "community_channels" | "community_checkins" | "community_asks", "community_slug" ] then @community.slug
+    in [ "community_channels", "id" ] then @community.channels.find_or_create_by!(name: "Sweep").slug
+    in [ "community_checkins", "id" ]
+      @community.checkins.find_or_create_by!(user: @community.owner, week_on: CommunityCheckin.this_week) { |c| c.goal = "Sweep" }.id
+    in [ "community_asks", "id" ] then (@community.asks.first || @community.asks.create!(user: @community.owner, title: "Sweep")).id
     in [ "likes", "likeable_type" ] then "Post"
     in [ "likes", "likeable_id" ] then @prayer.id
     in [ "endorsements" | "cards", "username" ] then @other.username

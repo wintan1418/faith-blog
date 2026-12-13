@@ -21081,8 +21081,3 @@ html.theme-dark .profile-cover, :root .profile-cover { opacity: 1; filter: satur
   user-select: none;
   touch-action: manipulation;
 }
-
-/* Super admin only: who wrote an anonymous breath. */
-.sau-who { display: inline-flex; align-items: center; gap: 4px; font-size: 0.74rem; font-weight: 700; line-height: 1; padding: 4px 8px; border-radius: 999px; background: rgba(180, 83, 9, 0.12); color: #92400e; text-decoration: none; white-space: nowrap; }
-.sau-who::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
-.sau-who:hover { background: rgba(180, 83, 9, 0.22); }

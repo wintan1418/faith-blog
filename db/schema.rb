@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_13_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_13_130000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -555,6 +555,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_120000) do
     t.index ["community_id", "user_id", "week_on"], name: "index_community_checkins_one_per_week", unique: true
     t.index ["community_id"], name: "index_community_checkins_on_community_id"
     t.index ["user_id"], name: "index_community_checkins_on_user_id"
+  end
+
+  create_table "community_email_invites", force: :cascade do |t|
+    t.bigint "community_id", null: false
+    t.bigint "inviter_id", null: false
+    t.string "email", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["community_id", "email"], name: "index_community_email_invites_on_community_id_and_email", unique: true
+    t.index ["community_id"], name: "index_community_email_invites_on_community_id"
+    t.index ["inviter_id"], name: "index_community_email_invites_on_inviter_id"
   end
 
   create_table "community_memberships", force: :cascade do |t|
@@ -1932,6 +1943,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_120000) do
   add_foreign_key "community_channels", "communities"
   add_foreign_key "community_checkins", "communities"
   add_foreign_key "community_checkins", "users"
+  add_foreign_key "community_email_invites", "communities"
+  add_foreign_key "community_email_invites", "users", column: "inviter_id"
   add_foreign_key "community_memberships", "communities"
   add_foreign_key "community_memberships", "users"
   add_foreign_key "community_prayer_amens", "community_prayers"

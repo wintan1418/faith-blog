@@ -123,6 +123,7 @@ Rails.application.routes.draw do
         delete :pin, action: :unpin
       end
     end
+    resources :invites, controller: "community_invites", only: :create
     resources :channels, controller: "community_channels", only: [ :create, :destroy ]
     resources :checkins, controller: "community_checkins", only: [ :create, :update ]
     resources :asks, controller: "community_asks", only: [ :create, :destroy ] do
