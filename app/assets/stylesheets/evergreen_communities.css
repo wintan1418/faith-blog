@@ -171,3 +171,30 @@ html body .cm-template-text { resize: vertical; font-size: 13.5px; line-height: 
 
 .cm-leader-nudge { display: flex; align-items: center; gap: .4rem; flex-wrap: wrap; margin-top: .5rem; font-size: .9rem; }
 .cm-leader-nudge a { font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+
+/* Community workspace: channels, the weekly check-in and the asks board ("cw-" prefix). */
+.cw-channels { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.cw-chan { display: inline-flex; align-items: center; padding: 7px 12px; border-radius: 999px; border: 1px solid var(--fc-line); background: var(--fc-surface); color: var(--fc-ink); font-size: 13px; font-weight: 700; text-decoration: none; cursor: pointer; list-style: none; white-space: nowrap; }
+.cw-chan::-webkit-details-marker { display: none; }
+.cw-chan:hover { border-color: var(--fc-accent); }
+.cw-chan.is-on { background: var(--fc-accent); border-color: var(--fc-accent); color: #fff; }
+.cw-chan-add { position: relative; }
+.cw-chan-add[open] { flex-basis: 100%; }
+.cw-inline { display: flex; gap: 8px; margin-top: 8px; }
+.cw-inline .cm-input { flex: 1; min-width: 0; }
+.cw-tagline { margin: -2px 0 0; }
+.cw-tag { font-size: 12px; font-weight: 700; color: var(--fc-accent); text-decoration: none; white-space: nowrap; }
+.cw-week, .cw-asks { display: grid; gap: 14px; }
+.cw-list { display: grid; gap: 10px; }
+.cw-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.cw-goal { margin: 0; font-size: 16px; line-height: 1.45; font-weight: 600; color: var(--fc-ink); overflow-wrap: anywhere; }
+.cw-pill { margin-left: auto; font-size: 11.5px; font-weight: 800; letter-spacing: .04em; padding: 4px 9px; border-radius: 999px; background: var(--fc-surface-2); color: var(--fc-muted); white-space: nowrap; }
+.cw-pill + .cm-muted { margin-left: 0; }
+.cw-pill.is-done, .cw-pill.is-offer { background: color-mix(in srgb, var(--fc-accent) 16%, transparent); color: var(--fc-accent); }
+.cw-pill.is-missed { background: rgba(180, 83, 9, .12); color: #92400e; }
+.cw-pill.is-ask { background: rgba(212, 175, 89, .2); color: #7a5a12; }
+.cw-item.is-done { border-color: color-mix(in srgb, var(--fc-accent) 45%, var(--fc-line)); }
+.cw-status { margin: 0; font-weight: 700; color: var(--fc-ink); }
+.cw-status.is-done { color: var(--fc-accent); }
+.cw-radio { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; color: var(--fc-ink); }
+.cw-sorted ul { margin: 8px 0 0; padding-left: 18px; display: grid; gap: 4px; }

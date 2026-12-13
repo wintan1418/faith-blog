@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_12_000045) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_13_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -503,6 +503,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_000045) do
     t.index ["slug"], name: "index_communities_on_slug", unique: true
   end
 
+  create_table "community_asks", force: :cascade do |t|
+    t.bigint "community_id", null: false
+    t.bigint "user_id", null: false
+    t.integer "kind", default: 0, null: false
+    t.string "title", limit: 120, null: false
+    t.string "details", limit: 1000
+    t.datetime "closed_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["community_id", "closed_at"], name: "index_community_asks_on_community_id_and_closed_at"
+    t.index ["community_id"], name: "index_community_asks_on_community_id"
+    t.index ["user_id"], name: "index_community_asks_on_user_id"
+  end
+
   create_table "community_breaths", force: :cascade do |t|
     t.bigint "community_id", null: false
     t.bigint "user_id", null: false
@@ -511,9 +525,36 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_000045) do
     t.datetime "updated_at", null: false
     t.datetime "pinned_at"
     t.boolean "welcome", default: false, null: false
+    t.bigint "channel_id"
+    t.index ["channel_id"], name: "index_community_breaths_on_channel_id"
     t.index ["community_id", "created_at"], name: "index_community_breaths_on_community_id_and_created_at"
     t.index ["community_id"], name: "index_community_breaths_on_community_id"
     t.index ["user_id"], name: "index_community_breaths_on_user_id"
+  end
+
+  create_table "community_channels", force: :cascade do |t|
+    t.bigint "community_id", null: false
+    t.string "name", null: false
+    t.string "slug", null: false
+    t.integer "position", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["community_id", "slug"], name: "index_community_channels_on_community_id_and_slug", unique: true
+    t.index ["community_id"], name: "index_community_channels_on_community_id"
+  end
+
+  create_table "community_checkins", force: :cascade do |t|
+    t.bigint "community_id", null: false
+    t.bigint "user_id", null: false
+    t.date "week_on", null: false
+    t.string "goal", limit: 280, null: false
+    t.string "outcome", limit: 500
+    t.integer "status", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["community_id", "user_id", "week_on"], name: "index_community_checkins_one_per_week", unique: true
+    t.index ["community_id"], name: "index_community_checkins_on_community_id"
+    t.index ["user_id"], name: "index_community_checkins_on_user_id"
   end
 
   create_table "community_memberships", force: :cascade do |t|
@@ -1883,8 +1924,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_000045) do
   add_foreign_key "comments", "posts"
   add_foreign_key "comments", "users"
   add_foreign_key "communities", "users", column: "owner_id"
+  add_foreign_key "community_asks", "communities"
+  add_foreign_key "community_asks", "users"
   add_foreign_key "community_breaths", "communities"
+  add_foreign_key "community_breaths", "community_channels", column: "channel_id", on_delete: :nullify
   add_foreign_key "community_breaths", "users"
+  add_foreign_key "community_channels", "communities"
+  add_foreign_key "community_checkins", "communities"
+  add_foreign_key "community_checkins", "users"
   add_foreign_key "community_memberships", "communities"
   add_foreign_key "community_memberships", "users"
   add_foreign_key "community_prayer_amens", "community_prayers"

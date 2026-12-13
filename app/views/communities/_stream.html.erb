@@ -1,7 +1,26 @@
 <section class="cm-stream" aria-label="Stream">
+  <% if @channels.any? || owner %>
+    <nav class="cw-channels" aria-label="Channels">
+      <%= link_to "All", community_path(@community), class: "cw-chan#{' is-on' unless @channel}" %>
+      <% @channels.each do |channel| %>
+        <%= link_to "# #{channel.name}", community_path(@community, channel: channel.slug), class: "cw-chan#{' is-on' if @channel == channel}", data: { testid: "channel-#{channel.slug}" } %>
+      <% end %>
+      <% if owner && @channels.size < CommunityChannel::LIMIT %>
+        <details class="cw-chan-add">
+          <summary class="cw-chan">+ Channel</summary>
+          <%= form_with url: community_channels_path(@community), scope: :community_channel, class: "cw-inline" do |f| %>
+            <%= f.text_field :name, placeholder: "Channel name", maxlength: 30, required: true, class: "cm-input", "aria-label": "Channel name" %>
+            <%= f.submit "Add", class: "cm-btn cm-btn-primary" %>
+          <% end %>
+        </details>
+      <% end %>
+    </nav>
+  <% end %>
   <%= form_with url: community_breaths_path(@community), scope: :community_breath, class: "cm-card cm-compose", id: "cm-compose" do |f| %>
-    <%= f.label :body, "Share something with #{@community.name}", class: "sr-only" %>
-    <%= f.text_area :body, placeholder: "Share something with #{@community.name}…", maxlength: 2000, required: true, rows: 2, class: "cm-input" %>
+    <% where = @channel ? "##{@channel.name}" : @community.name %>
+    <%= f.hidden_field :channel, value: @channel&.slug %>
+    <%= f.label :body, "Share something with #{where}", class: "sr-only" %>
+    <%= f.text_area :body, placeholder: "Share something with #{where}…", maxlength: 2000, required: true, rows: 2, class: "cm-input" %>
     <%= f.submit "Post", class: "cm-btn cm-btn-primary" %>
   <% end %>
 
@@ -26,11 +45,16 @@
                     data: { turbo_confirm: "Remove this post?" } do %><%= render_icon("x", classes: "h-4 w-4") %><% end %>
             <% end %>
           </header>
+          <% if breath.channel && !@channel %><p class="cw-tagline"><%= link_to "# #{breath.channel.name}", community_path(@community, channel: breath.channel.slug), class: "cw-tag" %></p><% end %>
           <div class="cm-post-text"><%= simple_format(breath.body) %></div>
         </article>
       <% end %>
     </div>
   <% else %>
-    <p class="cm-empty">It's quiet in here. Be the first to post.</p>
+    <p class="cm-empty"><%= @channel ? "Nothing in ##{@channel.name} yet. Be the first to post." : "It's quiet in here. Be the first to post." %></p>
+  <% end %>
+  <% if owner && @channel %>
+    <%= button_to "Remove this channel", community_channel_path(@community, @channel), method: :delete, form_class: "inline", class: "cm-quiet cm-small",
+          data: { turbo_confirm: "Remove ##{@channel.name}? Its posts stay, in General." } %>
   <% end %>
 </section>

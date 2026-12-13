@@ -63,12 +63,20 @@
   <nav class="cm-tabs" aria-label="Community sections">
     <%= link_to "Stream", community_path(@community), class: "cm-tab#{' is-on' if @tab == 'stream'}", "aria-current": (@tab == "stream" ? "page" : nil) %>
     <%= link_to "#{@community.vocab[:list]}#{" · #{@open_prayers.size}" if @open_prayers.any?}", community_path(@community, tab: "prayers"), class: "cm-tab#{' is-on' if @tab == 'prayers'}", "aria-current": (@tab == "prayers" ? "page" : nil) %>
+    <% if @community.workspace? %>
+      <%= link_to "This week", community_path(@community, tab: "week"), class: "cm-tab#{' is-on' if @tab == 'week'}", "aria-current": (@tab == "week" ? "page" : nil), data: { testid: "tab-week" } %>
+      <%= link_to "Asks#{" · #{@open_asks.size}" if @open_asks.any?}", community_path(@community, tab: "asks"), class: "cm-tab#{' is-on' if @tab == 'asks'}", "aria-current": (@tab == "asks" ? "page" : nil), data: { testid: "tab-asks" } %>
+    <% end %>
     <%= link_to "Members", community_path(@community, tab: "members"), class: "cm-tab#{' is-on' if @tab == 'members'}", "aria-current": (@tab == "members" ? "page" : nil) %>
   </nav>
 
   <% case @tab %>
   <% when "prayers" %>
     <%= render "communities/prayers" %>
+  <% when "week" %>
+    <%= render "communities/week" %>
+  <% when "asks" %>
+    <%= render "communities/asks", owner: owner %>
   <% when "members" %>
     <%= render "communities/members", owner: owner %>
   <% else %>

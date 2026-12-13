@@ -10,12 +10,14 @@ class Community < ApplicationRecord
   KINDS = {
     "church" => [ "Church", "church" ], "workplace" => [ "Workplace", "briefcase" ], "campus" => [ "Campus", "graduationcap" ],
     "family" => [ "Family", "heart" ], "friends" => [ "Friends", "handshake" ], "group" => [ "Group", "users" ],
-    "prayer" => [ "Prayer circle", "pray" ]
+    "prayer" => [ "Prayer circle", "pray" ], "founders" => [ "Founders", "rocket" ]
   }.freeze
   # What someone starting a community picks from (prayer circles are the old ones).
-  CREATE_KINDS = %w[church workplace campus family friends group].freeze
+  CREATE_KINDS = %w[church founders workplace campus family friends group].freeze
+  # Kinds that work as a team space: weekly check-ins and an asks-and-offers board.
+  WORKSPACE_KINDS = %w[founders workplace church campus group].freeze
 
-  enum :kind, { group: 0, church: 1, workplace: 2, campus: 3, family: 4, friends: 5, prayer: 6 }, prefix: :kind, validate: true
+  enum :kind, { group: 0, church: 1, workplace: 2, campus: 3, family: 4, friends: 5, prayer: 6, founders: 7 }, prefix: :kind, validate: true
 
   belongs_to :owner, class_name: "User"
 
@@ -23,6 +25,9 @@ class Community < ApplicationRecord
   has_many :members, through: :community_memberships, source: :user
   has_many :breaths, class_name: "CommunityBreath", dependent: :destroy
   has_many :prayers, class_name: "CommunityPrayer", dependent: :destroy
+  has_many :channels, class_name: "CommunityChannel", dependent: :destroy
+  has_many :checkins, class_name: "CommunityCheckin", dependent: :destroy
+  has_many :asks, class_name: "CommunityAsk", dependent: :destroy
 
   validates :name, presence: true, length: { maximum: 60 }
   validates :description, length: { maximum: 500 }, allow_blank: true
@@ -30,6 +35,12 @@ class Community < ApplicationRecord
   before_validation :ensure_slug, :ensure_invite_code, on: :create
 
   def to_param = slug
+  def workspace? = WORKSPACE_KINDS.include?(kind)
+
+  # The first channels a new community gets, by kind (the owner can change them).
+  def create_starter_channels!
+    CommunityChannel::STARTERS.fetch(kind, []).each_with_index { |name, i| channels.create!(name: name, position: i) }
+  end
   # Prayer wording for churches, plain support wording for everyone else.
   def vocab = @vocab ||= Community::Vocabulary.for(kind)
   def starter_kit = @starter_kit ||= Community::StarterKit.new(self)

@@ -5,9 +5,10 @@ class CommunityBreathsController < ApplicationController
   before_action :set_community_and_require_membership!
 
   def create
-    breath = @community.breaths.build(user: current_user, body: nested_param(:community_breath, :body))
+    channel = @community.channels.find_by(slug: nested_param(:community_breath, :channel).to_s)
+    breath = @community.breaths.build(user: current_user, body: nested_param(:community_breath, :body), channel: channel)
     if breath.save
-      redirect_to community_path(@community), notice: "Posted."
+      redirect_to community_path(@community, channel: channel&.slug), notice: "Posted."
     else
       redirect_to community_path(@community), alert: breath.errors.full_messages.to_sentence
     end

@@ -5,6 +5,7 @@
 class CommunityBreath < ApplicationRecord
   belongs_to :community
   belongs_to :user
+  belongs_to :channel, class_name: "CommunityChannel", optional: true
 
   validates :body, presence: true, length: { maximum: 2_000 }
 

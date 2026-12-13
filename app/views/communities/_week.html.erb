@@ -1,0 +1,48 @@
+<section class="cw-week" aria-label="This week">
+  <div class="cm-card cw-mine">
+    <p class="cm-kicker">Iron sharpens iron · week of <%= @week.strftime("%-d %B") %></p>
+    <% if @my_checkin.nil? %>
+      <h2 class="cm-h2">What is the one thing you will do this week?</h2>
+      <p class="cm-muted">Say it here. Come back before Sunday and tell us how it went.</p>
+      <%= form_with url: community_checkins_path(@community), scope: :community_checkin, class: "cm-form" do |f| %>
+        <%= f.text_area :goal, maxlength: 280, required: true, rows: 2, class: "cm-input", placeholder: "This week I will…", "aria-label": "Your goal for this week" %>
+        <%= f.submit "Commit to it", class: "cm-btn cm-btn-primary" %>
+      <% end %>
+    <% else %>
+      <h2 class="cm-h2">Your word for this week</h2>
+      <p class="cw-goal"><%= @my_checkin.goal %></p>
+      <% if @my_checkin.is_open? %>
+        <%= form_with url: community_checkin_path(@community, @my_checkin), method: :patch, scope: :community_checkin, class: "cm-form" do |f| %>
+          <%= f.text_field :outcome, maxlength: 500, class: "cm-input", placeholder: "How did it go? (optional)", "aria-label": "How it went" %>
+          <div class="cw-row">
+            <%= f.button "I did it", name: "community_checkin[status]", value: "done", class: "cm-btn cm-btn-primary" %>
+            <%= f.button "Not this week", name: "community_checkin[status]", value: "missed", class: "cm-btn" %>
+          </div>
+        <% end %>
+      <% else %>
+        <p class="cw-status is-<%= @my_checkin.status %>"><%= @my_checkin.is_done? ? "Done. Well done." : "Not this week. Next week is a clean page." %><% if @my_checkin.outcome.present? %> “<%= @my_checkin.outcome %>”<% end %></p>
+      <% end %>
+      <% streak = CommunityCheckin.streak_for(@community, current_user) + (@my_checkin.is_done? ? 1 : 0) %>
+      <% if streak > 1 %><p class="cm-muted cm-small"><%= streak %> weeks in a row.</p><% end %>
+    <% end %>
+  </div>
+
+  <h3 class="cm-h3"><%= pluralize(@checkins.size, "member") %> committed this week<% if @members.size > @checkins.size %> <span class="cm-muted cm-small">of <%= @members.size %></span><% end %></h3>
+  <% if @checkins.any? %>
+    <div class="cw-list">
+      <% @checkins.each do |checkin| %>
+        <article class="cm-card cw-item is-<%= checkin.status %>">
+          <header class="cm-post-head"><%= render "communities/avatar", user: checkin.user %><strong><%= checkin.user.display_name.presence || checkin.user.username %></strong>
+            <span class="cw-pill is-<%= checkin.status %>"><%= { "open" => "In progress", "done" => "Done", "missed" => "Not this week" }[checkin.status] %></span></header>
+          <p class="cw-goal"><%= checkin.goal %></p>
+          <% if checkin.outcome.present? %><p class="cm-muted cm-small">“<%= checkin.outcome %>”</p><% end %>
+        </article>
+      <% end %>
+    </div>
+  <% else %>
+    <p class="cm-empty">Nobody has committed yet this week. Go first.</p>
+  <% end %>
+
+  <% kept = @last_week.count(&:is_done?) %>
+  <% if @last_week.any? %><p class="cm-muted cm-small">Last week: <%= kept %> of <%= @last_week.size %> kept their word.</p><% end %>
+</section>
