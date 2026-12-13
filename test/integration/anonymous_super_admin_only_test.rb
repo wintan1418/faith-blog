@@ -37,4 +37,17 @@ class AnonymousSuperAdminOnlyTest < ActionDispatch::IntegrationTest
     get admin_moderation_review_path(@review)
     assert_match "hidden_writer", response.body
   end
+
+  test "the super admin sees the author on the breath itself, and nobody else does" do
+    sign_in @super
+    get post_path(@post)
+    assert_select "[data-testid=anonymous-author]", "@hidden_writer"
+    sign_out @super
+
+    get post_path(@post)
+    assert_select "[data-testid=anonymous-author]", 0
+    sign_in @author
+    get post_path(@post)
+    assert_select "[data-testid=anonymous-author]", 0
+  end
 end
