@@ -19,8 +19,20 @@ class CommunitiesController < ApplicationController
   end
 
   def show
-    @tab = params[:tab].presence_in(%w[stream prayers members]) || "stream"
-    @breaths = @community.breaths.stream_order.includes(user: { profile: { avatar_attachment: :blob } }).limit(200)
+    tabs = %w[stream prayers members] + (@community.workspace? ? %w[week asks] : [])
+    @tab = params[:tab].presence_in(tabs) || "stream"
+    @channels = @community.channels.ordered.to_a
+    @channel = @channels.find { |c| c.slug == params[:channel] }
+    @breaths = @community.breaths.stream_order.includes(:channel, user: { profile: { avatar_attachment: :blob } }).limit(200)
+    @breaths = @breaths.where(channel_id: @channel.id) if @channel
+    if @community.workspace?
+      @week = CommunityCheckin.this_week
+      @checkins = @community.checkins.where(week_on: @week).includes(:user).order(:created_at).to_a
+      @my_checkin = @checkins.find { |c| c.user_id == current_user.id }
+      @last_week = @community.checkins.where(week_on: @week - 7).includes(:user).to_a
+      @open_asks = @community.asks.open_ones.includes(:user).to_a
+      @closed_asks = @community.asks.closed_ones.includes(:user).limit(10).to_a
+    end
     @open_prayers = @community.prayers.prayer_open.recent.includes(:user)
     @answered_prayers = @community.prayers.prayer_answered.order(answered_at: :desc).limit(10).includes(:user)
     @memberships = @community.community_memberships.includes(user: { profile: { avatar_attachment: :blob } }).order(role: :desc, created_at: :asc)
@@ -54,6 +66,7 @@ class CommunitiesController < ApplicationController
     @community = Community.new(community_params.merge(owner: current_user))
     if @community.save
       @community.community_memberships.create!(user: current_user, role: :owner)
+      @community.create_starter_channels!
       @community.starter_kit.create_welcome_post!
       credit_outreach_invite(@community)
       redirect_to community_path(@community), notice: "“#{@community.name}” is ready. Share the invite link to bring your people in."
