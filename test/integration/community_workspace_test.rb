@@ -65,6 +65,7 @@ class CommunityWorkspaceTest < ActionDispatch::IntegrationTest
     patch community_checkin_path(@community, checkin), params: { community_checkin: { status: "done" } }
     assert_response :not_found
     assert checkin.reload.is_open?
+    sign_in @member # the 404 above ends without saving the session
     get community_path(@community, tab: "week")
     assert_match "Call ten customers", response.body
     assert_match "What is the one thing you will do this week?", response.body

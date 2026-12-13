@@ -182,7 +182,8 @@ html body .cm-template-text { resize: vertical; font-size: 13.5px; line-height: 
 .cw-chan-add[open] { flex-basis: 100%; }
 .cw-inline { display: flex; gap: 8px; margin-top: 8px; }
 .cw-inline .cm-input { flex: 1; min-width: 0; }
-.cw-tag { margin-left: 2px; font-size: 12px; font-weight: 700; color: var(--fc-accent); text-decoration: none; white-space: nowrap; }
+.cw-tagline { margin: -2px 0 0; }
+.cw-tag { font-size: 12px; font-weight: 700; color: var(--fc-accent); text-decoration: none; white-space: nowrap; }
 .cw-week, .cw-asks { display: grid; gap: 14px; }
 .cw-list { display: grid; gap: 10px; }
 .cw-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
