@@ -19,9 +19,9 @@ export default class extends Controller {
     } else {
       this.dialogTarget.setAttribute("open", "")
     }
-    // Hide the unread badge on the bell button immediately so it
-    // doesn't keep pulsing while the user is reading.
-    document.querySelectorAll(".fc-notif-pulse-badge").forEach(b => b.remove())
+    // Opening the panel marks every alert read on the server, so the bell's
+    // count goes now (live_badges_controller), not on the next page.
+    window.dispatchEvent(new CustomEvent("badges:update", { detail: { notifications: 0 } }))
   }
 
   close(event) {

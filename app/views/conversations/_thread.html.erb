@@ -55,7 +55,8 @@
     </div>
   </header>
 
-  <div id="messages" class="msg-messages" data-controller="chat-scroll chat-catchup" data-chat-catchup-url-value="<%= newer_conversation_path(conversation) %>">
+  <div id="messages" class="msg-messages" data-controller="chat-scroll chat-catchup chat-read" data-chat-catchup-url-value="<%= newer_conversation_path(conversation) %>"
+       data-chat-read-url-value="<%= mark_read_conversation_path(conversation) %>">
     <% if messages.any? %>
       <div class="msg-intro">
         <%= render "conversations/avatar", user: other_user, size: "h-16 w-16" %>

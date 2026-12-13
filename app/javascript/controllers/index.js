@@ -56,6 +56,9 @@ application.register("chat-scroll", ChatScrollController)
 import ChatCatchupController from "./chat_catchup_controller"
 application.register("chat-catchup", ChatCatchupController)
 
+import ChatReadController from "./chat_read_controller"
+application.register("chat-read", ChatReadController)
+
 import ChessPuzzleController from "./chess_puzzle_controller"
 application.register("chess-puzzle", ChessPuzzleController)
 

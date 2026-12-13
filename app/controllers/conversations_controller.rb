@@ -97,10 +97,18 @@ class ConversationsController < ApplicationController
     end
   end
 
+  # Also called by an open chat (chat_read_controller) when a message arrives
+  # while it is on screen: that message is read, so it must not raise the badge.
   def mark_read
     @conversation.mark_read_for!(current_user)
     clear_message_notifications
-    redirect_to conversation_path(@conversation)
+    respond_to do |format|
+      format.html { redirect_to conversation_path(@conversation) }
+      format.json do
+        user = User.find(current_user.id) # counts are memoized per instance
+        render json: { messages: user.unread_conversations_count, notifications: user.unread_notifications_count }
+      end
+    end
   end
 
   private
