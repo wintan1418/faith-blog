@@ -1,0 +1,44 @@
+<section class="cw-asks" aria-label="Asks and offers">
+  <%= form_with url: community_asks_path(@community), scope: :community_ask, class: "cm-card cm-form" do |f| %>
+    <p class="cm-kicker">Ask for help, or offer it</p>
+    <div class="cw-row">
+      <label class="cw-radio"><%= f.radio_button :kind, "ask", checked: true %> I need</label>
+      <label class="cw-radio"><%= f.radio_button :kind, "offer" %> I can offer</label>
+    </div>
+    <%= f.text_field :title, maxlength: 120, required: true, class: "cm-input", placeholder: "An introduction to a designer, feedback on my pitch…", "aria-label": "What you need or offer" %>
+    <%= f.text_area :details, maxlength: 1000, rows: 2, class: "cm-input", placeholder: "A little more detail (optional)", "aria-label": "Details" %>
+    <%= f.submit "Post to the board", class: "cm-btn cm-btn-primary" %>
+  <% end %>
+
+  <% if @open_asks.any? %>
+    <div class="cw-list">
+      <% @open_asks.each do |ask| %>
+        <article class="cm-card cw-item">
+          <header class="cm-post-head"><%= render "communities/avatar", user: ask.user %><strong><%= ask.user.display_name.presence || ask.user.username %></strong>
+            <span class="cw-pill is-<%= ask.kind %>"><%= ask.is_offer? ? "Offer" : "Ask" %></span>
+            <span class="cm-muted cm-small"><%= time_ago_in_words(ask.created_at) %> ago</span></header>
+          <p class="cw-goal"><%= ask.title %></p>
+          <% if ask.details.present? %><div class="cm-post-text"><%= simple_format(ask.details) %></div><% end %>
+          <div class="cw-row">
+            <% if ask.user_id == current_user.id %>
+              <%= button_to "Mark as sorted", close_community_ask_path(@community, ask), method: :post, form_class: "inline", class: "cm-btn" %>
+            <% else %>
+              <%= link_to (ask.is_offer? ? "Take them up on it" : "I can help"), user_path(ask.user.username), class: "cm-btn cm-btn-primary", data: { testid: "ask-respond" } %>
+            <% end %>
+            <% if ask.user_id == current_user.id || owner %>
+              <%= button_to "Remove", community_ask_path(@community, ask), method: :delete, form_class: "inline", class: "cm-quiet cm-small", data: { turbo_confirm: "Remove this from the board?" } %>
+            <% end %>
+          </div>
+        </article>
+      <% end %>
+    </div>
+  <% else %>
+    <p class="cm-empty">The board is clear. What do you need this week?</p>
+  <% end %>
+
+  <% if @closed_asks.any? %>
+    <details class="cw-sorted"><summary class="cm-muted cm-small"><%= pluralize(@closed_asks.size, "sorted item") %></summary>
+      <ul><% @closed_asks.each do |ask| %><li class="cm-small"><%= ask.title %> <span class="cm-muted">· <%= ask.user.display_name.presence || ask.user.username %></span></li><% end %></ul>
+    </details>
+  <% end %>
+</section>
