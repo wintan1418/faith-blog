@@ -10,6 +10,9 @@ class FutureBannerWidthTest < ApplicationSystemTestCase
   test "the tour banner fits a phone and closes" do
     member = create_member("future_banner_phone", created_at: 30.days.ago)
     member.update_columns(welcomed_at: Time.current, tour_completed_at: Time.current, onboarding_dismissed_at: Time.current)
+    # Nothing else asking for attention: email verified, and the hello card closed.
+    member.mark_email_verified!
+    member.dismiss_card!(FeedController::FIRST_BREATH_CARD_KEY)
     login_as member, scope: :user
     page.driver.browser.execute_cdp("Emulation.setDeviceMetricsOverride", width: 390, height: 844, deviceScaleFactor: 2, mobile: true)
     visit feed_path

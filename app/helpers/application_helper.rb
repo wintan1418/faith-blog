@@ -219,11 +219,12 @@ module ApplicationHelper
   # One banner at a time above every page, most pressing first: an app update,
   # then verifying the email. The feed holds its own notices back while one shows.
   def top_banner
-    @top_banner ||= if outdated_android_app? then :android_update
-                    elsif outdated_ios_app? then :ios_update
-                    elsif show_verify_email_banner? then :verify_email
-                    else :none
-                    end
+    @top_banner ||=
+      if outdated_android_app? then :android_update
+      elsif outdated_ios_app? then :ios_update
+      elsif show_verify_email_banner? then :verify_email
+      else :none
+      end
   end
 
   def top_banner? = top_banner != :none

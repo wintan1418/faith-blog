@@ -251,7 +251,12 @@ class FeedController < ApplicationController
   # this existed were told about the picker in What's new instead.
   INTERESTS_KEY = "feed-interests"
   INTERESTS_SINCE = Time.utc(2026, 12, 11)
+  # Browser tests switch this off: the picker is a modal, and it would sit over
+  # whatever they came to click (it has its own tests in InterestsAtSignupTest).
+  class_attribute :offer_interests_enabled, default: true
+
   def offer_interests
+    return unless offer_interests_enabled
     return unless action_name == "index" && request.format.html? && params[:page].blank? && params[:c].blank?
     return if current_user.created_at < INTERESTS_SINCE || current_user.feed_categories.any?
     return if current_user.card_dismissed?(INTERESTS_KEY)
