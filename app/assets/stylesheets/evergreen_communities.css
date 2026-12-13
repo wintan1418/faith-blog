@@ -252,3 +252,4 @@ html body .cm-template-text { resize: vertical; font-size: 13.5px; line-height: 
 @media (prefers-reduced-motion: reduce) { .cw-room .cm-post, .cw-item, .cw-chan, .cw-tabs .cm-tab { transition: none; } .cw-room .cm-post:hover, .cw-item:hover { transform: none; } }
 .cw-room .cm-post-head strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cw-room .cm-post-head .cm-small { white-space: nowrap; flex: none; }
+.cw-ul { list-style: disc; }
