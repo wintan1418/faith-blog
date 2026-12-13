@@ -1,0 +1,20 @@
+<div class="flex flex-wrap items-center justify-between gap-3">
+  <div>
+    <p class="text-sm text-gray-500"><%= link_to "Users", admin_users_path, class: "underline" %> / <%= link_to @user.username, admin_user_path(@user), class: "underline" %></p>
+    <h1 class="mt-1 text-2xl font-bold text-gray-900">Breaths by @<%= @user.username %></h1>
+    <p class="mt-1 text-sm text-gray-500"><%= pluralize(@pagy.count, "breath") %>, newest first. Click one to open it.</p>
+  </div>
+  <%= link_to "Back to member", admin_user_path(@user), class: "btn btn-secondary btn-sm" %>
+</div>
+
+<div class="mt-6 rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+  <% if @posts.any? %>
+    <ul class="divide-y divide-gray-100">
+      <%= render partial: "admin/users/breath_row", collection: @posts, as: :post %>
+    </ul>
+  <% else %>
+    <p class="text-sm text-gray-500">No breaths yet.</p>
+  <% end %>
+</div>
+
+<% if @pagy.pages > 1 %><div class="mt-6"><%== pagy_nav(@pagy) %></div><% end %>

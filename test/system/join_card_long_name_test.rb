@@ -18,6 +18,8 @@ class JoinCardLongNameTest < ApplicationSystemTestCase
     viewer = create_member("join_card_viewer", welcomed_at: Time.current, tour_completed_at: Time.current,
                                                onboarding_dismissed_at: Time.current, seen_release_id: Announcement.maximum(:id).to_i,
                                                email_verified_at: Time.current)
+    # The "just joined" cards are shown to the founder only (the welcome-note sender).
+    viewer.update_columns(role: User.roles[:super_admin])
     newcomer = create_member("abcdefghijklmnopqrstuvwxyz1234", welcomed_at: Time.current)
     Announcement.create!(kind: :new_member, user: newcomer, title: "#{newcomer.username} joined", published_at: 1.minute.ago)
 

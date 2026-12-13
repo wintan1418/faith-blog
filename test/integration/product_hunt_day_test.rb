@@ -8,6 +8,10 @@ class ProductHuntDayTest < ActionDispatch::IntegrationTest
   setup do
     @founder = User.find_by(username: "wintan") || create_member("wintan")
     @member = create_member("ph_member", created_at: 30.days.ago)
+    # Verified, so the verify-email banner doesn't take the feed's one notice.
+    @member.mark_email_verified!
+    # ...and neither does the first-breath card.
+    @member.dismiss_card!(FeedController::FIRST_BREATH_CARD_KEY)
   end
 
   test "the banner shows only on launch day, links straight to Product Hunt, and can be closed for good" do

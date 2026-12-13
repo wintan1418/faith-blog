@@ -544,6 +544,7 @@ Rails.application.routes.draw do
         post :make_moderator
         post :make_admin
         get :security
+        get :breaths
         post :resend_verification
         post :reset_two_factor
       end
