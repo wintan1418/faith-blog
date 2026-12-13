@@ -31,6 +31,10 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
   # on the next visit, fetches /service-worker.js, /feed and /offline itself.
   # Those requests can take Warden's one-shot login_as, so the page under test
   # ends up signed out. Start each test without one.
+  # A brand-new member's first feed opens the topic picker over everything.
+  setup { FeedController.offer_interests_enabled = false }
+  teardown { FeedController.offer_interests_enabled = true }
+
   setup do
     server = Capybara.current_session.server
     ChromeResetForCurrentChrome.origin = "http://#{server.host}:#{server.port}"

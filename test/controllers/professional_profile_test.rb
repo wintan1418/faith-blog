@@ -10,8 +10,9 @@ class ProfessionalProfileTest < ActionDispatch::IntegrationTest
 
   test "add, edit and remove an experience" do
     post settings_experiences_path, params: { experience: { title: "Engineer", organization: "Paystack", start_month: "2022-03", current: "1" } }
-    assert_redirected_to edit_settings_professional_path
     role = @user.experiences.sole
+    # A new role comes back with the "celebrate this" nudge.
+    assert_redirected_to edit_settings_professional_path(celebrate: "experience-#{role.id}")
 
     patch settings_experience_path(role), params: { experience: { title: "Senior Engineer" } }
     assert_equal "Senior Engineer", role.reload.title
