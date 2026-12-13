@@ -68,7 +68,7 @@ class QaBoardFixesOct30Test < ActionDispatch::IntegrationTest
     get notifications_path
 
     assert_select "meta[name='turbo-cache-control'][content='no-cache']"
-    assert_select "[data-controller~='notifications-page'] a.fc-notifrow[data-action~='notifications-page#open']"
+    assert_select "[data-controller~='notifications-page'] [data-notifications-page-target='row'] a.alr-link[data-action~='notifications-page#open']"
     assert_select "form[data-action~='submit->notifications-page#markAll']"
   end
 

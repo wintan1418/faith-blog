@@ -61,6 +61,24 @@ export default class extends Controller {
     clearInterval(this.timer)
   }
 
+  // Tapping an unread chat: it is read from this moment, so the row, the
+  // "Unread" count and the Messages badge say so now, not once the chat has
+  // loaded. (The server marks it read as the chat opens.)
+  opened(event) {
+    if (event.defaultPrevented || event.button > 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+    const row = event.target.closest?.(".msg-row.is-unread")
+    if (!row || !this.element.contains(row)) return
+    row.classList.remove("is-unread")
+    row.querySelector(".msg-row-unread")?.remove()
+    const count = this.element.parentElement?.querySelector(".msg-filter-count")
+    if (count) {
+      const left = (parseInt(count.textContent, 10) || 1) - 1
+      if (left > 0) count.textContent = String(left)
+      else count.remove()
+    }
+    window.dispatchEvent(new CustomEvent("badges:update", { detail: { messagesBy: -1 } }))
+  }
+
   signature(list) {
     return [ ...list.children ].map((row) => `${row.id}|${row.querySelector(".msg-row-preview, .msg-row-snippet")?.textContent?.trim() || ""}`).join("\n")
   }

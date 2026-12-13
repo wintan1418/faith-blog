@@ -88,8 +88,12 @@ class Notification < ApplicationRecord
   scope :activity, -> { where.not(notification_type: :direct_message) }
 
   # Instance methods
+  # Reading an alert changes the badge on every page this member has open.
   def mark_as_read!
-    update(read_at: Time.current) unless read?
+    return if read?
+
+    update(read_at: Time.current)
+    user&.broadcast_unread_counts
   end
 
   def read?
@@ -402,7 +406,10 @@ class Notification < ApplicationRecord
 
   # Class methods
   def self.mark_all_as_read!(user)
-    user.notifications.unread.update_all(read_at: Time.current)
+    changed = user.notifications.unread.update_all(read_at: Time.current)
+    # update_all skips callbacks, so tell the member's open pages ourselves.
+    user.broadcast_unread_counts if changed.positive?
+    changed
   end
 
   # The actor id to store for a notification about `post`: nil when the

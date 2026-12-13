@@ -116,14 +116,11 @@
             <% end %>
           </button>
 
-          <div data-dropdown-target="menu" class="fc-dropdown-menu eg-menu hidden" role="menu">
-            <div class="fc-dropdown-head eg-menu-head">
-              <p class="eg-menu-name"><%= current_user.username %></p>
-              <p class="eg-menu-mail"><%= current_user.email %></p>
-            </div>
-            <%= link_to user_path(current_user.username), class: "fc-dropdown-item eg-menu-item" do %>
-              <%= render_icon("user", classes: "eg-menu-ico") %> Profile
-            <% end %>
+          <%# The account menu: a dropdown on computers, a panel that slides in
+              from the right on phones. The links scroll; your profile and Log out
+              stay at the bottom, under a line. %>
+          <div data-dropdown-target="menu" class="fc-dropdown-menu eg-menu sdm-menu hidden" role="menu">
+            <div class="sdm-scroll">
             <%= link_to connection_requests_path, class: "fc-dropdown-item eg-menu-item" do %>
               <%= render_icon("userplus", classes: "eg-menu-ico") %>
               <span class="eg-menu-grow">Connection requests</span>
@@ -131,7 +128,7 @@
                 <span class="fc-count-badge eg-badge is-inline"><%= badge.(n_requests) %></span>
               <% end %>
             <% end %>
-            <%= link_to conversations_path, class: "fc-dropdown-item eg-menu-item" do %>
+            <%= link_to conversations_path, class: "fc-dropdown-item eg-menu-item fc-menu-inbox" do %>
               <%= render_icon("chat", classes: "eg-menu-ico") %>
               <span class="eg-menu-grow">Inbox</span>
               <% if n_inbox.positive? %>
@@ -208,7 +205,7 @@
                     class="fc-dropdown-item eg-menu-item w-full text-left"
                     data-pwa-target="enableBtn"
                     data-action="click->pwa#togglePush click->dropdown#close">
-              Turn on push
+              <%= render_icon("belloff", classes: "eg-menu-ico") %><span>Turn on push</span>
             </button>
             <button type="button"
                     class="fc-dropdown-item eg-menu-item w-full text-left"
@@ -216,7 +213,7 @@
                     data-on-label="Sounds on"
                     data-off-label="Sounds muted"
                     data-action="click->notification-sound#toggle">
-              Sounds on
+              <%= render_icon("volume", classes: "eg-menu-ico") %><span>Sounds on</span>
             </button>
             <%= link_to edit_settings_profile_path, class: "fc-dropdown-item eg-menu-item" do %>
               <%= render_icon("settings", classes: "eg-menu-ico") %> Settings
@@ -229,8 +226,26 @@
                 <%= render_icon("dashboard", classes: "eg-menu-ico") %> Admin Dashboard
               <% end %>
             <% end %>
-            <div class="eg-menu-sep" role="separator"></div>
-            <%= button_to "Sign Out", destroy_user_session_path, method: :delete, class: "fc-dropdown-item fc-dropdown-danger eg-menu-item w-full text-left", data: { native_action: "sign-out" } %>
+            </div>
+
+            <div class="sdm-foot">
+              <%= link_to user_path(current_user.username), class: "fc-dropdown-item eg-menu-item sdm-me" do %>
+                <% if current_user.profile&.avatar&.attached? %>
+                  <%= image_tag avatar_src(current_user.profile), class: "sdm-me-img", alt: "" %>
+                <% else %>
+                  <span class="sdm-me-img" style="<%= avatar_tint_style(current_user.username) %>"><%= current_user.username.first.upcase %></span>
+                <% end %>
+                <span class="sdm-me-text">
+                  <span class="sdm-me-name"><%= current_user.display_name %></span>
+                  <span class="sdm-me-sub">View your profile</span>
+                </span>
+                <%= render_icon("user", classes: "eg-menu-ico") %>
+              <% end %>
+              <%= button_to destroy_user_session_path, method: :delete, form_class: "sdm-out-form",
+                    class: "fc-dropdown-item fc-dropdown-danger eg-menu-item w-full text-left", data: { native_action: "sign-out" } do %>
+                <%= render_icon("logout", classes: "eg-menu-ico") %><span>Log out</span>
+              <% end %>
+            </div>
           </div>
         </div>
       <% else %>

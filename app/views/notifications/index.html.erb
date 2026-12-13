@@ -17,7 +17,6 @@
   <div class="fc-notifpage" data-controller="notifications-page">
     <header class="fc-notifpage-head">
       <div>
-        <span class="fc-page-kicker"><%= render_icon("bell", classes: "h-4 w-4") %> Notifications</span>
         <h1 class="fc-notifpage-title">Alerts</h1>
         <% if unread_count.positive? %>
           <p class="fc-notifpage-sub" data-notifications-page-target="sub"><%= pluralize(unread_count, "new update") %> waiting for you.</p>
@@ -41,31 +40,40 @@
           <h2 class="fc-notifpage-daylabel"><%= label %></h2>
           <div class="fc-notifpage-card">
             <% rows.each do |notification| %>
-              <%= link_to visit_notification_path(notification),
-                          class: "fc-notifrow#{' is-unread' if notification.unread?}",
-                          data: { notifications_page_target: "row", action: "notifications-page#open" } do %>
-                <span class="fc-notifrow-avatar">
-                  <% if notification.actor %>
-                    <% if notification.actor.profile&.avatar&.attached? %>
-                      <%= image_tag avatar_src(notification.actor.profile), class: "fc-avatar object-cover", alt: notification.actor.username %>
+              <%# One compact row (alr-): the whole row opens the alert; a pending
+                  connection request can be answered right here. %>
+              <% ask = notification.connection_request? && notification.notifiable.is_a?(ConnectionRequest) ? notification.notifiable : nil %>
+              <% answerable = ask&.pending? && ask.receiver_id == current_user.id %>
+              <div class="alr-row<%= ' is-unread' if notification.unread? %><%= ' has-acts' if answerable %>" data-notifications-page-target="row">
+                <%= link_to visit_notification_path(notification), class: "alr-link",
+                            data: { action: "notifications-page#open", turbo_prefetch: false } do %>
+                  <span class="alr-av">
+                    <% if notification.actor %>
+                      <% if notification.actor.profile&.avatar&.attached? %>
+                        <%= image_tag avatar_src(notification.actor.profile), class: "alr-av-img", alt: "" %>
+                      <% else %>
+                        <span class="alr-av-img" style="<%= avatar_tint_style(notification.actor.username) %>"><%= notification.actor.username.first.upcase %></span>
+                      <% end %>
                     <% else %>
-                      <span class="fc-avatar" style="<%= avatar_tint_style(notification.actor.username) %>"><%= notification.actor.username.first.upcase %></span>
+                      <span class="alr-av-img is-system"><%= render_icon("sparkles", classes: "alr-av-ico") %></span>
                     <% end %>
-                  <% else %>
-                    <span class="fc-avatar"><%= render_icon("sparkles", classes: "h-4 w-4") %></span>
-                  <% end %>
-                  <span class="fc-notifrow-badge is-<%= notification.web_icon %>"><%= render_icon(notification.web_icon, classes: "h-3 w-3") %></span>
-                </span>
-
-                <span class="fc-notifrow-body">
-                  <span class="fc-notifrow-text"><%= notification.web_message %></span>
-                  <span class="fc-notifrow-time"><%= time_ago_in_words(notification.created_at) %> ago</span>
-                </span>
-
-                <% if notification.unread? %>
-                  <span class="fc-notifrow-dot" aria-label="Unread"></span>
+                    <span class="alr-kind is-<%= notification.web_icon %>"><%= render_icon(notification.web_icon, classes: "alr-kind-ico") %></span>
+                  </span>
+                  <span class="alr-body">
+                    <span class="alr-text"><%= notification.web_message %></span>
+                    <time class="alr-time" datetime="<%= notification.created_at.iso8601 %>" title="<%= time_ago_in_words(notification.created_at) %> ago"><%= time_ago_short(notification.created_at) %></time>
+                  </span>
                 <% end %>
-              <% end %>
+                <% if answerable %>
+                  <div class="alr-acts">
+                    <%= button_to "Accept", accept_connection_request_path(ask, format: :html), class: "alr-act is-yes", form_class: "alr-act-form" %>
+                    <%= button_to "Decline", decline_connection_request_path(ask, format: :html), class: "alr-act", form_class: "alr-act-form" %>
+                  </div>
+                <% end %>
+                <% if notification.unread? %>
+                  <span class="alr-dot" aria-label="Unread"></span>
+                <% end %>
+              </div>
             <% end %>
           </div>
         </section>
