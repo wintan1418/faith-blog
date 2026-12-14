@@ -75,4 +75,13 @@ class SiteHealthCheckTest < ActiveSupport::TestCase
   ensure
     ENV.delete("HEALTH_CHECK_ORIGIN")
   end
+
+  test "it takes the sign-in form's token, not the Google button's above it" do
+    page = <<~HTML
+      <form action="/users/auth/google_oauth2" method="post"><input type="hidden" name="authenticity_token" value="google"></form>
+      <form class="auth" action="/users/sign_in" method="post"><input type="hidden" name="authenticity_token" value="signin"></form>
+    HTML
+    assert_equal "signin", SiteHealthCheck.sign_in_token(page)
+    assert_equal "page-wide", SiteHealthCheck.sign_in_token(%(<meta name="csrf-token" content="page-wide">) + page)
+  end
 end
