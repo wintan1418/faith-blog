@@ -134,6 +134,12 @@ production:
     class: BotWriterJob
     args: [ "techbro" ]
     schedule: every day at 3pm Africa/Lagos
+  # Tech Bro's remote AI work guides: one guide with its flyer, three evenings
+  # a week, until every guide has gone out since they were last checked.
+  remote_work_guides:
+    class: BotWriterJob
+    args: [ "remotework" ]
+    schedule: every monday, wednesday and friday at 6pm Africa/Lagos
 
   # The list bots, several times a day while the community grows (each skips a
   # slot if it posted in the last 3 hours): Brethreign Daily, Did You Know?,

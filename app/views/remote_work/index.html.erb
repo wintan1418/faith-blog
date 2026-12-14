@@ -69,5 +69,20 @@
              text: RemoteWork.overview_share_text(@edition, share_url), url: share_url,
              file_name: "brethreign-remote-ai-work-#{@edition.key}.png" %>
 
+  <% unless user_signed_in? %>
+    <section class="rw-join" data-testid="remote-work-join">
+      <div>
+        <strong>Don't walk this road alone.</strong>
+        <p>Join Brethreign free to ask people who are applying too, get told when a platform's rules change, and follow Tech Bro's career pathways.</p>
+      </div>
+      <div class="rw-join-actions">
+        <%= link_to "Join free", new_user_registration_path(ref: "remote-work"), class: "rw-join-btn is-solid" %>
+        <%= link_to "Get the app", app_download_path(ref: "remote-work"), class: "rw-join-btn" %>
+      </div>
+    </section>
+  <% end %>
+
   <p class="rw-honest">Pay figures here are what platforms advertise or what trackers estimate. We have not yet verified what members were actually paid. Rules change within weeks, so check the platform's own page before you invest your time. Done this work yourself? Tell us what happened, so the next person knows.</p>
 </div>
+
+<%= render "shared/app_prompt", key: "remote-work", delay: 5000, days: 5 unless user_signed_in? && current_user.uses_app? %>
