@@ -1,0 +1,73 @@
+<% share_url = remote_work_url(ref: "share") %>
+<% content_for(:title) { @edition.title } %>
+<% content_for(:meta_description) { @edition.lede } %>
+<% content_for(:og_image) { "#{request.base_url}#{@edition.preview_path}" } %>
+<div class="rw-page" data-guest-gate-allow>
+  <header class="rw-hero">
+    <p class="rw-kicker">Remote AI work · <%= @edition.place %> edition</p>
+    <h1><%= @edition.headline %></h1>
+    <p class="rw-lede"><%= @edition.lede %></p>
+    <p class="rw-checked"><%= render_icon("check", classes: "h-4 w-4") %> Checked against each platform's own page on <%= @edition.checked_label %></p>
+  </header>
+
+  <section aria-labelledby="rw-guides-title">
+    <h2 class="rw-heading" id="rw-guides-title">Step-by-step guides</h2>
+    <div class="rw-grid">
+      <% @edition.guides.each do |guide| %>
+        <%= link_to remote_work_guide_path(guide.slug), class: "rw-card is-#{guide.status}", data: { testid: "guide-#{guide.slug}" } do %>
+          <span class="rw-status is-<%= guide.status %>"><%= RemoteWork.status_label(guide.status, @edition.place) %></span>
+          <strong><%= guide.name %></strong>
+          <span class="rw-card-tag"><%= guide.tagline %></span>
+          <span class="rw-card-for"><%= guide.best_for %></span>
+          <span class="rw-card-go"><%= guide.closed? ? "Read the warning" : "#{guide.steps.size} steps to get in" %> →</span>
+        <% end %>
+      <% end %>
+    </div>
+  </section>
+
+  <section aria-labelledby="rw-rules-title">
+    <h2 class="rw-heading" id="rw-rules-title">Four rules that keep your account and your pay</h2>
+    <ol class="rw-rules">
+      <% @edition.rules.each do |rule| %>
+        <li><strong><%= rule.title %></strong><span><%= rule.text %></span></li>
+      <% end %>
+    </ol>
+  </section>
+
+  <section class="rw-flags" aria-labelledby="rw-flags-title">
+    <h2 class="rw-heading" id="rw-flags-title">Walk away if you see any of these</h2>
+    <ul>
+      <% @edition.red_flags.each do |flag| %>
+        <li><%= flag %></li>
+      <% end %>
+    </ul>
+  </section>
+
+  <section aria-labelledby="rw-board-title">
+    <h2 class="rw-heading" id="rw-board-title">Everything else we checked</h2>
+    <ul class="rw-board">
+      <% @edition.others.each do |other| %>
+        <li>
+          <span class="rw-status is-<%= other.status %>"><%= RemoteWork.status_label(other.status, @edition.place) %></span>
+          <strong><%= other.name %></strong>
+          <span><%= other.text %></span>
+        </li>
+      <% end %>
+    </ul>
+  </section>
+
+  <section aria-labelledby="rw-money-title">
+    <h2 class="rw-heading" id="rw-money-title">Getting paid, and tax</h2>
+    <div class="rw-facts">
+      <% @edition.money.each do |fact| %>
+        <div><strong><%= fact.title %></strong><p><%= fact.text %></p></div>
+      <% end %>
+    </div>
+  </section>
+
+  <%= render "share", title: @edition.title, flyer: @edition.flyer_path,
+             text: RemoteWork.overview_share_text(@edition, share_url), url: share_url,
+             file_name: "brethreign-remote-ai-work-#{@edition.key}.png" %>
+
+  <p class="rw-honest">Pay figures here are what platforms advertise or what trackers estimate. We have not yet verified what members were actually paid. Rules change within weeks, so check the platform's own page before you invest your time. Done this work yourself? Tell us what happened, so the next person knows.</p>
+</div>
