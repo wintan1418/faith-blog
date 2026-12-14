@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
+import { restoreTypingScroll } from "../caret_in_view"
 import { copyText } from "../copy_text"
 
 // Admin → Office chat.
@@ -51,8 +52,11 @@ export default class extends Controller {
   resize() {
     if (!this.hasInputTarget) return
     const el = this.inputTarget
+    const scrolled = el.scrollTop
     el.style.height = "auto"
-    el.style.height = `${Math.min(el.scrollHeight, 260)}px`
+    const needed = el.scrollHeight
+    el.style.height = `${Math.min(needed, 260)}px`
+    if (needed > 260) restoreTypingScroll(el, scrolled)
   }
 
   sending() {
