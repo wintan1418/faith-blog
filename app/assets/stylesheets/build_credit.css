@@ -1,0 +1,120 @@
+/* "Built by Oluwadare Technology Ltd" (shared/_build_credit,
+   build_credit_controller.js): a line in the footer that opens a small card.
+   The card keeps its own dark evergreen look on every theme. */
+
+/* ── The line in the footer ─────────────────────────────────────────── */
+.ocr { display: inline; }
+.ocr-open {
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid currentColor;
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  color: inherit;
+  cursor: pointer;
+}
+.ocr-open:hover { opacity: 0.8; }
+.ocr-open:focus-visible,
+.ocr-close:focus-visible,
+.ocr-cta:focus-visible { outline: 2px solid #3cdb9d; outline-offset: 3px; }
+
+/* ── The card ───────────────────────────────────────────────────────── */
+.ocr-card {
+  /* Centred on the screen (the site's reset removes a dialog's own margin). */
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(420px, 100vw - 32px);
+  height: fit-content;
+  padding: 0;
+  border: 1px solid rgba(60, 219, 157, 0.3);
+  border-radius: 22px;
+  background: #0b2a20;
+  color: #f5f1e6;
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.5);
+}
+.ocr-card::backdrop { background: rgba(4, 16, 12, 0.6); backdrop-filter: blur(3px); }
+.ocr-card[open] { animation: ocr-in 0.22s ease-out; }
+
+.ocr-body { position: relative; padding: 28px 28px 24px; text-align: left; }
+.ocr-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+  color: #f5f1e6;
+  cursor: pointer;
+}
+
+/* The site's themes colour every paragraph and heading with !important, so
+   the words on this always-dark card have to answer in kind. */
+.ocr-card .ocr-kicker {
+  margin: 0 0 6px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #d4af59 !important;
+}
+.ocr-card .ocr-title {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.15;
+  color: #fffdf7 !important;
+}
+.ocr-card .ocr-text {
+  margin: 10px 0 0;
+  font-size: 15px;
+  line-height: 1.55;
+  color: rgba(245, 241, 230, 0.82) !important;
+}
+
+.ocr-facts { margin: 20px 0 0; border-top: 1px solid rgba(245, 241, 230, 0.14); }
+.ocr-facts > div {
+  display: grid;
+  grid-template-columns: 6rem minmax(0, 1fr);
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid rgba(245, 241, 230, 0.14);
+}
+.ocr-facts dt {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(245, 241, 230, 0.6);
+}
+.ocr-facts dd { margin: 0; font-size: 15px; line-height: 1.45; color: #f5f1e6; }
+.ocr-card .ocr-facts a { color: #3cdb9d; font-weight: 600; text-decoration: none; }
+.ocr-card .ocr-facts a:hover { text-decoration: underline; }
+
+.ocr-card a.ocr-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 20px;
+  padding: 11px 18px;
+  border-radius: 999px;
+  background: #3cdb9d;
+  font-size: 15px;
+  font-weight: 700;
+  color: #07120d;
+  text-decoration: none;
+}
+.ocr-card a.ocr-cta:hover { background: #5ce6b0; }
+
+@keyframes ocr-in {
+  from { opacity: 0; transform: translateY(10px) scale(0.98); }
+  to   { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ocr-card[open] { animation: none; }
+}

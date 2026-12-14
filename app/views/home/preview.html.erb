@@ -144,11 +144,12 @@
           </nav>
         </div>
         <div class="hp-foot-base">
-          <div class="hp-foot-social"><%= render "socials/follow_row", variant: "icons" %></div>
-          <p class="hp-foot-legal">
+          <div class="hp-foot-social"><%= render "socials/follow_row", variant: "brand" %></div>
+          <%# A div, not a paragraph: the credit holds a dialog, which a <p> cannot contain. %>
+          <div class="hp-foot-legal">
             <span>&copy; <%= Date.current.year %> Brethreign</span>
-            <span>Built by <%= link_to "Oluwadare Technology Ltd", "https://oluwintan.com", target: "_blank", rel: "noopener", data: { testid: "built-by" } %>, founded by Juwon Oluwadare</span>
-          </p>
+            <%= render "shared/build_credit" %>
+          </div>
         </div>
       </footer>
     </section>
