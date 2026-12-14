@@ -1,0 +1,31 @@
+<%# "Get the app" prompt: slides up a few seconds after the page opens. On the
+    public home page for every visitor, and on the feed for members who have
+    never used the app. A phone sees its own store's button; a computer sees
+    both. "Not now" (or picking a store) keeps it away for a while, remembered
+    on this device. Never inside the apps. Locals: key, delay (ms), days,
+    title, sub. %>
+<% unless hotwire_native_app? %>
+  <div class="gta" hidden role="dialog" data-guest-gate-allow aria-labelledby="gta-title" data-testid="app-prompt"
+       data-controller="app-prompt"
+       data-app-prompt-key-value="<%= key %>"
+       data-app-prompt-delay-value="<%= local_assigns.fetch(:delay, 4000) %>"
+       data-app-prompt-days-value="<%= local_assigns.fetch(:days, 7) %>">
+    <button type="button" class="gta-close" data-action="app-prompt#dismiss" aria-label="Not now"><%= render_icon("x", classes: "h-4 w-4") %></button>
+    <div class="gta-mark" aria-hidden="true"><%= render_icon("breathe", classes: "gta-mark-svg") %></div>
+    <div class="gta-text">
+      <p class="gta-title" id="gta-title"><%= local_assigns.fetch(:title, "Brethreign is better in the app") %></p>
+      <p class="gta-sub"><%= local_assigns.fetch(:sub, "Faster, with alerts when someone replies or prays with you. Free on Android and iPhone.") %></p>
+    </div>
+    <div class="gta-stores">
+      <a class="gta-store" data-app-prompt-target="android" data-action="app-prompt#chose" data-testid="app-prompt-android"
+         href="<%= AppDownloadsController::PLAY %>" target="_blank" rel="noopener noreferrer" aria-label="Get it on Google Play">
+        <img src="/badges/google-play.png" alt="Get it on Google Play" width="564" height="168">
+      </a>
+      <a class="gta-store" data-app-prompt-target="ios" data-action="app-prompt#chose" data-testid="app-prompt-ios"
+         href="<%= AppDownloadsController::APP_STORE %>" target="_blank" rel="noopener noreferrer" aria-label="Download on the App Store">
+        <img src="/badges/app-store.svg" alt="Download on the App Store" width="120" height="40">
+      </a>
+    </div>
+    <button type="button" class="gta-later" data-action="app-prompt#dismiss">Not now</button>
+  </div>
+<% end %>

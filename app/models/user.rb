@@ -350,6 +350,11 @@ class User < ApplicationRecord
     active? && !site_monitor? && !profile&.minor? && !risk_profile&.at_least?(:restricted)
   end
 
+  # Has this member ever signed in from the Android or iPhone app?
+  def uses_app?
+    UserDevice.where(user_id: id, platform: %w[android_app ios_app]).exists?
+  end
+
   # The account the site health check signs in as (SiteHealthCheck).
   def site_monitor? = email == SiteHealthCheck::EMAIL
 
