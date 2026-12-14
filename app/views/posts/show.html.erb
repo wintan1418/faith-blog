@@ -87,7 +87,7 @@
           <% end %>
 
           <% if @post.has_images? %>
-            <figure class="post-hero">
+            <figure class="post-hero<%= ' is-tall' if tall_image?(@post.images.first) %>">
               <%= image_tag photo_src(@post.images.first, width: 1600), alt: @post.title %>
             </figure>
           <% end %>

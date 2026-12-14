@@ -335,6 +335,13 @@ html.dark nav.post-toc {
 }
 .post-hero img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
+/* A tall picture (a flyer, a phone photo) is shown whole in a 4:5 frame. */
+.post-hero.is-tall {
+  aspect-ratio: 4 / 5;
+  max-width: 560px;
+  margin-inline: auto;
+}
+
 /* ── Editorial body ── */
 .post-body {
   font-family: var(--post-sans);

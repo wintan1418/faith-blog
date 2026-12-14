@@ -94,6 +94,15 @@ class RemoteWorkTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "a guide's flyer is framed tall, so the feed and the post page show it whole" do
+    create_member("page_boss", role: :super_admin)
+    post = RemoteWorkPosts.post!
+    post.images.first.blob.analyze
+    get post_path(post)
+    assert_response :success
+    assert_select "figure.post-hero.is-tall"
+  end
+
   test "the Career pathways page opens the door to it" do
     get pathways_path
     assert_select "a[data-testid=remote-work-door][href='#{remote_work_path}']"

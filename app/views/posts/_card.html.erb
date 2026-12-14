@@ -164,6 +164,7 @@
       <%
         imgs = post.images.first(4)
         grid_class = "fc-breath-media-grid is-#{imgs.size}"
+        grid_class += " is-tall" if imgs.size == 1 && tall_image?(imgs.first)
       %>
       <div class="<%= grid_class %>" data-controller="lightbox">
         <% imgs.each do |img| %>
