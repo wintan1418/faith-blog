@@ -1,0 +1,126 @@
+/* Pop-up messages after an action (shared/_flash, flash_controller.js).
+   One short message is a pill. Anything with a second line is a rounded card:
+   a headline (.fc-toast-head) with a quieter line under it (.fc-toast-more).
+   Computers: top right. Phones: across the top, centred. */
+
+/* ── Where they sit ─────────────────────────────────────────────────── */
+.fc-toast-stack {
+  position: fixed;
+  top: 64px;
+  right: 1rem;
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.5rem;
+  max-width: calc(100vw - 2rem);
+  pointer-events: none;
+  transition: opacity 0.22s ease, transform 0.22s ease;
+}
+.fc-toast-stack.is-leaving { opacity: 0; transform: translateY(-8px); }
+
+/* ── One message ────────────────────────────────────────────────────── */
+.fc-toast {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  max-width: 420px;
+  padding: 0.6rem 0.85rem 0.6rem 0.95rem;
+  border-radius: 999px;
+  background: var(--fc-surface);
+  border: 1px solid var(--fc-line-strong);
+  box-shadow: 0 14px 32px -14px rgba(0, 0, 0, 0.32),
+              0 0 0 1px rgba(255, 255, 255, 0.04) inset;
+  pointer-events: auto;
+  animation: fc-toast-slide 220ms cubic-bezier(0.2, 0.9, 0.2, 1);
+}
+
+.fc-toast-dot {
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--fc-accent);
+}
+
+.fc-toast-text {
+  font-size: 0.85rem;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--fc-ink);
+}
+
+.fc-toast-close {
+  appearance: none;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  margin-left: 0.1rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--fc-muted);
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.fc-toast-close:hover { background: var(--fc-surface-2); color: var(--fc-ink); }
+
+/* ── Success and error ──────────────────────────────────────────────── */
+.fc-toast.is-success .fc-toast-dot { background: #10b981; }
+.fc-toast.is-error { border-color: rgba(220, 38, 38, 0.32); }
+.fc-toast.is-error .fc-toast-dot { background: #dc2626; }
+
+/* ── Two lines or more: a card with a headline and a detail line ────── */
+.fc-toast.is-rich,
+.fc-toast.is-long {
+  align-items: flex-start;
+  padding: 0.7rem 0.75rem 0.7rem 0.9rem;
+  border-radius: 16px;
+}
+.fc-toast.is-rich .fc-toast-dot,
+.fc-toast.is-long .fc-toast-dot { margin-top: 0.42rem; }
+.fc-toast.is-rich .fc-toast-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.fc-toast.is-long .fc-toast-text { font-weight: 600; }
+
+.fc-toast-head {
+  font-size: 0.9rem;
+  font-weight: 800;
+  line-height: 1.3;
+  color: var(--fc-ink);
+  overflow-wrap: anywhere;
+}
+.fc-toast-more {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  font-size: 0.8rem;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--fc-muted);
+}
+
+/* ── Phones ─────────────────────────────────────────────────────────── */
+@media (max-width: 640px) {
+  .fc-toast-stack {
+    top: calc(env(safe-area-inset-top, 0px) + 68px);
+    left: 12px;
+    right: 12px;
+    max-width: none;
+    align-items: center;
+  }
+  .fc-toast { max-width: 100%; }
+  .fc-toast.is-rich,
+  .fc-toast.is-long { width: 100%; }
+  /* The apps have no web top bar to clear. */
+  body.hotwire-native .fc-toast-stack { top: calc(env(safe-area-inset-top, 0px) + 12px); }
+}
+
+@keyframes fc-toast-slide {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
