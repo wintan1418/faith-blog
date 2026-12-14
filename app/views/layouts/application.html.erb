@@ -127,6 +127,10 @@
     </script>
 
     <%= render "shared/presence_heartbeat" %>
+    <%# The apps' side menu is drawn natively from this (NativeMenuHelper). %>
+    <% if hotwire_native_app? && user_signed_in? %>
+      <script type="application/json" id="native-menu"><%= json_escape(native_menu_payload.to_json).html_safe %></script>
+    <% end %>
 
     <%# First-load splash. Visible until DOMContentLoaded, then fades out.
         Accent-tinted background, brand mark with orbital rings, and a
