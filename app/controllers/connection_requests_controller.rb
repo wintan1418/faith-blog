@@ -29,10 +29,10 @@ class ConnectionRequestsController < ApplicationController
       respond_to do |format|
         format.html do
           redirect_back fallback_location: edit_settings_brethren_card_path,
-                        alert: "Please complete your Brethren Card before sending connection requests."
+                        alert: "Finish your Brethren Card first. Then you can send connection requests."
         end
         format.turbo_stream do
-          flash.now[:alert] = "Please complete your Brethren Card before sending connection requests."
+          flash.now[:alert] = "Finish your Brethren Card first. Then you can send connection requests."
           render :create, status: :unprocessable_entity
         end
       end
@@ -52,10 +52,10 @@ class ConnectionRequestsController < ApplicationController
         respond_to do |format|
           format.html do
             redirect_back fallback_location: user_path(@receiver.username),
-                          notice: "You're already connected with #{@receiver.display_name}!"
+                          notice: "You're already connected with #{@receiver.display_name}"
           end
           format.turbo_stream do
-            flash.now[:notice] = "You're already connected with #{@receiver.display_name}!"
+            flash.now[:notice] = "You're already connected with #{@receiver.display_name}"
             render :create
           end
         end
@@ -63,10 +63,10 @@ class ConnectionRequestsController < ApplicationController
         respond_to do |format|
           format.html do
             redirect_back fallback_location: user_path(@receiver.username),
-                          notice: "A connection request is already pending."
+                          notice: "Request already sent"
           end
           format.turbo_stream do
-            flash.now[:notice] = "A connection request is already pending."
+            flash.now[:notice] = "Request already sent"
             render :create
           end
         end
@@ -80,10 +80,10 @@ class ConnectionRequestsController < ApplicationController
         respond_to do |format|
           format.html do
             redirect_back fallback_location: user_path(@receiver.username),
-                          notice: "Connection request sent to #{@receiver.display_name}!"
+                          notice: "Request sent to #{@receiver.display_name}"
           end
           format.turbo_stream do
-            flash.now[:notice] = "Connection request sent to #{@receiver.display_name}!"
+            flash.now[:notice] = "Request sent to #{@receiver.display_name}"
             render :create
           end
         end
@@ -102,10 +102,10 @@ class ConnectionRequestsController < ApplicationController
       respond_to do |format|
         format.html do
           redirect_back fallback_location: user_path(@receiver.username),
-                        notice: "Connection request sent to #{@receiver.display_name}! They'll receive your Brethren Card once they accept."
+                        notice: "Request sent to #{@receiver.display_name}. They'll get your Brethren Card when they accept."
         end
         format.turbo_stream do
-          flash.now[:notice] = "Connection request sent to #{@receiver.display_name}! They'll receive your Brethren Card once they accept."
+          flash.now[:notice] = "Request sent to #{@receiver.display_name}. They'll get your Brethren Card when they accept."
         end
       end
     else
@@ -127,21 +127,21 @@ class ConnectionRequestsController < ApplicationController
       respond_to do |format|
         format.html do
           redirect_back fallback_location: connection_requests_path,
-                        notice: "You're now connected with #{@connection_request.sender.display_name}! You can now view each other's Brethren Cards."
+                        notice: "You and #{@connection_request.sender.display_name} are connected. You can now see each other's Brethren Cards."
         end
         format.turbo_stream do
           @receiver = @connection_request.sender
           set_pending_requests
-          flash.now[:notice] = "You're now connected with #{@connection_request.sender.display_name}! You can now view each other's Brethren Cards."
+          flash.now[:notice] = "You and #{@connection_request.sender.display_name} are connected. You can now see each other's Brethren Cards."
         end
       end
     else
       respond_to do |format|
-        format.html { redirect_back fallback_location: connection_requests_path, alert: "Could not accept request." }
+        format.html { redirect_back fallback_location: connection_requests_path, alert: "Couldn't accept that request. Try again." }
         format.turbo_stream do
           @receiver = @connection_request.sender
           set_pending_requests
-          flash.now[:alert] = "Could not accept request."
+          flash.now[:alert] = "Couldn't accept that request. Try again."
           render :accept, status: :unprocessable_entity
         end
       end
@@ -151,20 +151,20 @@ class ConnectionRequestsController < ApplicationController
   def decline
     if @connection_request.update(status: :declined)
       respond_to do |format|
-        format.html { redirect_back fallback_location: connection_requests_path, notice: "Request declined." }
+        format.html { redirect_back fallback_location: connection_requests_path, notice: "Request declined" }
         format.turbo_stream do
           @receiver = @connection_request.sender
           set_pending_requests
-          flash.now[:notice] = "Request declined."
+          flash.now[:notice] = "Request declined"
         end
       end
     else
       respond_to do |format|
-        format.html { redirect_back fallback_location: connection_requests_path, alert: "Could not decline request." }
+        format.html { redirect_back fallback_location: connection_requests_path, alert: "Couldn't decline that request. Try again." }
         format.turbo_stream do
           @receiver = @connection_request.sender
           set_pending_requests
-          flash.now[:alert] = "Could not decline request."
+          flash.now[:alert] = "Couldn't decline that request. Try again."
           render :decline, status: :unprocessable_entity
         end
       end
