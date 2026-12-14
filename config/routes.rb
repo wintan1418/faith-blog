@@ -475,7 +475,8 @@ Rails.application.routes.draw do
   get "waitlist/leave/:token", to: "app_waitlist_entries#leave", as: :leave_waitlist
   post "waitlist/leave/:token", to: "app_waitlist_entries#destroy"
   # One link for flyers and QR codes: the right store for the phone, or both on a computer.
-  get "home-preview", to: "home#preview", as: :home_preview
+  get "welcome-classic", to: "home#classic", as: :classic_home
+  get "home-preview", to: redirect("/") # where the new home page was previewed
   get "download", to: "app_downloads#show", as: :app_download
   get "app", to: "app_downloads#show"
   # Product Hunt: the launch page, and its reviews (short links for flyers and messages).

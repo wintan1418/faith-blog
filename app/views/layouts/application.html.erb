@@ -29,7 +29,7 @@
     <%# In the mobile apps the title becomes the native header, so drop the site-name suffix ("Inbox - Brethreign" → "Inbox"). %>
     <title><%= hotwire_native_app? ? native_app_title : (content_for(:title) || "Brethreign — breathe") %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <meta name="description" content="<%= content_for?(:meta_description) ? content_for(:meta_description) : "A calm, kind space for everyone: honest, sane conversations about life, work, belief and everything in between. No ads, no noise." %>">
+    <meta name="description" content="<%= content_for?(:meta_description) ? content_for(:meta_description) : "A calm, kind space for honest, sane conversations about life, work, faith and everything in between. Built on Christian values, open to everyone." %>">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="Brethreign">
     <%= csrf_meta_tags %>

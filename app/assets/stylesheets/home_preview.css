@@ -382,24 +382,116 @@
 .hp-badges { justify-content: center; gap: 14px; }
 .hp-badges .sb-badge img { width: auto; height: 54px; }
 
+.hp-next {
+  max-width: 34rem;
+  margin: 40px auto 0;
+  font-size: 15px;
+  line-height: 1.6;
+  text-align: center;
+  color: var(--hp-soft);
+}
+
+/* ── Footer: who we are, where to go, how to help, who built it ─────── */
 .hp-foot {
   position: relative;
   z-index: 2;
+  width: min(1180px, 100% - 48px);
+  margin: clamp(60px, 10vh, 110px) auto 0;
+  padding: 48px 0 calc(30px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--hp-rule);
+  color: var(--hp-soft);
+  text-align: left;
+}
+.hp-foot-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2.2fr) repeat(3, minmax(0, 1fr));
+  gap: 40px 32px;
+}
+
+.hp-foot-brand { display: grid; align-content: start; gap: 16px; max-width: 24rem; }
+.hp-foot .hp-foot-logo { height: 30px; width: auto; justify-self: start; }
+/* The footer is always on the dark ground, so its logo is always light. */
+.hp .hp-foot-brand :is(.br-logo-mark, .br-logo-word) { color: var(--hp-fg); }
+.hp .hp-foot-brand p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--hp-soft);
+}
+.hp a.hp-foot-give {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  justify-self: start;
+  padding: 10px 16px;
+  border: 1px solid rgba(212, 175, 89, 0.5);
+  border-radius: 999px;
+  background: rgba(212, 175, 89, 0.12);
+  font-size: 14px;
+  font-weight: 600;
+  color: #e8c877;
+  text-decoration: none;
+}
+.hp a.hp-foot-give:hover { background: rgba(212, 175, 89, 0.2); color: #f3d68c; }
+.hp-give-icon { width: 16px; height: 16px; }
+
+.hp-foot-col { display: grid; align-content: start; gap: 11px; }
+.hp .hp-foot-head {
+  margin: 0 0 4px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--hp-fg);
+}
+.hp .hp-foot-col a { font-size: 15px; color: var(--hp-soft); text-decoration: none; }
+.hp .hp-foot-col a:hover { color: var(--hp-fg); }
+
+.hp-foot-base {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px 24px;
-  width: min(1180px, 100% - 48px);
-  margin: clamp(60px, 10vh, 110px) auto 0;
-  padding: 22px 0 calc(26px + env(safe-area-inset-bottom, 0px));
+  gap: 16px 24px;
+  margin-top: 44px;
+  padding-top: 22px;
   border-top: 1px solid var(--hp-rule);
-  font-size: 0.88rem;
+}
+.hp .hp-foot-legal {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  margin: 0;
+  font-size: 13.5px;
   color: var(--hp-soft);
 }
-.hp-foot nav { display: flex; gap: 22px; }
-.hp .hp-foot a { color: var(--hp-soft); text-decoration: none; }
-.hp .hp-foot a:hover { color: var(--hp-fg); }
+.hp .hp-foot-legal a { color: var(--hp-fg); font-weight: 600; text-decoration: none; }
+.hp .hp-foot-legal a:hover { text-decoration: underline; }
+
+/* Give, in the top bar */
+.hp a.hp-give {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 6px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #d9b45f;
+  text-decoration: none;
+}
+.hp[data-tone="light"] a.hp-give { color: #8a6a1c; }
+
+@media (max-width: 860px) {
+  .hp-foot-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hp-foot-brand { grid-column: 1 / -1; }
+  .hp-foot-base { flex-direction: column; align-items: flex-start; }
+}
+/* Small phones: the top bar keeps Sign in and Join; Give is in the footer. */
+@media (max-width: 480px) {
+  .hp a.hp-give { display: none; }
+}
 
 /* ── Arriving: only once the controller is running ──────────────────── */
 .hp-live .hp-rise {

@@ -1,6 +1,12 @@
 # frozen_string_literal: true
 
 class HomeController < ApplicationController
+  # Which welcome page signed-out web visitors get at "/": the scroll story
+  # (:story), or the earlier page (:classic). Set HOME_PAGE=classic on the
+  # server to go back without a code change; the earlier page also stays
+  # reachable at /welcome-classic.
+  class_attribute :front_door, default: (ENV["HOME_PAGE"].to_s == "classic" ? :classic : :story)
+
   # Signed-out web visitors get a welcome page at "/" (brand, Join, Sign in).
   # The public feed is still one tap away at "/?browse=1" ("Look around first"),
   # and the apps keep opening "/" straight into it.
@@ -10,7 +16,8 @@ class HomeController < ApplicationController
     elsif !hotwire_native_app? && params[:browse].blank?
       # Always the web page: bots and link checkers sometimes ask "/" for JSON.
       load_landing
-      render :welcome, formats: :html, content_type: "text/html"
+      @public_home = true
+      render((front_door == :classic ? :welcome : :preview), formats: :html, content_type: "text/html")
     else
       @rooms = Room.public_rooms.ordered.limit(8)
       @featured_rooms = @rooms.first(4)
@@ -30,14 +37,14 @@ class HomeController < ApplicationController
     end
   end
 
-  # A scroll-story version of the welcome page, kept at its own address so it
-  # can be compared with the live one. Not linked from anywhere, not indexed,
+  # The earlier welcome page, kept for comparison. Not linked, not indexed,
   # and not shown inside the apps (they open straight into the feed).
-  def preview
+  def classic
     return redirect_to(root_path) if hotwire_native_app?
 
     load_landing
-    render :preview, formats: :html, content_type: "text/html"
+    @archived_home = true
+    render :welcome, formats: :html, content_type: "text/html"
   end
 
   private
