@@ -64,6 +64,19 @@
              text: RemoteWork.share_text(@guide, @edition, share_url), url: share_url,
              file_name: "brethreign-#{@guide.slug}-guide.png" %>
 
+  <% unless user_signed_in? %>
+    <section class="rw-join" data-testid="remote-work-join">
+      <div>
+        <strong>Don't walk this road alone.</strong>
+        <p>Join Brethreign free to ask people who are applying too, get told when a platform's rules change, and follow Tech Bro's career pathways.</p>
+      </div>
+      <div class="rw-join-actions">
+        <%= link_to "Join free", new_user_registration_path(ref: "remote-work"), class: "rw-join-btn is-solid" %>
+        <%= link_to "Get the app", app_download_path(ref: "remote-work"), class: "rw-join-btn" %>
+      </div>
+    </section>
+  <% end %>
+
   <section class="rw-sources" aria-labelledby="rw-sources-title">
     <h2 id="rw-sources-title">Where this comes from</h2>
     <ul>
@@ -83,3 +96,5 @@
     <% end %>
   </nav>
 </div>
+
+<%= render "shared/app_prompt", key: "remote-work", delay: 5000, days: 5 unless user_signed_in? && current_user.uses_app? %>

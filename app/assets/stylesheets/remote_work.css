@@ -717,6 +717,62 @@ html body a.rw-more-link {
   text-decoration: none;
 }
 
+/* ── Join (signed-out readers) ──────────────────────────────────────── */
+.rw-join {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 24px;
+  padding: 22px;
+  border-radius: 22px;
+  background: #0d6a4b;
+}
+
+.rw-join > div:first-child {
+  flex: 1 1 280px;
+  min-width: 0;
+}
+
+.rw-join strong {
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.25;
+  color: #fffdf7;
+}
+
+html body .rw-join p {
+  margin: 6px 0 0;
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: rgba(255, 253, 247, 0.9) !important;
+}
+
+.rw-join-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+html body a.rw-join-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 46px;
+  padding: 10px 20px;
+  border: 1px solid rgba(255, 253, 247, 0.5);
+  border-radius: 999px;
+  color: #fffdf7 !important;
+  font-size: 15px;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+html body a.rw-join-btn.is-solid {
+  border-color: #3cdb9d;
+  background: #3cdb9d;
+  color: #07120d !important;
+}
+
 /* ── The door on the Career pathways page ───────────────────────────── */
 html body a.rw-door {
   display: grid;

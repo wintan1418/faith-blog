@@ -5,6 +5,8 @@ require "test_helper"
 # Remote AI work guides: a dated board of which AI-training platforms are
 # open, a step-by-step guide for each, and a flyer with a ready write-up.
 class RemoteWorkTest < ActionDispatch::IntegrationTest
+  include Devise::Test::IntegrationHelpers
+
   setup { @edition = RemoteWork.edition }
 
   test "every guide is complete, dated and linked to the platform's own page" do
@@ -60,6 +62,36 @@ class RemoteWorkTest < ActionDispatch::IntegrationTest
   test "an unknown guide is not found" do
     get remote_work_guide_path("nope")
     assert_response :not_found
+  end
+
+  test "a signed-out reader is invited to join and get the app; a member is not" do
+    get remote_work_guide_path("micro1")
+    assert_select "[data-testid=remote-work-join] a[href='#{new_user_registration_path(ref: "remote-work")}']"
+    assert_select "[data-testid=app-prompt]"
+
+    sign_in create_member("remote_reader", welcomed_at: Time.current, tour_completed_at: Time.current)
+    get remote_work_guide_path("micro1")
+    assert_response :success
+    assert_select "[data-testid=remote-work-join]", 0
+  end
+
+  test "Tech Bro posts each guide once with its flyer, then waits for the next check" do
+    create_member("page_boss", role: :super_admin)
+    first = RemoteWorkPosts.post!
+    assert_equal @edition.guides.first.hook, first.title
+    assert first.images.attached?
+    assert_includes first.content.to_s, "remote-work/#{@edition.guides.first.slug}"
+    assert_nil RemoteWorkPosts.post!, "one a day"
+
+    (@edition.guides.size - 1).times do |day|
+      travel_to (day + 1).days.from_now do
+        assert RemoteWorkPosts.post!
+      end
+    end
+    assert_equal @edition.guides.map(&:hook).sort, RemoteWorkPosts.posts.pluck(:title).sort
+    travel_to 10.days.from_now do
+      assert_nil RemoteWorkPosts.post!, "every guide has gone out"
+    end
   end
 
   test "the Career pathways page opens the door to it" do
