@@ -33,6 +33,7 @@
 @import "./milestones.css";
 @import "./toasts.css";
 @import "./app_prompt.css";
+@import "./home_preview.css";
 
 /* ── Layers ────────────────────────────────────────────────────────────
    The site's styles grew as a series of passes, each refining the ones

@@ -1,0 +1,456 @@
+/* The scroll-story welcome page at /home-preview (home/preview.html.erb,
+   home_preview_controller.js). One idea per screen; the page turns from deep
+   evergreen to warm white and back as each chapter arrives. Everything here
+   is prefixed hp- and nothing outside this page uses it.
+
+   The page reads top to bottom with no script at all. The controller adds
+   .hp-live to the root, and only then do things start hidden and arrive. */
+
+/* ── Colours and type ───────────────────────────────────────────────── */
+.hp {
+  --hp-night: #0b2a20;
+  --hp-paper: #fbf8f0;
+  --hp-cream: #f5f1e6;
+  --hp-ink: #0b2a20;
+  --hp-sage: #7a9485;
+  --hp-mint: #3cdb9d;
+  --hp-gold: #d4af59;
+  --hp-serif: "Fraunces", "Cormorant Garamond", Georgia, serif;
+  --hp-sans: "Inter", "Sora", system-ui, sans-serif;
+  /* The site sets every heading's typeface from --fc-display. */
+  --fc-display: var(--hp-serif);
+
+  position: relative;
+  overflow-x: clip;
+  background: var(--hp-night);
+  color: var(--hp-cream);
+  font-family: var(--hp-sans);
+}
+
+/* Each scene names its own ink. The site's themes colour every paragraph and
+   heading from --fc-soft, --fc-ink and --mystic-heading, so setting those
+   here is what keeps the words readable on both grounds. */
+.hp-dark {
+  --hp-fg: #f7f5ee;
+  --hp-soft: rgba(245, 241, 230, 0.76);
+  --hp-rule: rgba(245, 241, 230, 0.16);
+  --hp-accent: var(--hp-mint);
+  --hp-numeral: rgba(122, 148, 133, 0.5);
+  --fc-ink: var(--hp-fg);
+  --fc-soft: var(--hp-soft);
+  --mystic-heading: var(--hp-fg);
+  background: var(--hp-night);
+  color: var(--hp-fg);
+}
+.hp-light {
+  --hp-fg: var(--hp-ink);
+  --hp-soft: #4c6156;
+  --hp-rule: rgba(11, 42, 32, 0.12);
+  --hp-accent: #0d6a4b;
+  --hp-numeral: rgba(122, 148, 133, 0.42);
+  --fc-ink: var(--hp-fg);
+  --fc-soft: var(--hp-soft);
+  --mystic-heading: var(--hp-fg);
+  background: var(--hp-paper);
+  color: var(--hp-fg);
+}
+
+.hp-wrap {
+  position: relative;
+  z-index: 2;
+  width: min(1180px, 100% - 48px);
+  margin-inline: auto;
+}
+
+/* ── The thread: one thin line down the whole page ──────────────────── */
+.hp-thread {
+  position: absolute;
+  inset: 0;
+  z-index: 1;            /* over the scenes' grounds, under their words (.hp-wrap) */
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.hp-thread path {
+  fill: none;
+  stroke: var(--hp-sage);
+  stroke-width: 1.4;
+  stroke-opacity: 0.5;
+  vector-effect: non-scaling-stroke;
+}
+
+/* ── Top bar: logo and two pills, turning with the page ─────────────── */
+.hp-top {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: calc(18px + env(safe-area-inset-top, 0px)) clamp(20px, 4vw, 56px) 18px;
+  pointer-events: none;
+}
+.hp-top > * { pointer-events: auto; }
+
+.hp-brand { display: inline-flex; }
+.hp-logo { height: 30px; width: auto; }
+.hp .hp-brand :is(.br-logo-mark, .br-logo-word) {
+  color: var(--hp-cream);
+  transition: color 0.35s ease;
+}
+.hp[data-tone="light"] .hp-brand :is(.br-logo-mark, .br-logo-word) { color: #0d6a4b; }
+
+.hp-top-actions { display: flex; align-items: center; gap: 10px; }
+.hp a.hp-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 10px 18px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: background 0.35s ease, color 0.35s ease, border-color 0.35s ease;
+}
+.hp a.hp-pill-quiet {
+  border: 1px solid rgba(245, 241, 230, 0.28);
+  background: rgba(245, 241, 230, 0.1);
+  color: var(--hp-cream);
+  backdrop-filter: blur(10px);
+}
+.hp a.hp-pill-solid {
+  border: 1px solid transparent;
+  background: var(--hp-cream);
+  color: var(--hp-ink);
+}
+.hp[data-tone="light"] a.hp-pill-quiet {
+  border-color: rgba(11, 42, 32, 0.18);
+  background: rgba(11, 42, 32, 0.06);
+  color: var(--hp-ink);
+}
+.hp[data-tone="light"] a.hp-pill-solid {
+  background: var(--hp-night);
+  color: var(--hp-cream);
+}
+
+/* ── Words ──────────────────────────────────────────────────────────── */
+.hp .hp-eyebrow {
+  margin: 0 0 22px;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  --fc-soft: var(--hp-gold);
+  color: var(--hp-gold);
+}
+
+/* The site gives every h1 a weight and spacing with !important; the light,
+   tight headline is this page's whole voice, so it answers in kind. */
+.hp .hp-display {
+  margin: 0;
+  font-family: var(--hp-serif);
+  font-size: clamp(3.4rem, 9.2vw, 8.5rem);
+  font-weight: 400 !important;
+  line-height: 0.98;
+  letter-spacing: -0.04em !important;
+  color: var(--hp-fg);
+  text-wrap: balance;
+}
+.hp .hp-display em {
+  font-style: italic;
+  color: var(--hp-accent);
+}
+
+.hp .hp-lede {
+  max-width: 34ch;
+  margin: 28px 0 0;
+  font-size: clamp(1.05rem, 1.5vw, 1.3rem);
+  line-height: 1.55;
+}
+
+.hp .hp-heading {
+  margin: 0;
+  font-family: var(--hp-serif);
+  font-size: clamp(2.3rem, 4.6vw, 4.1rem);
+  font-weight: 400;
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+  color: var(--hp-fg);
+  text-wrap: balance;
+}
+.hp .hp-text {
+  max-width: 40ch;
+  margin: 22px 0 0;
+  font-size: clamp(1.02rem, 1.3vw, 1.18rem);
+  line-height: 1.65;
+}
+.hp .hp-stat {
+  margin: 26px 0 0;
+  padding-top: 18px;
+  border-top: 1px solid var(--hp-rule);
+  font-size: 0.95rem;
+}
+.hp .hp-stat strong {
+  margin-right: 6px;
+  font-family: var(--hp-serif);
+  font-size: 1.9rem;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  color: var(--hp-fg);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Buttons and links ──────────────────────────────────────────────── */
+.hp-cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 26px;
+  margin-top: 36px;
+}
+.hp-cta-centre { justify-content: center; }
+
+.hp a.hp-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 17px 30px;
+  border-radius: 999px;
+  background: var(--hp-mint);
+  color: #062015;
+  font-size: 1.02rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: transform 0.25s ease, background 0.25s ease;
+}
+.hp a.hp-btn:hover { background: #66e6b4; transform: translateY(-2px); }
+.hp-btn-arrow { width: 20px; height: 20px; }
+
+.hp a.hp-link {
+  color: var(--hp-fg);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: rgba(245, 241, 230, 0.4);
+  text-underline-offset: 5px;
+}
+.hp a.hp-link:hover { text-decoration-color: var(--hp-mint); }
+
+.hp :is(a, button):focus-visible {
+  outline: 3px solid var(--hp-mint);
+  outline-offset: 4px;
+  border-radius: 12px;
+}
+
+/* ── A phone holding a real screen ──────────────────────────────────── */
+.hp-phone {
+  position: relative;
+  width: min(330px, 74vw);
+  margin: 0;
+  padding: 9px;
+  border-radius: 44px;
+  background: #06140f;
+  box-shadow: 0 40px 90px -30px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(245, 241, 230, 0.1);
+}
+.hp-light .hp-phone {
+  box-shadow: 0 40px 90px -34px rgba(11, 42, 32, 0.42), 0 0 0 1px rgba(11, 42, 32, 0.08);
+}
+.hp-phone img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 36px;
+}
+
+/* ── Opening scene ──────────────────────────────────────────────────── */
+.hp-hero {
+  position: relative;
+  min-height: 100svh;
+  padding: clamp(120px, 16vh, 170px) 0 clamp(70px, 10vh, 110px);
+  overflow: hidden;
+}
+.hp-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+  align-items: center;
+  gap: clamp(28px, 5vw, 80px);
+}
+.hp-phone-hero {
+  justify-self: end;
+  width: min(360px, 100%);
+}
+
+/* A quiet card of numbers, bottom right of the opening scene. */
+.hp-note {
+  position: relative;
+  z-index: 2;
+  width: min(400px, 100% - 48px);
+  margin: clamp(36px, 6vh, 64px) auto 0;
+  padding: 18px 22px;
+  border: 1px solid var(--hp-rule);
+  border-radius: 18px;
+  background: rgba(6, 20, 15, 0.55);
+  backdrop-filter: blur(12px);
+}
+.hp .hp-note-label {
+  margin: 0 0 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  --fc-soft: var(--hp-fg);
+}
+.hp .hp-note-text { margin: 0; font-size: 0.98rem; line-height: 1.55; }
+.hp .hp-note-text strong { color: var(--hp-fg); font-variant-numeric: tabular-nums; }
+
+/* ── Chapters ───────────────────────────────────────────────────────── */
+.hp-chapter {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 100svh;
+  padding: clamp(110px, 15vh, 160px) 0 clamp(80px, 12vh, 130px);
+  overflow: hidden;
+}
+.hp-chapter-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  align-items: center;
+  gap: clamp(32px, 6vw, 96px);
+}
+.hp-chapter-grid .hp-phone { justify-self: end; }
+
+/* Every other chapter puts the phone on the left. */
+.hp-flip .hp-chapter-copy { order: 2; }
+.hp-flip .hp-chapter-grid .hp-phone { order: 1; justify-self: start; }
+
+/* ── Chapter numbers that roll into place ───────────────────────────── */
+.hp .hp-count {
+  display: flex;
+  margin: 0 0 clamp(10px, 2vh, 26px);
+  font-family: var(--hp-sans);
+  font-size: clamp(5.5rem, 15vw, 13rem);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  --fc-soft: var(--hp-numeral);
+  color: var(--hp-numeral);
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+}
+.hp-digit {
+  display: block;
+  height: 1em;
+  overflow: hidden;
+}
+.hp-strip {
+  display: flex;
+  flex-direction: column;
+  transition: transform 1.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.hp-strip i {
+  display: block;
+  height: 1em;
+  font-style: normal;
+}
+.hp-digit[data-digit="1"] .hp-strip { transform: translateY(-10%); }
+.hp-digit[data-digit="2"] .hp-strip { transform: translateY(-20%); }
+.hp-digit[data-digit="3"] .hp-strip { transform: translateY(-30%); }
+.hp-digit[data-digit="4"] .hp-strip { transform: translateY(-40%); }
+.hp-digit[data-digit="5"] .hp-strip { transform: translateY(-50%); }
+.hp-digit[data-digit="6"] .hp-strip { transform: translateY(-60%); }
+.hp-digit[data-digit="7"] .hp-strip { transform: translateY(-70%); }
+.hp-digit[data-digit="8"] .hp-strip { transform: translateY(-80%); }
+.hp-digit[data-digit="9"] .hp-strip { transform: translateY(-90%); }
+
+/* ── Closing scene ──────────────────────────────────────────────────── */
+.hp-final {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 100svh;
+  padding: clamp(130px, 18vh, 190px) 0 0;
+  text-align: center;
+}
+.hp-final-inner { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.hp .hp-display-final { font-size: clamp(3.2rem, 10vw, 9rem); }
+.hp-stores { margin-top: 34px; }
+.hp-badges { justify-content: center; gap: 14px; }
+.hp-badges .sb-badge img { width: auto; height: 54px; }
+
+.hp-foot {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 24px;
+  width: min(1180px, 100% - 48px);
+  margin: clamp(60px, 10vh, 110px) auto 0;
+  padding: 22px 0 calc(26px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--hp-rule);
+  font-size: 0.88rem;
+  color: var(--hp-soft);
+}
+.hp-foot nav { display: flex; gap: 22px; }
+.hp .hp-foot a { color: var(--hp-soft); text-decoration: none; }
+.hp .hp-foot a:hover { color: var(--hp-fg); }
+
+/* ── Arriving: only once the controller is running ──────────────────── */
+.hp-live .hp-rise {
+  opacity: 0;
+  transform: translateY(34px);
+  transition: opacity 0.9s ease, transform 1.1s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.hp-live .is-in .hp-rise { opacity: 1; transform: none; }
+.hp-live .is-in .hp-rise:nth-child(2) { transition-delay: 0.08s; }
+.hp-live .is-in .hp-rise:nth-child(3) { transition-delay: 0.16s; }
+.hp-live .is-in .hp-rise:nth-child(4) { transition-delay: 0.24s; }
+.hp-live .is-in .hp-phone.hp-rise { transition-delay: 0.18s; }
+
+/* Numbers wait at 00 and roll to their chapter when it arrives. */
+.hp-live [data-home-preview-target="scene"]:not(.is-in) .hp-digit .hp-strip { transform: translateY(0); }
+
+/* The phone drifts a little against the scroll (set by the controller). */
+.hp-live .is-in .hp-phone.hp-drifting {
+  transform: translateY(var(--hp-drift, 0px));
+  transition: opacity 0.9s ease;
+}
+
+/* ── Phones ─────────────────────────────────────────────────────────── */
+@media (max-width: 820px) {
+  .hp-hero { padding-top: 116px; }
+  .hp-hero-grid,
+  .hp-chapter-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 44px;
+  }
+  .hp-phone-hero,
+  .hp-chapter-grid .hp-phone,
+  .hp-flip .hp-chapter-grid .hp-phone {
+    order: 2;
+    justify-self: center;
+    width: min(300px, 78vw);
+  }
+  .hp-flip .hp-chapter-copy { order: 1; }
+  .hp-chapter {
+    min-height: 0;
+    padding: 96px 0 84px;
+  }
+  .hp a.hp-pill { padding: 9px 14px; font-size: 12px; letter-spacing: 0.08em; }
+  .hp-logo { height: 26px; }
+  .hp-thread path { stroke-opacity: 0.34; }
+}
+
+/* ── Less motion ────────────────────────────────────────────────────────
+   The controller never adds .hp-live when the visitor asks for less motion,
+   so nothing starts hidden; these just still the last two movements. */
+@media (prefers-reduced-motion: reduce) {
+  .hp-strip { transition: none; }
+  .hp a.hp-btn:hover { transform: none; }
+}
