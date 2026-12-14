@@ -1,9 +1,16 @@
 # frozen_string_literal: true
 
+require "net/http"
+
 # Opens the pages members use most, signed in as a hidden monitor account,
-# exactly as a browser would (the whole app in-process: routing, sign-in,
-# views). Any page that errors, or doesn't load, raises an ErrorAlert.
-# Runs every 10 minutes and shortly after each deploy (SiteHealthCheckJob).
+# exactly as a browser would. Any page that errors, or doesn't load, raises an
+# ErrorAlert. Runs every 10 minutes and shortly after each deploy
+# (SiteHealthCheckJob).
+#
+# In production the pages are asked of the running web server over HTTP
+# (LocalBrowser). They used to be rendered inside the job worker, which loaded
+# the whole website into that process and held about a gigabyte of memory for
+# it. Without a web server to ask (tests, development) it renders in-process.
 class SiteHealthCheck
   EMAIL = "site-monitor@brethreign.invalid".freeze
   USERNAME = "site_monitor".freeze
@@ -14,9 +21,7 @@ class SiteHealthCheck
 
   def call
     user = self.class.monitor_user
-    session = ActionDispatch::Integration::Session.new(Rails.application)
-    session.host!(ENV["RAILS_HOST"].presence || "brethreign.com")
-    session.https!
+    session = self.class.browser
     return [ Failure.new("sign in", "/users/sign_in", "the monitor couldn't sign in") ] unless sign_in(session, user)
 
     failures = pages(user).filter_map do |name, path|
@@ -53,6 +58,65 @@ class SiteHealthCheck
     list
   rescue StandardError
     list
+  end
+
+  HOST = -> { ENV["RAILS_HOST"].presence || "brethreign.com" }
+
+  # The running web server when we know where it is, else the app in-process.
+  def self.browser
+    origin = ENV["HEALTH_CHECK_ORIGIN"].presence || (Rails.env.production? && ENV["PORT"].present? ? "http://127.0.0.1:#{ENV['PORT']}" : nil)
+    return LocalBrowser.new(origin, host: HOST.call) if origin
+
+    ActionDispatch::Integration::Session.new(Rails.application).tap do |session|
+      session.host!(HOST.call)
+      session.https!
+    end
+  end
+
+  # Just enough of a browser to sign in and open pages on the local web server:
+  # keeps cookies, says it came through the HTTPS proxy, and answers the same
+  # way the in-process session does (get/post return the status).
+  class LocalBrowser
+    Response = Struct.new(:body, :location)
+    attr_reader :response
+
+    def initialize(origin, host:)
+      @origin = URI(origin)
+      @host = host
+      @cookies = {}
+    end
+
+    def get(path) = request(Net::HTTP::Get.new(path))
+
+    def post(path, params: {})
+      request(Net::HTTP::Post.new(path).tap { |r| r.set_form_data(flatten(params)) })
+    end
+
+    private
+
+    def request(req)
+      req["Host"] = @host
+      req["X-Forwarded-Proto"] = "https"
+      req["X-Forwarded-Host"] = @host
+      req["User-Agent"] = "BrethreignSiteMonitor/1.0"
+      req["Accept"] = "text/html"
+      req["Cookie"] = @cookies.map { |k, v| "#{k}=#{v}" }.join("; ") if @cookies.any?
+      res = Net::HTTP.start(@origin.host, @origin.port, open_timeout: 5, read_timeout: 30) { |http| http.request(req) }
+      Array(res.get_fields("set-cookie")).each do |line|
+        name, value = line.split(";", 2).first.split("=", 2)
+        @cookies[name.strip] = value.to_s
+      end
+      @response = Response.new(res.body.to_s, res["location"])
+      res.code.to_i
+    end
+
+    # { user: { email: "a" } } → { "user[email]" => "a" }
+    def flatten(params, prefix = nil)
+      params.each_with_object({}) do |(key, value), out|
+        name = prefix ? "#{prefix}[#{key}]" : key.to_s
+        value.is_a?(Hash) ? out.merge!(flatten(value, name)) : out[name] = value.to_s
+      end
+    end
   end
 
   def self.monitor_user
