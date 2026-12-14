@@ -251,6 +251,27 @@ html .sx-follow.is-dark .sx-link { background: transparent; border-color: rgba(2
 html .sx-follow.is-dark .sx-link:hover { color: #fff; border-color: rgba(255, 255, 255, 0.5); background: rgba(255, 255, 255, 0.06); }
 .sx-follow.is-dark .sx-title { color: rgba(255, 255, 255, 0.8); }
 
+/* "brand": each network in its own colours (the home page footer). */
+.sx-follow.is-brand .sx-link {
+  width: 40px;
+  min-height: 40px;
+  padding: 0;
+  justify-content: center;
+  border-color: transparent;
+  color: #fff;
+}
+.sx-follow.is-brand .sx-link:hover { color: #fff; border-color: transparent; filter: brightness(1.12); transform: translateY(-1px); }
+html .sx-follow.is-brand .sx-link.is-x { background: #000; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22); }
+html .sx-follow.is-brand .sx-link.is-instagram {
+  background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285aeb 90%);
+}
+html .sx-follow.is-brand .sx-link.is-linkedin { background: #0a66c2; }
+html .sx-follow.is-brand .sx-link.is-substack { background: #ff6719; }
+html .sx-follow.is-brand .sx-link.is-facebook { background: #1877f2; }
+html .sx-follow.is-brand .sx-link.is-youtube { background: #ff0000; }
+html .sx-follow.is-brand .sx-link.is-tiktok { background: #010101; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22); }
+html .sx-follow.is-brand .sx-link.is-email { background: #0d6a4b; }
+
 .sx-rail-card { padding: 14px 16px; }
 .sx-rail-links { margin-top: 10px; color: var(--fc-muted); font-size: 0.78rem; line-height: 1.7; }
 .sx-rail-links a { color: var(--fc-muted); text-decoration: none; }

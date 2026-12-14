@@ -39,7 +39,13 @@ class HomePageTest < ActionDispatch::IntegrationTest
       assert_select "a[href=?]", future_path
       assert_select "a[href=?]", privacy_path
       assert_select "a.sx-link", minimum: 3
-      assert_select "a[data-testid=built-by][href='https://oluwintan.com']", "Oluwadare Technology Ltd"
+      assert_select "button[data-testid=built-by][data-action='build-credit#open']", "Oluwadare Technology Ltd"
+      assert_select "dialog.ocr-card" do
+        assert_select ".ocr-title", "Oluwadare Technology Ltd"
+        assert_select ".ocr-facts dd", "Juwon Oluwadare"
+        assert_select "a[href='https://oluwintan.com']", minimum: 1
+      end
+      assert_select ".sx-follow.is-brand a.sx-link.is-x"
     end
     assert_select ".hp-top a.hp-give[href=?]", donation_path
     assert_select "[data-testid=landing-future] a[href=?]", future_path

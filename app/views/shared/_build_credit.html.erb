@@ -1,0 +1,25 @@
+<%# "Built by Oluwadare Technology Ltd": a line in the footer that opens a small
+    card about who built the site (build_credit_controller.js, build_credit.css,
+    ocr- prefix). The card is a <dialog>, so Esc and the backdrop close it.
+    Render it inside a <div> or <footer>, never a <p>: a paragraph cannot hold a dialog. %>
+<span class="ocr" data-controller="build-credit" data-guest-gate-allow>
+  Built by
+  <button type="button" class="ocr-open" data-action="build-credit#open" data-testid="built-by"
+          aria-haspopup="dialog">Oluwadare Technology Ltd</button>
+
+  <dialog class="ocr-card" data-build-credit-target="card" aria-labelledby="ocr-title"
+          data-action="click->build-credit#backdrop">
+    <div class="ocr-body">
+      <button type="button" class="ocr-close" data-action="build-credit#close" aria-label="Close"><%= render_icon("x", classes: "h-4 w-4") %></button>
+      <p class="ocr-kicker">Designed and built by</p>
+      <h2 class="ocr-title" id="ocr-title">Oluwadare Technology Ltd</h2>
+      <p class="ocr-text">A small product studio making calm, well-made software for communities, churches and founders.</p>
+      <dl class="ocr-facts">
+        <div><dt>Founder</dt><dd>Juwon Oluwadare</dd></div>
+        <div><dt>Also made</dt><dd><a href="https://bibliorata.com" target="_blank" rel="noopener">BiblioRata</a>, a Bible for reading, study and the pulpit</dd></div>
+        <div><dt>Website</dt><dd><a href="https://oluwintan.com" target="_blank" rel="noopener">oluwintan.com</a></dd></div>
+      </dl>
+      <a class="ocr-cta" href="https://oluwintan.com" target="_blank" rel="noopener">Work with us <%= render_icon("arrowright", classes: "h-4 w-4") %></a>
+    </div>
+  </dialog>
+</span>

@@ -400,3 +400,6 @@ application.register("app-prompt", AppPromptController)
 
 import HomePreviewController from "./home_preview_controller"
 application.register("home-preview", HomePreviewController)
+
+import BuildCreditController from "./build_credit_controller"
+application.register("build-credit", BuildCreditController)
