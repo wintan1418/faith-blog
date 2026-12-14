@@ -8,6 +8,7 @@
 <% content_for(:meta_description) { "Brethreign is a kind community for everyday conversation about relationships, work, money and purpose. Open to everyone. Join Rooms, follow people and communities, and talk without the outrage. Free on the web, Android and iPhone." } %>
 <% content_for(:og_description) { "A kind community for everyday conversation, open to everyone. Find your people. Find room to breathe. Free on the web, Android and iPhone." } %>
 <% content_for(:bare_page) { "1" } %>
+<% if @archived_home %><% content_for(:head) do %><meta name="robots" content="noindex, nofollow"><% end %><% end %>
 <% numbers = @landing_numbers || LandingNumbers.new %>
 <% stories = @landing_testimonials || [] %>
 <% tiles = [
@@ -106,46 +107,7 @@
   </section>
 
   <% if stories.any? %>
-    <%# Every approved story, three at a time on glass cards that float and fade
-        from one member's words to the next (landing controller). Without
-        JavaScript, or with reduced motion, the first three simply show. %>
-    <section id="stories" class="lp-section lp-stories-band lp-dark" aria-labelledby="lp-stories-title">
-      <div class="lp-glow lp-glow-a" aria-hidden="true"></div>
-      <div class="lp-glow lp-glow-b" aria-hidden="true"></div>
-      <div class="lp-wrap">
-        <div class="lp-head" data-reveal>
-          <h2 id="lp-stories-title" class="lp-h2">In their own words</h2>
-          <p class="lp-text">Members on what Brethreign means to them.</p>
-        </div>
-        <div class="lp-glass-stage" data-landing-target="stage" aria-live="polite" tabindex="0" aria-label="Members' stories">
-          <% stories.first(3).each_with_index do |t, i| %>
-            <figure class="lp-glass" style="--i: <%= i %>" data-landing-target="slot" data-testimonial="<%= t.id %>">
-              <blockquote data-testid="story-quote"><%= landing_quote(t.body) %></blockquote>
-              <figcaption>
-                <%= avatar_for(t.user, size: :medium) %>
-                <span><strong><%= t.user.display_name %></strong><% if t.byline %><small><%= t.byline %></small><% end %></span>
-              </figcaption>
-            </figure>
-          <% end %>
-        </div>
-        <% if stories.size > 3 %>
-          <template data-landing-target="pool">
-            <% stories.each do |t| %>
-              <div data-testimonial="<%= t.id %>">
-                <blockquote><%= landing_quote(t.body) %></blockquote>
-                <figcaption>
-                  <%= avatar_for(t.user, size: :medium) %>
-                  <span><strong><%= t.user.display_name %></strong><% if t.byline %><small><%= t.byline %></small><% end %></span>
-                </figcaption>
-              </div>
-            <% end %>
-          </template>
-          <div class="lp-glass-dots" aria-hidden="true">
-            <% stories.size.times do |i| %><i data-landing-target="dot" class="<%= 'is-on' if i < 3 %>"></i><% end %>
-          </div>
-        <% end %>
-      </div>
-    </section>
+    <%= render "home/stories", stories: stories %>
   <% end %>
 
   <section id="inside" class="lp-section" aria-labelledby="lp-inside-title">

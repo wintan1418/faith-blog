@@ -75,7 +75,7 @@ class TestimonialsTest < ActionDispatch::IntegrationTest
     get root_path
     assert_select "#stories .lp-glass", 3
     assert_select "#stories blockquote", text: /Story number 0/
-    assert_select ".lp-nav a[href='#stories']"
+    assert_select "#stories h2", "In their own words"
 
     stories.first.user.update!(active: false)
     get root_path

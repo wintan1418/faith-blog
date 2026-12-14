@@ -7,11 +7,17 @@ require "test_helper"
 class WelcomePageTest < ActionDispatch::IntegrationTest
   APP_UA = "Brethreign/1.0.8; Hotwire Native Android; Turbo Native Android"
 
+  # These cover the earlier welcome page, still served when HOME_PAGE=classic
+  # (and at /welcome-classic). The scroll-story home page: home_page_test.rb.
   setup do
+    @front_door = HomeController.front_door
+    HomeController.front_door = :classic
     @member = create_member("welcome_member")
     room = Room.create!(name: "Welcome Room", description: "x", is_public: true)
     @post = Post.create!(title: "Morning grace", content: "Grace.", room: room, user: @member, status: "published")
   end
+
+  teardown { HomeController.front_door = @front_door }
 
   test "signed-out web visitors get the welcome page, not the feed" do
     get root_path
