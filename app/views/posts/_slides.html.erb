@@ -1,0 +1,12 @@
+<%# A post's pictures as slides to swipe through, when it has more than one.
+    Tapping a slide opens it full screen (lightbox). locals: post %>
+<% images = post.images.to_a %>
+<div class="psl" data-controller="lightbox" data-testid="post-slides" aria-label="<%= images.size %> pictures">
+  <% images.each_with_index do |image, index| %>
+    <figure class="psl-slide">
+      <%= image_tag photo_src(image, width: 1600), alt: "#{post.title} (#{index + 1} of #{images.size})",
+                    loading: (index.zero? ? "eager" : "lazy"), decoding: "async" %>
+      <figcaption class="psl-count"><%= index + 1 %> / <%= images.size %></figcaption>
+    </figure>
+  <% end %>
+</div>

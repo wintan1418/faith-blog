@@ -1,0 +1,52 @@
+/* Post slides (posts/_slides): a post's pictures, when it has more than
+   one, as a strip to swipe through on the post page. Each slide is a little
+   narrower than the strip, so the next one peeks in and invites the swipe.
+   Prefix: psl-. */
+
+/* ── The strip ──────────────────────────────────────────────────────── */
+.psl {
+  display: flex;
+  gap: 12px;
+  margin: 0 0 36px;
+  padding-bottom: 6px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.psl::-webkit-scrollbar {
+  display: none;
+}
+
+/* ── One slide ──────────────────────────────────────────────────────── */
+.psl-slide {
+  position: relative;
+  flex: 0 0 88%;
+  max-width: 560px;
+  margin: 0;
+  border-radius: 14px;
+  overflow: hidden;
+  scroll-snap-align: start;
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.22);
+}
+
+.psl-slide img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.psl-count {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(7, 18, 13, 0.72);
+  color: #fffdf7;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
