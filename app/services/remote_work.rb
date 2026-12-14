@@ -3,10 +3,11 @@
 # Remote AI work guides (/remote-work): which AI-training platforms a person
 # can really get work on, with a step-by-step guide, a flyer and a ready
 # write-up to share for each one. The content lives in config/remote_work.yml,
-# one edition per audience (Nigeria first), and every status carries the date
-# it was checked against the platform's own page.
+# one edition per audience: the worldwide edition at /remote-work and country
+# editions at /remote-work/<key>. Every status carries the date it was
+# checked against the platform's own page.
 module RemoteWork
-  DEFAULT_EDITION = "nigeria"
+  DEFAULT_EDITION = "global"
   STATUSES = %w[open some closed].freeze
 
   Step = Data.define(:number, :title, :text)
@@ -14,19 +15,25 @@ module RemoteWork
   Fact = Data.define(:title, :text)
   Other = Data.define(:name, :status, :text)
 
-  Guide = Data.define(:slug, :name, :status, :hook, :tagline, :best_for, :work, :pay, :paid_via,
-                      :official_url, :official_label, :why, :steps, :dos, :donts, :note, :sources) do
+  Guide = Data.define(:edition_key, :slug, :name, :status, :hook, :tagline, :best_for, :work, :pay, :paid_via,
+                      :official_url, :official_label, :why, :steps, :dos, :donts, :note, :sources, :label) do
     def open? = status == "open"
     def closed? = status == "closed"
-    def flyer_path = "/share/remote-work/#{slug}-portrait.png"
-    def preview_path = "/share/remote-work/#{slug}-landscape.jpg"
+    def flyer_path = "#{RemoteWork.share_dir(edition_key)}/#{slug}-portrait.png"
+    def preview_path = "#{RemoteWork.share_dir(edition_key)}/#{slug}-landscape.jpg"
   end
 
-  Edition = Data.define(:key, :title, :place, :audience, :checked_on, :headline, :lede,
+  Edition = Data.define(:key, :title, :name, :labels, :ask, :audience, :checked_on, :headline, :lede,
                         :guides, :others, :rules, :red_flags, :money) do
+    def default? = key == DEFAULT_EDITION
     def find(slug) = guides.find { |guide| guide.slug == slug.to_s }
-    def flyer_path = "/share/remote-work/overview-portrait.png"
-    def preview_path = "/share/remote-work/overview-landscape.jpg"
+    def status_label(status) = labels.fetch(status)
+    # A guide may carry a label of its own (the how-to-check guide is not a platform).
+    def guide_label(guide) = guide.label || status_label(guide.status)
+    def path = default? ? "/remote-work" : "/remote-work/#{key}"
+    def guide_path(guide) = "#{path}/#{guide.slug}"
+    def flyer_path = "#{RemoteWork.share_dir(key)}/overview-portrait.png"
+    def preview_path = "#{RemoteWork.share_dir(key)}/overview-landscape.jpg"
     def checked_label = checked_on.strftime("%-d %B %Y")
   end
 
@@ -39,10 +46,11 @@ module RemoteWork
                       .to_h { |key, data| [ key, build_edition(key, data) ] }.freeze
   end
 
-  # "Open to Nigeria", "Open for some roles", "Closed to Nigeria".
-  def status_label(status, place)
-    { "open" => "Open to #{place}", "some" => "Open for some roles", "closed" => "Closed to #{place}" }.fetch(status)
-  end
+  # The country editions: every edition but the worldwide one.
+  def country_keys = editions.keys - [ DEFAULT_EDITION ]
+
+  # Where an edition's flyers live under public/.
+  def share_dir(key) = key == DEFAULT_EDITION ? "/share/remote-work" : "/share/remote-work/#{key}"
 
   # The write-up that goes out with a guide's flyer: the headline, the steps
   # in one line each, the warning and the link.
@@ -66,7 +74,7 @@ module RemoteWork
 
   # The write-up for the whole board.
   def overview_share_text(edition, url)
-    lines = edition.guides.map { |guide| "#{status_mark(guide.status)} #{guide.name}: #{status_label(guide.status, edition.place)}" }
+    lines = edition.guides.map { |guide| "#{status_mark(guide.status)} #{guide.name}: #{edition.guide_label(guide)}" }
     <<~TEXT.strip
       #{edition.headline}
 
@@ -82,16 +90,18 @@ module RemoteWork
 
   def build_edition(key, data)
     Edition.new(
-      key: key, title: data["title"], place: data["place"], audience: data["audience"],
+      key: key, title: data["title"], name: data["name"], labels: data["labels"].freeze, ask: data["ask"],
+      audience: data["audience"],
       checked_on: data["checked_on"], headline: data["headline"], lede: data["lede"],
-      guides: data["guides"].map { |guide| build_guide(guide) }.freeze,
+      guides: data["guides"].map { |guide| build_guide(key, guide) }.freeze,
       others: data["others"].map { |name, status, text| Other.new(name: name, status: status, text: text) }.freeze,
       rules: facts(data["rules"]), red_flags: data["red_flags"].freeze, money: facts(data["money"])
     )
   end
 
-  def build_guide(data)
+  def build_guide(edition_key, data)
     Guide.new(
+      edition_key: edition_key, label: data["label"],
       **data.slice("slug", "name", "status", "hook", "tagline", "best_for", "work", "pay", "paid_via",
                    "official_url", "official_label", "why", "dos", "donts", "note").transform_keys(&:to_sym),
       steps: data["steps"].each_with_index.map { |step, index| Step.new(number: index + 1, title: step["title"], text: step["text"]) }.freeze,

@@ -27,6 +27,7 @@ module NativeMenuHelper
         [ "Games", "games", games_path ],
         [ "Leaderboard", "trophy", leaderboard_path ],
         [ "Career pathways", "rocket", pathways_path ],
+        [ "Remote AI work", "globe", remote_work_path ],
         [ "Breathers around you", "mappin", around_path ],
         [ "Church History", "church", church_history_path ],
         [ "Blog & guides", "blog", blog_path ],

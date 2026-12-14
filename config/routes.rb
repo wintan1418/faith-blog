@@ -80,7 +80,12 @@ Rails.application.routes.draw do
   post "pathways/:slug/stages/:number", to: "pathways#stage", as: :pathway_stage
 
   # Remote AI work guides: which platforms are really open, step by step.
+  # The worldwide edition is the plain address; a country edition adds its key.
   get "remote-work", to: "remote_work#index", as: :remote_work
+  constraints edition: /nigeria/ do
+    get "remote-work/:edition", to: "remote_work#index", as: :remote_work_edition
+    get "remote-work/:edition/:slug", to: "remote_work#show", as: :remote_work_edition_guide
+  end
   get "remote-work/:slug", to: "remote_work#show", as: :remote_work_guide
   post "grateful", to: "grateful#create"
   get "feed/new_posts", to: "feed#new_posts", as: :feed_new_posts

@@ -1,21 +1,23 @@
-<% share_url = remote_work_url(ref: "share") %>
+<% share_url = "#{request.base_url}#{@edition.path}?ref=share" %>
 <% content_for(:title) { @edition.title } %>
 <% content_for(:meta_description) { @edition.lede } %>
 <% content_for(:og_image) { "#{request.base_url}#{@edition.preview_path}" } %>
 <div class="rw-page" data-guest-gate-allow>
   <header class="rw-hero">
-    <p class="rw-kicker">Remote AI work · <%= @edition.place %> edition</p>
+    <p class="rw-kicker">Remote AI work · <%= @edition.name %> edition</p>
     <h1><%= @edition.headline %></h1>
     <p class="rw-lede"><%= @edition.lede %></p>
     <p class="rw-checked"><%= render_icon("check", classes: "h-4 w-4") %> Checked against each platform's own page on <%= @edition.checked_label %></p>
   </header>
 
+  <%= render "editions" %>
+
   <section aria-labelledby="rw-guides-title">
     <h2 class="rw-heading" id="rw-guides-title">Step-by-step guides</h2>
     <div class="rw-grid">
       <% @edition.guides.each do |guide| %>
-        <%= link_to remote_work_guide_path(guide.slug), class: "rw-card is-#{guide.status}", data: { testid: "guide-#{guide.slug}" } do %>
-          <span class="rw-status is-<%= guide.status %>"><%= RemoteWork.status_label(guide.status, @edition.place) %></span>
+        <%= link_to @edition.guide_path(guide), class: "rw-card is-#{guide.status}", data: { testid: "guide-#{guide.slug}" } do %>
+          <span class="rw-status is-<%= guide.status %>"><%= @edition.guide_label(guide) %></span>
           <strong><%= guide.name %></strong>
           <span class="rw-card-tag"><%= guide.tagline %></span>
           <span class="rw-card-for"><%= guide.best_for %></span>
@@ -48,7 +50,7 @@
     <ul class="rw-board">
       <% @edition.others.each do |other| %>
         <li>
-          <span class="rw-status is-<%= other.status %>"><%= RemoteWork.status_label(other.status, @edition.place) %></span>
+          <span class="rw-status is-<%= other.status %>"><%= @edition.status_label(other.status) %></span>
           <strong><%= other.name %></strong>
           <span><%= other.text %></span>
         </li>

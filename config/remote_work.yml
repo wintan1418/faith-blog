@@ -1,6 +1,7 @@
 # Remote AI work guides (/remote-work): which AI-training platforms a person
 # can really get work on, with a step-by-step guide and a shareable flyer for
-# each. One entry per edition (who the guide is for); Nigeria is the first.
+# each. One entry per edition (who the guide is for). The worldwide edition is
+# the one at /remote-work; a country edition lives at /remote-work/<key>.
 #
 # Every status here was checked against the platform's own published policy on
 # the edition's `checked_on` date, from the research report "Remote AI work
@@ -10,9 +11,249 @@
 # first-hand earnings from members yet, and the pages say so.
 #
 # status: open | some | closed
+global:
+  title: "Remote AI work, wherever you live"
+  name: "Worldwide"
+  labels: { open: "Open in most countries", some: "Depends on your country", closed: "Few countries only" }
+  ask: "Tried this platform? Tell us which country you applied from and what happened, so the next person knows."
+  audience: "people anywhere in the world"
+  checked_on: 2026-12-14
+  headline: "Remote AI work you can really get, wherever you live."
+  lede: "AI companies pay people to train and check their models, but every platform decides which countries it accepts. We read each platform's own rules, so you know where to apply before you spend your time."
+
+  guides:
+    - slug: micro1
+      name: "micro1"
+      status: open
+      hook: "micro1 hires worldwide."
+      tagline: "It names a short list of excluded countries. Everywhere else can apply."
+      best_for: "Engineers, language specialists, domain experts, generalists"
+      work: "Evaluation, language and expert work for AI companies"
+      pay: "Listings show roughly $15–60 an hour, depending on the role and where you live. These are advertised rates, not verified earnings."
+      paid_via: "Reported to pay in US dollars through Deel, twice a month. micro1's own page does not name the method."
+      official_url: "https://www.micro1.ai/experts"
+      official_label: "micro1's experts page"
+      why: "micro1 says it hires worldwide and lists 21 countries it cannot hire in. If your country is not on that list, its published policy includes you. That makes it one of the widest doors in this kind of work."
+      steps:
+        - title: "Check that your country is not on the excluded list"
+          text: "The list is on micro1's own experts page. It takes one minute, and it saves you an interview attempt."
+        - title: "Get your CV ready first"
+          text: "One or two pages, as a text PDF. Under each role, three to five lines that say what you did and the result, with numbers. Name your degree, licence or languages plainly."
+        - title: "Pick a role that fits you and apply on micro1's own site"
+          text: "Choose a role that matches what you can prove. Roles tagged for your country or your language are your strongest start."
+        - title: "Take the AI interview"
+          text: "micro1 interviews you with an AI interviewer called Zara. Use a quiet room, a steady connection, headphones and a tested camera. Answer from your own experience, out loud, with real examples."
+        - title: "Verify your identity and set up payment"
+          text: "Expect an ID check, a selfie and a background check. The name on your payment account must match the name on your ID exactly."
+        - title: "Do every task yourself, on time"
+          text: "Reply quickly, meet deadlines, and never hand the work to someone else or to a chatbot. That is how people keep getting work."
+      dos:
+        - "Apply from the country you live in, as yourself, with no VPN"
+        - "Keep one account, in your own name, on your own device"
+        - "Plan around the lower half of any advertised pay band"
+      donts:
+        - "Pay anyone for a slot, an account or an introduction"
+        - "Let AI write your interview answers or your work"
+        - "Share a login, or work on someone else's account"
+      note: "The interview and pay details come from third-party reports, not from micro1's own page. Pay is set partly by location. Read your offer carefully."
+      sources:
+        - [ "micro1: experts and excluded countries", "https://www.micro1.ai/experts" ]
+
+    - slug: turing
+      name: "Turing"
+      status: open
+      hook: "Turing is open in almost every country."
+      tagline: "Eligibility goes by where you live. Only mainland China is excluded."
+      best_for: "Software engineers first; also AI trainers and evaluators"
+      work: "Training and checking AI models: reading code, validating tests, judging model answers"
+      pay: "Set by role and location. Third-party trackers estimate $12–35 an hour on some lower-cost-country listings and more elsewhere. Treat every figure as an estimate."
+      paid_via: "Reported as bank transfer, monthly. This comes from a tracker, not from Turing."
+      official_url: "https://help.turing.com/articles/7691108404-create-your-account"
+      official_label: "Turing's account help page"
+      why: "Turing bases eligibility on your current country of residence and states one exclusion, mainland China. For engineers it carries a large share of the AI evaluation work that is open across countries."
+      steps:
+        - title: "Create your account with your true country of residence"
+          text: "Sign up on Turing's own site. Do not use a VPN at any point."
+        - title: "Upload a CV that proves your skills"
+          text: "One or two pages. For engineers: the languages and frameworks you have shipped with, what you built, and links to your GitHub or live work."
+        - title: "Apply to each position separately"
+          text: "Having an account is not an application. Open the positions you qualify for and apply to each one."
+        - title: "Pass the assessments for that role"
+          text: "Engineering roles test whether you can read unfamiliar code, check tests and judge a fix. Practise on real open-source repositories before you start."
+        - title: "Complete onboarding in your legal name"
+          text: "Identity and payment details must match your ID exactly. Sort out any difference between your bank name and your ID first."
+        - title: "Treat it as one of two or three"
+          text: "No platform guarantees hours. Keep another platform running alongside it."
+      dos:
+        - "Give your real country of residence"
+        - "Apply to several positions, not just one"
+        - "Show real work: repositories, shipped projects, results"
+      donts:
+        - "Trust pay figures quoted without a source"
+        - "Use a VPN or someone else's account"
+        - "Pay anyone who says they can get you in"
+      note: "Turing's policy is confirmed on its own page. The pay ranges and pay schedule come from third-party trackers and are estimates."
+      sources:
+        - [ "Turing help: create your account", "https://help.turing.com/articles/7691108404-create-your-account" ]
+
+    - slug: mercor
+      name: "Mercor"
+      status: some
+      hook: "Mercor: check its country list before you apply."
+      tagline: "It contracts in many countries, not all, and each job sets its own."
+      best_for: "Doctors, lawyers, accountants and other credentialled experts; engineers; language and voice roles"
+      work: "Expert, coding, language and voice work for AI labs"
+      pay: "A snapshot of 365 listings showed a median of $75 an hour, mostly for credentialled experts. Language roles sat near $41 and bilingual roles near $21. Listings tagged for lower-cost countries pay much less than US and UK ones."
+      paid_via: "Straight to a bank account in your own legal name, weekly, with a 7-day hold on your first payout. The payment company is assigned by country. No PayPal, Payoneer or crypto. Mercor charges you nothing."
+      official_url: "https://talent.docs.mercor.com/policies/supported-countries.md"
+      official_label: "Mercor's supported countries page"
+      why: "Mercor publishes the countries where it can contract and pay people, and a long list where it cannot. Being on the supported list is only the first gate: every listing also chooses its own eligible countries."
+      steps:
+        - title: "Find your country on Mercor's supported list"
+          text: "If your country is listed as unsupported, Mercor cannot onboard or pay you, and no workaround is allowed."
+        - title: "Create your account on work.mercor.com"
+          text: "Sign up with your email on Mercor's own site. That is the only place real Mercor jobs live."
+        - title: "Upload your CV, then correct your profile by hand"
+          text: "Mercor reads your CV into a profile. Fix anything it got wrong. Use a text PDF of one or two pages, with three to five result-led lines under each role."
+        - title: "Do the free practice interview, several times"
+          text: "It is unlimited and nobody hiring sees it. Use it until you can answer calmly, with a real example for every line on your CV."
+        - title: "Check the listing's country and licence rules"
+          text: "If a listing names a region you are not in, you are not eligible. Do not spend an interview attempt on it."
+        - title: "Take the 20-minute AI interview"
+          text: "This is the only screening. You get three retakes, and the people hiring can see how many you used. Use a steady connection, Chrome, headphones and a tested camera, with no VPN."
+        - title: "Complete onboarding"
+          text: "Sign the offer, fill in the tax form, verify your phone and your ID with a selfie video, and pass a background check that takes about a week. Then set up your bank payout."
+        - title: "Track your time honestly and do the work yourself"
+          text: "Mercor's time tracker takes screenshots while it runs, and hours it does not capture are not paid."
+      dos:
+        - "Make sure your offer, payout account and bank all carry the same legal name"
+        - "Answer your project lead quickly and ask for feedback early"
+        - "Keep one CV for each kind of role you apply to"
+      donts:
+        - "Use a VPN: Mercor blocks sign-ins through them, with no exceptions"
+        - "Use AI to write answers, ratings or reasons. Grammar checking is fine"
+        - "Trust \"Mercor is hiring\" posts: most are people earning a referral fee"
+      note: "Mercor had a data breach in March 2026 and faces lawsuits over it. Reports say some contractors' ID scans and interview recordings were exposed. Onboarding asks for exactly those, so decide with that in mind. Projects can also end without notice."
+      sources:
+        - [ "Mercor: supported countries", "https://talent.docs.mercor.com/policies/supported-countries.md" ]
+        - [ "Mercor: how to apply", "https://talent.docs.mercor.com/how-to/apply.md" ]
+        - [ "Mercor: the AI interview", "https://talent.docs.mercor.com/support/ai-interview.md" ]
+        - [ "Mercor: payouts", "https://talent.docs.mercor.com/time-tracking-pay/payouts.md" ]
+
+    - slug: outlier
+      name: "Outlier"
+      status: some
+      hook: "Outlier only works from the countries on its list."
+      tagline: "If your country is listed, apply. If not, there is no honest way in."
+      best_for: "Writers, coders and subject experts living in a listed country"
+      work: "Writing, rating and checking AI answers, from general tasks to expert work"
+      pay: "Outlier says pay varies by expertise, project and location. Advertised rates run from single digits an hour for some language work to far more for specialists in high-cost countries. Work is project-based and often irregular."
+      paid_via: "Weekly. The methods offered depend on your country."
+      official_url: "https://outlier.ai/legal/flexible-working-guidelines"
+      official_label: "Outlier's list of countries"
+      why: "Outlier, owned by Scale AI, publishes the countries its contributors may work from. It asks for an ID and a phone number from the country you live in, and it verifies your location. Many countries are on the list and many are not."
+      steps:
+        - title: "Look for your country on Outlier's own list"
+          text: "The list is in its Flexible Working Guidelines. Directories and blog posts are often out of date, so trust only that page."
+        - title: "If you are listed, sign up as yourself"
+          text: "Use an ID and a mobile number from the country you live in. Your verified location becomes your working location."
+        - title: "Expect some projects to be limited by country"
+          text: "Outlier says some of its customers restrict projects to specific countries or regions, so what you see depends on where you are."
+        - title: "If you are not listed, do not work around it"
+          text: "A VPN, a foreign SIM or a foreign address are all named violations. Outlier can close the account and keep money already earned."
+        - title: "Never buy, rent or share an account"
+          text: "There is a market in Outlier accounts on Facebook, WhatsApp and Telegram. Buyers lose their money, and people who work on someone else's account have no way to claim their pay."
+        - title: "Check the list again from time to time"
+          text: "Countries are added and removed. If yours is not there today, apply to micro1 or Turing meanwhile."
+      dos:
+        - "Check Outlier's own page, not a post about it"
+        - "Use your own ID, phone and payment account"
+        - "Keep a second platform going alongside it"
+      donts:
+        - "Pretend to be in another country"
+        - "Pay for an account, a slot or a \"verified\" login"
+        - "Give anyone your ID to \"register\" for you"
+      note: "Leaked figures show hundreds of contractors removed for VPN use and duplicate accounts. Fraud is also a reason whole countries get blocked, so every bought account makes it harder for honest applicants from that country."
+      sources:
+        - [ "Outlier: flexible working guidelines (country list)", "https://outlier.ai/legal/flexible-working-guidelines" ]
+        - [ "Outlier: community guidelines", "https://outlier.ai/legal/community-guidelines" ]
+
+    - slug: check-your-country
+      name: "Any other platform"
+      status: open
+      label: "Check it yourself"
+      hook: "How to check any platform from where you live."
+      tagline: "Five minutes of checking saves weeks of wasted applications."
+      best_for: "Anyone, in any country, before applying anywhere"
+      work: "A method that works for every AI-training and remote contract platform"
+      pay: "Pay is usually set by role and by location. Plan around the lower half of any advertised band until your own offer says otherwise."
+      paid_via: "Always check the platform's payment page before you start its tests."
+      official_url: "https://brethreign.com/remote-work"
+      official_label: "the Brethreign board"
+      why: "Most \"platforms that pay\" lists are out of date within weeks, and many are written by people selling something. The only reliable source is the platform's own eligibility page, read on the day you apply."
+      steps:
+        - title: "Find the platform's own eligibility or supported-countries page"
+          text: "Search its help centre or legal pages for \"supported countries\", \"eligibility\" or \"where you can work\". If a platform publishes no list at all, treat applying as a test."
+        - title: "Look for your country by name"
+          text: "Some platforms list the countries they accept, and others list the ones they exclude. Read which kind of list it is before you conclude anything."
+        - title: "Check how it pays, and whether that reaches your country"
+          text: "Bank transfer, Deel, Payoneer, PayPal and others do not work the same everywhere. A job that cannot pay you is not a job."
+        - title: "Check what ID it asks for"
+          text: "Most ask for a government ID and a phone number from the country you live in, in the same legal name as your payment account."
+        - title: "Read the job listing's own country rule"
+          text: "Even on an open platform, a single listing can be limited to certain countries or licences."
+        - title: "Write down the date you checked"
+          text: "Rules change within weeks. Check again before you apply to something you looked at last month."
+      dos:
+        - "Trust the platform's own page over any list or post"
+        - "Apply from your true country, as yourself"
+        - "Hold two or three platforms at once"
+      donts:
+        - "Use a VPN to look like you are somewhere else"
+        - "Pay for access, training or a \"slot\""
+        - "Rely on a list that carries no date"
+      note: "This board is itself a dated list. We link every status to the platform's own page so you can check it yourself."
+      sources:
+        - [ "micro1: experts and excluded countries", "https://www.micro1.ai/experts" ]
+        - [ "Mercor: supported countries", "https://talent.docs.mercor.com/policies/supported-countries.md" ]
+        - [ "Outlier: flexible working guidelines", "https://outlier.ai/legal/flexible-working-guidelines" ]
+
+  others:
+    - [ "Welo Data (Welocalize)", some, "Recruits by language and country, through talent pools you join and wait in." ]
+    - [ "Invisible Technologies", some, "Role by role. Language specialist roles are set by experience and location." ]
+    - [ "TELUS Digital", some, "Role by role, with country-specific postings and an exam per project." ]
+    - [ "Appen CrowdGen", some, "Project by project. What is open differs by country." ]
+    - [ "OneForma", some, "Project by project: data collection and transcription." ]
+    - [ "Alignerr", some, "Posts roles for specific countries and languages. Publishes no country list." ]
+    - [ "Mindrift", some, "Open in many countries. New sign-ups are paused in Bangladesh, Ethiopia, Kenya, Nigeria and Pakistan." ]
+    - [ "Prolific", closed, "Research studies, not AI training. About 50 supported countries; the rest can join a waiting list." ]
+    - [ "DataAnnotation", closed, "Publishes no country list and pays by PayPal only. Reported to recruit mainly in the United States." ]
+    - [ "Handshake AI", closed, "Needs United States work authorisation. Elsewhere it is invitation only." ]
+
+  rules:
+    - [ "Apply from where you live", "Use your true country. No VPN, no foreign SIM, no borrowed address." ]
+    - [ "One account, in your own name", "Your own ID, your own device, your own bank account. The names must match." ]
+    - [ "Do the work yourself", "Not a friend, not a chatbot. Platforms check, and they remove people for it." ]
+    - [ "Never pay to get in", "No real platform charges to apply, train, verify or hold a slot." ]
+
+  red_flags:
+    - "A fee to apply, train, verify or \"secure a slot\""
+    - "Someone offering to sell, rent or open an account for you"
+    - "A request for your login details"
+    - "A job that does not appear on the platform's own site when you are signed in"
+    - "A recruiter who only works through WhatsApp or Telegram"
+    - "Any task job that asks you for a deposit"
+
+  money:
+    - [ "Check how a platform pays before you start", "Each platform uses its own payment company, and not every route reaches every country. Read the payment page before you take a single test." ]
+    - [ "This income is usually taxable where you live", "Platforms generally pay you in full and leave the tax to you. Find out what your own country expects from self-employed income." ]
+    - [ "Keep records", "Save every payout record and receipts for internet, equipment and software. This is general information, not tax advice." ]
+
 nigeria:
   title: "Remote AI work from Nigeria"
-  place: "Nigeria"
+  name: "Nigeria"
+  labels: { open: "Open to Nigeria", some: "Open for some roles", closed: "Closed to Nigeria" }
+  ask: "Tried this platform from Nigeria? Tell us what happened in the comments, so the next person knows."
   audience: "people living in Nigeria"
   checked_on: 2026-12-14
   headline: "Remote AI work you can really get from Nigeria."

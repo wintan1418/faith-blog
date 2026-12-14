@@ -157,6 +157,26 @@ html body .rw-hero .rw-checked {
   color: #b3261e;
 }
 
+/* ── Edition switch (worldwide / a country) ─────────────────────────── */
+.rw-editions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  padding: 12px 16px;
+  border: 1px solid var(--fc-line);
+  border-radius: 14px;
+  background: var(--fc-surface);
+  font-size: 14px;
+  color: var(--fc-muted);
+}
+
+html body a.rw-edition-link {
+  font-weight: 700;
+  color: var(--fc-accent) !important;
+  text-decoration: none;
+}
+
 /* ── Guide cards (the board's first row) ────────────────────────────── */
 .rw-grid {
   display: grid;
