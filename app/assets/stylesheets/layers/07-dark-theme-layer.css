@@ -1,0 +1,763 @@
+/* ==========================================================================
+   ✦ DARK THEME — WORLD-CLASS LAYER (KEEP LAST)
+   Inspired by Linear / Vercel / Spotify dark surfaces.
+   This block is the source of truth for dark mode and overrides every
+   earlier pass. Edit here, not above.
+   ========================================================================== */
+
+html.theme-dark {
+  /* Surface elevation — deep ink-charcoal with a hint of warmth, never violet, never void */
+  --fc-bg:           #0b0f10;
+  --fc-bg-2:         #11161a;
+  --fc-surface:      #161d22;
+  --fc-surface-2:    #1d262c;
+  --fc-surface-3:    #2a3640;
+  --fc-surface-4:    #3a4a56;
+
+  /* Text — crisp, AAA on body */
+  --fc-ink:    #f4faf7;
+  --fc-soft:   #c8d3cf;
+  --fc-muted:  #8a9893;
+  --fc-faint:  #5e6b67;
+
+  /* Lines — clean, no chromatic tint */
+  --fc-line:         rgba(255, 255, 255, 0.07);
+  --fc-line-strong:  rgba(255, 255, 255, 0.14);
+
+  /* Brand — electric mint. One confident accent. */
+  --fc-accent:       #3cdb9d;
+  --fc-accent-2:     #6ee7b7;
+  --fc-accent-deep:  #059669;
+  --fc-accent-soft:  rgba(60, 219, 157, 0.14);
+  --fc-accent-glow:  rgba(60, 219, 157, 0.45);
+
+  /* Gold — used sparingly for the brand mark and "Today's verse" only */
+  --fc-gold:         #fcd34d;
+  --fc-gold-soft:    rgba(252, 211, 77, 0.12);
+
+  /* Semantic */
+  --fc-danger:       #fb7185;
+  --fc-success:      #3cdb9d;
+  --fc-warning:      #fbbf24;
+  --fc-info:         #60a5fa;
+
+  /* Shadows — neutral elevation; the glow comes from the accent ring, not from every shadow */
+  --sh-sm: 0 1px 2px rgba(0, 0, 0, 0.45);
+  --sh-md: 0 4px 12px rgba(0, 0, 0, 0.4), 0 1px 2px rgba(0, 0, 0, 0.5);
+  --sh-lg: 0 16px 40px rgba(0, 0, 0, 0.55), 0 4px 10px rgba(0, 0, 0, 0.35);
+  --sh-glow: 0 0 0 1px rgba(60, 219, 157, 0.35), 0 12px 32px rgba(16, 185, 129, 0.32);
+
+  /* Bridge to legacy token names so old rules pick this up too */
+  --bg:            var(--fc-bg);
+  --bg-2:          var(--fc-bg-2);
+  --bg-translucent: rgba(10, 10, 15, 0.78);
+  --surface:       var(--fc-surface);
+  --surface-2:     var(--fc-surface-2);
+  --surface-3:     var(--fc-surface-3);
+  --ink:           var(--fc-ink);
+  --ink-2:         var(--fc-soft);
+  --muted:         var(--fc-muted);
+  --muted-2:       var(--fc-faint);
+  --border:        var(--fc-line-strong);
+  --border-2:      var(--fc-line);
+  --primary:       var(--fc-accent);
+  --primary-2:     var(--fc-accent-2);
+  --primary-soft:  var(--fc-accent-soft);
+  --accent:        var(--fc-gold);
+  --accent-soft:   var(--fc-gold-soft);
+
+  --mystic-bg:           var(--fc-bg);
+  --mystic-bg-2:         var(--fc-bg-2);
+  --mystic-surface:      var(--fc-surface);
+  --mystic-surface-soft: var(--fc-surface);
+  --mystic-ink:          var(--fc-ink);
+  --mystic-heading:      var(--fc-ink);
+  --mystic-muted:        var(--fc-muted);
+  --mystic-line:         var(--fc-line-strong);
+  --mystic-primary:      var(--fc-accent);
+  --mystic-primary-dark: var(--fc-accent-2);
+  --mystic-violet:       var(--fc-accent);
+  --mystic-violet-soft:  var(--fc-accent-soft);
+  --mystic-gold:         var(--fc-gold);
+
+  --home-bg:          var(--fc-bg);
+  --home-bg-2:        var(--fc-bg-2);
+  --home-surface:     var(--fc-surface);
+  --home-surface-2:   var(--fc-surface-2);
+  --home-ink:         var(--fc-ink);
+  --home-soft:        var(--fc-soft);
+  --home-muted:       var(--fc-muted);
+  --home-line:        var(--fc-line);
+  --home-line-strong: var(--fc-line-strong);
+  --home-accent:      var(--fc-accent);
+  --home-accent-2:    var(--fc-accent-2);
+  --home-gold:        var(--fc-gold);
+
+  --faith-green: var(--fc-accent);
+  --faith-dark:  var(--fc-ink);
+  --faith-muted: var(--fc-muted);
+  --faith-bg:    var(--fc-bg);
+  --faith-accent: var(--fc-gold);
+
+  color-scheme: dark;
+}
+
+/* Base canvas — one mint glow over deep charcoal. Atmosphere, not theatre. */
+html.theme-dark,
+html.theme-dark body,
+body.theme-dark {
+  background:
+    radial-gradient(ellipse 70rem 32rem at 50% -8rem, rgba(60, 219, 157, 0.18), transparent 60%),
+    var(--fc-bg) !important;
+  background-attachment: fixed !important;
+  color: var(--fc-ink) !important;
+}
+
+html.theme-dark .fc-app,
+html.theme-dark .mystic-shell {
+  background: transparent !important;
+  color: var(--fc-ink) !important;
+}
+
+/* Selection — branded */
+html.theme-dark ::selection {
+  background: rgba(60, 219, 157, 0.35);
+  color: #ffffff;
+}
+
+/* Scrollbar — slim and on-brand */
+html.theme-dark {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(60, 219, 157, 0.35) transparent;
+}
+html.theme-dark ::-webkit-scrollbar { width: 10px; height: 10px; }
+html.theme-dark ::-webkit-scrollbar-track { background: transparent; }
+html.theme-dark ::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+html.theme-dark ::-webkit-scrollbar-thumb:hover {
+  background: rgba(60, 219, 157, 0.4);
+  background-clip: padding-box;
+  border: 2px solid transparent;
+}
+
+/* Typography contrast — restore semantic hierarchy */
+html.theme-dark h1,
+html.theme-dark h2,
+html.theme-dark h3,
+html.theme-dark h4,
+html.theme-dark h5,
+html.theme-dark h6,
+html.theme-dark .fc-post-title,
+html.theme-dark .fc-brand,
+html.theme-dark .fc-brand *,
+html.theme-dark .text-faith-dark,
+html.theme-dark .text-stone-900,
+html.theme-dark .text-stone-800,
+html.theme-dark .text-gray-900,
+html.theme-dark .text-gray-800,
+html.theme-dark .text-\[var\(--fc-ink\)\],
+html.theme-dark .text-\[var\(--ink\)\] {
+  color: var(--fc-ink) !important;
+  text-shadow: none !important;
+}
+
+html.theme-dark p,
+html.theme-dark li,
+html.theme-dark .fc-post-copy,
+html.theme-dark .mystic-copy,
+html.theme-dark .bc-value,
+html.theme-dark .text-stone-700,
+html.theme-dark .text-stone-600,
+html.theme-dark .text-gray-700,
+html.theme-dark .text-gray-600,
+html.theme-dark .text-\[var\(--fc-soft\)\] {
+  color: var(--fc-soft) !important;
+}
+
+html.theme-dark small,
+html.theme-dark time,
+html.theme-dark .fc-section-label,
+html.theme-dark .fc-tags,
+html.theme-dark .fc-card-actions,
+html.theme-dark .bc-label,
+html.theme-dark .text-faith-muted,
+html.theme-dark .text-stone-500,
+html.theme-dark .text-gray-500,
+html.theme-dark .text-\[var\(--fc-muted\)\],
+html.theme-dark .text-\[var\(--muted\)\] {
+  color: var(--fc-muted) !important;
+}
+
+html.theme-dark a {
+  color: var(--fc-accent-2);
+}
+html.theme-dark a:hover {
+  color: #ffffff;
+}
+
+/* Image dim — integrate photos with the dark shell */
+html.theme-dark img:not([src*=".svg"]) {
+  filter: brightness(0.94) contrast(1.02);
+}
+
+/* Topbar — frosted glass */
+html.theme-dark .fc-topbar,
+html.theme-dark nav.fc-topbar {
+  background: rgba(10, 10, 15, 0.72) !important;
+  border-bottom: 1px solid var(--fc-line) !important;
+  backdrop-filter: saturate(140%) blur(14px) !important;
+  -webkit-backdrop-filter: saturate(140%) blur(14px) !important;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset !important;
+}
+
+html.theme-dark .fc-brand-mark {
+  background: var(--fc-accent) !important;
+  border: none !important;
+  color: #042f1d !important;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.10) inset, 0 4px 14px rgba(16, 185, 129, 0.40) !important;
+}
+
+html.theme-dark .fc-nav-link,
+html.theme-dark .fc-rail-link {
+  color: var(--fc-soft) !important;
+  font-weight: 600 !important;
+  transition: background-color 140ms ease, color 140ms ease, transform 140ms ease;
+}
+
+html.theme-dark .fc-nav-link:hover,
+html.theme-dark .fc-rail-link:hover {
+  color: #ffffff !important;
+  background: var(--fc-surface-2) !important;
+}
+
+html.theme-dark .fc-nav-link.is-active,
+html.theme-dark .fc-rail-link.is-active {
+  color: var(--fc-accent-2) !important;
+  background: var(--fc-accent-soft) !important;
+  box-shadow: inset 0 0 0 1px rgba(60, 219, 157, 0.28) !important;
+}
+
+html.theme-dark .fc-section-label {
+  color: var(--fc-faint) !important;
+  letter-spacing: 0.12em !important;
+  font-weight: 700 !important;
+}
+
+/* Search input — clear surface delta */
+html.theme-dark .fc-search,
+html.theme-dark .fc-composer-input {
+  background: var(--fc-surface) !important;
+  border: 1px solid var(--fc-line-strong) !important;
+  color: var(--fc-ink) !important;
+  transition: border-color 140ms ease, background 140ms ease, box-shadow 140ms ease;
+}
+html.theme-dark .fc-search::placeholder,
+html.theme-dark .fc-composer-input::placeholder {
+  color: var(--fc-muted) !important;
+}
+html.theme-dark .fc-search:focus,
+html.theme-dark .fc-composer-input:focus {
+  outline: none !important;
+  background: var(--fc-surface-2) !important;
+  border-color: var(--fc-accent) !important;
+  box-shadow: 0 0 0 3px rgba(60, 219, 157, 0.22) !important;
+}
+
+/* Cards / panels — clean elevated surface with one top-edge highlight */
+html.theme-dark .fc-card,
+html.theme-dark .fc-panel,
+html.theme-dark .fc-side-card,
+html.theme-dark .mystic-panel,
+html.theme-dark .mystic-panel-strong,
+html.theme-dark .card,
+html.theme-dark .card-hover,
+html.theme-dark .room-card,
+html.theme-dark .bc-card,
+html.theme-dark .brethren-card,
+html.theme-dark .brethren-card-mini {
+  background: var(--fc-surface) !important;
+  border: 1px solid var(--fc-line-strong) !important;
+  border-radius: 14px !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    var(--sh-md) !important;
+  color: var(--fc-ink) !important;
+  filter: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  transition:
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    transform 180ms ease,
+    background-color 180ms ease !important;
+}
+
+html.theme-dark .card-hover:hover,
+html.theme-dark .fc-card:hover,
+html.theme-dark .room-card:hover,
+html.theme-dark .mystic-card-link:hover {
+  background: var(--fc-surface-2) !important;
+  border-color: rgba(60, 219, 157, 0.40) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 0 0 1px rgba(60, 219, 157, 0.18),
+    0 18px 40px rgba(0, 0, 0, 0.55) !important;
+  transform: translateY(-2px) !important;
+}
+
+html.theme-dark .fc-card-header-strip {
+  background: rgba(255, 255, 255, 0.025) !important;
+  border-bottom: 1px solid var(--fc-line) !important;
+  color: var(--fc-soft) !important;
+}
+
+html.theme-dark .fc-card-body {
+  background: transparent !important;
+}
+
+html.theme-dark .fc-card-actions,
+html.theme-dark article.fc-card footer,
+html.theme-dark .fc-card footer {
+  background: transparent !important;
+  border-top: 1px solid var(--fc-line) !important;
+  color: var(--fc-muted) !important;
+}
+
+/* Avatars — per-user tint via CSS vars (set inline by avatar_tint_style).
+   Falls back to mint when the variable isn't set. */
+html.theme-dark .fc-avatar {
+  background: var(--fc-avatar-bg, var(--fc-accent)) !important;
+  color: var(--fc-avatar-fg, #042f1d) !important;
+  font-weight: 800 !important;
+  box-shadow: 0 0 0 2px var(--fc-surface) !important;
+}
+
+/* Badges — subtle, on-brand chips */
+html.theme-dark .fc-badge,
+html.theme-dark .badge,
+html.theme-dark .badge-primary,
+html.theme-dark .room-badge,
+html.theme-dark .tag-badge,
+html.theme-dark .mystic-badge,
+html.theme-dark .mystic-kicker {
+  background: var(--fc-accent-soft) !important;
+  border: 1px solid rgba(60, 219, 157, 0.22) !important;
+  color: var(--fc-accent-2) !important;
+  font-weight: 700 !important;
+}
+
+html.theme-dark .featured-badge,
+html.theme-dark .badge-success {
+  background: rgba(74, 222, 128, 0.12) !important;
+  border: 1px solid rgba(74, 222, 128, 0.28) !important;
+  color: #86efac !important;
+}
+
+/* Buttons — solid mint with real glow. No gradient theatre. */
+html.theme-dark .fc-btn-primary,
+html.theme-dark .fc-btn-primary *,
+html.theme-dark .btn-primary,
+html.theme-dark .btn-primary *,
+html.theme-dark a.fc-btn-primary,
+html.theme-dark button.fc-btn-primary,
+html.theme-dark .gradient-faith,
+html.theme-dark .home-btn-primary {
+  background: var(--fc-accent) !important;
+  border: 1px solid transparent !important;
+  color: #042f1d !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.01em !important;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.22) inset,
+    0 8px 22px rgba(16, 185, 129, 0.42) !important;
+  transition: background 180ms ease, box-shadow 220ms ease, transform 160ms ease !important;
+}
+
+html.theme-dark .fc-btn-primary:hover,
+html.theme-dark .btn-primary:hover,
+html.theme-dark .home-btn-primary:hover,
+html.theme-dark a.fc-btn-primary:hover,
+html.theme-dark button.fc-btn-primary:hover {
+  background: var(--fc-accent-2) !important;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.28) inset,
+    0 14px 32px rgba(60, 219, 157, 0.55) !important;
+  transform: translateY(-2px) !important;
+}
+
+html.theme-dark .fc-btn,
+html.theme-dark .fc-icon-btn,
+html.theme-dark .btn,
+html.theme-dark .btn-secondary,
+html.theme-dark .btn-ghost,
+html.theme-dark .home-btn,
+html.theme-dark .home-link-btn {
+  background: var(--fc-surface) !important;
+  border: 1px solid var(--fc-line-strong) !important;
+  color: var(--fc-soft) !important;
+  font-weight: 600 !important;
+  transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+html.theme-dark .fc-btn:hover,
+html.theme-dark .fc-icon-btn:hover,
+html.theme-dark .btn-secondary:hover,
+html.theme-dark .btn-ghost:hover,
+html.theme-dark .home-btn:hover,
+html.theme-dark .home-link-btn:hover {
+  background: var(--fc-surface-2) !important;
+  border-color: rgba(60, 219, 157, 0.32) !important;
+  color: #ffffff !important;
+}
+
+html.theme-dark .fc-action {
+  color: var(--fc-muted) !important;
+  border-radius: 8px !important;
+  transition: background 140ms ease, color 140ms ease;
+}
+html.theme-dark .fc-action:hover {
+  background: var(--fc-surface-2) !important;
+  color: #ffffff !important;
+}
+
+/* Tabs — clean active rule, no shouting */
+html.theme-dark .fc-tabs {
+  border-bottom: 1px solid var(--fc-line-strong) !important;
+}
+html.theme-dark .fc-tab {
+  color: var(--fc-muted) !important;
+  font-weight: 600 !important;
+  transition: color 140ms ease, box-shadow 140ms ease;
+}
+html.theme-dark .fc-tab:hover {
+  color: var(--fc-soft) !important;
+}
+html.theme-dark .fc-tab.is-active {
+  color: #ffffff !important;
+  box-shadow: inset 0 -2px 0 var(--fc-accent) !important;
+}
+
+/* Inputs / forms */
+html.theme-dark .input,
+html.theme-dark input[type="text"],
+html.theme-dark input[type="email"],
+html.theme-dark input[type="password"],
+html.theme-dark input[type="search"],
+html.theme-dark input[type="url"],
+html.theme-dark input[type="tel"],
+html.theme-dark input[type="number"],
+html.theme-dark textarea,
+html.theme-dark select {
+  background: var(--fc-surface) !important;
+  border: 1px solid var(--fc-line-strong) !important;
+  color: var(--fc-ink) !important;
+  transition: border-color 140ms ease, box-shadow 140ms ease, background 140ms ease;
+}
+
+html.theme-dark .input::placeholder,
+html.theme-dark textarea::placeholder,
+html.theme-dark input::placeholder {
+  color: var(--fc-muted) !important;
+}
+
+html.theme-dark .input:focus,
+html.theme-dark input:focus,
+html.theme-dark textarea:focus,
+html.theme-dark select:focus {
+  outline: none !important;
+  border-color: var(--fc-accent) !important;
+  background: var(--fc-surface-2) !important;
+  box-shadow: 0 0 0 3px rgba(60, 219, 157, 0.22) !important;
+}
+
+html.theme-dark .label,
+html.theme-dark label {
+  color: var(--fc-soft) !important;
+  font-weight: 600 !important;
+}
+
+/* Dropdowns / popovers */
+html.theme-dark .fc-dropdown-menu,
+html.theme-dark [data-dropdown-target="menu"] {
+  background: var(--fc-surface-2) !important;
+  border: 1px solid var(--fc-line-strong) !important;
+  border-radius: 12px !important;
+  box-shadow: var(--sh-lg) !important;
+  color: var(--fc-ink) !important;
+}
+
+html.theme-dark .fc-dropdown-head {
+  border-bottom: 1px solid var(--fc-line) !important;
+}
+
+html.theme-dark .fc-dropdown-item,
+html.theme-dark [data-dropdown-target="menu"] a,
+html.theme-dark [data-dropdown-target="menu"] button {
+  color: var(--fc-soft) !important;
+  font-weight: 600 !important;
+}
+
+html.theme-dark .fc-dropdown-item:hover,
+html.theme-dark [data-dropdown-target="menu"] a:hover,
+html.theme-dark [data-dropdown-target="menu"] button:hover {
+  background: var(--fc-surface-3) !important;
+  color: #ffffff !important;
+}
+
+html.theme-dark .fc-dropdown-danger {
+  color: var(--fc-danger) !important;
+}
+
+/* Pagination */
+html.theme-dark .pagy,
+html.theme-dark nav.pagy,
+html.theme-dark .pagination,
+html.theme-dark .fc-main nav {
+  background: transparent !important;
+}
+
+html.theme-dark .pagy a,
+html.theme-dark .pagy span,
+html.theme-dark .fc-main nav a,
+html.theme-dark .fc-main nav span {
+  background: var(--fc-surface) !important;
+  color: var(--fc-soft) !important;
+  border: 1px solid var(--fc-line-strong) !important;
+  border-radius: 8px !important;
+  font-weight: 600 !important;
+}
+
+html.theme-dark .pagy a:hover,
+html.theme-dark .fc-main nav a:hover {
+  background: var(--fc-surface-2) !important;
+  border-color: rgba(60, 219, 157, 0.32) !important;
+  color: #ffffff !important;
+}
+
+html.theme-dark .pagy .current,
+html.theme-dark .fc-main nav .active,
+html.theme-dark .fc-main nav [aria-current="page"],
+html.theme-dark .fc-main nav span.current {
+  background: var(--fc-accent) !important;
+  border-color: transparent !important;
+  color: #042f1d !important;
+  box-shadow: 0 4px 14px rgba(16, 185, 129, 0.4) !important;
+}
+
+/* Settings tabs */
+html.theme-dark .settings-tabs {
+  border-bottom: 1px solid var(--fc-line-strong) !important;
+}
+html.theme-dark .settings-tab {
+  background: var(--fc-surface) !important;
+  border: 1px solid var(--fc-line-strong) !important;
+  color: var(--fc-soft) !important;
+}
+html.theme-dark .settings-tab:hover {
+  background: var(--fc-surface-2) !important;
+  color: #ffffff !important;
+}
+html.theme-dark .settings-tab.is-active {
+  background: var(--fc-accent) !important;
+  border-color: transparent !important;
+  color: #042f1d !important;
+  box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35) !important;
+}
+
+/* Trix editor — scoped to editor contexts only, NOT display .trix-content */
+html.theme-dark trix-editor,
+html.theme-dark trix-editor.trix-content,
+html.theme-dark .trix-content.input {
+  background: var(--fc-surface) !important;
+  border: 1px solid var(--fc-line-strong) !important;
+  color: var(--fc-ink) !important;
+}
+html.theme-dark trix-editor:focus {
+  border-color: var(--fc-accent) !important;
+  box-shadow: 0 0 0 3px rgba(60, 219, 157, 0.22) !important;
+}
+html.theme-dark trix-toolbar,
+html.theme-dark trix-toolbar .trix-button-row,
+html.theme-dark trix-toolbar .trix-button-group {
+  background: var(--fc-surface-2) !important;
+  border-color: var(--fc-line-strong) !important;
+}
+html.theme-dark trix-toolbar .trix-button {
+  background: transparent !important;
+  border-color: var(--fc-line) !important;
+  color: var(--fc-soft) !important;
+}
+html.theme-dark trix-toolbar .trix-button:not(:disabled):hover {
+  background: var(--fc-surface-3) !important;
+  color: #ffffff !important;
+}
+html.theme-dark trix-toolbar .trix-button.trix-active {
+  background: var(--fc-accent-soft) !important;
+  color: var(--fc-accent-2) !important;
+}
+html.theme-dark trix-toolbar .trix-button::before {
+  filter: invert(1) brightness(1.5) !important;
+  opacity: 0.85 !important;
+}
+
+/* Brethren card — clean elevated surface with one mint glow at the top corner */
+html.theme-dark .bc-card {
+  background:
+    radial-gradient(circle at top right, rgba(60, 219, 157, 0.12), transparent 42%),
+    var(--fc-surface) !important;
+  border: 1px solid var(--fc-line-strong) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    var(--sh-lg) !important;
+}
+html.theme-dark .bc-card::before {
+  background:
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.02) 0 1px, transparent 1px 48px) !important;
+}
+html.theme-dark .bc-field,
+html.theme-dark .bc-contact {
+  background: var(--fc-surface-2) !important;
+  border: 1px solid var(--fc-line-strong) !important;
+  color: var(--fc-soft) !important;
+}
+html.theme-dark .bc-contact:hover {
+  background: var(--fc-surface-3) !important;
+  border-color: rgba(60, 219, 157, 0.32) !important;
+  color: #ffffff !important;
+}
+html.theme-dark .bc-icon {
+  background: var(--fc-accent-soft) !important;
+  color: var(--fc-accent-2) !important;
+}
+html.theme-dark .bc-avatar {
+  background: var(--fc-accent) !important;
+  border: 3px solid var(--fc-surface) !important;
+  color: #042f1d !important;
+}
+html.theme-dark .bc-avatar-ring {
+  background: var(--fc-accent) !important;
+}
+
+/* Footer */
+html.theme-dark .mystic-footer,
+html.theme-dark body:has(.home-page) .mystic-footer {
+  background: linear-gradient(180deg, var(--fc-bg-2), #050509) !important;
+  border-top: 1px solid var(--fc-line-strong) !important;
+}
+html.theme-dark .mystic-footer h4,
+html.theme-dark .mystic-footer .font-bold {
+  color: var(--fc-ink) !important;
+}
+html.theme-dark .mystic-footer p,
+html.theme-dark .mystic-footer a,
+html.theme-dark .mystic-footer li,
+html.theme-dark .mystic-footer div {
+  color: var(--fc-soft) !important;
+}
+html.theme-dark .mystic-footer a:hover {
+  color: var(--fc-accent-2) !important;
+}
+
+/* Tailwind utility overrides — keep the feed coherent when views use raw colors */
+html.theme-dark .bg-white,
+html.theme-dark .bg-white\/35,
+html.theme-dark .bg-white\/40,
+html.theme-dark .bg-white\/45,
+html.theme-dark .bg-white\/50,
+html.theme-dark .bg-white\/55,
+html.theme-dark .bg-white\/60,
+html.theme-dark .bg-white\/65,
+html.theme-dark .bg-white\/70,
+html.theme-dark .bg-white\/75,
+html.theme-dark .bg-white\/80,
+html.theme-dark .hover\:bg-white:hover,
+html.theme-dark .hover\:bg-white\/55:hover,
+html.theme-dark .hover\:bg-white\/70:hover {
+  background-color: var(--fc-surface) !important;
+}
+
+html.theme-dark .bg-stone-50,
+html.theme-dark .bg-stone-100,
+html.theme-dark .bg-gray-50,
+html.theme-dark .bg-gray-100 {
+  background-color: var(--fc-bg-2) !important;
+}
+
+html.theme-dark .bg-emerald-50,
+html.theme-dark .bg-green-50,
+html.theme-dark .bg-teal-50 {
+  background-color: var(--fc-accent-soft) !important;
+}
+
+html.theme-dark .border-stone-100,
+html.theme-dark .border-stone-200,
+html.theme-dark .border-gray-100,
+html.theme-dark .border-gray-200,
+html.theme-dark .border-emerald-100,
+html.theme-dark .border-emerald-200,
+html.theme-dark .divide-stone-100 > :not([hidden]) ~ :not([hidden]),
+html.theme-dark .divide-stone-200 > :not([hidden]) ~ :not([hidden]),
+html.theme-dark .divide-gray-100 > :not([hidden]) ~ :not([hidden]),
+html.theme-dark .divide-gray-200 > :not([hidden]) ~ :not([hidden]) {
+  border-color: var(--fc-line-strong) !important;
+}
+
+html.theme-dark .text-emerald-500,
+html.theme-dark .text-emerald-600,
+html.theme-dark .text-emerald-700,
+html.theme-dark .text-emerald-800,
+html.theme-dark .text-green-600,
+html.theme-dark .text-green-700,
+html.theme-dark .text-teal-600,
+html.theme-dark .text-teal-700 {
+  color: var(--fc-accent-2) !important;
+}
+
+html.theme-dark .bg-faith-green,
+html.theme-dark .bg-faith-green *,
+html.theme-dark .mystic-shell .bg-faith-green,
+html.theme-dark .fc-app .bg-faith-green {
+  background: linear-gradient(135deg, var(--fc-accent), var(--fc-accent-deep)) !important;
+  border-color: transparent !important;
+  color: #ffffff !important;
+}
+
+html.theme-dark .text-faith-green {
+  color: var(--fc-accent-2) !important;
+}
+
+/* Flash toasts — restyle the emerald success / red alert for dark */
+html.theme-dark [data-flash-target="message"].bg-emerald-50,
+html.theme-dark .bg-emerald-50 {
+  background: rgba(74, 222, 128, 0.10) !important;
+  border-color: rgba(74, 222, 128, 0.32) !important;
+  color: #bbf7d0 !important;
+}
+html.theme-dark .bg-red-50 {
+  background: rgba(248, 113, 113, 0.10) !important;
+  border-color: rgba(248, 113, 113, 0.32) !important;
+  color: #fecaca !important;
+}
+
+/* Focus ring — keyboard users get the violet halo everywhere */
+html.theme-dark *:focus-visible {
+  outline: 2px solid var(--fc-accent) !important;
+  outline-offset: 2px !important;
+  border-radius: 6px;
+}
+
+/* Quiet a few legacy aggressive shadows we don't want */
+html.theme-dark .card-hover,
+html.theme-dark .room-card,
+html.theme-dark .fc-card,
+html.theme-dark .home-room-card,
+html.theme-dark .home-story-card,
+html.theme-dark .bc-contact {
+  filter: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}

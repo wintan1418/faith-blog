@@ -1,0 +1,74 @@
+/* ============================================================
+   ✦ BRETHREIGN BRAND — custom navbar logo
+   ============================================================ */
+
+.brethreign-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: inherit;
+  flex-shrink: 0;
+}
+
+.brethreign-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  background: transparent;
+  flex-shrink: 0;
+  filter: drop-shadow(0 4px 14px var(--fc-accent-glow, rgba(16, 185, 129, 0.30)));
+  transition: transform 220ms cubic-bezier(0.2, 0.9, 0.2, 1);
+}
+.brethreign-mark svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.brethreign-brand:hover .brethreign-mark {
+  transform: rotate(-6deg) scale(1.05);
+}
+
+.brethreign-wordmark {
+  display: flex;
+  flex-direction: column;
+  line-height: 1;
+}
+
+.brethreign-word {
+  font-family: 'Fraunces', Georgia, serif;
+  font-weight: 600;
+  font-size: 1.05rem;
+  letter-spacing: -0.01em;
+  color: var(--fc-ink);
+  font-variation-settings: "opsz" 144, "SOFT" 50;
+}
+.brethreign-accent {
+  color: var(--fc-accent);
+  font-style: italic;
+}
+.brethreign-tag {
+  font-family: "Sora", system-ui, sans-serif;
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--fc-muted);
+  margin-top: 3px;
+}
+
+/* Tighten the brand so it never crowds the nav links. The tagline
+   gets dropped early; the wordmark itself stays compact. */
+@media (max-width: 1180px) {
+  .brethreign-tag { display: none; }
+  .brethreign-word { font-size: 1rem; }
+}
+@media (max-width: 720px) {
+  .brethreign-wordmark { display: none; }
+}
+
+/* Hide leftover .fc-brand styles by overriding their layout when present.
+   The brand markup no longer uses .fc-brand-mark, but old templates
+   elsewhere might. */

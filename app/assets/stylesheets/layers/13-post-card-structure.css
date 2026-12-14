@@ -1,0 +1,714 @@
+/* ==========================================================================
+   ✦ POST CARD STRUCTURE (theme-agnostic)
+   Small structural pieces to match the prototype layout — colors flow from
+   whichever theme is active.
+   ========================================================================== */
+
+.fc-featured-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0 0.45rem;
+  height: 20px;
+  border-radius: 6px;
+  background: var(--fc-gold-soft);
+  border: 1px solid currentColor;
+  color: var(--fc-gold);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.fc-card-header-strip {
+  justify-content: space-between;
+}
+
+/* Clean public feed layout: compact app shell matching the main feed structure. */
+:root,
+html.theme-light,
+html:not(.theme-dark) {
+  --fc-accent: #10b981;
+  --fc-accent-2: #059669;
+  --fc-accent-deep: #047857;
+  --fc-accent-soft: rgba(16, 185, 129, 0.12);
+  --fc-accent-glow: rgba(16, 185, 129, 0.32);
+  --primary: var(--fc-accent);
+  --primary-2: var(--fc-accent-2);
+  --primary-soft: var(--fc-accent-soft);
+  --mystic-primary: var(--fc-accent);
+  --mystic-primary-dark: var(--fc-accent-2);
+  --mystic-violet: var(--fc-accent);
+  --mystic-violet-soft: var(--fc-accent-soft);
+  --home-accent: var(--fc-accent);
+  --home-accent-2: var(--fc-accent-2);
+  --faith-green: var(--fc-accent);
+}
+
+.home-feed-page .mystic-footer {
+  display: none;
+}
+
+.home-feed-page .home-public-shell {
+  grid-template-columns: 220px minmax(520px, 650px) 280px;
+  gap: 1.35rem;
+  width: min(1120px, calc(100% - 2rem));
+  padding-top: 1.35rem;
+}
+
+.home-feed-page .home-public-rail {
+  top: 4.75rem;
+}
+
+.home-feed-page .home-rail-section-label {
+  margin: 0 0 0.45rem;
+  padding: 0 0.25rem;
+  color: var(--home-muted);
+  font-size: 0.68rem;
+  font-weight: 950;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.home-feed-page .home-rail-nav {
+  margin: 0 0 1.05rem;
+}
+
+.home-feed-page .home-rail-nav a {
+  min-height: 2.55rem;
+  background: transparent;
+  color: var(--home-soft);
+}
+
+.home-feed-page .home-rail-nav a.is-active,
+.home-feed-page .home-rail-nav a:hover {
+  background: var(--fc-accent-soft);
+  color: var(--home-accent-deep);
+}
+
+.home-feed-page .home-rooms-panel,
+.home-feed-page .home-rail-brand {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  padding: 0;
+}
+
+.home-feed-page .home-panel-head {
+  padding: 0 0.25rem;
+}
+
+.home-feed-page .home-room-row,
+.home-feed-page .home-prayer-row,
+.home-feed-page .home-resource-row {
+  min-width: 0;
+  width: 100%;
+}
+
+.home-feed-page .home-room-row {
+  padding: 0.48rem 0.55rem;
+}
+
+.home-feed-page .home-room-row div,
+.home-feed-page .home-prayer-row div,
+.home-feed-page .home-resource-row div {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.home-feed-page .home-room-row strong,
+.home-feed-page .home-prayer-row strong,
+.home-feed-page .home-resource-row strong,
+.home-feed-page .home-trend-row strong {
+  max-width: 100%;
+}
+
+.home-feed-page .home-public-composer {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  margin-bottom: 0.85rem;
+}
+
+.home-feed-page .home-composer-prompt {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.home-feed-page .home-feed-head {
+  display: none;
+}
+
+.home-feed-page .home-feed-control-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  border-bottom: 1px solid var(--home-line-strong);
+  margin-bottom: 0.8rem;
+}
+
+.home-feed-page .home-public-tabs {
+  border-bottom: 0;
+  margin-bottom: 0;
+}
+
+.home-feed-page .home-public-tabs a {
+  padding: 0.75rem 0.05rem;
+  font-size: 0.88rem;
+}
+
+.home-feed-page .home-room-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 2rem;
+  border: 1px solid var(--home-line-strong);
+  border-radius: 999px;
+  background: var(--home-surface);
+  color: var(--home-soft);
+  padding: 0 0.7rem;
+  font-size: 0.78rem;
+  font-weight: 850;
+}
+
+.home-feed-page .home-feed-card h2 {
+  font-family: "Sora", ui-sans-serif, system-ui, sans-serif;
+  font-size: 1.12rem;
+  line-height: 1.28;
+  font-weight: 850;
+}
+
+.home-feed-page .home-feed-card p {
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+
+.home-feed-page .home-mini-panel {
+  box-shadow: none !important;
+}
+
+.home-feed-page .home-verse-panel blockquote {
+  font-size: 1.14rem;
+}
+
+@media (max-width: 1120px) {
+  .home-feed-page .home-public-shell {
+    grid-template-columns: 210px minmax(0, 1fr);
+    width: min(960px, calc(100% - 1.5rem));
+  }
+}
+
+@media (max-width: 760px) {
+  .home-feed-page .home-public-shell {
+    grid-template-columns: minmax(0, 1fr);
+    width: calc(100% - 0.75rem);
+    padding: 0.75rem 0 2rem;
+  }
+
+  .home-feed-page .home-rail-section-label {
+    display: none;
+  }
+
+  .home-feed-page .home-feed-control-row {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+
+  .home-feed-page .home-room-filter {
+    justify-content: center;
+  }
+
+  /* ── Public feed cards on mobile ── */
+  .home-feed-card-head {
+    padding: 0.75rem 0.75rem 0.4rem;
+    gap: 0.55rem;
+  }
+  .home-author-avatar {
+    width: 34px;
+    height: 34px;
+    font-size: 0.78rem;
+  }
+  .home-author-copy > div {
+    gap: 0.35rem;
+  }
+  .home-author-copy strong {
+    font-size: 0.85rem;
+  }
+  .home-author-copy > span {
+    font-size: 0.72rem;
+  }
+  .home-room-pill {
+    font-size: 0.65rem;
+    padding: 0 0.4rem;
+    min-height: 1.25rem;
+  }
+
+  .home-feed-card-body {
+    padding: 0 0.75rem 0.65rem;
+  }
+  .home-feed-card h2 {
+    font-size: 1.2rem;
+    line-height: 1.2;
+  }
+  .home-feed-card p {
+    font-size: 0.88rem;
+    line-height: 1.55;
+    margin-top: 0.4rem;
+  }
+
+  .home-tag-row {
+    padding: 0 0.75rem 0.6rem;
+    gap: 0.3rem;
+  }
+  .home-tag-row span {
+    font-size: 0.68rem;
+    padding: 0.12rem 0.4rem;
+  }
+
+  .home-feed-actions {
+    padding: 0.5rem 0.75rem;
+    gap: 0.75rem;
+  }
+  .home-feed-actions a {
+    font-size: 0.78rem;
+    gap: 0.3rem;
+  }
+  .home-feed-actions svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  /* ── Inline rooms card ── */
+  .home-inline-rooms {
+    grid-template-columns: minmax(0, 1fr);
+    margin: 0 0.75rem 0.65rem;
+    padding: 0.7rem;
+  }
+
+  /* ── Public composer ── */
+  .home-public-composer {
+    padding: 0.6rem;
+    gap: 0.45rem;
+  }
+  .home-public-avatar {
+    width: 30px;
+    height: 30px;
+    font-size: 0.7rem;
+  }
+  .home-composer-prompt {
+    font-size: 0.82rem;
+    height: 34px;
+  }
+  .home-composer-post {
+    height: 32px;
+    padding: 0 0.6rem;
+    font-size: 0.78rem;
+  }
+
+  /* ── Public tabs ── */
+  .home-public-tabs {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .home-public-tabs::-webkit-scrollbar { display: none; }
+  .home-public-tabs a {
+    white-space: nowrap;
+    font-size: 0.84rem;
+    padding: 0.6rem 0.5rem;
+  }
+
+  /* ── Feed images ── */
+  .home-feed-card img,
+  .fc-post-media-image {
+    max-height: 280px;
+    object-fit: cover;
+    width: 100%;
+  }
+
+  /* ── Side panels (right rail, if somehow visible) ── */
+  .home-mini-panel {
+    padding: 0.75rem;
+  }
+}
+
+/* ── Public feed extra-small phones ── */
+@media (max-width: 400px) {
+  .home-feed-page .home-public-shell {
+    width: calc(100% - 0.35rem);
+  }
+
+  .home-feed-card h2 {
+    font-size: 1.05rem;
+  }
+  .home-feed-card p {
+    font-size: 0.82rem;
+  }
+  .home-feed-card-head {
+    padding: 0.65rem 0.6rem 0.35rem;
+  }
+  .home-feed-card-body {
+    padding: 0 0.6rem 0.55rem;
+  }
+  .home-feed-actions {
+    padding: 0.45rem 0.6rem;
+  }
+}
+
+/* Inbox */
+.inbox-page {
+  min-height: calc(100vh - 48px);
+}
+
+.inbox-layout {
+  display: grid;
+  grid-template-columns: minmax(280px, 320px) minmax(0, 1fr);
+  min-height: min(780px, calc(100vh - 8rem));
+  border: 1px solid var(--fc-line);
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--fc-surface);
+  box-shadow: 0 2px 24px rgba(0, 0, 0, 0.08);
+}
+
+/* ── Conversation list (left panel) ── */
+.inbox-list {
+  min-width: 0;
+  border-right: 1px solid var(--fc-line);
+  background: var(--fc-surface);
+  display: flex;
+  flex-direction: column;
+}
+
+.inbox-list-head {
+  min-height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  border-bottom: 1px solid var(--fc-line);
+  padding: 0 1.1rem;
+}
+
+.inbox-list-head h2 {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--fc-ink);
+  letter-spacing: -0.01em;
+}
+
+.inbox-list-head span {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--fc-muted);
+}
+
+.inbox-list-scroll {
+  flex: 1;
+  overflow-y: auto;
+}
+
+.inbox-row {
+  display: flex;
+  min-width: 0;
+  gap: 0.65rem;
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid var(--fc-line);
+  background: transparent;
+  transition: background 120ms ease;
+  cursor: pointer;
+}
+
+.inbox-row:hover {
+  background: var(--fc-surface-2);
+}
+
+.inbox-row.is-active {
+  background: color-mix(in srgb, var(--fc-accent) 8%, var(--fc-surface));
+  border-left: 3px solid var(--fc-accent);
+  padding-left: calc(1rem - 3px);
+}
+
+.inbox-row.is-unread {
+  box-shadow: inset 3px 0 0 var(--fc-accent);
+}
+
+/* ── Thread (right panel) ── */
+.inbox-thread {
+  min-width: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  background: var(--fc-bg);
+}
+
+.inbox-thread-head {
+  min-height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  border-bottom: 1px solid var(--fc-line);
+  padding: 0 1.1rem;
+  background: var(--fc-surface);
+}
+
+/* ── Messages area ── */
+.inbox-messages {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  overflow-y: auto;
+  padding: 1.25rem 1rem;
+  scroll-behavior: smooth;
+}
+
+/* ── Message row ── */
+.message-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.5rem;
+  max-width: 100%;
+}
+
+.message-row.is-mine {
+  justify-content: flex-end;
+}
+
+.message-stack {
+  max-width: min(32rem, 78%);
+  min-width: 0;
+}
+
+/* ── Message bubble ── */
+.message-bubble {
+  max-width: 100%;
+  border: none;
+  border-radius: 18px 18px 18px 4px;
+  background: var(--fc-surface);
+  padding: 0.65rem 0.9rem;
+  color: var(--fc-ink);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+  position: relative;
+}
+
+.message-row.is-mine .message-bubble {
+  border-radius: 18px 18px 4px 18px;
+  background: var(--fc-accent, #5f9870);
+  color: #ffffff;
+  box-shadow: 0 1px 4px rgba(95, 152, 112, 0.2);
+}
+
+.message-bubble p {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  word-wrap: break-word;
+}
+
+.message-body {
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+.message-body p { margin: 0; }
+.message-body p + p { margin-top: 0.35rem; }
+
+.message-deleted {
+  font-style: italic;
+  opacity: 0.5;
+  font-size: 0.85rem;
+}
+
+/* ── Message meta (time, status) ── */
+.message-meta {
+  display: flex !important;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.3rem;
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--fc-muted);
+}
+.message-row.is-mine .message-meta {
+  color: rgba(255, 255, 255, 0.7);
+  justify-content: flex-end;
+}
+
+.message-status { opacity: 0.8; }
+.message-status.is-seen { color: var(--fc-accent-2); }
+.message-row.is-mine .message-status.is-seen { color: rgba(255, 255, 255, 0.9); }
+
+.message-edited {
+  font-style: italic;
+  opacity: 0.7;
+}
+
+/* ── Read receipt & typing ── */
+.read-receipt,
+.typing-indicator {
+  min-height: 1.25rem;
+  padding: 0 1rem 0.35rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--fc-muted);
+  text-align: right;
+}
+
+.typing-indicator {
+  text-align: left;
+}
+
+/* ── Composer ── */
+.inbox-composer {
+  border-top: 1px solid var(--fc-line);
+  background: var(--fc-surface);
+  padding: 0.75rem 1rem;
+}
+
+.inbox-input {
+  min-height: 2.5rem;
+  max-height: 8rem;
+  width: 100%;
+  resize: none;
+  border: 1px solid var(--fc-line);
+  border-radius: 12px;
+  background: var(--fc-bg);
+  padding: 0.6rem 0.85rem;
+  color: var(--fc-ink);
+  font-size: 0.9rem;
+  font-weight: 500;
+  outline: none;
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.inbox-input:focus {
+  border-color: var(--fc-accent);
+  box-shadow: 0 0 0 3px rgba(95, 152, 112, 0.1);
+}
+
+.inbox-input::placeholder {
+  color: var(--fc-muted);
+  font-weight: 500;
+}
+
+/* ── Empty states ── */
+.inbox-empty {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 0.75rem;
+  min-height: 30rem;
+  padding: 2rem;
+  text-align: center;
+  color: var(--fc-muted);
+}
+
+.inbox-empty-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  margin: auto;
+  max-width: 24rem;
+  border: 1px solid var(--fc-line);
+  border-radius: 16px;
+  background: var(--fc-surface);
+  padding: 2.5rem 2rem;
+  text-align: center;
+  color: var(--fc-muted);
+}
+
+.inbox-empty-card svg {
+  color: var(--fc-accent, #5f9870);
+  opacity: 0.6;
+}
+
+.inbox-empty-card h2 {
+  color: var(--fc-ink);
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+
+.inbox-empty-card p {
+  font-weight: 600;
+  line-height: 1.55;
+  font-size: 0.88rem;
+}
+
+.inbox-empty h2 {
+  font-size: 1.3rem;
+  font-weight: 800;
+  color: var(--fc-ink);
+}
+
+.inbox-empty p {
+  max-width: 28rem;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+/* ── Mobile inbox ── */
+@media (max-width: 860px) {
+  .inbox-layout {
+    grid-template-columns: minmax(0, 1fr);
+    border-radius: 10px;
+    min-height: auto;
+  }
+
+  .inbox-list {
+    border-right: 0;
+    border-bottom: 1px solid var(--fc-line);
+  }
+
+  .inbox-list-scroll {
+    max-height: 14rem;
+    overflow-y: auto;
+  }
+
+  .inbox-thread {
+    min-height: 50vh;
+  }
+
+  .inbox-thread-head {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding: 0.75rem;
+  }
+
+  .inbox-thread-head .flex.items-center.gap-2 {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  .message-stack {
+    max-width: min(26rem, 85%);
+  }
+
+  .inbox-messages {
+    padding: 0.75rem 0.6rem;
+  }
+
+  .inbox-composer {
+    padding: 0.6rem 0.75rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .inbox-row {
+    padding: 0.7rem 0.75rem;
+  }
+
+  .message-bubble {
+    padding: 0.5rem 0.75rem;
+  }
+
+  .message-bubble p,
+  .message-body {
+    font-size: 0.88rem;
+  }
+
+  .inbox-thread-head .btn {
+    font-size: 0.72rem;
+    padding: 0.25rem 0.5rem;
+  }
+}

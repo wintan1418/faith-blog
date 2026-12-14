@@ -1,0 +1,132 @@
+/* ==========================================================================
+   ✦ HOME PAGE — DARK MODE POLISH
+   ========================================================================== */
+
+html.theme-dark .home-page {
+  color: var(--fc-ink) !important;
+  background:
+    radial-gradient(ellipse 70rem 32rem at 50% -10rem, rgba(60, 219, 157, 0.16), transparent 65%),
+    var(--fc-bg) !important;
+}
+
+html.theme-dark .home-hero {
+  background: transparent !important;
+  border-bottom: 1px solid var(--fc-line) !important;
+}
+
+html.theme-dark .home-kicker {
+  background: var(--fc-accent-soft) !important;
+  border: 1px solid rgba(60, 219, 157, 0.28) !important;
+  color: var(--fc-accent-2) !important;
+}
+
+html.theme-dark .home-title {
+  color: var(--fc-ink) !important;
+}
+
+html.theme-dark .home-lede {
+  color: var(--fc-soft) !important;
+}
+
+html.theme-dark .home-quick-list span {
+  background: rgba(255, 255, 255, 0.04) !important;
+  border: 1px solid var(--fc-line-strong) !important;
+  color: var(--fc-soft) !important;
+}
+
+html.theme-dark .home-summary {
+  background: var(--fc-surface) !important;
+  border: 1px solid var(--fc-line-strong) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    var(--sh-lg) !important;
+}
+
+html.theme-dark .home-summary-top {
+  color: var(--fc-accent-2) !important;
+}
+
+html.theme-dark .home-summary blockquote {
+  color: var(--fc-ink) !important;
+}
+
+html.theme-dark .home-summary > p {
+  color: var(--fc-muted) !important;
+}
+
+html.theme-dark .home-stats div {
+  background: rgba(255, 255, 255, 0.03) !important;
+  border: 1px solid var(--fc-line-strong) !important;
+}
+html.theme-dark .home-stats strong {
+  color: var(--fc-ink) !important;
+}
+html.theme-dark .home-stats span {
+  color: var(--fc-muted) !important;
+}
+
+html.theme-dark .home-section-head h2 {
+  color: var(--fc-ink) !important;
+}
+
+html.theme-dark .home-room-card,
+html.theme-dark .home-story-card {
+  background: var(--fc-surface) !important;
+  border: 1px solid var(--fc-line-strong) !important;
+  color: var(--fc-soft) !important;
+  box-shadow: var(--sh-md) !important;
+  transition: border-color 180ms ease, transform 180ms ease, box-shadow 180ms ease, background 180ms ease !important;
+}
+
+html.theme-dark .home-room-card:hover,
+html.theme-dark .home-story-card:hover {
+  background: var(--fc-surface-2) !important;
+  border-color: rgba(60, 219, 157, 0.34) !important;
+  box-shadow: 0 0 0 1px rgba(60, 219, 157, 0.14), 0 18px 40px rgba(0, 0, 0, 0.55) !important;
+  transform: translateY(-2px) !important;
+}
+
+html.theme-dark .home-room-card h3,
+html.theme-dark .home-story-card h3 {
+  color: var(--fc-ink) !important;
+}
+
+html.theme-dark .home-room-card p,
+html.theme-dark .home-story-card p {
+  color: var(--fc-muted) !important;
+}
+
+html.theme-dark .home-card-icon {
+  background: var(--fc-accent-soft) !important;
+  border: 1px solid rgba(60, 219, 157, 0.28) !important;
+  color: var(--fc-accent-2) !important;
+}
+
+html.theme-dark .home-card-meta,
+html.theme-dark .home-story-foot {
+  color: var(--fc-muted) !important;
+  border-top: 1px solid var(--fc-line) !important;
+}
+
+html.theme-dark .home-story-meta span {
+  background: var(--fc-accent-soft) !important;
+  color: var(--fc-accent-2) !important;
+}
+
+html.theme-dark .home-story-meta time {
+  color: var(--fc-muted) !important;
+}
+
+html.theme-dark .home-btn,
+html.theme-dark .home-link-btn {
+  background: var(--fc-surface) !important;
+  border: 1px solid var(--fc-line-strong) !important;
+  color: var(--fc-soft) !important;
+}
+
+html.theme-dark .home-btn:hover,
+html.theme-dark .home-link-btn:hover {
+  background: var(--fc-surface-2) !important;
+  border-color: rgba(60, 219, 157, 0.32) !important;
+  color: #ffffff !important;
+}

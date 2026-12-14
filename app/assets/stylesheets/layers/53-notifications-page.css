@@ -1,0 +1,96 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   ✦ NOTIFICATIONS PAGE — day-grouped, badged, fully tappable rows
+   ═══════════════════════════════════════════════════════════════════════ */
+
+.fc-notifpage {
+  width: min(680px, calc(100% - 1.5rem));
+  margin-inline: auto;
+  padding: 2rem 0 4rem;
+}
+
+.fc-notifpage-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.fc-notifpage-title {
+  font-family: "Fraunces", Georgia, serif;
+  font-size: clamp(2rem, 5vw, 2.75rem);
+  font-weight: 750;
+  color: var(--fc-ink);
+  margin-top: 0.4rem;
+}
+
+.fc-notifpage-sub {
+  margin-top: 0.3rem;
+  color: var(--fc-muted);
+  font-size: 0.92rem;
+  font-weight: 650;
+}
+
+.fc-notifpage-group { margin-bottom: 1.4rem; }
+
+.fc-notifpage-daylabel {
+  font-size: 0.72rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--fc-muted);
+  margin: 0 0.25rem 0.5rem;
+}
+
+.fc-notifpage-card {
+  background: var(--fc-surface);
+  border: 1px solid var(--fc-line);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+/* ── Pagination pills, site-wide (pagy renders nav.pagy-nav / .pagy) ──── */
+.pagy-nav, nav.pagy {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.35rem;
+}
+
+.pagy-nav a, .pagy-nav .page a, nav.pagy a {
+  display: inline-grid;
+  place-items: center;
+  min-width: 2.25rem;
+  height: 2.25rem;
+  padding: 0 0.6rem;
+  border-radius: 999px;
+  border: 1px solid var(--fc-line);
+  background: var(--fc-surface);
+  color: var(--fc-soft);
+  font-size: 0.85rem;
+  font-weight: 800;
+  transition: border-color 140ms ease, background 140ms ease, color 140ms ease, transform 120ms ease;
+}
+
+.pagy-nav a:hover, nav.pagy a:hover {
+  border-color: color-mix(in srgb, var(--fc-accent) 45%, var(--fc-line));
+  color: var(--fc-ink);
+  transform: translateY(-1px);
+}
+
+.pagy-nav .page.active, .pagy-nav a.current, nav.pagy a.current,
+.pagy-nav .current {
+  display: inline-grid;
+  place-items: center;
+  min-width: 2.25rem;
+  height: 2.25rem;
+  padding: 0 0.6rem;
+  border-radius: 999px;
+  border: 0;
+  background: linear-gradient(120deg, var(--fc-accent), var(--fc-accent-2, var(--fc-accent)));
+  color: #06231a;
+  font-size: 0.85rem;
+  font-weight: 900;
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--fc-accent) 40%, transparent);
+}

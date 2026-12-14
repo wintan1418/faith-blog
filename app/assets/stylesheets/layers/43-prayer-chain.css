@@ -1,0 +1,48 @@
+/* ============================================================
+   ✦ PRAYER CHAIN — chip + button + answered breath glow
+   ============================================================ */
+
+.fc-prayer-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 9px;
+  height: 22px;
+  border-radius: 999px;
+  background: rgba(167, 139, 250, 0.14);
+  border: 1px solid rgba(167, 139, 250, 0.34);
+  color: #a78bfa;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  line-height: 1;
+}
+.fc-prayer-chip.is-answered {
+  background: rgba(212, 168, 90, 0.14);
+  border-color: rgba(212, 168, 90, 0.40);
+  color: #d4a85a;
+}
+
+.fc-breath.is-prayer {
+  border-left: 3px solid rgba(167, 139, 250, 0.55);
+}
+.fc-breath.is-answered {
+  background: linear-gradient(180deg, rgba(212, 168, 90, 0.06), transparent 60%), var(--fc-surface);
+  border-color: rgba(212, 168, 90, 0.32);
+  box-shadow: 0 0 0 1px rgba(212, 168, 90, 0.10);
+}
+
+.fc-breath-action.is-prayer-action {
+  color: #a78bfa !important;
+  font-weight: 800;
+}
+.fc-breath-action.is-prayer-action:hover {
+  background: rgba(167, 139, 250, 0.10) !important;
+  color: #c4b5fd !important;
+}
+.fc-breath-action.is-prayer-action.is-joined {
+  background: rgba(167, 139, 250, 0.14) !important;
+  color: #c4b5fd !important;
+}

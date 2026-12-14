@@ -1,0 +1,409 @@
+/* ==========================================
+   🌿 FAITH COMMUNITY THEME - GARDEN EDITION
+   Psalm 133: "Like precious oil... like the dew of Hermon"
+   Palette: Emerald, Sage, Earth, Teal
+   ========================================== */
+
+/* ==========================================
+   BASE STYLES
+   ========================================== */
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* ==========================================
+   CLOUD MYSTIC REDESIGN OVERRIDES
+   ========================================== */
+
+:root {
+  --mystic-bg: #f4f8fb;
+  --mystic-bg-2: #edf3f7;
+  --mystic-surface: #ffffff;
+  --mystic-surface-soft: rgba(255, 255, 255, 0.78);
+  --mystic-ink: #17212d;
+  --mystic-heading: #122638;
+  --mystic-muted: #657587;
+  --mystic-line: rgba(95, 121, 144, 0.2);
+  --mystic-primary: #3f7f92;
+  --mystic-primary-dark: #245a69;
+  --mystic-violet: #7868a8;
+  --mystic-violet-soft: #ece9f7;
+  --mystic-gold: #b8874c;
+  --mystic-rose: #b66b84;
+  --mystic-shadow: 0 18px 45px rgba(38, 67, 91, 0.11);
+  --mystic-shadow-sm: 0 8px 22px rgba(38, 67, 91, 0.08);
+}
+
+html {
+  background: var(--mystic-bg);
+}
+
+body {
+  color: var(--mystic-ink) !important;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,0.62) 0%, rgba(244,248,251,0.92) 34%, rgba(237,243,247,1) 100%),
+    linear-gradient(135deg, rgba(120,104,168,0.12), rgba(63,127,146,0.1) 42%, rgba(184,135,76,0.08));
+  background-attachment: fixed;
+}
+
+html.dark body {
+  color: #e6eef5 !important;
+  background:
+    linear-gradient(180deg, rgba(13,21,31,0.96), rgba(20,31,43,0.98)),
+    linear-gradient(135deg, rgba(120,104,168,0.2), rgba(63,127,146,0.14));
+}
+
+h1, h2, h3, h4, h5, h6 {
+  color: var(--mystic-heading) !important;
+  letter-spacing: 0;
+}
+
+html.dark h1,
+html.dark h2,
+html.dark h3,
+html.dark h4,
+html.dark h5,
+html.dark h6 {
+  color: #f5f8fb !important;
+}
+
+.bg-faith-green { background-color: var(--mystic-primary) !important; }
+.text-faith-green { color: var(--mystic-primary) !important; }
+.border-faith-green { border-color: var(--mystic-primary) !important; }
+.bg-faith-dark { background-color: var(--mystic-heading) !important; }
+.text-faith-dark { color: var(--mystic-heading) !important; }
+.bg-faith-muted { background-color: var(--mystic-muted) !important; }
+.text-faith-muted { color: var(--mystic-muted) !important; }
+.bg-faith-bg { background-color: var(--mystic-bg) !important; }
+.text-faith-bg { color: var(--mystic-bg) !important; }
+.bg-faith-accent { background-color: var(--mystic-gold) !important; }
+.text-faith-accent { color: var(--mystic-gold) !important; }
+
+.mystic-shell {
+  min-height: calc(100vh - 4rem);
+  background:
+    linear-gradient(180deg, rgba(255,255,255,0.42), rgba(244,248,251,0.88)),
+    repeating-linear-gradient(112deg, rgba(255,255,255,0.36) 0 1px, transparent 1px 92px);
+}
+
+.mystic-container {
+  width: min(1180px, calc(100% - 2rem));
+  margin-inline: auto;
+}
+
+.mystic-panel,
+.card,
+.card-hover {
+  background: var(--mystic-surface-soft) !important;
+  border: 1px solid var(--mystic-line) !important;
+  border-radius: 1.25rem !important;
+  box-shadow: var(--mystic-shadow-sm) !important;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.mystic-panel-strong {
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid var(--mystic-line);
+  border-radius: 1.35rem;
+  box-shadow: var(--mystic-shadow);
+}
+
+.mystic-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: fit-content;
+  padding: 0.4rem 0.75rem;
+  border-radius: 999px;
+  border: 1px solid rgba(63, 127, 146, 0.2);
+  background: rgba(255, 255, 255, 0.7);
+  color: var(--mystic-primary-dark);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.mystic-title {
+  font-family: "Fraunces", Georgia, serif;
+  color: var(--mystic-heading);
+  line-height: 1.02;
+  letter-spacing: 0;
+}
+
+.mystic-copy {
+  color: var(--mystic-muted);
+  line-height: 1.75;
+}
+
+.mystic-nav {
+  background: rgba(246, 250, 252, 0.84) !important;
+  border-bottom: 1px solid var(--mystic-line) !important;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.mystic-nav-link {
+  color: var(--mystic-muted);
+  border-radius: 999px;
+  padding: 0.55rem 0.8rem;
+  font-size: 0.92rem;
+  font-weight: 700;
+  transition: all 0.18s ease;
+}
+
+.mystic-nav-link:hover,
+.mystic-nav-link.is-active {
+  color: var(--mystic-primary-dark);
+  background: rgba(63, 127, 146, 0.1);
+}
+
+.btn,
+.btn-primary,
+.btn-secondary,
+.btn-ghost {
+  border-radius: 999px !important;
+}
+
+.btn-primary,
+.gradient-faith {
+  color: white !important;
+  background: linear-gradient(135deg, var(--mystic-primary-dark), var(--mystic-primary) 58%, var(--mystic-violet)) !important;
+  border: 1px solid rgba(255, 255, 255, 0.24) !important;
+  box-shadow: 0 12px 24px rgba(36, 90, 105, 0.2) !important;
+}
+
+.btn-primary:hover {
+  filter: brightness(1.04);
+  transform: translateY(-1px);
+}
+
+.btn-secondary {
+  background: rgba(255,255,255,0.74) !important;
+  border: 1px solid var(--mystic-line) !important;
+  color: var(--mystic-heading) !important;
+}
+
+.btn-secondary:hover,
+.btn-ghost:hover {
+  background: rgba(63, 127, 146, 0.1) !important;
+  color: var(--mystic-primary-dark) !important;
+}
+
+.input {
+  color: var(--mystic-ink) !important;
+  background: rgba(255, 255, 255, 0.82) !important;
+  border: 1px solid rgba(95, 121, 144, 0.28) !important;
+  border-radius: 0.95rem !important;
+}
+
+.input:focus {
+  border-color: rgba(63, 127, 146, 0.62) !important;
+  box-shadow: 0 0 0 4px rgba(63, 127, 146, 0.14) !important;
+}
+
+.label {
+  color: var(--mystic-heading) !important;
+}
+
+.mystic-badge,
+.badge,
+.badge-primary,
+.tag-badge,
+.room-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border-radius: 999px !important;
+  border: 1px solid rgba(63, 127, 146, 0.18) !important;
+  background: rgba(255,255,255,0.7) !important;
+  color: var(--mystic-primary-dark) !important;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.mystic-card-link {
+  display: block;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.mystic-card-link:hover {
+  transform: translateY(-2px);
+}
+
+.mystic-stat {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--mystic-muted);
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+
+.mystic-avatar {
+  border-radius: 999px;
+  border: 2px solid rgba(255,255,255,0.86);
+  box-shadow: 0 6px 16px rgba(38,67,91,0.14);
+}
+
+.mystic-avatar-fallback {
+  background: linear-gradient(135deg, var(--mystic-primary), var(--mystic-violet));
+  color: white;
+}
+
+.mystic-hero {
+  position: relative;
+  overflow: hidden;
+  border-bottom: 1px solid var(--mystic-line);
+}
+
+.mystic-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(118deg, rgba(255,255,255,0.72), rgba(255,255,255,0.18) 42%, rgba(120,104,168,0.08)),
+    repeating-linear-gradient(170deg, rgba(63,127,146,0.08) 0 1px, transparent 1px 68px);
+}
+
+.mystic-hero > * {
+  position: relative;
+}
+
+.mystic-action {
+  color: var(--mystic-muted);
+  transition: all 0.16s ease;
+}
+
+.mystic-action:hover {
+  color: var(--mystic-primary-dark);
+  background: rgba(63, 127, 146, 0.09);
+}
+
+.prose-faith {
+  color: #2e3b48 !important;
+}
+
+.prose-faith a {
+  color: var(--mystic-primary-dark) !important;
+}
+
+.prose-faith blockquote {
+  background: rgba(236, 233, 247, 0.62) !important;
+  border-left-color: var(--mystic-violet) !important;
+  color: #425060 !important;
+}
+
+footer.mystic-footer {
+  background: linear-gradient(135deg, #132333, #203444 56%, #2a4050) !important;
+  border-top: 1px solid rgba(255,255,255,0.12) !important;
+}
+
+html.dark .mystic-panel,
+html.dark .card,
+html.dark .card-hover,
+html.dark .mystic-panel-strong {
+  background: rgba(23, 33, 45, 0.82) !important;
+  border-color: rgba(179, 201, 217, 0.16) !important;
+}
+
+html.dark .mystic-copy,
+html.dark .text-faith-muted {
+  color: #aebdcc !important;
+}
+
+html.dark .mystic-nav {
+  background: rgba(17, 27, 39, 0.88) !important;
+}
+
+html.dark .input {
+  background: rgba(19, 30, 43, 0.85) !important;
+  color: #eef5fb !important;
+  border-color: rgba(179, 201, 217, 0.2) !important;
+}
+
+/* ==========================================
+   FIGMA PALETTE UTILITIES
+   ========================================== */
+.bg-faith-green {
+  background-color: #5a7c5a;
+}
+
+.text-faith-green {
+  color: #5a7c5a;
+}
+
+.border-faith-green {
+  border-color: #5a7c5a;
+}
+
+.bg-faith-dark {
+  background-color: #2d3e2d;
+}
+
+.text-faith-dark {
+  color: #2d3e2d;
+}
+
+.bg-faith-muted {
+  background-color: #6b7c6b;
+}
+
+.text-faith-muted {
+  color: #6b7c6b;
+}
+
+.bg-faith-bg {
+  background-color: #fdfbf7;
+}
+
+.text-faith-bg {
+  color: #fdfbf7;
+}
+
+.bg-faith-accent {
+  background-color: #d4a574;
+}
+
+.text-faith-accent {
+  color: #d4a574;
+}
+
+body {
+  font-family: "Sora", system-ui, sans-serif;
+  color: #2d3e2d;
+  /* Faith Dark */
+  background-color: #fdfbf7;
+  /* Faith BG */
+}
+
+/* Dark mode body */
+html.dark body {
+  background-color: #0f1f18;
+  /* Deep forest dark */
+  color: #e2e8f0;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: "Fraunces", Georgia, serif;
+  color: #1a4d3e;
+  /* Deep forest green */
+}
+
+html.dark h1,
+html.dark h2,
+html.dark h3,
+html.dark h4,
+html.dark h5,
+html.dark h6 {
+  color: #ecfdf5;
+  /* Mint cream */
+}
