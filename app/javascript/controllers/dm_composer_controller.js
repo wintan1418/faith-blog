@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
+import { restoreTypingScroll } from "../caret_in_view"
 
 // Two responsibilities for the DM composer:
 //   1. Show inline previews for any images the user attached.
@@ -60,11 +61,15 @@ export default class extends Controller {
     const el = this.bodyInputTarget
     const max = parseFloat(getComputedStyle(el).maxHeight) || 180
 
+    const scrolled = el.scrollTop
     el.style.height = "auto"
     const needed = el.scrollHeight
     const next = Math.min(needed, max)
     el.style.height = `${next}px`
     el.style.overflowY = needed > max ? "auto" : "hidden"
+    // Measuring resets the box to its top; past its tallest size that hid
+    // every new word. Put it back on the line being typed.
+    if (needed > max) restoreTypingScroll(el, scrolled)
 
     const grown = next > (parseFloat(getComputedStyle(el).minHeight) || 0) + 24
     el.closest(".inbox-composer-pill")?.classList.toggle("is-tall", grown)

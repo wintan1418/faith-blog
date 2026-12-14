@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
+import { restoreTypingScroll } from "../caret_in_view"
 
 // The community post editor: formatting buttons that wrap the selection, a box
 // that grows with the text, a live character count, Ctrl/Cmd + Enter to post,
@@ -15,8 +16,11 @@ export default class extends Controller {
 
   changed() {
     const el = this.inputTarget
+    const scrolled = el.scrollTop
     el.style.height = "auto"
-    el.style.height = Math.min(el.scrollHeight + 2, 420) + "px"
+    const needed = el.scrollHeight + 2
+    el.style.height = Math.min(needed, 420) + "px"
+    if (needed > 420) restoreTypingScroll(el, scrolled)
     const left = el.maxLength - el.value.length
     if (this.hasCountTarget) {
       this.countTarget.textContent = el.value.length > el.maxLength * 0.8 ? left + " left" : ""

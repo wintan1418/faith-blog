@@ -1412,3 +1412,16 @@ html body .eg-post .fc-breath-stats-meta { display: inline-flex; align-items: ce
 @media (prefers-reduced-motion: reduce) {
   html .eg-menu.fc-dropdown-menu { animation: none; }
 }
+
+/* Phones: a comment box stops growing at about a third of the screen and
+   scrolls inside itself, so the line being typed stays above the keyboard
+   instead of sliding under it. */
+@media (max-width: 760px) {
+  .composer-input.trix-content,
+  trix-editor.composer-input {
+    max-height: 34vh !important;
+    max-height: 34dvh !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+}
