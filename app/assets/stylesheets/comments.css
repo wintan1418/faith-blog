@@ -204,3 +204,16 @@
 /* The reply avatar is a link to the profile now; keep it the same fixed size. */
 .fc-inline-comment-avatar { flex: none; display: block; border-radius: 999px; }
 .fc-inline-comment-avatar:focus-visible { outline: 2px solid var(--fc-accent); outline-offset: 2px; }
+
+/* Phones: a comment box stops growing at about a third of the screen and
+   scrolls inside itself, so the line being typed stays above the keyboard
+   instead of sliding under it. */
+@media (max-width: 760px) {
+  .composer-input.trix-content,
+  trix-editor.composer-input {
+    max-height: 34vh !important;
+    max-height: 34dvh !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+}

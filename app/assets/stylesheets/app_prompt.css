@@ -1,0 +1,116 @@
+/* "Get the app" prompt (shared/_app_prompt, app_prompt_controller.js).
+   A card that slides up from the bottom of a phone, or sits in the bottom
+   right corner on a computer. Always dark, whatever the page's theme. */
+
+/* ── The card ───────────────────────────────────────────────────────── */
+.gta {
+  position: fixed;
+  z-index: 70;
+  left: 12px;
+  right: 12px;
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 10px 12px;
+  padding: 16px 16px 14px;
+  border: 1px solid rgba(60, 219, 157, 0.28);
+  border-radius: 20px;
+  background: #0b2a20;
+  color: #f5f1e6;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.38);
+  opacity: 0;
+  transform: translateY(calc(100% + 40px));
+  transition: transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.25s ease;
+}
+.gta[hidden] { display: none; }
+.gta.is-in { opacity: 1; transform: none; }
+
+/* On the mobile website it sits above the bottom bar. */
+body:not(.hotwire-native):has(.fc-bottom-nav) .gta {
+  bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+}
+
+/* ── Brand mark and words ───────────────────────────────────────────── */
+.gta-mark {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 13px;
+  background: #3cdb9d;
+  color: #07120d;
+}
+.gta-mark-svg { width: 26px; height: 26px; }
+
+.gta-text { min-width: 0; padding-right: 26px; }
+/* The card is dark on every theme, but the light theme sets the colour of
+   every <p> with !important (html.theme-light p), so these two must answer
+   in kind to stay readable. */
+.gta .gta-title {
+  margin: 0;
+  font-size: 1.02rem;
+  font-weight: 800;
+  line-height: 1.25;
+  color: #fffdf7 !important;
+}
+.gta .gta-sub {
+  margin: 3px 0 0;
+  font-size: 0.86rem;
+  line-height: 1.4;
+  color: rgba(245, 241, 230, 0.82) !important;
+}
+
+/* ── Store buttons ──────────────────────────────────────────────────── */
+.gta-stores {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.gta-store { display: inline-flex; border-radius: 9px; }
+.gta-store[hidden] { display: none; }
+.gta-store img { display: block; width: auto; height: 46px; }
+
+/* ── Not now, and close ─────────────────────────────────────────────── */
+.gta .gta-later {
+  grid-column: 1 / -1;
+  justify-self: start;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: rgba(245, 241, 230, 0.72);
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.gta .gta-later:hover { color: #fffdf7; }
+
+.gta-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+  color: #f5f1e6;
+  cursor: pointer;
+}
+
+.gta-store:focus-visible,
+.gta-later:focus-visible,
+.gta-close:focus-visible { outline: 2px solid #3cdb9d; outline-offset: 2px; }
+
+/* ── Computers: a card in the corner ────────────────────────────────── */
+@media (min-width: 761px) {
+  .gta { left: auto; right: 24px; bottom: 24px; width: 380px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gta { transform: none; transition: opacity 0.2s ease; }
+}
