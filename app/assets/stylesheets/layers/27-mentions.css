@@ -1,0 +1,48 @@
+/* ============================================================
+   ✦ MENTIONS — @everyone / @all broadcast pills + dropdown rows
+   ============================================================ */
+
+.mention-broadcast {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--fc-accent-soft);
+  border: 1px solid rgba(60, 219, 157, 0.32);
+  color: var(--fc-accent-2);
+  font-weight: 800;
+  font-size: 0.92em;
+  letter-spacing: -0.005em;
+}
+.mention-broadcast-platform {
+  background: rgba(212, 168, 90, 0.14);
+  border-color: rgba(212, 168, 90, 0.36);
+  color: #d4a85a;
+}
+
+.mention-option-broadcast {
+  border-bottom: 1px dashed var(--fc-line);
+  padding-bottom: 0.55rem !important;
+  margin-bottom: 0.25rem;
+}
+.mention-broadcast-icon {
+  width: 1.85rem;
+  height: 1.85rem;
+  flex: none;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  background: var(--fc-accent);
+  color: #042f1d;
+  font-weight: 900;
+  font-size: 0.92rem;
+}
+.mention-broadcast-icon.is-platform {
+  background: linear-gradient(135deg, #d4a85a, #c08e3a);
+  color: #1a1300;
+}
+
+/* Tribute dropdown lifted above modal chrome when mounted inside a dialog. */
+dialog .tribute-container {
+  z-index: 10000 !important;
+}

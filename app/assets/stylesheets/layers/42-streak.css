@@ -1,0 +1,15 @@
+/* ============================================================
+   ✦ STREAK — gradient chip on profile
+   ============================================================ */
+
+.profile-stat-streak span {
+  background: linear-gradient(135deg, #f59e0b, #ef4444);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-weight: 900;
+}
+.profile-stat-streak small {
+  color: #f59e0b;
+  font-weight: 800;
+}

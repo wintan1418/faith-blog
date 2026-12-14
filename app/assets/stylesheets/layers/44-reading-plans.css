@@ -1,0 +1,351 @@
+/* ============================================================
+   ✦ READING PLANS — index + show + sidebar card
+   ============================================================ */
+
+.fc-plan-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.fc-plan-card {
+  background: var(--fc-surface);
+  border: 1px solid var(--fc-line);
+  border-radius: 14px;
+  padding: 18px 20px;
+}
+.fc-plan-card.is-active {
+  border-color: rgba(60, 219, 157, 0.38);
+  background: linear-gradient(160deg, var(--fc-accent-soft), transparent 50%), var(--fc-surface);
+}
+
+.fc-plan-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+.fc-plan-head h2 {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 900;
+  color: var(--fc-ink);
+}
+.fc-plan-length {
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--fc-accent-2);
+}
+
+.fc-plan-desc {
+  margin: 0 0 12px;
+  font-size: 0.9rem;
+  color: var(--fc-soft);
+  line-height: 1.5;
+}
+
+.fc-plan-progress {
+  width: 100%;
+  height: 6px;
+  background: var(--fc-surface-2);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-top: 8px;
+}
+.fc-plan-progress-bar {
+  height: 100%;
+  background: linear-gradient(90deg, var(--fc-accent), var(--fc-accent-2));
+  transition: width 280ms ease;
+}
+
+.fc-plan-status {
+  margin: 8px 0 0;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--fc-muted);
+}
+.fc-plan-status.is-done { color: #d4a85a; }
+
+.fc-plan-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+.fc-plan-actions form.inline { margin: 0; }
+
+.fc-plan-today {
+  background: linear-gradient(160deg, var(--fc-accent-soft), transparent 70%), var(--fc-surface);
+  border: 1px solid rgba(60, 219, 157, 0.28);
+  border-radius: 16px;
+  padding: 22px 24px;
+}
+.fc-plan-today.is-done {
+  background: linear-gradient(160deg, rgba(212, 168, 90, 0.10), transparent 70%), var(--fc-surface);
+  border-color: rgba(212, 168, 90, 0.32);
+}
+.fc-plan-today-kicker {
+  font-size: 0.7rem;
+  font-weight: 900;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--fc-accent-2);
+  margin: 0 0 6px;
+}
+.fc-plan-today-ref {
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--fc-ink);
+  margin: 0;
+}
+
+.fc-plan-day-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.fc-plan-day {
+  display: grid;
+  grid-template-columns: 64px 1fr auto;
+  gap: 10px;
+  align-items: center;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--fc-surface);
+  border: 1px solid var(--fc-line);
+  font-size: 0.88rem;
+}
+.fc-plan-day.is-done {
+  background: var(--fc-accent-soft);
+  border-color: rgba(60, 219, 157, 0.28);
+}
+.fc-plan-day-num {
+  font-size: 0.7rem;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--fc-muted);
+}
+.fc-plan-day.is-done .fc-plan-day-num { color: var(--fc-accent-2); }
+.fc-plan-day-ref { color: var(--fc-soft); font-weight: 700; }
+.fc-plan-day-check { color: var(--fc-accent); font-weight: 900; }
+
+/* Sidebar card */
+.fc-plan-side .fc-plan-side-kicker {
+  font-size: 0.72rem;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--fc-accent-2);
+  margin: 0 0 4px;
+}
+.fc-plan-side .fc-plan-side-day {
+  font-size: 0.78rem;
+  color: var(--fc-muted);
+  font-weight: 700;
+  margin: 0 0 4px;
+}
+.fc-plan-side .fc-plan-side-ref {
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 1.05rem;
+  color: var(--fc-ink);
+  margin: 0 0 6px;
+}
+.fc-plan-side .fc-btn { width: 100%; justify-content: center; }
+.fc-plan-side form.inline { width: 100%; margin: 0; }
+
+/* Composer assistants — gentleness check + scripture suggestions */
+.fc-composer-asst-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  padding: 6px 10px;
+  border-radius: 9px;
+  border: 1.5px solid color-mix(in oklch, var(--fc-accent) 32%, transparent);
+  background: color-mix(in oklch, var(--fc-accent) 8%, var(--fc-card));
+  color: var(--fc-soft);
+  cursor: pointer;
+  transition: background 120ms ease, transform 120ms ease, color 120ms ease;
+}
+.fc-composer-asst-btn:hover {
+  background: color-mix(in oklch, var(--fc-accent) 16%, var(--fc-card));
+  color: var(--fc-ink);
+  transform: translateY(-1px);
+}
+.fc-composer-asst-btn:disabled { opacity: 0.55; cursor: progress; transform: none; }
+
+.fc-composer-asst-toggle.is-on {
+  background: var(--fc-accent);
+  border-color: var(--fc-accent);
+  color: var(--fc-bg);
+}
+.fc-composer-asst-toggle.is-on:hover {
+  filter: brightness(1.06);
+  color: var(--fc-bg);
+}
+.fc-composer-asst-toggle.is-busy {
+  position: relative;
+  overflow: hidden;
+}
+.fc-composer-asst-toggle.is-busy::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.25), transparent);
+  animation: fc-asst-shimmer 1100ms linear infinite;
+}
+@keyframes fc-asst-shimmer {
+  from { transform: translateX(-100%); }
+  to   { transform: translateX(100%); }
+}
+
+.fc-asst-panel {
+  margin-top: 10px;
+  border: 1.5px solid var(--fc-line);
+  border-radius: 14px;
+  padding: 12px 14px;
+  background: color-mix(in oklch, var(--fc-accent) 5%, var(--fc-card));
+}
+.fc-asst-result { display: flex; flex-direction: column; gap: 6px; }
+.fc-asst-headline {
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  font-size: 0.92rem;
+  color: var(--fc-ink);
+  margin: 0;
+}
+.fc-asst-line { margin: 0; color: var(--fc-soft); font-size: 0.86rem; line-height: 1.45; }
+.fc-asst-nudge {
+  margin: 4px 0 0;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: color-mix(in oklch, var(--fc-accent-2) 80%, var(--fc-ink));
+}
+.fc-asst-suggest {
+  margin-top: 6px;
+  background: color-mix(in oklch, var(--fc-accent) 8%, var(--fc-card));
+  border-left: 3px solid var(--fc-accent);
+  border-radius: 8px;
+  padding: 8px 12px;
+}
+.fc-asst-suggest span {
+  font-size: 0.7rem;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--fc-muted);
+  display: block;
+  margin-bottom: 4px;
+}
+.fc-asst-suggest blockquote {
+  margin: 0;
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 0.96rem;
+  color: var(--fc-ink);
+  line-height: 1.5;
+}
+.fc-asst-result.is-gentle  .fc-asst-headline { color: var(--fc-accent-2); }
+.fc-asst-result.is-firm    .fc-asst-headline { color: var(--fc-soft); }
+.fc-asst-result.is-harsh   .fc-asst-headline { color: #b45309; }
+.fc-asst-result.is-error   .fc-asst-headline { color: #b91c1c; }
+.fc-asst-result.is-error   .fc-asst-line     { color: #991b1b; }
+
+.fc-asst-verses {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.fc-asst-verse {
+  padding: 0.65rem 0.8rem;
+  background: var(--fc-surface-2);
+  border: 1px solid var(--fc-line);
+  border-left: 3px solid var(--fc-accent);
+  border-radius: 8px;
+}
+
+.fc-asst-verse-head {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin-bottom: 0.35rem;
+}
+
+.fc-asst-verse-ref {
+  font-family: 'Fraunces', Georgia, serif;
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--fc-accent-2);
+}
+
+.fc-asst-verse-trans {
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--fc-muted);
+}
+
+.fc-asst-verse-text {
+  margin: 0 0 0.35rem;
+  padding: 0;
+  border: 0;
+  font-family: 'Fraunces', Georgia, serif;
+  font-style: italic;
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: var(--fc-ink);
+}
+
+.fc-asst-verse-reason {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--fc-muted);
+  line-height: 1.45;
+}
+
+/* Untitled breath body sits a touch larger so it carries the card alone */
+.fc-breath-copy.is-untitled {
+  font-size: 1.02rem;
+  line-height: 1.55;
+  color: var(--fc-ink);
+}
+
+/* Inline "…more" button — sits below the clamped breath copy and removes
+   the clamp on click via the expand-text Stimulus controller. */
+.fc-breath-readmore {
+  display: inline-block;
+  margin-top: 0.25rem;
+  padding: 0;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+  color: var(--fc-accent);
+}
+.fc-breath-readmore:hover { text-decoration: underline; }
+
+/* The base .fc-breath-copy rule already clamps to 3 lines via -webkit-box.
+   Clicking "…more" adds .is-expanded to fully reveal the content in place. */
+.fc-breath-copy.is-expanded {
+  display: block;
+  -webkit-line-clamp: unset;
+  line-clamp: unset;
+  overflow: visible;
+}

@@ -1,0 +1,199 @@
+/* ==========================================
+   RESPONSIVE UTILITIES
+   ========================================== */
+
+@media (max-width: 640px) {
+  .btn {
+    padding: 0.5rem 1rem;
+    font-size: 0.8125rem;
+  }
+
+  .btn-lg {
+    padding: 0.625rem 1.25rem;
+    font-size: 0.9375rem;
+  }
+
+  .icon-box {
+    width: 3rem;
+    height: 3rem;
+    font-size: 1.25rem;
+  }
+
+  .icon-box-lg {
+    width: 3.5rem;
+    height: 3.5rem;
+    font-size: 1.5rem;
+  }
+
+  .room-card {
+    padding: 1.25rem;
+  }
+
+  .brethren-card {
+    padding: 1.25rem;
+  }
+}
+
+/* ==========================================
+   EMOJI PICKER STYLES
+   ========================================== */
+
+emoji-picker {
+  --emoji-size: 1.5rem;
+  --num-columns: 8;
+  --category-emoji-size: 1.25rem;
+  --border-radius: 0.5rem;
+}
+
+html.dark emoji-picker {
+  --background: #1f2937;
+  --border-color: #374151;
+  --category-button-active-background: rgba(245, 158, 11, 0.2);
+  --category-button-active-color: #fbbf24;
+  --category-button-hover-background: rgba(245, 158, 11, 0.1);
+  --emoji-hover-background: rgba(245, 158, 11, 0.15);
+  --input-background: #374151;
+  --input-border-color: #4b5563;
+  --input-focus-border-color: #f59e0b;
+  --input-text-color: #e5e7eb;
+  --text-color: #e5e7eb;
+  --text-secondary: #9ca3af;
+}
+
+/* Final placement overrides older theme declarations above. */
+body {
+  color: var(--mystic-ink) !important;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,0.62) 0%, rgba(244,248,251,0.92) 34%, rgba(237,243,247,1) 100%),
+    linear-gradient(135deg, rgba(120,104,168,0.12), rgba(63,127,146,0.1) 42%, rgba(184,135,76,0.08)) !important;
+  background-attachment: fixed !important;
+}
+
+html.dark body {
+  color: #e6eef5 !important;
+  background:
+    linear-gradient(180deg, rgba(13,21,31,0.96), rgba(20,31,43,0.98)),
+    linear-gradient(135deg, rgba(120,104,168,0.2), rgba(63,127,146,0.14)) !important;
+}
+
+.theme-toggle {
+  background: rgba(255,255,255,0.74) !important;
+  border-color: var(--mystic-line) !important;
+  color: var(--mystic-muted) !important;
+}
+
+.theme-toggle:hover {
+  background: rgba(63,127,146,0.1) !important;
+  color: var(--mystic-primary-dark) !important;
+}
+
+/* Tight product pass: less pill-heavy, denser rhythm, closer to the prototype. */
+:root {
+  --mystic-radius: 0.75rem;
+  --mystic-radius-sm: 0.5rem;
+}
+
+.mystic-container {
+  width: min(1080px, calc(100% - 2rem)) !important;
+}
+
+.mystic-nav .mystic-container {
+  width: min(1120px, calc(100% - 1.5rem)) !important;
+}
+
+.mystic-nav {
+  min-height: 3.5rem;
+}
+
+.mystic-panel,
+.card,
+.card-hover,
+.mystic-panel-strong,
+.room-card {
+  border-radius: var(--mystic-radius) !important;
+  box-shadow: 0 8px 24px rgba(38, 67, 91, 0.075) !important;
+}
+
+.btn,
+.btn-primary,
+.btn-secondary,
+.btn-ghost,
+.btn-success,
+.btn-danger {
+  min-height: 2.25rem;
+  border-radius: var(--mystic-radius-sm) !important;
+  padding: 0.5rem 0.875rem !important;
+  font-size: 0.84rem !important;
+  font-weight: 750 !important;
+  letter-spacing: 0 !important;
+}
+
+.btn-lg {
+  min-height: 2.75rem;
+  padding: 0.65rem 1rem !important;
+  font-size: 0.92rem !important;
+}
+
+.btn-sm {
+  min-height: 2rem;
+  padding: 0.35rem 0.65rem !important;
+  font-size: 0.78rem !important;
+}
+
+.mystic-nav-link {
+  border-radius: var(--mystic-radius-sm) !important;
+  padding: 0.45rem 0.65rem !important;
+}
+
+.mystic-kicker,
+.mystic-badge,
+.badge,
+.badge-primary,
+.tag-badge,
+.room-badge {
+  border-radius: var(--mystic-radius-sm) !important;
+}
+
+.input {
+  border-radius: var(--mystic-radius-sm) !important;
+}
+
+.mystic-avatar,
+.mystic-avatar-fallback {
+  border-radius: 999px !important;
+}
+
+.mystic-title {
+  line-height: 1.08 !important;
+}
+
+.mystic-copy {
+  line-height: 1.6 !important;
+}
+
+.feed-layout {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr) 260px;
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.feed-main {
+  max-width: 620px;
+  margin-inline: auto;
+  width: 100%;
+}
+
+.post-card-tight {
+  padding: 1.25rem !important;
+}
+
+@media (max-width: 1024px) {
+  .feed-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .feed-main {
+    max-width: 720px;
+  }
+}

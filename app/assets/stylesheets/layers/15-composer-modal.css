@@ -1,0 +1,941 @@
+/* ============================================================
+   ✦ COMPOSER MODAL — Twitter-style post composer
+   Final pass: source-order wins.
+   ============================================================ */
+
+.fc-composer-dialog {
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  background: transparent;
+  max-width: 600px;
+  width: calc(100% - 2rem);
+  margin: auto;
+  color: var(--fc-ink);
+}
+
+.fc-composer-dialog::backdrop {
+  background: rgba(8, 14, 12, 0.62);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.fc-composer-panel {
+  background: var(--fc-surface);
+  border: 1px solid var(--fc-line-strong);
+  border-radius: 16px;
+  box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.55);
+  overflow: hidden;
+}
+
+.fc-composer-panel-page {
+  padding: 0;
+  overflow: hidden;
+}
+
+.fc-composer-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.85rem 1rem 0.85rem 1.25rem;
+  border-bottom: 1px solid var(--fc-line);
+  background: var(--fc-surface);
+}
+
+.fc-composer-bar-title {
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: var(--fc-ink);
+  letter-spacing: -0.005em;
+}
+
+.fc-composer-form {
+  padding: 1.1rem 1.25rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.fc-composer-errors {
+  background: rgba(220, 38, 38, 0.08);
+  border: 1px solid rgba(220, 38, 38, 0.30);
+  color: #b91c1c;
+  border-radius: 10px;
+  padding: 0.7rem 0.85rem;
+  font-size: 0.85rem;
+}
+.fc-composer-errors ul {
+  margin: 0.4rem 0 0 1.1rem;
+  list-style: disc;
+}
+html.theme-dark .fc-composer-errors {
+  background: rgba(248, 113, 113, 0.10);
+  border-color: rgba(248, 113, 113, 0.32);
+  color: #fca5a5;
+}
+
+.fc-composer-head {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+.fc-composer-author {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+}
+
+.fc-composer-name {
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: var(--fc-ink);
+}
+
+.fc-composer-handle {
+  font-size: 0.75rem;
+  color: var(--fc-muted);
+  font-weight: 600;
+}
+
+.fc-composer-title {
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid var(--fc-line);
+  background: transparent;
+  padding: 0.4rem 0 0.55rem;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--fc-ink);
+  outline: none;
+  letter-spacing: -0.01em;
+}
+.fc-composer-title::placeholder {
+  color: var(--fc-muted);
+  font-weight: 600;
+}
+.fc-composer-title:focus {
+  border-bottom-color: var(--fc-accent);
+}
+
+.fc-composer-body {
+  width: 100%;
+  min-height: 160px;
+  border: 0 !important;
+  background: transparent !important;
+  font-size: 1.05rem !important;
+  line-height: 1.5 !important;
+  color: var(--fc-ink) !important;
+  outline: none;
+  padding: 0.25rem 0 !important;
+  box-shadow: none !important;
+}
+.fc-composer-body:focus {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+.fc-composer-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--fc-line);
+}
+
+.fc-composer-tools {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.fc-composer-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  border: 0;
+  background: transparent;
+  color: var(--fc-accent);
+  cursor: pointer;
+  transition: background 140ms ease, color 140ms ease;
+}
+.fc-composer-icon-btn:hover {
+  background: var(--fc-accent-soft);
+  color: var(--fc-accent-2);
+}
+
+.fc-composer-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.fc-composer-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.25rem 0.7rem;
+  border-radius: 999px;
+  background: var(--fc-surface-2);
+  border: 1px solid var(--fc-line);
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--fc-soft);
+}
+
+.fc-composer-pill-label {
+  text-transform: uppercase;
+  font-size: 0.66rem;
+  letter-spacing: 0.08em;
+  font-weight: 800;
+  color: var(--fc-muted);
+}
+
+.fc-composer-pill-select {
+  border: 0;
+  background: transparent;
+  font-weight: 700;
+  font-size: 0.85rem;
+  color: var(--fc-ink);
+  outline: none;
+  padding: 0.1rem 0;
+  appearance: none;
+  cursor: pointer;
+}
+
+.fc-composer-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--fc-soft);
+  cursor: pointer;
+  user-select: none;
+}
+
+.fc-composer-checkbox {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--fc-accent);
+}
+
+.fc-composer-previews {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+.fc-composer-previews.hidden { display: none !important; }
+/* "Your post didn't send" — shown above the buttons when an upload fails. */
+.fc-composer-send-error {
+  margin: 0.5rem 0;
+  padding: 0.6rem 0.75rem;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, #b42318 45%, transparent);
+  background: color-mix(in srgb, #b42318 10%, transparent);
+  color: inherit;
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+/* Photos are being copied for upload: the send button waits. */
+form.is-preparing-photos [type=submit][aria-busy="true"] { opacity: 0.6; cursor: progress; }
+.fc-composer-previews img {
+  width: 100%;
+  height: 96px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid var(--fc-line);
+}
+
+.fc-composer-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--fc-line);
+}
+
+/* When composer page renders standalone, give it some breathing room */
+.fc-composer-panel-page .fc-composer-form {
+  padding: 1.4rem 1.5rem 1.25rem;
+}
+
+@media (max-width: 540px) {
+  .fc-composer-dialog {
+    width: 100%;
+    max-width: none;
+    border-radius: 0;
+  }
+  .fc-composer-panel {
+    border-radius: 0;
+    min-height: 100vh;
+  }
+}
+
+/* ── Held-for-review placeholder + author banner ── */
+.fc-card-held .fc-held-placeholder {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 1rem 1.25rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--fc-muted);
+}
+.fc-card-held .fc-held-placeholder svg {
+  color: #d97706;
+  flex-shrink: 0;
+}
+.fc-card-held .fc-held-placeholder p { margin: 0; }
+
+.fc-held-banner {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.7rem 1rem;
+  background: rgba(217, 119, 6, 0.12);
+  border: 1px solid rgba(217, 119, 6, 0.30);
+  color: #b45309;
+  font-size: 0.85rem;
+  font-weight: 700;
+  border-radius: 10px;
+  margin: 0 1rem 0.75rem;
+}
+html.theme-dark .fc-held-banner {
+  background: rgba(252, 211, 77, 0.10);
+  border-color: rgba(252, 211, 77, 0.28);
+  color: #fcd34d;
+}
+.fc-card-held-author {
+  border-color: rgba(217, 119, 6, 0.30) !important;
+}
+
+/* ── Share menu ── */
+.fc-share {
+  position: relative;
+  display: inline-flex;
+}
+
+.fc-share-menu {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  right: 0;
+  z-index: 40;
+  min-width: 220px;
+  padding: 0.35rem;
+  background: var(--fc-surface);
+  border: 1px solid var(--fc-line-strong);
+  border-radius: 12px;
+  box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.40);
+  display: flex;
+  flex-direction: column;
+}
+.fc-share-menu.hidden { display: none !important; }
+
+.fc-share-menu button {
+  appearance: none;
+  background: transparent;
+  border: 0;
+  text-align: left;
+  padding: 0.55rem 0.75rem;
+  border-radius: 8px;
+  color: var(--fc-ink);
+  font-size: 0.875rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 120ms ease, color 120ms ease;
+}
+
+.fc-share-menu button:hover {
+  background: var(--fc-surface-2);
+  color: var(--fc-accent-2);
+}
+
+.fc-share-divider {
+  border: 0;
+  border-top: 1px solid var(--fc-line);
+  margin: 0.3rem 0;
+}
+
+.fc-share-snap {
+  color: var(--fc-accent-2) !important;
+}
+
+.fc-share-toast {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  right: 0;
+  z-index: 50;
+  background: var(--fc-ink);
+  color: var(--fc-bg);
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 0.4rem 0.7rem;
+  border-radius: 999px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.fc-share-toast.is-error {
+  background: #b91c1c;
+  color: #fff;
+}
+
+/* ── Repost menu (Quick repost / Repost with thought) ── */
+.fc-repost {
+  position: relative;
+  display: inline-flex;
+}
+
+.fc-repost-menu {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 0;
+  z-index: 50;
+  min-width: 260px;
+  padding: 0.35rem;
+  background: var(--fc-surface);
+  border: 1px solid var(--fc-line-strong);
+  border-radius: 14px;
+  box-shadow: 0 22px 50px -12px rgba(0, 0, 0, 0.45);
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  animation: fc-emoji-pop 160ms ease-out;
+}
+.fc-repost-menu.hidden { display: none !important; }
+
+/* No room above (top of the screen): open below the button instead. */
+@media (min-width: 641px) {
+  .fc-share-menu.opens-down,
+  .fc-repost-menu.opens-down { bottom: auto; top: calc(100% + 8px); }
+}
+
+.fc-repost-menu-form { margin: 0; }
+.fc-repost-menu-form > button.fc-repost-option { width: 100%; }
+
+.fc-repost-option {
+  appearance: none;
+  background: transparent;
+  border: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: 10px;
+  color: var(--fc-ink);
+  text-align: left;
+  cursor: pointer;
+  transition: background 120ms ease;
+}
+.fc-repost-option:hover { background: var(--fc-accent-soft); }
+.fc-repost-option svg { color: var(--fc-accent); flex-shrink: 0; margin-top: 2px; }
+.fc-repost-option-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.fc-repost-option-text strong {
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: var(--fc-ink);
+}
+.fc-repost-option-text span {
+  font-size: 0.78rem;
+  color: var(--fc-muted);
+  margin-top: 1px;
+}
+
+/* On phones, pin the menu to viewport so it never gets clipped by the card edge. */
+@media (max-width: 640px) {
+  .fc-repost-menu {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 12px);
+    top: auto;
+    width: auto;
+    min-width: 0;
+    max-width: none;
+  }
+}
+
+/* ── Embedded quoted post (quote-repost preview) ── */
+.fc-embedded-quote {
+  display: block;
+  margin-top: 0.65rem;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid var(--fc-line);
+  border-radius: 14px;
+  background: var(--fc-surface-elev, var(--fc-surface));
+  color: var(--fc-ink);
+  text-decoration: none;
+  transition: background 140ms ease, border-color 140ms ease;
+}
+.fc-embedded-quote:hover {
+  background: var(--fc-accent-soft);
+  border-color: var(--fc-line-strong);
+}
+.fc-embedded-quote.is-missing,
+.fc-embedded-quote.is-held {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--fc-muted);
+  font-size: 0.85rem;
+  font-style: italic;
+  cursor: default;
+  pointer-events: none;
+}
+.fc-embedded-quote.is-preview {
+  cursor: default;
+  pointer-events: none;
+  background: var(--fc-surface);
+}
+
+.fc-embedded-quote-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  font-size: 0.82rem;
+  color: var(--fc-muted);
+  min-width: 0;
+}
+.fc-embedded-quote-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--fc-accent-soft);
+  color: var(--fc-accent-strong, var(--fc-accent));
+  font-weight: 800;
+  font-size: 0.72rem;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+.fc-embedded-quote-name {
+  font-weight: 700;
+  color: var(--fc-ink);
+  font-size: 0.86rem;
+}
+.fc-embedded-quote-handle,
+.fc-embedded-quote-dot,
+.fc-embedded-quote-time {
+  font-size: 0.78rem;
+  color: var(--fc-muted);
+}
+.fc-embedded-quote-title {
+  margin: 0.4rem 0 0;
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--fc-ink);
+  line-height: 1.3;
+}
+.fc-embedded-quote-body {
+  margin: 0.3rem 0 0;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: var(--fc-ink-soft, var(--fc-ink));
+  white-space: pre-wrap;
+  word-break: break-word;
+  display: -webkit-box;
+  -webkit-line-clamp: 5;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.fc-embedded-quote-media {
+  margin-top: 0.45rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.fc-embedded-quote-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.18rem 0.5rem;
+  border-radius: 999px;
+  background: var(--fc-accent-soft);
+  color: var(--fc-accent-strong, var(--fc-accent));
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+/* Composer "Quoting" affordance — sits between the editor and the footer. */
+.fc-composer-quote {
+  margin: 0.6rem 1rem 0;
+}
+.fc-composer-quote-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--fc-muted);
+  margin-bottom: 0.3rem;
+}
+
+/* The standalone embedded-quote container on /posts/:id (post show page). */
+.post-embedded-quote {
+  margin-top: 1rem;
+}
+
+/* "You can't reshare your own breath" — same look as fc-action but inert. */
+.fc-action.is-muted {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.fc-snapshot-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(8, 12, 14, 0.55);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  animation: fc-snap-fade 140ms ease-out;
+}
+
+.fc-snapshot-overlay.is-hidden { display: none; }
+
+.fc-snapshot-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.85rem;
+  min-width: 240px;
+  max-width: 320px;
+  padding: 1.5rem 1.75rem 1.6rem;
+  background: var(--fc-surface);
+  border: 1px solid var(--fc-line-strong);
+  border-radius: 16px;
+  box-shadow: 0 24px 60px -16px rgba(0, 0, 0, 0.55);
+  text-align: center;
+}
+
+.fc-snapshot-spinner {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 3px solid var(--fc-line);
+  border-top-color: var(--fc-accent);
+  animation: fc-snap-spin 800ms linear infinite;
+}
+
+.fc-snapshot-title {
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: var(--fc-ink);
+}
+
+.fc-snapshot-detail {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--fc-ink-muted, #8a9893);
+}
+
+@keyframes fc-snap-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes fc-snap-fade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.fc-new-posts-pill {
+  position: fixed;
+  top: 88px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 60;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.55rem 1.1rem;
+  border-radius: 999px;
+  background: var(--fc-accent);
+  color: var(--fc-bg);
+  font-size: 0.82rem;
+  font-weight: 800;
+  border: 0;
+  cursor: pointer;
+  box-shadow: 0 12px 28px -10px rgba(0, 0, 0, 0.45);
+  animation: fc-new-pill-pop 220ms ease-out;
+  transition: filter 140ms ease;
+}
+
+.fc-new-posts-pill.hidden { display: none; }
+
+.fc-new-posts-pill:hover { filter: brightness(1.06); }
+
+.fc-new-posts-pill svg { flex-shrink: 0; }
+
+@keyframes fc-new-pill-pop {
+  from { opacity: 0; transform: translate(-50%, -8px); }
+  to   { opacity: 1; transform: translate(-50%, 0); }
+}
+
+.fc-bible-drawer {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  pointer-events: none;
+}
+.fc-bible-drawer.hidden { display: none; }
+
+.fc-bible-drawer-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(8, 12, 14, 0.45);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+  pointer-events: auto;
+  animation: fc-bible-fade 180ms ease-out;
+}
+
+.fc-bible-drawer-panel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(480px, 100vw);
+  background: var(--fc-surface);
+  border-left: 1px solid var(--fc-line-strong);
+  box-shadow: -24px 0 60px -20px rgba(0, 0, 0, 0.4);
+  display: flex;
+  flex-direction: column;
+  pointer-events: auto;
+  animation: fc-bible-slide 240ms cubic-bezier(0.2, 0.9, 0.2, 1);
+}
+
+@keyframes fc-bible-fade { from { opacity: 0 } to { opacity: 1 } }
+@keyframes fc-bible-slide {
+  from { transform: translateX(100%); }
+  to   { transform: translateX(0); }
+}
+
+.fc-bible-drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.95rem 1.1rem;
+  border-bottom: 1px solid var(--fc-line);
+  flex-shrink: 0;
+}
+
+.fc-bible-drawer-back {
+  appearance: none;
+  background: transparent;
+  border: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  color: var(--fc-muted);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.fc-bible-drawer-back:hover {
+  color: var(--fc-ink);
+  background: var(--fc-surface-2);
+}
+.fc-bible-drawer-back.hidden { display: none; }
+
+.fc-bible-tabs {
+  display: flex;
+  gap: 0;
+  padding: 0 1.1rem;
+  border-bottom: 1px solid var(--fc-line);
+  flex-shrink: 0;
+}
+.fc-bible-tabs.hidden { display: none; }
+
+.fc-bible-tab {
+  appearance: none;
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  padding: 0.7rem 0.9rem;
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--fc-muted);
+  cursor: pointer;
+  transition: color 140ms ease, border-color 140ms ease;
+}
+.fc-bible-tab:hover { color: var(--fc-ink); }
+.fc-bible-tab.is-active {
+  color: var(--fc-ink);
+  border-bottom-color: var(--fc-accent);
+}
+
+.fc-bible-view {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 0.8rem 1.1rem 1.5rem;
+}
+.fc-bible-view.hidden { display: none; }
+
+.fc-bible-section {
+  margin-bottom: 1.2rem;
+}
+.fc-bible-section-title {
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--fc-muted);
+  margin: 0.4rem 0 0.55rem;
+}
+
+.fc-bible-book-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+@media (min-width: 380px) {
+  .fc-bible-book-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+.fc-bible-book {
+  appearance: none;
+  border: 1px solid var(--fc-line);
+  border-radius: 10px;
+  background: var(--fc-surface-2);
+  color: var(--fc-ink);
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-align: left;
+  padding: 0.5rem 0.7rem;
+  cursor: pointer;
+  transition: border-color 140ms ease, background 140ms ease;
+}
+.fc-bible-book:hover {
+  border-color: var(--fc-accent);
+  background: var(--fc-surface);
+}
+
+.fc-bible-chapter-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.35rem;
+}
+@media (min-width: 380px) {
+  .fc-bible-chapter-grid { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+}
+
+.fc-bible-chapter {
+  appearance: none;
+  border: 1px solid var(--fc-line);
+  border-radius: 8px;
+  background: var(--fc-surface-2);
+  color: var(--fc-ink);
+  font-size: 0.85rem;
+  font-weight: 800;
+  padding: 0.5rem 0;
+  cursor: pointer;
+  transition: border-color 140ms ease, background 140ms ease;
+}
+.fc-bible-chapter:hover {
+  border-color: var(--fc-accent);
+  background: var(--fc-surface);
+}
+
+.fc-bible-search-hint {
+  font-size: 0.74rem;
+  color: var(--fc-muted);
+  margin: 0.5rem 0 0.6rem;
+  line-height: 1.5;
+}
+
+.fc-bible-hits {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.fc-bible-hit {
+  appearance: none;
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: 1px solid var(--fc-line);
+  border-radius: 10px;
+  background: var(--fc-surface-2);
+  color: var(--fc-ink);
+  padding: 0.55rem 0.75rem;
+  cursor: pointer;
+  transition: border-color 140ms ease, background 140ms ease;
+}
+.fc-bible-hit:hover {
+  border-color: var(--fc-accent);
+  background: var(--fc-surface);
+}
+.fc-bible-hit-ref {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: var(--fc-ink);
+}
+.fc-bible-hit-reason {
+  display: block;
+  margin-top: 0.1rem;
+  font-size: 0.74rem;
+  font-weight: 500;
+  color: var(--fc-muted);
+  line-height: 1.45;
+}
+
+.fc-bible-view .fc-bible-drawer-body {
+  padding: 0;
+  flex: initial;
+  overflow: visible;
+}
+
+.fc-bible-view .fc-bible-drawer-search {
+  padding: 0;
+  border: 0;
+  margin-bottom: 0.4rem;
+}
+
+.fc-bible-read-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin: 0 0 0.7rem;
+}
+
+.fc-bible-share-btn {
+  appearance: none;
+  background: var(--fc-accent);
+  color: var(--fc-bg);
+  border: 0;
+  padding: 0.45rem 0.85rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: filter 140ms ease;
+}
+.fc-bible-share-btn:hover { filter: brightness(1.06); }

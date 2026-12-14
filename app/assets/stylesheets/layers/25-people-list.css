@@ -1,0 +1,106 @@
+/* ============================================================
+   ✦ PEOPLE LIST — single-column directory view
+   ============================================================ */
+
+.fc-people-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.fc-people-row {
+  display: grid;
+  grid-template-columns: 56px 1fr auto;
+  gap: 16px;
+  align-items: center;
+  padding: 14px 16px;
+  background: var(--fc-surface);
+  border: 1px solid var(--fc-line);
+  border-radius: 14px;
+  transition: border-color 140ms ease, background 140ms ease;
+}
+.fc-people-row:hover {
+  background: var(--fc-surface-2);
+  border-color: var(--fc-line-strong);
+}
+
+.fc-people-avatar {
+  width: 56px;
+  height: 56px;
+  border-radius: 999px;
+  background: var(--fc-surface-2);
+  border: 1px solid var(--fc-line-strong);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  color: var(--fc-soft);
+  font-weight: 800;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+.fc-people-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.fc-people-avatar span { display: block; }
+
+.fc-people-body { min-width: 0; }
+
+.fc-people-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.fc-people-name {
+  font-weight: 800;
+  font-size: 1rem;
+  color: var(--fc-ink);
+  letter-spacing: -0.005em;
+}
+.fc-people-name:hover { color: var(--fc-accent); }
+.fc-people-handle {
+  font-size: 0.85rem;
+  color: var(--fc-muted);
+  font-weight: 600;
+}
+.fc-people-bio {
+  margin: 4px 0 0;
+  font-size: 0.9rem;
+  color: var(--fc-soft);
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.fc-people-meta {
+  margin-top: 6px;
+  font-size: 0.78rem;
+  color: var(--fc-muted);
+  font-weight: 600;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.fc-people-dot { color: var(--fc-faint); }
+
+.fc-people-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.fc-people-actions form.inline { margin: 0; }
+
+@media (max-width: 600px) {
+  .fc-people-row {
+    grid-template-columns: 48px 1fr;
+    gap: 12px;
+  }
+  .fc-people-avatar { width: 48px; height: 48px; font-size: 16px; }
+  .fc-people-actions {
+    grid-column: 1 / -1;
+    justify-content: flex-end;
+  }
+}

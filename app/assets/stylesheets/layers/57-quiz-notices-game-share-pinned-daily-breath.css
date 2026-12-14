@@ -1,0 +1,254 @@
+/* ── Quiz: short themed round notice ──────────────────────────────────── */
+.fc-quiz-notice {
+  margin: 0.75rem 0 0;
+  padding: 0.55rem 0.8rem;
+  border: 1px solid color-mix(in srgb, var(--fc-accent) 30%, var(--fc-line));
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--fc-accent) 10%, var(--fc-surface));
+  color: var(--fc-ink);
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+/* ── Quiz: "Report this question" ─────────────────────────────────────── */
+.fc-quiz-flag {
+  display: inline-block;
+  margin-top: 0.5rem;
+  border: 0;
+  background: transparent;
+  color: var(--fc-muted);
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-decoration: underline dotted;
+  cursor: pointer;
+  transition: color 140ms ease;
+}
+.fc-quiz-flag:hover { color: #d97706; }
+.fc-quiz-flag:disabled { text-decoration: none; color: var(--fc-accent-2, var(--fc-accent)); cursor: default; }
+.fc-quiz-report { margin-top: 0.75rem; text-align: center; }
+.fc-quiz-report-form {
+  text-align: left;
+  border: 1px solid var(--fc-line);
+  border-radius: 14px;
+  background: var(--fc-surface-2, var(--fc-surface));
+  padding: 0.85rem;
+}
+.fc-quiz-report-form fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.fc-quiz-report-title { padding: 0; font-size: 0.85rem; font-weight: 800; color: var(--fc-ink); margin-bottom: 0.5rem; }
+.fc-quiz-report-reasons { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.fc-quiz-report-reason {
+  position: relative;
+  display: inline-flex; align-items: center;
+  min-height: 36px; padding: 0.35rem 0.75rem;
+  border: 1px solid var(--fc-line-strong, var(--fc-line));
+  border-radius: 999px;
+  background: var(--fc-surface);
+  color: var(--fc-ink);
+  font-size: 0.8rem; font-weight: 700;
+  cursor: pointer;
+}
+.fc-quiz-report-reason input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.fc-quiz-report-reason:has(input:checked) {
+  border-color: var(--fc-accent);
+  background: color-mix(in srgb, var(--fc-accent) 14%, var(--fc-surface));
+  color: var(--fc-accent-deep, var(--fc-ink));
+}
+html.theme-dark .fc-quiz-report-reason:has(input:checked) { color: var(--fc-ink); }
+.fc-quiz-report-reason:has(input:focus-visible) { outline: 2px solid var(--fc-accent); outline-offset: 2px; }
+.fc-quiz-report-note {
+  display: block; width: 100%; margin-top: 0.6rem;
+  border: 1px solid var(--fc-line-strong, var(--fc-line)); border-radius: 10px;
+  background: var(--fc-surface); color: var(--fc-ink);
+  padding: 0.5rem 0.65rem; font-size: 0.85rem; resize: vertical;
+}
+.fc-quiz-report-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.6rem; }
+.fc-quiz-report-error { margin-top: 0.4rem; color: #dc2626; font-size: 0.8rem; font-weight: 700; }
+.fc-quiz-report-done { font-size: 0.8rem; font-weight: 700; color: var(--fc-accent-2, var(--fc-accent)); }
+
+/* ── Game share card: a result shared to the feed as its own block ────── */
+.fc-game-card {
+  margin-top: 0.85rem;
+  border: 1px solid color-mix(in srgb, var(--fc-accent) 26%, var(--fc-line-strong));
+  border-radius: 14px;
+  background:
+    linear-gradient(135deg, var(--fc-accent-soft, rgba(60, 219, 157, 0.10)), transparent 60%),
+    var(--fc-surface-2);
+  padding: 0.9rem 1rem;
+}
+
+.fc-game-card-top {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.fc-game-card-emoji {
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 12px;
+  background: var(--fc-surface);
+  border: 1px solid var(--fc-line);
+  font-size: 1.25rem;
+  flex: none;
+}
+
+.fc-game-card-name {
+  font-weight: 900;
+  color: var(--fc-ink);
+  font-size: 0.95rem;
+}
+
+.fc-game-card-score {
+  color: var(--fc-soft);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.fc-game-card-bar {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--fc-surface-3, var(--fc-surface));
+  border: 1px solid var(--fc-line);
+  overflow: hidden;
+  margin: 0.7rem 0;
+}
+
+.fc-game-card-bar span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--fc-accent), var(--fc-accent-2, var(--fc-accent)));
+}
+
+.fc-game-card-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border-radius: 999px;
+  background: var(--fc-surface);
+  border: 1px solid color-mix(in srgb, var(--fc-accent) 40%, var(--fc-line));
+  color: var(--fc-accent-2, var(--fc-accent));
+  padding: 0.4rem 0.9rem;
+  font-size: 0.82rem;
+  font-weight: 800;
+  transition: background 150ms ease, color 150ms ease, transform 120ms ease;
+}
+
+.fc-game-card-cta:hover {
+  background: var(--fc-accent);
+  color: #06231a;
+  transform: translateY(-1px);
+}
+
+.fc-composer-gamecard-note {
+  margin-bottom: 0.7rem;
+  border: 1px dashed color-mix(in srgb, var(--fc-accent) 40%, var(--fc-line));
+  border-radius: 10px;
+  background: var(--fc-accent-soft, rgba(60, 219, 157, 0.10));
+  color: var(--fc-soft);
+  padding: 0.55rem 0.75rem;
+  font-size: 0.82rem;
+  font-weight: 650;
+}
+
+/* ── Pinned breaths: the community noticeboard at the top of the feed ─── */
+.fc-pinned-strip { margin-bottom: 1rem; }
+
+.fc-pinned-label {
+  font-size: 0.72rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--fc-accent-2, var(--fc-accent));
+  margin: 0 0.25rem 0.5rem;
+}
+
+.fc-pinned-card .fc-breath {
+  border-color: color-mix(in srgb, var(--fc-accent) 45%, var(--fc-line-strong));
+  background:
+    linear-gradient(135deg, var(--fc-accent-soft, rgba(60, 219, 157, 0.08)), transparent 55%),
+    var(--fc-surface);
+  box-shadow: 0 6px 20px color-mix(in srgb, var(--fc-accent) 16%, transparent);
+}
+
+.fc-pinned-card .fc-breath::before { opacity: 1; top: 10%; bottom: 10%; }
+
+/* ── Daily Breath prompt: one question a day, answered in breaths ─────── */
+.fc-daily-prompt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0.9rem 0;
+  padding: 0.95rem 1.15rem;
+  border-radius: 16px;
+  border: 1px solid color-mix(in srgb, var(--fc-accent) 30%, var(--fc-line-strong));
+  background:
+    radial-gradient(ellipse 20rem 8rem at 0% 0%, var(--fc-accent-soft, rgba(60, 219, 157, 0.14)), transparent 70%),
+    var(--fc-surface);
+}
+
+.fc-daily-prompt-kicker {
+  font-size: 0.68rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--fc-accent-2, var(--fc-accent));
+}
+
+.fc-daily-prompt-q {
+  font-family: "Fraunces", Georgia, serif;
+  font-size: 1.12rem;
+  font-weight: 700;
+  color: var(--fc-ink);
+  margin-top: 0.2rem;
+  line-height: 1.35;
+}
+
+.fc-daily-prompt-cta { white-space: nowrap; flex: none; }
+
+.fc-daily-prompt-done {
+  flex: none;
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--fc-accent-2, var(--fc-accent));
+}
+
+.fc-daily-prompt.is-done { opacity: 0.85; }
+
+@media (max-width: 560px) {
+  .fc-daily-prompt { flex-direction: column; align-items: flex-start; gap: 0.6rem; }
+}
+
+/* ── Profile badges: milestones worn on the hero ──────────────────────── */
+.profile-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 1.1rem;
+}
+
+.profile-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border: 1px solid color-mix(in srgb, var(--fc-accent) 30%, var(--fc-line));
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--fc-accent-soft, rgba(60, 219, 157, 0.12)) 70%, var(--fc-surface));
+  padding: 0.28rem 0.7rem 0.28rem 0.45rem;
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: var(--fc-soft);
+  cursor: default;
+  transition: transform 140ms ease, border-color 140ms ease;
+}
+
+.profile-badge:hover {
+  transform: translateY(-1px);
+  border-color: var(--fc-accent);
+}
+
+.profile-badge-emoji { font-size: 0.95rem; }

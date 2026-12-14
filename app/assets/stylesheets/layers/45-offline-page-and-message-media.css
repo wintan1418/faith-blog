@@ -1,0 +1,296 @@
+/* Offline page */
+.fc-offline {
+  min-height: 70vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+}
+.fc-offline-card {
+  max-width: 420px;
+  text-align: center;
+  background: var(--fc-card);
+  border: 1px solid var(--fc-line);
+  border-radius: 18px;
+  padding: 32px 28px;
+  box-shadow: 0 4px 28px rgba(0,0,0,0.04);
+}
+.fc-offline-icon { font-size: 48px; margin-bottom: 8px; }
+.fc-offline-card h1 {
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 1.6rem;
+  color: var(--fc-ink);
+  margin: 6px 0 10px;
+}
+.fc-offline-card p {
+  color: var(--fc-soft);
+  margin: 0 0 16px;
+  line-height: 1.5;
+}
+
+/* DM image previews + voice note pieces */
+.dm-previews.hidden,
+.dm-voice-preview.hidden { display: none; }
+
+.dm-previews {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(86px, 1fr));
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.dm-preview img {
+  width: 100%;
+  height: 86px;
+  object-fit: cover;
+  border-radius: 10px;
+  border: 1px solid var(--fc-line);
+}
+
+.dm-voice-preview {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  background: color-mix(in oklch, var(--fc-accent) 12%, var(--fc-card));
+  border: 1px solid color-mix(in oklch, var(--fc-accent) 28%, transparent);
+  border-radius: 10px;
+  margin-bottom: 8px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--fc-ink);
+}
+.dm-voice-preview-label { flex: 1; }
+.dm-voice-clear {
+  background: transparent;
+  border: 0;
+  font-size: 1rem;
+  color: var(--fc-soft);
+  cursor: pointer;
+  padding: 2px 6px;
+}
+.dm-voice-clear:hover { color: var(--fc-ink); }
+
+.inbox-emoji-btn.is-recording {
+  background: #b91c1c !important;
+  color: #fff !important;
+  animation: dmPulse 1s ease-in-out infinite alternate;
+}
+@keyframes dmPulse {
+  from { box-shadow: 0 0 0 0 rgba(185, 28, 28, 0.6); }
+  to   { box-shadow: 0 0 0 8px rgba(185, 28, 28, 0); }
+}
+
+/* Inline message media */
+.message-images {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 6px;
+  border-radius: 12px;
+  overflow: hidden;
+  max-width: 360px;
+}
+.message-images.is-grid-1 { grid-template-columns: 1fr; }
+.message-images.is-grid-2 { grid-template-columns: 1fr 1fr; }
+.message-images.is-grid-3 { grid-template-columns: 1fr 1fr; }
+.message-images.is-grid-4 { grid-template-columns: 1fr 1fr; }
+.message-image-link { display: block; }
+.message-image {
+  width: 100%;
+  max-height: 280px;
+  object-fit: cover;
+  display: block;
+}
+.message-voice {
+  width: 100%;
+  max-width: 280px;
+  margin-top: 4px;
+  margin-bottom: 6px;
+  height: 36px;
+}
+
+/* ── Shared scripture in DMs ── */
+.dm-scripture-card {
+  margin-bottom: 6px;
+  padding: 8px 12px;
+  border-left: 3px solid var(--fc-accent);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--fc-accent) 10%, transparent);
+}
+.message-row.is-mine .dm-scripture-card {
+  border-left-color: rgba(4, 47, 29, 0.55);
+  background: rgba(255, 255, 255, 0.18);
+}
+.dm-scripture-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 800;
+  font-size: 0.86rem;
+  letter-spacing: -0.01em;
+}
+.dm-scripture-head svg { flex-shrink: 0; opacity: 0.85; }
+.dm-scripture-text {
+  margin: 5px 0 0;
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  font-style: italic;
+}
+.dm-scripture-tr {
+  margin-top: 4px;
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  opacity: 0.65;
+}
+
+/* Composer: verse panel + attached-verse chip */
+.dm-verse-panel {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  z-index: 60;
+  display: flex;
+  gap: 8px;
+  padding: 8px;
+  background: var(--fc-surface);
+  border: 1px solid var(--fc-line-strong);
+  border-radius: 14px;
+  box-shadow: 0 20px 40px -12px rgba(0, 0, 0, 0.4);
+}
+.dm-verse-panel.hidden { display: none; }
+.dm-verse-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: 1px solid var(--fc-line-strong);
+  background: var(--fc-bg);
+  border-radius: 999px;
+  padding: 9px 14px;
+  font-size: 0.92rem;
+  color: var(--fc-ink);
+  outline: none;
+}
+.dm-verse-input:focus {
+  border-color: var(--fc-accent);
+  box-shadow: 0 0 0 3px var(--fc-accent-soft);
+}
+.dm-verse-add {
+  flex: 0 0 auto;
+  border: 0;
+  border-radius: 999px;
+  background: var(--fc-accent);
+  color: #042f1d;
+  font-weight: 800;
+  padding: 0 18px;
+  cursor: pointer;
+  transition: filter 140ms ease;
+}
+.dm-verse-add:hover { filter: brightness(1.06); }
+
+.dm-scripture-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  max-width: 100%;
+  margin-bottom: 8px;
+  padding: 6px 8px 6px 12px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--fc-accent) 12%, var(--fc-surface));
+  border: 1px solid color-mix(in srgb, var(--fc-accent) 28%, transparent);
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--fc-ink);
+}
+.dm-scripture-chip.hidden { display: none; }
+.dm-scripture-chip svg { flex-shrink: 0; opacity: 0.8; }
+.dm-scripture-chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dm-scripture-clear {
+  background: transparent;
+  border: 0;
+  color: var(--fc-soft);
+  cursor: pointer;
+  padding: 2px 6px;
+  font-size: 0.9rem;
+  line-height: 1;
+}
+.dm-scripture-clear:hover { color: var(--fc-ink); }
+
+/* ── Kindness nudge (harsh-tone check before sending) ── */
+.dm-nudge {
+  margin-bottom: 8px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: color-mix(in srgb, #f59e0b 12%, var(--fc-surface));
+  border: 1px solid color-mix(in srgb, #f59e0b 34%, transparent);
+}
+.dm-nudge.hidden { display: none; }
+.dm-nudge-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.dm-nudge-title { font-weight: 800; font-size: 0.88rem; color: #b45309; }
+.dm-nudge-close {
+  background: transparent;
+  border: 0;
+  color: var(--fc-muted);
+  cursor: pointer;
+  padding: 2px 6px;
+  font-size: 0.9rem;
+  line-height: 1;
+}
+.dm-nudge-close:hover { color: var(--fc-ink); }
+.dm-nudge-text {
+  margin: 6px 0 0;
+  font-size: 0.86rem;
+  line-height: 1.45;
+  color: var(--fc-soft);
+}
+.dm-nudge-suggestion {
+  margin: 8px 0 0;
+  padding: 8px 10px;
+  border-left: 3px solid var(--fc-accent);
+  border-radius: 8px;
+  background: var(--fc-surface-2);
+  font-family: 'Fraunces', Georgia, serif;
+  font-style: italic;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--fc-ink);
+}
+.dm-nudge-suggestion.hidden { display: none; }
+.dm-nudge-actions { display: flex; gap: 8px; margin-top: 10px; }
+.dm-nudge-soften {
+  flex: 1 1 auto;
+  border: 0;
+  border-radius: 999px;
+  background: var(--fc-accent);
+  color: #042f1d;
+  font-weight: 800;
+  padding: 8px 14px;
+  cursor: pointer;
+  transition: filter 140ms ease;
+}
+.dm-nudge-soften:hover { filter: brightness(1.06); }
+.dm-nudge-send {
+  flex: 0 0 auto;
+  border: 1px solid var(--fc-line-strong);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--fc-soft);
+  font-weight: 700;
+  padding: 8px 14px;
+  cursor: pointer;
+  transition: color 140ms ease, border-color 140ms ease;
+}
+.dm-nudge-send:hover { color: var(--fc-ink); border-color: var(--fc-accent); }
+
+/* Send button while the tone check is in flight */
+.inbox-composer-action.is-checking {
+  opacity: 0.6;
+  cursor: progress;
+}

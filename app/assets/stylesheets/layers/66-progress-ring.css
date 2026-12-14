@@ -1,0 +1,38 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   ✦ PROGRESS RING — used by the getting-started list (onboarding.css).
+   ═══════════════════════════════════════════════════════════════════════ */
+
+.fc-ring {
+  width: 46px;
+  height: 46px;
+  flex: none;
+  transform: rotate(-90deg);
+}
+
+.fc-ring-track {
+  fill: none;
+  stroke: var(--fc-line);
+  stroke-width: 3.5;
+}
+
+.fc-ring-fill {
+  fill: none;
+  stroke: var(--fc-accent);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-dasharray: 100.5;
+  transition: stroke-dashoffset 700ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.fc-ring-text {
+  transform: rotate(90deg);
+  transform-origin: 20px 20px;
+  font-size: 10.5px;
+  font-weight: 900;
+  fill: var(--fc-ink);
+  text-anchor: middle;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fc-ring-fill { transition: none; }
+}

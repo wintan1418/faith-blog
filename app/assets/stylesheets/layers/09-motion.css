@@ -1,0 +1,12 @@
+/* ==========================================================================
+   ✦ MOTION
+   Respect reduced motion users.
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  html.theme-dark *,
+  html.theme-dark *::before,
+  html.theme-dark *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

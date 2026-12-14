@@ -1,0 +1,1060 @@
+/* ============================================================
+   ✦ BREATH CARD — Twitter-style two-column layout
+   Avatar in left rail, content right.
+   ============================================================ */
+
+.fc-breath {
+  background: var(--fc-surface);
+  border: 1px solid var(--fc-line);
+  border-radius: 16px;
+  padding: 1.35rem 1.4rem 1.15rem;
+  transition: border-color 200ms ease, background 200ms ease, box-shadow 200ms ease;
+}
+
+.fc-breath:hover {
+  background: var(--fc-surface-2);
+  border-color: var(--fc-line-strong);
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+}
+
+.fc-breath-grid {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 0.9rem;
+}
+
+.fc-breath-avatar .fc-avatar {
+  width: 44px;
+  height: 44px;
+  font-size: 0.95rem;
+}
+
+.fc-breath-main {
+  min-width: 0;
+}
+
+.fc-breath-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.35rem;
+}
+
+.fc-breath-head-author {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  min-width: 0;
+  font-size: 0.84rem;
+}
+
+.fc-breath-name {
+  font-weight: 800;
+  color: var(--fc-ink);
+  letter-spacing: -0.005em;
+}
+.fc-breath-name:hover { color: var(--fc-accent); }
+
+.fc-breath-handle,
+.fc-breath-time {
+  color: var(--fc-muted);
+  font-weight: 500;
+  font-size: 0.82rem;
+}
+
+.fc-breath-dot {
+  color: var(--fc-faint);
+  font-weight: 700;
+}
+
+.fc-breath-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0.05rem 0 0.4rem;
+  opacity: 0.92;
+}
+
+.fc-breath-meta .fc-badge,
+.fc-breath-meta .fc-featured-tag,
+.fc-breath-meta .fc-thread-chip,
+.fc-breath-meta .fc-prayer-chip {
+  font-size: 0.72rem;
+  padding-block: 0.18rem;
+  padding-inline: 0.5rem;
+}
+
+.fc-breath-body {
+  display: block;
+  color: var(--fc-ink);
+}
+
+.fc-breath-title {
+  font-size: 1.1rem;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  line-height: 1.35;
+  color: var(--fc-ink);
+  transition: color 160ms ease;
+  margin: 0.3rem 0 0;
+}
+
+.fc-breath-copy {
+  margin-top: 0.5rem;
+  font-size: 0.92rem;
+  line-height: 1.6;
+  color: var(--fc-soft);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  white-space: normal;
+  word-break: normal;
+  overflow-wrap: break-word;
+  hyphens: none;
+}
+
+.fc-breath-media {
+  display: block;
+  margin-top: 0.9rem;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--fc-line);
+  max-width: 100%;
+}
+
+.fc-breath-media-image {
+  width: 100%;
+  max-height: 420px;
+  object-fit: cover;
+  display: block;
+}
+
+/* ── Voice note banner (inside a breath card) ───────────────────────
+   DP on the left, big circular play button, accent progress bar with
+   live current/total times. Accent-tinted gradient backdrop. */
+.fc-voice-banner {
+  margin-top: 0.85rem;
+  display: grid;
+  grid-template-columns: 44px 44px 1fr;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.7rem 0.85rem;
+  border-radius: 14px;
+  border: 1px solid color-mix(in oklch, var(--fc-accent) 28%, var(--fc-line));
+  background:
+    linear-gradient(135deg,
+      color-mix(in oklch, var(--fc-accent) 10%, var(--fc-surface)) 0%,
+      var(--fc-surface) 65%);
+  box-shadow: 0 6px 18px -10px var(--fc-accent-glow, rgba(52,211,153,0.45));
+}
+.fc-voice-banner > audio { display: none; }
+
+.fc-voice-banner-dp { width: 44px; height: 44px; }
+.fc-voice-banner-avatar {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  color: #fff;
+  border: 2px solid color-mix(in oklch, var(--fc-accent) 45%, transparent);
+  background: var(--fc-accent);
+}
+.fc-voice-banner-avatar--fallback { font-size: 1.1rem; }
+
+.fc-voice-banner-play {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 0;
+  background: var(--fc-accent);
+  color: var(--fc-bg);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: transform 120ms ease, filter 120ms ease;
+  flex-shrink: 0;
+}
+.fc-voice-banner-play:hover { transform: scale(1.06); filter: brightness(1.05); }
+.fc-voice-banner-play-icon {
+  display: block;
+  width: 0;
+  height: 0;
+  border-left: 12px solid currentColor;
+  border-top: 8px solid transparent;
+  border-bottom: 8px solid transparent;
+  margin-left: 3px;
+  transition: all 120ms ease;
+}
+.fc-voice-banner.is-playing .fc-voice-banner-play-icon {
+  width: 12px;
+  height: 14px;
+  border: 0;
+  background:
+    linear-gradient(to right, currentColor 0 4px, transparent 4px 8px, currentColor 8px 12px);
+  margin-left: 0;
+}
+
+.fc-voice-banner-body { min-width: 0; }
+.fc-voice-banner-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--fc-muted);
+  margin-bottom: 0.35rem;
+}
+.fc-voice-banner-label { color: var(--fc-accent-2); letter-spacing: 0.04em; }
+.fc-voice-banner-time { font-variant-numeric: tabular-nums; color: var(--fc-soft); }
+.fc-voice-banner-time-sep { margin: 0 0.15rem; opacity: 0.5; }
+
+.fc-voice-banner-progress {
+  position: relative;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--fc-line);
+  cursor: pointer;
+  overflow: hidden;
+}
+.fc-voice-banner-progress-fill {
+  position: absolute;
+  top: 0; left: 0; bottom: 0;
+  width: 0%;
+  background: linear-gradient(90deg, var(--fc-accent), var(--fc-accent-2));
+  border-radius: 999px;
+  transition: width 80ms linear;
+}
+
+/* ── Voice recorder (inside composer toolbar) ─────────────────────── */
+.fc-voice-recorder { position: relative; display: inline-flex; flex-direction: column; }
+.fc-voice-recorder-panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 50;
+  width: min(320px, calc(100vw - 24px));
+  padding: 0.75rem;
+  background: var(--fc-surface);
+  border: 1px solid var(--fc-line-strong);
+  border-radius: 12px;
+  box-shadow: 0 18px 40px -12px rgba(0,0,0,0.40);
+}
+.fc-voice-recorder-panel.hidden { display: none; }
+.fc-voice-recorder-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.fc-voice-recorder-record,
+.fc-voice-recorder-stop {
+  width: 38px; height: 38px;
+  border-radius: 999px;
+  border: 0;
+  cursor: pointer;
+  font-size: 1rem;
+  color: #fff;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.fc-voice-recorder-record { background: #ef4444; }
+.fc-voice-recorder-record:hover { filter: brightness(1.08); }
+.fc-voice-recorder.is-recording .fc-voice-recorder-record { animation: fc-voice-pulse 1.1s ease-in-out infinite; }
+.fc-voice-recorder-stop { background: var(--fc-ink); color: var(--fc-bg); }
+.fc-voice-recorder-stop.hidden { display: none; }
+.fc-voice-recorder-timer {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--fc-ink);
+  font-size: 1.05rem;
+}
+.fc-voice-recorder-max {
+  font-size: 0.72rem;
+  color: var(--fc-muted);
+  margin-left: auto;
+}
+.fc-voice-recorder-preview { margin-top: 0.7rem; }
+.fc-voice-recorder-preview.hidden { display: none; }
+.fc-voice-recorder-preview audio { width: 100%; margin-bottom: 0.5rem; }
+.fc-voice-recorder-actions {
+  display: flex;
+  gap: 0.4rem;
+  justify-content: flex-end;
+}
+
+.fc-voice-recorder-summary {
+  margin-top: 0.4rem;
+  padding: 0.35rem 0.65rem;
+  border-radius: 999px;
+  background: var(--fc-accent-soft);
+  color: var(--fc-accent-2);
+  font-size: 0.78rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.fc-voice-recorder-summary.hidden { display: none; }
+.fc-voice-recorder-remove {
+  appearance: none;
+  background: transparent;
+  border: 0;
+  color: inherit;
+  font-size: 1rem;
+  cursor: pointer;
+  line-height: 1;
+}
+
+@keyframes fc-voice-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(239,68,68,0.55); }
+  50%      { box-shadow: 0 0 0 10px rgba(239,68,68,0); }
+}
+
+@media (max-width: 640px) {
+  .fc-voice-recorder-panel {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 12px);
+    top: auto;
+    width: auto;
+  }
+  .fc-voice-banner { padding: 0.6rem 0.7rem; gap: 0.55rem; }
+}
+
+.fc-breath-media-grid {
+  display: grid;
+  margin-top: 0.9rem;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--fc-line);
+  max-width: 100%;
+  gap: 3px;
+  background: var(--fc-line);
+}
+
+.fc-breath-media-grid .fc-breath-media-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  max-height: none;
+}
+
+.fc-breath-media-grid.is-1 .fc-breath-media-image {
+  max-height: 420px;
+  height: auto;
+}
+
+.fc-breath-media-grid.is-2 {
+  grid-template-columns: 1fr 1fr;
+  aspect-ratio: 16 / 9;
+}
+
+.fc-breath-media-grid.is-3 {
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  aspect-ratio: 4 / 3;
+}
+.fc-breath-media-grid.is-3 .fc-breath-media-image:first-child {
+  grid-row: 1 / span 2;
+}
+
+.fc-breath-media-grid.is-4 {
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  aspect-ratio: 1 / 1;
+}
+
+.fc-breath-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.55rem;
+  margin-top: 0.75rem;
+}
+
+.fc-breath-tag {
+  color: var(--fc-accent);
+  font-size: 0.8rem;
+  font-weight: 600;
+  opacity: 0.7;
+  transition: opacity 140ms ease;
+}
+.fc-breath-tag:hover { opacity: 1; }
+
+/* Engagement meta row (LinkedIn): overlapping reaction emojis + total on the
+   left, "N comments · N reposts" on the right. Hidden when a breath has no
+   engagement yet, so the action bar then sits right under the content. */
+.fc-breath-stats {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 0.7rem;
+  font-size: 0.8rem;
+  color: var(--fc-muted);
+}
+.fc-breath-stats.is-empty { display: none; }
+.fc-breath-stats-reactions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+  appearance: none;
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+button.fc-breath-stats-reactions:hover .fc-breath-stats-count { text-decoration: underline; }
+.fc-breath-stats-emojis { display: inline-flex; }
+.fc-breath-stats-emoji {
+  width: 18px;
+  height: 18px;
+  display: inline-grid;
+  place-items: center;
+  font-size: 0.7rem;
+  border-radius: 50%;
+  background: var(--fc-surface);
+  border: 1px solid var(--fc-line);
+  margin-right: -5px;
+}
+.fc-breath-stats-emoji:last-child { margin-right: 0; }
+.fc-breath-stats-count { font-weight: 600; }
+.fc-breath-stats-meta { display: inline-flex; gap: 0.3rem; white-space: nowrap; }
+.fc-breath-stats-link { color: inherit; }
+.fc-breath-stats-link:hover { color: var(--fc-accent); text-decoration: underline; }
+
+/* Action bar — LinkedIn / X style: one row of evenly-divided buttons that fill
+   the full width, so it never looks warped to one side or airy. Every top-level
+   control is an equal segment; the clickable inside it fills and centres. */
+.fc-breath-actions {
+  --fc-act-h: 38px;
+  display: flex;
+  align-items: stretch;
+  gap: 0.1rem;
+  margin-top: 0.4rem;
+  padding-top: 0.35rem;
+  border-top: 1px solid var(--fc-line);
+}
+/* Every direct child is an equal segment, whatever wrapper the partial used
+   (.fc-reactions, .fc-repost, .fc-share, a bare <span>, or the button itself). */
+.fc-breath-actions > * {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+}
+/* The single clickable inside each segment fills it. */
+.fc-breath-actions > * > form,
+.fc-breath-actions .fc-repost > form,
+.fc-breath-actions .fc-reactions { display: flex; }
+.fc-breath-actions form { width: 100%; margin: 0; }
+.fc-breath-actions .fc-breath-action,
+.fc-breath-actions .fc-action { width: 100%; }
+
+.fc-breath-action,
+.fc-breath-actions .fc-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  height: var(--fc-act-h);
+  min-height: var(--fc-act-h);
+  padding: 0 0.5rem;
+  border-radius: 8px;
+  background: transparent;
+  border: 0;
+  color: var(--fc-muted);
+  font-size: 0.82rem;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background 140ms ease, color 140ms ease;
+}
+.fc-breath-action:hover,
+.fc-breath-actions .fc-action:hover {
+  background: var(--fc-accent-soft);
+  color: var(--fc-accent);
+}
+.fc-breath-action span:empty { display: none; }
+/* Muted (can't-repost-own) segment shouldn't look clickable. */
+.fc-breath-actions .fc-breath-action.is-muted { cursor: default; opacity: 0.6; }
+.fc-breath-actions .fc-breath-action.is-muted:hover { background: transparent; color: var(--fc-muted); }
+
+/* Your active Like / Repost glows in the accent, like LinkedIn's blue. */
+.fc-react-btn .fc-react-emoji { font-size: 1.15rem; line-height: 1; }
+.fc-react-btn.is-mine,
+.fc-breath-actions .fc-breath-action.is-mine { color: var(--fc-accent); font-weight: 800; }
+
+/* ── Overflow "more" menu (view count / save / report) ──
+   Folds the secondary actions behind a single ⋯ trigger so the bar stays
+   light. The menu reuses the bookmark/report partials, restyling their
+   .fc-action buttons into full-width rows with always-visible labels. */
+.fc-breath-more {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+}
+/* Compact round ⋯ trigger that lives at the card's top-right. */
+.fc-breath-more-trigger {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 50%;
+  color: var(--fc-muted);
+}
+.fc-breath-more-trigger:hover {
+  background: var(--fc-surface-2);
+  color: var(--fc-ink);
+}
+/* Opens DOWNWARD from the header so it's never clipped on a short card. */
+.fc-breath-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 60;
+  min-width: 196px;
+  padding: 0.3rem;
+  background: var(--fc-surface);
+  border: 1px solid var(--fc-line-strong);
+  border-radius: 12px;
+  box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.40);
+  display: flex;
+  flex-direction: column;
+  gap: 0.05rem;
+}
+.fc-breath-menu.hidden { display: none !important; }
+.fc-breath-more .fc-breath-menu > *,
+.fc-breath-more .fc-breath-menu form { width: 100%; margin: 0; }
+/* Selectors are prefixed with .fc-breath-more to outrank the action-bar height
+   rules (.fc-breath-actions .fc-action) that also match these descendants. */
+.fc-breath-more .fc-breath-menu .fc-action {
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  justify-content: flex-start;
+  gap: 0.6rem;
+  padding: 0.55rem 0.7rem;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--fc-ink);
+}
+.fc-breath-more .fc-breath-menu .fc-action:hover {
+  background: var(--fc-surface-2);
+  color: var(--fc-accent-2);
+}
+.fc-breath-more .fc-breath-menu .fc-action-static,
+.fc-breath-more .fc-breath-menu .fc-action-static:hover {
+  color: var(--fc-muted);
+  cursor: default;
+  background: transparent;
+}
+/* Labels collapse to icons in the bar on mobile — but the menu always shows them. */
+.fc-breath-more .fc-breath-menu .fc-action-label { display: inline !important; }
+.fc-breath-more .fc-breath-menu .fc-action svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+/* ── Inline reply thread ── */
+.fc-breath-thread {
+  display: block;
+  margin-top: 0.75rem;
+  padding-top: 0.7rem;
+  border-top: 1px solid var(--fc-line);
+}
+.fc-breath-thread.hidden { display: none; }
+/* While the frame is empty (no children loaded yet), don't render its border. */
+.fc-breath-thread:empty,
+turbo-frame.fc-breath-thread:not([complete]):empty {
+  display: none;
+}
+/* Closed-state lets the user collapse a thread after it's loaded. */
+.fc-breath-thread.is-closed {
+  display: none !important;
+}
+
+.fc-inline-reply {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  margin-bottom: 0.85rem;
+}
+
+.fc-inline-reply .fc-avatar {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+}
+
+.fc-inline-reply-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.fc-inline-reply-input {
+  width: 100%;
+  min-height: 60px;
+  border: 1px solid var(--fc-line);
+  background: var(--fc-bg);
+  border-radius: 12px;
+  padding: 0.55rem 0.75rem;
+  font-size: 0.9rem;
+  color: var(--fc-ink);
+}
+.fc-inline-reply-input:focus {
+  outline: none;
+  border-color: var(--fc-accent);
+}
+
+.fc-inline-reply-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.fc-inline-reply-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.fc-inline-reply-submit {
+  flex-shrink: 0;
+}
+
+.fc-inline-thread-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.fc-inline-comment {
+  display: flex;
+  gap: 0.6rem;
+}
+
+.fc-inline-comment .fc-avatar {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+}
+
+.fc-inline-comment-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.fc-inline-comment-head {
+  font-size: 0.78rem;
+  display: flex;
+  gap: 0.35rem;
+  align-items: center;
+}
+
+.fc-inline-comment-text {
+  margin-top: 0.15rem;
+  font-size: 0.88rem;
+  color: var(--fc-soft);
+  line-height: 1.45;
+  word-break: normal;
+  overflow-wrap: break-word;
+  hyphens: none;
+}
+
+.fc-inline-comment-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.3rem;
+}
+
+.fc-inline-comment-replybtn {
+  appearance: none;
+  background: transparent;
+  border: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.15rem 0.3rem;
+  margin-left: -0.3rem;
+  border-radius: 6px;
+  color: var(--fc-muted);
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: color 140ms ease, background 140ms ease;
+}
+.fc-inline-comment-replybtn:hover {
+  color: var(--fc-accent);
+  background: var(--fc-surface-2);
+}
+.fc-inline-comment-replybtn svg {
+  flex-shrink: 0;
+}
+
+.fc-inline-comment-replyform {
+  margin-top: 0.4rem;
+}
+.fc-inline-comment-replyform.hidden { display: none; }
+
+.fc-inline-comment-editform,
+.fc-comment-editform {
+  margin-top: 0.4rem;
+}
+.fc-inline-comment-editform.hidden,
+.fc-comment-editform.hidden { display: none; }
+
+/* ── Inline comment overflow menu (Edit / Delete) ──
+   Hidden behind a ⋯ button so the row reads Reply primary and the
+   destructive Edit/Delete don't tempt mis-taps next to it. */
+.fc-inline-comment-overflow {
+  position: relative;
+  display: inline-flex;
+}
+.fc-inline-comment-overflow-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--fc-muted);
+  font-size: 1.1rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.05em;
+  padding: 4px 8px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 120ms ease, color 120ms ease;
+}
+.fc-inline-comment-overflow-btn:hover {
+  background: var(--fc-accent-soft);
+  color: var(--fc-accent);
+}
+
+.fc-inline-comment-overflow-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 40;
+  min-width: 140px;
+  padding: 0.3rem;
+  background: var(--fc-surface);
+  border: 1px solid var(--fc-line-strong);
+  border-radius: 12px;
+  box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.40);
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  animation: fc-emoji-pop 140ms ease-out;
+}
+.fc-inline-comment-overflow-menu.hidden { display: none !important; }
+
+.fc-inline-comment-overflow-form { margin: 0; }
+.fc-inline-comment-overflow-form > button { width: 100%; }
+
+.fc-inline-comment-overflow-item {
+  appearance: none;
+  background: transparent;
+  border: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  text-align: left;
+  padding: 0.45rem 0.6rem;
+  border-radius: 8px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--fc-ink);
+  cursor: pointer;
+  transition: background 120ms ease, color 120ms ease;
+}
+.fc-inline-comment-overflow-item:hover {
+  background: var(--fc-accent-soft);
+  color: var(--fc-accent);
+}
+.fc-inline-comment-overflow-danger:hover {
+  background: rgba(239, 68, 68, 0.10);
+  color: #ef4444;
+}
+.fc-inline-comment-overflow-item svg { flex-shrink: 0; }
+
+.fc-inline-reply.is-nested {
+  margin-top: 0;
+}
+.fc-inline-reply.is-nested .fc-avatar {
+  width: 28px;
+  height: 28px;
+}
+.fc-inline-reply.is-nested .fc-inline-reply-input {
+  min-height: 60px;
+  font-size: 0.85rem;
+}
+
+/* ── Mobile inline reply — keep the Reply button reachable.
+   The desktop layout puts 5 tool buttons on the left and Reply on
+   the right of a single row. On phones the row overflows and the
+   Reply button gets pushed off-screen / under the soft keyboard.
+   Stack instead: tool icons wrap into chips, then a full-width
+   Reply submit row, padded for iOS safe area. */
+@media (max-width: 640px) {
+  .fc-inline-reply {
+    gap: 0.45rem;
+  }
+  .fc-inline-reply > .fc-avatar { display: none; }
+
+  .fc-inline-reply-input {
+    min-height: 80px;
+    font-size: 16px; /* prevent iOS zoom-on-focus */
+  }
+  .fc-inline-reply.is-nested .fc-inline-reply-input {
+    font-size: 16px;
+    min-height: 64px;
+  }
+
+  .fc-inline-reply-actions {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.55rem;
+    padding-bottom: env(safe-area-inset-bottom, 0);
+  }
+
+  .fc-inline-reply-tools {
+    gap: 0.3rem;
+    justify-content: flex-start;
+  }
+  .fc-inline-reply-tools .fc-composer-icon-btn {
+    width: 38px;
+    height: 38px;
+  }
+  .fc-inline-reply-tools .fc-composer-asst-btn {
+    padding: 7px 9px;
+    font-size: 0.74rem;
+  }
+  /* Collapse verbose tool labels — emoji prefix carries meaning. */
+  .fc-inline-reply-tools .fc-composer-asst-btn .fc-composer-asst-label {
+    display: none;
+  }
+  /* The auto toggle still needs an on/off cue — show a tiny dot instead. */
+  .fc-inline-reply-tools .fc-composer-asst-toggle::after {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: currentColor;
+    opacity: 0.5;
+    display: inline-block;
+    margin-left: 2px;
+  }
+  .fc-inline-reply-tools .fc-composer-asst-toggle.is-on::after {
+    opacity: 1;
+  }
+
+  /* Big, full-width, fingerprint-friendly Reply button. */
+  .fc-inline-reply-submit {
+    width: 100%;
+    min-height: 44px;
+    font-size: 0.95rem;
+    border-radius: 12px;
+    order: 2;
+  }
+  .fc-inline-reply-tools { order: 1; }
+
+  /* Post-show page top-level comment form — same treatment so the
+     Post Comment button doesn't hide behind iOS keyboards either. */
+  .fc-comment-submit {
+    width: 100%;
+    min-height: 44px;
+    font-size: 0.95rem;
+    border-radius: 12px;
+  }
+  .fc-comment-submit {
+    display: block;
+  }
+  /* Stretch the wrapper so the full-width submit lays out cleanly. */
+  #comment_form .justify-end {
+    justify-content: stretch !important;
+  }
+  #comment_form .justify-end > .fc-comment-submit {
+    flex: 1;
+  }
+}
+
+.fc-inline-comment-replies {
+  list-style: none;
+  margin: 0.55rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  position: relative;
+  padding-left: 0.85rem;
+  border-left: 2px solid var(--fc-line);
+}
+
+.fc-inline-comment-replies .fc-inline-comment {
+  gap: 0.5rem;
+}
+.fc-inline-comment-replies .fc-inline-comment .fc-avatar {
+  width: 26px;
+  height: 26px;
+}
+.fc-inline-comment-replies .fc-inline-comment-text {
+  font-size: 0.82rem;
+}
+
+.fc-inline-comment-more {
+  list-style: none;
+  font-size: 0.78rem;
+}
+
+.fc-inline-thread-empty {
+  font-size: 0.85rem;
+  color: var(--fc-muted);
+  font-weight: 600;
+}
+
+.fc-inline-thread-more {
+  display: inline-block;
+  margin-top: 0.6rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--fc-accent-2);
+}
+
+/* ── Free-form emoji reactions ── */
+.fc-reactions {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  flex-wrap: wrap;
+}
+.fc-reactions form.inline {
+  display: inline-flex;
+  margin: 0;
+}
+
+.fc-reaction-pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  height: 28px;
+  padding: 0 0.55rem;
+  border-radius: 999px;
+  background: var(--fc-surface-2);
+  border: 1px solid var(--fc-line);
+  color: var(--fc-soft);
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 120ms ease, transform 120ms ease, border-color 120ms ease;
+}
+.fc-reaction-pill:hover {
+  background: var(--fc-surface-3);
+  transform: translateY(-1px);
+}
+.fc-reaction-pill.is-mine {
+  background: var(--fc-accent-soft);
+  border-color: rgba(60, 219, 157, 0.40);
+  color: var(--fc-accent-2);
+}
+.fc-reaction-emoji { font-size: 1rem; line-height: 1; }
+.fc-reaction-count { font-size: 0.8rem; }
+
+/* Hover tooltip — who reacted (Facebook / LinkedIn style) */
+.fc-reaction-tip {
+  position: absolute;
+  bottom: calc(100% + 9px);
+  left: 50%;
+  transform: translateX(-50%) translateY(4px);
+  z-index: 70;
+  width: max-content;
+  max-width: 230px;
+  padding: 0.42rem 0.62rem;
+  border-radius: 9px;
+  background: var(--fc-ink);
+  color: var(--fc-bg);
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.45;
+  text-align: center;
+  white-space: normal;
+  opacity: 0;
+  pointer-events: none;
+  box-shadow: 0 10px 28px -8px rgba(0, 0, 0, 0.55);
+  transition: opacity 130ms ease, transform 130ms ease;
+}
+.fc-reaction-tip::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 5px solid transparent;
+  border-top-color: var(--fc-ink);
+}
+.fc-reaction-pill:hover .fc-reaction-tip,
+.fc-reaction-pill:focus-visible .fc-reaction-tip {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+/* Touch devices can't hover — and a tap fires the reaction form — so
+   the tooltip would only flash. Hide it there to avoid the flicker. */
+@media (hover: none) {
+  .fc-reaction-tip { display: none; }
+}
+
+.fc-reaction-add {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  height: 28px;
+  padding: 0 0.55rem;
+  border-radius: 999px;
+  background: transparent;
+  border: 1px dashed var(--fc-line-strong);
+  color: var(--fc-muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.fc-reaction-add:hover {
+  background: var(--fc-accent-soft);
+  border-color: var(--fc-accent);
+  color: var(--fc-accent-2);
+}
+
+.fc-reaction-picker {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 0;
+  z-index: 50;
+  background: var(--fc-surface);
+  border: 1px solid var(--fc-line-strong);
+  border-radius: 12px;
+  box-shadow: 0 18px 40px -10px rgba(0, 0, 0, 0.40);
+  padding: 0.25rem;
+}
+.fc-reaction-picker.hidden { display: none !important; }
+
+.fc-reaction-summary {
+  font-size: 0.8rem;
+  color: var(--fc-muted);
+  font-weight: 700;
+}

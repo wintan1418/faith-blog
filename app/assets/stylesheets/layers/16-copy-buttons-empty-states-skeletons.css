@@ -1,0 +1,183 @@
+/* ── Copy buttons (verse / passage / suggested-scripture) ─────────── */
+
+.fc-copy-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.35rem 0.65rem;
+  border: 1px solid var(--fc-line-strong);
+  background: var(--fc-surface-2);
+  color: var(--fc-ink);
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+.fc-copy-btn:hover {
+  border-color: var(--fc-accent);
+  color: var(--fc-accent-2);
+}
+.fc-copy-btn.is-copied {
+  background: var(--fc-accent);
+  border-color: var(--fc-accent);
+  color: var(--fc-bg);
+}
+
+/* Tighter inline copy chip used per-verse in the Bible reader. */
+.fc-copy-btn--inline {
+  padding: 0;
+  width: 22px;
+  height: 22px;
+  font-size: 0.72rem;
+  margin-left: 0.4rem;
+  vertical-align: baseline;
+  border-radius: 6px;
+  opacity: 0;
+  transition: opacity 120ms ease, background 140ms ease,
+              border-color 140ms ease, color 140ms ease;
+}
+.fc-bible-verse:hover .fc-copy-btn--inline,
+.fc-copy-btn--inline:focus-visible,
+.fc-copy-btn--inline.is-copied {
+  opacity: 1;
+}
+
+/* Touch devices: no hover — always show the inline chip. */
+@media (hover: none) {
+  .fc-copy-btn--inline { opacity: 1; }
+}
+
+/* ── Empty state pattern ────────────────────────────────────────────── */
+
+.fc-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.6rem;
+  padding: 2.5rem 1.5rem 2.8rem;
+  background: var(--fc-surface);
+  border: 1px solid var(--fc-line);
+  border-radius: 16px;
+}
+
+.fc-empty-mark {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--fc-accent-soft);
+  color: var(--fc-accent-2);
+  display: grid;
+  place-items: center;
+  margin-bottom: 0.4rem;
+}
+
+.fc-empty-title {
+  font-size: 1.1rem;
+  font-weight: 900;
+  color: var(--fc-ink);
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+
+.fc-empty-text {
+  font-size: 0.88rem;
+  color: var(--fc-muted);
+  margin: 0;
+  max-width: 32rem;
+  line-height: 1.5;
+}
+
+.fc-empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: center;
+  margin-top: 0.8rem;
+}
+
+/* ── Skeleton primitives ────────────────────────────────────────────── */
+
+.fc-skel {
+  position: relative;
+  background: var(--fc-surface-2);
+  overflow: hidden;
+  border-radius: 6px;
+}
+.fc-skel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.18) 50%,
+    transparent 100%);
+  animation: fc-skel-shimmer 1300ms ease-in-out infinite;
+}
+@keyframes fc-skel-shimmer {
+  to { transform: translateX(100%); }
+}
+
+.fc-skel-card {
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  gap: 0.85rem;
+  padding: 1.2rem 1.4rem;
+  background: var(--fc-surface);
+  border: 1px solid var(--fc-line);
+  border-radius: 16px;
+}
+.fc-skel-card .fc-skel-avatar { width: 44px; height: 44px; border-radius: 50%; }
+.fc-skel-card .fc-skel-line { height: 12px; border-radius: 999px; margin-bottom: 8px; }
+.fc-skel-card .fc-skel-line.is-short { width: 35%; }
+.fc-skel-card .fc-skel-line.is-mid   { width: 70%; }
+.fc-skel-card .fc-skel-line.is-long  { width: 95%; }
+
+/* ── Press / focus polish ────────────────────────────────────────────
+   Subtle scale on press for tactile feedback. Visible focus rings
+   for keyboard nav across the primary interactive elements. */
+
+.fc-btn,
+.fc-icon-btn,
+.fc-breath-action,
+.fc-breath-readmore,
+.fc-bottom-nav-item,
+.fc-bible-quicklink,
+.fc-discover-quicklink,
+.fc-bible-book,
+.fc-bible-chapter,
+.fc-bible-hit {
+  transition: background 140ms ease, border-color 140ms ease,
+              color 140ms ease, transform 90ms ease;
+}
+
+.fc-btn:active,
+.fc-icon-btn:active,
+.fc-breath-action:active,
+.fc-breath-readmore:active,
+.fc-bottom-nav-item:active,
+.fc-bible-quicklink:active,
+.fc-discover-quicklink:active,
+.fc-bible-book:active,
+.fc-bible-chapter:active,
+.fc-bible-hit:active {
+  transform: scale(0.97);
+}
+
+.fc-btn:focus-visible,
+.fc-icon-btn:focus-visible,
+.fc-breath-action:focus-visible,
+.fc-bible-quicklink:focus-visible,
+.fc-discover-quicklink:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(60, 219, 157, 0.32);
+}
+
+/* Card press: not enough to confuse with hover, just a hint of weight. */
+.fc-breath:active,
+.fc-card:active {
+  transform: scale(0.997);
+}

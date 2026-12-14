@@ -1,0 +1,696 @@
+/* ── Turbo page-transition progress bar (top of the page) ─────────── */
+
+.turbo-progress-bar {
+  position: fixed;
+  display: block;
+  top: 0; left: 0;
+  height: 3px;
+  background: linear-gradient(90deg,
+    transparent 0%,
+    var(--fc-accent) 30%,
+    color-mix(in oklch, var(--fc-accent) 60%, #ffffff) 70%,
+    var(--fc-accent) 100%);
+  background-size: 200% 100%;
+  box-shadow: 0 0 10px rgba(60, 219, 157, 0.55);
+  z-index: 9999;
+  transition: width 300ms ease-out, opacity 150ms 150ms ease-in;
+  animation: fc-turbo-shimmer 1.4s linear infinite;
+}
+@keyframes fc-turbo-shimmer {
+  from { background-position: 0% 50%; }
+  to   { background-position: 200% 50%; }
+}
+
+/* ── Ambient background rain ────────────────────────────────────────
+   Scripture / brethren / golden-breath lines drift down behind every
+   page. Always under content via fc-page's stacking context. */
+
+.fc-rain {
+  position: fixed;
+  inset: 0;
+  /* Sit ABOVE content cards (which would otherwise occlude a rain
+     layer behind them), but BELOW modals/overlays/picker (z 9999+)
+     and the first-load splash (z 100000). pointer-events: none so
+     the layer never intercepts clicks. */
+  z-index: 9000;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.fc-rain-drop {
+  position: absolute;
+  top: -10vh;
+  left: 0;
+  max-width: 28rem;
+  padding-inline: 0.5rem;
+  font-family: 'Fraunces', Georgia, serif;
+  font-weight: 500;
+  font-style: italic;
+  line-height: 1.25;
+  color: var(--fc-accent);
+  text-shadow:
+    0 0 14px var(--fc-accent-glow, rgba(60, 219, 157, 0.45)),
+    0 1px 0 rgba(0, 0, 0, 0.25);
+  opacity: 0;
+  white-space: normal;
+  text-align: center;
+  pointer-events: none;
+  user-select: none;
+  will-change: transform, opacity;
+  animation-name: fc-rain-fall;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+.fc-rain-text { display: block; }
+.fc-rain-cite {
+  display: block;
+  margin-top: 0.15em;
+  font-size: 0.62em;
+  font-style: normal;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  opacity: 0.7;
+  font-family: "Sora", system-ui, sans-serif;
+}
+
+/* Per-kind subtle tint: golden gets a warm cast, scriptures stay accent,
+   brethren a touch lighter. */
+.fc-rain-drop.is-golden { color: var(--fc-gold, #d4a85a); text-shadow: 0 0 14px rgba(212, 168, 90, 0.35), 0 1px 0 rgba(0,0,0,0.25); }
+.fc-rain-drop.is-brethren { font-weight: 600; }
+
+/* Light mode: drops on a pale surface — boost contrast, drop the glow. */
+html.theme-light .fc-rain-drop {
+  color: color-mix(in oklch, var(--fc-accent) 78%, #1f2a26);
+  text-shadow:
+    0 0 12px color-mix(in oklch, var(--fc-accent) 38%, transparent),
+    0 1px 0 rgba(255, 255, 255, 0.55);
+}
+html.theme-light .fc-rain-drop.is-golden {
+  color: color-mix(in oklch, var(--fc-gold, #d4a85a) 72%, #2a2418);
+  text-shadow: 0 0 10px rgba(212, 168, 90, 0.30), 0 1px 0 rgba(255,255,255,0.55);
+}
+
+/* Opacity is intentionally low — the layer sits IN FRONT of content
+   (cards would otherwise occlude a back layer) so we keep it ghostly
+   enough that nothing competes with reading the feed. */
+@keyframes fc-rain-fall {
+  0%   { transform: translate3d(0, 0, 0);                    opacity: 0; }
+  10%  {                                                      opacity: 0.22; }
+  88%  { transform: translate3d(var(--drift, 0), 100vh, 0);  opacity: 0.22; }
+  100% { transform: translate3d(var(--drift, 0), 115vh, 0);  opacity: 0; }
+}
+html.theme-light .fc-rain-drop {
+  animation-name: fc-rain-fall-light;
+}
+@keyframes fc-rain-fall-light {
+  0%   { transform: translate3d(0, 0, 0);                    opacity: 0; }
+  10%  {                                                      opacity: 0.28; }
+  88%  { transform: translate3d(var(--drift, 0), 100vh, 0);  opacity: 0.28; }
+  100% { transform: translate3d(var(--drift, 0), 115vh, 0);  opacity: 0; }
+}
+
+/* Mobile: smaller text, fewer pixels of motion blur. */
+@media (max-width: 640px) {
+  .fc-rain-drop { max-width: 18rem; padding-inline: 0.4rem; }
+}
+
+/* Reduced motion: slow the rain animation rather than hide it — the
+   user explicitly asked for an ambient feel and a missing layer reads
+   as "broken" to most testers. Drift is already calm. */
+@media (prefers-reduced-motion: reduce) {
+  .fc-rain-drop { animation-duration: 38s !important; }
+}
+
+/* ── First-load splash — accent-tinted, 3D breathe stagger ────────── */
+
+#fc-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 36px;
+  background:
+    radial-gradient(ellipse 72rem 44rem at 50% 36%, var(--fc-accent-soft, rgba(60, 219, 157, 0.16)), transparent 62%),
+    radial-gradient(ellipse 28rem 18rem at 50% 80%, var(--fc-accent-soft, rgba(60, 219, 157, 0.10)), transparent 60%),
+    #0b0f10;
+  opacity: 1;
+  transition: opacity 360ms ease;
+  perspective: 1200px;
+}
+
+#fc-splash.is-leaving { opacity: 0; pointer-events: none; }
+#fc-splash.is-leaving .fc-splash-mark { transform: scale(1.08); }
+#fc-splash.is-leaving .fc-splash-word { transform: translateZ(120px); opacity: 0; }
+
+.fc-splash-stage {
+  position: relative;
+  width: 240px;
+  height: 240px;
+  display: grid;
+  place-items: center;
+  transform-style: preserve-3d;
+}
+
+.fc-splash-orbit {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  border-radius: 50%;
+  border: 1.5px solid var(--fc-accent, #3cdb9d);
+  opacity: 0;
+  transform-style: preserve-3d;
+  animation: fc-splash-orbit-spin 7s linear infinite,
+             fc-splash-orbit-fade 720ms cubic-bezier(0.2, 0.9, 0.2, 1) forwards;
+}
+.fc-splash-orbit--1 {
+  width: 140px; height: 140px;
+  animation-duration: 5s, 720ms;
+  animation-delay: 0s, 80ms;
+}
+.fc-splash-orbit--2 {
+  width: 200px; height: 200px;
+  border-color: var(--fc-accent-2, #6ee7b7);
+  animation-duration: 8s, 720ms;
+  animation-delay: 0s, 180ms;
+  animation-direction: reverse, normal;
+}
+.fc-splash-orbit--3 {
+  width: 260px; height: 260px;
+  border-style: dashed;
+  animation-duration: 12s, 720ms;
+  animation-delay: 0s, 260ms;
+}
+@keyframes fc-splash-orbit-spin {
+  to { transform: rotateY(360deg) rotateX(18deg); }
+}
+@keyframes fc-splash-orbit-fade {
+  from { opacity: 0; transform: scale(0.6) rotateX(60deg); }
+  to   { opacity: 0.32; transform: scale(1) rotateX(18deg); }
+}
+.fc-splash-orbit--2 { animation-name: fc-splash-orbit-spin, fc-splash-orbit-fade-2; }
+@keyframes fc-splash-orbit-fade-2 {
+  from { opacity: 0; transform: scale(0.6) rotateX(60deg); }
+  to   { opacity: 0.22; transform: scale(1) rotateX(18deg); }
+}
+.fc-splash-orbit--3 { animation-name: fc-splash-orbit-spin, fc-splash-orbit-fade-3; }
+@keyframes fc-splash-orbit-fade-3 {
+  from { opacity: 0; transform: scale(0.6) rotateX(60deg); }
+  to   { opacity: 0.14; transform: scale(1) rotateX(18deg); }
+}
+
+.fc-splash-mark {
+  position: relative;
+  z-index: 2;
+  width: 96px;
+  height: 96px;
+  display: grid;
+  place-items: center;
+  border-radius: 32px;
+  background: var(--fc-accent-soft, rgba(60, 219, 157, 0.06));
+  box-shadow: 0 0 0 0 var(--fc-accent-glow, rgba(60, 219, 157, 0.45)),
+              0 24px 60px -12px var(--fc-accent-glow, rgba(60, 219, 157, 0.45));
+  transform-style: preserve-3d;
+  animation: fc-splash-pulse 1.8s ease-out infinite,
+             fc-splash-enter 760ms cubic-bezier(0.2, 0.9, 0.2, 1),
+             fc-splash-tilt 3.2s ease-in-out 760ms infinite;
+  transition: transform 360ms cubic-bezier(0.2, 0.9, 0.2, 1);
+}
+
+.fc-splash-mark svg { width: 56px; height: 56px; }
+
+@keyframes fc-splash-enter {
+  0%   { transform: translateZ(-200px) rotateX(40deg) scale(0.5); opacity: 0; }
+  60%  { transform: translateZ(20px) rotateX(-6deg) scale(1.06); opacity: 1; }
+  100% { transform: translateZ(0) rotateX(0) scale(1); opacity: 1; }
+}
+@keyframes fc-splash-tilt {
+  0%, 100% { transform: rotateY(-6deg) rotateX(2deg); }
+  50%      { transform: rotateY(6deg) rotateX(-3deg); }
+}
+@keyframes fc-splash-pulse {
+  0%   { box-shadow: 0 0 0 0 var(--fc-accent-glow, rgba(60, 219, 157, 0.45)),
+                     0 24px 60px -12px var(--fc-accent-glow, rgba(60, 219, 157, 0.45)); }
+  70%  { box-shadow: 0 0 0 28px transparent,
+                     0 24px 60px -12px var(--fc-accent-glow, rgba(60, 219, 157, 0.20)); }
+  100% { box-shadow: 0 0 0 0 transparent,
+                     0 24px 60px -12px var(--fc-accent-glow, rgba(60, 219, 157, 0.45)); }
+}
+
+.fc-splash-words {
+  display: flex;
+  align-items: baseline;
+  gap: 18px;
+  perspective: 900px;
+  transform-style: preserve-3d;
+  margin-top: -8px;
+}
+.fc-splash-word {
+  font-family: 'Fraunces', Georgia, serif;
+  font-weight: 600;
+  font-style: italic;
+  font-size: 1.5rem;
+  letter-spacing: 0.02em;
+  color: var(--fc-accent, #3cdb9d);
+  text-shadow: 0 8px 28px var(--fc-accent-glow, rgba(60, 219, 157, 0.45));
+  opacity: 0;
+  transform-origin: 50% 50%;
+  animation: fc-breathe-3d 1.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  animation-delay: calc(280ms + var(--i) * 220ms);
+  will-change: transform, opacity, filter;
+  transition: transform 360ms cubic-bezier(0.2, 0.9, 0.2, 1), opacity 360ms ease;
+}
+.fc-splash-word:nth-child(2) { font-size: 1.7rem; color: var(--fc-accent-2, #6ee7b7); }
+.fc-splash-word:nth-child(3) { font-size: 1.35rem; opacity: 0.85; }
+
+@keyframes fc-breathe-3d {
+  0%   { transform: translateZ(-90px) rotateX(45deg) translateY(8px);   opacity: 0;   filter: blur(10px); }
+  22%  { transform: translateZ(40px)  rotateX(0deg)  translateY(0);     opacity: 1;   filter: blur(0); }
+  55%  { transform: translateZ(60px)  rotateX(-4deg) translateY(-4px);  opacity: 1;   filter: blur(0); }
+  80%  { transform: translateZ(40px)  rotateX(0deg)  translateY(0);     opacity: 0.7; filter: blur(0); }
+  100% { transform: translateZ(-90px) rotateX(-45deg) translateY(8px);  opacity: 0;   filter: blur(10px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fc-splash-orbit,
+  .fc-splash-mark,
+  .fc-splash-word { animation: none; opacity: 1; transform: none; }
+  .fc-splash-word { opacity: 1; }
+  .fc-splash-orbit { opacity: 0.22; }
+}
+.fc-era-title {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+  color: var(--fc-ink);
+}
+.fc-era-desc {
+  margin: 0.2rem 0 0;
+  font-size: 0.86rem;
+  color: var(--fc-muted);
+  line-height: 1.55;
+}
+
+.fc-figure-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.55rem;
+}
+@media (min-width: 560px) {
+  .fc-figure-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 880px) {
+  .fc-figure-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+.fc-figure-card {
+  appearance: none;
+  background: var(--fc-surface);
+  border: 1px solid var(--fc-line);
+  border-radius: 14px;
+  padding: 0.85rem 0.95rem 0.95rem;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 140ms ease, background 140ms ease, transform 90ms ease;
+}
+.fc-figure-card:hover {
+  border-color: var(--fc-accent);
+  background: color-mix(in oklch, var(--fc-accent) 4%, var(--fc-surface));
+}
+.fc-figure-card:active { transform: scale(0.99); }
+
+.fc-figure-name {
+  margin: 0;
+  font-family: 'Fraunces', Georgia, serif;
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--fc-ink);
+  letter-spacing: -0.005em;
+}
+.fc-figure-years {
+  margin: 0.1rem 0 0.4rem;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--fc-accent-2);
+}
+.fc-figure-claim {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--fc-muted);
+  line-height: 1.5;
+}
+
+.fc-arena-footer {
+  margin-top: 1.6rem;
+  display: flex;
+  justify-content: center;
+}
+
+/* Figure detail drawer — reuses .fc-bible-drawer-* sizing for consistency */
+.fc-figure-drawer {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  pointer-events: none;
+}
+.fc-figure-drawer.hidden { display: none; }
+
+.fc-figure-drawer-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(8, 12, 14, 0.5);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+  pointer-events: auto;
+  animation: fc-bible-fade 180ms ease-out;
+}
+
+.fc-figure-drawer-panel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(520px, 100vw);
+  background: var(--fc-surface);
+  border-left: 1px solid var(--fc-line-strong);
+  box-shadow: -24px 0 60px -20px rgba(0, 0, 0, 0.4);
+  display: flex;
+  flex-direction: column;
+  pointer-events: auto;
+  animation: fc-bible-slide 240ms cubic-bezier(0.2, 0.9, 0.2, 1);
+}
+
+.fc-figure-drawer-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 1.2rem;
+  border-bottom: 1px solid var(--fc-line);
+}
+.fc-figure-drawer-title {
+  font-family: 'Fraunces', Georgia, serif;
+  font-weight: 700;
+  font-size: 1.15rem;
+  color: var(--fc-ink);
+  letter-spacing: -0.01em;
+}
+
+.fc-figure-drawer-body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 1.1rem 1.3rem 2rem;
+}
+
+.fc-figure-drawer-meta {
+  display: flex;
+  gap: 0.5rem;
+  align-items: baseline;
+  margin: 0 0 0.4rem;
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.fc-figure-drawer-era { color: var(--fc-accent-2); }
+.fc-figure-drawer-years { color: var(--fc-muted); }
+
+.fc-figure-drawer-claim {
+  margin: 0 0 0.9rem;
+  font-size: 0.95rem;
+  color: var(--fc-soft);
+  line-height: 1.5;
+  font-weight: 600;
+}
+
+.fc-figure-drawer-quote {
+  margin: 0 0 1rem;
+  padding: 0.7rem 0.9rem;
+  border-left: 3px solid var(--fc-accent);
+  background: color-mix(in oklch, var(--fc-accent) 6%, var(--fc-surface-2));
+  font-family: 'Fraunces', Georgia, serif;
+  font-style: italic;
+  font-size: 0.98rem;
+  color: var(--fc-ink);
+  line-height: 1.55;
+  border-radius: 0 8px 8px 0;
+}
+
+.fc-figure-drawer-bio p {
+  margin: 0 0 0.85rem;
+  font-size: 0.92rem;
+  line-height: 1.7;
+  color: var(--fc-ink);
+}
+.fc-figure-drawer-bio p:last-child { margin-bottom: 0; }
+
+@media (max-width: 540px) {
+  .fc-figure-drawer-panel { width: 100vw; border-left: 0; }
+}
+
+.fc-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.92);
+  animation: fc-lightbox-fade 160ms ease-out;
+  touch-action: pan-y;
+}
+body.fc-lightbox-open { overflow: hidden; }
+
+.fc-lightbox-img {
+  max-width: 92vw;
+  max-height: 88vh;
+  object-fit: contain;
+  display: block;
+  box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.6);
+  border-radius: 6px;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.fc-lightbox-close,
+.fc-lightbox-prev,
+.fc-lightbox-next {
+  appearance: none;
+  background: rgba(255, 255, 255, 0.10);
+  color: #fff;
+  border: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  font-size: 28px;
+  line-height: 1;
+  cursor: pointer;
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 140ms ease;
+}
+.fc-lightbox-close:hover,
+.fc-lightbox-prev:hover,
+.fc-lightbox-next:hover {
+  background: rgba(255, 255, 255, 0.20);
+}
+
+.fc-lightbox-close { top: 16px; right: 16px; }
+.fc-lightbox-prev  { left: 16px; top: 50%; transform: translateY(-50%); }
+.fc-lightbox-next  { right: 16px; top: 50%; transform: translateY(-50%); }
+
+.fc-lightbox-counter {
+  position: absolute;
+  top: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+@keyframes fc-lightbox-fade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@media (max-width: 480px) {
+  .fc-lightbox-prev, .fc-lightbox-next { display: none; }
+  .fc-lightbox-img { max-width: 100vw; max-height: 92vh; border-radius: 0; }
+}
+
+.fc-bible-drawer-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 800;
+  color: var(--fc-ink);
+}
+
+.fc-bible-drawer-trans-tag {
+  display: inline-block;
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  padding: 0.18rem 0.45rem;
+  border-radius: 999px;
+  background: var(--fc-accent);
+  color: var(--fc-bg);
+  margin-left: 0.25rem;
+}
+
+.fc-bible-drawer-close {
+  appearance: none;
+  background: transparent;
+  border: 0;
+  font-size: 1.6rem;
+  line-height: 1;
+  color: var(--fc-muted);
+  cursor: pointer;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.fc-bible-drawer-close:hover {
+  color: var(--fc-ink);
+  background: var(--fc-surface-2);
+}
+
+.fc-bible-drawer-search {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.75rem 1.1rem;
+  border-bottom: 1px solid var(--fc-line);
+  flex-shrink: 0;
+}
+
+.fc-bible-drawer-search input[type="text"] {
+  flex: 1;
+  padding: 0.55rem 0.85rem;
+  border: 1px solid var(--fc-line-strong);
+  border-radius: 999px;
+  background: var(--fc-surface-2);
+  color: var(--fc-ink);
+  font-size: 0.9rem;
+}
+.fc-bible-drawer-search input[type="text"]:focus {
+  outline: none;
+  border-color: var(--fc-accent);
+}
+
+.fc-bible-drawer-quicklinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  padding: 0.75rem 1.1rem 0.4rem;
+  flex-shrink: 0;
+}
+
+.fc-bible-quicklink {
+  appearance: none;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  background: var(--fc-surface-2);
+  border: 1px solid var(--fc-line);
+  border-radius: 10px;
+  padding: 0.4rem 0.65rem;
+  cursor: pointer;
+  color: var(--fc-ink);
+  transition: border-color 140ms ease, background 140ms ease;
+}
+.fc-bible-quicklink:hover {
+  border-color: var(--fc-accent);
+}
+.fc-bible-quicklink-ref {
+  font-size: 0.76rem;
+  font-weight: 800;
+}
+.fc-bible-quicklink-label {
+  font-size: 0.66rem;
+  color: var(--fc-muted);
+  margin-top: 0.05rem;
+}
+
+.fc-bible-drawer-body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 1rem 1.2rem 2rem;
+}
+
+.fc-bible-drawer-empty,
+.fc-bible-drawer-loading {
+  color: var(--fc-muted);
+  font-size: 0.85rem;
+  padding: 0.8rem 0;
+  line-height: 1.55;
+}
+
+.fc-bible-read-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.85rem;
+  padding-bottom: 0.55rem;
+  border-bottom: 1px solid var(--fc-line);
+  position: sticky;
+  top: -1rem;
+  background: var(--fc-surface);
+  padding-top: 0.2rem;
+  z-index: 1;
+}
+.fc-bible-read-ref {
+  font-size: 1.05rem;
+  font-weight: 900;
+  color: var(--fc-ink);
+  letter-spacing: -0.01em;
+}
+.fc-bible-read-trans {
+  font-size: 0.65rem;
+  font-weight: 800;
+  color: var(--fc-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
+.fc-bible-verse {
+  margin: 0 0 0.65rem;
+  font-size: 0.95rem;
+  line-height: 1.65;
+  color: var(--fc-ink);
+  display: block;
+}
+
+.fc-bible-verse-num {
+  display: inline-block;
+  min-width: 1.5rem;
+  margin-right: 0.35rem;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--fc-accent);
+  vertical-align: baseline;
+  transform: translateY(-1px);
+}
+
+.fc-bible-verse-text {
+  color: var(--fc-ink);
+}
+
+@media (max-width: 480px) {
+  .fc-bible-drawer-panel {
+    width: 100vw;
+    border-left: 0;
+  }
+}
