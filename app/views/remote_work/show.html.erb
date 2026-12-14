@@ -1,0 +1,85 @@
+<% share_url = remote_work_guide_url(@guide.slug, ref: "share") %>
+<% content_for(:title) { "#{@guide.hook.delete_suffix('.')} · #{@edition.title}" } %>
+<% content_for(:meta_description) { "#{@guide.tagline} A step-by-step guide, checked #{@edition.checked_label}." } %>
+<% content_for(:og_image) { "#{request.base_url}#{@guide.preview_path}" } %>
+<div class="rw-page" data-guest-gate-allow>
+  <%= link_to "← All remote AI work guides", remote_work_path, class: "rw-back" %>
+
+  <header class="rw-hero is-<%= @guide.status %>">
+    <p class="rw-kicker"><%= @guide.name %> · <%= @edition.place %> edition</p>
+    <h1><%= @guide.hook %></h1>
+    <p class="rw-lede"><%= @guide.tagline %></p>
+    <p class="rw-hero-meta">
+      <span class="rw-status is-<%= @guide.status %>"><%= RemoteWork.status_label(@guide.status, @edition.place) %></span>
+      <span class="rw-checked">Checked <%= @edition.checked_label %></span>
+    </p>
+  </header>
+
+  <section class="rw-why">
+    <p><%= @guide.why %></p>
+    <a class="rw-official" href="<%= @guide.official_url %>" target="_blank" rel="noopener noreferrer">Check it yourself on <%= @guide.official_label %> ↗</a>
+  </section>
+
+  <% unless @guide.closed? %>
+    <dl class="rw-glance">
+      <div><dt>Best for</dt><dd><%= @guide.best_for %></dd></div>
+      <div><dt>The work</dt><dd><%= @guide.work %></dd></div>
+      <div><dt>Advertised pay</dt><dd><%= @guide.pay %></dd></div>
+      <div><dt>How you get paid</dt><dd><%= @guide.paid_via %></dd></div>
+    </dl>
+  <% end %>
+
+  <section aria-labelledby="rw-steps-title">
+    <h2 class="rw-heading" id="rw-steps-title"><%= @guide.closed? ? "What to do instead" : "How to get in, step by step" %></h2>
+    <ol class="rw-steps">
+      <% @guide.steps.each do |step| %>
+        <li class="rw-step" id="step-<%= step.number %>">
+          <span class="rw-step-number" aria-hidden="true"><%= step.number %></span>
+          <div>
+            <h3><%= step.title %></h3>
+            <p><%= step.text %></p>
+          </div>
+        </li>
+      <% end %>
+    </ol>
+  </section>
+
+  <section class="rw-dos" aria-label="Do and don't">
+    <div class="rw-do">
+      <h2>Do</h2>
+      <ul><% @guide.dos.each do |line| %><li><%= line %></li><% end %></ul>
+    </div>
+    <div class="rw-dont">
+      <h2>Don't</h2>
+      <ul><% @guide.donts.each do |line| %><li><%= line %></li><% end %></ul>
+    </div>
+  </section>
+
+  <aside class="rw-note">
+    <strong>Know this before you start</strong>
+    <p><%= @guide.note %></p>
+  </aside>
+
+  <%= render "share", title: @guide.hook, flyer: @guide.flyer_path,
+             text: RemoteWork.share_text(@guide, @edition, share_url), url: share_url,
+             file_name: "brethreign-#{@guide.slug}-guide.png" %>
+
+  <section class="rw-sources" aria-labelledby="rw-sources-title">
+    <h2 id="rw-sources-title">Where this comes from</h2>
+    <ul>
+      <% @guide.sources.each do |source| %>
+        <li><a href="<%= source.url %>" target="_blank" rel="noopener noreferrer"><%= source.label %> ↗</a></li>
+      <% end %>
+    </ul>
+    <p>Pay figures are advertised or estimated, not verified earnings. Rules change, so check the platform's own page before you invest your time.</p>
+  </section>
+
+  <nav class="rw-more" aria-label="Other guides">
+    <% (@edition.guides - [ @guide ]).each do |guide| %>
+      <%= link_to remote_work_guide_path(guide.slug), class: "rw-more-link" do %>
+        <span class="rw-status is-<%= guide.status %>"><%= RemoteWork.status_label(guide.status, @edition.place) %></span>
+        <strong><%= guide.name %></strong>
+      <% end %>
+    <% end %>
+  </nav>
+</div>

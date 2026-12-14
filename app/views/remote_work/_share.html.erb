@@ -1,0 +1,32 @@
+<%# Share panel: the flyer, the ready write-up, and one-tap sharing.
+    locals: title, flyer (image path), text (write-up), url (tracked link), file_name %>
+<section class="rw-share" aria-labelledby="rw-share-title" data-testid="remote-work-share"
+         data-controller="flyer-share"
+         data-flyer-share-title-value="<%= title %>"
+         data-flyer-share-text-value="<%= text %>"
+         data-flyer-share-url-value="<%= url %>"
+         data-flyer-share-image-value="<%= flyer %>"
+         data-flyer-share-image-name-value="<%= file_name %>">
+  <div class="rw-share-flyer">
+    <%= image_tag flyer, alt: "Flyer: #{title}", width: 1080, height: 1350, loading: "lazy" %>
+  </div>
+  <div class="rw-share-body">
+    <p class="rw-kicker">Share it</p>
+    <h2 id="rw-share-title">Send this to someone who needs it</h2>
+    <p class="rw-share-lede">The flyer and the write-up go out together. Post it on your status, or send it to a friend who is job hunting.</p>
+    <div class="rw-share-actions">
+      <button type="button" class="rw-btn is-primary" data-action="flyer-share#share" data-testid="share-flyer">
+        <%= render_icon("share", classes: "h-5 w-5") %> Share flyer and write-up
+      </button>
+      <a class="rw-btn is-whatsapp" href="https://wa.me/?<%= { text: text }.to_query %>" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+      <button type="button" class="rw-btn" data-action="flyer-share#copyText" data-testid="copy-writeup">Copy write-up</button>
+      <button type="button" class="rw-btn" data-action="flyer-share#copyLink">Copy link</button>
+      <a class="rw-btn" href="<%= flyer %>" download="<%= file_name %>" target="_blank" rel="noopener" data-flyer-share-target="webOnly">Save flyer</a>
+    </div>
+    <p class="rw-share-status" role="status" aria-live="polite" data-flyer-share-target="status"></p>
+    <details class="rw-writeup">
+      <summary>Read the write-up</summary>
+      <pre data-testid="writeup"><%= text %></pre>
+    </details>
+  </div>
+</section>

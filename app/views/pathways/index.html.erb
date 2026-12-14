@@ -10,6 +10,12 @@
     <%= image_tag "/og/pathways/techbro.png", class: "tb-hero-avatar", alt: "", width: 120, height: 120 %>
   </header>
 
+  <%= link_to remote_work_path, class: "rw-door", data: { testid: "remote-work-door" } do %>
+    <span class="rw-kicker">New · Remote AI work</span>
+    <strong>Which AI platforms are really open to Nigeria?</strong>
+    <span>We checked each one's own rules. Step-by-step guides, with flyers to share. →</span>
+  <% end %>
+
   <div class="tb-grid">
     <% @pathways.each do |p| %>
       <% done = @progress[p.slug].to_i %>

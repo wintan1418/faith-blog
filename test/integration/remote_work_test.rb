@@ -1,0 +1,69 @@
+# frozen_string_literal: true
+
+require "test_helper"
+
+# Remote AI work guides: a dated board of which AI-training platforms are
+# open, a step-by-step guide for each, and a flyer with a ready write-up.
+class RemoteWorkTest < ActionDispatch::IntegrationTest
+  setup { @edition = RemoteWork.edition }
+
+  test "every guide is complete, dated and linked to the platform's own page" do
+    assert_kind_of Date, @edition.checked_on
+    assert_equal @edition.guides.map(&:slug).uniq, @edition.guides.map(&:slug)
+    @edition.guides.each do |guide|
+      assert_includes RemoteWork::STATUSES, guide.status, guide.slug
+      assert guide.steps.size >= 4, guide.slug
+      assert guide.dos.any? && guide.donts.any? && guide.note.present? && guide.why.present?, guide.slug
+      assert guide.official_url.start_with?("https://"), guide.slug
+      guide.sources.each { |source| assert source.url.start_with?("https://"), "#{guide.slug}: #{source.url}" }
+    end
+    @edition.others.each { |other| assert_includes RemoteWork::STATUSES, other.status, other.name }
+  end
+
+  test "every guide has its flyer and its link picture" do
+    ([ @edition ] + @edition.guides).each do |item|
+      assert Rails.public_path.join(item.flyer_path.delete_prefix("/")).exist?, item.flyer_path
+      assert Rails.public_path.join(item.preview_path.delete_prefix("/")).exist?, item.preview_path
+    end
+  end
+
+  test "anyone can read the board" do
+    get remote_work_path
+    assert_response :success
+    assert_select "h1", text: @edition.headline
+    assert_select "[data-testid=guide-micro1] .rw-status.is-open", text: "Open to Nigeria"
+    assert_select "[data-testid=guide-outlier] .rw-status.is-closed", text: "Closed to Nigeria"
+    assert_select ".rw-board li", @edition.others.size
+    assert_select "[data-testid=remote-work-share] [data-testid=writeup]", text: /Never pay anyone/
+    assert_select "meta[property='og:image'][content$='/share/remote-work/overview-landscape.jpg']"
+  end
+
+  test "a guide shows its steps, and shares the flyer with its write-up" do
+    get remote_work_guide_path("mercor")
+    assert_response :success
+    assert_select ".rw-step", @edition.find("mercor").steps.size
+    assert_select ".rw-glance dt", 4
+    assert_select "[data-controller=flyer-share][data-flyer-share-image-value='/share/remote-work/mercor-portrait.png']"
+    assert_select "[data-testid=writeup]", text: %r{1\. Create your account on work\.mercor\.com.*remote-work/mercor\?ref=share}m
+    assert_select "a[href^='https://wa.me/?text=']"
+    assert_select "meta[property='og:image'][content$='/share/remote-work/mercor-landscape.jpg']"
+  end
+
+  test "a closed platform warns instead of inviting" do
+    get remote_work_guide_path("outlier")
+    assert_response :success
+    assert_select ".rw-hero.is-closed h1", text: /closed to Nigeria/
+    assert_select "#rw-steps-title", text: "What to do instead"
+    assert_select ".rw-glance", 0
+  end
+
+  test "an unknown guide is not found" do
+    get remote_work_guide_path("nope")
+    assert_response :not_found
+  end
+
+  test "the Career pathways page opens the door to it" do
+    get pathways_path
+    assert_select "a[data-testid=remote-work-door][href='#{remote_work_path}']"
+  end
+end

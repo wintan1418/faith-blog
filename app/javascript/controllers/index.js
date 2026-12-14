@@ -374,6 +374,9 @@ import InviteShareController from "./invite_share_controller"
 application.register("impressions", ImpressionsController)
 application.register("invite-share", InviteShareController)
 
+import FlyerShareController from "./flyer_share_controller"
+application.register("flyer-share", FlyerShareController)
+
 import FutureController from "./future_controller"
 application.register("future", FutureController)
 

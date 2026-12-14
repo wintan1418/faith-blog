@@ -1,0 +1,245 @@
+# Remote AI work guides (/remote-work): which AI-training platforms a person
+# can really get work on, with a step-by-step guide and a shareable flyer for
+# each. One entry per edition (who the guide is for); Nigeria is the first.
+#
+# Every status here was checked against the platform's own published policy on
+# the edition's `checked_on` date, from the research report "Remote AI work
+# platforms for Nigerians" (14 December 2026). Statuses change within weeks:
+# re-check each `official_url` and update `checked_on` before editing.
+# Pay figures are advertised or third-party estimates. We have no verified
+# first-hand earnings from members yet, and the pages say so.
+#
+# status: open | some | closed
+nigeria:
+  title: "Remote AI work from Nigeria"
+  place: "Nigeria"
+  audience: "people living in Nigeria"
+  checked_on: 2026-12-14
+  headline: "Remote AI work you can really get from Nigeria."
+  lede: "Most lists online are out of date or selling something. We checked each platform's own rules. A few doors are open, some open only for certain skills, and one famous name is shut."
+
+  guides:
+    - slug: micro1
+      name: "micro1"
+      status: open
+      hook: "micro1 is open to Nigeria."
+      tagline: "Hires worldwide, and Nigeria is not on its excluded list."
+      best_for: "Engineers, English and language specialists, domain experts, generalists"
+      work: "Evaluation, language and expert work for AI companies"
+      pay: "A Nigeria English role was advertised at $15–45 an hour; other listings show $25–60. One unverified source says Nigerians often report $3–15."
+      paid_via: "Reported to pay in US dollars through Deel, twice a month, with withdrawal to your bank. micro1's own page does not name the method."
+      official_url: "https://www.micro1.ai/experts"
+      official_label: "micro1's experts page"
+      why: "micro1 says it hires worldwide and names 21 excluded countries. Nigeria is not one of them. That makes it one of only two platforms whose published policy plainly includes people living here."
+      steps:
+        - title: "Get your CV ready first"
+          text: "One or two pages, as a text PDF. Under each role, three to five lines that say what you did and the result, with numbers. Name your degree, licence or languages plainly."
+        - title: "Pick a role that fits you and apply on micro1's own site"
+          text: "Go to micro1.ai/experts and choose a role that matches what you can prove. Roles tagged for Nigeria, English or your language are your strongest start."
+        - title: "Take the AI interview"
+          text: "micro1 interviews you with an AI interviewer called Zara. Do it on backup power and a steady connection, in a quiet room, with headphones and your camera tested. Answer from your own experience, out loud, with real examples."
+        - title: "Verify your identity"
+          text: "Expect an ID check, a selfie and a background check. Use your own documents and your real legal name. Only upload ID inside micro1's own process."
+        - title: "Set up how you get paid"
+          text: "Payment set-up asks you to confirm your identity again. The name on your payment account must match the name on your ID exactly."
+        - title: "Do every task yourself, on time"
+          text: "Reply quickly, meet deadlines, and never hand the work to someone else or to a chatbot. That is how people keep getting work."
+      dos:
+        - "Apply from Nigeria, as yourself, with no VPN"
+        - "Keep one account, in your own name, on your own device"
+        - "Plan around the lower half of any advertised pay band"
+      donts:
+        - "Pay anyone for a slot, an account or an introduction"
+        - "Let AI write your interview answers or your work"
+        - "Share a login, or work on someone else's account"
+      note: "The interview and pay details come from third-party reports, not from micro1's own page. One anonymous review says an advertised hourly rate became a fixed amount. Read your offer carefully."
+      sources:
+        - [ "micro1: experts and excluded countries", "https://www.micro1.ai/experts" ]
+
+    - slug: turing
+      name: "Turing"
+      status: open
+      hook: "Turing takes applicants in Nigeria."
+      tagline: "Eligibility goes by the country you live in. Only mainland China is excluded."
+      best_for: "Software engineers first; also AI trainers and evaluators"
+      work: "Training and checking AI models: reading code, validating tests, judging model answers"
+      pay: "Nigeria-tagged listings are estimated at $12–35 an hour by a third-party tracker. The $30–80 that blogs repeat has no source."
+      paid_via: "Reported as bank transfer, monthly on the 5th. This comes from a tracker, not from Turing."
+      official_url: "https://help.turing.com/articles/7691108404-create-your-account"
+      official_label: "Turing's account help page"
+      why: "Turing bases eligibility on where you currently live and states one exclusion, mainland China. For engineers it carries much of the work that is visibly open to Nigeria."
+      steps:
+        - title: "Create your account with Nigeria as your country"
+          text: "Sign up on Turing's own site and give your true country of residence. Do not use a VPN at any point."
+        - title: "Upload a CV that proves your skills"
+          text: "One or two pages. For engineers: the languages and frameworks you have shipped with, what you built, and links to your GitHub or live work."
+        - title: "Apply to each position separately"
+          text: "Having an account is not an application. Open the positions you qualify for and apply to each one."
+        - title: "Pass the assessments for that role"
+          text: "Engineering roles test whether you can read unfamiliar code, check tests and judge a fix. Practise on real open-source repositories before you start."
+        - title: "Complete onboarding in your legal name"
+          text: "Identity and payment details must match your ID exactly. Sort out any difference between your bank name and your passport or NIN name first."
+        - title: "Treat it as one of two or three"
+          text: "No platform guarantees hours. Keep micro1 or Mercor running alongside it."
+      dos:
+        - "Give your real country of residence"
+        - "Apply to several positions, not just one"
+        - "Show real work: repositories, shipped projects, results"
+      donts:
+        - "Expect the $30–80 an hour that blogs quote without a source"
+        - "Use a VPN or someone else's account"
+        - "Pay anyone who says they can get you in"
+      note: "Turing's policy is confirmed on its own page. The pay range and pay schedule come from a third-party tracker and are estimates."
+      sources:
+        - [ "Turing help: create your account", "https://help.turing.com/articles/7691108404-create-your-account" ]
+
+    - slug: mercor
+      name: "Mercor"
+      status: some
+      hook: "Mercor pays into a Nigerian bank account."
+      tagline: "Nigeria is supported, but each job sets its own countries."
+      best_for: "Doctors, lawyers, accountants and other credentialled experts; also language and voice roles"
+      work: "Expert, coding, language and voice work for AI labs"
+      pay: "Listings show a median of $75 an hour, but those are mostly for experts with US credentials. Language roles sit near $41 and bilingual roles near $21. Nobody has published what Nigeria-based contractors are paid."
+      paid_via: "Stripe, straight to a Nigerian bank account in your own legal name. Weekly, on Wednesdays, with a 7-day hold on your first payout. No PayPal, Payoneer or crypto. Mercor charges you nothing."
+      official_url: "https://work.mercor.com"
+      official_label: "Mercor's job site"
+      why: "Mercor lists Nigeria among the countries it can contract and pay, while Kenya and Pakistan are not supported. But every listing chooses its own eligible countries, and nobody outside Mercor knows how many are open to Nigeria. Apply, but do not build your whole plan on it."
+      steps:
+        - title: "Create your account on work.mercor.com"
+          text: "Sign up with your email on Mercor's own site. That is the only place real Mercor jobs live."
+        - title: "Upload your CV, then correct your profile by hand"
+          text: "Mercor reads your CV into a profile. Fix anything it got wrong. Use a text PDF of one or two pages, with three to five result-led lines under each role. Your CV and profile must match exactly."
+        - title: "Do the free practice interview, several times"
+          text: "It is unlimited and nobody hiring sees it. Use it until you can answer calmly, with a real example for every line on your CV."
+        - title: "Check the listing's country and licence rules before you apply"
+          text: "If a listing names a region you are not in, you are not eligible. Do not spend an interview attempt on it."
+        - title: "Take the 20-minute AI interview on backup power"
+          text: "This is the only screening. You get three retakes, and the people hiring can see how many you used. A power cut early on still uses up an attempt. Use a steady connection, Chrome, headphones and a tested camera, with no VPN."
+        - title: "Wait for a decision"
+          text: "It comes by email. Mercor gives no timeline and no reason if the answer is no. Some people are asked to do a paid trial of four to six hours first."
+        - title: "Complete onboarding"
+          text: "Sign the offer, fill in a tax form (W-8BEN), verify your phone and your ID with a passport, national ID card or driver's licence and a selfie video, and pass a background check that takes about a week. Then set up Stripe with your bank."
+        - title: "Track your time honestly and do the work yourself"
+          text: "Mercor's time tracker takes screenshots while it runs, and hours it does not capture are not paid. Allow three to five weeks from an offer to first money in the bank."
+      dos:
+        - "Make sure your offer, Stripe and bank account all carry the same legal name"
+        - "Answer your project lead quickly and ask for feedback early"
+        - "Keep one CV for each kind of role you apply to"
+      donts:
+        - "Use a VPN: Mercor blocks sign-ins through them, with no exceptions"
+        - "Use AI to write answers, ratings or reasons. Grammar checking is fine"
+        - "Trust \"Mercor is hiring Nigerians\" posts: most are people earning a referral fee"
+      note: "Mercor had a data breach in March 2026 and faces lawsuits over it. Reports say some contractors' ID scans and interview recordings were exposed. Onboarding asks for exactly those, so decide with that in mind. Projects can also end without notice."
+      sources:
+        - [ "Mercor: supported countries", "https://talent.docs.mercor.com/policies/supported-countries.md" ]
+        - [ "Mercor: how to apply", "https://talent.docs.mercor.com/how-to/apply.md" ]
+        - [ "Mercor: the AI interview", "https://talent.docs.mercor.com/support/ai-interview.md" ]
+        - [ "Mercor: payouts", "https://talent.docs.mercor.com/time-tracking-pay/payouts.md" ]
+        - [ "Mercor: account security and conduct", "https://talent.docs.mercor.com/policies/account-security-conduct.md" ]
+
+    - slug: nigerian-languages
+      name: "Hausa, Yoruba and Igbo"
+      status: some
+      hook: "Speak Hausa, Yoruba or Igbo? That is your edge."
+      tagline: "The language roles are the ones that name Nigeria."
+      best_for: "Fluent speakers and writers of Hausa, Yoruba or Igbo who live in Nigeria"
+      work: "Writing, checking and rating AI answers in your language; search and chatbot evaluation"
+      pay: "Set per project at Welo Data. Other language roles advertise $8–65 an hour at Invisible and $15–60 at Alignerr, set by experience and location."
+      paid_via: "Agreed when you are brought onto a project. It differs by company."
+      official_url: "https://jobs.lever.co/weloglobal"
+      official_label: "Welo Data's open roles"
+      why: "Nigeria's languages are scarce in this market, and several companies recruit for them by name. Welo Data keeps talent pools for Hausa, Yoruba and Igbo that require you to live in Nigeria. Hausa is recruited most often, then Yoruba, then Igbo."
+      steps:
+        - title: "Join Welo Data's pool for your language"
+          text: "Find the Hausa, Yoruba or Igbo talent pool on Welo Data's roles page and apply. It is a pool, not a job: you wait to be matched to a project, and projects last days to weeks."
+        - title: "Prove both languages"
+          text: "Show that you write your language correctly, with its proper tone marks and spelling, and that your English is precise. Teaching, translation, journalism or a language degree all count."
+        - title: "Apply to the named language roles as well"
+          text: "Look for Yoruba and Igbo specialist roles at Invisible, Hausa writer roles at Alignerr, and the Nigerian English role at micro1. Read each one's country rule first."
+        - title: "Pass the language test for each project"
+          text: "Most projects begin with a short test. Work slowly and check your spelling. Do not use a translator or a chatbot."
+        - title: "Say yes quickly when a project arrives"
+          text: "Projects fill fast and run for short periods. Reply the same day."
+        - title: "Add TELUS Digital for Hausa and Nigerian English"
+          text: "TELUS posts Nigeria-specific roles, with an exam for each project. Treat it as a lower-paid extra."
+      dos:
+        - "Apply to more than one company: no pool guarantees work"
+        - "Write your language properly, with its marks"
+        - "Keep your English as sharp as your mother tongue"
+      donts:
+        - "Use machine translation for tests or tasks"
+        - "Expect a Pidgin-only role: we found none on any platform"
+        - "Pay for a place in any pool"
+      note: "We found no role anywhere for Nigerian Pidgin alone. The closest is a Nigerian English role that asks you to spot switching between English and Pidgin or Yoruba. Alignerr publishes no country list, so applying there is a test."
+      sources:
+        - [ "Welo Data: Hausa talent pool", "https://jobs.lever.co/weloglobal/8c05c2f5-4df1-4310-99f5-11dc8531d73c" ]
+        - [ "Welo Data: Yoruba talent pool", "https://jobs.lever.co/weloglobal/05ee9513-d7fe-4b20-b179-9ae8b3dc08cb" ]
+
+    - slug: outlier
+      name: "Outlier"
+      status: closed
+      hook: "Outlier is closed to Nigeria. Don't buy your way in."
+      tagline: "Nigeria is not on Outlier's list of countries. Anyone selling access is selling a ban."
+      best_for: "Nobody living in Nigeria, for now"
+      work: "Not available from Nigeria"
+      pay: "Not applicable from Nigeria."
+      paid_via: "Not applicable from Nigeria."
+      official_url: "https://outlier.ai/legal/flexible-working-guidelines"
+      official_label: "Outlier's list of countries"
+      why: "Outlier is a real platform owned by Scale AI, and it pays. But its own working guidelines list the countries contributors may work from, and Nigeria is not there. Sign-ups from Nigeria fail at the phone or ID check."
+      steps:
+        - title: "Do not sign up with a VPN, a foreign SIM or a foreign address"
+          text: "Outlier's rules name all of these as violations. It can close your account without notice and keep money you have already earned."
+        - title: "Do not buy or rent an account"
+          text: "There is a market in Outlier accounts on Facebook, WhatsApp and Telegram. Buyers have paid and received nothing, or received logins that were banned within days."
+        - title: "Do not work on someone else's account for a share"
+          text: "Offers of 40–50% for doing another person's tasks leave you with no contract, no proof and no way to claim your pay."
+        - title: "Check Outlier's own country list from time to time"
+          text: "If Nigeria is ever added, it will show on Outlier's own page. Until then, nothing has changed, whatever a post says."
+        - title: "Put your effort where the door is open"
+          text: "micro1 and Turing publish policies that include Nigeria. Mercor pays into Nigerian banks. Start there."
+      dos:
+        - "Warn friends who are about to pay for \"Outlier access\""
+        - "Check the platform's own page before believing any post"
+        - "Apply to micro1, Turing or Mercor"
+      donts:
+        - "Pay for an account, a slot or a \"verified\" login"
+        - "Pretend to be in another country"
+        - "Give anyone your ID to \"register\" for you"
+      note: "Fraud is a reason countries get blocked. One data company's founder said in 2026 that they banned Nigerian addresses after finding most submissions were fraudulent. Every bought account makes it harder for honest applicants."
+      sources:
+        - [ "Outlier: flexible working guidelines (country list)", "https://outlier.ai/legal/flexible-working-guidelines" ]
+        - [ "Outlier: community guidelines", "https://outlier.ai/legal/community-guidelines" ]
+
+  # Everything else we checked, in one board.
+  others:
+    - [ "Invisible Technologies", some, "Role by role. A Yoruba specialist role was advertised at $8–65 an hour." ]
+    - [ "TELUS Digital", some, "Role by role. Nigeria-specific Hausa and audio roles, with an exam per project." ]
+    - [ "Alignerr", some, "Has posted Hausa roles. Publishes no country list, so it is uncertain." ]
+    - [ "Appen CrowdGen", some, "Project by project. Sources disagree on what is open to Nigeria." ]
+    - [ "OneForma", some, "Reported open for data collection and transcription. Not confirmed on its own site." ]
+    - [ "DataAnnotation", closed, "No country list, and pays by PayPal only. Reported as largely inaccessible from Nigeria." ]
+    - [ "Mindrift", closed, "Closed to new sign-ups from Nigeria since 12 November 2026." ]
+    - [ "Remotasks", closed, "Left Nigeria in March 2024." ]
+    - [ "Handshake AI", closed, "Needs US work authorisation." ]
+    - [ "Prolific", closed, "Waiting list only for Nigeria." ]
+
+  rules:
+    - [ "Apply from where you live", "Use your true country. No VPN, no foreign SIM, no borrowed address." ]
+    - [ "One account, in your own name", "Your own ID, your own device, your own bank account. The names must match." ]
+    - [ "Do the work yourself", "Not a friend, not a chatbot. Platforms check, and they remove people for it." ]
+    - [ "Never pay to get in", "No real platform charges to apply, train, verify or hold a slot." ]
+
+  red_flags:
+    - "A fee to apply, train, verify or \"secure a slot\""
+    - "Someone offering to sell, rent or open an account for you"
+    - "A request for your login details"
+    - "A job that does not appear on the platform's own site when you are signed in"
+    - "A recruiter who only works through WhatsApp or Telegram"
+    - "Any task job that asks you for a deposit"
+
+  money:
+    - [ "Check how a platform pays before you start", "Mercor pays through Stripe to a Nigerian bank. Others use Deel, Payoneer or Hyperwallet. Platforms that pay only by PayPal are unproven for Nigeria." ]
+    - [ "This income is taxable in Nigeria", "Residents are taxed on what they earn anywhere in the world. The first ₦800,000 a year is tax-free, then rates run from 15% to 25%. Platforms do not deduct it for you." ]
+    - [ "Keep records", "Save every payout record and receipts for internet, equipment and software. Confirm how to file with your state revenue service or an adviser. This is general information, not tax advice." ]

@@ -78,6 +78,10 @@ Rails.application.routes.draw do
   get "pathways", to: "pathways#index", as: :pathways
   get "pathways/:slug", to: "pathways#show", as: :pathway
   post "pathways/:slug/stages/:number", to: "pathways#stage", as: :pathway_stage
+
+  # Remote AI work guides: which platforms are really open, step by step.
+  get "remote-work", to: "remote_work#index", as: :remote_work
+  get "remote-work/:slug", to: "remote_work#show", as: :remote_work_guide
   post "grateful", to: "grateful#create"
   get "feed/new_posts", to: "feed#new_posts", as: :feed_new_posts
 
