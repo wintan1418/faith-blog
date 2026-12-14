@@ -397,3 +397,6 @@ application.register("community-editor", CommunityEditorController)
 
 import AppPromptController from "./app_prompt_controller"
 application.register("app-prompt", AppPromptController)
+
+import HomePreviewController from "./home_preview_controller"
+application.register("home-preview", HomePreviewController)

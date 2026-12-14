@@ -1,0 +1,108 @@
+<%# A scroll-story version of the welcome page (HomeController#preview, at
+    /home-preview): one idea per screen, real screens from the product, the
+    page turning from evergreen to warm white as each chapter arrives.
+    Styles: home_preview.css (hp- prefix). Motion: home_preview_controller.js,
+    which only adds to a page that already reads top to bottom without it. %>
+<% content_for(:title) { "Brethreign · Find room to breathe" } %>
+<% content_for(:head) do %><meta name="robots" content="noindex, nofollow"><% end %>
+<% content_for(:bare_page) { "1" } %>
+<% numbers = @landing_numbers || LandingNumbers.new %>
+<% chapters = [
+     { key: "breaths", tone: "light", title: "Say what's on your heart.",
+       text: "Short posts we call breaths: a win, a worry, a question, a word that helped. Real people answer, and they keep it kind. No outrage algorithm.",
+       image: "breath", alt: "A breath on Brethreign, open with its conversation" },
+     { key: "prayer", tone: "dark", title: "Nobody prays alone.",
+       text: "Ask for prayer and people stand with you. When the answer comes, it goes on the wall for everyone who prayed.",
+       image: "prayer", alt: "Prayer requests in a Brethreign Room",
+       stat: (numbers.prayers.positive? ? [ number_with_delimiter(numbers.prayers), "prayers joined this month" ] : nil) },
+     { key: "word", tone: "light", title: "The Word, right alongside.",
+       text: "A chapter a day, an open Bible one tap away, and every verse someone mentions opens where you are.",
+       image: "scripture", alt: "Psalm 23 open in Brethreign" },
+     { key: "rooms", tone: "dark", title: "A room for every season.",
+       text: "Marriage, parenting, work, singleness, the hard questions. Join a Room, or gather your own people in a private community.",
+       image: "rooms", alt: "Rooms on Brethreign" },
+     { key: "inbox", tone: "light", title: "Conversations that stay between you.",
+       text: "Message the people you're connected with. Voice notes, photos and a verse when words run out.",
+       image: "inbox", alt: "The Brethreign inbox" }
+   ] %>
+
+<div class="hp" data-guest-gate-allow data-controller="home-preview" data-home-preview-tone-value="dark">
+  <%# One thin line runs the length of the page and draws itself as you scroll. %>
+  <svg class="hp-thread" viewBox="0 0 1000 6000" preserveAspectRatio="none" aria-hidden="true" data-home-preview-target="thread">
+    <path d="M 640 0 C 700 260 250 330 300 640 S 900 900 760 1250 S 80 1500 180 1900 S 940 2150 820 2560 S 60 2820 200 3230 S 930 3480 800 3880 S 90 4140 220 4540 S 900 4800 760 5200 S 380 5700 500 6000"/>
+  </svg>
+
+  <header class="hp-top" data-home-preview-target="top">
+    <%= link_to root_path, class: "hp-brand", "aria-label": "Brethreign home" do %><%= render "shared/logo", css_class: "hp-logo" %><% end %>
+    <nav class="hp-top-actions" aria-label="Account">
+      <%= link_to "Sign in", new_user_session_path, class: "hp-pill hp-pill-quiet" %>
+      <%= link_to "Join free", new_user_registration_path, class: "hp-pill hp-pill-solid" %>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hp-hero hp-dark" data-tone="dark" data-home-preview-target="scene" aria-labelledby="hp-title">
+      <div class="hp-wrap hp-hero-grid">
+        <div class="hp-hero-copy">
+          <p class="hp-eyebrow hp-rise">Built on Christian values, open to everyone</p>
+          <h1 id="hp-title" class="hp-display hp-rise">Find room to <em>breathe.</em></h1>
+          <p class="hp-lede hp-rise">Everyday conversation about relationships, work and purpose, with people who keep it kind.</p>
+          <div class="hp-cta hp-rise">
+            <%= link_to new_user_registration_path, class: "hp-btn" do %>Join free <%= render_icon("arrowright", classes: "hp-btn-arrow") %><% end %>
+            <%= link_to "Look around first", root_path(browse: 1), class: "hp-link" %>
+          </div>
+        </div>
+        <figure class="hp-phone hp-phone-hero hp-rise" data-home-preview-target="drift">
+          <img src="/home-preview/feed.jpg" alt="The Brethreign feed on a phone" width="780" height="1688" fetchpriority="high">
+        </figure>
+      </div>
+      <% if numbers.any? %>
+        <aside class="hp-note hp-rise" aria-label="Brethreign today">
+          <p class="hp-note-label">The family so far</p>
+          <p class="hp-note-text">
+            <strong><%= number_with_delimiter(numbers.members) %></strong> members<% if numbers.countries > 1 %> in <strong><%= numbers.countries %></strong> countries<% end %>, free on the web, Android and iPhone.
+          </p>
+        </aside>
+      <% end %>
+    </section>
+
+    <% chapters.each_with_index do |chapter, index| %>
+      <% number = format("%02d", index + 1) %>
+      <section class="hp-chapter hp-<%= chapter[:tone] %><%= " hp-flip" if index.odd? %>" id="hp-<%= chapter[:key] %>"
+               data-tone="<%= chapter[:tone] %>" data-home-preview-target="scene" aria-labelledby="hp-<%= chapter[:key] %>-title">
+        <div class="hp-wrap hp-chapter-grid">
+          <div class="hp-chapter-copy">
+            <p class="hp-count" aria-hidden="true">
+              <% number.chars.each do |digit| %>
+                <span class="hp-digit" data-digit="<%= digit %>"><span class="hp-strip"><% 10.times do |n| %><i><%= n %></i><% end %></span></span>
+              <% end %>
+            </p>
+            <h2 id="hp-<%= chapter[:key] %>-title" class="hp-heading hp-rise"><%= chapter[:title] %></h2>
+            <p class="hp-text hp-rise"><%= chapter[:text] %></p>
+            <% if chapter[:stat] %>
+              <p class="hp-stat hp-rise"><strong><%= chapter[:stat].first %></strong> <%= chapter[:stat].last %></p>
+            <% end %>
+          </div>
+          <figure class="hp-phone hp-rise" data-home-preview-target="drift">
+            <img src="/home-preview/<%= chapter[:image] %>.jpg" alt="<%= chapter[:alt] %>" width="780" height="1688" loading="lazy" decoding="async">
+          </figure>
+        </div>
+      </section>
+    <% end %>
+
+    <section class="hp-final hp-dark" data-tone="dark" data-home-preview-target="scene" aria-labelledby="hp-final-title">
+      <div class="hp-wrap hp-final-inner">
+        <p class="hp-eyebrow hp-rise">Free on the web, Android and iPhone</p>
+        <h2 id="hp-final-title" class="hp-display hp-display-final hp-rise">Pull up a <em>chair.</em></h2>
+        <div class="hp-cta hp-cta-centre hp-rise">
+          <%= link_to new_user_registration_path, class: "hp-btn" do %>Join free <%= render_icon("arrowright", classes: "hp-btn-arrow") %><% end %>
+        </div>
+        <div class="hp-stores hp-rise"><%= render "shared/store_badges", css: "hp-badges" %></div>
+      </div>
+      <footer class="hp-foot">
+        <span>&copy; <%= Date.current.year %> Brethreign</span>
+        <nav aria-label="Legal"><%= link_to "Privacy", privacy_path %><%= link_to "Terms", terms_path %></nav>
+      </footer>
+    </section>
+  </main>
+</div>

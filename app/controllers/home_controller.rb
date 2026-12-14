@@ -30,6 +30,16 @@ class HomeController < ApplicationController
     end
   end
 
+  # A scroll-story version of the welcome page, kept at its own address so it
+  # can be compared with the live one. Not linked from anywhere, not indexed,
+  # and not shown inside the apps (they open straight into the feed).
+  def preview
+    return redirect_to(root_path) if hotwire_native_app?
+
+    load_landing
+    render :preview, formats: :html, content_type: "text/html"
+  end
+
   private
 
   TRENDING_LIMIT = 4
