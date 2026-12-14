@@ -1425,3 +1425,38 @@ html body .eg-post .fc-breath-stats-meta { display: inline-flex; align-items: ce
     -webkit-overflow-scrolling: touch;
   }
 }
+
+/* "Get the app" prompt (shared/_app_prompt): a card that slides up from the
+   bottom of a phone, or sits in the corner on a computer. */
+.gta {
+  position: fixed; z-index: 70; left: 12px; right: 12px;
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  display: grid; grid-template-columns: auto 1fr; gap: 10px 12px; align-items: center;
+  padding: 16px 16px 14px; border-radius: 20px;
+  background: #0b2a20; color: #f5f1e6;
+  border: 1px solid rgba(60, 219, 157, .28);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, .38);
+  transform: translateY(calc(100% + 40px)); opacity: 0;
+  transition: transform .32s cubic-bezier(.2, .8, .2, 1), opacity .25s ease;
+}
+.gta[hidden] { display: none; }
+.gta.is-in { transform: none; opacity: 1; }
+/* Phones with the site's bottom bar: sit above it. */
+body:not(.hotwire-native):has(.fc-bottom-nav) .gta { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+.gta-mark { width: 46px; height: 46px; border-radius: 13px; background: #3cdb9d; color: #07120d; display: grid; place-items: center; }
+.gta-mark-svg { width: 26px; height: 26px; }
+.gta-text { min-width: 0; padding-right: 26px; }
+.gta .gta-title { margin: 0; font-weight: 800; font-size: 1.02rem; line-height: 1.25; color: #fffdf7 !important; }
+.gta .gta-sub { margin: 3px 0 0; font-size: .86rem; line-height: 1.4; color: rgba(245, 241, 230, .82) !important; }
+.gta-stores { grid-column: 1 / -1; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.gta-store { display: inline-flex; border-radius: 9px; }
+.gta-store[hidden] { display: none; }
+.gta-store img { height: 46px; width: auto; display: block; }
+.gta-store:focus-visible, .gta-later:focus-visible, .gta-close:focus-visible { outline: 2px solid #3cdb9d; outline-offset: 2px; }
+.gta .gta-later { grid-column: 1 / -1; justify-self: start; background: none; border: 0; padding: 4px 0; color: rgba(245, 241, 230, .72) !important; font-size: .86rem; font-weight: 600; cursor: pointer; }
+.gta-later:hover { color: #fffdf7; }
+.gta-close { position: absolute; top: 10px; right: 10px; width: 30px; height: 30px; border-radius: 50%; border: 0; display: grid; place-items: center; background: rgba(255, 255, 255, .1); color: #f5f1e6; cursor: pointer; }
+@media (min-width: 761px) {
+  .gta { left: auto; right: 24px; bottom: 24px; width: 380px; }
+}
+@media (prefers-reduced-motion: reduce) { .gta { transition: opacity .2s ease; transform: none; } }

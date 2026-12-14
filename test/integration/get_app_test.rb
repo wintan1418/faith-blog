@@ -33,4 +33,29 @@ class GetAppTest < ActionDispatch::IntegrationTest
     assert_includes CGI.unescape(wa), "/join/#{@me.username}", "the message carries the member's own invite link"
     %w[story portrait square landscape].each { |f| assert File.exist?(Rails.root.join("public/share/android/brethreign-on-google-play-#{f}.png")) }
   end
+
+  test "the home page offers the app a few seconds in, with both stores" do
+    get root_path
+    assert_select "[data-testid=app-prompt][hidden][data-app-prompt-delay-value='4000']" do
+      assert_select "a[data-testid=app-prompt-android][href=?]", AppDownloadsController::PLAY
+      assert_select "a[data-testid=app-prompt-ios][href=?]", AppDownloadsController::APP_STORE
+    end
+    assert_select "[data-testid=app-prompt][data-guest-gate-allow]", 1, "closing it must not open the sign-up wall"
+  end
+
+  test "members who have only used the website are offered the app on the feed" do
+    sign_in @me
+    get feed_path
+    assert_select "[data-testid=app-prompt][data-app-prompt-key-value=member]", 1
+
+    UserDevice.create!(user: @me, device_digest: "d1", name: "Brethreign app on Android", platform: "android_app")
+    get feed_path
+    assert_select "[data-testid=app-prompt]", 0, "they already have the app"
+  end
+
+  test "the prompt never shows inside the apps" do
+    sign_in @me
+    get feed_path, headers: { "User-Agent" => "Brethreign/1.0.14; Hotwire Native Android; Turbo Native Android" }
+    assert_select "[data-testid=app-prompt]", 0
+  end
 end

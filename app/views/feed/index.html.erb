@@ -727,3 +727,11 @@
 </div>
 
 <%= render "feed/tour" if @show_tour %>
+
+<%# Members who have only ever used the website: offer the app, unless
+    something else is already asking for their attention. %>
+<% if user_signed_in? && !hotwire_native_app? && !(top_banner? || @first_breath_card) && !current_user.uses_app? %>
+  <%= render "shared/app_prompt", key: "member", delay: 5000, days: 7,
+        title: "Take Brethreign with you",
+        sub: "Get the app for alerts when someone replies, messages or prays with you. Free on Android and iPhone." %>
+<% end %>

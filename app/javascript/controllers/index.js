@@ -394,3 +394,6 @@ application.register("milestone-form", MilestoneFormController)
 
 import CommunityEditorController from "./community_editor_controller"
 application.register("community-editor", CommunityEditorController)
+
+import AppPromptController from "./app_prompt_controller"
+application.register("app-prompt", AppPromptController)
