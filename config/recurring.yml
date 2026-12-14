@@ -140,6 +140,12 @@ production:
     class: BotWriterJob
     args: [ "remotework" ]
     schedule: every monday, wednesday and friday at 6pm Africa/Lagos
+  # Tech Bro's job desk: one practical job-hunting card with its flyer, on the
+  # other three evenings.
+  job_desk:
+    class: BotWriterJob
+    args: [ "jobdesk" ]
+    schedule: every tuesday, thursday and saturday at 6pm Africa/Lagos
 
   # The list bots, several times a day while the community grows (each skips a
   # slot if it posted in the last 3 hours): Brethreign Daily, Did You Know?,

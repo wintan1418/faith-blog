@@ -1,0 +1,206 @@
+# Tech Bro's job desk: short, practical job-hunting cards, each posted to the
+# feed with a flyer (JobDesk, Tuesdays, Thursdays and Saturdays). Posted in
+# order; starts again after the last.
+#
+# Keep every card to things a person can do this week. No pay promises. The
+# two cards that state rules or figures (payments, Nigerian tax) come from
+# the remote AI work research of 14 December 2026: re-check them when
+# config/remote_work.yml is re-checked.
+#
+# link: where the flyer's QR code and the post's last line send people.
+- slug: cv-that-gets-read
+  chip: "CV"
+  title: "A CV that gets read."
+  tagline: "Most are skimmed in seconds. Make those seconds count."
+  lines:
+    - "One or two pages, saved as a text PDF"
+    - "Three to five lines under each role"
+    - "Start each line with what you did, end with the result"
+    - "Put a number on it wherever you honestly can"
+    - "Name your degree, licence and languages plainly"
+    - "Cut anything you could not defend out loud"
+  body: "A recruiter, or the software screening for them, decides fast. Clear headings and results with numbers beat long lists of duties. If a line would fall apart when someone asks \"tell me about that\", it does not belong on the page."
+  ask: "Paste one line from your CV in the comments and we will help you sharpen it."
+  link: "/pathways"
+
+- slug: before-the-ai-interview
+  chip: "Interview"
+  title: "Before the AI interview."
+  tagline: "More remote jobs now start with a recorded interview, not a person."
+  lines:
+    - "Charge everything and have backup power ready"
+    - "Pick a quiet room and a steady connection"
+    - "Test your camera, microphone and headphones first"
+    - "Practise your answers out loud, not in your head"
+    - "Bring a real example for every line on your CV"
+    - "Never read answers written by a chatbot"
+  body: "A power cut or a dropped connection early on can still use up one of your attempts, and some platforms show the people hiring how many attempts you took. If the platform offers a free practice interview, use it until you can answer calmly."
+  ask: "Done one of these interviews? Tell us what they asked."
+  link: "/remote-work/mercor"
+
+- slug: six-signs-a-job-is-fake
+  chip: "Scam alert"
+  status: closed
+  title: "Six signs a remote job is fake."
+  tagline: "If you see one of these, walk away."
+  lines:
+    - "A fee to apply, train, verify or hold a slot"
+    - "Someone offering to sell or rent you an account"
+    - "A request for your login details"
+    - "A job you cannot find on the company's own site"
+    - "A recruiter who only talks on WhatsApp or Telegram"
+    - "Any job that asks you for a deposit first"
+  body: "Real platforms do not charge you to work for them. The people selling accounts and slots take the money and disappear, or hand over a login that is banned within days. Check every offer on the company's own website before you reply."
+  ask: "Seen a job scam lately? Describe it below so nobody here falls for it."
+  link: "/remote-work"
+
+- slug: one-name-everywhere
+  chip: "Getting paid"
+  title: "One name, everywhere."
+  tagline: "Payments fail when your names do not match."
+  lines:
+    - "Check the exact name on your passport or national ID"
+    - "Check the exact name on your bank account"
+    - "Fix any difference before you apply, not after"
+    - "Use that same name on your profile and contract"
+    - "Use your own account, never a friend's"
+    - "Keep one account per platform"
+  body: "Platforms verify who you are, then pay only an account in that same legal name. A missing middle name or a different spelling can hold up your first payment for weeks. Sort it out at your bank now, while nothing depends on it."
+  ask: "Had a payment held up over a name? Share what fixed it."
+  link: "/remote-work"
+
+- slug: check-how-it-pays
+  chip: "Getting paid"
+  title: "Check how it pays before you apply."
+  tagline: "An offer is worth nothing if the money cannot reach you."
+  lines:
+    - "Find the platform's payment page first"
+    - "See whether it pays into a bank in your country"
+    - "Note the payout day and any first-payment hold"
+    - "Count the conversion steps: each one costs you"
+    - "Be careful with platforms that pay one way only"
+    - "Never use a payment account from a country you do not live in"
+  body: "Different platforms pay through different companies, and not every route reaches every country. Ten minutes on the payment page saves you hours of tests for a job that cannot pay you. A foreign payment account is also a fraud signal that gets people removed."
+  ask: "Which payment route has worked for you, and from which country?"
+  link: "/remote-work"
+
+- slug: remote-income-and-tax-nigeria
+  chip: "Nigeria"
+  status: some
+  title: "Remote income is taxable in Nigeria."
+  tagline: "Money earned abroad still counts at home."
+  lines:
+    - "Residents are taxed on income from anywhere"
+    - "The first ₦800,000 a year is tax-free"
+    - "Above that, rates run from 15% up to 25%"
+    - "Platforms do not deduct it for you"
+    - "Keep every payout record and receipt"
+    - "Confirm how to file with your state revenue service"
+  body: "Under the Nigeria Tax Act, in force from January 2026, foreign contract income is part of your taxable income. Costs like internet, equipment and software are worth recording. This is general information, not tax advice: confirm your own case with your state revenue service or an adviser."
+  ask: "Freelancers in Nigeria: how do you keep your records?"
+  link: "/remote-work"
+
+- slug: first-week-on-a-contract
+  chip: "On the job"
+  title: "Your first week on a contract."
+  tagline: "Getting in is half of it. Staying in is the other half."
+  lines:
+    - "Read the project guide twice before you start"
+    - "Reply to your lead the same day"
+    - "Ask for feedback early, before habits set"
+    - "Meet the first deadline with room to spare"
+    - "Track your time honestly"
+    - "Do every task yourself"
+  body: "Remote projects end without warning, and the people who are kept or invited back are the ones who were easy to work with. Platforms remove contractors for padded hours, shared accounts and work written by a chatbot, usually with no appeal."
+  ask: "What do you wish you had known in your first week?"
+  link: "/pathways"
+
+- slug: profile-that-works
+  chip: "Profile"
+  title: "A profile that works while you sleep."
+  tagline: "Recruiters search. Make sure they can find you."
+  lines:
+    - "Write a headline that says what you do, not \"open to work\""
+    - "Use a clear, recent photo of your face"
+    - "Open your About with who you help and how"
+    - "Add proof: links, projects, results"
+    - "Keep your location true"
+    - "Ask two people you worked with for a recommendation"
+  body: "Your profile is read by people who have never met you, often on a phone, in under a minute. Say plainly what you do and show one piece of evidence. Your CV and your profile should tell the same story."
+  ask: "Drop your headline below and get honest feedback."
+  link: "/pathways"
+
+- slug: portfolio-in-a-weekend
+  chip: "Portfolio"
+  title: "A portfolio in one weekend."
+  tagline: "Three small real things beat one big unfinished one."
+  lines:
+    - "Pick three problems you actually understand"
+    - "Build or write something small for each"
+    - "Say what the problem was and what you did"
+    - "Show the result, even if it is modest"
+    - "Put it all on one page with one link"
+    - "Send that link with every application"
+  body: "Employers hiring remotely cannot watch you work, so they look for proof. A short write-up of a real problem you solved tells them more than a certificate. This works for writers, designers, analysts and engineers alike."
+  ask: "Share your portfolio link and say what you would like feedback on."
+  link: "/pathways"
+
+- slug: message-that-gets-a-reply
+  chip: "Outreach"
+  title: "A message that gets a reply."
+  tagline: "Busy people answer short, specific messages."
+  lines:
+    - "Say who you are in one line"
+    - "Say why you are writing to them in particular"
+    - "Ask one clear, small question"
+    - "Keep it under a hundred words"
+    - "Make it easy to answer from a phone"
+    - "Follow up once, a week later, then let it rest"
+  body: "\"Please help me find a job\" gives the reader nothing to do. \"I saw you moved from support into product. What was the first skill you had to learn?\" can be answered in two minutes, and it starts a relationship."
+  ask: "Write your message in the comments and we will tighten it together."
+  link: "/pathways"
+
+- slug: never-one-platform
+  chip: "Strategy"
+  title: "Never build on one platform."
+  tagline: "Projects end without notice. Plan for it."
+  lines:
+    - "Keep two or three platforms going at once"
+    - "Treat the income as variable, not a salary"
+    - "Save part of every payout"
+    - "Check each platform's rules every month"
+    - "Keep your CV and profile current"
+    - "Build a skill that travels with you"
+  body: "No platform guarantees hours, and several changed which countries they accept during 2026. People who rely on one source get caught out. A second and third option turns a cancelled project from a crisis into an inconvenience."
+  ask: "How many income sources are you running? What is your mix?"
+  link: "/remote-work"
+
+- slug: generalist-to-specialist
+  chip: "Strategy"
+  title: "Generalist? Pick up a specialty."
+  tagline: "The market is paying for depth."
+  lines:
+    - "List what you already know better than most"
+    - "Choose one: a language, a field or a technical skill"
+    - "Spend three months going deep, with free resources"
+    - "Build proof: a project, a test score, a write-up"
+    - "Rewrite your CV around that specialty"
+    - "Apply again as a specialist"
+  body: "Companies training AI have been cutting general task work and hiring people with real expertise: fluent speakers of specific languages, professionals with credentials, engineers. If you are competing with everyone, the fastest way up is to stop being interchangeable."
+  ask: "What specialty are you building? Find a study partner below."
+  link: "/pathways"
+
+- slug: working-across-time-zones
+  chip: "On the job"
+  title: "Working across time zones."
+  tagline: "Your team may be asleep while you work."
+  lines:
+    - "State your working hours in their time zone"
+    - "Agree a few hours of overlap each day"
+    - "End each day with a short written update"
+    - "Ask questions in full, so one reply is enough"
+    - "Put deadlines in both time zones"
+    - "Say early when you are blocked"
+  body: "Remote teams judge you by what they find when they wake up. A clear written update and well-formed questions make you the easiest person on the team to work with, wherever you are."
+  ask: "Which time zones do you work across, and what makes it easier?"
+  link: "/pathways"
