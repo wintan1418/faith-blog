@@ -119,6 +119,14 @@ class SiteHealthCheck
     end
   end
 
+  # The token the sign-in form needs. Not simply the first one on the page:
+  # "Continue with Google" is a form of its own above the email form, and its
+  # token is refused by the sign-in action ("Your session expired").
+  def self.sign_in_token(html)
+    html[/<meta name="csrf-token" content="([^"]+)"/, 1] ||
+      html[%r{<form[^>]*action="/users/sign_in"[^>]*>.*?name="authenticity_token" value="([^"]+)"}m, 1]
+  end
+
   def self.monitor_user
     user = User.find_by(email: EMAIL)
     return user if user
@@ -135,7 +143,7 @@ class SiteHealthCheck
     password = SecureRandom.base58(32)
     user.update_columns(encrypted_password: Devise::Encryptor.digest(User, password))
     session.get("/users/sign_in")
-    token = session.response.body[/name="authenticity_token" value="([^"]+)"/, 1]
+    token = self.class.sign_in_token(session.response.body)
     session.post("/users/sign_in", params: { authenticity_token: token, user: { email: user.email, password: password } })
     session.get("/feed") == 200
   rescue StandardError => e
