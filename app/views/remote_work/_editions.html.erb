@@ -1,0 +1,10 @@
+<%# The other editions of the guides: worldwide and each country. %>
+<% others = RemoteWork.editions.values - [ @edition ] %>
+<% if others.any? %>
+  <nav class="rw-editions" aria-label="Other editions" data-testid="remote-work-editions">
+    <span>Reading the <%= @edition.name %> edition.</span>
+    <% others.each do |edition| %>
+      <%= link_to "#{edition.name} edition →", edition.path, class: "rw-edition-link" %>
+    <% end %>
+  </nav>
+<% end %>

@@ -2,10 +2,9 @@
 # feed with a flyer (JobDesk, Tuesdays, Thursdays and Saturdays). Posted in
 # order; starts again after the last.
 #
-# Keep every card to things a person can do this week. No pay promises. The
-# two cards that state rules or figures (payments, Nigerian tax) come from
-# the remote AI work research of 14 December 2026: re-check them when
-# config/remote_work.yml is re-checked.
+# Keep every card to things a person can do this week, true in any country.
+# No pay promises and no single-country rules: country detail belongs in a
+# country edition of the remote AI work guides (config/remote_work.yml).
 #
 # link: where the flyer's QR code and the post's last line send people.
 - slug: cv-that-gets-read
@@ -84,20 +83,20 @@
   ask: "Which payment route has worked for you, and from which country?"
   link: "/remote-work"
 
-- slug: remote-income-and-tax-nigeria
-  chip: "Nigeria"
+- slug: remote-income-and-tax
+  chip: "Getting paid"
   status: some
-  title: "Remote income is taxable in Nigeria."
-  tagline: "Money earned abroad still counts at home."
+  title: "Remote income is still taxable."
+  tagline: "Money earned from abroad usually counts at home."
   lines:
-    - "Residents are taxed on income from anywhere"
-    - "The first ₦800,000 a year is tax-free"
-    - "Above that, rates run from 15% up to 25%"
-    - "Platforms do not deduct it for you"
+    - "Most countries tax residents on what they earn anywhere"
+    - "Platforms usually pay you in full and deduct nothing"
+    - "Find out what your country expects from the self-employed"
+    - "Set part of every payout aside for it"
     - "Keep every payout record and receipt"
-    - "Confirm how to file with your state revenue service"
-  body: "Under the Nigeria Tax Act, in force from January 2026, foreign contract income is part of your taxable income. Costs like internet, equipment and software are worth recording. This is general information, not tax advice: confirm your own case with your state revenue service or an adviser."
-  ask: "Freelancers in Nigeria: how do you keep your records?"
+    - "Ask your tax office or an adviser before the deadline"
+  body: "Being paid by a foreign platform does not make the income invisible or exempt. Costs like internet, equipment and software are often worth recording. Rules differ by country, so this is general information, not tax advice."
+  ask: "How do you keep your records as a freelancer? Say which country you are in."
   link: "/remote-work"
 
 - slug: first-week-on-a-contract

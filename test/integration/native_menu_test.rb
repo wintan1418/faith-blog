@@ -17,6 +17,7 @@ class NativeMenuTest < ActionDispatch::IntegrationTest
     assert rows.all? { |r| r["title"].present? && r["icon"].present? && r["d"].present? }, "every row needs a title and an icon"
     assert rows.all? { |r| r["path"].to_s.start_with?("/") || r["action"].present? }
     assert_includes rows.map { |r| r["title"] }, "Bookmarks"
+    assert_equal "/remote-work", rows.find { |r| r["title"] == "Remote AI work" }["path"]
     assert_equal "bible", rows.find { |r| r["title"] == "Open Bible" }["action"]
   end
 

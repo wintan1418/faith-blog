@@ -1,16 +1,16 @@
-<% share_url = remote_work_guide_url(@guide.slug, ref: "share") %>
+<% share_url = "#{request.base_url}#{@edition.guide_path(@guide)}?ref=share" %>
 <% content_for(:title) { "#{@guide.hook.delete_suffix('.')} · #{@edition.title}" } %>
 <% content_for(:meta_description) { "#{@guide.tagline} A step-by-step guide, checked #{@edition.checked_label}." } %>
 <% content_for(:og_image) { "#{request.base_url}#{@guide.preview_path}" } %>
 <div class="rw-page" data-guest-gate-allow>
-  <%= link_to "← All remote AI work guides", remote_work_path, class: "rw-back" %>
+  <%= link_to "← All remote AI work guides", @edition.path, class: "rw-back" %>
 
   <header class="rw-hero is-<%= @guide.status %>">
-    <p class="rw-kicker"><%= @guide.name %> · <%= @edition.place %> edition</p>
+    <p class="rw-kicker"><%= @guide.name %> · <%= @edition.name %> edition</p>
     <h1><%= @guide.hook %></h1>
     <p class="rw-lede"><%= @guide.tagline %></p>
     <p class="rw-hero-meta">
-      <span class="rw-status is-<%= @guide.status %>"><%= RemoteWork.status_label(@guide.status, @edition.place) %></span>
+      <span class="rw-status is-<%= @guide.status %>"><%= @edition.guide_label(@guide) %></span>
       <span class="rw-checked">Checked <%= @edition.checked_label %></span>
     </p>
   </header>
@@ -62,7 +62,7 @@
 
   <%= render "share", title: @guide.hook, flyer: @guide.flyer_path,
              text: RemoteWork.share_text(@guide, @edition, share_url), url: share_url,
-             file_name: "brethreign-#{@guide.slug}-guide.png" %>
+             file_name: "brethreign-#{@guide.slug}-#{@edition.key}-guide.png" %>
 
   <% unless user_signed_in? %>
     <section class="rw-join" data-testid="remote-work-join">
@@ -87,10 +87,12 @@
     <p>Pay figures are advertised or estimated, not verified earnings. Rules change, so check the platform's own page before you invest your time.</p>
   </section>
 
+  <%= render "editions" %>
+
   <nav class="rw-more" aria-label="Other guides">
     <% (@edition.guides - [ @guide ]).each do |guide| %>
-      <%= link_to remote_work_guide_path(guide.slug), class: "rw-more-link" do %>
-        <span class="rw-status is-<%= guide.status %>"><%= RemoteWork.status_label(guide.status, @edition.place) %></span>
+      <%= link_to @edition.guide_path(guide), class: "rw-more-link" do %>
+        <span class="rw-status is-<%= guide.status %>"><%= @edition.guide_label(guide) %></span>
         <strong><%= guide.name %></strong>
       <% end %>
     <% end %>

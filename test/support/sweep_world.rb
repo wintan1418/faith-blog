@@ -190,6 +190,7 @@ module SweepWorld
     in [ "pathways", "slug" ] then Pathways.slugs.first
     in [ "pathways", "number" ] then 1
     in [ "remote_work", "slug" ] then RemoteWork.edition.guides.first.slug
+    in [ "remote_work", "edition" ] then RemoteWork.country_keys.first
     in [ "notifications", "id" ] then @notification.id
     in [ "contact_shares", "id" ] then 0
     in [ "bot_items", "id" ] then 0 # no pick: a 404, which must not crash
