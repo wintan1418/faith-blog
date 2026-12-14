@@ -10,6 +10,15 @@ module ImagesHelper
     resized_image_src(profile.avatar, width: px, height: px, crop: "fill", gravity: "face")
   end
 
+  # True for a picture that is clearly taller than it is wide (a flyer, a
+  # phone photo), so it can be given a tall frame and not be cut in half.
+  # Unknown sizes count as not tall.
+  def tall_image?(attachment)
+    meta = (attachment.try(:blob) || attachment).try(:metadata) || {}
+    width, height = meta["width"].to_i, meta["height"].to_i
+    width.positive? && height >= width * 1.15
+  end
+
   # A post or message photo, no wider than `width` (never upscaled).
   def photo_src(attachment, width: 1080)
     resized_image_src(attachment, width: width, crop: "limit")

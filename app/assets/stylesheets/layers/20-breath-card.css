@@ -353,6 +353,18 @@
   height: auto;
 }
 
+/* A single tall picture (a flyer, a phone photo) gets a 4:5 frame, so a
+   flyer is seen whole and not cut to a strip. */
+.fc-breath-media-grid.is-1.is-tall {
+  aspect-ratio: 4 / 5;
+  max-width: 520px;
+}
+
+.fc-breath-media-grid.is-1.is-tall .fc-breath-media-image {
+  height: 100%;
+  max-height: none;
+}
+
 .fc-breath-media-grid.is-2 {
   grid-template-columns: 1fr 1fr;
   aspect-ratio: 16 / 9;
