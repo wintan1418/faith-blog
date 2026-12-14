@@ -38,4 +38,41 @@ class SiteHealthCheckTest < ActiveSupport::TestCase
   ensure
     GamesController.class_eval { alias_method :index, :__index_ok } if GamesController.method_defined?(:__index_ok)
   end
+
+  test "with a web server to ask, it checks over HTTP like a signed-in browser" do
+    seen = []
+    app = lambda do |env|
+      req = Rack::Request.new(env)
+      seen << { path: req.path, method: req.request_method, host: env["HTTP_HOST"], proto: env["HTTP_X_FORWARDED_PROTO"], cookie: env["HTTP_COOKIE"], email: req.params.dig("user", "email") }
+      case [ req.request_method, req.path ]
+      when [ "POST", "/users/sign_in" ] then [ 303, { "location" => "/feed", "set-cookie" => "_session=abc; path=/; HttpOnly" }, [] ]
+      when [ "GET", "/games" ] then [ 500, {}, [ "boom" ] ]
+      else [ 200, { "content-type" => "text/html" }, [ %(<input name="authenticity_token" value="tok">) ] ]
+      end
+    end
+    server = Puma::Server.new(app, nil, min_threads: 1, max_threads: 2)
+    port = server.add_tcp_listener("127.0.0.1", 0).addr[1]
+    server.run
+
+    browser = SiteHealthCheck::LocalBrowser.new("http://127.0.0.1:#{port}", host: "brethreign.com")
+    assert_equal 200, browser.get("/users/sign_in")
+    assert_match "authenticity_token", browser.response.body
+    assert_equal 303, browser.post("/users/sign_in", params: { authenticity_token: "tok", user: { email: "m@example.com", password: "x" } })
+    assert_equal "/feed", browser.response.location
+    assert_equal 500, browser.get("/games")
+
+    assert_equal "m@example.com", seen[1][:email], "nested form fields arrive as user[email]"
+    assert_equal "_session=abc", seen[2][:cookie], "the sign-in cookie is sent on later pages"
+    assert(seen.all? { |r| r[:host] == "brethreign.com" && r[:proto] == "https" })
+  ensure
+    server&.stop(true)
+  end
+
+  test "it asks the web server only when it knows where one is" do
+    assert_kind_of ActionDispatch::Integration::Session, SiteHealthCheck.browser
+    ENV["HEALTH_CHECK_ORIGIN"] = "http://127.0.0.1:9"
+    assert_kind_of SiteHealthCheck::LocalBrowser, SiteHealthCheck.browser
+  ensure
+    ENV.delete("HEALTH_CHECK_ORIGIN")
+  end
 end
