@@ -221,6 +221,7 @@
 /* ── @ and # ────────────────────────────────────────────────────────── */
 /* The site colours links with !important, so these must match it to show. */
 html body a.cw-mention,
+html body span.cw-mention,
 html body a.cw-chanlink {
   padding: 1px 5px;
   border-radius: 6px;

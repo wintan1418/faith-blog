@@ -12,7 +12,7 @@
       <article class="cm-card cm-prayer">
         <header class="cm-prayer-head">
           <h3 class="cm-h3"><%= prayer.title %></h3>
-          <% if prayer.user_id == current_user.id || @community.owned_by?(current_user) %>
+          <% if prayer.user_id == current_user.id || community_staff? %>
             <%= button_to community_prayer_path(@community, prayer), method: :delete, form_class: "inline", class: "cm-x", aria: { label: v[:remove_aria] },
                   data: { turbo_confirm: v[:remove_confirm] } do %><%= render_icon("x", classes: "h-4 w-4") %><% end %>
           <% end %>
@@ -24,7 +24,7 @@
           <%= button_to amen_community_prayer_path(@community, prayer), method: :post, form_class: "inline", class: "cm-btn cm-btn-soft#{' is-on' if joined}" do %>
             <%= render_icon(v[:join_icon], classes: "h-4 w-4") %> <%= joined ? v[:joined] : v[:join] %><% if prayer.amens_count.positive? %> · <%= prayer.amens_count %><% end %>
           <% end %>
-          <% if prayer.user_id == current_user.id || @community.owned_by?(current_user) %>
+          <% if prayer.user_id == current_user.id || community_staff? %>
             <%= button_to answered_community_prayer_path(@community, prayer), method: :post, form_class: "inline", class: "cm-btn cm-btn-soft",
                   data: { turbo_confirm: v[:done_confirm, title: prayer.title] } do %><%= render_icon(v[:done_icon], classes: "h-4 w-4") %> <%= v[:done] %><% end %>
           <% end %>

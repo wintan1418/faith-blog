@@ -45,6 +45,7 @@
               <strong><%= community.name %></strong>
               <span><%= pluralize(community.members_count, "member") %><% if community.attributes["last_breath_at"].present? %> · active <%= time_ago_in_words(Time.zone.parse(community.attributes["last_breath_at"].to_s)) %> ago<% end %></span>
             </span>
+            <% if @unread[community.id].to_i.positive? %><span class="cch-count" data-testid="community-unread"><%= @unread[community.id] %> new</span><% end %>
             <span class="cm-badge"><%= community.kind_label %></span>
           <% end %>
         <% end %>

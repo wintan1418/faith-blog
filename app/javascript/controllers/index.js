@@ -383,6 +383,12 @@ application.register("community-mention", CommunityMentionController)
 import ThreadOpenController from "./thread_open_controller"
 application.register("thread-open", ThreadOpenController)
 
+import CommunityLiveController from "./community_live_controller"
+application.register("community-live", CommunityLiveController)
+
+import EventTimeController from "./event_time_controller"
+application.register("event-time", EventTimeController)
+
 import FutureController from "./future_controller"
 application.register("future", FutureController)
 

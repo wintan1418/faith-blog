@@ -29,6 +29,7 @@ class Community < ApplicationRecord
   has_many :checkins, class_name: "CommunityCheckin", dependent: :destroy
   has_many :asks, class_name: "CommunityAsk", dependent: :destroy
   has_many :email_invites, class_name: "CommunityEmailInvite", dependent: :destroy
+  has_many :events, class_name: "CommunityEvent", dependent: :destroy
 
   validates :name, presence: true, length: { maximum: 60 }
   validates :description, length: { maximum: 500 }, allow_blank: true
@@ -56,6 +57,58 @@ class Community < ApplicationRecord
 
   def owned_by?(user)
     user.present? && owner_id == user.id
+  end
+
+  def membership_of(user)
+    return unless user
+
+    (@memberships_by_user ||= {})[user.id] ||= community_memberships.find_by(user_id: user.id)
+  end
+
+  # Owner or admin: runs the community.
+  def leader?(user) = membership_of(user)&.leader? || false
+  # Owner, admin or moderator: keeps order.
+  def staff?(user) = membership_of(user)&.staff? || false
+
+  # Channels this person can see: every open one, and the private ones they
+  # were added to (owners and admins see them all).
+  def visible_channels(user)
+    return channels if leader?(user)
+
+    channels.where(private: false).or(channels.where(id: CommunityChannelMember.where(user_id: user&.id).select(:community_channel_id)))
+  end
+
+  # Posts this person can see: General, and the channels they can see.
+  def visible_breaths(user)
+    return breaths if leader?(user) || !channels.exists?(private: true)
+
+    breaths.where(channel_id: nil).or(breaths.where(channel_id: visible_channels(user).select(:id)))
+  end
+
+  # Who to alert about something posted in `channel` (nil is General).
+  #   level :everything  people who want every post, and have not muted the channel
+  #   level :mentions    also people on "mentions and replies"
+  # Muted members never hear. In a private channel, only people who can see it.
+  def audience(channel: nil, level: :everything, except: [])
+    scope = community_memberships.where.not(user_id: Array(except)).where.not(notify: :muted)
+    scope = scope.where(notify: :everything) if level == :everything
+    if channel&.private?
+      scope = scope.where(user_id: channel.channel_members.select(:user_id)).or(scope.where(role: %i[owner admin]))
+    end
+    scope = scope.where.not("muted_channel_ids @> ?", [ channel.id ].to_json) if channel && level == :everything
+    User.where(id: scope.select(:user_id))
+  end
+
+  # Tells everyone with this community open that a post changed, so their
+  # page fetches it afresh (each person gets it rendered for them, so nobody
+  # is sent something they may not see). kind: "post", "reply", "react",
+  # "edit" or "remove".
+  def announce_change(breath_id, kind)
+    Turbo::StreamsChannel.broadcast_stream_to(
+      self, :live, content: %(<turbo-stream action="community_live" target="cw-post-#{breath_id.to_i}" data-kind="#{ERB::Util.html_escape(kind)}"></turbo-stream>)
+    )
+  rescue StandardError => e
+    Rails.logger.error("[Community] live signal failed: #{e.class}: #{e.message}")
   end
 
   # Fresh code kills old invite links: for when one leaks beyond the group.

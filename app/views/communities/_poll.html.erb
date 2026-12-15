@@ -1,0 +1,22 @@
+<%# The poll on a post: tap an option to vote, tap it again to take the
+    vote back, tap another to change. Counts show to everyone.
+    locals: breath, poll %>
+<% total = poll.total_votes %>
+<% choice = poll.choice_of(current_user) %>
+<div class="cpl" id="<%= dom_id(breath, :poll) %>" data-testid="poll">
+  <% poll.options.each do |option| %>
+    <% share = total.zero? ? 0 : (option.votes_count * 100.0 / total).round %>
+    <%= button_to vote_community_breath_path(@community || breath.community, breath, option: option.id), form_class: "cpl-form", disabled: poll.closed?,
+          class: "cpl-option#{' is-mine' if choice == option.id}", data: { turbo_stream: true } do %>
+      <span class="cpl-top"><span class="cpl-text"><%= option.text %></span><span class="cpl-count"><%= option.votes_count %> · <%= share %>%</span></span>
+      <progress class="cpl-bar" value="<%= option.votes_count %>" max="<%= [ total, 1 ].max %>"><%= share %>%</progress>
+    <% end %>
+  <% end %>
+  <p class="cpl-foot cm-muted cm-small">
+    <%= pluralize(total, "vote") %><%= poll.closed? ? " · Poll closed" : " · Tap to vote, tap again to take it back" %>
+    <% if !poll.closed? && (breath.user_id == current_user.id || community_staff?) %>
+      <%= button_to "Close poll", close_poll_community_breath_path(@community || breath.community, breath), form_class: "inline", class: "cm-quiet cm-small",
+            data: { turbo_confirm: "Close this poll? Nobody will be able to vote after that." } %>
+    <% end %>
+  </p>
+</div>

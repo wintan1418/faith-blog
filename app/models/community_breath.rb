@@ -2,7 +2,8 @@
 
 # A post inside a Community's private stream, the way a message works in a
 # team chat: text with light formatting, @mentions of members, #channel
-# links, up to four pictures, emoji reactions and a thread of replies.
+# links, up to four pictures, up to three files (documents or voice notes),
+# an optional poll, emoji reactions and a thread of replies.
 class CommunityBreath < ApplicationRecord
   include CommunityMentions
 
@@ -10,25 +11,53 @@ class CommunityBreath < ApplicationRecord
   MAX_IMAGE_SIZE = 10.megabytes
   IMAGE_TYPES = %w[image/jpeg image/png image/webp image/gif].freeze
 
+  MAX_FILES = 3
+  MAX_FILE_SIZE = 20.megabytes
+  AUDIO_TYPES = %w[audio/mpeg audio/mp4 audio/x-m4a audio/aac audio/ogg audio/wav audio/x-wav audio/webm].freeze
+  # Documents people pass around a church or an office, and voice notes.
+  FILE_TYPES = (%w[
+    application/pdf text/plain text/csv
+    application/msword application/vnd.openxmlformats-officedocument.wordprocessingml.document
+    application/vnd.ms-excel application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+    application/vnd.ms-powerpoint application/vnd.openxmlformats-officedocument.presentationml.presentation
+  ] + AUDIO_TYPES).freeze
+  FILE_ACCEPT = ".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,audio/*"
+
   belongs_to :community
   belongs_to :user
   belongs_to :channel, class_name: "CommunityChannel", optional: true
   has_many :replies, class_name: "CommunityReply", dependent: :destroy, inverse_of: :breath
   has_many :reactions, class_name: "CommunityReaction", as: :reactable, dependent: :destroy
+  has_many :saves, class_name: "CommunitySave", dependent: :destroy
+  has_one :poll, class_name: "CommunityPoll", dependent: :destroy, inverse_of: :breath
   has_many_attached :images
+  has_many_attached :files
 
-  # A post may be pictures alone, but never empty.
+  # A post may be pictures or files alone, but never empty. A poll needs its question.
   validates :body, length: { maximum: 2_000 }
-  validates :body, presence: true, unless: -> { images.attached? }
+  validates :body, presence: true, unless: -> { images.attached? || files.attached? }
+  validates :body, presence: { message: "is the poll's question, so it can't be blank" }, if: -> { poll.present? }
   validate :images_are_acceptable
+  validate :files_are_acceptable
+  validate :poll_is_acceptable
 
   scope :recent, -> { order(created_at: :desc) }
   # Pinned posts first (newest pin on top), then the rest, newest first.
-  scope :stream_order, -> { order(Arel.sql("pinned_at DESC NULLS LAST, created_at DESC")) }
+  scope :stream_order, -> { order(Arel.sql("pinned_at DESC NULLS LAST, community_breaths.created_at DESC")) }
+  scope :matching, ->(words) {
+    like = "%#{sanitize_sql_like(words.to_s.strip)}%"
+    where("community_breaths.body ILIKE :q OR community_breaths.id IN (SELECT community_breath_id FROM community_replies WHERE body ILIKE :q)", q: like)
+  }
 
   def pinned? = pinned_at.present?
+  def edited? = edited_at.present?
+  def mention_channel = channel
+  def saved_by?(user) = saves.any? { |s| s.user_id == user&.id }
 
   after_create_commit :notify_community, unless: :welcome?
+  after_create_commit -> { community.announce_change(id, "post") }
+  after_update_commit -> { community.announce_change(id, "edit") }
+  after_destroy_commit -> { community.announce_change(id, "remove") }
 
   private
 
@@ -42,12 +71,27 @@ class CommunityBreath < ApplicationRecord
     end
   end
 
-  # Communities are groups of people who know each other: direct fanout.
-  # Someone mentioned by name gets the mention alert instead of the general one.
+  def files_are_acceptable
+    return unless files.attached?
+
+    errors.add(:files, "can be at most #{MAX_FILES} files") if files.size > MAX_FILES
+    files.each do |file|
+      errors.add(:files, "must be a PDF, Word, Excel, PowerPoint, text or audio file") unless FILE_TYPES.include?(file.content_type)
+      errors.add(:files, "must each be under 20 MB") if file.byte_size > MAX_FILE_SIZE
+    end
+  end
+
+  def poll_is_acceptable
+    errors.add(:base, poll.errors.full_messages.to_sentence) if poll&.new_record? && !poll.valid?
+  end
+
+  # Communities are groups of people who know each other: direct fanout, to
+  # the people who can see the channel and want every post. Someone
+  # mentioned by name gets the mention alert instead of the general one.
   def notify_community
     mentioned = mentioned_members.pluck(:id)
     notify_mentions
-    community.members.where.not(id: [ user_id, *mentioned ]).find_each do |member|
+    community.audience(channel: channel, level: :everything, except: [ user_id, *mentioned ]).find_each do |member|
       Notification.create!(user: member, actor: user, notifiable: self, notification_type: :community_breath)
     rescue StandardError => e
       Rails.logger.error("[CommunityBreath] notify failed for user #{member.id}: #{e.class}: #{e.message}")

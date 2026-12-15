@@ -1,16 +1,50 @@
+<%# Who is here and what they do, plus your own alert setting. The owner
+    names admins and moderators; an admin names moderators. %>
 <section class="cm-members" aria-label="Members">
+  <%= form_with url: alerts_community_path(@community), method: :patch, scope: :community_membership, class: "cm-card cch-alerts", data: { testid: "alert-settings" } do |f| %>
+    <h2 class="cm-h3"><%= render_icon("bell", classes: "h-4 w-4") %> Your alerts from <%= @community.name %></h2>
+    <div class="cch-alert-choices">
+      <% CommunityMembership::NOTIFY_LABELS.each do |key, (label, note)| %>
+        <label class="cch-alert">
+          <%= f.radio_button :notify, key, checked: community_membership.notify == key %>
+          <span><strong><%= label %></strong><span class="cm-muted cm-small"><%= note %></span></span>
+        </label>
+      <% end %>
+    </div>
+    <%= f.submit "Save alerts", class: "cm-btn cm-btn-primary" %>
+    <p class="cm-muted cm-small">To quiet a single channel, open it and tap Mute.</p>
+  <% end %>
+
   <ul class="cm-card cm-member-list">
     <% @memberships.each do |membership| %>
       <% user = membership.user %>
+      <% may_change = community_leader? && !membership.owner? && user.id != current_user.id && (community_membership.owner? || !membership.admin?) %>
       <li class="cm-member">
         <%= render "communities/avatar", user: user %>
         <%= link_to (user.display_name.presence || user.username), user_path(user.username), class: "cm-member-name" %>
-        <% if membership.owner? %><span class="cm-badge">Owner</span><% end %>
-        <% if owner && !membership.owner? %>
-          <%= button_to remove_member_community_path(@community, user_id: user.id), method: :delete, form_class: "inline cm-member-x", class: "cm-quiet is-danger",
-                data: { turbo_confirm: "Remove #{user.username} from “#{@community.name}”?" } do %>Remove<% end %>
+        <% unless membership.member? %><span class="cm-badge cch-role is-<%= membership.role %>"><%= membership.role_label %></span><% end %>
+        <% if may_change %>
+          <div class="cch-member-tools">
+            <%= form_with url: member_role_community_path(@community, user_id: user.id), method: :patch, class: "cch-role-form" do %>
+              <label class="sr-only" for="role-<%= user.id %>">Role for <%= user.username %></label>
+              <%= select_tag :role, options_for_select((community_membership.owner? ? [ %w[Admin admin] ] : []) + [ %w[Moderator moderator], %w[Member member] ], membership.role),
+                    id: "role-#{user.id}", class: "cw-select" %>
+              <%= submit_tag "Set", name: nil, class: "cm-btn cm-btn-soft" %>
+            <% end %>
+            <%= button_to remove_member_community_path(@community, user_id: user.id), method: :delete, form_class: "inline", class: "cm-quiet is-danger",
+                  data: { turbo_confirm: "Remove #{user.username} from “#{@community.name}”?" } do %>Remove<% end %>
+          </div>
         <% end %>
       </li>
     <% end %>
   </ul>
+  <div class="cm-card cch-roles-key">
+    <h2 class="cm-h3">What each role can do</h2>
+    <dl class="cch-roles">
+      <dt>Owner</dt><dd>Everything, including naming admins and deleting the community.</dd>
+      <dt>Admin</dt><dd>Channels, private channels, members, invites and moderators.</dd>
+      <dt>Moderator</dt><dd>Pins and removes posts, posts in announcement channels, alerts @everyone.</dd>
+      <dt>Member</dt><dd>Posts, replies, reacts, votes, adds events.</dd>
+    </dl>
+  </div>
 </section>

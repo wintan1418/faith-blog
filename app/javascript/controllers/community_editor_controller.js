@@ -3,10 +3,10 @@ import { restoreTypingScroll } from "../caret_in_view"
 
 // The community post editor: formatting buttons that wrap the selection, a box
 // that grows with the text, a live character count, Ctrl/Cmd + Enter to post,
-// pictures (up to four, named under the box once chosen), and a draft kept on
-// this device until the post is sent.
+// pictures (up to four) and files (up to three), named under the box once
+// chosen, and a draft kept on this device until the post is sent.
 export default class extends Controller {
-  static targets = ["input", "count", "submit", "files", "picked"]
+  static targets = ["input", "count", "submit", "files", "docs", "picked"]
   static values = { key: String }
 
   connect() {
@@ -31,25 +31,35 @@ export default class extends Controller {
     this.write(el.value)
   }
 
-  get hasPictures() { return this.hasFilesTarget && this.filesTarget.files.length > 0 }
+  get hasPictures() {
+    return (this.hasFilesTarget && this.filesTarget.files.length > 0) || (this.hasDocsTarget && this.docsTarget.files.length > 0)
+  }
 
-  // Pictures were chosen: keep the first four, and say what will be posted.
+  // Pictures or files were chosen: keep the first four pictures and the
+  // first three files, and say what will be posted.
   picked() {
-    const input = this.filesTarget
-    if (input.files.length > 4) {
-      const kept = new DataTransfer()
-      Array.from(input.files).slice(0, 4).forEach((file) => kept.items.add(file))
-      input.files = kept.files
-      this.note = "Only the first 4 pictures were kept."
-    } else {
-      this.note = ""
-    }
+    const notes = []
+    const lines = [
+      this.hasFilesTarget ? this.keep(this.filesTarget, 4, "picture", notes) : "",
+      this.hasDocsTarget ? this.keep(this.docsTarget, 3, "file", notes) : ""
+    ].filter(Boolean)
     if (this.hasPickedTarget) {
-      const names = Array.from(input.files).map((file) => file.name)
-      this.pickedTarget.hidden = names.length === 0
-      this.pickedTarget.textContent = names.length ? `${names.length} picture${names.length === 1 ? "" : "s"}: ${names.join(", ")}. ${this.note}`.trim() : ""
+      this.pickedTarget.hidden = lines.length === 0
+      this.pickedTarget.textContent = lines.concat(notes).join(" ")
     }
     this.changed()
+  }
+
+  // Trims the input to `limit` files and returns "2 pictures: a.jpg, b.jpg."
+  keep(input, limit, word, notes) {
+    if (input.files.length > limit) {
+      const kept = new DataTransfer()
+      Array.from(input.files).slice(0, limit).forEach((file) => kept.items.add(file))
+      input.files = kept.files
+      notes.push(`Only the first ${limit} ${word}s were kept.`)
+    }
+    const names = Array.from(input.files).map((file) => file.name)
+    return names.length ? `${names.length} ${word}${names.length === 1 ? "" : "s"}: ${names.join(", ")}.` : ""
   }
 
   keys(event) {

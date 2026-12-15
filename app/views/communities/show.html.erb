@@ -1,6 +1,7 @@
 <% content_for(:title) { "#{@community.name} - Brethreign" } %>
 <% invite_url = community_invite_url(code: @community.invite_code) %>
 <% owner = @community.owned_by?(current_user) %>
+<% leader = community_leader? %>
 <% share_text = "Join #{@community.name} on Brethreign: #{invite_url}" %>
 
 <div class="cm cm-room cw-room">
@@ -64,7 +65,7 @@
       <button type="button" class="cm-btn cm-btn-icon" hidden aria-label="Share" data-invite-link-target="nativeBtn" data-action="click->invite-link#share"><%= render_icon("send", classes: "h-5 w-5") %></button>
     </div>
     <p class="cm-muted cm-small">Anyone with this link can join. New people sign up for Brethreign free and land straight in here.</p>
-    <% if owner %>
+    <% if leader %>
       <details class="cw-bulk">
         <summary class="cm-btn" data-testid="email-invites">Invite a whole group by email</summary>
         <%= form_with url: community_invites_path(@community), scope: :community_invite, class: "cm-form cw-bulk-form" do |f| %>
@@ -84,6 +85,7 @@
   <%
     tabs = [ [ "stream", "Stream", "messagecircle", nil ], [ "prayers", @community.vocab[:list], "heart", @open_prayers.size ] ]
     tabs += [ [ "week", "This week", "target", nil ], [ "asks", "Asks", "handshake", @open_asks.size ] ] if @community.workspace?
+    tabs << [ "events", "Events", "calendar", @upcoming_events.size ]
     tabs << [ "members", "Members", "users", nil ]
   %>
   <nav class="cm-tabs cw-tabs" aria-label="Community sections">
@@ -100,17 +102,21 @@
   <% when "week" %>
     <%= render "communities/week" %>
   <% when "asks" %>
-    <%= render "communities/asks", owner: owner %>
+    <%= render "communities/asks", owner: community_staff? %>
+  <% when "events" %>
+    <%= render "communities/events" %>
   <% when "members" %>
-    <%= render "communities/members", owner: owner %>
+    <%= render "communities/members" %>
   <% else %>
-    <%= render "communities/stream", owner: owner %>
+    <%= render "communities/stream" %>
   <% end %>
 
   <div class="cm-admin">
-    <% if owner %>
+    <% if leader %>
       <%= button_to "New invite link", rotate_invite_community_path(@community), method: :post, form_class: "inline", class: "cm-quiet",
             data: { turbo_confirm: "Make a new invite link? The current one will stop working." } %>
+    <% end %>
+    <% if owner %>
       <%= button_to "Delete community", community_path(@community), method: :delete, form_class: "inline", class: "cm-quiet is-danger",
             data: { turbo_confirm: "Delete “#{@community.name}”? #{@community.vocab[:delete_note]}" } %>
     <% else %>

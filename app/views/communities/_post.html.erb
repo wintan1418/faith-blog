@@ -1,0 +1,52 @@
+<%# One post in a community's stream, drawn for the person looking at it.
+    Also what the live stream fetches when a post changes (community_breaths#show).
+    locals: breath %>
+<% name = breath.user.display_name.presence || breath.user.username %>
+<% mine = breath.user_id == current_user.id %>
+<% unread = @read_before && !mine && breath.created_at > @read_before %>
+<article class="cm-card cm-post<%= ' is-pinned' if breath.pinned? %><%= ' is-new' if unread %>" id="cw-post-<%= breath.id %>" data-testid="community-post">
+  <% if breath.pinned? %><p class="cm-pin-badge"><%= render_icon("pin", classes: "h-3.5 w-3.5") %> Pinned</p><% end %>
+  <header class="cm-post-head">
+    <%= render "communities/avatar", user: breath.user %>
+    <div class="cch-who">
+      <strong><%= name %><% if unread %> <span class="cch-new">New</span><% end %></strong>
+      <span class="cm-muted cm-small"><%= time_ago_in_words(breath.created_at) %> ago<% if breath.edited? %> · <span title="Edited <%= time_ago_in_words(breath.edited_at) %> ago">edited</span><% end %></span>
+    </div>
+    <div class="cch-post-tools">
+      <%= render "communities/save_button", breath: breath %>
+      <% if community_staff? %>
+        <%= button_to (breath.pinned? ? "Unpin" : "Pin"), pin_community_breath_path(@community, breath, channel: @channel&.slug), method: (breath.pinned? ? :delete : :post),
+              form_class: "inline", class: "cm-quiet cm-small" %>
+      <% end %>
+      <% if mine || community_staff? %>
+        <%= button_to community_breath_path(@community, breath, channel: @channel&.slug), method: :delete, form_class: "inline", class: "cm-x", aria: { label: "Remove post" },
+              data: { turbo_confirm: "Remove this post?" } do %><%= render_icon("x", classes: "h-4 w-4") %><% end %>
+      <% end %>
+    </div>
+  </header>
+  <% if breath.channel && !@channel %>
+    <p class="cw-tagline"><%= link_to community_path(@community, channel: breath.channel.slug), class: "cw-tag" do %><%= "🔒 " if breath.channel.private? %># <%= breath.channel.name %><% end %></p>
+  <% end %>
+  <% if breath.body.present? %><div class="cm-post-text cw-text"><%= community_text(breath.body, everyone: breath.mentions_everyone?) %></div><% end %>
+  <% if mine %>
+    <details class="cch-edit" data-testid="edit-post">
+      <summary class="cch-edit-toggle"><%= render_icon("pencil", classes: "h-3.5 w-3.5") %> Edit</summary>
+      <%= form_with url: community_breath_path(@community, breath, channel: @channel&.slug), method: :patch, scope: :community_breath, class: "cch-edit-form" do |f| %>
+        <%= f.label :body, "Edit your post", class: "sr-only", for: "edit-post-#{breath.id}" %>
+        <%= f.text_area :body, value: breath.body, id: "edit-post-#{breath.id}", rows: 3, maxlength: 2000, class: "cm-input" %>
+        <%= f.submit "Save changes", class: "cm-btn cm-btn-primary" %>
+      <% end %>
+    </details>
+  <% end %>
+  <% if breath.images.attached? %>
+    <div class="cth-photos is-<%= [ breath.images.size, 4 ].min %>" data-controller="lightbox" data-testid="post-photos">
+      <% breath.images.first(4).each do |image| %>
+        <%= image_tag photo_src(image), class: "cth-photo", alt: "Picture from #{name}", loading: "lazy", decoding: "async" %>
+      <% end %>
+    </div>
+  <% end %>
+  <%= render "communities/files", breath: breath if breath.files.attached? %>
+  <%= render "communities/poll", breath: breath, poll: breath.poll if breath.poll %>
+  <%= render "communities/reactions", community: @community, target: breath %>
+  <%= render "communities/thread", breath: breath %>
+</article>
