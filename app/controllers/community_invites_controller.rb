@@ -7,7 +7,7 @@ class CommunityInvitesController < ApplicationController
   def create
     community = Community.find_by!(slug: params[:community_slug])
     return redirect_to(communities_path, alert: "That community is private.") unless community.member?(current_user)
-    return redirect_to(community_path(community), alert: "Only the community owner can send email invites.") unless community.owned_by?(current_user)
+    return redirect_to(community_path(community), alert: "Only the owner or an admin can send email invites.") unless community.leader?(current_user)
 
     result = CommunityEmailInvite.send_batch(community: community, inviter: current_user,
                                              text: nested_param(:community_invite, :emails), note: nested_param(:community_invite, :note))

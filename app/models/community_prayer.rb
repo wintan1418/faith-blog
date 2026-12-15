@@ -26,7 +26,7 @@ class CommunityPrayer < ApplicationRecord
 
   def mark_answered!(by:)
     update!(status: :answered, answered_at: Time.current)
-    community.members.where.not(id: by.id).find_each do |member|
+    community.audience(level: :everything, except: by.id).find_each do |member|
       Notification.create!(user: member, actor: by, notifiable: self, notification_type: :community_prayer_answered)
     rescue StandardError => e
       Rails.logger.error("[CommunityPrayer] answered notify failed for user #{member.id}: #{e.class}: #{e.message}")
@@ -36,7 +36,7 @@ class CommunityPrayer < ApplicationRecord
   private
 
   def notify_community_of_request
-    community.members.where.not(id: user_id).find_each do |member|
+    community.audience(level: :everything, except: user_id).find_each do |member|
       Notification.create!(user: member, actor: user, notifiable: self, notification_type: :community_prayer)
     rescue StandardError => e
       Rails.logger.error("[CommunityPrayer] notify failed for user #{member.id}: #{e.class}: #{e.message}")

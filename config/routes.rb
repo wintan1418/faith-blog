@@ -123,22 +123,32 @@ Rails.application.routes.draw do
       delete :leave
       post :rotate_invite
       delete "members/:user_id", action: :remove_member, as: :remove_member
+      patch "members/:user_id/role", action: :set_role, as: :member_role
+      patch :alerts
       patch :describe
       get :poster
     end
-    resources :breaths, controller: "community_breaths", only: [ :create, :destroy ] do
+    resources :breaths, controller: "community_breaths", only: [ :show, :create, :update, :destroy ] do
       member do
         post :pin
         delete :pin, action: :unpin
+        post :save
+        post :vote
+        post :close_poll
         post :react, to: "community_reactions#toggle", defaults: { on: "breath" }
       end
       # The thread under a post.
-      resources :replies, controller: "community_replies", only: [ :create, :destroy ] do
+      resources :replies, controller: "community_replies", only: [ :create, :update, :destroy ] do
         post :react, on: :member, to: "community_reactions#toggle", defaults: { on: "reply" }
       end
     end
     resources :invites, controller: "community_invites", only: :create
-    resources :channels, controller: "community_channels", only: [ :create, :destroy ]
+    resources :channels, controller: "community_channels", only: [ :create, :update, :destroy ] do
+      post :mute, on: :member
+    end
+    resources :events, controller: "community_events", only: [ :create, :destroy ] do
+      post :rsvp, on: :member
+    end
     resources :checkins, controller: "community_checkins", only: [ :create, :update ]
     resources :asks, controller: "community_asks", only: [ :create, :destroy ] do
       post :close, on: :member

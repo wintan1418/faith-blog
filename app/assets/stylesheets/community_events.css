@@ -1,0 +1,154 @@
+/* The community calendar (communities/_events, _event): a form to add an
+   event and a card per event with its date, place and who is coming.
+   Prefix: cev-. */
+
+.cev {
+  display: grid;
+  gap: 14px;
+}
+
+.cev-new-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--fc-accent);
+  font-size: 15px;
+  font-weight: 800;
+  list-style: none;
+  cursor: pointer;
+}
+
+.cev-new-toggle::-webkit-details-marker {
+  display: none;
+}
+
+.cev-new[open] .cev-new-toggle {
+  margin-bottom: 4px;
+}
+
+.cev-when {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.cev-new .cm-btn {
+  justify-self: start;
+}
+
+.cev-list {
+  display: grid;
+  gap: 10px;
+}
+
+.cev-list.is-past {
+  opacity: 0.7;
+}
+
+.cev-event {
+  grid-template-columns: 84px minmax(0, 1fr);
+  align-items: start;
+  gap: 14px;
+}
+
+/* The day, as a small calendar leaf. */
+.cev-date {
+  display: grid;
+  place-items: center;
+  min-height: 72px;
+  padding: 8px 6px;
+  border-radius: 14px;
+  background: #0d6a4b;
+  color: #f5f1e6;
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.2;
+  text-align: center;
+}
+
+/* The site colours <time> for cream pages with !important; on the green
+   leaf it has to be cream, so this answers in kind. */
+html body .cev-event .cev-date time {
+  color: #f5f1e6 !important;
+}
+
+.cev-main {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.cev-meta {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0;
+  color: var(--fc-muted);
+  font-size: 14px;
+}
+
+.cev-meta svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+.cev-where {
+  flex: 1;
+  min-width: 0;
+}
+
+.cev-meta p,
+.cev-details p {
+  margin: 0;
+}
+
+.cev-details {
+  font-size: 14.5px;
+}
+
+.cev-answers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cev-going {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.cev-faces {
+  display: inline-flex;
+  padding-left: 8px;
+}
+
+/* On the cream card the overlapping faces need a light ring, not the dark
+   one they wear on the community header. */
+.cev-faces .cm-av.is-face {
+  border-color: var(--fc-surface);
+}
+
+.cev-by {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+@media (max-width: 620px) {
+  .cev-when {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cev-event {
+    grid-template-columns: 64px minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .cev-date {
+    min-height: 60px;
+    font-size: 15px;
+  }
+}

@@ -15,7 +15,11 @@ class CommunityReply < ApplicationRecord
 
   delegate :community, to: :breath
 
+  def edited? = edited_at.present?
+  def mention_channel = breath.channel
+
   after_create_commit :notify_thread
+  after_commit -> { community.announce_change(community_breath_id, "reply") }
 
   private
 
@@ -25,7 +29,7 @@ class CommunityReply < ApplicationRecord
     mentioned = mentioned_members.pluck(:id)
     notify_mentions
     people = ([ breath.user_id ] + breath.replies.where.not(id: id).pluck(:user_id)).uniq - [ user_id ] - mentioned
-    community.members.where(id: people).find_each do |member|
+    community.audience(channel: breath.channel, level: :mentions).where(id: people).find_each do |member|
       Notification.create!(user: member, actor: user, notifiable: self, notification_type: :community_reply)
     rescue StandardError => e
       Rails.logger.error("[CommunityReply] notify failed for user #{member.id}: #{e.class}: #{e.message}")

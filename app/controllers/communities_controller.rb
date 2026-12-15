@@ -4,10 +4,13 @@
 # Someone new opens the link, sees the community, joins Brethreign, and lands
 # inside it already a member (PendingCommunityInvite).
 class CommunitiesController < ApplicationController
+  include CommunityScope
+
   before_action :authenticate_user!, except: :join_confirm
-  before_action :set_community, only: [ :show, :destroy, :leave, :rotate_invite, :remove_member, :describe, :poster ]
-  before_action :require_membership!, only: [ :show, :poster ]
-  before_action :require_owner!, only: [ :destroy, :rotate_invite, :remove_member, :describe ]
+  before_action :set_community, only: [ :destroy, :leave ]
+  before_action :set_community_and_require_membership!, only: [ :show, :poster, :rotate_invite, :remove_member, :describe, :alerts, :set_role ]
+  before_action :require_owner!, only: :destroy
+  before_action :require_leader!, only: [ :rotate_invite, :remove_member, :describe, :set_role ]
 
   def index
     @communities = current_user.communities
@@ -16,17 +19,21 @@ class CommunitiesController < ApplicationController
                                .group("communities.id")
                                .order(Arel.sql("MAX(community_breaths.created_at) DESC NULLS LAST, communities.created_at DESC"))
     @new_community = Community.new(kind: :church)
+    @unread = current_user.community_memberships.where.not(last_read_at: nil).includes(:community)
+                          .to_h { |membership| [ membership.community_id, membership.unread_total ] }
   end
 
   def show
-    tabs = %w[stream prayers members] + (@community.workspace? ? %w[week asks] : [])
+    tabs = %w[stream prayers events members] + (@community.workspace? ? %w[week asks] : [])
     @tab = params[:tab].presence_in(tabs) || "stream"
-    @channels = @community.channels.ordered.to_a
-    @channel = @channels.find { |c| c.slug == params[:channel] }
-    @breaths = @community.breaths.stream_order.limit(200)
-                         .includes(:channel, :reactions, { images_attachments: :blob }, { user: { profile: { avatar_attachment: :blob } } },
-                                   { replies: [ :reactions, { user: { profile: { avatar_attachment: :blob } } } ] })
+    load_stream_context
+    @query = params[:q].to_s.strip.first(80).presence
+    @saved_only = params[:saved].present?
+    @breaths = with_post_parts(visible_breaths.stream_order.limit(200))
     @breaths = @breaths.where(channel_id: @channel.id) if @channel
+    @breaths = @breaths.matching(@query) if @query
+    @breaths = @breaths.where(id: current_user.community_saves.select(:community_breath_id)) if @saved_only
+    load_unread
     if @community.workspace?
       @week = CommunityCheckin.this_week
       @checkins = @community.checkins.where(week_on: @week).includes(:user).order(:created_at).to_a
@@ -37,16 +44,34 @@ class CommunitiesController < ApplicationController
     end
     @open_prayers = @community.prayers.prayer_open.recent.includes(:user)
     @answered_prayers = @community.prayers.prayer_answered.order(answered_at: :desc).limit(10).includes(:user)
-    @memberships = @community.community_memberships.includes(user: { profile: { avatar_attachment: :blob } }).order(role: :desc, created_at: :asc)
+    @upcoming_events = @community.events.upcoming.includes(:user, rsvps: :user).limit(50).to_a
+    @past_events = (@tab == "events" ? @community.events.past.includes(:user, rsvps: :user).limit(10).to_a : [])
+    @memberships = @community.community_memberships.includes(user: { profile: { avatar_attachment: :blob } }).by_rank
     @members = @memberships.map(&:user)
-    # What the @ and # pickers in the editors offer.
-    @mention_people = @members.reject { |m| m.id == current_user.id }.map { |m| { handle: m.username, name: m.display_name.presence || m.username } }
-    @mention_channels = @channels.map { |c| { slug: c.slug, name: c.name } }
     @welcome = flash[:community_welcome].present?
     @joined_this_week = @community.community_memberships.where(created_at: 7.days.ago..).count
     @kit = @community.starter_kit
     @checklist = (@kit.checklist if @community.owned_by?(current_user) && !current_user.card_dismissed?(@kit.checklist_key))
     @checklist = nil if @checklist&.all?(&:done)
+  end
+
+  # A member chooses how much this community alerts them.
+  def alerts
+    level = nested_param(:community_membership, :notify).to_s.presence_in(CommunityMembership.notifies.keys)
+    @membership.update!(notify: level) if level
+    redirect_to community_path(@community, tab: "members"), notice: "Alerts set to “#{CommunityMembership::NOTIFY_LABELS.dig(@membership.notify, 0)}”."
+  end
+
+  # The owner names admins and moderators; an admin names moderators.
+  def set_role
+    membership = @community.community_memberships.find_by!(user_id: params[:user_id])
+    role = params[:role].to_s.presence_in(%w[admin moderator member])
+    allowed = role && !membership.owner? && membership.user_id != current_user.id &&
+              (@membership.owner? || (role != "admin" && !membership.admin?))
+    return redirect_to(community_path(@community, tab: "members"), alert: "You can't change that person's role.") unless allowed
+
+    membership.update!(role: role)
+    redirect_to community_path(@community, tab: "members"), notice: "#{membership.user.username} is now #{membership.role_label.downcase == 'admin' ? 'an' : 'a'} #{membership.role_label.downcase}."
   end
 
   # Owner: set or change the one-line description (first-week checklist).
@@ -120,6 +145,7 @@ class CommunitiesController < ApplicationController
     if @community.owned_by?(current_user)
       redirect_to community_path(@community), alert: "Owners can't leave their community. Delete it instead."
     else
+      CommunityChannelMember.where(user_id: current_user.id, community_channel_id: @community.channels.select(:id)).destroy_all
       @community.community_memberships.find_by(user: current_user)&.destroy
       redirect_to communities_path, notice: "You've left “#{@community.name}”."
     end
@@ -128,7 +154,11 @@ class CommunitiesController < ApplicationController
   def remove_member
     membership = @community.community_memberships.find_by!(user_id: params[:user_id])
     return redirect_to(community_path(@community, tab: "members"), alert: "You can't remove the owner.") if membership.owner?
+    if membership.admin? && !@membership.owner?
+      return redirect_to(community_path(@community, tab: "members"), alert: "Only the owner can remove an admin.")
+    end
 
+    CommunityChannelMember.where(user_id: membership.user_id, community_channel_id: @community.channels.select(:id)).destroy_all
     membership.destroy
     redirect_to community_path(@community, tab: "members"), notice: "Removed from “#{@community.name}”."
   end
@@ -163,10 +193,14 @@ class CommunitiesController < ApplicationController
     @community = Community.find_by!(slug: params[:slug])
   end
 
-  def require_membership!
-    return if @community.member?(current_user)
-
-    redirect_to communities_path, alert: "That community is private. Ask a member for the invite link."
+  # What is unread, worked out before this visit marks it read. Looking at
+  # the stream (not a search, not a link the browser is only preloading)
+  # reads what is shown.
+  def load_unread
+    @unread = @membership.last_read_at ? @membership.unread_counts : {}
+    @read_before = (@membership.read_before(@channel) if @membership.last_read_at)
+    preloading = request.headers["Sec-Purpose"].to_s.include?("prefetch") || request.headers["X-Sec-Purpose"].to_s.include?("prefetch")
+    @membership.mark_read!(@channel) if @tab == "stream" && !@query && !@saved_only && !preloading
   end
 
   def require_owner!

@@ -1,0 +1,135 @@
+/* Polls on community posts (communities/_poll) and the poll maker in the
+   editor (communities/_composer). Each option is a button with its share
+   drawn as a bar behind the count. Prefix: cpl-. */
+
+.cpl {
+  display: grid;
+  gap: 8px;
+  max-width: 560px;
+}
+
+.cpl-form {
+  margin: 0;
+}
+
+/* The site gives buttons their own look; an option is a wide quiet row. */
+html body .cpl-option {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1.5px solid var(--fc-line);
+  border-radius: 14px;
+  background: var(--fc-bg);
+  color: var(--fc-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+html body .cpl-option:hover:not(:disabled) {
+  border-color: var(--fc-accent);
+}
+
+html body .cpl-option.is-mine {
+  border-color: var(--fc-accent);
+  background: var(--fc-accent-soft, color-mix(in srgb, var(--fc-accent) 10%, var(--fc-surface)));
+}
+
+html body .cpl-option:disabled {
+  cursor: default;
+  opacity: 0.85;
+}
+
+.cpl-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.cpl-text {
+  min-width: 0;
+  font-size: 14.5px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.cpl-option.is-mine .cpl-text::before {
+  content: "✓ ";
+  color: var(--fc-accent);
+}
+
+.cpl-count {
+  flex: none;
+  color: var(--fc-muted);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.cpl-bar {
+  width: 100%;
+  height: 6px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--fc-line);
+  overflow: hidden;
+  appearance: none;
+}
+
+.cpl-bar::-webkit-progress-bar {
+  background: var(--fc-line);
+}
+
+.cpl-bar::-webkit-progress-value {
+  border-radius: 999px;
+  background: var(--fc-accent);
+}
+
+.cpl-bar::-moz-progress-bar {
+  border-radius: 999px;
+  background: var(--fc-accent);
+}
+
+.cpl-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ── Making a poll in the editor ────────────────────────────────────── */
+.cpl-make-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--fc-accent);
+  font-size: 13.5px;
+  font-weight: 700;
+  list-style: none;
+  cursor: pointer;
+}
+
+.cpl-make-toggle::-webkit-details-marker {
+  display: none;
+}
+
+.cpl-make-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 10px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.cpl-make-options legend {
+  margin-bottom: 8px;
+  padding: 0;
+}
+
+@media (max-width: 620px) {
+  .cpl-make-options {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

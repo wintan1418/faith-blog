@@ -1,0 +1,40 @@
+<%# The strip under the channel list when one channel is open: what kind of
+    channel it is, a mute switch for you, and (for the owner and admins) its
+    settings and the people in it. %>
+<% muted = community_membership.channel_muted?(@channel) %>
+<section class="cm-card cch-chanbar" aria-label="About this channel" data-testid="channel-bar">
+  <div class="cch-chanbar-top">
+    <p class="cch-chanbar-what">
+      <strong><% if @channel.private? %><%= render_icon("lock", classes: "h-4 w-4") %><% end %> #<%= @channel.name %></strong>
+      <span class="cm-muted cm-small">
+        <%= @channel.private? ? "Private: only the people added can see it." : "Open to every member." %>
+        <%= "Announcements only." if @channel.announcements? %>
+      </span>
+    </p>
+    <%= button_to mute_community_channel_path(@community, @channel), form_class: "inline", class: "cm-btn cm-btn-soft#{' is-on' if muted}", data: { testid: "mute-channel" } do %>
+      <%= render_icon((muted ? "belloff" : "bell"), classes: "h-4 w-4") %> <%= muted ? "Muted" : "Mute" %>
+    <% end %>
+  </div>
+  <% if community_leader? %>
+    <details class="cch-settings">
+      <summary class="cm-quiet cm-small" data-testid="channel-settings">Channel settings</summary>
+      <%= form_with url: community_channel_path(@community, @channel), method: :patch, scope: :community_channel, class: "cch-chan-form" do |f| %>
+        <label class="cch-check"><%= f.check_box :posting, { checked: @channel.announcements? }, "leaders", "everyone" %><span><strong>Announcements only</strong> Only the owner, admins and moderators post. Everyone can reply.</span></label>
+        <label class="cch-check"><%= f.check_box :private, { checked: @channel.private? }, "1", "0" %><span><strong>Private</strong> Only the people ticked below can see it. The owner and admins always can.</span></label>
+        <% if @channel.private? %>
+          <%= f.hidden_field :people_sent, value: 1 %>
+          <fieldset class="cch-people">
+            <legend class="cm-label">People in this channel</legend>
+            <% inside = @channel.channel_members.pluck(:user_id) %>
+            <% @memberships.reject(&:leader?).each do |membership| %>
+              <label class="cch-check"><%= check_box_tag "community_channel[people][]", membership.user_id, inside.include?(membership.user_id), id: "chan-person-#{membership.user_id}" %><span><%= membership.user.display_name.presence || membership.user.username %></span></label>
+            <% end %>
+          </fieldset>
+        <% end %>
+        <%= f.submit "Save channel", class: "cm-btn cm-btn-primary" %>
+      <% end %>
+      <%= button_to "Remove this channel", community_channel_path(@community, @channel), method: :delete, form_class: "inline", class: "cm-quiet cm-small is-danger",
+            data: { turbo_confirm: (@channel.private? ? "Remove ##{@channel.name}? Its posts are removed with it." : "Remove ##{@channel.name}? Its posts stay, in General.") } %>
+    </details>
+  <% end %>
+</section>

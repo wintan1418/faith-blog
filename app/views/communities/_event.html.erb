@@ -1,0 +1,33 @@
+<%# One event on the calendar, with who is coming and your own answer.
+    locals: event %>
+<% community = event.community %>
+<% mine = event.answer_of(current_user) %>
+<% going = event.rsvps.select(&:going?).map(&:user) %>
+<article class="cm-card cev-event" id="<%= dom_id(event) %>" data-testid="community-event">
+  <div class="cev-date" aria-hidden="true">
+    <%= local_time_tag(event.starts_at, "inbox", event.starts_at.strftime("%-d %b")) %>
+  </div>
+  <div class="cev-main">
+    <h3 class="cm-h3"><%= event.title %></h3>
+    <p class="cev-meta"><%= render_icon("clock", classes: "h-4 w-4") %>
+      <%= local_time_tag(event.starts_at, "full", event.starts_at.strftime("%a %-d %b, %H:%M UTC")) %><% if event.ends_at %> to <%= local_time_tag(event.ends_at, "time", event.ends_at.strftime("%H:%M UTC")) %><% end %>
+    </p>
+    <% if event.location.present? %><div class="cev-meta"><%= render_icon("mappin", classes: "h-4 w-4") %> <div class="cw-text cev-where"><%= community_text(event.location, community) %></div></div><% end %>
+    <% if event.details.present? %><div class="cw-text cev-details"><%= community_text(event.details, community) %></div><% end %>
+    <div class="cev-answers" role="group" aria-label="Are you coming?">
+      <% [ [ "going", "Going" ], [ "maybe", "Maybe" ], [ "not_going", "Can't make it" ] ].each do |answer, label| %>
+        <%= button_to rsvp_community_event_path(community, event, answer: answer), form_class: "inline", class: "cm-btn cm-btn-soft#{' is-on' if mine == answer}",
+              aria: { pressed: mine == answer }, data: { turbo_stream: true, testid: "rsvp-#{answer}" } do %><%= label %> · <%= event.count_of(answer) %><% end %>
+      <% end %>
+    </div>
+    <% if going.any? %>
+      <p class="cev-going cm-muted cm-small"><span class="cev-faces"><% going.first(5).each do |user| %><%= render "communities/avatar", user: user, css: "is-face" %><% end %></span>
+        <%= going.first(3).map { |u| u.display_name.presence || u.username }.to_sentence %><%= " and #{pluralize(going.size - 3, 'other')}" if going.size > 3 %> <%= going.size == 1 ? "is" : "are" %> going</p>
+    <% end %>
+    <p class="cev-by cm-muted cm-small">Added by <%= event.user.display_name.presence || event.user.username %>
+      <% if event.user_id == current_user.id || community.staff?(current_user) %>
+        <%= button_to "Remove", community_event_path(community, event), method: :delete, form_class: "inline", class: "cm-quiet cm-small is-danger", data: { turbo_confirm: "Remove “#{event.title}” from the calendar?" } %>
+      <% end %>
+    </p>
+  </div>
+</article>

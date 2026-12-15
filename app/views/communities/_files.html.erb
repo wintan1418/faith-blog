@@ -1,0 +1,20 @@
+<%# Files on a post: voice notes and other audio play in place, documents
+    are offered to download. locals: breath %>
+<ul class="cch-files" data-testid="post-files">
+  <% breath.files.each do |file| %>
+    <% if CommunityBreath::AUDIO_TYPES.include?(file.content_type) %>
+      <li class="cch-file is-audio">
+        <span class="cch-file-name"><%= render_icon("mic", classes: "h-4 w-4") %> <%= file.filename %></span>
+        <audio controls preload="none" src="<%= rails_blob_path(file) %>" class="cch-audio"></audio>
+      </li>
+    <% else %>
+      <li class="cch-file">
+        <%= link_to rails_blob_path(file, disposition: "attachment"), class: "cch-file-link" do %>
+          <span class="cch-file-icon"><%= render_icon("filetext", classes: "h-5 w-5") %></span>
+          <span class="cch-file-main"><strong class="cch-file-name"><%= file.filename %></strong><span class="cm-muted cm-small"><%= file.filename.extension.to_s.upcase %> · <%= number_to_human_size(file.byte_size) %></span></span>
+          <%= render_icon("download", classes: "h-4 w-4") %>
+        <% end %>
+      </li>
+    <% end %>
+  <% end %>
+</ul>
