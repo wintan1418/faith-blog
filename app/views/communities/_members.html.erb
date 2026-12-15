@@ -15,6 +15,23 @@
     <p class="cm-muted cm-small">To quiet a single channel, open it and tap Mute.</p>
   <% end %>
 
+  <% if @join_requests.any? %>
+    <div class="cm-card cxe-requests" data-testid="join-requests">
+      <h2 class="cm-h3"><%= render_icon("userplus", classes: "h-4 w-4") %> Asking to join</h2>
+      <ul class="cxe-people">
+        <% @join_requests.each do |request| %>
+          <li>
+            <%= render "communities/avatar", user: request.user %>
+            <span class="cxe-person"><strong><%= link_to (request.user.display_name.presence || request.user.username), user_path(request.user.username) %></strong>
+              <span><%= request.note.presence || "Asked #{time_ago_in_words(request.created_at)} ago from your public page" %></span></span>
+            <%= button_to "Let in", accept_request_community_path(@community, request_id: request.id), form_class: "inline", class: "cm-btn cm-btn-primary", data: { testid: "accept-request" } %>
+            <%= button_to "Decline", decline_request_community_path(@community, request_id: request.id), method: :delete, form_class: "inline", class: "cm-quiet" %>
+          </li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
   <ul class="cm-card cm-member-list">
     <% @memberships.each do |membership| %>
       <% user = membership.user %>

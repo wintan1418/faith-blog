@@ -1,0 +1,21 @@
+<%# The picks of a catch-up, most important first. locals: items %>
+<ol class="cxe-picks">
+  <% items.each do |item| %>
+    <li class="cxe-pick is-<%= item.kind %>">
+      <% if item.event %>
+        <%= link_to community_path(@community, tab: "events", anchor: dom_id(item.event)), class: "cxe-pick-link" do %>
+          <span class="cxe-why"><%= item.reason %></span>
+          <strong class="cxe-pick-title"><%= item.event.title %></strong>
+          <span class="cxe-pick-meta"><%= local_time_tag(item.event.starts_at, "full", item.event.starts_at.strftime("%a %-d %b, %H:%M UTC")) %></span>
+        <% end %>
+      <% else %>
+        <% breath = item.breath %>
+        <%= link_to community_path(@community, channel: breath.channel&.slug, anchor: "cw-post-#{breath.id}"), class: "cxe-pick-link" do %>
+          <span class="cxe-why"><%= item.reason %></span>
+          <strong class="cxe-pick-title"><%= breath.body.to_s.squish.truncate(140).presence || "A picture or a file" %></strong>
+          <span class="cxe-pick-meta"><%= breath.user.display_name.presence || breath.user.username %> in #<%= breath.channel ? breath.channel.name.downcase : "general" %></span>
+        <% end %>
+      <% end %>
+    </li>
+  <% end %>
+</ol>

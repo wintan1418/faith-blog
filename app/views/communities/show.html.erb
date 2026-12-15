@@ -2,8 +2,9 @@
 <%# A community is laid out as a workspace: its channels and sections down
     the side, the open one in the middle. On a phone the side slides in
     from the menu button. %>
-<% titles = { "prayers" => @community.vocab[:list], "events" => "Events", "week" => "This week", "asks" => "Asks and offers", "members" => "Members", "about" => "About and invite" } %>
-<div class="csl" data-controller="community-shell" data-testid="community-shell">
+<% titles = { "home" => "Home", "catchup" => "Catch up", "pulse" => "Weekly pulse", "groups" => "Groups", "prayers" => @community.vocab[:list], "events" => "Events",
+             "week" => "This week", "asks" => "Asks and offers", "members" => "Members", "about" => "About and invite" } %>
+<div class="csl is-accent-<%= @community.accent %><%= ' has-rail' if @tab == 'stream' %>" data-controller="community-shell" data-testid="community-shell">
   <%= render "communities/sidebar" %>
   <button type="button" class="csl-veil" aria-label="Close the menu" data-action="community-shell#close"></button>
   <section class="csl-main">
@@ -19,10 +20,11 @@
           <% if @tab == "asks" %>
             <%= render "communities/asks", owner: community_staff? %>
           <% else %>
-            <%= render "communities/#{%w[prayers week events members].include?(@tab) ? @tab : 'about'}" %>
+            <%= render "communities/#{%w[home catchup pulse groups prayers week events members].include?(@tab) ? @tab : 'about'}" %>
           <% end %>
         </div>
       </div>
     <% end %>
   </section>
+  <%= render "communities/rail" if @tab == "stream" %>
 </div>

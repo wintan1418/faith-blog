@@ -30,6 +30,26 @@ class Community < ApplicationRecord
   has_many :asks, class_name: "CommunityAsk", dependent: :destroy
   has_many :email_invites, class_name: "CommunityEmailInvite", dependent: :destroy
   has_many :events, class_name: "CommunityEvent", dependent: :destroy
+  has_many :join_requests, class_name: "CommunityJoinRequest", dependent: :destroy
+  # Groups inside a community (cell groups, departments, teams): each is a
+  # community of its own, open to the members of the one above it.
+  belongs_to :parent, class_name: "Community", optional: true
+  has_many :groups, class_name: "Community", foreign_key: :parent_id, dependent: :nullify, inverse_of: :parent
+
+  # The colour a community wears: its tile, its menu and its buttons.
+  ACCENTS = {
+    "mint" => [ "Mint", "#3cdb9d", "#07120d" ], "gold" => [ "Gold", "#d4af59", "#07120d" ], "coral" => [ "Coral", "#ff7a5c", "#07120d" ],
+    "sky" => [ "Sky", "#5cc8ff", "#07120d" ], "violet" => [ "Violet", "#a78bfa", "#07120d" ], "rose" => [ "Rose", "#f472b6", "#07120d" ]
+  }.freeze
+  GROUP_LIMIT = 30
+
+  validates :accent, inclusion: { in: ACCENTS.keys }
+  validates :meeting_times, length: { maximum: 160 }, allow_blank: true
+  validates :location, length: { maximum: 160 }, allow_blank: true
+  validate :parent_is_not_a_group
+
+  def group? = parent_id.present?
+  def accent_colour = ACCENTS.dig(accent, 1) || ACCENTS["mint"][1]
 
   validates :name, presence: true, length: { maximum: 60 }
   validates :description, length: { maximum: 500 }, allow_blank: true
@@ -121,6 +141,11 @@ class Community < ApplicationRecord
   end
 
   private
+
+  # One level only: a group does not have groups of its own.
+  def parent_is_not_a_group
+    errors.add(:base, "A group can't have groups of its own") if parent&.group?
+  end
 
   def ensure_slug
     return if slug.present?

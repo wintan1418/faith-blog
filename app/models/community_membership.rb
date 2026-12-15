@@ -54,7 +54,7 @@ class CommunityMembership < ApplicationRecord
   # the line before which nothing counts as unread.
   def mark_read!(channel = nil)
     now = Time.current
-    update_columns(last_read_at: last_read_at || now, channel_reads: channel_reads.merge(read_key(channel) => now.iso8601(3)))
+    update_columns(last_read_at: last_read_at || now, last_seen_at: now, channel_reads: channel_reads.merge(read_key(channel) => now.iso8601(3)))
   end
 
   # { channel_id (nil for General) => count } of posts by others not yet read.
@@ -70,4 +70,10 @@ class CommunityMembership < ApplicationRecord
   end
 
   def unread_total = unread_counts.values.sum
+
+  # When this member was last here: their last visit, else when they joined.
+  def seen_at = last_seen_at || channel_reads.values.filter_map { |t| Time.zone.parse(t) }.max || last_read_at || created_at
+  def introduced? = introduced_at.present?
+  # Joined in the last two weeks and has not said hello yet.
+  def owes_intro? = !introduced? && !owner? && created_at > 14.days.ago
 end

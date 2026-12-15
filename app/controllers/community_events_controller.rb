@@ -12,6 +12,9 @@ class CommunityEventsController < ApplicationController
   def create
     event = @community.events.build(user: current_user, title: field(:title), location: field(:location), details: field(:details),
                                     starts_at: moment(:starts_at), ends_at: moment(:ends_at))
+    nested_param(:community_event, :slots).to_s.lines.map(&:strip).reject(&:blank?).first(CommunityEventSlot::MAX).each_with_index do |label, i|
+      event.slots.build(label: label.first(80), position: i)
+    end
     if event.save
       event.answer!(current_user, :going)
       redirect_to community_path(@community, tab: "events"), notice: "Added to the calendar."
@@ -34,16 +37,43 @@ class CommunityEventsController < ApplicationController
     event = @community.events.find(params[:id])
     answer = params[:answer].to_s.presence_in(CommunityEventRsvp.answers.keys) or return head(:unprocessable_entity)
     event.answer!(current_user, answer)
-    respond_to do |format|
-      format.turbo_stream do
-        render turbo_stream: turbo_stream.replace(helpers.dom_id(event), partial: "communities/event",
-                                                                         locals: { event: CommunityEvent.includes(rsvps: :user).find(event.id) })
-      end
-      format.html { redirect_to community_path(@community, tab: "events") }
+    redraw(event)
+  end
+
+  # On the day: a leader, or whoever added the event, ticks people present.
+  def checkin
+    event = @community.events.find(params[:id])
+    unless (event.user_id == current_user.id || community_staff?) && event.check_in_open?
+      return redirect_to community_path(@community, tab: "events"), alert: "Check-in opens three hours before the event, for the person who added it and for leaders."
     end
+
+    event.check_in!(@community.members.find(params[:user_id]))
+    redraw(event)
+  end
+
+  # Take a line of the sign-up list, or give it back (a leader can free anyone's).
+  def claim
+    event = @community.events.find(params[:id])
+    slot = event.slots.find(params[:slot_id])
+    if slot.user_id.nil?
+      slot.update!(user: current_user)
+    elsif slot.user_id == current_user.id || community_staff?
+      slot.update!(user: nil)
+    end
+    redraw(event)
   end
 
   private
+
+  def redraw(event)
+    respond_to do |format|
+      format.turbo_stream do
+        render turbo_stream: turbo_stream.replace(helpers.dom_id(event), partial: "communities/event",
+                                                                         locals: { event: CommunityEvent.includes(:slots, rsvps: :user).find(event.id) })
+      end
+      format.html { redirect_to community_path(@community, tab: "events", anchor: helpers.dom_id(event)) }
+    end
+  end
 
   def field(key) = nested_param(:community_event, key).to_s.strip.presence
 

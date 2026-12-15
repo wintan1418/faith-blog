@@ -1,0 +1,119 @@
+<%# Home: the community at a glance. What you should not miss, what is
+    next, and where the conversation is. %>
+<% hello = community_membership.owes_intro? %>
+<section class="chm" aria-label="Home" data-testid="community-home">
+  <header class="chm-hero">
+    <div class="chm-hero-top">
+      <span class="chm-tile"><%= render_icon(@community.kind_icon, classes: "h-7 w-7") %></span>
+      <div class="chm-hero-text">
+        <h2 class="chm-name"><%= @community.name %></h2>
+        <p class="chm-meta"><%= @community.kind_label %> · <%= pluralize(@community.members_count, "member") %> · <%= @community.public_page? ? "Public page on" : "Private" %></p>
+      </div>
+    </div>
+    <% if @community.description.present? %><p class="chm-desc"><%= @community.description %></p><% end %>
+    <% if @community.meeting_times.present? || @community.location.present? %>
+      <p class="chm-facts">
+        <% if @community.meeting_times.present? %><span><%= render_icon("clock", classes: "h-4 w-4") %> <%= @community.meeting_times %></span><% end %>
+        <% if @community.location.present? %><span><%= render_icon("mappin", classes: "h-4 w-4") %> <%= @community.location %></span><% end %>
+      </p>
+    <% end %>
+    <div class="chm-actions">
+      <%= link_to community_path(@community), class: "chm-btn is-solid" do %><%= render_icon("comment", classes: "h-4 w-4") %> Open the chat<% end %>
+      <%= link_to community_path(@community, tab: "about", anchor: "cm-invite"), class: "chm-btn" do %><%= render_icon("userplus", classes: "h-4 w-4") %> Invite people<% end %>
+      <%= link_to community_path(@community, tab: "events"), class: "chm-btn" do %><%= render_icon("calendar", classes: "h-4 w-4") %> Add an event<% end %>
+    </div>
+  </header>
+
+  <% if hello %>
+    <%= form_with url: intro_community_path(@community), class: "chm-card chm-hello", data: { testid: "home-hello" } do %>
+      <h3 class="chm-h">👋 Say hello</h3>
+      <p class="chm-sub">You're new here. One line is enough for people to know you.</p>
+      <%= text_area_tag :body, @community.vocab[:hello, name: current_user.display_name.presence || current_user.username], rows: 2, maxlength: 500, required: true, class: "cm-input", "aria-label": "Your hello" %>
+      <%= submit_tag "Say hello", name: nil, class: "cm-btn cm-btn-primary" %>
+    <% end %>
+  <% end %>
+
+  <div class="chm-grid">
+    <article class="chm-card is-wide" data-testid="home-not-to-miss">
+      <h3 class="chm-h"><%= render_icon("sparkles", classes: "h-4 w-4") %> Not to miss</h3>
+      <% if @must_reads.any? %>
+        <ul class="chm-musts">
+          <% @must_reads.each do |breath| %>
+            <li id="must-read-<%= breath.id %>">
+              <%= link_to community_path(@community, channel: breath.channel&.slug, anchor: "cw-post-#{breath.id}") do %>
+                <span class="cxe-must-tag"><%= render_icon("megaphone", classes: "h-3.5 w-3.5") %> Must read</span>
+                <strong><%= breath.body.to_s.squish.truncate(120).presence || "A picture or a file" %></strong>
+                <span class="chm-sub"><%= breath.user.display_name.presence || breath.user.username %></span>
+              <% end %>
+              <%= button_to ack_community_breath_path(@community, breath), form_class: "inline", class: "cm-btn cm-btn-soft", data: { turbo_stream: true } do %><%= render_icon("check", classes: "h-4 w-4") %> Seen<% end %>
+            </li>
+          <% end %>
+        </ul>
+      <% end %>
+      <% picks = @catch_up.items.reject { |item| item.kind == :must_read } %>
+      <% if picks.any? %>
+        <%= render "communities/catchup_items", items: picks %>
+      <% elsif @must_reads.empty? %>
+        <p class="chm-sub">You are all caught up. Nothing is waiting for you.</p>
+      <% end %>
+      <% if @catch_up.unread_total.positive? %><p class="chm-sub"><%= link_to "#{pluralize(@catch_up.unread_total, 'unread message')} in all", community_path(@community, tab: "catchup") %></p><% end %>
+    </article>
+
+    <article class="chm-card">
+      <h3 class="chm-h"><%= render_icon("calendar", classes: "h-4 w-4") %> Coming up</h3>
+      <% if @upcoming_events.any? %>
+        <ul class="chm-lines">
+          <% @upcoming_events.first(3).each do |event| %>
+            <li><%= link_to community_path(@community, tab: "events", anchor: dom_id(event)) do %><strong><%= event.title %></strong><span><%= local_time_tag(event.starts_at, "full", event.starts_at.strftime("%a %-d %b, %H:%M UTC")) %> · <%= event.count_of(:going) %> going</span><% end %></li>
+          <% end %>
+        </ul>
+      <% else %>
+        <p class="chm-sub">Nothing on the calendar yet.</p>
+      <% end %>
+      <%= link_to "Calendar", community_path(@community, tab: "events"), class: "chm-more" %>
+    </article>
+
+    <article class="chm-card">
+      <h3 class="chm-h"><%= render_icon("comment", classes: "h-4 w-4") %> Channels</h3>
+      <ul class="chm-lines">
+        <li><%= link_to community_path(@community) do %><strong># general</strong><% if @unread[nil].to_i.positive? %><span class="cch-count"><%= @unread[nil] %></span><% end %><% end %></li>
+        <% @channels.first(6).each do |channel| %>
+          <li><%= link_to community_path(@community, channel: channel.slug) do %><strong><%= channel.private? ? "🔒" : "#" %> <%= channel.name.downcase %></strong><% if @unread[channel.id].to_i.positive? %><span class="cch-count"><%= @unread[channel.id] %></span><% end %><% end %></li>
+        <% end %>
+      </ul>
+    </article>
+
+    <article class="chm-card">
+      <h3 class="chm-h"><%= render_icon("heart", classes: "h-4 w-4") %> <%= @community.vocab[:list] %></h3>
+      <% if @open_prayers.any? %>
+        <ul class="chm-lines">
+          <% @open_prayers.first(3).each do |prayer| %>
+            <li><%= link_to community_path(@community, tab: "prayers") do %><strong><%= prayer.title %></strong><span><%= prayer.user.display_name.presence || prayer.user.username %></span><% end %></li>
+          <% end %>
+        </ul>
+      <% else %>
+        <p class="chm-sub">Nothing on the list right now.</p>
+      <% end %>
+      <%= link_to "Open the list", community_path(@community, tab: "prayers"), class: "chm-more" %>
+    </article>
+
+    <article class="chm-card">
+      <h3 class="chm-h"><%= render_icon("users", classes: "h-4 w-4") %> People</h3>
+      <div class="chm-faces"><% @members.first(10).each do |member| %><%= render "communities/avatar", user: member %><% end %></div>
+      <p class="chm-sub"><%= pluralize(@community.members_count, "member") %><% if @joined_this_week.positive? %> · <%= @joined_this_week %> joined this week<% end %></p>
+      <%= link_to "Members", community_path(@community, tab: "members"), class: "chm-more" %>
+    </article>
+
+    <% if @groups.any? %>
+      <article class="chm-card">
+        <h3 class="chm-h"><%= render_icon("users", classes: "h-4 w-4") %> Groups</h3>
+        <ul class="chm-lines">
+          <% @groups.first(4).each do |group| %>
+            <li><%= link_to (@my_group_ids.include?(group.id) ? community_path(group) : community_path(@community, tab: "groups")) do %><strong><%= group.name %></strong><span><%= pluralize(group.members_count, "member") %></span><% end %></li>
+          <% end %>
+        </ul>
+        <%= link_to "All groups", community_path(@community, tab: "groups"), class: "chm-more" %>
+      </article>
+    <% end %>
+  </div>
+</section>

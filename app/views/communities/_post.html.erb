@@ -3,15 +3,22 @@
     reactions and its thread. Its tools sit to the right. Also what the live
     stream fetches when a message changes (community_breaths#show).
     locals: breath, open_thread (optional) %>
-<% name = breath.user.display_name.presence || breath.user.username %>
-<% mine = breath.user_id == current_user.id %>
+<% name = breath.imported_name.presence || breath.user.display_name.presence || breath.user.username %>
+<% mine = breath.user_id == current_user.id && !breath.imported? %>
+<% must_see = breath.must_read? && !breath.seen_by?(current_user) %>
 <% unread = @read_before && !mine && breath.created_at > @read_before %>
-<article class="cm-post csl-msg<%= ' is-pinned' if breath.pinned? %><%= ' is-new' if unread %>" id="cw-post-<%= breath.id %>" data-testid="community-post">
-  <%= render "communities/avatar", user: breath.user %>
+<article class="cm-post csl-msg<%= ' is-pinned' if breath.pinned? %><%= ' is-new' if unread %><%= ' is-must' if breath.must_read? %><%= ' is-follow' if local_assigns[:follows] %>" id="cw-post-<%= breath.id %>" data-testid="community-post">
+  <% if breath.imported? %>
+    <span class="cm-av cxe-imported-av" aria-hidden="true"><%= breath.imported_name.first.upcase %></span>
+  <% else %>
+    <%= render "communities/avatar", user: breath.user %>
+  <% end %>
   <div class="csl-msg-main">
     <header class="cm-post-head csl-msg-head">
       <strong><%= name %></strong>
       <span class="csl-when" title="<%= breath.created_at.utc.strftime("%-d %b %Y, %H:%M UTC") %>"><%= local_time_tag(breath.created_at, "time", breath.created_at.strftime("%H:%M")) %><% if breath.edited? %> · edited<% end %></span>
+      <% if breath.imported? %><span class="cxe-from">from WhatsApp</span><% end %>
+      <% if breath.must_read? %><span class="cxe-must-tag"><%= render_icon("megaphone", classes: "h-3.5 w-3.5") %> Must read</span><% end %>
       <% if breath.pinned? %><span class="cm-pin-badge"><%= render_icon("pin", classes: "h-3.5 w-3.5") %> Pinned</span><% end %>
       <% if unread %><span class="cch-new">New</span><% end %>
     </header>
@@ -38,11 +45,25 @@
     <% end %>
     <%= render "communities/files", breath: breath if breath.files.attached? %>
     <%= render "communities/poll", breath: breath, poll: breath.poll if breath.poll %>
+    <% if must_see %>
+      <%= button_to ack_community_breath_path(@community, breath, channel: @channel&.slug), form_class: "cxe-seen-form", class: "cm-btn cm-btn-primary cxe-seen", data: { testid: "post-seen" } do %><%= render_icon("check", classes: "h-4 w-4") %> I've seen this<% end %>
+    <% elsif breath.must_read? && community_staff? %>
+      <% waiting = breath.not_seen_by.includes(:profile).to_a %>
+      <details class="cxe-seen-by" data-testid="seen-by">
+        <summary><%= waiting.empty? ? "Everyone has seen this" : "#{pluralize(waiting.size, 'person')} still to see this" %></summary>
+        <% if waiting.any? %><p><%= waiting.first(40).map { |u| u.display_name.presence || u.username }.to_sentence %><%= " and #{waiting.size - 40} more" if waiting.size > 40 %></p><% end %>
+      </details>
+    <% end %>
     <%= render "communities/reactions", community: @community, target: breath %>
     <%= render "communities/thread", breath: breath, open: local_assigns[:open_thread] %>
   </div>
   <div class="csl-msg-tools">
     <%= render "communities/save_button", breath: breath %>
+    <% if community_staff? && !breath.imported? %>
+      <%= button_to must_read_community_breath_path(@community, breath, channel: @channel&.slug), method: (breath.must_read? ? :delete : :post), form_class: "inline", class: "cm-x#{' is-on' if breath.must_read?}",
+            aria: { label: (breath.must_read? ? "No longer a must-read" : "Mark must-read") }, title: (breath.must_read? ? "No longer a must-read" : "Mark must-read: stays on top for each person until they tap Seen"),
+            data: { testid: "must-read-toggle" } do %><%= render_icon("megaphone", classes: "h-4 w-4") %><% end %>
+    <% end %>
     <% if community_staff? %>
       <%= button_to pin_community_breath_path(@community, breath, channel: @channel&.slug), method: (breath.pinned? ? :delete : :post), form_class: "inline", class: "cm-x#{' is-on' if breath.pinned?}",
             aria: { label: (breath.pinned? ? "Unpin" : "Pin") }, title: (breath.pinned? ? "Unpin" : "Pin to this channel"), data: { testid: "pin-post" } do %><%= render_icon("pin", classes: "h-4 w-4") %><% end %>

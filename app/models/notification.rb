@@ -54,7 +54,11 @@ class Notification < ApplicationRecord
     community_reply:        48, # a reply in a community thread you are part of
     community_mention:      49, # you were @mentioned in a community post or reply
     community_event:        50, # a new event on a community's calendar
-    community_event_reminder: 51 # an event you said you would come to starts soon
+    community_event_reminder: 51, # an event you said you would come to starts soon
+    community_must_read:    52, # a leader marked a message as one not to miss
+    community_pulse:        53, # the leader's weekly summary of their community
+    community_join_request: 54, # someone asked to join from the public page
+    community_join_accepted: 55 # your request to join was accepted
   }
 
   # Associations
@@ -75,6 +79,7 @@ class Notification < ApplicationRecord
     prayer_answered thread_new_voice community_breath community_prayer community_prayer_answered birthday skill_endorsed
     series_new_part page_invite page_mentioned contact_shared community_joined first_breath status_reaction
     community_reply community_mention community_event community_event_reminder
+    community_must_read community_join_request community_join_accepted
   ].freeze
 
   before_create :conceal_anonymous_author
@@ -129,7 +134,9 @@ class Notification < ApplicationRecord
     first_breath: "sparkles", status_reaction: "heart", christmas_countdown: "gift",
     page_claimed: "badgecheck", page_welcomed: "sparkles",
     community_reply: "comment", community_mention: "megaphone",
-    community_event: "calendar", community_event_reminder: "bell"
+    community_event: "calendar", community_event_reminder: "bell",
+    community_must_read: "megaphone", community_pulse: "target",
+    community_join_request: "userplus", community_join_accepted: "checkcircle"
   }.freeze
 
   def web_icon
@@ -222,6 +229,14 @@ class Notification < ApplicationRecord
       "#{actor&.display_name || 'Someone'} added “#{notifiable.try(:title).to_s.truncate(50)}” to the calendar of #{community_name_suffix}"
     when :community_event_reminder
       "“#{notifiable.try(:title).to_s.truncate(50)}” in #{community_name_suffix} starts within the hour"
+    when :community_must_read
+      "#{actor&.display_name || 'A leader'} marked a message in #{community_name_suffix} as a must-read"
+    when :community_pulse
+      "Your weekly pulse for “#{notifiable.try(:name)}” is ready"
+    when :community_join_request
+      "#{actor&.display_name || 'Someone'} asked to join #{community_name_suffix}"
+    when :community_join_accepted
+      "You're in: “#{notifiable.try(:name)}” accepted your request"
     when :first_breath
       "#{actor&.display_name || 'Someone'} just posted for the first time. Say welcome#{e.(" 👋")}"
     when :status_reaction
@@ -324,6 +339,16 @@ class Notification < ApplicationRecord
       community = notifiable.try(:community)
       post = notifiable.is_a?(CommunityReply) ? notifiable.breath : notifiable
       community ? Rails.application.routes.url_helpers.community_path(community, channel: post.channel&.slug, anchor: "cw-post-#{post.id}") : Rails.application.routes.url_helpers.communities_path
+    when :community_must_read
+      community = notifiable.try(:community)
+      community ? Rails.application.routes.url_helpers.community_path(community, channel: notifiable.try(:channel)&.slug, anchor: "cw-post-#{notifiable.id}") : Rails.application.routes.url_helpers.communities_path
+    when :community_pulse
+      Rails.application.routes.url_helpers.community_path(notifiable, tab: "pulse")
+    when :community_join_request
+      community = notifiable.try(:community)
+      community ? Rails.application.routes.url_helpers.community_path(community, tab: "members") : Rails.application.routes.url_helpers.communities_path
+    when :community_join_accepted
+      Rails.application.routes.url_helpers.community_path(notifiable)
     when :community_event, :community_event_reminder
       community = notifiable.try(:community)
       community ? Rails.application.routes.url_helpers.community_path(community, tab: "events") : Rails.application.routes.url_helpers.communities_path
@@ -474,7 +499,7 @@ class Notification < ApplicationRecord
     return unless user.email_notifications_enabled?
     return if direct_message? && !user.email_messages_enabled? # chat emails switched off on their own
     return if page_welcomed? # the founder's inbox note that goes with it is emailed
-    return if birthday? || skill_endorsed? || app_update? || rank_up? || bible_reminder? || page_new_follower? || page_mentioned? || feedback_request? || contact_shared? || live_event? || we_missed_you? || friday_night_live? || first_breath? || status_reaction? || christmas_countdown? # a push and the alert are enough; no emails for these
+    return if birthday? || skill_endorsed? || app_update? || rank_up? || bible_reminder? || page_new_follower? || page_mentioned? || feedback_request? || contact_shared? || live_event? || we_missed_you? || friday_night_live? || first_breath? || status_reaction? || christmas_countdown? || community_pulse? # a push and the alert are enough; no emails for these
     return if notifiable.is_a?(Message) && notifiable.quiet? # e.g. the welcome note, which has its own email
 
     NotificationMailer.with(notification: self).community_notification.deliver_later

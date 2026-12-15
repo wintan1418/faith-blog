@@ -1,0 +1,235 @@
+/* A community's Home (communities/_home): the community at a glance. A
+   banner in the community's colour, then cards for what not to miss, what
+   is coming up, the channels, the list, the people and the groups.
+   Prefix: chm-. Colours come from the accent class on the workspace
+   (community_workspace.css). */
+
+.chm {
+  display: grid;
+  gap: 16px;
+}
+
+/* ── The banner ─────────────────────────────────────────────────────── */
+.chm-hero {
+  position: relative;
+  display: grid;
+  gap: 14px;
+  padding: 26px 24px;
+  border-radius: 22px;
+  background:
+    radial-gradient(90% 120% at 100% 0%, color-mix(in srgb, var(--cx-accent, #3cdb9d) 55%, transparent), transparent 62%),
+    linear-gradient(135deg, #0d2219, #07120d);
+  color: #f5f1e6;
+  overflow: hidden;
+}
+
+.chm-hero-top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.chm-tile {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 58px;
+  height: 58px;
+  border-radius: 18px;
+  background: var(--cx-accent, #3cdb9d);
+  color: #07120d;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+}
+
+.chm-hero-text {
+  min-width: 0;
+}
+
+/* The site colours headings with !important; on the dark banner the name
+   is cream. */
+html body .chm-hero .chm-name {
+  margin: 0;
+  color: #fffdf7 !important;
+  font-family: var(--fc-display, inherit);
+  font-size: clamp(24px, 4vw, 34px);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+/* Paragraphs are coloured site-wide with !important too. */
+html body .chm-hero .chm-meta {
+  margin: 4px 0 0;
+  color: rgba(245, 241, 230, 0.75) !important;
+  font-size: 13.5px;
+}
+
+html body .chm-hero .chm-desc {
+  max-width: 60ch;
+  margin: 0;
+  color: rgba(245, 241, 230, 0.92) !important;
+  font-size: 15.5px;
+  line-height: 1.55;
+}
+
+html body .chm-hero .chm-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin: 0;
+  color: rgba(245, 241, 230, 0.82) !important;
+  font-size: 13.5px;
+}
+
+.chm-facts span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.chm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Links are coloured site-wide with !important; these are buttons on a
+   dark banner. */
+html body .chm-hero .chm-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 42px;
+  padding: 0 16px;
+  border: 1px solid rgba(245, 241, 230, 0.28);
+  border-radius: 12px;
+  background: rgba(245, 241, 230, 0.08);
+  color: #fffdf7 !important;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+html body .chm-hero .chm-btn.is-solid {
+  border-color: transparent;
+  background: var(--cx-accent, #3cdb9d);
+  color: #07120d !important;
+}
+
+/* ── The cards ──────────────────────────────────────────────────────── */
+.chm-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 14px;
+}
+
+.chm-card {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid var(--fc-line);
+  border-radius: 18px;
+  background: var(--fc-surface);
+}
+
+.chm-card.is-wide {
+  grid-column: 1 / -1;
+}
+
+.chm-h {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--fc-ink);
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.chm-sub {
+  margin: 0;
+  color: var(--fc-muted);
+  font-size: 13.5px;
+}
+
+.chm-lines,
+.chm-musts {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chm-lines a {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px 10px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  color: var(--fc-ink);
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.chm-lines a:hover {
+  background: color-mix(in srgb, var(--fc-ink) 5%, transparent);
+}
+
+.chm-lines span:not(.cch-count) {
+  color: var(--fc-muted);
+  font-size: 12.5px;
+}
+
+.chm-musts li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: color-mix(in srgb, #ff8a6e 10%, transparent);
+}
+
+.chm-musts a {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+  color: var(--fc-ink);
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.chm-faces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.chm-more {
+  justify-self: start;
+  color: var(--cx-accent-deep, var(--fc-accent));
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.chm-hello .cm-btn {
+  justify-self: start;
+}
+
+@media (max-width: 620px) {
+  .chm-hero {
+    padding: 20px 16px;
+    border-radius: 18px;
+  }
+
+  .chm-musts li {
+    flex-wrap: wrap;
+  }
+}

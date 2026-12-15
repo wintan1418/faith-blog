@@ -9,6 +9,7 @@ class CommunityEvent < ApplicationRecord
   belongs_to :community
   belongs_to :user
   has_many :rsvps, class_name: "CommunityEventRsvp", dependent: :destroy
+  has_many :slots, -> { order(:position, :id) }, class_name: "CommunityEventSlot", dependent: :destroy, inverse_of: :event
 
   validates :title, presence: true, length: { maximum: 100 }
   validates :location, length: { maximum: 160 }
@@ -24,6 +25,20 @@ class CommunityEvent < ApplicationRecord
 
   def answer_of(user) = rsvps.find { |r| r.user_id == user&.id }&.answer
   def count_of(answer) = rsvps.count { |r| r.answer == answer.to_s }
+
+  # Check-in opens three hours before the start and stays open for a day.
+  def check_in_open? = Time.current.between?(starts_at - 3.hours, starts_at + 24.hours)
+  def checked_in?(user) = rsvps.any? { |r| r.user_id == user&.id && r.checked_in_at }
+  def checked_in_count = rsvps.count(&:checked_in_at)
+
+  # Mark someone present (or take it back). Someone who never answered is
+  # counted as having come.
+  def check_in!(user)
+    rsvp = rsvps.find_or_initialize_by(user: user)
+    rsvp.answer ||= :going
+    rsvp.checked_in_at = rsvp.checked_in_at ? nil : Time.current
+    rsvp.save!
+  end
 
   def answer!(user, answer)
     rsvp = rsvps.find_or_initialize_by(user: user)

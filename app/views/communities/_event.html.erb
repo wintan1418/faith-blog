@@ -24,6 +24,42 @@
       <p class="cev-going cm-muted cm-small"><span class="cev-faces"><% going.first(5).each do |user| %><%= render "communities/avatar", user: user, css: "is-face" %><% end %></span>
         <%= going.first(3).map { |u| u.display_name.presence || u.username }.to_sentence %><%= " and #{pluralize(going.size - 3, 'other')}" if going.size > 3 %> <%= going.size == 1 ? "is" : "are" %> going</p>
     <% end %>
+    <% if event.slots.any? %>
+      <div class="cxe-slots" data-testid="event-slots">
+        <h4 class="cm-label">Sign-up list · <%= event.slots.count(&:taken?) %> of <%= event.slots.size %> taken</h4>
+        <ul>
+          <% event.slots.each do |slot| %>
+            <% yours = slot.user_id == current_user.id %>
+            <li class="cxe-slot<%= ' is-taken' if slot.taken? %>">
+              <span class="cxe-slot-label"><%= slot.label %></span>
+              <% if slot.taken? %><span class="cxe-slot-who"><%= slot.user.display_name.presence || slot.user.username %></span><% end %>
+              <% if !slot.taken? %>
+                <%= button_to "I'll do it", slot_community_event_path(community, event, slot_id: slot.id), form_class: "inline", class: "cm-btn cm-btn-soft", data: { turbo_stream: true, testid: "slot-take" } %>
+              <% elsif yours || community.staff?(current_user) %>
+                <%= button_to (yours ? "Give it back" : "Free it"), slot_community_event_path(community, event, slot_id: slot.id), form_class: "inline", class: "cm-quiet cm-small", data: { turbo_stream: true } %>
+              <% end %>
+            </li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+    <% if event.check_in_open? && (event.user_id == current_user.id || community.staff?(current_user)) %>
+      <details class="cxe-checkin" data-testid="event-checkin">
+        <summary class="cxe-summary"><%= render_icon("check", classes: "h-4 w-4") %> Check-in · <%= event.checked_in_count %> here</summary>
+        <ul>
+          <% (event.rsvps.reject(&:not_going?).map(&:user) | community.members.includes(:profile).order(:username).limit(300).to_a).each do |person| %>
+            <% here = event.checked_in?(person) %>
+            <li>
+              <%= button_to checkin_community_event_path(community, event, user_id: person.id), form_class: "inline", class: "cxe-tick#{' is-on' if here}", aria: { pressed: here }, data: { turbo_stream: true, testid: "checkin-person" } do %>
+                <span class="cxe-box" aria-hidden="true"><%= render_icon("check", classes: "h-3.5 w-3.5") if here %></span><%= person.display_name.presence || person.username %>
+              <% end %>
+            </li>
+          <% end %>
+        </ul>
+      </details>
+    <% elsif event.checked_in_count.positive? %>
+      <p class="cm-muted cm-small"><%= pluralize(event.checked_in_count, "person") %> checked in.</p>
+    <% end %>
     <p class="cev-by cm-muted cm-small">Added by <%= event.user.display_name.presence || event.user.username %>
       <% if event.user_id == current_user.id || community.staff?(current_user) %>
         <%= button_to "Remove", community_event_path(community, event), method: :delete, form_class: "inline", class: "cm-quiet cm-small is-danger", data: { turbo_confirm: "Remove “#{event.title}” from the calendar?" } %>

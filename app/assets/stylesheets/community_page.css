@@ -1,0 +1,197 @@
+/* A community's public page (community_pages/show): a banner in the
+   community's colour with its name, what it is and when it meets, a way
+   to ask to join, and what members get inside. Prefix: cpg-. The accent
+   class is defined in community_workspace.css. */
+
+.cpg {
+  display: grid;
+  gap: 20px;
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 20px 16px 56px;
+}
+
+.cpg-hero {
+  display: grid;
+  gap: 14px;
+  justify-items: start;
+  padding: clamp(24px, 6vw, 48px);
+  border-radius: 28px;
+  background:
+    radial-gradient(90% 120% at 100% 0%, color-mix(in srgb, var(--cx-accent, #3cdb9d) 55%, transparent), transparent 62%),
+    linear-gradient(135deg, #0d2219, #07120d);
+  color: #f5f1e6;
+}
+
+.cpg-tile {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 20px;
+  background: var(--cx-accent, #3cdb9d);
+  color: #07120d;
+}
+
+/* Paragraphs and definition lists are coloured site-wide with !important. */
+html body .cpg-hero .cpg-kind {
+  margin: 0;
+  color: rgba(245, 241, 230, 0.78) !important;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* The site colours headings with !important; on the dark banner the name
+   is cream. */
+html body .cpg-hero .cpg-name {
+  margin: 0;
+  color: #fffdf7 !important;
+  font-family: var(--fc-display, inherit);
+  font-size: clamp(32px, 7vw, 56px);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+html body .cpg-hero .cpg-desc {
+  max-width: 58ch;
+  margin: 0;
+  color: rgba(245, 241, 230, 0.94) !important;
+  font-size: 17px;
+  line-height: 1.55;
+}
+
+.cpg-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0;
+}
+
+.cpg-facts div {
+  padding: 12px 16px;
+  border: 1px solid rgba(245, 241, 230, 0.2);
+  border-radius: 14px;
+  background: rgba(245, 241, 230, 0.07);
+}
+
+html body .cpg-hero .cpg-facts dt {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: rgba(245, 241, 230, 0.72) !important;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+html body .cpg-hero .cpg-facts dd {
+  margin: 4px 0 0;
+  color: #fffdf7 !important;
+  font-size: 15.5px;
+  font-weight: 600;
+}
+
+.cpg-cta {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+  width: 100%;
+  margin-top: 6px;
+}
+
+.cpg-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: 100%;
+}
+
+/* Links, buttons and inputs are styled site-wide with !important rules;
+   these sit on the dark banner and answer in kind. */
+html body .cpg-hero .cpg-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 50px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--cx-accent, #3cdb9d) !important;
+  color: #07120d !important;
+  font-size: 16px;
+  font-weight: 800;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+html body .cpg-hero input.cpg-input {
+  flex: 1;
+  min-width: 200px;
+  min-height: 50px;
+  padding: 0 16px;
+  border: 1px solid rgba(245, 241, 230, 0.3) !important;
+  border-radius: 14px;
+  background: rgba(245, 241, 230, 0.08) !important;
+  color: #fffdf7 !important;
+  font-size: 15px;
+}
+
+html body .cpg-hero .cpg-link {
+  color: rgba(245, 241, 230, 0.85) !important;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+html body .cpg-hero .cpg-note {
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: rgba(245, 241, 230, 0.1);
+  color: #fffdf7 !important;
+  font-weight: 600;
+}
+
+.cpg-inside {
+  display: grid;
+  gap: 14px;
+  padding: 24px;
+  border: 1px solid var(--fc-line);
+  border-radius: 22px;
+  background: var(--fc-surface);
+}
+
+.cpg-h {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.cpg-points {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cpg-points li {
+  display: grid;
+  gap: 4px;
+  font-size: 14.5px;
+}
+
+.cpg-points span,
+.cpg-foot {
+  color: var(--fc-muted);
+}
+
+.cpg-foot {
+  margin: 0;
+  font-size: 13px;
+}

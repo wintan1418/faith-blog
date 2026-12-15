@@ -1,0 +1,38 @@
+<%# Beside the chat on a wide screen: what is next, who is here, and what
+    this community is. Hidden on smaller screens, where Home has it all. %>
+<% event = @upcoming_events.first %>
+<aside class="csl-rail" aria-label="About this community">
+  <% if event %>
+    <section class="csl-rail-card">
+      <h2 class="csl-rail-title">Up next</h2>
+      <%= link_to community_path(@community, tab: "events", anchor: dom_id(event)), class: "csl-rail-event" do %>
+        <span class="csl-rail-date"><%= local_time_tag(event.starts_at, "inbox", event.starts_at.strftime("%-d %b")) %></span>
+        <span class="csl-rail-what"><strong><%= event.title %></strong><span><%= local_time_tag(event.starts_at, "full", event.starts_at.strftime("%a %-d %b, %H:%M UTC")) %></span><span><%= pluralize(event.count_of(:going), "person") %> going</span></span>
+      <% end %>
+    </section>
+  <% end %>
+  <section class="csl-rail-card">
+    <h2 class="csl-rail-title">People · <%= @community.members_count %></h2>
+    <div class="csl-rail-faces">
+      <% @members.first(14).each do |member| %><%= render "communities/avatar", user: member %><% end %>
+    </div>
+    <%= link_to "See everyone", community_path(@community, tab: "members"), class: "csl-rail-link" %>
+  </section>
+  <% if @groups.any? %>
+    <section class="csl-rail-card">
+      <h2 class="csl-rail-title">Groups</h2>
+      <ul class="csl-rail-list">
+        <% @groups.first(5).each do |group| %>
+          <li><%= link_to (@my_group_ids.include?(group.id) ? community_path(group) : community_path(@community, tab: "groups")) do %><strong><%= group.name %></strong><span><%= pluralize(group.members_count, "member") %></span><% end %></li>
+        <% end %>
+      </ul>
+    </section>
+  <% end %>
+  <section class="csl-rail-card">
+    <h2 class="csl-rail-title">About</h2>
+    <p class="csl-rail-text"><%= @community.description.presence || "A private #{@community.kind_label.downcase} community." %></p>
+    <% if @community.meeting_times.present? %><p class="csl-rail-fact"><%= render_icon("clock", classes: "h-3.5 w-3.5") %> <%= @community.meeting_times %></p><% end %>
+    <% if @community.location.present? %><p class="csl-rail-fact"><%= render_icon("mappin", classes: "h-3.5 w-3.5") %> <%= @community.location %></p><% end %>
+    <%= link_to "Invite people", community_path(@community, tab: "about", anchor: "cm-invite"), class: "csl-rail-link" %>
+  </section>
+</aside>

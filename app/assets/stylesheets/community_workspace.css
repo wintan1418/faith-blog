@@ -6,17 +6,54 @@
    community_shell_controller, which measures the room between the site's
    top and bottom bars and sets --csl-h. Prefix: csl-. */
 
+/* ── A community's colour ───────────────────────────────────────────── */
+/* Each community wears one accent (Community::ACCENTS). The class sits on
+   the workspace, on a card in the communities list and on the public page;
+   everything inside reads the two variables. */
+.is-accent-mint {
+  --cx-accent: #3cdb9d;
+  --cx-accent-deep: #0d6a4b;
+}
+
+.is-accent-gold {
+  --cx-accent: #e2bd62;
+  --cx-accent-deep: #8a6412;
+}
+
+.is-accent-coral {
+  --cx-accent: #ff8a6e;
+  --cx-accent-deep: #b23a1e;
+}
+
+.is-accent-sky {
+  --cx-accent: #6ccbff;
+  --cx-accent-deep: #0b5f8f;
+}
+
+.is-accent-violet {
+  --cx-accent: #b39dfb;
+  --cx-accent-deep: #5a3fc4;
+}
+
+.is-accent-rose {
+  --cx-accent: #f78cc3;
+  --cx-accent-deep: #a8246b;
+}
+
 /* ── The frame ──────────────────────────────────────────────────────── */
 .csl {
+  --cx-ink: #07120d;
   position: relative;
   display: grid;
-  grid-template-columns: 264px minmax(0, 1fr);
+  grid-template-columns: 272px minmax(0, 1fr);
+  width: calc(100% - 32px);
   height: calc(var(--csl-h, 76vh) - 12px);
-  max-width: 1240px;
+  max-width: 1480px;
   margin: 12px auto 0;
   border: 1px solid var(--fc-line);
-  border-radius: 20px;
+  border-radius: 22px;
   background: var(--fc-surface);
+  box-shadow: 0 24px 60px rgba(7, 18, 13, 0.1);
   overflow: hidden;
 }
 
@@ -39,9 +76,12 @@
   gap: 16px;
   min-height: 0;
   padding: 14px 10px;
-  background: #0b2a1e;
+  background:
+    radial-gradient(120% 60% at 0% 0%, color-mix(in srgb, var(--cx-accent, #3cdb9d) 22%, transparent), transparent 70%),
+    linear-gradient(180deg, #0d2219, #07120d);
   color: #f5f1e6;
   overflow-y: auto;
+  scrollbar-width: thin;
 }
 
 .csl-side-head {
@@ -58,9 +98,10 @@
   flex: none;
   width: 38px;
   height: 38px;
-  border-radius: 11px;
-  background: #3cdb9d;
-  color: #07120d;
+  border-radius: 12px;
+  background: var(--cx-accent, #3cdb9d);
+  color: var(--cx-ink);
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--cx-accent, #3cdb9d) 45%, transparent);
 }
 
 .csl-side-what {
@@ -134,9 +175,36 @@ html body .csl-side .csl-link.is-unread {
 }
 
 html body .csl-side .csl-link.is-on {
-  background: #3cdb9d;
-  color: #07120d !important;
+  background: var(--cx-accent, #3cdb9d);
+  color: var(--cx-ink) !important;
   font-weight: 800;
+}
+
+/* "Leaders" beside the weekly pulse. */
+.csl-tagline {
+  padding: 1px 7px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+/* A group links back to the community it belongs to. */
+html body .csl-side .csl-parent {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: -6px 0 0;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: rgba(245, 241, 230, 0.08);
+  color: rgba(245, 241, 230, 0.85) !important;
+  font-size: 12.5px;
+  font-weight: 700;
+  text-decoration: none;
 }
 
 .csl-mark {
@@ -203,8 +271,10 @@ html body .csl-side .csl-back {
   margin: 0;
   overflow: hidden;
   color: var(--fc-ink);
-  font-size: 17px;
+  font-family: var(--fc-display, inherit);
+  font-size: 19px;
   font-weight: 800;
+  letter-spacing: -0.01em;
   line-height: 1.25;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -381,6 +451,27 @@ html body .csl-side .csl-back {
   min-width: 0;
 }
 
+/* A run of messages from one person reads as one block: the later ones
+   drop the face and the name, and sit closer. */
+.csl-msg.is-follow {
+  padding-top: 2px;
+}
+
+.csl-msg.is-follow > .cm-av {
+  visibility: hidden;
+  height: 0;
+}
+
+.csl-msg.is-follow .csl-msg-head {
+  display: none;
+}
+
+/* A must-read is marked down its side until it is no longer one. */
+.csl-msg.is-must {
+  background: color-mix(in srgb, #ff8a6e 8%, transparent);
+  box-shadow: inset 3px 0 0 #e2573a;
+}
+
 .csl-msg-head {
   flex-wrap: wrap;
   align-items: baseline;
@@ -456,7 +547,7 @@ html body .csl-side .csl-back {
 /* Where the tools are always showing, the name leaves room for them. */
 @media (hover: none) {
   .csl-msg-head {
-    padding-right: 100px;
+    padding-right: 150px;
   }
 }
 
@@ -485,14 +576,24 @@ html body .csl-side .csl-back {
 .csl-composer {
   display: grid;
   gap: 6px;
-  padding: 8px 10px;
+  padding: 10px 12px;
   border: 1.5px solid var(--fc-line-strong);
-  border-radius: 14px;
-  background: var(--fc-bg);
+  border-radius: 16px;
+  background: var(--fc-surface);
+  box-shadow: 0 6px 22px rgba(7, 18, 13, 0.07);
+  transition: border-color 0.15s, box-shadow 0.15s;
 }
 
 .csl-composer:focus-within {
-  border-color: var(--fc-accent);
+  border-color: var(--cx-accent-deep, var(--fc-accent));
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--cx-accent, #3cdb9d) 28%, transparent), 0 6px 22px rgba(7, 18, 13, 0.07);
+}
+
+/* Send wears the community's colour. The site paints primary buttons with
+   a high-specificity rule, so this one is as specific. */
+html body .csl-composer .cw-post.csl-send:not(:disabled) {
+  background: var(--cx-accent, #3cdb9d);
+  color: var(--cx-ink);
 }
 
 /* The site frames every textarea with !important rules; inside the
@@ -557,22 +658,172 @@ html body form.csl-composer textarea.cw-editor-text {
   }
 }
 
-/* ── Other sections (prayer list, events, members, about) ───────────── */
+/* ── Other sections (home, prayer list, events, members, about) ─────── */
 .csl-page {
   flex: 1;
   min-height: 0;
+  padding: 18px 20px 28px;
+  background: var(--fc-bg);
   overflow-y: auto;
   overscroll-behavior: contain;
+}
+
+/* One readable column, whatever the screen. */
+.csl-page > .cm.cw-room {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 0;
+}
+
+/* ── Beside the chat on a wide screen ───────────────────────────────── */
+.csl-rail {
+  display: none;
+}
+
+@media (min-width: 1280px) {
+  .csl.has-rail {
+    grid-template-columns: 272px minmax(0, 1fr) 300px;
+  }
+
+  .csl-rail {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-height: 0;
+    padding: 14px;
+    border-left: 1px solid var(--fc-line);
+    background: var(--fc-bg);
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+}
+
+.csl-rail-card {
+  display: grid;
+  gap: 8px;
+  padding: 14px;
+  border: 1px solid var(--fc-line);
+  border-radius: 16px;
+  background: var(--fc-surface);
+}
+
+.csl-rail-title {
+  margin: 0;
+  color: var(--fc-muted);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.csl-rail-event {
+  display: flex;
+  gap: 10px;
+  color: inherit;
+  text-decoration: none;
+}
+
+/* The site colours every <time> with !important; on the dark date tile it
+   has to be cream. */
+html body .csl-rail-date,
+html body .csl-rail-date time {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  background: #0b2a1e;
+  color: #f5f1e6 !important;
+  font-size: 11.5px;
+  font-weight: 800;
+  line-height: 1.15;
+  text-align: center;
+}
+
+.csl-rail-what {
+  display: grid;
+  min-width: 0;
+  font-size: 12.5px;
+  color: var(--fc-muted);
+}
+
+.csl-rail-what strong {
+  color: var(--fc-ink);
+  font-size: 14px;
+}
+
+.csl-rail-faces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.csl-rail-list {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.csl-rail-list a {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  color: var(--fc-ink);
+  font-size: 13.5px;
+  text-decoration: none;
+}
+
+.csl-rail-list a:hover {
+  background: color-mix(in srgb, var(--fc-ink) 5%, transparent);
+}
+
+.csl-rail-list span {
+  color: var(--fc-muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.csl-rail-text {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.csl-rail-fact {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--fc-muted);
+  font-size: 12.5px;
+}
+
+.csl-rail-link {
+  color: var(--cx-accent-deep, var(--fc-accent));
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
 }
 
 /* ── Phones and small tablets: the side menu slides in ──────────────── */
 @media (max-width: 900px) {
   .csl {
     grid-template-columns: minmax(0, 1fr);
+    width: 100%;
     height: var(--csl-h, 76vh);
     margin: 0;
     border: 0;
     border-radius: 0;
+    box-shadow: none;
+  }
+
+  .csl-page {
+    padding: 12px 12px 24px;
   }
 
   .csl-side {

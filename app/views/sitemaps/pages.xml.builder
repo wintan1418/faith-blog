@@ -17,6 +17,9 @@ xml.urlset xmlns: "http://www.sitemaps.org/schemas/sitemap/0.9" do
   @org_pages.each do |page|
     xml.url { xml.loc org_page_url(page); xml.lastmod page.updated_at.to_date.iso8601; xml.changefreq "weekly"; xml.priority 0.7 }
   end
+  @communities.each do |community|
+    xml.url { xml.loc community_page_url(community.slug); xml.lastmod community.updated_at.to_date.iso8601; xml.changefreq "weekly"; xml.priority 0.6 }
+  end
   @posts.each do |post|
     xml.url { xml.loc post_url(post); xml.lastmod post.updated_at.to_date.iso8601 }
   end

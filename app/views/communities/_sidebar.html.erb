@@ -1,8 +1,10 @@
 <%# The side of the workspace: the community, its channels with unread
     counts, and its other sections. %>
 <% chat = @tab == "stream" && !@query && !@saved_only %>
+<% total_unread = @unread.values.sum %>
 <% sections = [ [ "prayers", @community.vocab[:list], "heart", @open_prayers.size ], [ "events", "Events", "calendar", @upcoming_events.size ] ] %>
 <% sections += [ [ "week", "This week", "target", 0 ], [ "asks", "Asks", "handshake", @open_asks.size ] ] if @community.workspace? %>
+<% sections += [ [ "groups", "Groups", "users", @groups.size ] ] unless @community.group? %>
 <% sections += [ [ "members", "Members", "users", @community.members_count ], [ "about", "About and invite", "userplus", 0 ] ] %>
 <aside class="csl-side" aria-label="<%= @community.name %>">
   <div class="csl-side-head">
@@ -13,6 +15,24 @@
     </div>
     <button type="button" class="csl-side-close" aria-label="Close the menu" data-action="community-shell#close"><%= render_icon("x", classes: "h-5 w-5") %></button>
   </div>
+
+  <% if @community.parent %>
+    <%= link_to community_path(@community.parent), class: "csl-parent", data: { testid: "parent-community" } do %><%= render_icon("chevronleft", classes: "h-3.5 w-3.5") %> Part of <%= @community.parent.name %><% end %>
+  <% end %>
+
+  <nav class="csl-nav" aria-label="Start here">
+    <%= link_to community_path(@community, tab: "home"), class: "csl-link#{' is-on' if @tab == 'home'}", data: { testid: "tab-home" } do %>
+      <span class="csl-mark"><%= render_icon("home", classes: "h-3.5 w-3.5") %></span><span class="csl-label">Home</span>
+    <% end %>
+    <%= link_to community_path(@community, tab: "catchup"), class: "csl-link#{' is-on' if @tab == 'catchup'}#{' is-unread' if total_unread.positive?}", data: { testid: "tab-catchup" } do %>
+      <span class="csl-mark"><%= render_icon("sparkles", classes: "h-3.5 w-3.5") %></span><span class="csl-label">Catch up</span><% if total_unread.positive? %><span class="cch-count"><%= total_unread %></span><% end %>
+    <% end %>
+    <% if community_leader? %>
+      <%= link_to community_path(@community, tab: "pulse"), class: "csl-link#{' is-on' if @tab == 'pulse'}", data: { testid: "tab-pulse" } do %>
+        <span class="csl-mark"><%= render_icon("target", classes: "h-3.5 w-3.5") %></span><span class="csl-label">Weekly pulse</span><span class="csl-tagline">Leaders</span>
+      <% end %>
+    <% end %>
+  </nav>
 
   <nav class="csl-nav" aria-label="Channels">
     <h2 class="csl-nav-title">Channels</h2>

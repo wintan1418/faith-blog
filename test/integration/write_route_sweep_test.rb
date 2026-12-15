@@ -56,6 +56,13 @@ class WriteRouteSweepTest < ActionDispatch::IntegrationTest
     in [ "community_breaths", "id" ] then @community_breath.id
     in [ "community_events", "community_slug" ] then @community.slug
     in [ "community_events", "id" ] then (@community.events.first || @community.events.create!(user: @community.owner, title: "Sweep", starts_at: 1.day.from_now)).id
+    in [ "community_events", "slot_id" ]
+      event = @community.events.first || @community.events.create!(user: @community.owner, title: "Sweep", starts_at: 1.day.from_now)
+      (event.slots.first || event.slots.create!(label: "Sweep")).id
+    in [ "communities", "group_slug" ]
+      (@community.groups.first || Community.create!(name: "Sweep group", kind: :group, owner: @community.owner, parent: @community)).slug
+    in [ "communities", "request_id" ] then @community.join_requests.find_or_create_by!(user: @other).id
+    in [ "community_pages", "slug" ] then @community.slug
     in [ "community_replies" | "community_reactions", "community_slug" ] then @community.slug
     in [ "community_replies" | "community_reactions", "breath_id" ] then @community_breath.id
     in [ "community_reactions", "id" ] then @community_breath.id
