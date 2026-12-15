@@ -12,12 +12,15 @@
 # Cached as plain numbers for an hour; if the cache store fails, the numbers
 # are worked out directly (the busiest page must never fail because of caching).
 class LandingNumbers
-  CACHE_KEY = "landing/numbers/v4" # v4: house accounts left out; v3: + prayers this month; v2: every member who joined
+  CACHE_KEY = "landing/numbers/v5" # v5: + the nations themselves; v4: house accounts left out; v3: + prayers this month; v2: every member who joined
   TTL = 5.minutes
   BLOCKED = %i[banned].freeze
   HOUSE_USERNAMES = %w[brethreign_stories BrethreignToons].freeze
 
-  attr_reader :members, :countries, :prayers
+  # The most flags the welcome page's ring holds.
+  NATIONS_SHOWN = 16
+
+  attr_reader :members, :countries, :prayers, :nations
 
   def self.current
     data = begin
@@ -39,12 +42,16 @@ class LandingNumbers
     {
       members: members_scope.count,
       countries: Ahoy::Visit.where(user_id: members_scope.select(:id)).where.not(country: [ nil, "", "??" ]).distinct.count(:country),
+      # The countries themselves (two-letter codes), the ones with most members first.
+      nations: Ahoy::Visit.where(user_id: members_scope.select(:id)).where("country ~ '^[A-Z]{2}$'").group(:country)
+                          .order(Arel.sql("COUNT(DISTINCT user_id) DESC, country")).limit(NATIONS_SHOWN).pluck(:country),
       # Times members stood with someone in prayer in the last 30 days.
       prayers: PrayerIntercession.where(created_at: 30.days.ago..).count
     }
   end
 
-  def initialize(members: 0, countries: 0, prayers: 0)
+  def initialize(members: 0, countries: 0, prayers: 0, nations: [])
+    @nations = Array(nations).map(&:to_s).grep(/\A[A-Z]{2}\z/).first(NATIONS_SHOWN)
     @members = members.to_i
     @countries = countries.to_i
     @prayers = prayers.to_i
@@ -55,4 +62,7 @@ class LandingNumbers
   def next_member = members + 1
   def percent = goal.zero? ? 0 : [ (members * 100.0 / goal).round(1), 100 ].min
   def any? = members.positive?
+
+  # A country's flag, from its two-letter code ("GH" becomes 🇬🇭).
+  def self.flag(code) = code.to_s.upcase.each_char.map { |letter| (letter.ord + 127_397).chr(Encoding::UTF_8) }.join
 end
