@@ -14,7 +14,8 @@ class HomePageTest < ActionDispatch::IntegrationTest
     assert_select "meta[name=description][content*='Built on Christian values, open to everyone']"
     assert_select ".hp[data-guest-gate-allow]"
     assert_select "h1.hp-display", /Find room to/
-    assert_select ".hp-chapter", 5
+    assert_select ".hp-chapter", 6
+    assert_select "[data-testid=landing-communities][href=?]", for_communities_path
     assert_select ".hp-badges a[href=?]", AppDownloadsController::PLAY
     assert_select ".hp-badges a[href=?]", AppDownloadsController::APP_STORE
     assert_select "a.hp-btn[href=?]", new_user_registration_path, minimum: 2
@@ -54,7 +55,7 @@ class HomePageTest < ActionDispatch::IntegrationTest
   test "every chapter shows a real screenshot that exists" do
     get root_path
     sources = css_select(".hp-phone img").map { |img| img["src"] }
-    assert_equal 6, sources.size
+    assert_equal 7, sources.size
     sources.each { |src| assert Rails.root.join("public", src.delete_prefix("/")).exist?, "#{src} is missing" }
   end
 

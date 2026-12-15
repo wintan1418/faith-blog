@@ -24,7 +24,11 @@
      { key: "rooms", tone: "dark", title: "A room for every season.",
        text: "Marriage, parenting, work, singleness, the hard questions. Join a Room, or gather your own people in a private community.",
        image: "rooms", alt: "Rooms on Brethreign" },
-     { key: "inbox", tone: "light", title: "Conversations that stay between you.",
+     { key: "communities", tone: "light", title: "Bring your whole group.",
+       text: "A private home for your church, your team or your family: channels, announcements nobody misses, events with sign-up lists. Nobody sees your phone number.",
+       image: "communities", alt: "A community on Brethreign with a must-read announcement above its messages",
+       link: [ "See how communities work", for_communities_path ] },
+     { key: "inbox", tone: "dark", title: "Conversations that stay between you.",
        text: "Message the people you're connected with. Voice notes, photos and a verse when words run out.",
        image: "inbox", alt: "The Brethreign inbox" }
    ] %>
@@ -84,6 +88,9 @@
             </p>
             <h2 id="hp-<%= chapter[:key] %>-title" class="hp-heading hp-rise"><%= chapter[:title] %></h2>
             <p class="hp-text hp-rise"><%= chapter[:text] %></p>
+            <% if chapter[:link] %>
+              <p class="hp-rise"><%= link_to chapter[:link].first, chapter[:link].last, class: "hp-link", data: { testid: "landing-communities" } %></p>
+            <% end %>
             <% if chapter[:stat] %>
               <p class="hp-stat hp-rise"><strong><%= chapter[:stat].first %></strong> <%= chapter[:stat].last %></p>
             <% end %>
@@ -123,6 +130,7 @@
           <nav class="hp-foot-col" aria-label="Explore">
             <p class="hp-foot-head">Explore</p>
             <%= link_to "About", about_path %>
+            <%= link_to "Communities", for_communities_path %>
             <%= link_to "Look around", root_path(browse: 1) %>
             <%= link_to "Read the Bible", scripture_index_path %>
             <%= link_to "Answered prayers", answered_prayers_path %>

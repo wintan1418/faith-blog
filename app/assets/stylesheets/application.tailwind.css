@@ -47,6 +47,7 @@
 @import "./community_home.css";
 @import "./community_edge.css";
 @import "./community_page.css";
+@import "./community_tour.css";
 
 /* ── Layers ────────────────────────────────────────────────────────────
    The site's styles grew as a series of passes, each refining the ones

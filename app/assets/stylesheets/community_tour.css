@@ -1,0 +1,375 @@
+/* The Communities page for visitors (pages/communities): what a community
+   is, shown with pictures of the real product. A dark opening with the
+   desktop view, who it is for, three features with phone pictures, a dark
+   part for leaders, a comparison with a group chat, the Home view, and a
+   closing call. Prefix: ctr-. */
+
+.ctr {
+  --ctr-ink: #07120d;
+  --ctr-deep: #0b2a1e;
+  --ctr-mint: #3cdb9d;
+  --ctr-gold: #d4af59;
+  --ctr-cream: #f5f1e6;
+  --ctr-light: #fffdf7;
+  background: var(--ctr-light);
+  color: var(--ctr-ink);
+}
+
+.ctr-wrap {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+/* ── Type ───────────────────────────────────────────────────────────── */
+/* Headings and paragraphs are coloured site-wide with !important, so each
+   rule here that sits on a dark part says its colour as firmly. */
+html body .ctr .ctr-display {
+  margin: 0;
+  font-family: var(--fc-display, inherit);
+  font-size: clamp(40px, 8vw, 84px);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.ctr-display em {
+  color: var(--ctr-mint);
+  font-style: italic;
+}
+
+html body .ctr .ctr-h {
+  margin: 0;
+  font-family: var(--fc-display, inherit);
+  font-size: clamp(26px, 4vw, 40px);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.ctr-eyebrow {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.ctr-lede {
+  max-width: 56ch;
+  margin: 0;
+  font-size: clamp(17px, 2.2vw, 20px);
+  line-height: 1.55;
+}
+
+.ctr-text {
+  max-width: 54ch;
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.6;
+}
+
+.ctr-small {
+  margin: 0;
+  font-size: 14px;
+}
+
+/* ── The opening ────────────────────────────────────────────────────── */
+.ctr-hero,
+.ctr-dark {
+  background:
+    radial-gradient(70% 60% at 85% 0%, rgba(60, 219, 157, 0.28), transparent 70%),
+    linear-gradient(180deg, #0d2219, var(--ctr-ink));
+}
+
+.ctr-hero {
+  padding: clamp(40px, 8vw, 88px) 0 0;
+}
+
+.ctr-hero-inner {
+  display: grid;
+  gap: 22px;
+  justify-items: start;
+}
+
+html body .ctr-hero .ctr-display,
+html body .ctr-dark .ctr-display,
+html body .ctr-dark .ctr-h {
+  color: var(--ctr-light) !important;
+}
+
+html body .ctr-hero .ctr-eyebrow,
+html body .ctr-dark .ctr-eyebrow {
+  color: var(--ctr-gold) !important;
+}
+
+html body .ctr-hero .ctr-lede,
+html body .ctr-dark .ctr-lede,
+html body .ctr-dark .ctr-text,
+html body .ctr-dark .ctr-small {
+  color: rgba(245, 241, 230, 0.86) !important;
+}
+
+.ctr-cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 22px;
+}
+
+.ctr-cta.is-centre {
+  justify-content: center;
+}
+
+/* Links are coloured site-wide with !important. */
+html body .ctr .ctr-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 54px;
+  padding: 0 26px;
+  border-radius: 16px;
+  background: var(--ctr-mint);
+  color: var(--ctr-ink) !important;
+  font-size: 17px;
+  font-weight: 800;
+  text-decoration: none;
+  box-shadow: 0 12px 34px rgba(60, 219, 157, 0.35);
+}
+
+html body .ctr .ctr-link {
+  color: var(--ctr-light) !important;
+  font-size: 15.5px;
+  font-weight: 700;
+  text-underline-offset: 4px;
+}
+
+.ctr-shot {
+  width: 100%;
+  margin: 0;
+}
+
+.ctr-shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid rgba(245, 241, 230, 0.16);
+  border-radius: 18px;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.4);
+}
+
+/* The opening picture runs off the bottom of the dark part. */
+.ctr-hero .ctr-shot {
+  margin: 18px 0 -8%;
+}
+
+/* ── Who it is for ──────────────────────────────────────────────────── */
+.ctr-band {
+  padding: clamp(56px, 9vw, 110px) 0;
+  background: var(--ctr-cream);
+}
+
+.ctr-hero + .ctr-band {
+  padding-top: clamp(110px, 16vw, 200px);
+}
+
+.ctr-who {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  margin: 28px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ctr-who li {
+  display: grid;
+  gap: 6px;
+  padding: 22px;
+  border: 1px solid #e2dccb;
+  border-radius: 20px;
+  background: var(--ctr-light);
+  color: var(--ctr-deep);
+}
+
+.ctr-who strong {
+  color: var(--ctr-ink);
+  font-size: 18px;
+}
+
+.ctr-who span {
+  color: #4c5a53;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+/* ── Features ───────────────────────────────────────────────────────── */
+.ctr-features {
+  padding: clamp(40px, 7vw, 90px) 0;
+}
+
+.ctr-feature {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 28px;
+  align-items: center;
+  padding: clamp(20px, 3vw, 32px) 0;
+}
+
+.ctr-feature-copy {
+  display: grid;
+  gap: 14px;
+}
+
+.ctr-num {
+  margin: 0;
+  color: var(--ctr-gold);
+  font-family: var(--fc-display, inherit);
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.ctr-phone {
+  margin: 0;
+  justify-self: center;
+}
+
+.ctr-phone img {
+  display: block;
+  width: min(300px, 78vw);
+  height: auto;
+  border: 8px solid var(--ctr-ink);
+  border-radius: 38px;
+  box-shadow: 0 30px 70px rgba(7, 18, 13, 0.25);
+}
+
+@media (min-width: 860px) {
+  .ctr-feature {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 64px;
+  }
+
+  .ctr-feature.is-flip .ctr-phone {
+    order: -1;
+  }
+
+  .ctr-leaders {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  }
+}
+
+/* ── For leaders ────────────────────────────────────────────────────── */
+.ctr-dark {
+  padding: clamp(56px, 9vw, 110px) 0;
+}
+
+.ctr-leaders {
+  display: grid;
+  gap: 36px;
+  align-items: center;
+}
+
+.ctr-ticks {
+  display: grid;
+  gap: 8px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  color: rgba(245, 241, 230, 0.92);
+  font-size: 15.5px;
+}
+
+/* List items are coloured site-wide with !important too. */
+html body .ctr-dark .ctr-ticks li {
+  position: relative;
+  padding-left: 28px;
+  color: rgba(245, 241, 230, 0.92) !important;
+}
+
+.ctr-ticks li::before {
+  content: "✓";
+  position: absolute;
+  left: 0;
+  color: var(--ctr-mint);
+  font-weight: 800;
+}
+
+/* ── The comparison ─────────────────────────────────────────────────── */
+.ctr-compare {
+  display: grid;
+  padding: clamp(56px, 9vw, 110px) 0;
+}
+
+.ctr-compare .ctr-wrap {
+  display: grid;
+  gap: 14px;
+  width: 100%;
+}
+
+.ctr-table-wrap {
+  margin-top: 12px;
+  border: 1px solid #e2dccb;
+  border-radius: 20px;
+  overflow-x: auto;
+}
+
+.ctr-table {
+  width: 100%;
+  min-width: 560px;
+  border-collapse: collapse;
+  font-size: 15.5px;
+}
+
+.ctr-table th,
+.ctr-table td {
+  padding: 14px 18px;
+  border-bottom: 1px solid #e2dccb;
+  text-align: left;
+  vertical-align: top;
+}
+
+.ctr-table tr:last-child th,
+.ctr-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.ctr-table thead th {
+  background: var(--ctr-cream);
+  font-size: 12.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.ctr-table td:nth-child(2) {
+  color: #6a746e;
+}
+
+.ctr-table td:last-child,
+.ctr-table thead th:last-child {
+  background: rgba(60, 219, 157, 0.13);
+  font-weight: 700;
+}
+
+/* ── Home, and the close ────────────────────────────────────────────── */
+.ctr-home {
+  display: grid;
+  gap: 14px;
+}
+
+.ctr-home .ctr-shot {
+  margin-top: 16px;
+}
+
+.ctr-home .ctr-shot img {
+  border-color: #e2dccb;
+  box-shadow: 0 30px 70px rgba(7, 18, 13, 0.18);
+}
+
+.ctr-final .ctr-wrap {
+  display: grid;
+  gap: 20px;
+  justify-items: center;
+  text-align: center;
+}
