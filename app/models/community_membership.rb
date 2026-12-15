@@ -37,33 +37,37 @@ class CommunityMembership < ApplicationRecord
 
   def channel_muted?(channel) = channel.present? && muted_channel_ids.include?(channel.id)
 
-  # Posts newer than this are unread for this member. A member who has never
-  # opened the stream starts with nothing unread.
+  GENERAL = "general"
+
+  def read_key(channel) = channel ? channel.id.to_s : GENERAL
+
+  # Posts newer than this are unread for this member, in a channel or (nil)
+  # in General. A member who has never opened the community starts with
+  # nothing unread; nil means "not opened yet".
   def read_before(channel = nil)
-    seen = [ last_read_at, (channel && channel_reads[channel.id.to_s]&.then { |t| Time.zone.parse(t) }) ].compact.max
-    seen || Time.current
+    return unless last_read_at
+
+    [ last_read_at, channel_reads[read_key(channel)]&.then { |t| Time.zone.parse(t) } ].compact.max
   end
 
-  # Opening "All" reads everything; opening a channel reads that channel.
+  # Opening a channel (or General) reads that one. The first visit also sets
+  # the line before which nothing counts as unread.
   def mark_read!(channel = nil)
     now = Time.current
-    if channel
-      update_columns(channel_reads: channel_reads.merge(channel.id.to_s => now.iso8601(3)))
-    else
-      update_columns(last_read_at: now, channel_reads: {})
-    end
+    update_columns(last_read_at: last_read_at || now, channel_reads: channel_reads.merge(read_key(channel) => now.iso8601(3)))
   end
 
   # { channel_id (nil for General) => count } of posts by others not yet read.
   def unread_counts
-    since = last_read_at || Time.current
-    community.visible_breaths(user).where.not(user_id: user_id).where(created_at: since..)
+    return {} unless last_read_at
+
+    community.visible_breaths(user).where.not(user_id: user_id).where("community_breaths.created_at > ?", last_read_at)
              .pluck(:channel_id, :created_at)
              .each_with_object(Hash.new(0)) do |(channel_id, at), counts|
-      seen = channel_id && channel_reads[channel_id.to_s]
-      counts[channel_id] += 1 if at > since && (seen.nil? || at > Time.zone.parse(seen))
+      seen = channel_reads[channel_id ? channel_id.to_s : GENERAL]
+      counts[channel_id] += 1 if seen.nil? || at > Time.zone.parse(seen)
     end
   end
 
-  def unread_total = last_read_at ? unread_counts.values.sum : 0
+  def unread_total = unread_counts.values.sum
 end

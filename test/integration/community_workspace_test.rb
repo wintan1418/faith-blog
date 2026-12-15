@@ -24,13 +24,16 @@ class CommunityWorkspaceTest < ActionDispatch::IntegrationTest
     post community_breaths_path(@community), params: { community_breath: { body: "Hello everyone" } }
 
     get community_path(@community, channel: "wins")
-    assert_select ".cw-chan.is-on", "# Wins"
+    assert_select ".csl-link.is-on .csl-label", "wins"
+    assert_select "[data-testid=channel-title]", /wins/
     assert_match "We closed our first customer", response.body
     assert_no_match "Hello everyone", response.body
 
+    # General is a channel of its own: it does not repeat the others.
     get community_path(@community)
+    assert_select ".csl-link.is-on .csl-label", "general"
     assert_match "Hello everyone", response.body
-    assert_select ".cw-tag", "# Wins"
+    assert_no_match "We closed our first customer", response.body
   end
 
   test "only the owner adds and removes channels, and removed channels keep their posts" do
@@ -120,7 +123,7 @@ class CommunityWorkspaceTest < ActionDispatch::IntegrationTest
     assert_select ".cw-text ul.cw-ul li", 2
     assert_select ".cw-text a[href='https://example.com/deck'][rel~=nofollow]"
     assert_no_match "<script>alert(1)</script>", response.body
-    assert_select "#cm-compose select[data-testid=composer-channel] option", 5
+    assert_select "#cm-compose textarea[placeholder=?]", "Message #general"
   end
 
   test "the owner invites a whole group by email, once each, and nobody else can" do

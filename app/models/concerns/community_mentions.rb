@@ -25,8 +25,16 @@ module CommunityMentions
     handles.empty? ? User.none : people.where("LOWER(users.username) IN (?)", handles)
   end
 
-  def notify_mentions
-    mentioned_members.find_each do |member|
+  # After an edit: alert only the people this text did not already alert.
+  def notify_new_mentions
+    return unless saved_change_to_body?
+
+    already = Notification.where(notifiable: self, notification_type: :community_mention).select(:user_id)
+    notify_mentions(mentioned_members.where.not(id: already))
+  end
+
+  def notify_mentions(people = mentioned_members)
+    people.find_each do |member|
       Notification.create!(user: member, actor: user, notifiable: self, notification_type: :community_mention)
     rescue StandardError => e
       Rails.logger.error("[#{self.class.name}] mention alert failed for user #{member.id}: #{e.class}: #{e.message}")

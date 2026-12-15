@@ -1,55 +1,48 @@
-<%# The post editor: formatting buttons, a channel picker, pictures, files,
-    a poll, @ and # pickers, a live count, and a draft kept on this device. %>
-<% postable = @channels.select { |c| c.can_post?(community_membership) } %>
-<%= form_with url: community_breaths_path(@community), scope: :community_breath, class: "cm-card cw-editor", id: "cm-compose", multipart: true,
-      data: { controller: "community-editor community-mention", community_editor_key_value: "community-#{@community.id}", action: "submit->community-editor#sent",
+<%# The message box at the bottom of a channel: the words, then a bar of
+    tools (formatting, pictures, files, a voice note, a poll) with Send on
+    the right. @ and # open pickers; a draft is kept on this device; the
+    message is sent without reloading the page. %>
+<% where = @channel ? @channel.name.downcase : "general" %>
+<%= form_with url: community_breaths_path(@community), scope: :community_breath, class: "cw-editor csl-composer", id: "cm-compose", multipart: true,
+      data: { controller: "community-editor community-mention", community_editor_key_value: "community-#{@community.id}-#{@channel&.id || 'general'}",
+              action: "turbo:submit-end->community-editor#sent input->community-typing#typed",
               community_mention_people_value: @mention_people.to_json, community_mention_channels_value: @mention_channels.to_json } do |f| %>
-  <div class="cw-editor-top">
-    <%= render "communities/avatar", user: current_user %>
-    <% if postable.any? %>
-      <label class="cw-editor-where"><span class="sr-only">Post in</span>
-        <%= f.select :channel, [ [ "General", "" ] ] + postable.map { |c| [ "#{c.private? ? '🔒' : '#'} #{c.name}", c.slug ] }, { selected: @channel&.slug.to_s }, class: "cw-select", data: { testid: "composer-channel" } %>
-      </label>
-    <% else %>
-      <span class="cm-muted cm-small">Posting to <%= @community.name %></span>
-    <% end %>
-    <span class="cw-count" data-community-editor-target="count" aria-live="polite"></span>
-  </div>
-  <%= f.label :body, "Write a post", class: "sr-only" %>
+  <%= f.hidden_field :channel, value: @channel&.slug, id: nil %>
+  <%= hidden_field_tag :live, 1, id: nil %>
+  <%= f.label :body, "Message ##{where}", class: "sr-only" %>
   <div class="cth-reply-field">
-    <%= f.text_area :body, placeholder: "Share a win, a question or a word of encouragement… use @ to mention someone", maxlength: 2000, rows: 2, class: "cm-input cw-editor-text",
+    <%= f.text_area :body, placeholder: "Message ##{where}", maxlength: 2000, rows: 1, class: "cm-input cw-editor-text",
           data: { community_editor_target: "input", community_mention_target: "input",
                   action: "input->community-editor#changed keydown->community-mention#keys keydown->community-editor#keys input->community-mention#typed" } %>
     <ul class="cth-suggest" hidden data-community-mention-target="menu" role="listbox"></ul>
   </div>
   <div class="cth-picked" hidden data-community-editor-target="picked" aria-live="polite"></div>
-  <details class="cpl-make" data-community-editor-target="poll" data-testid="composer-poll">
-    <summary class="cpl-make-toggle"><%= render_icon("check", classes: "h-4 w-4") %> Add a poll</summary>
-    <fieldset class="cpl-make-options">
-      <legend class="cm-label">Your post is the question. Give two to six options.</legend>
-      <% CommunityPoll::MAX_OPTIONS.times do |i| %>
-        <%= text_field_tag "community_breath[poll_options][]", nil, id: "poll-option-#{i + 1}", maxlength: 80, class: "cm-input", placeholder: "Option #{i + 1}#{' (optional)' if i >= 2}", "aria-label": "Option #{i + 1}" %>
-      <% end %>
-    </fieldset>
-  </details>
+  <fieldset class="cpl-make-options" hidden data-community-editor-target="poll" data-testid="composer-poll">
+    <legend class="cm-label">Your message is the question. Give two to six options.</legend>
+    <% CommunityPoll::MAX_OPTIONS.times do |i| %>
+      <%= text_field_tag "community_breath[poll_options][]", nil, id: "poll-option-#{i + 1}", maxlength: 80, class: "cm-input", placeholder: "Option #{i + 1}#{' (optional)' if i >= 2}", "aria-label": "Option #{i + 1}" %>
+    <% end %>
+  </fieldset>
   <div class="cw-editor-bar">
-    <div class="cw-tools" role="toolbar" aria-label="Formatting">
+    <div class="cw-tools" role="toolbar" aria-label="Message tools">
       <button type="button" class="cw-tool" data-action="community-editor#bold" title="Bold" aria-label="Bold"><b>B</b></button>
       <button type="button" class="cw-tool" data-action="community-editor#italic" title="Italic" aria-label="Italic"><i>I</i></button>
-      <button type="button" class="cw-tool" data-action="community-editor#list" title="List" aria-label="List"><span aria-hidden="true">≡</span></button>
-      <button type="button" class="cw-tool" data-action="community-editor#link" title="Link" aria-label="Link"><%= render_icon("link", classes: "h-4 w-4") %></button>
+      <button type="button" class="cw-tool csl-wide-only" data-action="community-editor#list" title="List" aria-label="List"><span aria-hidden="true">≡</span></button>
+      <button type="button" class="cw-tool csl-wide-only" data-action="community-editor#link" title="Link" aria-label="Link"><%= render_icon("link", classes: "h-4 w-4") %></button>
       <label class="cw-tool cth-photo-tool" title="Add pictures (up to 4)">
         <%= render_icon("image", classes: "h-4 w-4") %><span class="sr-only">Add pictures</span>
         <%= f.file_field :images, multiple: true, accept: "image/jpeg,image/png,image/webp,image/gif", class: "sr-only",
               data: { community_editor_target: "files", action: "change->community-editor#picked", testid: "composer-photos" } %>
       </label>
-      <label class="cw-tool cth-photo-tool" title="Add files or a voice note (up to 3)">
-        <%= render_icon("paperclip", classes: "h-4 w-4") %><span class="sr-only">Add files or a voice note</span>
+      <label class="cw-tool cth-photo-tool" title="Add files (up to 3)">
+        <%= render_icon("paperclip", classes: "h-4 w-4") %><span class="sr-only">Add files</span>
         <%= f.file_field :files, multiple: true, accept: CommunityBreath::FILE_ACCEPT, class: "sr-only",
               data: { community_editor_target: "docs", action: "change->community-editor#picked", testid: "composer-files" } %>
       </label>
+      <button type="button" class="cw-tool csl-mic" hidden data-community-editor-target="mic" data-action="community-editor#record" title="Record a voice note" aria-label="Record a voice note" data-testid="composer-mic"><%= render_icon("mic", classes: "h-4 w-4") %></button>
+      <button type="button" class="cw-tool csl-tool-text" data-action="community-editor#poll" title="Add a poll" aria-expanded="false" data-community-editor-target="pollBtn" data-testid="composer-poll-toggle">Poll</button>
     </div>
-    <span class="cw-hint cm-small cm-muted">Ctrl + Enter to post</span>
-    <%= f.submit "Post", class: "cm-btn cm-btn-primary cw-post", data: { community_editor_target: "submit" } %>
+    <span class="cw-count" data-community-editor-target="count" aria-live="polite"></span>
+    <%= button_tag type: "submit", class: "cm-btn cm-btn-primary cw-post csl-send", aria: { label: "Send" }, data: { community_editor_target: "submit" } do %><%= render_icon("send", classes: "h-4 w-4") %><span class="csl-send-word">Send</span><% end %>
   </div>
 <% end %>

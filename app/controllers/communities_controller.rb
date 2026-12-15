@@ -23,17 +23,18 @@ class CommunitiesController < ApplicationController
                           .to_h { |membership| [ membership.community_id, membership.unread_total ] }
   end
 
+  # The community as a workspace: channels down the side, one channel's
+  # messages (oldest first, newest at the bottom, by the message box) in the
+  # middle. With no channel chosen it opens General.
   def show
-    tabs = %w[stream prayers events members] + (@community.workspace? ? %w[week asks] : [])
-    @tab = params[:tab].presence_in(tabs) || "stream"
+    tabs = %w[stream prayers events members about] + (@community.workspace? ? %w[week asks] : [])
+    @welcome = flash[:community_welcome].present?
+    @tab = params[:tab].presence_in(tabs) || (@welcome ? "about" : "stream")
     load_stream_context
     @query = params[:q].to_s.strip.first(80).presence
     @saved_only = params[:saved].present?
-    @breaths = with_post_parts(visible_breaths.stream_order.limit(200))
-    @breaths = @breaths.where(channel_id: @channel.id) if @channel
-    @breaths = @breaths.matching(@query) if @query
-    @breaths = @breaths.where(id: current_user.community_saves.select(:community_breath_id)) if @saved_only
     load_unread
+    load_messages if @tab == "stream"
     if @community.workspace?
       @week = CommunityCheckin.this_week
       @checkins = @community.checkins.where(week_on: @week).includes(:user).order(:created_at).to_a
@@ -48,7 +49,6 @@ class CommunitiesController < ApplicationController
     @past_events = (@tab == "events" ? @community.events.past.includes(:user, rsvps: :user).limit(10).to_a : [])
     @memberships = @community.community_memberships.includes(user: { profile: { avatar_attachment: :blob } }).by_rank
     @members = @memberships.map(&:user)
-    @welcome = flash[:community_welcome].present?
     @joined_this_week = @community.community_memberships.where(created_at: 7.days.ago..).count
     @kit = @community.starter_kit
     @checklist = (@kit.checklist if @community.owned_by?(current_user) && !current_user.card_dismissed?(@kit.checklist_key))
@@ -194,13 +194,28 @@ class CommunitiesController < ApplicationController
   end
 
   # What is unread, worked out before this visit marks it read. Looking at
-  # the stream (not a search, not a link the browser is only preloading)
-  # reads what is shown.
+  # a channel (not a search, not a link the browser is only preloading)
+  # reads that channel.
   def load_unread
-    @unread = @membership.last_read_at ? @membership.unread_counts : {}
-    @read_before = (@membership.read_before(@channel) if @membership.last_read_at)
+    @unread = @membership.unread_counts
+    @read_before = @membership.read_before(@channel)
     preloading = request.headers["Sec-Purpose"].to_s.include?("prefetch") || request.headers["X-Sec-Purpose"].to_s.include?("prefetch")
     @membership.mark_read!(@channel) if @tab == "stream" && !@query && !@saved_only && !preloading
+  end
+
+  # The latest 200 messages of the open channel, oldest first. A search or
+  # the Saved view looks across every channel the person can see.
+  def load_messages
+    scope = visible_breaths
+    if @query || @saved_only
+      scope = scope.where(channel_id: @channel.id) if @channel
+      scope = scope.matching(@query) if @query
+      scope = scope.where(id: current_user.community_saves.select(:community_breath_id)) if @saved_only
+    else
+      scope = scope.where(channel_id: @channel&.id)
+      @pinned = scope.where.not(pinned_at: nil).order(pinned_at: :desc).limit(5).includes(:user).to_a
+    end
+    @breaths = with_post_parts(scope.order(created_at: :desc).limit(200)).to_a.reverse
   end
 
   def require_owner!

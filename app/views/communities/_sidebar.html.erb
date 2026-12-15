@@ -1,0 +1,55 @@
+<%# The side of the workspace: the community, its channels with unread
+    counts, and its other sections. %>
+<% chat = @tab == "stream" && !@query && !@saved_only %>
+<% sections = [ [ "prayers", @community.vocab[:list], "heart", @open_prayers.size ], [ "events", "Events", "calendar", @upcoming_events.size ] ] %>
+<% sections += [ [ "week", "This week", "target", 0 ], [ "asks", "Asks", "handshake", @open_asks.size ] ] if @community.workspace? %>
+<% sections += [ [ "members", "Members", "users", @community.members_count ], [ "about", "About and invite", "userplus", 0 ] ] %>
+<aside class="csl-side" aria-label="<%= @community.name %>">
+  <div class="csl-side-head">
+    <span class="csl-side-tile"><%= render_icon(@community.kind_icon, classes: "h-5 w-5") %></span>
+    <div class="csl-side-what">
+      <strong class="csl-side-name"><%= @community.name %></strong>
+      <span class="csl-side-meta"><%= @community.kind_label %> · <%= pluralize(@community.members_count, "member") %></span>
+    </div>
+    <button type="button" class="csl-side-close" aria-label="Close the menu" data-action="community-shell#close"><%= render_icon("x", classes: "h-5 w-5") %></button>
+  </div>
+
+  <nav class="csl-nav" aria-label="Channels">
+    <h2 class="csl-nav-title">Channels</h2>
+    <% general = @unread[nil].to_i %>
+    <%= link_to community_path(@community), class: "csl-link#{' is-on' if chat && !@channel}#{' is-unread' if general.positive?}", data: { testid: "channel-general" } do %>
+      <span class="csl-mark">#</span><span class="csl-label">general</span><% if general.positive? %><span class="cch-count" data-testid="unread-general"><%= general %></span><% end %>
+    <% end %>
+    <% @channels.each do |channel| %>
+      <% count = @unread[channel.id].to_i %>
+      <%= link_to community_path(@community, channel: channel.slug), class: "csl-link#{' is-on' if chat && @channel == channel}#{' is-unread' if count.positive?}", data: { testid: "channel-#{channel.slug}" } do %>
+        <span class="csl-mark"><% if channel.private? %><%= render_icon("lock", classes: "h-3.5 w-3.5") %><% elsif channel.announcements? %><%= render_icon("megaphone", classes: "h-3.5 w-3.5") %><% else %>#<% end %></span>
+        <span class="csl-label"><%= channel.name.downcase %></span><% if count.positive? %><span class="cch-count" data-testid="unread-<%= channel.slug %>"><%= count %></span><% end %>
+      <% end %>
+    <% end %>
+    <% if community_leader? && @channels.size < CommunityChannel::LIMIT %>
+      <details class="csl-add">
+        <summary class="csl-link"><span class="csl-mark">+</span><span class="csl-label">Add a channel</span></summary>
+        <%= form_with url: community_channels_path(@community), scope: :community_channel, class: "cch-chan-form" do |f| %>
+          <%= f.text_field :name, placeholder: "Channel name", maxlength: 30, required: true, class: "cm-input", "aria-label": "Channel name" %>
+          <label class="cch-check"><%= f.check_box :posting, {}, "leaders", "everyone" %><span><strong>Announcements only</strong> Only the owner, admins and moderators post. Everyone can reply.</span></label>
+          <label class="cch-check"><%= f.check_box :private, {}, "1", "0" %><span><strong>Private</strong> Only the people you add can see it.</span></label>
+          <%= f.submit "Add channel", class: "cm-btn cm-btn-primary" %>
+        <% end %>
+      </details>
+    <% end %>
+  </nav>
+
+  <nav class="csl-nav" aria-label="Sections">
+    <h2 class="csl-nav-title">More</h2>
+    <%= link_to community_path(@community, saved: 1), class: "csl-link#{' is-on' if @saved_only}", data: { testid: "saved-posts" } do %>
+      <span class="csl-mark"><%= render_icon("bookmark", classes: "h-3.5 w-3.5") %></span><span class="csl-label">Saved</span>
+    <% end %>
+    <% sections.each do |key, label, icon, count| %>
+      <%= link_to community_path(@community, tab: key), class: "csl-link#{' is-on' if @tab == key}", "aria-current": (@tab == key ? "page" : nil), data: { testid: "tab-#{key}" } do %>
+        <span class="csl-mark"><%= render_icon(icon, classes: "h-3.5 w-3.5") %></span><span class="csl-label"><%= label %></span><% if count.to_i.positive? %><span class="csl-num"><%= count %></span><% end %>
+      <% end %>
+    <% end %>
+  </nav>
+  <%= link_to communities_path, class: "csl-back" do %><%= render_icon("chevronleft", classes: "h-4 w-4") %> All communities<% end %>
+</aside>

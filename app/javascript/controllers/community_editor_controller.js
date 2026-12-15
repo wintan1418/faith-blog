@@ -4,16 +4,22 @@ import { restoreTypingScroll } from "../caret_in_view"
 // The community post editor: formatting buttons that wrap the selection, a box
 // that grows with the text, a live character count, Ctrl/Cmd + Enter to post,
 // pictures (up to four) and files (up to three), named under the box once
-// chosen, and a draft kept on this device until the post is sent.
+// chosen, a voice note recorded on the spot, a poll, and a draft kept on this
+// device until the message is sent. Sending does not reload the page: the
+// box is cleared and the list is told to show the newest message.
 export default class extends Controller {
-  static targets = ["input", "count", "submit", "files", "docs", "picked"]
+  static targets = ["input", "count", "submit", "files", "docs", "picked", "poll", "pollBtn", "mic"]
   static values = { key: String }
 
   connect() {
     const saved = this.read()
     if (saved && !this.inputTarget.value) this.inputTarget.value = saved
+    // Recording needs a microphone the page is allowed to ask for.
+    if (this.hasMicTarget) this.micTarget.hidden = !(navigator.mediaDevices?.getUserMedia && window.MediaRecorder && window.DataTransfer)
     this.changed()
   }
+
+  disconnect() { this.stopRecording(true) }
 
   changed() {
     const el = this.inputTarget
@@ -96,7 +102,83 @@ export default class extends Controller {
     this.changed()
   }
 
-  sent() { this.write("") }
+  // The message went (the server answered without sending us elsewhere):
+  // clear the box for the next one.
+  sent(event) {
+    if (event.target !== this.element) return
+    const response = event.detail?.fetchResponse
+    if (!event.detail?.success || response?.redirected) return
+    this.write("")
+    this.element.reset()
+    if (this.hasPollTarget) this.pollTarget.hidden = true
+    if (this.hasPollBtnTarget) this.pollBtnTarget.setAttribute("aria-expanded", "false")
+    if (this.hasPickedTarget) { this.pickedTarget.hidden = true; this.pickedTarget.textContent = "" }
+    this.changed()
+    window.dispatchEvent(new CustomEvent("community:sent"))
+    this.inputTarget.focus()
+  }
+
+  // Show or put away the poll options. Put away, they are emptied, so a
+  // poll is only sent when it is showing.
+  poll() {
+    const show = this.pollTarget.hidden
+    this.pollTarget.hidden = !show
+    this.pollBtnTarget.setAttribute("aria-expanded", String(show))
+    if (show) this.pollTarget.querySelector("input")?.focus()
+    else this.pollTarget.querySelectorAll("input").forEach((input) => { input.value = "" })
+  }
+
+  // Tap the microphone to start a voice note, tap again to stop. The
+  // recording joins the files to be sent (up to three minutes).
+  async record() {
+    if (this.recorder) return this.stopRecording()
+    let stream
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+    } catch (error) {
+      return this.say("The microphone is not allowed here. You can attach an audio file instead.")
+    }
+    const chunks = []
+    const recorder = new MediaRecorder(stream)
+    const started = Date.now()
+    this.recorder = recorder
+    recorder.ondataavailable = (event) => { if (event.data.size) chunks.push(event.data) }
+    recorder.onstop = () => {
+      stream.getTracks().forEach((track) => track.stop())
+      clearInterval(this.clock)
+      this.recorder = null
+      this.micTarget.classList.remove("is-recording")
+      if (this.discard || chunks.length === 0) return
+      const type = (recorder.mimeType || "audio/webm").split(";")[0]
+      const ending = type.includes("mp4") ? "m4a" : type.includes("ogg") ? "ogg" : "webm"
+      const stamp = new Date().toISOString().slice(0, 16).replace(/[:T]/g, "-")
+      const kept = new DataTransfer()
+      Array.from(this.docsTarget.files).forEach((file) => kept.items.add(file))
+      kept.items.add(new File(chunks, `voice-note-${stamp}.${ending}`, { type }))
+      this.docsTarget.files = kept.files
+      this.picked()
+    }
+    recorder.start()
+    this.micTarget.classList.add("is-recording")
+    const tick = () => {
+      const seconds = Math.floor((Date.now() - started) / 1000)
+      this.say(`Recording ${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}. Tap the microphone again to stop.`)
+      if (seconds >= 180) this.stopRecording()
+    }
+    tick()
+    this.clock = setInterval(tick, 1000)
+  }
+
+  stopRecording(discard = false) {
+    this.discard = discard
+    if (this.recorder && this.recorder.state !== "inactive") this.recorder.stop()
+  }
+
+  say(message) {
+    if (!this.hasPickedTarget) return
+    this.pickedTarget.hidden = false
+    this.pickedTarget.textContent = message
+  }
 
   read() { try { return localStorage.getItem("brethreign:" + this.keyValue) } catch (e) { return null } }
   write(value) {

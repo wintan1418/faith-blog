@@ -309,14 +309,21 @@ class Notification < ApplicationRecord
       Rails.application.routes.url_helpers.my_connections_path
     when :direct_message
       Rails.application.routes.url_helpers.conversation_path(notifiable.conversation)
-    when :community_breath, :community_prayer, :community_prayer_answered, :community_joined
+    when :community_breath
+      # The channel the message is in, at the message.
       community = notifiable.try(:community)
-      community ? Rails.application.routes.url_helpers.community_path(community) : Rails.application.routes.url_helpers.communities_path
+      community ? Rails.application.routes.url_helpers.community_path(community, channel: notifiable.try(:channel)&.slug, anchor: "cw-post-#{notifiable.id}") : Rails.application.routes.url_helpers.communities_path
+    when :community_prayer, :community_prayer_answered
+      community = notifiable.try(:community)
+      community ? Rails.application.routes.url_helpers.community_path(community, tab: "prayers") : Rails.application.routes.url_helpers.communities_path
+    when :community_joined
+      community = notifiable.try(:community)
+      community ? Rails.application.routes.url_helpers.community_path(community, tab: "members") : Rails.application.routes.url_helpers.communities_path
     when :community_reply, :community_mention
       # Straight to the post the thread hangs from.
       community = notifiable.try(:community)
       post = notifiable.is_a?(CommunityReply) ? notifiable.breath : notifiable
-      community ? Rails.application.routes.url_helpers.community_path(community, anchor: "cw-post-#{post.id}") : Rails.application.routes.url_helpers.communities_path
+      community ? Rails.application.routes.url_helpers.community_path(community, channel: post.channel&.slug, anchor: "cw-post-#{post.id}") : Rails.application.routes.url_helpers.communities_path
     when :community_event, :community_event_reminder
       community = notifiable.try(:community)
       community ? Rails.application.routes.url_helpers.community_path(community, tab: "events") : Rails.application.routes.url_helpers.communities_path

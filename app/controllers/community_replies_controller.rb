@@ -12,7 +12,15 @@ class CommunityRepliesController < ApplicationController
   def create
     reply = @breath.replies.build(user: current_user, body: nested_param(:community_reply, :body).to_s)
     if reply.save
-      redirect_to back, notice: "Reply sent."
+      respond_to do |format|
+        # The message again with its thread open and the new reply in it.
+        format.turbo_stream do
+          load_stream_context
+          render turbo_stream: turbo_stream.replace("cw-post-#{@breath.id}", partial: "communities/post",
+                                                                             locals: { breath: with_post_parts(@community.breaths).find(@breath.id), open_thread: true })
+        end
+        format.html { redirect_to back, notice: "Reply sent." }
+      end
     else
       redirect_to back, alert: reply.errors.full_messages.to_sentence
     end

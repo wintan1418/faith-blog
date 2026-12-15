@@ -1,10 +1,10 @@
 <%# The thread under a community post: its replies, oldest first, and a box to
     add one. Folded away behind "3 replies" until opened, as in a team chat;
     open by default when you arrive from an alert (the address ends #cw-post-ID).
-    locals: breath %>
+    locals: breath, open (optional: show the thread already open) %>
 <% replies = breath.replies.to_a.sort_by(&:created_at) %>
 <% fresh = @read_before && replies.any? { |r| r.user_id != current_user.id && r.created_at > @read_before } %>
-<details class="cth-thread<%= ' is-new' if fresh %>" data-testid="thread" data-controller="thread-open" data-thread-open-anchor-value="cw-post-<%= breath.id %>">
+<details class="cth-thread<%= ' is-new' if fresh %>" data-testid="thread" data-controller="thread-open" data-thread-open-anchor-value="cw-post-<%= breath.id %>" <%= "open" if local_assigns[:open] %>>
   <summary class="cth-thread-toggle">
     <%= render_icon("comment", classes: "h-4 w-4") %>
     <% if replies.any? %>
@@ -22,7 +22,7 @@
         <div class="cth-reply-main">
           <header class="cth-reply-head">
             <strong><%= reply.user.display_name.presence || reply.user.username %></strong>
-            <span class="cm-muted cm-small"><%= time_ago_in_words(reply.created_at) %> ago<%= " · edited" if reply.edited? %></span>
+            <span class="csl-when"><%= local_time_tag(reply.created_at, "inbox", reply.created_at.strftime("%-d %b")) %><%= " · edited" if reply.edited? %></span>
             <% if reply.user_id == current_user.id || community_staff? %>
               <%= button_to community_breath_reply_path(@community, breath, reply, channel: @channel&.slug), method: :delete, form_class: "inline cth-reply-x", class: "cm-x",
                     aria: { label: "Remove reply" }, data: { turbo_confirm: "Remove this reply?" } do %><%= render_icon("x", classes: "h-3.5 w-3.5") %><% end %>

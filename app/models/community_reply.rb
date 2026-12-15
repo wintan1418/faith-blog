@@ -19,6 +19,7 @@ class CommunityReply < ApplicationRecord
   def mention_channel = breath.channel
 
   after_create_commit :notify_thread
+  after_update_commit :notify_new_mentions
   after_commit -> { community.announce_change(community_breath_id, "reply") }
 
   private

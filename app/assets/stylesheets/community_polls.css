@@ -99,28 +99,18 @@ html body .cpl-option:disabled {
 }
 
 /* ── Making a poll in the editor ────────────────────────────────────── */
-.cpl-make-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--fc-accent);
-  font-size: 13.5px;
-  font-weight: 700;
-  list-style: none;
-  cursor: pointer;
-}
-
-.cpl-make-toggle::-webkit-details-marker {
-  display: none;
-}
-
 .cpl-make-options {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
-  margin: 10px 0 0;
+  margin: 0;
   padding: 0;
   border: 0;
+}
+
+/* Put away until the poll button in the message box is tapped. */
+.cpl-make-options[hidden] {
+  display: none;
 }
 
 .cpl-make-options legend {
