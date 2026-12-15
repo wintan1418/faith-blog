@@ -1,0 +1,21 @@
+<%# The reaction bar under a community post or reply: a chip per emoji given
+    (tap to add yours or take it back) and a picker for a new one.
+    locals: community, target (a CommunityBreath or CommunityReply) %>
+<% breath = target.is_a?(CommunityReply) ? target.breath : target %>
+<% url = target.is_a?(CommunityReply) ? react_community_breath_reply_path(community, breath, target) : react_community_breath_path(community, target) %>
+<div class="cth-reactions" id="<%= dom_id(target, :reactions) %>" data-testid="reactions">
+  <% CommunityReaction.summary(target.reactions.to_a, current_user).each do |emoji, count, mine| %>
+    <%= button_to url, params: { emoji: emoji }, form_class: "cth-react-form", class: "cth-chip#{' is-mine' if mine}",
+          title: (mine ? "Take back your #{emoji}" : "Add #{emoji}"), data: { turbo_stream: true } do %>
+      <span class="cth-chip-emoji"><%= emoji %></span><span class="cth-chip-count"><%= count %></span>
+    <% end %>
+  <% end %>
+  <details class="cth-picker">
+    <summary class="cth-add" aria-label="Add a reaction" title="Add a reaction"><%= render_icon("smile", classes: "h-4 w-4") %><span>+</span></summary>
+    <div class="cth-picker-menu" role="menu">
+      <% CommunityReaction::CHOICES.each do |emoji| %>
+        <%= button_to emoji, url, params: { emoji: emoji }, form_class: "cth-react-form", class: "cth-pick", role: "menuitem", data: { turbo_stream: true } %>
+      <% end %>
+    </div>
+  </details>
+</div>

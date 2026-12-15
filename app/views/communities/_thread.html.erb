@@ -1,0 +1,45 @@
+<%# The thread under a community post: its replies, oldest first, and a box to
+    add one. Folded away behind "3 replies" until opened, as in a team chat;
+    open by default when you arrive from an alert (the address ends #cw-post-ID).
+    locals: breath, owner %>
+<% replies = breath.replies.to_a.sort_by(&:created_at) %>
+<details class="cth-thread" data-testid="thread" data-controller="thread-open" data-thread-open-anchor-value="cw-post-<%= breath.id %>">
+  <summary class="cth-thread-toggle">
+    <%= render_icon("comment", classes: "h-4 w-4") %>
+    <% if replies.any? %>
+      <strong><%= pluralize(replies.size, "reply") %></strong>
+      <span class="cm-muted cm-small">Last reply <%= time_ago_in_words(replies.last.created_at) %> ago</span>
+    <% else %>
+      <span>Reply in thread</span>
+    <% end %>
+  </summary>
+  <div class="cth-thread-body">
+    <% replies.each do |reply| %>
+      <article class="cth-reply" id="<%= dom_id(reply) %>">
+        <%= render "communities/avatar", user: reply.user %>
+        <div class="cth-reply-main">
+          <header class="cth-reply-head">
+            <strong><%= reply.user.display_name.presence || reply.user.username %></strong>
+            <span class="cm-muted cm-small"><%= time_ago_in_words(reply.created_at) %> ago</span>
+            <% if reply.user_id == current_user.id || owner %>
+              <%= button_to community_breath_reply_path(@community, breath, reply), method: :delete, form_class: "inline cth-reply-x", class: "cm-x",
+                    aria: { label: "Remove reply" }, data: { turbo_confirm: "Remove this reply?" } do %><%= render_icon("x", classes: "h-3.5 w-3.5") %><% end %>
+            <% end %>
+          </header>
+          <div class="cw-text cth-reply-text"><%= community_text(reply.body) %></div>
+          <%= render "communities/reactions", community: @community, target: reply %>
+        </div>
+      </article>
+    <% end %>
+    <%= form_with url: community_breath_replies_path(@community, breath, channel: @channel&.slug), scope: :community_reply, class: "cth-reply-form",
+          data: { controller: "community-mention", community_mention_people_value: @mention_people.to_json, community_mention_channels_value: @mention_channels.to_json } do |f| %>
+      <%= f.label :body, "Reply", class: "sr-only", for: "reply-body-#{breath.id}" %>
+      <div class="cth-reply-field">
+        <%= f.text_area :body, id: "reply-body-#{breath.id}", rows: 1, maxlength: 2000, required: true, placeholder: "Reply… use @ to mention someone",
+              class: "cm-input cth-reply-input", data: { community_mention_target: "input", action: "input->community-mention#typed keydown->community-mention#keys" } %>
+        <ul class="cth-suggest" hidden data-community-mention-target="menu" role="listbox"></ul>
+      </div>
+      <%= f.submit "Reply", class: "cm-btn cm-btn-primary cth-reply-send" %>
+    <% end %>
+  </div>
+</details>

@@ -23,7 +23,9 @@ class CommunitiesController < ApplicationController
     @tab = params[:tab].presence_in(tabs) || "stream"
     @channels = @community.channels.ordered.to_a
     @channel = @channels.find { |c| c.slug == params[:channel] }
-    @breaths = @community.breaths.stream_order.includes(:channel, user: { profile: { avatar_attachment: :blob } }).limit(200)
+    @breaths = @community.breaths.stream_order.limit(200)
+                         .includes(:channel, :reactions, { images_attachments: :blob }, { user: { profile: { avatar_attachment: :blob } } },
+                                   { replies: [ :reactions, { user: { profile: { avatar_attachment: :blob } } } ] })
     @breaths = @breaths.where(channel_id: @channel.id) if @channel
     if @community.workspace?
       @week = CommunityCheckin.this_week
@@ -37,6 +39,9 @@ class CommunitiesController < ApplicationController
     @answered_prayers = @community.prayers.prayer_answered.order(answered_at: :desc).limit(10).includes(:user)
     @memberships = @community.community_memberships.includes(user: { profile: { avatar_attachment: :blob } }).order(role: :desc, created_at: :asc)
     @members = @memberships.map(&:user)
+    # What the @ and # pickers in the editors offer.
+    @mention_people = @members.reject { |m| m.id == current_user.id }.map { |m| { handle: m.username, name: m.display_name.presence || m.username } }
+    @mention_channels = @channels.map { |c| { slug: c.slug, name: c.name } }
     @welcome = flash[:community_welcome].present?
     @joined_this_week = @community.community_memberships.where(created_at: 7.days.ago..).count
     @kit = @community.starter_kit
