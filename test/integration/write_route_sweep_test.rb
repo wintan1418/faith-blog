@@ -54,6 +54,8 @@ class WriteRouteSweepTest < ActionDispatch::IntegrationTest
     in [ "comments", "id" ] then @comment.id
     in [ "community_breaths" | "community_prayers", "community_slug" ] then @community.slug
     in [ "community_breaths", "id" ] then @community_breath.id
+    in [ "community_events", "community_slug" ] then @community.slug
+    in [ "community_events", "id" ] then (@community.events.first || @community.events.create!(user: @community.owner, title: "Sweep", starts_at: 1.day.from_now)).id
     in [ "community_replies" | "community_reactions", "community_slug" ] then @community.slug
     in [ "community_replies" | "community_reactions", "breath_id" ] then @community_breath.id
     in [ "community_reactions", "id" ] then @community_breath.id

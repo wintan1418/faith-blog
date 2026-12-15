@@ -1,13 +1,15 @@
 <%# The thread under a community post: its replies, oldest first, and a box to
     add one. Folded away behind "3 replies" until opened, as in a team chat;
     open by default when you arrive from an alert (the address ends #cw-post-ID).
-    locals: breath, owner %>
+    locals: breath %>
 <% replies = breath.replies.to_a.sort_by(&:created_at) %>
-<details class="cth-thread" data-testid="thread" data-controller="thread-open" data-thread-open-anchor-value="cw-post-<%= breath.id %>">
+<% fresh = @read_before && replies.any? { |r| r.user_id != current_user.id && r.created_at > @read_before } %>
+<details class="cth-thread<%= ' is-new' if fresh %>" data-testid="thread" data-controller="thread-open" data-thread-open-anchor-value="cw-post-<%= breath.id %>">
   <summary class="cth-thread-toggle">
     <%= render_icon("comment", classes: "h-4 w-4") %>
     <% if replies.any? %>
       <strong><%= pluralize(replies.size, "reply") %></strong>
+      <% if fresh %><span class="cch-new">New</span><% end %>
       <span class="cm-muted cm-small">Last reply <%= time_ago_in_words(replies.last.created_at) %> ago</span>
     <% else %>
       <span>Reply in thread</span>
@@ -20,13 +22,23 @@
         <div class="cth-reply-main">
           <header class="cth-reply-head">
             <strong><%= reply.user.display_name.presence || reply.user.username %></strong>
-            <span class="cm-muted cm-small"><%= time_ago_in_words(reply.created_at) %> ago</span>
-            <% if reply.user_id == current_user.id || owner %>
-              <%= button_to community_breath_reply_path(@community, breath, reply), method: :delete, form_class: "inline cth-reply-x", class: "cm-x",
+            <span class="cm-muted cm-small"><%= time_ago_in_words(reply.created_at) %> ago<%= " · edited" if reply.edited? %></span>
+            <% if reply.user_id == current_user.id || community_staff? %>
+              <%= button_to community_breath_reply_path(@community, breath, reply, channel: @channel&.slug), method: :delete, form_class: "inline cth-reply-x", class: "cm-x",
                     aria: { label: "Remove reply" }, data: { turbo_confirm: "Remove this reply?" } do %><%= render_icon("x", classes: "h-3.5 w-3.5") %><% end %>
             <% end %>
           </header>
-          <div class="cw-text cth-reply-text"><%= community_text(reply.body) %></div>
+          <div class="cw-text cth-reply-text"><%= community_text(reply.body, everyone: reply.mentions_everyone?) %></div>
+          <% if reply.user_id == current_user.id %>
+            <details class="cch-edit" data-testid="edit-reply">
+              <summary class="cch-edit-toggle"><%= render_icon("pencil", classes: "h-3.5 w-3.5") %> Edit</summary>
+              <%= form_with url: community_breath_reply_path(@community, breath, reply, channel: @channel&.slug), method: :patch, scope: :community_reply, class: "cch-edit-form" do |f| %>
+                <%= f.label :body, "Edit your reply", class: "sr-only", for: "edit-reply-#{reply.id}" %>
+                <%= f.text_area :body, value: reply.body, id: "edit-reply-#{reply.id}", rows: 2, maxlength: 2000, class: "cm-input" %>
+                <%= f.submit "Save changes", class: "cm-btn cm-btn-primary" %>
+              <% end %>
+            </details>
+          <% end %>
           <%= render "communities/reactions", community: @community, target: reply %>
         </div>
       </article>

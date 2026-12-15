@@ -15,7 +15,7 @@ class CommunityPrayersController < ApplicationController
   end
 
   def destroy
-    unless @prayer.user_id == current_user.id || @community.owned_by?(current_user)
+    unless @prayer.user_id == current_user.id || @community.staff?(current_user)
       return redirect_to community_path(@community, tab: "prayers"), alert: @community.vocab[:remove_denied]
     end
 
@@ -35,7 +35,7 @@ class CommunityPrayersController < ApplicationController
   end
 
   def answered
-    unless @prayer.user_id == current_user.id || @community.owned_by?(current_user)
+    unless @prayer.user_id == current_user.id || @community.staff?(current_user)
       return redirect_to community_path(@community, tab: "prayers"), alert: @community.vocab[:done_denied]
     end
 

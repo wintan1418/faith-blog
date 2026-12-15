@@ -52,7 +52,9 @@ class Notification < ApplicationRecord
     page_claimed:           46,
     page_welcomed:          47,
     community_reply:        48, # a reply in a community thread you are part of
-    community_mention:      49  # you were @mentioned in a community post or reply
+    community_mention:      49, # you were @mentioned in a community post or reply
+    community_event:        50, # a new event on a community's calendar
+    community_event_reminder: 51 # an event you said you would come to starts soon
   }
 
   # Associations
@@ -72,7 +74,7 @@ class Notification < ApplicationRecord
     connection_accepted post_reshared direct_message breath_from_followee everyone_mention prayer_joined
     prayer_answered thread_new_voice community_breath community_prayer community_prayer_answered birthday skill_endorsed
     series_new_part page_invite page_mentioned contact_shared community_joined first_breath status_reaction
-    community_reply community_mention
+    community_reply community_mention community_event community_event_reminder
   ].freeze
 
   before_create :conceal_anonymous_author
@@ -126,7 +128,8 @@ class Notification < ApplicationRecord
     community_joined: "userplus", we_missed_you: "sparkles", friday_night_live: "trophy",
     first_breath: "sparkles", status_reaction: "heart", christmas_countdown: "gift",
     page_claimed: "badgecheck", page_welcomed: "sparkles",
-    community_reply: "comment", community_mention: "megaphone"
+    community_reply: "comment", community_mention: "megaphone",
+    community_event: "calendar", community_event_reminder: "bell"
   }.freeze
 
   def web_icon
@@ -215,6 +218,10 @@ class Notification < ApplicationRecord
       "#{actor&.display_name || 'Someone'} replied in a thread in #{community_name_suffix}"
     when :community_mention
       "#{actor&.display_name || 'Someone'} mentioned you in #{community_name_suffix}"
+    when :community_event
+      "#{actor&.display_name || 'Someone'} added “#{notifiable.try(:title).to_s.truncate(50)}” to the calendar of #{community_name_suffix}"
+    when :community_event_reminder
+      "“#{notifiable.try(:title).to_s.truncate(50)}” in #{community_name_suffix} starts within the hour"
     when :first_breath
       "#{actor&.display_name || 'Someone'} just posted for the first time. Say welcome#{e.(" 👋")}"
     when :status_reaction
@@ -310,6 +317,9 @@ class Notification < ApplicationRecord
       community = notifiable.try(:community)
       post = notifiable.is_a?(CommunityReply) ? notifiable.breath : notifiable
       community ? Rails.application.routes.url_helpers.community_path(community, anchor: "cw-post-#{post.id}") : Rails.application.routes.url_helpers.communities_path
+    when :community_event, :community_event_reminder
+      community = notifiable.try(:community)
+      community ? Rails.application.routes.url_helpers.community_path(community, tab: "events") : Rails.application.routes.url_helpers.communities_path
     when :birthday
       Rails.application.routes.url_helpers.user_path(actor.username)
     when :contact_shared

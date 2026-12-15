@@ -1,0 +1,46 @@
+<%# The community calendar: add an event, see what is coming and say
+    whether you will be there. %>
+<section class="cev" aria-label="Events">
+  <details class="cm-card cev-new" <%= "open" if @upcoming_events.empty? %>>
+    <summary class="cev-new-toggle"><%= render_icon("calendar", classes: "h-4 w-4") %> Add an event</summary>
+    <%= form_with url: community_events_path(@community), scope: :community_event, class: "cm-form", data: { controller: "event-time", action: "submit->event-time#fill", testid: "event-form" } do |f| %>
+      <div class="cm-field">
+        <%= f.label :title, "What is it?", class: "cm-label" %>
+        <%= f.text_field :title, maxlength: 100, required: true, class: "cm-input", placeholder: "e.g. Sunday service, team lunch, youth hangout" %>
+      </div>
+      <div class="cev-when">
+        <div class="cm-field">
+          <%= f.label :starts_at, "Starts", class: "cm-label" %>
+          <%= f.datetime_local_field :starts_at, required: true, class: "cm-input", data: { event_time_target: "local" } %>
+          <%= f.hidden_field :starts_at_utc, data: { event_time_target: "utc" } %>
+        </div>
+        <div class="cm-field">
+          <%= f.label :ends_at, "Ends (optional)", class: "cm-label" %>
+          <%= f.datetime_local_field :ends_at, class: "cm-input", data: { event_time_target: "local" } %>
+          <%= f.hidden_field :ends_at_utc, data: { event_time_target: "utc" } %>
+        </div>
+      </div>
+      <div class="cm-field">
+        <%= f.label :location, "Where? (optional)", class: "cm-label" %>
+        <%= f.text_field :location, maxlength: 160, class: "cm-input", placeholder: "An address, a room, or a meeting link" %>
+      </div>
+      <div class="cm-field">
+        <%= f.label :details, "Anything else people should know? (optional)", class: "cm-label" %>
+        <%= f.text_area :details, rows: 2, maxlength: 1000, class: "cm-input" %>
+      </div>
+      <%= f.submit "Add to the calendar", class: "cm-btn cm-btn-primary" %>
+      <p class="cm-muted cm-small">Times are in your own time zone; everyone sees them in theirs. People who say they are coming get a reminder an hour before.</p>
+    <% end %>
+  </details>
+
+  <% if @upcoming_events.any? %>
+    <h2 class="cm-label-caps">Coming up</h2>
+    <div class="cev-list"><%= render partial: "communities/event", collection: @upcoming_events, as: :event %></div>
+  <% else %>
+    <p class="cm-empty">Nothing on the calendar yet. Add the next thing your people should not miss.</p>
+  <% end %>
+  <% if @past_events.any? %>
+    <h2 class="cm-label-caps">Earlier</h2>
+    <div class="cev-list is-past"><%= render partial: "communities/event", collection: @past_events, as: :event %></div>
+  <% end %>
+</section>

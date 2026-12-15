@@ -159,6 +159,8 @@ module SweepWorld
     in [ "communities", "user_id" ] then @other.id
     in [ "community_breaths", "community_slug" ] then @community.slug
     in [ "community_breaths", "id" ] then @community_breath.id
+    in [ "community_events", "community_slug" ] then @community.slug
+    in [ "community_events", "id" ] then (@community.events.first || @community.events.create!(user: @community.owner, title: "Sweep", starts_at: 1.day.from_now)).id
     in [ "community_invites" | "community_channels" | "community_checkins" | "community_asks", "community_slug" ] then @community.slug
     in [ "community_channels", "id" ] then @community.channels.find_or_create_by!(name: "Sweep").slug
     in [ "community_checkins", "id" ]

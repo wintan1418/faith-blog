@@ -9,6 +9,8 @@ class CommunityReaction < ApplicationRecord
   belongs_to :reactable, polymorphic: true
   belongs_to :user
 
+  after_commit -> { breath = reactable.is_a?(CommunityReply) ? reactable.breath : reactable; breath&.community&.announce_change(breath.id, "react") }
+
   validates :emoji, inclusion: { in: CHOICES }
   validates :emoji, uniqueness: { scope: %i[reactable_type reactable_id user_id] }
 

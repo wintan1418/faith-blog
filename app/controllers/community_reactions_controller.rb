@@ -3,13 +3,13 @@
 # Adds or takes back an emoji reaction on a community post or reply. Members
 # only. Answers with the refreshed reaction bar, so the page does not reload.
 class CommunityReactionsController < ApplicationController
+  include CommunityScope
+
   before_action :authenticate_user!
+  before_action :set_community_and_require_membership!
 
   def toggle
-    @community = Community.find_by!(slug: params[:community_slug])
-    return redirect_to(communities_path, alert: "That community is private.") unless @community.member?(current_user)
-
-    breath = @community.breaths.find(params[:on] == "reply" ? params[:breath_id] : params[:id])
+    breath = visible_breaths.find(params[:on] == "reply" ? params[:breath_id] : params[:id])
     @target = params[:on] == "reply" ? breath.replies.find(params[:id]) : breath
     CommunityReaction.toggle!(@target, current_user, params[:emoji].to_s)
     respond_to do |format|

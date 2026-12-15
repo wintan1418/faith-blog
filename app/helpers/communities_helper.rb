@@ -4,11 +4,13 @@ module CommunitiesHelper
   URL = %r{https?://[^\s<]+[^\s<.,;:!?)\]]}
 
   # A community post as safe HTML: **bold**, *italic*, "- " lists, links,
-  # @mentions of members and #channel links. Everything is escaped first, so
+  # @mentions of members, #channel links (only channels the reader can see)
+  # and, when `everyone` is set (the writer is allowed to use it), @everyone. Everything is escaped first, so
   # nothing a member types can run as markup. A handle or channel that does
   # not exist in this community is left as plain text.
-  def community_text(body, community = @community)
+  def community_text(body, community = @community, everyone: false)
     @community_text_for = community
+    @community_text_everyone = everyone
     blocks = body.to_s.strip.split(/\n{2,}/).map do |block|
       lines = block.split("\n")
       if lines.all? { |l| l.match?(/\A\s*[-•]\s+/) }
@@ -40,6 +42,10 @@ module CommunitiesHelper
       next part if part.start_with?("<a ")
 
       part = part.gsub(CommunityMentions::HANDLE) do
+        if Regexp.last_match(1).casecmp?("everyone")
+          next @community_text_everyone ? %(<span class="cw-mention is-everyone">@everyone</span>) : Regexp.last_match(0)
+        end
+
         name = handles[Regexp.last_match(1).downcase]
         name ? %(<a class="cw-mention" href="#{user_path(name)}">@#{name}</a>) : Regexp.last_match(0)
       end
@@ -57,7 +63,7 @@ module CommunitiesHelper
 
   # Channels by slug and by name without spaces, so #prayer and #Prayer both work.
   def community_channel_slugs(community)
-    (@community_channel_slugs ||= {})[community.id] ||= community.channels.flat_map { |c|
+    (@community_channel_slugs ||= {})[community.id] ||= community.visible_channels(current_user).flat_map { |c|
       [ [ c.slug.downcase, c ], [ c.name.downcase.delete(" "), c ] ]
     }.to_h
   end

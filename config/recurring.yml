@@ -246,6 +246,11 @@ production:
     class: SearchConsoleRefreshJob
     schedule: every day at 5am Africa/Lagos
 
+  # Community events: a reminder to those coming, about an hour before.
+  community_event_reminders:
+    class: CommunityEventReminderJob
+    schedule: every 10 minutes
+
   # "Have you read your Bible today?": each member's reminder at their own
   # local time (default 7:00), once a day, only if they haven't read yet.
   bible_reminders:

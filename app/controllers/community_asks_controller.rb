@@ -27,7 +27,7 @@ class CommunityAsksController < ApplicationController
 
   def destroy
     ask = @community.asks.find(params[:id])
-    unless ask.user_id == current_user.id || @community.owned_by?(current_user)
+    unless ask.user_id == current_user.id || @community.staff?(current_user)
       return redirect_to community_path(@community, tab: "asks"), alert: "You can only remove your own."
     end
 

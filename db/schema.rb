@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_15_183834) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_15_210000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -527,10 +527,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_183834) do
     t.boolean "welcome", default: false, null: false
     t.bigint "channel_id"
     t.integer "replies_count", default: 0, null: false
+    t.datetime "edited_at"
     t.index ["channel_id"], name: "index_community_breaths_on_channel_id"
     t.index ["community_id", "created_at"], name: "index_community_breaths_on_community_id_and_created_at"
     t.index ["community_id"], name: "index_community_breaths_on_community_id"
     t.index ["user_id"], name: "index_community_breaths_on_user_id"
+  end
+
+  create_table "community_channel_members", force: :cascade do |t|
+    t.bigint "community_channel_id", null: false
+    t.bigint "user_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["community_channel_id", "user_id"], name: "index_community_channel_members_once", unique: true
+    t.index ["community_channel_id"], name: "index_community_channel_members_on_community_channel_id"
+    t.index ["user_id"], name: "index_community_channel_members_on_user_id"
   end
 
   create_table "community_channels", force: :cascade do |t|
@@ -540,6 +551,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_183834) do
     t.integer "position", default: 0, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "posting", default: 0, null: false
+    t.boolean "private", default: false, null: false
     t.index ["community_id", "slug"], name: "index_community_channels_on_community_id_and_slug", unique: true
     t.index ["community_id"], name: "index_community_channels_on_community_id"
   end
@@ -569,15 +582,76 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_183834) do
     t.index ["inviter_id"], name: "index_community_email_invites_on_inviter_id"
   end
 
+  create_table "community_event_rsvps", force: :cascade do |t|
+    t.bigint "community_event_id", null: false
+    t.bigint "user_id", null: false
+    t.integer "answer", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["community_event_id", "user_id"], name: "index_community_event_rsvps_once", unique: true
+    t.index ["community_event_id"], name: "index_community_event_rsvps_on_community_event_id"
+    t.index ["user_id"], name: "index_community_event_rsvps_on_user_id"
+  end
+
+  create_table "community_events", force: :cascade do |t|
+    t.bigint "community_id", null: false
+    t.bigint "user_id", null: false
+    t.string "title", null: false
+    t.text "details"
+    t.string "location"
+    t.datetime "starts_at", null: false
+    t.datetime "ends_at"
+    t.datetime "reminded_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["community_id", "starts_at"], name: "index_community_events_on_community_id_and_starts_at"
+    t.index ["community_id"], name: "index_community_events_on_community_id"
+    t.index ["user_id"], name: "index_community_events_on_user_id"
+  end
+
   create_table "community_memberships", force: :cascade do |t|
     t.bigint "community_id", null: false
     t.bigint "user_id", null: false
     t.integer "role", default: 0, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.datetime "last_read_at"
+    t.jsonb "channel_reads", default: {}, null: false
+    t.integer "notify", default: 0, null: false
+    t.jsonb "muted_channel_ids", default: [], null: false
     t.index ["community_id", "user_id"], name: "index_community_memberships_on_community_id_and_user_id", unique: true
     t.index ["community_id"], name: "index_community_memberships_on_community_id"
     t.index ["user_id"], name: "index_community_memberships_on_user_id"
+  end
+
+  create_table "community_poll_options", force: :cascade do |t|
+    t.bigint "community_poll_id", null: false
+    t.string "text", null: false
+    t.integer "position", default: 0, null: false
+    t.integer "votes_count", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["community_poll_id"], name: "index_community_poll_options_on_community_poll_id"
+  end
+
+  create_table "community_poll_votes", force: :cascade do |t|
+    t.bigint "community_poll_id", null: false
+    t.bigint "community_poll_option_id", null: false
+    t.bigint "user_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["community_poll_id", "user_id"], name: "index_community_poll_votes_once", unique: true
+    t.index ["community_poll_id"], name: "index_community_poll_votes_on_community_poll_id"
+    t.index ["community_poll_option_id"], name: "index_community_poll_votes_on_community_poll_option_id"
+    t.index ["user_id"], name: "index_community_poll_votes_on_user_id"
+  end
+
+  create_table "community_polls", force: :cascade do |t|
+    t.bigint "community_breath_id", null: false
+    t.datetime "closes_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["community_breath_id"], name: "index_community_polls_on_community_breath_id", unique: true
   end
 
   create_table "community_prayer_amens", force: :cascade do |t|
@@ -623,8 +697,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_183834) do
     t.text "body", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.datetime "edited_at"
     t.index ["community_breath_id"], name: "index_community_replies_on_community_breath_id"
     t.index ["user_id"], name: "index_community_replies_on_user_id"
+  end
+
+  create_table "community_saves", force: :cascade do |t|
+    t.bigint "community_breath_id", null: false
+    t.bigint "user_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["community_breath_id", "user_id"], name: "index_community_saves_once", unique: true
+    t.index ["community_breath_id"], name: "index_community_saves_on_community_breath_id"
+    t.index ["user_id"], name: "index_community_saves_on_user_id"
   end
 
   create_table "connection_requests", force: :cascade do |t|
@@ -1963,13 +2048,24 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_183834) do
   add_foreign_key "community_breaths", "communities"
   add_foreign_key "community_breaths", "community_channels", column: "channel_id", on_delete: :nullify
   add_foreign_key "community_breaths", "users"
+  add_foreign_key "community_channel_members", "community_channels"
+  add_foreign_key "community_channel_members", "users"
   add_foreign_key "community_channels", "communities"
   add_foreign_key "community_checkins", "communities"
   add_foreign_key "community_checkins", "users"
   add_foreign_key "community_email_invites", "communities"
   add_foreign_key "community_email_invites", "users", column: "inviter_id"
+  add_foreign_key "community_event_rsvps", "community_events"
+  add_foreign_key "community_event_rsvps", "users"
+  add_foreign_key "community_events", "communities"
+  add_foreign_key "community_events", "users"
   add_foreign_key "community_memberships", "communities"
   add_foreign_key "community_memberships", "users"
+  add_foreign_key "community_poll_options", "community_polls"
+  add_foreign_key "community_poll_votes", "community_poll_options"
+  add_foreign_key "community_poll_votes", "community_polls"
+  add_foreign_key "community_poll_votes", "users"
+  add_foreign_key "community_polls", "community_breaths"
   add_foreign_key "community_prayer_amens", "community_prayers"
   add_foreign_key "community_prayer_amens", "users"
   add_foreign_key "community_prayers", "communities"
@@ -1977,6 +2073,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_183834) do
   add_foreign_key "community_reactions", "users"
   add_foreign_key "community_replies", "community_breaths"
   add_foreign_key "community_replies", "users"
+  add_foreign_key "community_saves", "community_breaths"
+  add_foreign_key "community_saves", "users"
   add_foreign_key "connection_requests", "users", column: "receiver_id"
   add_foreign_key "connection_requests", "users", column: "sender_id"
   add_foreign_key "contact_shares", "users", column: "owner_id", on_delete: :cascade
