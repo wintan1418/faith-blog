@@ -283,28 +283,98 @@
   width: min(360px, 100%);
 }
 
-/* A quiet card of numbers, bottom right of the opening scene. */
-.hp-note {
+/* ── The nations ────────────────────────────────────────────────────────
+   The flags of the countries members are in, turning in a ring under the
+   opening scene. Each flag sits at its own angle on the ring (--k of --n);
+   the ring turns one way and each flag turns back as fast, so the flags
+   stay upright as they travel. */
+.hp-orbit {
+  --ring: clamp(210px, 26vw, 280px);
   position: relative;
   z-index: 2;
-  width: min(400px, 100% - 48px);
+  width: var(--ring);
+  height: var(--ring);
   margin: clamp(36px, 6vh, 64px) auto 0;
-  padding: 18px 22px;
+}
+.hp-orbit-ring {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  border: 1px dashed var(--hp-rule);
+  border-radius: 50%;
+  list-style: none;
+  animation: hp-orbit-turn 48s linear infinite;
+}
+.hp-orbit-spot {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 48px;
+  height: 48px;
+  margin: -24px 0 0 -24px;
+  transform: rotate(calc(360deg / var(--n) * var(--k))) translateY(calc(var(--ring) / -2));
+}
+.hp-orbit-flag {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
   border: 1px solid var(--hp-rule);
-  border-radius: 18px;
-  background: rgba(6, 20, 15, 0.55);
-  backdrop-filter: blur(12px);
+  border-radius: 50%;
+  background: rgba(6, 20, 15, 0.7);
+  font-size: 28px;
+  line-height: 1;
+  /* Undo the spot's own angle, then keep undoing the ring's turn. */
+  rotate: calc(-360deg / var(--n) * var(--k));
+  animation: hp-orbit-turn 48s linear infinite reverse;
 }
-.hp .hp-note-label {
-  margin: 0 0 6px;
-  font-size: 11.5px;
-  font-weight: 700;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  --fc-soft: var(--hp-fg);
+.hp-orbit-core {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--hp-accent, #3cdb9d);
 }
-.hp .hp-note-text { margin: 0; font-size: 0.98rem; line-height: 1.55; }
-.hp .hp-note-text strong { color: var(--hp-fg); font-variant-numeric: tabular-nums; }
+.hp-orbit-globe {
+  width: 34%;
+  height: 34%;
+  opacity: 0.85;
+}
+@keyframes hp-orbit-turn {
+  to { transform: rotate(360deg); }
+}
+/* How many flags the ring holds, and each one's place on it. */
+.hp-orbit.has-3 { --n: 3; }
+.hp-orbit.has-4 { --n: 4; }
+.hp-orbit.has-5 { --n: 5; }
+.hp-orbit.has-6 { --n: 6; }
+.hp-orbit.has-7 { --n: 7; }
+.hp-orbit.has-8 { --n: 8; }
+.hp-orbit.has-9 { --n: 9; }
+.hp-orbit.has-10 { --n: 10; }
+.hp-orbit.has-11 { --n: 11; }
+.hp-orbit.has-12 { --n: 12; }
+.hp-orbit.has-13 { --n: 13; }
+.hp-orbit.has-14 { --n: 14; }
+.hp-orbit.has-15 { --n: 15; }
+.hp-orbit.has-16 { --n: 16; }
+.hp-orbit-spot:nth-child(1) { --k: 0; }
+.hp-orbit-spot:nth-child(2) { --k: 1; }
+.hp-orbit-spot:nth-child(3) { --k: 2; }
+.hp-orbit-spot:nth-child(4) { --k: 3; }
+.hp-orbit-spot:nth-child(5) { --k: 4; }
+.hp-orbit-spot:nth-child(6) { --k: 5; }
+.hp-orbit-spot:nth-child(7) { --k: 6; }
+.hp-orbit-spot:nth-child(8) { --k: 7; }
+.hp-orbit-spot:nth-child(9) { --k: 8; }
+.hp-orbit-spot:nth-child(10) { --k: 9; }
+.hp-orbit-spot:nth-child(11) { --k: 10; }
+.hp-orbit-spot:nth-child(12) { --k: 11; }
+.hp-orbit-spot:nth-child(13) { --k: 12; }
+.hp-orbit-spot:nth-child(14) { --k: 13; }
+.hp-orbit-spot:nth-child(15) { --k: 14; }
+.hp-orbit-spot:nth-child(16) { --k: 15; }
 
 /* ── Chapters ───────────────────────────────────────────────────────── */
 .hp-chapter {
@@ -545,4 +615,6 @@
 @media (prefers-reduced-motion: reduce) {
   .hp-strip { transition: none; }
   .hp a.hp-btn:hover { transform: none; }
+  .hp-orbit-ring,
+  .hp-orbit-flag { animation: none; }
 }

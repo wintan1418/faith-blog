@@ -52,6 +52,17 @@ class HomePageTest < ActionDispatch::IntegrationTest
     assert_select "[data-testid=landing-future] a[href=?]", future_path
   end
 
+  test "the nations members are in turn as a ring of flags, with no member count" do
+    %w[NG GH US].each_with_index do |code, i|
+      Ahoy::Visit.create!(visit_token: "nation-#{i}", visitor_token: "nation-#{i}", user_id: create_member("hp_nation_#{i}").id, country: code, started_at: Time.current)
+    end
+    Rails.cache.delete(LandingNumbers::CACHE_KEY)
+    get root_path
+    assert_select "[data-testid=landing-nations].has-3 .hp-orbit-flag", 3
+    assert_includes response.body, LandingNumbers.flag("GH")
+    assert_no_match(/The family so far/, response.body)
+  end
+
   test "every chapter shows a real screenshot that exists" do
     get root_path
     sources = css_select(".hp-phone img").map { |img| img["src"] }

@@ -65,13 +65,14 @@
           <img src="/home-preview/feed.jpg" alt="The Brethreign feed on a phone" width="780" height="1688" fetchpriority="high">
         </figure>
       </div>
-      <% if numbers.any? %>
-        <aside class="hp-note hp-rise" aria-label="Brethreign today">
-          <p class="hp-note-label">The family so far</p>
-          <p class="hp-note-text">
-            <strong><%= number_with_delimiter(numbers.members) %></strong> members<% if numbers.countries > 1 %> in <strong><%= numbers.countries %></strong> countries<% end %>, free on the web, Android and iPhone.
-          </p>
-        </aside>
+      <% if numbers.nations.size >= 3 %>
+        <%# The nations members are in, their flags turning in a ring. %>
+        <div class="hp-orbit has-<%= numbers.nations.size %> hp-rise" role="img" aria-label="Members in <%= numbers.nations.size %> nations and counting" data-testid="landing-nations">
+          <ul class="hp-orbit-ring" aria-hidden="true">
+            <% numbers.nations.each do |code| %><li class="hp-orbit-spot"><span class="hp-orbit-flag"><%= LandingNumbers.flag(code) %></span></li><% end %>
+          </ul>
+          <span class="hp-orbit-core" aria-hidden="true"><%= render_icon("globe", classes: "hp-orbit-globe") %></span>
+        </div>
       <% end %>
     </section>
 
