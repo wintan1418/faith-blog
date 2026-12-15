@@ -438,8 +438,9 @@
                 <% else %>
                   <%= render "posts/card", post: item.post, reshared_by: item.reshared_by, fresh: feed_fresh?(item), show_category: true %>
                 <% end %>
-                <% if @unanswered_breaths.present? && (index == 2 || (index == @items.size - 1 && index < 2)) %>
-                  <%= render "engage/unanswered_strip", posts: @unanswered_breaths %>
+                <% strip_after = @first_reply_nudge ? 0 : 2 %>
+                <% if @unanswered_breaths.present? && (index == strip_after || (index == @items.size - 1 && index < strip_after)) %>
+                  <%= render "engage/unanswered_strip", posts: @unanswered_breaths, first_reply: @first_reply_nudge %>
                 <% end %>
                 <% if @welcome_team_invite && (index == 9 || (index == @items.size - 1 && index < 9)) %>
                   <%= render "engage/welcome_team_card" %>

@@ -41,11 +41,12 @@ class MoreBotsTest < ActiveSupport::TestCase
     end
   end
 
-  test "the list bots can post several times a day, never twice within 3 hours" do
+  test "the list bots post once a day, however often their slot comes round" do
     BotPhotos.stub(:download, ->(_url) { raise "no network in tests" }) do
       travel_to(Time.zone.local(2026, 12, 3, 9)) { assert DidYouKnow.post! }
       travel_to(Time.zone.local(2026, 12, 3, 11)) { assert_nil DidYouKnow.post! }
-      travel_to(Time.zone.local(2026, 12, 3, 13)) { assert DidYouKnow.post! }
+      travel_to(Time.zone.local(2026, 12, 3, 13)) { assert_nil DidYouKnow.post!, "one post a day for a Page" }
+      travel_to(Time.zone.local(2026, 12, 4, 9)) { assert DidYouKnow.post! }
     end
     assert_equal DidYouKnow.title_for(DidYouKnow.entries.second), DidYouKnow.posts.order(:created_at).last.title
   end

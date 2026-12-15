@@ -177,7 +177,12 @@ class FirstBreathEngagementTest < ActionDispatch::IntegrationTest
     3.times { |i| breathe(@founder, at: (i + 1).minutes.ago) }
     sign_in @helper
     get feed_path
-    assert_select ".eng-wait-title", text: /Be the first to reply/
+    # The helper has never replied to anyone, so the strip is their way in.
+    assert_select ".eng-wait-title", text: /Say hello to someone/
     assert_select ".eng-wait-reply[href=?]", post_path(waiting, anchor: "comment_form")
+
+    Comment.create!(post: breathe(@founder, at: 1.minute.ago), user: @helper, content: "Welcome!")
+    get feed_path
+    assert_select ".eng-wait-title", text: /Be the first to reply/
   end
 end

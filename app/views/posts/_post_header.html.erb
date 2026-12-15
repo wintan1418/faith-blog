@@ -13,7 +13,7 @@
         <p class="post-author-handle">
           @<%= post.page.handle %>
           <span class="post-meta-dot">·</span>
-          <%= (post.published_at || post.created_at).strftime("%B %-d, %Y") %>
+          <%= local_time_tag(post.published_at || post.created_at, "date", (post.published_at || post.created_at).strftime("%B %-d, %Y")) %>
         </p>
       </div>
       <% if (!user_signed_in? || !post.page.editor?(current_user)) && post.page.active? %>
@@ -44,7 +44,7 @@
         <p class="post-author-handle">
           @<%= post.user.username %>
           <span class="post-meta-dot">·</span>
-          <%= (post.published_at || post.created_at).strftime("%B %-d, %Y") %>
+          <%= local_time_tag(post.published_at || post.created_at, "date", (post.published_at || post.created_at).strftime("%B %-d, %Y")) %>
         </p>
       </div>
       <% if user_signed_in? && post.user != current_user %>
@@ -64,7 +64,7 @@
       <% end %>
     <% end %>
     <% if post.respond_to?(:reading_time) && post.reading_time.to_i.positive? %>
-      <span class="post-meta-dot">·</span>
+      <% if post.room %><span class="post-meta-dot">·</span><% end %>
       <span class="post-meta-text"><%= post.reading_time %> min read</span>
     <% end %>
     <% if post.featured? %>
@@ -79,7 +79,7 @@
   <% if post.tags.any? %>
     <div class="post-hashtags">
       <% post.tags.each do |tag| %>
-        <%= link_to "##{tag.name}", search_path(q: tag.name, type: "posts"), class: "post-hashtag" %>
+        <%= link_to hashtag_label(tag), search_path(q: tag.name, type: "posts"), class: "post-hashtag" %>
       <% end %>
     </div>
   <% end %>

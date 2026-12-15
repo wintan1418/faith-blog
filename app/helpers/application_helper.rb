@@ -1,6 +1,15 @@
 # frozen_string_literal: true
 
 module ApplicationHelper
+  # A tag as a hashtag. Hashtags can't hold spaces, so "remote ai work" shows
+  # as #RemoteAiWork; the link still searches for the tag as stored.
+  def hashtag_label(tag)
+    name = tag.name.to_s
+    return "##{name}" unless name.include?(" ")
+
+    "##{name.gsub(/[^\p{Alnum}\s]/, '').split.map(&:capitalize).join}"
+  end
+
   # An outside link to use as an href: only https:// addresses, otherwise none.
   def https_href(url)
     url.to_s if url.to_s.match?(%r{\Ahttps://[^\s]+\z}i)

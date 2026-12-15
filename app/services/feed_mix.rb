@@ -18,6 +18,10 @@ require "zlib"
 # Entries are hashes: { kind:, id:, at:, author_id: }. Entries newer than
 # `fresh_after` (the viewer's last visit) are placed before older ones.
 #
+# An entry marked { waiting: true } (a member's breath that nobody has replied
+# to yet) is ordered as if it were WAITING_LIFT newer, so it comes up the feed
+# and gets a chance at a first reply before it sinks.
+#
 # A chain posted in one go (parts of one series published within SERIES_BURST
 # of each other, e.g. "1/30" to "30/30") keeps the places the rules above gave
 # it, but its parts fill those places in part order: the reader meets part 1
@@ -29,6 +33,7 @@ class FeedMix
   WINDOW        = 10
   MAX_IN_WINDOW = 3
   JITTER        = 45.minutes.to_i
+  WAITING_LIFT  = 6.hours.to_i
 
   def self.call(...) = new(...).call
 
@@ -51,7 +56,7 @@ class FeedMix
   def shuffled
     @entries.sort_by do |e|
       fresh = @fresh_after && e[:at] > @fresh_after ? 0 : 1
-      [ fresh, -(e[:at].to_i - jitter(e)), e[:kind].to_s, -e[:id] ]
+      [ fresh, -(e[:at].to_i - jitter(e) + (e[:waiting] ? WAITING_LIFT : 0)), e[:kind].to_s, -e[:id] ]
     end
   end
 

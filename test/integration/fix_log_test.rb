@@ -21,9 +21,10 @@ class FixLogTest < ActiveSupport::TestCase
 
   test "posts each entry once, in order, then nothing" do
     entries = FixLog.entries
-    posted = entries.size.times.map { FixLog.post! }
+    # One a day: a Page has one post a day (BotPages::DAILY_LIMITS).
+    posted = entries.size.times.map { |day| travel_to(day.days.from_now) { FixLog.post! } }
     assert_equal entries.map { |e| "Fixed: #{e['title']}" }, posted.map(&:title)
-    assert_nil FixLog.post!
+    travel_to(entries.size.days.from_now) { assert_nil FixLog.post! }
 
     first = posted.first
     assert_equal "fixlog", first.page.handle

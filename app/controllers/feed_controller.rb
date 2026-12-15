@@ -181,10 +181,16 @@ class FeedController < ApplicationController
     posts = posts.where(published_at: ..feed_as_of)
     # A Page's post is the Page speaking: it takes turns as the Page, not as the member who runs it
     # (otherwise every bot Page and the official Page share one founder's turns and sink).
-    entries = posts.limit(POSTS_BUFFER).pluck(:id, :published_at, :created_at, :user_id, :page_id, :series_id, :series_position)
-                   .map do |id, published_at, created_at, user_id, page_id, series_id, part|
-                     { kind: :post, id: id, at: published_at || created_at, author_id: FeedMix.author_key(user_id, page_id),
-                       series_id: series_id, part: part }
+    # A member's breath nobody has answered in its first two days is "waiting":
+    # FeedMix lifts it so it gets seen and replied to (never the viewer's own).
+    waiting_since = UnansweredBreaths::WINDOW.ago
+    entries = posts.limit(POSTS_BUFFER)
+                   .pluck(:id, :published_at, :created_at, :user_id, :page_id, :series_id, :series_position, :comments_count)
+                   .map do |id, published_at, created_at, user_id, page_id, series_id, part, comments|
+                     at = published_at || created_at
+                     { kind: :post, id: id, at: at, author_id: FeedMix.author_key(user_id, page_id),
+                       series_id: series_id, part: part,
+                       waiting: page_id.nil? && comments.zero? && user_id != current_user.id && at > waiting_since }
                    end
     if reshares
       # A repost is grouped with the author of the post it shares: that's whose words fill the card.
@@ -487,8 +493,10 @@ class FeedController < ApplicationController
   end
 
   # "Be the first to reply": breaths that have waited a while with no answer.
+  # A member who has never replied to anyone sees it first, as their way in.
   def load_unanswered_breaths
     @unanswered_breaths = UnansweredBreaths.for(current_user)
+    @first_reply_nudge = @unanswered_breaths.any? && !current_user.comments.exists?
   end
 
   # "Join the welcome team": members with a few breaths, until they join or close it.
