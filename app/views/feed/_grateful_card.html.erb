@@ -1,0 +1,43 @@
+<%# The day's #31DaysOfGrateful, gathered into one feed card: how many gave
+    thanks today, the latest three, and a way to add yours or read them all.
+    The breaths themselves are read on /grateful, not one by one in the feed. %>
+<section class="gft" aria-labelledby="gft-title" data-testid="grateful-card">
+  <header class="gft-head">
+    <div>
+      <p class="gft-kicker">#31DaysOfGrateful · Day <%= Gratitude.day_today %></p>
+      <h2 class="gft-title" id="gft-title">
+        <% if @grateful_count.zero? %>
+          Be the first to give thanks today
+        <% else %>
+          <%= pluralize(@grateful_count, "person") %> gave thanks today
+        <% end %>
+      </h2>
+    </div>
+    <span class="gft-mark" aria-hidden="true">🙏</span>
+  </header>
+
+  <% if @grateful_latest.any? %>
+    <ul class="gft-list">
+      <% @grateful_latest.each do |entry| %>
+        <li class="gft-item">
+          <% if entry.user.profile&.avatar&.attached? %>
+            <%= image_tag avatar_src(entry.user.profile), class: "gft-avatar", alt: "", loading: "lazy", decoding: "async" %>
+          <% else %>
+            <span class="gft-avatar is-letter"><%= entry.user.username.first.upcase %></span>
+          <% end %>
+          <p class="gft-text">
+            <strong><%= entry.user.display_name %></strong>
+            is grateful for <%= entry.body.sub(/\A(i'?m |i am )?grateful for /i, "").truncate(110) %>
+          </p>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+
+  <div class="gft-actions">
+    <% unless @grateful_mine %>
+      <%= link_to "Add yours", grateful_path(anchor: "today"), class: "gft-btn is-solid", data: { turbo_frame: "_top" } %>
+    <% end %>
+    <%= link_to(@grateful_count > 3 ? "Read all #{@grateful_count}" : "Open the wall", grateful_path, class: "gft-btn", data: { turbo_frame: "_top" }) %>
+  </div>
+</section>

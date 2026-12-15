@@ -1,0 +1,114 @@
+/* The day's #31DaysOfGrateful in one feed card (feed/_grateful_card):
+   a count, the latest three thanks and links to add yours or read them all.
+   The breaths themselves are left out of the feed. Prefix: gft-. */
+
+/* ── The card ───────────────────────────────────────────────────────── */
+.gft {
+  display: grid;
+  gap: 14px;
+  margin: 0 0 16px;
+  padding: 18px;
+  border: 1px solid var(--fc-line);
+  border-left: 5px solid #d4af59;
+  border-radius: 20px;
+  background: var(--fc-surface);
+}
+
+.gft-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.gft-kicker {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--fc-accent);
+}
+
+.gft-title {
+  margin: 4px 0 0;
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.25;
+  color: var(--fc-ink);
+}
+
+.gft-mark {
+  font-size: 26px;
+  line-height: 1;
+}
+
+/* ── The latest three ───────────────────────────────────────────────── */
+.gft-list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gft-item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+}
+
+.gft-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.gft-avatar.is-letter {
+  display: grid;
+  place-items: center;
+  background: var(--fc-accent-soft);
+  color: var(--fc-accent);
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.gft-text {
+  margin: 4px 0 0;
+  font-size: 14.5px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.gft-text strong {
+  font-weight: 700;
+  color: var(--fc-ink);
+}
+
+/* ── Add yours / read all ───────────────────────────────────────────── */
+.gft-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* The site colours links with !important, so the buttons must match it. */
+html body a.gft-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 8px 16px;
+  border: 1px solid var(--fc-accent);
+  border-radius: 999px;
+  color: var(--fc-accent) !important;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+html body a.gft-btn.is-solid {
+  background: var(--fc-accent);
+  color: #fffdf7 !important;
+}
