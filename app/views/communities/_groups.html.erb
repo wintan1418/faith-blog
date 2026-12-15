@@ -1,0 +1,48 @@
+<%# Groups inside this community: cell groups, departments, teams. Each has
+    its own leader, channels, calendar and list. Any member can walk in. %>
+<section class="cxe-groups" aria-label="Groups" data-testid="groups">
+  <% if @community.group? %>
+    <p class="cm-empty">This is a group inside <%= link_to @community.parent.name, community_path(@community.parent) %>.</p>
+  <% else %>
+    <% if @groups.any? %>
+      <ul class="cxe-group-list">
+        <% @groups.each do |group| %>
+          <li class="cxe-group is-accent-<%= group.accent %>" data-testid="group">
+            <span class="cxe-group-tile"><%= render_icon("users", classes: "h-5 w-5") %></span>
+            <span class="cxe-person"><strong><%= group.name %></strong><span><%= pluralize(group.members_count, "member") %><% if group.owner %> · led by <%= group.owner.display_name.presence || group.owner.username %><% end %></span>
+              <% if group.description.present? %><span><%= group.description %></span><% end %></span>
+            <% if @my_group_ids.include?(group.id) %>
+              <%= link_to "Open", community_path(group), class: "cm-btn cm-btn-soft" %>
+            <% else %>
+              <%= button_to "Join", join_group_community_path(@community, group_slug: group.slug), form_class: "inline", class: "cm-btn cm-btn-primary", data: { testid: "join-group" } %>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p class="cm-empty">No groups yet. <%= community_leader? ? "Start one below for a cell group, a department or a team." : "When the leaders start one, it shows here." %></p>
+    <% end %>
+
+    <% if community_leader? %>
+      <details class="cxe-block cxe-new-group" <%= "open" if @groups.empty? %>>
+        <summary class="cxe-summary"><%= render_icon("plus", classes: "h-4 w-4") %> Start a group</summary>
+        <%= form_with url: groups_community_path(@community), class: "cm-form", data: { testid: "group-form" } do %>
+          <div class="cm-field">
+            <%= label_tag :name, "Name", class: "cm-label", for: "group-name" %>
+            <%= text_field_tag :name, nil, id: "group-name", maxlength: 60, required: true, class: "cm-input", placeholder: "e.g. Lekki cell group, Ushers, Youth leaders" %>
+          </div>
+          <div class="cm-field">
+            <%= label_tag :description, "What is it for? (optional)", class: "cm-label", for: "group-about" %>
+            <%= text_field_tag :description, nil, id: "group-about", maxlength: 200, class: "cm-input" %>
+          </div>
+          <div class="cm-field">
+            <%= label_tag :leader_id, "Who leads it?", class: "cm-label", for: "group-leader" %>
+            <%= select_tag :leader_id, options_for_select(@memberships.map { |m| [ m.user.display_name.presence || m.user.username, m.user_id ] }, current_user.id), id: "group-leader", class: "cw-select" %>
+          </div>
+          <%= submit_tag "Start the group", name: nil, class: "cm-btn cm-btn-primary" %>
+          <p class="cm-muted cm-small">A group has its own channels, calendar and list. Every member of <%= @community.name %> can join it; nobody outside can.</p>
+        <% end %>
+      </details>
+    <% end %>
+  <% end %>
+</section>

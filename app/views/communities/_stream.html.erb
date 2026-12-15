@@ -4,6 +4,7 @@
     matching messages from every channel instead, with no message box. %>
 <% filtered = @query || @saved_only %>
 <% last_day = nil %>
+<% previous = nil %>
 <%= turbo_stream_from @community, :live %>
 <header class="csl-top">
   <button type="button" class="csl-menu" aria-label="Channels and sections" data-action="community-shell#open"><span aria-hidden="true">☰</span></button>
@@ -29,7 +30,36 @@
     <% if @query %><strong><%= pluralize(@breaths.size, "message") %></strong> matching “<%= @query %>”<%= " in ##{@channel.name.downcase}" if @channel %><% else %><strong><%= pluralize(@breaths.size, "saved message") %></strong><% end %>
     <%= link_to "Clear", community_path(@community, channel: @channel&.slug), class: "cch-clear" %>
   </p>
-<% elsif @pinned.present? %>
+<% else %>
+  <% if @catch_up.worth_it? %>
+    <details class="cxe-banner csl-strip" data-testid="catch-up-banner">
+      <summary class="cxe-banner-sum"><%= render_icon("sparkles", classes: "h-4 w-4") %>
+        <span>You missed <strong><%= @catch_up.unread_total %> messages</strong>. <% if @catch_up.items.any? %>See the <%= @catch_up.items.size == 1 ? "one that matters" : "#{@catch_up.items.size} that matter" %>.<% else %>Nothing urgent among them.<% end %></span>
+      </summary>
+      <%= render "communities/catchup_items", items: @catch_up.items if @catch_up.items.any? %>
+    </details>
+  <% end %>
+  <% @must_reads.to_a.first(2).each do |breath| %>
+    <div class="cxe-must csl-strip" id="must-read-<%= breath.id %>" data-testid="must-read">
+      <span class="cxe-must-tag"><%= render_icon("megaphone", classes: "h-3.5 w-3.5") %> Must read</span>
+      <%= link_to community_path(@community, channel: breath.channel&.slug, anchor: "cw-post-#{breath.id}"), class: "cxe-must-text" do %><strong><%= breath.user.display_name.presence || breath.user.username %></strong> <%= breath.body.to_s.squish.truncate(110).presence || "A picture or a file" %><% end %>
+      <%= button_to ack_community_breath_path(@community, breath), form_class: "inline", class: "cm-btn cm-btn-primary cxe-seen", data: { turbo_stream: true, testid: "must-read-seen" } do %><%= render_icon("check", classes: "h-4 w-4") %> Seen<% end %>
+    </div>
+  <% end %>
+  <% if @must_reads.to_a.size > 2 %>
+    <p class="cxe-more csl-strip"><%= link_to "#{pluralize(@must_reads.size - 2, 'more must-read')} waiting", community_path(@community, tab: "catchup") %></p>
+  <% end %>
+  <% if community_membership.owes_intro? && @channel.nil? %>
+    <%= form_with url: intro_community_path(@community), class: "cxe-hello csl-strip", data: { testid: "say-hello" } do %>
+      <label for="cxe-hello-body" class="cxe-hello-label">👋 You're new here. Say hello so people know you.</label>
+      <div class="cxe-hello-row">
+        <%= text_field_tag :body, @community.vocab[:hello, name: current_user.display_name.presence || current_user.username], id: "cxe-hello-body", maxlength: 500, required: true, class: "cm-input" %>
+        <%= submit_tag "Say hello", name: nil, class: "cm-btn cm-btn-primary" %>
+      </div>
+    <% end %>
+  <% end %>
+<% end %>
+<% if !filtered && @pinned.present? %>
   <details class="csl-pins csl-strip" data-testid="pinned-strip">
     <summary class="csl-pins-toggle"><%= render_icon("pin", classes: "h-3.5 w-3.5") %> <%= pluralize(@pinned.size, "pinned message") %></summary>
     <ul class="csl-pins-list">
@@ -53,7 +83,11 @@
           <% last_day = day %>
           <div class="csl-day" role="separator"><span><%= local_time_tag(breath.created_at, "day", breath.created_at.strftime("%-d %B")) %></span></div>
         <% end %>
-        <%= render "communities/post", breath: breath %>
+        <%# A run of messages from one person within five minutes reads as one block. %>
+        <% follows = previous && day == previous.created_at.to_date && previous.user_id == breath.user_id && previous.imported_name == breath.imported_name &&
+                     breath.created_at - previous.created_at < 5.minutes && !breath.pinned? && !breath.must_read? %>
+        <%= render "communities/post", breath: breath, follows: follows %>
+        <% previous = breath %>
       <% end %>
     </div>
   </div>

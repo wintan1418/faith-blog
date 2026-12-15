@@ -64,6 +64,7 @@
       <button type="button" class="cm-btn cm-btn-icon" hidden aria-label="Share" data-invite-link-target="nativeBtn" data-action="click->invite-link#share"><%= render_icon("send", classes: "h-5 w-5") %></button>
     </div>
     <p class="cm-muted cm-small">Anyone with this link can join. New people sign up for Brethreign free and land straight in here.</p>
+    <p class="cxe-privacy" data-testid="number-privacy"><%= render_icon("shield", classes: "h-4 w-4") %> Nobody's phone number is shown here. People see a name and a photo, nothing else.</p>
     <% if leader %>
       <details class="cw-bulk">
         <summary class="cm-btn" data-testid="email-invites">Invite a whole group by email</summary>
@@ -80,6 +81,47 @@
   </section>
 
   <%= render "communities/invite_kit", invite_url: invite_url %>
+
+  <% if leader %>
+    <%= form_with url: settings_community_path(@community), method: :patch, scope: :community, class: "cm-card cm-form cxe-settings", data: { testid: "community-settings" } do |f| %>
+      <h2 class="cm-h3"><%= render_icon("palette", classes: "h-4 w-4") %> Look and public page</h2>
+      <fieldset class="cm-field">
+        <legend class="cm-label">Your colour</legend>
+        <div class="cxe-swatches">
+          <% Community::ACCENTS.each do |key, (label, _)| %>
+            <label class="cxe-swatch is-accent-<%= key %>"><%= f.radio_button :accent, key, checked: @community.accent == key %><span><%= label %></span></label>
+          <% end %>
+        </div>
+      </fieldset>
+      <div class="cm-field">
+        <%= f.label :meeting_times, "When you meet (optional)", class: "cm-label" %>
+        <%= f.text_field :meeting_times, value: @community.meeting_times, maxlength: 160, class: "cm-input", placeholder: "e.g. Sundays 9am, Wednesdays 6pm" %>
+      </div>
+      <div class="cm-field">
+        <%= f.label :location, "Where (optional)", class: "cm-label" %>
+        <%= f.text_field :location, value: @community.location, maxlength: 160, class: "cm-input", placeholder: "An address, a city, or “Online”" %>
+      </div>
+      <label class="cch-check"><%= f.check_box :public_page, { checked: @community.public_page? }, "1", "0" %><span><strong>Public page</strong> A page anyone can find, with your name, description and when you meet. People ask to join and you decide. Nothing said inside is ever shown.</span></label>
+      <% if @community.public_page? %>
+        <p class="cm-muted cm-small">Your page: <%= link_to community_page_url(@community.slug), community_page_path(@community.slug), target: "_blank", rel: "noopener", data: { testid: "public-page-link" } %></p>
+      <% end %>
+      <%= f.submit "Save", class: "cm-btn cm-btn-primary" %>
+    <% end %>
+
+    <details class="cm-card cxe-import" data-testid="whatsapp-import">
+      <summary class="cxe-summary"><%= render_icon("download", classes: "h-4 w-4") %> Bring your WhatsApp group's history across</summary>
+      <ol class="cxe-steps">
+        <li>In WhatsApp, open the group, tap its name, then <strong>Export chat</strong>.</li>
+        <li>Choose <strong>Without media</strong> and save the file.</li>
+        <li>Choose that file here (.txt, or the .txt inside the .zip).</li>
+      </ol>
+      <%= form_with url: import_chat_community_path(@community), multipart: true, class: "cm-form" do %>
+        <%= file_field_tag :file, accept: ".txt,text/plain", required: true, class: "cm-input", "aria-label": "WhatsApp export file", data: { testid: "whatsapp-file" } %>
+        <%= submit_tag "Bring it across", name: nil, class: "cm-btn cm-btn-primary" %>
+        <p class="cm-muted cm-small">Messages go into a channel called “WhatsApp history”, each with the name and date it had. Phone numbers are masked. Nobody is alerted. Up to the latest 5,000 messages.</p>
+      <% end %>
+    </details>
+  <% end %>
 
   <div class="cm-admin">
     <% if leader %>

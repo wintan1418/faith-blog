@@ -1,0 +1,48 @@
+<% content_for(:title) { "#{@community.name} - Brethreign" } %>
+<% content_for(:meta_description) { (@community.description.presence || "#{@community.name} is a #{@community.kind_label.downcase} community on Brethreign.").truncate(155) } %>
+<%# A community's public page. It shows only what its leaders wrote for the
+    outside: name, description, when and where it meets. No members' names,
+    no messages. %>
+<div class="cpg is-accent-<%= @community.accent %>" data-testid="community-page">
+  <header class="cpg-hero">
+    <span class="cpg-tile"><%= render_icon(@community.kind_icon, classes: "h-8 w-8") %></span>
+    <p class="cpg-kind"><%= @community.kind_label %> · <%= pluralize(@community.members_count, "member") %></p>
+    <h1 class="cpg-name"><%= @community.name %></h1>
+    <% if @community.description.present? %><p class="cpg-desc"><%= @community.description %></p><% end %>
+    <% if @community.meeting_times.present? || @community.location.present? %>
+      <dl class="cpg-facts">
+        <% if @community.meeting_times.present? %><div><dt><%= render_icon("clock", classes: "h-4 w-4") %> When</dt><dd><%= @community.meeting_times %></dd></div><% end %>
+        <% if @community.location.present? %><div><dt><%= render_icon("mappin", classes: "h-4 w-4") %> Where</dt><dd><%= @community.location %></dd></div><% end %>
+      </dl>
+    <% end %>
+
+    <div class="cpg-cta">
+      <% if @member %>
+        <%= link_to "Open the community", community_path(@community), class: "cpg-btn" %>
+      <% elsif @requested %>
+        <p class="cpg-note" data-testid="request-pending">Your request is with the leaders. You'll be told when they answer.</p>
+      <% elsif user_signed_in? %>
+        <%= form_with url: community_page_request_path(@community.slug), class: "cpg-form" do %>
+          <%= label_tag :note, "A line about you (optional)", class: "sr-only", for: "cpg-note" %>
+          <%= text_field_tag :note, nil, id: "cpg-note", maxlength: 200, class: "cpg-input", placeholder: "A line about you (optional)" %>
+          <%= submit_tag "Ask to join", name: nil, class: "cpg-btn", data: { testid: "ask-to-join" } %>
+        <% end %>
+      <% else %>
+        <%= link_to "Join Brethreign free, then ask to come in", new_user_registration_path, class: "cpg-btn", data: { testid: "page-sign-up" } %>
+        <%= link_to "I already have an account", new_user_session_path, class: "cpg-link" %>
+      <% end %>
+    </div>
+  </header>
+
+  <section class="cpg-inside" aria-labelledby="cpg-inside-title">
+    <h2 id="cpg-inside-title" class="cpg-h">What members get inside</h2>
+    <ul class="cpg-points">
+      <li><strong>Channels</strong><span>One place for announcements, plans and everyday talk, with threads so nothing gets buried.</span></li>
+      <li><strong>Must-reads</strong><span>Important news stays on top until you have seen it.</span></li>
+      <li><strong>Events</strong><span>A shared calendar, with reminders and sign-up lists.</span></li>
+      <li><strong><%= @community.vocab[:list] %></strong><span><%= @community.vocab[:invite_bullet] %></span></li>
+      <li><strong>Privacy</strong><span>Only members see what is shared, and nobody sees your phone number.</span></li>
+    </ul>
+    <p class="cpg-foot">A leader lets each person in. This page shows nothing that was said inside.</p>
+  </section>
+</div>

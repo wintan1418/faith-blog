@@ -100,6 +100,33 @@ class CommunityBreathsController < ApplicationController
     redirect_to back, alert: "This poll is closed."
   end
 
+  # A leader marks a message as one nobody should miss, or takes that back.
+  def must_read
+    return redirect_to(back, alert: "Only the owner, an admin or a moderator can mark a must-read.") unless community_staff?
+
+    @breath.must_read!(by: current_user)
+    @community.announce_change(@breath.id, "edit")
+    redirect_to back, notice: "Marked must-read. It stays at the top for each person until they tap Seen."
+  end
+
+  def not_must_read
+    return redirect_to(back, alert: "Only the owner, an admin or a moderator can change that.") unless community_staff?
+
+    @breath.update_columns(must_read_at: nil)
+    @breath.acks.delete_all
+    @community.announce_change(@breath.id, "edit")
+    redirect_to back, notice: "No longer a must-read."
+  end
+
+  # "Seen": this person has read the must-read.
+  def ack
+    CommunityAck.create_or_find_by!(community_breath_id: @breath.id, user_id: current_user.id) { |ack| ack.created_at = Time.current } if @breath.must_read?
+    respond_to do |format|
+      format.turbo_stream { render turbo_stream: turbo_stream.remove("must-read-#{@breath.id}") }
+      format.html { redirect_to back }
+    end
+  end
+
   # The writer or a leader stops the voting.
   def close_poll
     poll = @breath.poll or return head(:not_found)

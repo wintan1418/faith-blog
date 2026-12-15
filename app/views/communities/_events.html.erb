@@ -28,6 +28,11 @@
         <%= f.label :details, "Anything else people should know? (optional)", class: "cm-label" %>
         <%= f.text_area :details, rows: 2, maxlength: 1000, class: "cm-input" %>
       </div>
+      <div class="cm-field">
+        <%= f.label :slots, "Sign-up list (optional)", class: "cm-label" %>
+        <%= f.text_area :slots, rows: 3, class: "cm-input", placeholder: "One per line. e.g.\nBring drinks\nLead worship\nUsher, second service", data: { testid: "event-slots-field" } %>
+        <p class="cm-muted cm-small">People tap a line to take it, so everyone sees what is covered and what is not.</p>
+      </div>
       <%= f.submit "Add to the calendar", class: "cm-btn cm-btn-primary" %>
       <p class="cm-muted cm-small">Times are in your own time zone; everyone sees them in theirs. People who say they are coming get a reminder an hour before.</p>
     <% end %>

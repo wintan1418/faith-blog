@@ -8,8 +8,32 @@
     <p class="cm-lede cm-leader-nudge"><%= render_icon("building", classes: "h-4 w-4") %> Know a leader who'd love this? <%= link_to "Invite them", invite_friends_path(for: "leader"), data: { testid: "communities-invite-leader" } %></p>
   </header>
 
-  <section class="cm-card cm-create" aria-labelledby="cm-create-title">
-    <h2 id="cm-create-title" class="cm-h2">Start a community</h2>
+  <section aria-labelledby="cm-yours-title" class="cm-yours">
+    <h2 id="cm-yours-title" class="cm-label-caps">Yours</h2>
+    <% if @communities.any? %>
+      <div class="cxi-grid">
+        <% @communities.each do |community| %>
+          <%= link_to community_path(community), class: "cxi-card is-accent-#{community.accent}", data: { testid: "community-card" } do %>
+            <span class="cxi-band" aria-hidden="true"></span>
+            <span class="cxi-tile"><%= render_icon(community.kind_icon, classes: "h-5 w-5") %></span>
+            <span class="cxi-main">
+              <strong><%= community.name %></strong>
+              <span><% if community.parent %>In <%= community.parent.name %> · <% end %><%= pluralize(community.members_count, "member") %><% if community.attributes["last_breath_at"].present? %> · active <%= time_ago_in_words(Time.zone.parse(community.attributes["last_breath_at"].to_s)) %> ago<% end %></span>
+            </span>
+            <span class="cxi-foot">
+              <span class="cm-badge"><%= community.group? ? "Group" : community.kind_label %></span>
+              <% if @unread[community.id].to_i.positive? %><span class="cch-count" data-testid="community-unread"><%= @unread[community.id] %> new</span><% end %>
+            </span>
+          <% end %>
+        <% end %>
+      </div>
+    <% else %>
+      <p class="cm-empty">No communities yet. Start one above, or open an invite link someone sent you.</p>
+    <% end %>
+  </section>
+
+  <details class="cm-card cm-create cxi-create" <%= "open" if @communities.empty? %>>
+    <summary class="cxe-summary" id="cm-create-title"><%= render_icon("plus", classes: "h-4 w-4") %> Start a community</summary>
     <%= form_with model: @new_community, url: communities_path, class: "cm-form" do |f| %>
       <div class="cm-field">
         <%= f.label :name, "Name", class: "cm-label" %>
@@ -32,26 +56,5 @@
       </div>
       <%= f.submit "Create and get the invite link", class: "cm-btn cm-btn-primary cm-btn-wide" %>
     <% end %>
-  </section>
-
-  <section aria-labelledby="cm-yours-title" class="cm-yours">
-    <h2 id="cm-yours-title" class="cm-label-caps">Yours</h2>
-    <% if @communities.any? %>
-      <div class="cm-list">
-        <% @communities.each do |community| %>
-          <%= link_to community_path(community), class: "cm-row" do %>
-            <span class="cm-tile is-<%= community.kind %>"><%= render_icon(community.kind_icon, classes: "h-5 w-5") %></span>
-            <span class="cm-row-main">
-              <strong><%= community.name %></strong>
-              <span><%= pluralize(community.members_count, "member") %><% if community.attributes["last_breath_at"].present? %> · active <%= time_ago_in_words(Time.zone.parse(community.attributes["last_breath_at"].to_s)) %> ago<% end %></span>
-            </span>
-            <% if @unread[community.id].to_i.positive? %><span class="cch-count" data-testid="community-unread"><%= @unread[community.id] %> new</span><% end %>
-            <span class="cm-badge"><%= community.kind_label %></span>
-          <% end %>
-        <% end %>
-      </div>
-    <% else %>
-      <p class="cm-empty">No communities yet. Start one above, or open an invite link someone sent you.</p>
-    <% end %>
-  </section>
+  </details>
 </div>

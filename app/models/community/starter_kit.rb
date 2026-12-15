@@ -55,14 +55,14 @@ class Community::StarterKit
     [
       { key: "text", title: "Text or WhatsApp", whatsapp: true,
         body: "Hi! I've set up #{name} on Brethreign, a private space for #{who} to share news, plans and updates in one place.#{about} " \
-              "Join here (it's free): #{invite_url}" },
+              "Nobody sees your phone number. Join here (it's free): #{invite_url}" },
       { key: "announce", title: "Announcement to read out", whatsapp: false,
         body: "Quick announcement: we now have our own private space on Brethreign called #{name}. It's where we'll share news, plans, photos " \
-              "and updates, so nobody misses anything. It's free and takes about a minute to join. The link is #{invite_url}, or scan the " \
+              "and updates, so nobody misses anything. It's free, takes about a minute to join, and nobody sees your phone number. The link is #{invite_url}, or scan the " \
               "QR code on the poster. See you in there!" },
       { key: "email", title: "Email", whatsapp: false,
         body: "Subject: Join #{name} on Brethreign\n\nHi all,\n\nI've set up #{name}, a private space on Brethreign for #{who} to share " \
-              "news, plans and updates in one place.#{about}\n\nIt's free and takes about a minute. Join here:\n#{invite_url}\n\n" \
+              "news, plans and updates in one place.#{about}\n\nIt's free, takes about a minute, and your phone number is never shown to the group. Join here:\n#{invite_url}\n\n" \
               "See you there,\n#{community.owner&.username}" }
     ]
   end

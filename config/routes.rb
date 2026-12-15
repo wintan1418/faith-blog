@@ -111,6 +111,10 @@ Rails.application.routes.draw do
   # link previews and prefetchers follow links).
   get "c/:code", to: "communities#join_confirm", as: :community_invite, constraints: { code: /[A-Za-z0-9]+/ }
   post "c/:code", to: "communities#join", constraints: { code: /[A-Za-z0-9]+/ }
+  # A community's public page (only when its leaders switch it on): what it
+  # is and when it meets, with a way to ask to join.
+  get "g/:slug", to: "community_pages#show", as: :community_page
+  post "g/:slug/request", to: "community_pages#request_join", as: :community_page_request
   # Admin → Outreach emails: the tracked start link and the opt-out.
   get  "start/:token", to: "outreach_starts#show", as: :outreach_start
   # A prepared page's private claim link (Admin → Outreach → Prepare a page).
@@ -127,6 +131,14 @@ Rails.application.routes.draw do
       patch :alerts
       patch :describe
       get :poster
+      post :intro
+      post :read_all
+      patch :settings
+      post :import_chat
+      post :groups, action: :create_group
+      post "groups/:group_slug/join", action: :join_group, as: :join_group
+      post "requests/:request_id", action: :accept_request, as: :accept_request
+      delete "requests/:request_id", action: :decline_request, as: :decline_request
     end
     resources :breaths, controller: "community_breaths", only: [ :show, :create, :update, :destroy ] do
       member do
@@ -135,6 +147,9 @@ Rails.application.routes.draw do
         post :save
         post :vote
         post :close_poll
+        post :must_read
+        delete :must_read, action: :not_must_read
+        post :ack
         post :react, to: "community_reactions#toggle", defaults: { on: "breath" }
       end
       # The thread under a post.
@@ -147,7 +162,11 @@ Rails.application.routes.draw do
       post :mute, on: :member
     end
     resources :events, controller: "community_events", only: [ :create, :destroy ] do
-      post :rsvp, on: :member
+      member do
+        post :rsvp
+        post :checkin
+        post "slots/:slot_id", action: :claim, as: :slot
+      end
     end
     resources :checkins, controller: "community_checkins", only: [ :create, :update ]
     resources :asks, controller: "community_asks", only: [ :create, :destroy ] do

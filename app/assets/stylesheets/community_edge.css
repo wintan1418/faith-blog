@@ -1,0 +1,690 @@
+/* What sets a community apart from a group chat (communities/_catchup,
+   _catchup_items, _pulse, _groups, _event, _members, _about, _stream,
+   _post): the catch-up, must-read messages and who has seen them, the
+   say-hello strip, the leader's weekly pulse, groups, sign-up lists and
+   check-in on events, requests to join, the colour picker and the chat
+   import. Prefix: cxe-. The communities list cards are cxi-. */
+
+/* ── Shared pieces ──────────────────────────────────────────────────── */
+.cxe-h {
+  margin: 0;
+  color: var(--fc-ink);
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.cxe-sub {
+  margin: 0;
+  color: var(--fc-muted);
+  font-size: 13.5px;
+}
+
+.cxe-block {
+  display: grid;
+  gap: 10px;
+  padding: 18px;
+  border: 1px solid var(--fc-line);
+  border-radius: 18px;
+  background: var(--fc-surface);
+}
+
+.cxe-summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--fc-ink);
+  font-size: 14.5px;
+  font-weight: 800;
+  list-style: none;
+  cursor: pointer;
+}
+
+.cxe-summary::-webkit-details-marker {
+  display: none;
+}
+
+/* A row of a person: face, name over a note, then what you can do. */
+.cxe-people {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cxe-people li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 4px;
+  border-top: 1px solid var(--fc-line);
+}
+
+.cxe-people li:first-child {
+  border-top: 0;
+}
+
+.cxe-person {
+  display: grid;
+  flex: 1;
+  min-width: 140px;
+  font-size: 14px;
+}
+
+.cxe-person span {
+  color: var(--fc-muted);
+  font-size: 12.5px;
+}
+
+.cxe-lines {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cxe-lines a {
+  display: grid;
+  gap: 1px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  color: var(--fc-ink);
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.cxe-lines a:hover {
+  background: color-mix(in srgb, var(--fc-ink) 5%, transparent);
+}
+
+.cxe-lines span {
+  color: var(--fc-muted);
+  font-size: 12.5px;
+}
+
+/* ── Must-read ──────────────────────────────────────────────────────── */
+.cxe-must-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #e2573a;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  justify-self: start;
+}
+
+/* The strip above the messages: one must-read you have not marked Seen. */
+.cxe-must {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: color-mix(in srgb, #ff8a6e 12%, var(--fc-surface));
+}
+
+.cxe-must-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--fc-ink);
+  font-size: 13.5px;
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cxe-seen {
+  flex: none;
+  min-height: 34px;
+  padding: 0 12px;
+  font-size: 13px;
+}
+
+.cxe-seen-form {
+  justify-self: start;
+}
+
+.cxe-more {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.cxe-seen-by {
+  color: var(--fc-muted);
+  font-size: 12.5px;
+}
+
+.cxe-seen-by summary {
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cxe-seen-by p {
+  margin: 4px 0 0;
+}
+
+/* ── Catch up ───────────────────────────────────────────────────────── */
+.cxe-banner {
+  background: color-mix(in srgb, var(--cx-accent, #3cdb9d) 14%, var(--fc-surface));
+}
+
+.cxe-banner-sum {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--fc-ink);
+  font-size: 13.5px;
+  list-style: none;
+  cursor: pointer;
+}
+
+.cxe-banner-sum::-webkit-details-marker {
+  display: none;
+}
+
+.cxe-banner .cxe-picks {
+  max-height: 40vh;
+  margin-top: 8px;
+  overflow-y: auto;
+}
+
+.cxe-catch {
+  display: grid;
+  gap: 16px;
+}
+
+.cxe-catch-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 22px;
+  border-radius: 20px;
+  background:
+    radial-gradient(90% 140% at 100% 0%, color-mix(in srgb, var(--cx-accent, #3cdb9d) 50%, transparent), transparent 60%),
+    linear-gradient(135deg, #0d2219, #07120d);
+}
+
+/* On the dark panel the site's !important heading colour is overridden. */
+html body .cxe-catch-head .cxe-h,
+html body .cxe-catch-head .cxe-big {
+  color: #fffdf7 !important;
+}
+
+html body .cxe-catch-head .cxe-sub {
+  color: rgba(245, 241, 230, 0.8) !important;
+}
+
+.cxe-big {
+  margin: 0;
+  font-family: var(--fc-display, inherit);
+  font-size: clamp(44px, 9vw, 68px);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.cxe-picks {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: pick;
+}
+
+.cxe-pick-link {
+  position: relative;
+  display: grid;
+  gap: 3px;
+  padding: 12px 14px 12px 50px;
+  border: 1px solid var(--fc-line);
+  border-radius: 14px;
+  background: var(--fc-surface);
+  color: var(--fc-ink);
+  text-decoration: none;
+}
+
+.cxe-pick-link::before {
+  content: counter(pick);
+  counter-increment: pick;
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--cx-accent, #3cdb9d);
+  color: #07120d;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.cxe-pick-link:hover {
+  border-color: var(--cx-accent-deep, var(--fc-accent));
+}
+
+.cxe-why {
+  color: var(--cx-accent-deep, var(--fc-accent));
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.cxe-pick.is-must_read .cxe-why {
+  color: #c2452b;
+}
+
+.cxe-pick-title {
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.cxe-pick-meta {
+  color: var(--fc-muted);
+  font-size: 12.5px;
+}
+
+.cxe-catch-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* ── Say hello ──────────────────────────────────────────────────────── */
+.cxe-hello {
+  display: grid;
+  gap: 6px;
+}
+
+.cxe-hello-label {
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.cxe-hello-row {
+  display: flex;
+  gap: 8px;
+}
+
+.cxe-hello-row .cm-input {
+  flex: 1;
+  min-width: 0;
+}
+
+/* ── Messages brought across from WhatsApp ──────────────────────────── */
+.cxe-imported-av {
+  background: #5b6b63;
+}
+
+.cxe-from {
+  padding: 1px 7px;
+  border: 1px solid var(--fc-line);
+  border-radius: 999px;
+  color: var(--fc-muted);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+/* ── Weekly pulse ───────────────────────────────────────────────────── */
+.cxe-pulse,
+.cxe-groups {
+  display: grid;
+  gap: 14px;
+}
+
+.cxe-private {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--fc-muted);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.cxe-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+  margin: 0;
+}
+
+.cxe-stats div {
+  padding: 16px;
+  border: 1px solid var(--fc-line);
+  border-radius: 16px;
+  background: var(--fc-surface);
+}
+
+.cxe-stats dt {
+  color: var(--fc-ink);
+  font-family: var(--fc-display, inherit);
+  font-size: 34px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.cxe-stats dt span {
+  color: var(--fc-muted);
+  font-size: 16px;
+}
+
+.cxe-stats dd {
+  margin: 6px 0 0;
+  color: var(--fc-muted);
+  font-size: 13px;
+}
+
+.cxe-trend {
+  display: block;
+  font-weight: 700;
+}
+
+.cxe-trend.is-up {
+  color: #0d6a4b;
+}
+
+.cxe-trend.is-down {
+  color: #b23a1e;
+}
+
+.cxe-faces {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+}
+
+/* ── Groups ─────────────────────────────────────────────────────────── */
+.cxe-group-list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cxe-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--fc-line);
+  border-radius: 16px;
+  background: var(--fc-surface);
+}
+
+.cxe-group-tile {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: var(--cx-accent, #3cdb9d);
+  color: #07120d;
+}
+
+/* ── Events: sign-up list and check-in ──────────────────────────────── */
+.cxe-slots ul,
+.cxe-checkin ul {
+  display: grid;
+  gap: 4px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cxe-slot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1px dashed var(--fc-line-strong);
+  border-radius: 12px;
+  font-size: 14px;
+}
+
+.cxe-slot.is-taken {
+  border-style: solid;
+  background: color-mix(in srgb, var(--cx-accent, #3cdb9d) 12%, transparent);
+}
+
+.cxe-slot-label {
+  flex: 1;
+  min-width: 120px;
+  font-weight: 600;
+}
+
+.cxe-slot-who {
+  color: var(--fc-muted);
+  font-size: 13px;
+}
+
+.cxe-slot .cm-btn {
+  min-height: 32px;
+  padding: 0 12px;
+  font-size: 13px;
+}
+
+.cxe-checkin {
+  padding: 10px 12px;
+  border: 1px solid var(--fc-line);
+  border-radius: 12px;
+}
+
+.cxe-checkin ul {
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+/* The site styles every button; a check-in line is a plain row. */
+html body .cxe-checkin .cxe-tick {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 36px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--fc-ink);
+  font-size: 13.5px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.cxe-box {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--fc-line-strong);
+  border-radius: 6px;
+}
+
+.cxe-tick.is-on .cxe-box {
+  border-color: #0d6a4b;
+  background: #0d6a4b;
+  color: #fff;
+}
+
+/* ── About: privacy line, colour picker, import ─────────────────────── */
+.cxe-privacy {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--cx-accent, #3cdb9d) 14%, transparent);
+  color: var(--fc-ink);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.cxe-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cxe-swatch {
+  position: relative;
+  cursor: pointer;
+}
+
+.cxe-swatch input {
+  position: absolute;
+  opacity: 0;
+}
+
+.cxe-swatch span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px 7px 8px;
+  border: 2px solid var(--fc-line);
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.cxe-swatch span::before {
+  content: "";
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--cx-accent);
+}
+
+.cxe-swatch input:checked + span {
+  border-color: var(--cx-accent-deep);
+}
+
+.cxe-swatch input:focus-visible + span {
+  outline: 2px solid var(--cx-accent-deep);
+  outline-offset: 2px;
+}
+
+.cxe-steps {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding-left: 20px;
+  color: var(--fc-muted);
+  font-size: 13.5px;
+}
+
+/* ── The communities list ───────────────────────────────────────────── */
+.cxi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 14px;
+}
+
+/* Links are coloured site-wide with !important; a card's words are ink. */
+html body .cxi-card {
+  position: relative;
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  padding: 96px 16px 16px;
+  border: 1px solid var(--fc-line);
+  border-radius: 18px;
+  background: var(--fc-surface);
+  color: var(--fc-ink) !important;
+  text-decoration: none;
+  overflow: hidden;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.cxi-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 34px rgba(7, 18, 13, 0.12);
+}
+
+.cxi-band {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 64px;
+  background:
+    radial-gradient(80% 160% at 100% 0%, color-mix(in srgb, var(--cx-accent, #3cdb9d) 70%, transparent), transparent 70%),
+    linear-gradient(135deg, #0d2219, #07120d);
+}
+
+.cxi-tile {
+  position: absolute;
+  top: 38px;
+  left: 16px;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border: 3px solid var(--fc-surface);
+  border-radius: 14px;
+  background: var(--cx-accent, #3cdb9d);
+  color: #07120d;
+}
+
+.cxi-main {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  font-size: 13px;
+  color: var(--fc-muted);
+}
+
+.cxi-main strong {
+  color: var(--fc-ink);
+  font-size: 16.5px;
+  font-weight: 800;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.cxi-create {
+  margin-top: 18px;
+}
+
+.cxi-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+@media (max-width: 620px) {
+  .cxe-catch-head {
+    padding: 18px;
+  }
+
+  .cxe-hello-row {
+    flex-direction: column;
+  }
+
+  /* On a phone the strip stays one line: megaphone, words, Seen. */
+  .cxe-must .cxe-must-tag {
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    justify-content: center;
+    font-size: 0;
+  }
+}

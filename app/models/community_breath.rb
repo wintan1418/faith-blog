@@ -31,6 +31,7 @@ class CommunityBreath < ApplicationRecord
   has_many :replies, class_name: "CommunityReply", dependent: :destroy, inverse_of: :breath
   has_many :reactions, class_name: "CommunityReaction", as: :reactable, dependent: :destroy
   has_many :saves, class_name: "CommunitySave", dependent: :destroy
+  has_many :acks, class_name: "CommunityAck", dependent: :destroy, inverse_of: :breath
   has_one :poll, class_name: "CommunityPoll", dependent: :destroy, inverse_of: :breath
   has_many_attached :images
   has_many_attached :files
@@ -51,7 +52,34 @@ class CommunityBreath < ApplicationRecord
     where("community_breaths.body ILIKE :q OR community_breaths.id IN (SELECT community_breath_id FROM community_replies WHERE body ILIKE :q)", q: like)
   }
 
+  scope :must_read, -> { where.not(must_read_at: nil) }
+
   def pinned? = pinned_at.present?
+  def must_read? = must_read_at.present?
+  def imported? = imported_name.present?
+  def seen_by?(user) = user_id == user&.id || acks.any? { |a| a.user_id == user&.id }
+
+  # A leader marks a message as one nobody should miss: it stays at the top
+  # for each person until they tap Seen, and everyone who is not muted is
+  # told once.
+  def must_read!(by:)
+    return if must_read?
+
+    update_columns(must_read_at: Time.current)
+    community.audience(channel: channel, level: :mentions, except: [ by.id, user_id ]).find_each do |member|
+      Notification.create!(user: member, actor: by, notifiable: self, notification_type: :community_must_read)
+    rescue StandardError => e
+      Rails.logger.error("[CommunityBreath] must-read notify failed for user #{member.id}: #{e.class}: #{e.message}")
+    end
+  end
+
+  # Members who can see this message and have not tapped Seen.
+  def not_seen_by
+    people = community.community_memberships
+    people = people.where(user_id: channel.channel_members.select(:user_id)).or(people.where(role: %i[owner admin])) if channel&.private?
+    User.where(id: people.select(:user_id)).where.not(id: [ user_id, *acks.map(&:user_id) ])
+  end
+
   def edited? = edited_at.present?
   def mention_channel = channel
   def saved_by?(user) = saves.any? { |s| s.user_id == user&.id }

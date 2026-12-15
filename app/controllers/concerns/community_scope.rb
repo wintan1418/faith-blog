@@ -49,7 +49,7 @@ module CommunityScope
 
   # Everything a post shows, loaded in one go.
   def with_post_parts(scope)
-    scope.includes(:channel, :reactions, :saves, { poll: %i[options votes] }, { images_attachments: :blob }, { files_attachments: :blob },
+    scope.includes(:channel, :reactions, :saves, :acks, { poll: %i[options votes] }, { images_attachments: :blob }, { files_attachments: :blob },
                    { user: { profile: { avatar_attachment: :blob } } },
                    { replies: [ :reactions, { user: { profile: { avatar_attachment: :blob } } } ] })
   end

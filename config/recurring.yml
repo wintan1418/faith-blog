@@ -251,6 +251,11 @@ production:
     class: CommunityEventReminderJob
     schedule: every 10 minutes
 
+  # The leader's weekly pulse: who joined, who went quiet, what needs a word.
+  community_pulse:
+    class: CommunityPulseJob
+    schedule: every monday at 7am Africa/Lagos
+
   # "Have you read your Bible today?": each member's reminder at their own
   # local time (default 7:00), once a day, only if they haven't read yet.
   bible_reminders:

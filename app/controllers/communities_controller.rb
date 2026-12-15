@@ -8,12 +8,13 @@ class CommunitiesController < ApplicationController
 
   before_action :authenticate_user!, except: :join_confirm
   before_action :set_community, only: [ :destroy, :leave ]
-  before_action :set_community_and_require_membership!, only: [ :show, :poster, :rotate_invite, :remove_member, :describe, :alerts, :set_role ]
+  before_action :set_community_and_require_membership!, only: [ :show, :poster, :rotate_invite, :remove_member, :describe, :alerts, :set_role, :intro, :read_all,
+                                                                :settings, :import_chat, :create_group, :join_group, :accept_request, :decline_request ]
   before_action :require_owner!, only: :destroy
-  before_action :require_leader!, only: [ :rotate_invite, :remove_member, :describe, :set_role ]
+  before_action :require_leader!, only: [ :rotate_invite, :remove_member, :describe, :set_role, :settings, :import_chat, :create_group, :accept_request, :decline_request ]
 
   def index
-    @communities = current_user.communities
+    @communities = current_user.communities.includes(:parent)
                                .left_joins(:breaths)
                                .select("communities.*, MAX(community_breaths.created_at) AS last_breath_at")
                                .group("communities.id")
@@ -27,7 +28,7 @@ class CommunitiesController < ApplicationController
   # messages (oldest first, newest at the bottom, by the message box) in the
   # middle. With no channel chosen it opens General.
   def show
-    tabs = %w[stream prayers events members about] + (@community.workspace? ? %w[week asks] : [])
+    tabs = %w[stream home catchup prayers events members groups about] + (@community.workspace? ? %w[week asks] : []) + (@membership.leader? ? %w[pulse] : [])
     @welcome = flash[:community_welcome].present?
     @tab = params[:tab].presence_in(tabs) || (@welcome ? "about" : "stream")
     load_stream_context
@@ -35,6 +36,14 @@ class CommunitiesController < ApplicationController
     @saved_only = params[:saved].present?
     load_unread
     load_messages if @tab == "stream"
+    # Must-reads this person has not marked Seen, from every channel they can see.
+    @must_reads = visible_breaths.must_read.where.not(user_id: current_user.id)
+                                 .where.not(id: CommunityAck.where(user_id: current_user.id).select(:community_breath_id))
+                                 .order(must_read_at: :desc).limit(5).includes(:user, :channel).to_a
+    @groups = @community.groups.order(:name).to_a
+    @my_group_ids = current_user.community_memberships.where(community_id: @groups.map(&:id)).pluck(:community_id).to_set
+    @pulse = Community::Pulse.new(@community) if @tab == "pulse"
+    @join_requests = (@membership.leader? ? @community.join_requests.includes(user: { profile: { avatar_attachment: :blob } }).order(:created_at).to_a : [])
     if @community.workspace?
       @week = CommunityCheckin.this_week
       @checkins = @community.checkins.where(week_on: @week).includes(:user).order(:created_at).to_a
@@ -45,8 +54,8 @@ class CommunitiesController < ApplicationController
     end
     @open_prayers = @community.prayers.prayer_open.recent.includes(:user)
     @answered_prayers = @community.prayers.prayer_answered.order(answered_at: :desc).limit(10).includes(:user)
-    @upcoming_events = @community.events.upcoming.includes(:user, rsvps: :user).limit(50).to_a
-    @past_events = (@tab == "events" ? @community.events.past.includes(:user, rsvps: :user).limit(10).to_a : [])
+    @upcoming_events = @community.events.upcoming.includes(:user, :slots, rsvps: :user).limit(50).to_a
+    @past_events = (@tab == "events" ? @community.events.past.includes(:user, :slots, rsvps: :user).limit(10).to_a : [])
     @memberships = @community.community_memberships.includes(user: { profile: { avatar_attachment: :blob } }).by_rank
     @members = @memberships.map(&:user)
     @joined_this_week = @community.community_memberships.where(created_at: 7.days.ago..).count
@@ -72,6 +81,87 @@ class CommunitiesController < ApplicationController
 
     membership.update!(role: role)
     redirect_to community_path(@community, tab: "members"), notice: "#{membership.user.username} is now #{membership.role_label.downcase == 'admin' ? 'an' : 'a'} #{membership.role_label.downcase}."
+  end
+
+  # A new member says hello: into #introductions when there is one, else General.
+  def intro
+    channel = @community.visible_channels(current_user).find { |c| c.name.casecmp?("introductions") && c.can_post?(@membership) }
+    breath = @community.breaths.build(user: current_user, channel: channel, body: params[:body].to_s.strip)
+    if breath.save
+      @membership.update_columns(introduced_at: Time.current)
+      redirect_to community_path(@community, channel: channel&.slug, anchor: "cw-post-#{breath.id}"), notice: "You've said hello."
+    else
+      redirect_to community_path(@community), alert: breath.errors.full_messages.to_sentence
+    end
+  end
+
+  # "Mark everything read" from the catch-up.
+  def read_all
+    now = Time.current.iso8601(3)
+    reads = ([ nil ] + @community.visible_channels(current_user).to_a).to_h { |channel| [ @membership.read_key(channel), now ] }
+    @membership.update_columns(last_read_at: @membership.last_read_at || Time.current, last_seen_at: Time.current, channel_reads: @membership.channel_reads.merge(reads))
+    redirect_to community_path(@community), notice: "All caught up."
+  end
+
+  # Leaders: the community's colour, its public page and when it meets.
+  def settings
+    attrs = %i[accent public_page meeting_times location].index_with { |key| nested_param(:community, key) }.compact
+    attrs = attrs.transform_values { |value| value.to_s.strip }
+    if @community.update(attrs)
+      redirect_to community_path(@community, tab: "about"), notice: "Saved."
+    else
+      redirect_to community_path(@community, tab: "about"), alert: @community.errors.full_messages.to_sentence
+    end
+  end
+
+  # Leaders: bring a WhatsApp group's history across from its exported file.
+  def import_chat
+    result = Community::WhatsappImport.new(@community, by: current_user).call(params[:file])
+    if result.error
+      redirect_to community_path(@community, tab: "about"), alert: result.error
+    else
+      redirect_to community_path(@community, channel: result.channel.slug),
+                  notice: "Brought across #{helpers.pluralize(result.count, 'message')} from #{helpers.pluralize(result.people, 'person')}."
+    end
+  end
+
+  # Leaders: start a group inside this community (a cell group, a team).
+  def create_group
+    return redirect_to(community_path(@community, tab: "groups"), alert: "A group can't have groups of its own.") if @community.group?
+    return redirect_to(community_path(@community, tab: "groups"), alert: "That is the most groups one community can have.") if @community.groups.count >= Community::GROUP_LIMIT
+
+    leader = @community.members.find_by(id: params[:leader_id]) || current_user
+    group = Community.new(name: params[:name].to_s.strip, description: params[:description].to_s.strip.presence, kind: :group,
+                          owner: leader, parent: @community, accent: @community.accent)
+    if group.save
+      group.community_memberships.create!(user: leader, role: :owner)
+      group.community_memberships.create!(user: current_user, role: :admin) unless leader == current_user
+      group.starter_kit.create_welcome_post!
+      redirect_to community_path(@community, tab: "groups"), notice: "“#{group.name}” is ready. Members of #{@community.name} can join it from here."
+    else
+      redirect_to community_path(@community, tab: "groups"), alert: group.errors.full_messages.to_sentence
+    end
+  end
+
+  # Any member of the community walks into one of its groups.
+  def join_group
+    group = @community.groups.find_by!(slug: params[:group_slug])
+    join_community!(group)
+    redirect_to community_path(group), notice: "You're in “#{group.name}”."
+  end
+
+  # Leaders answer someone who asked to join from the public page.
+  def accept_request
+    request = @community.join_requests.find(params[:request_id])
+    membership = @community.community_memberships.find_or_create_once_by!(user: request.user)
+    Notification.create(user: request.user, actor: current_user, notifiable: @community, notification_type: :community_join_accepted) if membership.previously_new_record?
+    request.destroy
+    redirect_to community_path(@community, tab: "members"), notice: "#{request.user.username} is in."
+  end
+
+  def decline_request
+    @community.join_requests.find(params[:request_id]).destroy
+    redirect_to community_path(@community, tab: "members"), notice: "Request declined."
   end
 
   # Owner: set or change the one-line description (first-week checklist).
@@ -199,6 +289,8 @@ class CommunitiesController < ApplicationController
   def load_unread
     @unread = @membership.unread_counts
     @read_before = @membership.read_before(@channel)
+    @catch_up = Community::CatchUp.new(@membership, unread: @unread)
+    @catch_up.items if @tab.in?(%w[catchup home]) || @catch_up.worth_it? # worked out before this visit reads anything
     preloading = request.headers["Sec-Purpose"].to_s.include?("prefetch") || request.headers["X-Sec-Purpose"].to_s.include?("prefetch")
     @membership.mark_read!(@channel) if @tab == "stream" && !@query && !@saved_only && !preloading
   end

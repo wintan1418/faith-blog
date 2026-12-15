@@ -1,0 +1,17 @@
+<%# Catch up: out of everything unread, the few things not to miss. %>
+<section class="cxe-catch" aria-label="Catch up" data-testid="catch-up">
+  <header class="cxe-catch-head">
+    <p class="cxe-big"><%= @catch_up.unread_total %></p>
+    <div>
+      <h2 class="cxe-h"><%= @catch_up.unread_total == 1 ? "message" : "messages" %> since you were last here</h2>
+      <p class="cxe-sub"><% if @catch_up.items.any? %>These are the <%= @catch_up.items.size == 1 ? "one that matters" : "#{@catch_up.items.size} that matter" %> most.<% elsif @catch_up.unread_total.positive? %>Nothing marked must-read, no mentions of you and no polls waiting. Read at your own pace.<% else %>You are all caught up.<% end %></p>
+    </div>
+  </header>
+  <%= render "communities/catchup_items", items: @catch_up.items if @catch_up.items.any? %>
+  <% if @catch_up.unread_total.positive? %>
+    <div class="cxe-catch-foot">
+      <%= link_to "Open the chat", community_path(@community), class: "cm-btn cm-btn-primary" %>
+      <%= button_to "Mark everything read", read_all_community_path(@community), form_class: "inline", class: "cm-btn cm-btn-soft", data: { testid: "read-all" } %>
+    </div>
+  <% end %>
+</section>

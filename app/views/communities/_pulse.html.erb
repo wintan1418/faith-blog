@@ -1,0 +1,103 @@
+<%# The leader's weekly pulse. Only the owner and admins see this. %>
+<% p = @pulse %>
+<% change = p.messages_this_week - p.messages_last_week %>
+<section class="cxe-pulse" aria-label="Weekly pulse" data-testid="pulse">
+  <p class="cxe-private"><%= render_icon("lock", classes: "h-3.5 w-3.5") %> Only the owner and admins see this page.</p>
+  <dl class="cxe-stats">
+    <div><dt><%= p.joined.size %></dt><dd>joined this week</dd></div>
+    <div><dt><%= p.active_count %><span>/<%= @community.members_count %></span></dt><dd>took part this week</dd></div>
+    <div><dt><%= p.messages_this_week %></dt><dd>messages<% unless change.zero? %> <span class="cxe-trend is-<%= change.positive? ? 'up' : 'down' %>"><%= change.positive? ? "+" : "−" %><%= change.abs %> on last week</span><% end %></dd></div>
+    <div><dt><%= p.quiet.size %></dt><dd>gone quiet</dd></div>
+  </dl>
+
+  <% unless p.needs_attention? %>
+    <p class="cm-empty">Nothing needs you this week. Nobody has gone quiet, every newcomer has said hello and every request has had a response.</p>
+  <% end %>
+
+  <% if p.pending_requests.any? %>
+    <article class="cxe-block">
+      <h2 class="cxe-h"><%= pluralize(p.pending_requests.size, "person") %> asking to join</h2>
+      <p class="cxe-sub">They found your public page. <%= link_to "Answer them in Members", community_path(@community, tab: "members") %>.</p>
+    </article>
+  <% end %>
+
+  <% if p.quiet.any? %>
+    <article class="cxe-block" data-testid="pulse-quiet">
+      <h2 class="cxe-h">Gone quiet</h2>
+      <p class="cxe-sub">Not here for three weeks or more. A short message from you may be all it takes.</p>
+      <ul class="cxe-people">
+        <% p.quiet.first(12).each do |membership| %>
+          <li>
+            <%= render "communities/avatar", user: membership.user %>
+            <span class="cxe-person"><strong><%= membership.user.display_name.presence || membership.user.username %></strong><span>last here <%= time_ago_in_words(membership.seen_at) %> ago</span></span>
+            <%= link_to "Message", user_path(membership.user.username), class: "cm-btn cm-btn-soft" %>
+          </li>
+        <% end %>
+      </ul>
+      <% if p.quiet.size > 12 %><p class="cxe-sub">and <%= pluralize(p.quiet.size - 12, "other") %>.</p><% end %>
+    </article>
+  <% end %>
+
+  <% if p.silent_newcomers.any? %>
+    <article class="cxe-block" data-testid="pulse-newcomers">
+      <h2 class="cxe-h">Joined, but has not said hello</h2>
+      <p class="cxe-sub">Welcome them by name in the chat so they are not left standing at the door.</p>
+      <ul class="cxe-people">
+        <% p.silent_newcomers.first(12).each do |membership| %>
+          <li>
+            <%= render "communities/avatar", user: membership.user %>
+            <span class="cxe-person"><strong><%= membership.user.display_name.presence || membership.user.username %></strong><span>joined <%= time_ago_in_words(membership.created_at) %> ago</span></span>
+          </li>
+        <% end %>
+      </ul>
+    </article>
+  <% end %>
+
+  <% if p.uncarried_prayers.any? %>
+    <article class="cxe-block" data-testid="pulse-prayers">
+      <h2 class="cxe-h">On the <%= @community.vocab[:list].downcase %> with no response</h2>
+      <p class="cxe-sub">Asked two days ago or more, and nobody has answered yet.</p>
+      <ul class="cxe-lines">
+        <% p.uncarried_prayers.each do |prayer| %>
+          <li><%= link_to community_path(@community, tab: "prayers") do %><strong><%= prayer.title %></strong><span><%= prayer.user.display_name.presence || prayer.user.username %> · <%= time_ago_in_words(prayer.created_at) %> ago</span><% end %></li>
+        <% end %>
+      </ul>
+    </article>
+  <% end %>
+
+  <% if p.must_reads.any? %>
+    <article class="cxe-block" data-testid="pulse-must-reads">
+      <h2 class="cxe-h">Your must-reads</h2>
+      <ul class="cxe-lines">
+        <% p.must_reads.each do |breath| %>
+          <% left = breath.not_seen_by.count %>
+          <li><%= link_to community_path(@community, channel: breath.channel&.slug, anchor: "cw-post-#{breath.id}") do %>
+            <strong><%= breath.body.to_s.squish.truncate(90).presence || "A picture or a file" %></strong>
+            <span><%= left.zero? ? "Everyone has seen it" : "#{pluralize(left, 'person')} still to see it" %></span>
+          <% end %></li>
+        <% end %>
+      </ul>
+    </article>
+  <% end %>
+
+  <% if p.open_asks.any? %>
+    <article class="cxe-block">
+      <h2 class="cxe-h">Asks still open after three days</h2>
+      <ul class="cxe-lines">
+        <% p.open_asks.each do |ask| %>
+          <li><%= link_to community_path(@community, tab: "asks") do %><strong><%= ask.title %></strong><span><%= ask.user.display_name.presence || ask.user.username %></span><% end %></li>
+        <% end %>
+      </ul>
+    </article>
+  <% end %>
+
+  <% if p.joined.any? %>
+    <article class="cxe-block">
+      <h2 class="cxe-h">New this week</h2>
+      <div class="cxe-faces">
+        <% p.joined.first(12).each do |membership| %><%= render "communities/avatar", user: membership.user %><% end %>
+        <span class="cxe-sub"><%= p.joined.first(3).map { |m| m.user.display_name.presence || m.user.username }.to_sentence %><%= " and #{pluralize(p.joined.size - 3, 'other')}" if p.joined.size > 3 %></span>
+      </div>
+    </article>
+  <% end %>
+</section>
