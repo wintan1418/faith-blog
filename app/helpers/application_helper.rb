@@ -1,6 +1,17 @@
 # frozen_string_literal: true
 
 module ApplicationHelper
+  # The author of an anonymous breath stays anonymous in its comments too.
+  # True when this comment was written by that hidden author and the viewer
+  # must see "Anonymous": everyone except the author themself and the one
+  # role allowed to unmask. Every view that prints a commenter's name, photo
+  # or @handle has to ask this first.
+  def comment_author_masked?(comment, post)
+    return false unless post&.anonymous? && comment.user_id == post.user_id
+
+    !(user_signed_in? && (current_user.id == comment.user_id || current_user.can_unmask_anonymous?))
+  end
+
   # A tag as a hashtag. Hashtags can't hold spaces, so "remote ai work" shows
   # as #RemoteAiWork; the link still searches for the tag as stored.
   def hashtag_label(tag)
