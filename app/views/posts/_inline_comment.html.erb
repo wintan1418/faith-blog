@@ -18,17 +18,30 @@
       data-controller="reply-toggle comment-edit">
     <%# Replies sit inside the breath's thread frame, so profile links open the
         whole page (_top), and the picture opens the profile too. %>
-    <%= link_to user_path(comment.user.username), class: "fc-inline-comment-avatar", data: { turbo_frame: "_top" },
-          aria: { label: "#{comment.user.username}'s profile" } do %>
-      <% if comment.user.profile&.avatar&.attached? %>
-        <%= image_tag avatar_src(comment.user.profile), class: "fc-avatar object-cover", alt: "", loading: "lazy", decoding: "async" %>
-      <% else %>
-        <span class="fc-avatar" style="<%= avatar_tint_style(comment.user.username) %>"><%= comment.user.username.first.upcase %></span>
+    <%# The hidden author of an anonymous breath is "Anonymous" here too: no
+        name, no photo, no link to their profile (comment_author_masked?). %>
+    <% masked = comment_author_masked?(comment, post) %>
+    <% if masked %>
+      <span class="fc-inline-comment-avatar" aria-label="Anonymous author">
+        <span class="fc-avatar" style="<%= avatar_tint_style("anon-#{post.id}") %>"><%= render_icon("users", classes: "h-4 w-4") %></span>
+      </span>
+    <% else %>
+      <%= link_to user_path(comment.user.username), class: "fc-inline-comment-avatar", data: { turbo_frame: "_top" },
+            aria: { label: "#{comment.user.username}'s profile" } do %>
+        <% if comment.user.profile&.avatar&.attached? %>
+          <%= image_tag avatar_src(comment.user.profile), class: "fc-avatar object-cover", alt: "", loading: "lazy", decoding: "async" %>
+        <% else %>
+          <span class="fc-avatar" style="<%= avatar_tint_style(comment.user.username) %>"><%= comment.user.username.first.upcase %></span>
+        <% end %>
       <% end %>
     <% end %>
     <div class="fc-inline-comment-body">
       <div class="fc-inline-comment-head">
-        <%= link_to comment.user.username, user_path(comment.user.username), class: "fc-breath-name", data: { turbo_frame: "_top" } %>
+        <% if masked %>
+          <span class="fc-breath-name" data-testid="anonymous-author">Anonymous</span>
+        <% else %>
+          <%= link_to comment.user.username, user_path(comment.user.username), class: "fc-breath-name", data: { turbo_frame: "_top" } %>
+        <% end %>
         <span class="fc-breath-time">· <%= time_ago_in_words(comment.created_at) %> ago</span>
         <% if comment.edited? %><span class="fc-breath-time">(edited)</span><% end %>
         <% if comment.held_for_review? %>
@@ -117,8 +130,8 @@
               <%= f.text_area :content,
                   class: "fc-inline-reply-input",
                   rows: 2,
-                  placeholder: "Reply to @#{comment.user.username}…",
-                  value: (prefill = comment.reply? && comment.user != current_user ? "@#{comment.user.username} " : ""),
+                  placeholder: (masked ? "Reply to Anonymous…" : "Reply to @#{comment.user.username}…"),
+                  value: (prefill = comment.reply? && comment.user != current_user && !masked ? "@#{comment.user.username} " : ""),
                   autocomplete: "off",
                   autocapitalize: "sentences",
                   spellcheck: true,
