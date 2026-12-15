@@ -83,8 +83,9 @@ module BotPages
 
   # How many posts a Page may make in a day (Lagos time). One, so the Pages
   # never bury what members post; the Briefing and the Sports Roundup have a
-  # morning and an evening edition.
-  DAILY_LIMITS = Hash.new(1).merge(briefing: 2, sports: 2).freeze
+  # morning and an evening edition. Tech Bro is not capped: his pathway stage,
+  # guides and job desk cards each keep their own slot.
+  DAILY_LIMITS = Hash.new(1).merge(briefing: 2, sports: 2, techbro: Float::INFINITY).freeze
 
   def room_today?(key, pg = page(key))
     return false unless pg

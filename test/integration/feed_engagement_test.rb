@@ -53,7 +53,7 @@ class FeedEngagementTest < ActionDispatch::IntegrationTest
     assert_select "[data-testid=unanswered-strip].is-first-reply", 0
   end
 
-  test "a Page posts once a day; the Briefing has two editions" do
+  test "a Page posts once a day; the Briefing has two editions; Tech Bro is not capped" do
     create_member("page_boss", role: :super_admin)
     assert BotPages.post!(:didyouknow, title: "One", html: "<div>1</div>", tags: "did you know")
     assert_nil BotPages.post!(:didyouknow, title: "Two", html: "<div>2</div>", tags: "did you know")
@@ -63,6 +63,7 @@ class FeedEngagementTest < ActionDispatch::IntegrationTest
     travel_to 1.day.from_now do
       assert BotPages.post!(:didyouknow, title: "Tomorrow", html: "<div>3</div>", tags: "did you know")
     end
+    3.times { |i| assert BotPages.post!(:techbro, title: "Tech Bro #{i}", html: "<div>t</div>", tags: "tech bro"), "Tech Bro is not capped" }
   end
 
   test "a post shows its date for the reader's own time zone, and tidy hashtags" do
