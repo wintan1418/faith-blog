@@ -1,0 +1,119 @@
+<% content_for(:title) { "Communities · A private home for your church, team or family · Brethreign" } %>
+<% content_for(:meta_description) { "Bring your church, team, campus group or family into one private space: channels, must-read announcements, events with sign-up lists, a shared prayer list and a weekly pulse for leaders. Free, and nobody sees your phone number." } %>
+<% content_for(:og_description) { "A private home for your church, team or family. Channels, must-reads, events and a weekly pulse for leaders. Free on the web, Android and iPhone." } %>
+<%# What Communities are, for someone deciding whether to move their group
+    here. Every picture is the real product. %>
+<% start_path = user_signed_in? ? communities_path : new_user_registration_path %>
+<% features = [
+     { title: "Catch up in a minute", text: "Away for three days? Instead of 200 messages you get the few that matter: what was marked must-read, where you were mentioned, the poll waiting for your vote.",
+       image: "catchup-phone", alt: "The Catch up screen listing the messages that matter", phone: true },
+     { title: "Announcements people actually see", text: "Mark a message must-read and it stays on top for each person until they tap Seen. You can see who has not.",
+       image: "chat-phone", alt: "A must-read announcement pinned above a channel on a phone", phone: true },
+     { title: "Events that organise themselves", text: "A shared calendar with reminders, a sign-up list so everyone knows who is bringing what, and check-in on the day.",
+       image: "events-phone", alt: "An event with a sign-up list on a phone", phone: true }
+   ] %>
+<% versus = [
+     [ "Your phone number", "Shown to everyone in the group", "Never shown. A name and a photo only" ],
+     [ "Important news", "Buried in an hour", "Stays on top until each person has seen it" ],
+     [ "Coming back after a few days", "Scroll through hundreds of messages", "The few that matter, picked out for you" ],
+     [ "Different topics", "One long stream", "Channels and threads" ],
+     [ "Events", "A message that scrolls away", "A calendar, reminders, sign-up lists and check-in" ],
+     [ "Who has gone quiet", "Nobody notices", "A weekly pulse for leaders" ],
+     [ "Your old messages", "Stay behind", "Bring your WhatsApp history with you" ]
+   ] %>
+<div class="ctr" data-testid="communities-tour">
+  <section class="ctr-hero" aria-labelledby="ctr-title">
+    <div class="ctr-wrap ctr-hero-inner">
+      <p class="ctr-eyebrow">Brethreign Communities</p>
+      <h1 id="ctr-title" class="ctr-display">Your people, <em>in one place.</em></h1>
+      <p class="ctr-lede">A private home for your church, your team, your campus group or your family. Everything a group chat does, without the things that make group chats tiring.</p>
+      <div class="ctr-cta">
+        <%= link_to start_path, class: "ctr-btn", data: { testid: "tour-start" } do %>Start a community free <%= render_icon("arrowright", classes: "h-4 w-4") %><% end %>
+        <a href="#ctr-compare" class="ctr-link">Why not just WhatsApp?</a>
+      </div>
+      <figure class="ctr-shot">
+        <img src="/communities-tour/chat.jpg" alt="A community on Brethreign: channels down the side, an announcements channel with a must-read message and a poll, and the next event beside it" width="1800" height="1106" fetchpriority="high">
+      </figure>
+    </div>
+  </section>
+
+  <section class="ctr-band" aria-labelledby="ctr-who-title">
+    <div class="ctr-wrap">
+      <h2 id="ctr-who-title" class="ctr-h">Made for any group that matters to you</h2>
+      <ul class="ctr-who">
+        <li><%= render_icon("church", classes: "h-6 w-6") %><strong>Churches</strong><span>Announcements, a prayer list, cell groups and the week between Sundays.</span></li>
+        <li><%= render_icon("briefcase", classes: "h-6 w-6") %><strong>Teams at work</strong><span>Channels, weekly check-ins and a board to ask for help.</span></li>
+        <li><%= render_icon("graduationcap", classes: "h-6 w-6") %><strong>Campus groups</strong><span>Events, sign-ups and one place for every year group.</span></li>
+        <li><%= render_icon("heart", classes: "h-6 w-6") %><strong>Families and friends</strong><span>Photos, plans and news, kept between you.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="ctr-features" aria-label="What it does">
+    <div class="ctr-wrap">
+      <% features.each_with_index do |feature, index| %>
+        <article class="ctr-feature<%= ' is-flip' if index.odd? %>">
+          <div class="ctr-feature-copy">
+            <p class="ctr-num"><%= format("%02d", index + 1) %></p>
+            <h2 class="ctr-h"><%= feature[:title] %></h2>
+            <p class="ctr-text"><%= feature[:text] %></p>
+          </div>
+          <figure class="ctr-phone"><img src="/communities-tour/<%= feature[:image] %>.jpg" alt="<%= feature[:alt] %>" width="780" height="1688" loading="lazy" decoding="async"></figure>
+        </article>
+      <% end %>
+    </div>
+  </section>
+
+  <section class="ctr-dark" aria-labelledby="ctr-leaders-title">
+    <div class="ctr-wrap ctr-leaders">
+      <div class="ctr-feature-copy">
+        <p class="ctr-eyebrow">For the person who leads</p>
+        <h2 id="ctr-leaders-title" class="ctr-h">Know who needs a word, before they drift.</h2>
+        <p class="ctr-text">Every week a private pulse shows you who joined, who has not been around for three weeks, which newcomers have not said hello and which requests nobody answered. Only you and your admins see it.</p>
+        <ul class="ctr-ticks">
+          <li>Owner, admin and moderator roles</li>
+          <li>Private channels for your leadership team</li>
+          <li>Groups inside your community, each with its own leader</li>
+          <li>A public page, if you want one, where people ask to join and you decide</li>
+        </ul>
+      </div>
+      <figure class="ctr-shot"><img src="/communities-tour/pulse.jpg" alt="The weekly pulse: how many joined, how many took part, and who has gone quiet" width="1800" height="1106" loading="lazy" decoding="async"></figure>
+    </div>
+  </section>
+
+  <section class="ctr-compare" id="ctr-compare" aria-labelledby="ctr-compare-title">
+    <div class="ctr-wrap">
+      <h2 id="ctr-compare-title" class="ctr-h">Why not just a WhatsApp group?</h2>
+      <p class="ctr-text">A group chat is fine for ten people. Past that, it starts to work against you.</p>
+      <div class="ctr-table-wrap">
+        <table class="ctr-table">
+          <thead><tr><th scope="col"><span class="sr-only">What</span></th><th scope="col">A group chat</th><th scope="col">A Brethreign community</th></tr></thead>
+          <tbody>
+            <% versus.each do |what, chat, here| %>
+              <tr><th scope="row"><%= what %></th><td><%= chat %></td><td><%= here %></td></tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="ctr-band" aria-labelledby="ctr-home-title">
+    <div class="ctr-wrap ctr-home">
+      <h2 id="ctr-home-title" class="ctr-h">In your colours, at a glance</h2>
+      <p class="ctr-text">Pick a colour for your community. Its Home shows what is not to be missed, what is coming up and where the conversation is.</p>
+      <figure class="ctr-shot"><img src="/communities-tour/home.jpg" alt="A community's Home, with its name, what is not to miss, upcoming events and channels" width="1800" height="1106" loading="lazy" decoding="async"></figure>
+    </div>
+  </section>
+
+  <section class="ctr-dark ctr-final" aria-labelledby="ctr-final-title">
+    <div class="ctr-wrap">
+      <h2 id="ctr-final-title" class="ctr-display">Bring them <em>home.</em></h2>
+      <p class="ctr-lede">Free to start. Takes a minute. Share one link and your people land straight inside.</p>
+      <div class="ctr-cta is-centre">
+        <%= link_to start_path, class: "ctr-btn" do %>Start a community free <%= render_icon("arrowright", classes: "h-4 w-4") %><% end %>
+      </div>
+      <p class="ctr-small">Built on Christian values, open to everyone. On the web, Android and iPhone.</p>
+    </div>
+  </section>
+</div>

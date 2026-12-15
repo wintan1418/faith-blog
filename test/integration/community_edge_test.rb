@@ -315,6 +315,23 @@ class CommunityEdgeTest < ActionDispatch::IntegrationTest
     assert_match "Carol service", response.body
   end
 
+  # ── The website ─────────────────────────────────────────────────────
+
+  test "visitors can read what communities are, and start one after joining" do
+    get for_communities_path
+    assert_response :success
+    assert_select "[data-testid=communities-tour] h1", text: /Your people/
+    assert_select "[data-testid=tour-start][href=?]", new_user_registration_path
+    assert_select ".ctr-table tbody tr", 7
+    assert_select ".ctr img[src^='/communities-tour/']", minimum: 5
+    css_select(".ctr img").each { |img| assert Rails.public_path.join(img["src"].delete_prefix("/")).exist?, "#{img['src']} is missing" }
+    assert_no_match(/no ads/i, response.body)
+
+    sign_in @member
+    get for_communities_path
+    assert_select "[data-testid=tour-start][href=?]", communities_path
+  end
+
   test "none of it is open to someone outside the community" do
     sign_in @outsider
     post must_read_community_breath_path(@community, @general)
