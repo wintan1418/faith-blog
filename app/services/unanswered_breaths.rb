@@ -47,6 +47,7 @@ class UnansweredBreaths
     now = Time.current
     Post.published.personal.where(comments_count: 0)
         .where(published_at: (now - WINDOW)..(now - Seeds::WAITING_FOR_REPLY))
+        .where.not(id: GratitudeEntry.post_ids) # a day's thanks is read on /grateful, not waiting on a reply
         .order(first_breath: :desc, published_at: :asc)
         .limit(CANDIDATES)
         .pluck(:id)

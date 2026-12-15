@@ -36,6 +36,7 @@ class FeedController < ApplicationController
       load_first_breath_card
       # "Be the first to reply" is members' breaths: not for a mix without People.
       load_unanswered_breaths if @feed_filter.empty? || @feed_filter.include?("people")
+      load_grateful_card
       load_welcome_team_invite
     end
     # Pinned breaths (admin-featured) lead the feed — a community noticeboard.
@@ -43,6 +44,9 @@ class FeedController < ApplicationController
     @pinned_posts = @category ? [] : feed_posts_scope.where(featured: true).recent.limit(2).to_a
 
     posts    = Post.published.where.not(id: @pinned_posts.map(&:id)).recent
+    # #31DaysOfGrateful breaths are gathered into one card (load_grateful_card)
+    # and read on /grateful, so a day's thanks doesn't push everything else down.
+    posts = posts.where.not(id: GratitudeEntry.post_ids)
     reshares = Reshare.order(created_at: :desc)
     if @feed_filter.any?
       # Their mix, or the chip they tapped: only posts in those categories,
@@ -85,6 +89,7 @@ class FeedController < ApplicationController
     since = [ param_time(:since), current_user.feed_seen_at ].compact.max
     if since
       scope = Post.published.where("posts.published_at > ?", since).where.not(user_id: current_user.id)
+                  .where.not(id: GratitudeEntry.post_ids) # gathered into one card, so not counted as new posts
                   .in_rooms_visible_to(current_user).without_blocked_authors(current_user.blocked_user_ids)
       @new_posts_count = scope.count
       author_ids = scope.named.personal.reorder(published_at: :desc).limit(30).pluck(:user_id).uniq.first(3)
@@ -494,6 +499,23 @@ class FeedController < ApplicationController
   end
 
   # "Be the first to reply": breaths that have waited a while with no answer.
+  # The day's #31DaysOfGrateful in one card: how many gave thanks today, the
+  # latest three, and whether the viewer still has today's to write. Their
+  # breaths are left out of the feed itself. Never lets the feed fail.
+  def load_grateful_card
+    return unless Gratitude.live?
+
+    today = GratitudeEntry.visible.where(year: Gratitude.year, day: Gratitude.day_today)
+                          .where.not(user_id: current_user.blocked_user_ids)
+    @grateful_count = today.distinct.count(:user_id)
+    @grateful_latest = today.newest.includes(user: { profile: { avatar_attachment: :blob } }).limit(3).to_a
+    @grateful_mine = GratitudeEntry.exists?(user: current_user, year: Gratitude.year, day: Gratitude.day_today)
+    @grateful_card = true
+  rescue StandardError => e
+    Rails.logger.warn("[feed] grateful card failed: #{e.class}: #{e.message}")
+    @grateful_card = false
+  end
+
   # A member who has never replied to anyone sees it first, as their way in.
   def load_unanswered_breaths
     @unanswered_breaths = UnansweredBreaths.for(current_user)

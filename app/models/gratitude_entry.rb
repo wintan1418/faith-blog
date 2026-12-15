@@ -16,6 +16,9 @@ class GratitudeEntry < ApplicationRecord
   # Entries whose breath is live (published and passed moderation).
   scope :visible, -> { joins(:post).merge(Post.published) }
   scope :newest, -> { order(created_at: :desc) }
+  # The ids of the breaths that carry a day of thanks: the main feed leaves
+  # these out and shows them together in one card (see FeedController).
+  def self.post_ids = where.not(post_id: nil).select(:post_id)
 
   def self.post!(user:, day:, body:, year: Gratitude.year)
     transaction do

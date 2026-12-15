@@ -74,6 +74,36 @@ class FeedEngagementTest < ActionDispatch::IntegrationTest
     assert_select "a.post-hashtag", text: "#faith"
   end
 
+  test "a day's thanks is gathered into one card and left out of the feed itself" do
+    travel_to Time.zone.local(2026, 12, 15, 12) do
+      entry = GratitudeEntry.post!(user: @author, day: 15, body: "a quiet morning")
+      ordinary = breath_by(@author, "An ordinary breath")
+      sign_in @me
+      get feed_path
+      assert_response :success
+      assert_select "##{dom_id(ordinary)}"
+      assert_select "##{dom_id(entry.post)}", 0
+      assert_select "[data-testid=grateful-card] h2", text: /1 person gave thanks today/
+      assert_select "[data-testid=grateful-card] .gft-text", text: /is grateful for a quiet morning/
+      assert_select "[data-testid=grateful-card] a[href='#{grateful_path(anchor: "today")}']", text: "Add yours"
+
+      GratitudeEntry.post!(user: @me, day: 15, body: "good friends")
+      get feed_path
+      assert_select "[data-testid=grateful-card] h2", text: /2 people gave thanks today/
+      assert_select "[data-testid=grateful-card] a", text: "Add yours", count: 0
+      assert_not_includes UnansweredBreaths.new(@me).candidate_ids, entry.post_id
+    end
+  end
+
+  test "outside December there is no gratitude card" do
+    travel_to Time.zone.local(2027, 1, 10, 12) do
+      breath_by(@author, "January breath")
+      sign_in @me
+      get feed_path
+      assert_select "[data-testid=grateful-card]", 0
+    end
+  end
+
   private
 
   def breath_by(user, text, at: Time.current)
