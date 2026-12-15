@@ -15,7 +15,8 @@ class FeedPagingTest < ActionDispatch::IntegrationTest
       Post.create!(user: @author, room: room, title: "Breath #{i}", content: "Body #{i}", status: :published,
                    moderation_status: :approved, published_at: (30 - i).hours.ago)
     end
-    # A repost of the oldest breath, made just now, should lead the feed.
+    # A repost of the oldest breath, made just now. Unanswered breaths are
+    # lifted (FeedMix::WAITING_LIFT), so the newest few come before it.
     @reshare = Reshare.create!(user: @reader, post: @posts.first)
     sign_in @reader
   end
@@ -24,8 +25,8 @@ class FeedPagingTest < ActionDispatch::IntegrationTest
     get feed_path
 
     titles = css_select(".fc-breath-title").map { |e| e.text.strip }
-    assert_equal "Breath 1", titles.first, "the fresh repost leads"
-    assert_equal "Breath 25", titles.second
+    assert_equal "Breath 25", titles.first, "the newest unanswered breath leads"
+    assert_includes titles.first(8), "Breath 1", "the fresh repost is still near the top"
   end
 
   test "page two continues where page one stopped" do

@@ -50,7 +50,8 @@ class BookClubTest < ActiveSupport::TestCase
     assert_includes first.content.body.to_html, "openstax.org/details/books/principles-of-management"
     assert_includes text, "CC BY 4.0"
 
-    second = BookClub.post_next!("principles-of-management")
+    assert_nil BookClub.post_next!("principles-of-management"), "one chapter a day"
+    second = travel_to(1.day.from_now) { BookClub.post_next!("principles-of-management") }
     assert_equal 2, second.series_position
     assert_equal first.series, second.series
     assert_not_includes second.content.to_plain_text, "Welcome to the Brethreign Book Club"

@@ -1,9 +1,15 @@
-<%# Feed: "Be the first to reply", breaths that have waited 2h+ with no answer (UnansweredBreaths). %>
-<section class="eng-wait" aria-labelledby="eng-wait-title">
+<%# Feed: "Be the first to reply", breaths that have waited 2h+ with no answer (UnansweredBreaths).
+    For a member who has never replied to anyone (first_reply) it sits at the top
+    of the feed and says so. %>
+<% first_reply = local_assigns[:first_reply] %>
+<section class="eng-wait<%= ' is-first-reply' if first_reply %>" aria-labelledby="eng-wait-title" data-testid="unanswered-strip">
   <div class="eng-wait-head">
-    <h2 class="eng-wait-title" id="eng-wait-title">Be the first to reply 💬</h2>
+    <h2 class="eng-wait-title" id="eng-wait-title"><%= first_reply ? "Say hello to someone 👋" : "Be the first to reply 💬" %></h2>
     <span class="eng-wait-sub">+<%= Seeds::RULES["first_reply"][:points] %> seeds</span>
   </div>
+  <% if first_reply %>
+    <p class="eng-wait-lede">Nobody has answered these yet. One kind line from you would make someone's day.</p>
+  <% end %>
   <div class="eng-wait-row">
     <% posts.each do |post| %>
       <% excerpt = (post.display_title || post.content&.to_plain_text).to_s.squish %>

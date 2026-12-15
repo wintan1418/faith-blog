@@ -1,0 +1,14 @@
+<%# Under a member's breath that nobody has answered yet: one line inviting the
+    first reply. It opens the same inline thread as the Comment button.
+    Never on the viewer's own breath, a Page's post, or an old one. %>
+<% if user_signed_in? && post.comments_count.zero? && !post.page_post? && post.user_id != current_user.id &&
+      (post.published_at || post.created_at) > UnansweredBreaths::WINDOW.ago %>
+  <button type="button" class="frp" data-testid="first-reply-prompt"
+          data-controller="thread-toggle"
+          data-thread-toggle-url-value="<%= inline_thread_post_path(post) %>"
+          data-thread-toggle-frame-value="<%= dom_id(post, :thread) %>"
+          data-action="click->thread-toggle#toggle">
+    <span class="frp-dot" aria-hidden="true"></span>
+    No replies yet. <strong>Be the first.</strong>
+  </button>
+<% end %>

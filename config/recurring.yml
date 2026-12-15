@@ -130,10 +130,12 @@ production:
     class: BotWriterJob
     args: [ "careers" ]
     schedule: every day at 1pm Africa/Lagos
+  # One Tech Bro post a day (BotPages::DAILY_LIMITS): a pathway stage on
+  # Sunday, and a guide or a job desk card on the other six evenings.
   tech_bro:
     class: BotWriterJob
     args: [ "techbro" ]
-    schedule: every day at 3pm Africa/Lagos
+    schedule: every sunday at 3pm Africa/Lagos
   # Tech Bro's remote AI work guides: one guide with its flyer, three evenings
   # a week, until every guide has gone out since they were last checked.
   remote_work_guides:

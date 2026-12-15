@@ -81,9 +81,24 @@ module BotPages
     end
   end
 
-  # A post on the page, written by its owner.
+  # How many posts a Page may make in a day (Lagos time). One, so the Pages
+  # never bury what members post; the Briefing and the Sports Roundup have a
+  # morning and an evening edition.
+  DAILY_LIMITS = Hash.new(1).merge(briefing: 2, sports: 2).freeze
+
+  def room_today?(key, pg = page(key))
+    return false unless pg
+
+    today = Time.current.in_time_zone("Africa/Lagos").all_day
+    Post.where(page: pg, created_at: today).where.not(status: :draft).count < DAILY_LIMITS[key.to_sym]
+  end
+
+  # A post on the page, written by its owner. Nothing is posted once the Page
+  # has had its say for the day (room_today?).
   def post!(key, title:, html:, tags:)
     pg = page(key) or return nil
+    return nil unless room_today?(key, pg)
+
     poster = pg.memberships.where(role: :owner, status: :active).first&.user || pg.created_by
     Post.create!(user: poster, page: pg, kind: :breath, status: :published, title: title, content: html, tag_list: tags)
   end
