@@ -66,11 +66,11 @@ class CommunityChatTest < ActionDispatch::IntegrationTest
     assert_select ".cm-post.is-new", 2
     get community_path(@community, channel: wins.slug)
     assert_select "[data-testid=unread-wins]", 0, "opening the channel read it"
-    assert_select "[data-testid=unread-all]", text: "1"
+    assert_select "[data-testid=unread-general]", text: "1"
 
     get community_path(@community)
     get community_path(@community)
-    assert_select "[data-testid=unread-all]", 0
+    assert_select "[data-testid=unread-general]", 0
   end
 
   test "a link the browser only preloads does not mark anything read" do
@@ -78,8 +78,8 @@ class CommunityChatTest < ActionDispatch::IntegrationTest
     get community_path(@community)
     @community.breaths.create!(user: @owner, body: "News")
     get community_path(@community), headers: { "Sec-Purpose" => "prefetch" }
-    get community_path(@community)
-    assert_select "[data-testid=unread-all]", text: "1"
+    get community_path(@community, tab: "members")
+    assert_select "[data-testid=unread-general]", text: "1"
   end
 
   # ── Editing, search, saved ──────────────────────────────────────────
@@ -107,7 +107,7 @@ class CommunityChatTest < ActionDispatch::IntegrationTest
     other.replies.create!(user: @member, body: "Is the choir singing after?")
     sign_in @member
     get community_path(@community, q: "choir")
-    assert_select "[data-testid=filter-note]", text: /2 posts/
+    assert_select "[data-testid=filter-note]", text: /2 messages/
     assert_select "#cw-post-#{target.id}"
     assert_select "#cw-post-#{other.id}"
     assert_select "#cw-post-#{@general.id}", 0
@@ -362,7 +362,7 @@ class CommunityChatTest < ActionDispatch::IntegrationTest
     assert_response :success
     get community_path(@community, tab: "events")
     assert_select "##{dom_id(event)} [data-testid=rsvp-maybe].is-on"
-    assert_select "[data-testid=tab-events]", text: /Events · 1/
+    assert_select "[data-testid=tab-events] .csl-num", text: "1"
 
     assert_difference -> { Notification.where(notification_type: :community_event_reminder).count }, 2 do
       CommunityEventReminderJob.perform_now
@@ -378,6 +378,43 @@ class CommunityChatTest < ActionDispatch::IntegrationTest
     sign_in @member
     post community_events_path(@community), params: { community_event: { title: "", starts_at: "" } }
     assert_equal 0, @community.events.count
+  end
+
+  # ── The workspace: channels down the side, message box at the bottom ─
+
+  test "a channel reads oldest first with the message box after the messages" do
+    later = @community.breaths.create!(user: @member, body: "Second thing said")
+    sign_in @member
+    get community_path(@community)
+    assert_select "[data-testid=community-shell] .csl-side [data-testid=channel-general].is-on"
+    assert_operator response.body.index("cw-post-#{@general.id}"), :<, response.body.index("cw-post-#{later.id}")
+    assert_operator response.body.index("cw-post-#{later.id}"), :<, response.body.index('id="cm-compose"')
+    assert_select ".csl-day", 1
+  end
+
+  test "sending from the message box adds the message without leaving the page" do
+    sign_in @member
+    assert_difference -> { @community.breaths.count }, 1 do
+      post community_breaths_path(@community), params: { live: 1, community_breath: { body: "Straight in" } }, as: :turbo_stream
+    end
+    assert_response :success
+    assert_select "turbo-stream[action=append][target=cw-posts] template .cm-post", text: /Straight in/
+
+    post community_breath_replies_path(@community, @general), params: { community_reply: { body: "And a reply" } }, as: :turbo_stream
+    assert_response :success
+    assert_select "turbo-stream[action=replace][target=?] template details.cth-thread[open]", "cw-post-#{@general.id}"
+  end
+
+  test "someone newly mentioned in an edit is alerted, once" do
+    breath = @community.breaths.create!(user: @owner, body: "Thanks @#{@member.username}")
+    before = alerts(@member, :community_mention)
+    assert_difference -> { alerts(@other, :community_mention) }, 1 do
+      breath.update!(body: "Thanks @#{@member.username} and @#{@other.username}", edited_at: Time.current)
+    end
+    assert_equal before, alerts(@member, :community_mention), "already alerted: not again"
+    assert_no_difference -> { alerts(@other, :community_mention) } do
+      breath.update!(body: "Thanks @#{@member.username} and @#{@other.username}!", edited_at: Time.current)
+    end
   end
 
   test "none of this is open to someone outside the community" do

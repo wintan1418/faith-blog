@@ -24,7 +24,8 @@ class CommunityStarterKitTest < ActionDispatch::IntegrationTest
 
     @community.breaths.create!(user: @friend, body: "Morning all")
     get community_path(@community)
-    assert_select ".cm-post:first-of-type.is-pinned .cm-pin-badge", text: /Pinned/
+    assert_select "#cw-post-#{welcome.id}.is-pinned .cm-pin-badge", text: /Pinned/
+    assert_select "[data-testid=pinned-strip] a[href=?]", "#cw-post-#{welcome.id}"
   end
 
   test "the welcome post doesn't notify anyone, and other kinds get the general wording" do
@@ -35,14 +36,14 @@ class CommunityStarterKitTest < ActionDispatch::IntegrationTest
   end
 
   test "the first-week checklist ticks itself off from what happened" do
-    get community_path(@community)
+    get community_path(@community, tab: "about")
     assert_select "[data-testid=community-checklist]", text: /0 of 4 done/
     assert_select "#cm-describe"
 
     patch describe_community_path(@community), params: { community: { description: "Our team's updates, plans and wins" } }
     @community.breaths.create!(user: @owner, body: "Sprint review moved to Thursday")
     @community.breaths.create!(user: @friend, body: "Thanks!")
-    get community_path(@community)
+    get community_path(@community, tab: "about")
     assert_select "[data-testid=community-checklist]", text: /3 of 4 done/
     assert_select ".cm-kit-step.is-done[data-step=describe]"
     assert_select ".cm-kit-step.is-done[data-step=post]"
@@ -51,18 +52,18 @@ class CommunityStarterKitTest < ActionDispatch::IntegrationTest
     assert_select "#cm-describe", count: 0
 
     4.times { |i| @community.community_memberships.create!(user: create_member("kit_extra_#{i}")) }
-    get community_path(@community)
+    get community_path(@community, tab: "about")
     assert_select "[data-testid=community-checklist]", count: 0, message: "all done: the card goes away"
   end
 
   test "the checklist is the owner's alone, and closing it keeps it closed" do
     sign_in @friend
-    get community_path(@community)
+    get community_path(@community, tab: "about")
     assert_select "[data-testid=community-checklist]", count: 0
 
     sign_in @owner
     post dismissals_path, params: { key: @community.starter_kit.checklist_key }
-    get community_path(@community)
+    get community_path(@community, tab: "about")
     assert_select "[data-testid=community-checklist]", count: 0
   end
 
@@ -74,7 +75,7 @@ class CommunityStarterKitTest < ActionDispatch::IntegrationTest
 
   test "the invite kit has three ready messages with the real invite link" do
     url = community_invite_url(code: @community.invite_code)
-    get community_path(@community)
+    get community_path(@community, tab: "about")
     assert_select "[data-testid=community-invite-kit] .cm-template-text", count: 3
     assert_select "[data-testid=community-invite-kit] .cm-template-text" do |areas|
       areas.each { |a| assert_includes a.text, url }

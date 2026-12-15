@@ -1,65 +1,73 @@
-<%# The stream: channels with unread counts, search, the editor and the
-    posts, which update live while the page is open. %>
-<% unread_all = @unread.values.sum %>
+<%# One channel, as a chat: its name and tools on top, its messages oldest
+    first in a list that scrolls on its own, and the message box at the
+    bottom. New messages arrive live. A search or the Saved view shows
+    matching messages from every channel instead, with no message box. %>
 <% filtered = @query || @saved_only %>
-<section class="cm-stream" aria-label="Stream">
-  <%= turbo_stream_from @community, :live %>
-  <nav class="cw-channels" aria-label="Channels">
-    <%= link_to community_path(@community), class: "cw-chan#{' is-on' unless @channel || filtered}" do %>All<% if unread_all.positive? %><span class="cch-count" data-testid="unread-all"><%= unread_all %></span><% end %><% end %>
-    <% @channels.each do |channel| %>
-      <% count = @unread[channel.id].to_i %>
-      <%= link_to community_path(@community, channel: channel.slug), class: "cw-chan#{' is-on' if @channel == channel && !filtered}#{' is-unread' if count.positive?}", data: { testid: "channel-#{channel.slug}" } do %>
-        <% if channel.private? %><%= render_icon("lock", classes: "h-3.5 w-3.5") %><% elsif channel.announcements? %><%= render_icon("megaphone", classes: "h-3.5 w-3.5") %><% else %>#<% end %>
-        <%= channel.name %><% if count.positive? %><span class="cch-count" data-testid="unread-<%= channel.slug %>"><%= count %></span><% end %>
-      <% end %>
-    <% end %>
-    <%= link_to community_path(@community, saved: 1), class: "cw-chan#{' is-on' if @saved_only}", data: { testid: "saved-posts" } do %><%= render_icon("bookmark", classes: "h-3.5 w-3.5") %> Saved<% end %>
-    <% if community_leader? && @channels.size < CommunityChannel::LIMIT %>
-      <details class="cw-chan-add">
-        <summary class="cw-chan">+ Channel</summary>
-        <%= form_with url: community_channels_path(@community), scope: :community_channel, class: "cch-chan-form" do |f| %>
-          <%= f.text_field :name, placeholder: "Channel name", maxlength: 30, required: true, class: "cm-input", "aria-label": "Channel name" %>
-          <label class="cch-check"><%= f.check_box :posting, {}, "leaders", "everyone" %><span><strong>Announcements only</strong> Only the owner, admins and moderators post. Everyone can reply.</span></label>
-          <label class="cch-check"><%= f.check_box :private, {}, "1", "0" %><span><strong>Private</strong> Only the people you add can see it.</span></label>
-          <%= f.submit "Add channel", class: "cm-btn cm-btn-primary" %>
-        <% end %>
-      </details>
-    <% end %>
-  </nav>
-
-  <%= form_with url: community_path(@community), method: :get, class: "cch-search", role: "search" do |f| %>
+<% last_day = nil %>
+<%= turbo_stream_from @community, :live %>
+<header class="csl-top">
+  <button type="button" class="csl-menu" aria-label="Channels and sections" data-action="community-shell#open"><span aria-hidden="true">☰</span></button>
+  <div class="csl-title">
+    <h1 class="csl-name" data-testid="channel-title">
+      <% if @saved_only %>Saved<% elsif @query && !@channel %>Search<% else %><%= @channel&.private? ? render_icon("lock", classes: "h-4 w-4") : "#" %> <%= @channel ? @channel.name.downcase : "general" %><% end %>
+    </h1>
+    <p class="csl-sub">
+      <% if @channel&.private? %>Private channel<% elsif @channel&.announcements? %>Announcements only<% else %><%= pluralize(@community.members_count, "member") %><% end %>
+    </p>
+  </div>
+  <%= form_with url: community_path(@community), method: :get, class: "cch-search csl-search", role: "search" do %>
     <%= hidden_field_tag :channel, @channel.slug if @channel %>
     <label class="sr-only" for="cch-q">Search this community</label>
     <%= render_icon("search", classes: "h-4 w-4") %>
-    <%= search_field_tag :q, @query, id: "cch-q", placeholder: (@channel ? "Search ##{@channel.name}" : "Search posts and replies"), maxlength: 80, class: "cch-search-input", data: { testid: "community-search" } %>
-    <%= submit_tag "Search", name: nil, class: "cm-btn cm-btn-soft" %>
+    <%= search_field_tag :q, @query, id: "cch-q", placeholder: (@channel ? "Search ##{@channel.name.downcase}" : "Search"), maxlength: 80, class: "cch-search-input", data: { testid: "community-search" } %>
   <% end %>
+  <%= render "communities/channel_bar" if @channel && !filtered %>
+</header>
 
-  <% if @channel && !filtered %>
-    <%= render "communities/channel_bar" %>
-  <% end %>
+<% if filtered %>
+  <p class="cch-results csl-strip" data-testid="filter-note">
+    <% if @query %><strong><%= pluralize(@breaths.size, "message") %></strong> matching “<%= @query %>”<%= " in ##{@channel.name.downcase}" if @channel %><% else %><strong><%= pluralize(@breaths.size, "saved message") %></strong><% end %>
+    <%= link_to "Clear", community_path(@community, channel: @channel&.slug), class: "cch-clear" %>
+  </p>
+<% elsif @pinned.present? %>
+  <details class="csl-pins csl-strip" data-testid="pinned-strip">
+    <summary class="csl-pins-toggle"><%= render_icon("pin", classes: "h-3.5 w-3.5") %> <%= pluralize(@pinned.size, "pinned message") %></summary>
+    <ul class="csl-pins-list">
+      <% @pinned.each do |breath| %>
+        <li><a href="#cw-post-<%= breath.id %>" class="csl-pin"><strong><%= breath.user.display_name.presence || breath.user.username %></strong> <%= breath.body.to_s.squish.truncate(90).presence || "A picture or file" %></a></li>
+      <% end %>
+    </ul>
+  </details>
+<% end %>
 
-  <% if filtered %>
-    <p class="cch-results" data-testid="filter-note">
-      <% if @query %><strong><%= pluralize(@breaths.size, "post") %></strong> matching “<%= @query %>”<%= " in ##{@channel.name}" if @channel %><% else %><strong><%= pluralize(@breaths.size, "saved post") %></strong><% end %>
-      <%= link_to "Clear", community_path(@community, channel: @channel&.slug), class: "cch-clear" %>
+<div class="csl-body" data-controller="community-live" data-community-live-url-value="<%= community_breaths_path(@community) %>"
+     data-community-live-channel-value="<%= @channel&.slug %>" data-community-live-general-value="<%= @channel.nil? %>" data-community-live-insert-value="<%= !filtered %>">
+  <div class="csl-scroll" data-community-live-target="scroll" data-action="scroll->community-live#scrolled">
+    <p class="cm-empty csl-empty" data-community-live-target="empty" <%= "hidden" if @breaths.any? %>>
+      <% if @query %>Nothing matches “<%= @query %>”.<% elsif @saved_only %>Nothing saved yet. Tap the bookmark on a message to keep it here.<% else %>This is the start of #<%= @channel ? @channel.name.downcase : "general" %>. Say something.<% end %>
     </p>
-  <% elsif @channel && !@channel.can_post?(community_membership) %>
-    <p class="cch-note" data-testid="announce-note"><%= render_icon("megaphone", classes: "h-4 w-4") %> Only the owner, admins and moderators post in #<%= @channel.name %>. You can reply and react.</p>
-  <% else %>
-    <%= render "communities/composer" %>
-  <% end %>
-
-  <div class="cch-live" data-controller="community-live" data-community-live-url-value="<%= community_breaths_path(@community) %>"
-       data-community-live-channel-value="<%= @channel&.slug %>" data-community-live-insert-value="<%= !filtered %>">
-    <button type="button" class="cch-pill" hidden data-community-live-target="pill" data-action="community-live#showNew">New posts ↑</button>
-    <div class="cm-posts" data-community-live-target="list">
+    <div class="cm-posts csl-list" id="cw-posts" data-community-live-target="list">
       <% @breaths.each do |breath| %>
+        <% day = breath.created_at.to_date %>
+        <% if day != last_day %>
+          <% last_day = day %>
+          <div class="csl-day" role="separator"><span><%= local_time_tag(breath.created_at, "day", breath.created_at.strftime("%-d %B")) %></span></div>
+        <% end %>
         <%= render "communities/post", breath: breath %>
       <% end %>
     </div>
-    <p class="cm-empty" data-community-live-target="empty" <%= "hidden" if @breaths.any? %>>
-      <% if @query %>Nothing matches “<%= @query %>”.<% elsif @saved_only %>Nothing saved yet. Tap the bookmark on a post to keep it here.<% elsif @channel %>Nothing in #<%= @channel.name %> yet. Be the first to post.<% else %>It's quiet in here. Be the first to post.<% end %>
-    </p>
   </div>
-</section>
+  <button type="button" class="cch-pill csl-pill" hidden data-community-live-target="pill" data-action="community-live#showNew">New messages ↓</button>
+</div>
+
+<% unless filtered %>
+  <div class="csl-dock" data-controller="community-typing" data-community-typing-community-value="<%= @community.slug %>"
+       data-community-typing-channel-value="<%= @channel&.slug %>" data-community-typing-me-value="<%= current_user.id %>">
+    <p class="csl-typing" data-community-typing-target="line" aria-live="polite"></p>
+    <% if @channel && !@channel.can_post?(community_membership) %>
+      <p class="cch-note" data-testid="announce-note"><%= render_icon("megaphone", classes: "h-4 w-4") %> Only the owner, admins and moderators post in #<%= @channel.name.downcase %>. You can reply and react.</p>
+    <% else %>
+      <%= render "communities/composer" %>
+    <% end %>
+  </div>
+<% end %>

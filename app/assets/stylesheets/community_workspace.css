@@ -1,0 +1,645 @@
+/* The community workspace (communities/show, _sidebar, _stream, _post,
+   _composer, _channel_bar). A community is laid out like a team chat app:
+   a dark side menu with the channels, the open channel in the middle as a
+   flat list of messages that scrolls on its own, and the message box fixed
+   at the bottom. On phones the side menu slides in. The height comes from
+   community_shell_controller, which measures the room between the site's
+   top and bottom bars and sets --csl-h. Prefix: csl-. */
+
+/* ── The frame ──────────────────────────────────────────────────────── */
+.csl {
+  position: relative;
+  display: grid;
+  grid-template-columns: 264px minmax(0, 1fr);
+  height: calc(var(--csl-h, 76vh) - 12px);
+  max-width: 1240px;
+  margin: 12px auto 0;
+  border: 1px solid var(--fc-line);
+  border-radius: 20px;
+  background: var(--fc-surface);
+  overflow: hidden;
+}
+
+.csl-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: var(--fc-surface);
+}
+
+.csl-veil {
+  display: none;
+}
+
+/* ── The side menu ──────────────────────────────────────────────────── */
+.csl-side {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-height: 0;
+  padding: 14px 10px;
+  background: #0b2a1e;
+  color: #f5f1e6;
+  overflow-y: auto;
+}
+
+.csl-side-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 2px 6px 14px;
+  border-bottom: 1px solid rgba(245, 241, 230, 0.12);
+}
+
+.csl-side-tile {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: #3cdb9d;
+  color: #07120d;
+}
+
+.csl-side-what {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.csl-side-name {
+  overflow: hidden;
+  color: #fffdf7;
+  font-size: 15px;
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.csl-side-meta {
+  color: rgba(245, 241, 230, 0.66);
+  font-size: 12px;
+}
+
+.csl-side-close {
+  display: none;
+}
+
+.csl-nav {
+  display: grid;
+  gap: 2px;
+}
+
+/* The site colours headings with !important; on the dark menu this one is
+   a quiet cream. */
+html body .csl-side .csl-nav-title {
+  margin: 0;
+  padding: 0 8px 4px;
+  color: rgba(245, 241, 230, 0.6) !important;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* The site colours links with !important; on the dark menu they are cream. */
+html body .csl-side .csl-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  padding: 0 8px;
+  border-radius: 8px;
+  color: rgba(245, 241, 230, 0.82) !important;
+  font-size: 14.5px;
+  font-weight: 600;
+  text-decoration: none;
+  list-style: none;
+  cursor: pointer;
+}
+
+.csl-link::-webkit-details-marker {
+  display: none;
+}
+
+html body .csl-side .csl-link:hover {
+  background: rgba(245, 241, 230, 0.08);
+}
+
+html body .csl-side .csl-link.is-unread {
+  color: #fffdf7 !important;
+  font-weight: 800;
+}
+
+html body .csl-side .csl-link.is-on {
+  background: #3cdb9d;
+  color: #07120d !important;
+  font-weight: 800;
+}
+
+.csl-mark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 18px;
+  opacity: 0.85;
+}
+
+.csl-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.csl-num {
+  font-size: 12px;
+  opacity: 0.7;
+}
+
+.csl-add .cch-chan-form {
+  margin: 6px 0 4px;
+}
+
+html body .csl-side .csl-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: auto;
+  padding: 8px;
+  color: rgba(245, 241, 230, 0.7) !important;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+/* ── The top of a channel ───────────────────────────────────────────── */
+.csl-top {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 58px;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--fc-line);
+}
+
+.csl-menu {
+  display: none;
+}
+
+.csl-title {
+  flex: 1;
+  min-width: 0;
+}
+
+.csl-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  overflow: hidden;
+  color: var(--fc-ink);
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.csl-sub {
+  margin: 0;
+  color: var(--fc-muted);
+  font-size: 12.5px;
+}
+
+.csl-search {
+  flex: 0 1 260px;
+  min-width: 0;
+  padding: 0 4px 0 12px;
+}
+
+.csl-details-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--fc-line);
+  border-radius: 12px;
+  color: var(--fc-ink);
+  font-size: 13px;
+  font-weight: 700;
+  list-style: none;
+  cursor: pointer;
+}
+
+.csl-details-toggle::-webkit-details-marker {
+  display: none;
+}
+
+.csl-details-panel {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 6px);
+  right: 12px;
+  display: grid;
+  gap: 12px;
+  width: min(400px, calc(100% - 24px));
+  max-height: calc(var(--csl-h, 76vh) - 110px);
+  padding: 16px;
+  border: 1px solid var(--fc-line);
+  border-radius: 16px;
+  background: var(--fc-surface);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.22);
+  overflow-y: auto;
+}
+
+.csl-details-panel .cch-chan-form {
+  margin-top: 0;
+}
+
+/* A strip under the top: search results, or the pinned messages. */
+.csl-strip {
+  margin: 0;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--fc-line);
+  border-radius: 0;
+}
+
+.csl-pins-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--fc-accent);
+  font-size: 13px;
+  font-weight: 700;
+  list-style: none;
+  cursor: pointer;
+}
+
+.csl-pins-toggle::-webkit-details-marker {
+  display: none;
+}
+
+.csl-pins-list {
+  display: grid;
+  gap: 4px;
+  margin: 8px 0 2px;
+  padding: 0;
+  list-style: none;
+}
+
+.csl-pin {
+  display: block;
+  overflow: hidden;
+  font-size: 13.5px;
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ── The messages ───────────────────────────────────────────────────── */
+.csl-body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.csl-scroll {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 8px 0 10px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* A short channel sits at the bottom, by the message box. */
+.csl-list.cm-posts {
+  display: block;
+  margin-top: auto;
+}
+
+.csl-empty {
+  margin: auto 16px 12px;
+}
+
+.csl-day {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 14px 16px 6px;
+  color: var(--fc-muted);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.csl-day::before,
+.csl-day::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--fc-line);
+}
+
+.csl-day span {
+  padding: 3px 12px;
+  border: 1px solid var(--fc-line);
+  border-radius: 999px;
+  background: var(--fc-surface);
+}
+
+.csl-msg {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px;
+  padding: 8px 16px;
+  scroll-margin-top: 12px;
+}
+
+.csl-msg:hover,
+.csl-msg:target {
+  background: color-mix(in srgb, var(--fc-ink) 4%, transparent);
+}
+
+.csl-msg.is-pinned {
+  background: color-mix(in srgb, #d4af59 9%, transparent);
+}
+
+.csl-msg.is-new {
+  box-shadow: inset 3px 0 0 #d4af59;
+}
+
+.csl-msg-main {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.csl-msg-head {
+  flex-wrap: wrap;
+  align-items: baseline;
+  row-gap: 0;
+}
+
+.csl-msg-head strong {
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.csl-when {
+  color: var(--fc-muted);
+  font-size: 12px;
+}
+
+.csl-msg .cm-post-text {
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.csl-msg .cm-post-text p {
+  margin: 0 0 4px;
+}
+
+/* Inside a message the thread and reactions are quiet: no rule above the
+   thread, a smaller "Reply" line. */
+.csl-msg .cth-reactions {
+  margin-top: 0;
+}
+
+.csl-msg .cth-thread {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.csl-msg .cth-thread-toggle {
+  font-size: 13px;
+}
+
+/* A message's tools float at its top right corner. */
+.csl-msg-tools {
+  position: absolute;
+  top: 2px;
+  right: 12px;
+  display: flex;
+  border-radius: 10px;
+}
+
+.csl-msg-tools .cm-x.is-on {
+  color: #b8902f;
+}
+
+/* With a mouse the tools appear on the message you point at; a saved or
+   pinned mark always shows. On touch screens they are always there. */
+@media (hover: hover) {
+  .csl-msg-tools {
+    border: 1px solid var(--fc-line);
+    background: var(--fc-surface);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.1);
+    opacity: 0;
+    transition: opacity 0.12s;
+  }
+
+  .csl-msg:hover .csl-msg-tools,
+  .csl-msg:focus-within .csl-msg-tools,
+  .csl-msg-tools:has(.is-on) {
+    opacity: 1;
+  }
+}
+
+/* Where the tools are always showing, the name leaves room for them. */
+@media (hover: none) {
+  .csl-msg-head {
+    padding-right: 100px;
+  }
+}
+
+.csl-pill {
+  position: absolute;
+  top: auto;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+/* ── The message box ────────────────────────────────────────────────── */
+.csl-dock {
+  padding: 0 16px 12px;
+  background: var(--fc-surface);
+}
+
+.csl-typing {
+  min-height: 18px;
+  margin: 0 0 2px;
+  color: var(--fc-muted);
+  font-size: 12px;
+  font-style: italic;
+}
+
+.csl-composer {
+  display: grid;
+  gap: 6px;
+  padding: 8px 10px;
+  border: 1.5px solid var(--fc-line-strong);
+  border-radius: 14px;
+  background: var(--fc-bg);
+}
+
+.csl-composer:focus-within {
+  border-color: var(--fc-accent);
+}
+
+/* The site frames every textarea with !important rules; inside the
+   message box the words sit bare, so this answers in kind. */
+html body form.csl-composer textarea.cw-editor-text {
+  min-height: 26px;
+  max-height: 38vh;
+  padding: 4px 2px;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+.csl-tool-text {
+  width: auto;
+  padding: 0 9px;
+  font-size: 12.5px;
+  font-weight: 800;
+}
+
+.csl-composer .cw-editor-bar {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.csl-composer .cpl-make-options {
+  margin: 0;
+}
+
+.csl-composer .cw-post.csl-send {
+  min-height: 36px;
+  margin-left: 8px;
+  padding: 0 14px;
+  border-radius: 10px;
+}
+
+/* The @ and # lists open upwards here: the box is at the foot of the screen. */
+.csl-dock .cth-suggest {
+  top: auto;
+  bottom: calc(100% + 4px);
+}
+
+.csl-mic.is-recording {
+  background: #b3122e;
+  color: #fff;
+  animation: csl-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes csl-pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+/* On the web the site's bottom bar has a round button that rises above it
+   in the middle; the message box keeps clear of it. (The apps have their
+   own bar, outside the page.) */
+@media (max-width: 1023px) {
+  body:not(.hotwire-native) .csl-dock {
+    padding-bottom: 30px;
+  }
+}
+
+/* ── Other sections (prayer list, events, members, about) ───────────── */
+.csl-page {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* ── Phones and small tablets: the side menu slides in ──────────────── */
+@media (max-width: 900px) {
+  .csl {
+    grid-template-columns: minmax(0, 1fr);
+    height: var(--csl-h, 76vh);
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .csl-side {
+    position: absolute;
+    z-index: 40;
+    inset: 0 auto 0 0;
+    width: min(300px, 86%);
+    transform: translateX(-102%);
+    transition: transform 0.2s ease;
+  }
+
+  .csl.is-menu-open .csl-side {
+    transform: none;
+  }
+
+  .csl.is-menu-open .csl-veil {
+    position: absolute;
+    z-index: 35;
+    inset: 0;
+    display: block;
+    border: 0;
+    background: rgba(7, 18, 13, 0.5);
+  }
+
+  html body .csl-side .csl-link {
+    min-height: 44px;
+    font-size: 15.5px;
+  }
+
+  .csl-menu,
+  .csl-side-close {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 40px;
+    height: 40px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: inherit;
+    font-size: 20px;
+    cursor: pointer;
+  }
+
+  .csl-top {
+    padding: 6px 10px;
+  }
+
+  .csl-search {
+    flex-basis: 120px;
+  }
+
+  .csl-details-toggle span,
+  .csl-send-word,
+  .csl-composer .csl-wide-only {
+    display: none;
+  }
+
+  .csl-msg {
+    padding: 8px 12px;
+  }
+
+  .csl-dock {
+    padding: 0 10px 8px;
+  }
+
+  .csl-day {
+    margin-inline: 12px;
+  }
+}

@@ -43,6 +43,7 @@
 @import "./community_chat.css";
 @import "./community_polls.css";
 @import "./community_events.css";
+@import "./community_workspace.css";
 
 /* ── Layers ────────────────────────────────────────────────────────────
    The site's styles grew as a series of passes, each refining the ones

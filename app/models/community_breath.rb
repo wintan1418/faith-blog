@@ -13,7 +13,9 @@ class CommunityBreath < ApplicationRecord
 
   MAX_FILES = 3
   MAX_FILE_SIZE = 20.megabytes
-  AUDIO_TYPES = %w[audio/mpeg audio/mp4 audio/x-m4a audio/aac audio/ogg audio/wav audio/x-wav audio/webm].freeze
+  # video/webm is how a voice note recorded in the browser is identified
+  # (WebM is one container for both); it is played as sound.
+  AUDIO_TYPES = %w[audio/mpeg audio/mp4 audio/x-m4a audio/aac audio/ogg audio/wav audio/x-wav audio/webm video/webm].freeze
   # Documents people pass around a church or an office, and voice notes.
   FILE_TYPES = (%w[
     application/pdf text/plain text/csv
@@ -57,6 +59,7 @@ class CommunityBreath < ApplicationRecord
   after_create_commit :notify_community, unless: :welcome?
   after_create_commit -> { community.announce_change(id, "post") }
   after_update_commit -> { community.announce_change(id, "edit") }
+  after_update_commit :notify_new_mentions
   after_destroy_commit -> { community.announce_change(id, "remove") }
 
   private

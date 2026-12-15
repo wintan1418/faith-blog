@@ -1,8 +1,8 @@
-/* Community chat (communities/_stream, _post, _thread, _channel_bar,
-   _members, _files, _save_button). The parts that make a community behave
-   like a team chat beyond threads and reactions: unread counts and "New"
-   marks, editing, search, saved posts, files, channel settings, roles and
-   alert settings. Prefix: cch-. */
+/* Community chat (communities/_post, _thread, _channel_bar, _members,
+   _files, _save_button). Parts of the community chat that are not layout:
+   unread counts and "New" marks, editing, search, saved messages, files,
+   channel forms, roles and alert settings. The layout itself is
+   community_workspace.css. Prefix: cch-. */
 
 /* ── Unread ─────────────────────────────────────────────────────────── */
 .cch-count {
@@ -22,11 +22,6 @@
   white-space: nowrap;
 }
 
-.cw-chan.is-unread {
-  border-color: #d4af59;
-  font-weight: 800;
-}
-
 .cch-new {
   padding: 2px 7px;
   border-radius: 6px;
@@ -38,22 +33,10 @@
   text-transform: uppercase;
 }
 
-.cm-post.is-new {
-  border-color: #d4af59;
-  box-shadow: inset 3px 0 0 #d4af59;
-}
-
-.cch-live {
-  display: grid;
-  gap: 10px;
-}
-
-/* "New posts" appears when something arrives while you are reading below. */
+/* "New messages" appears when something arrives while you are reading
+   further up; the workspace places it (community_workspace.css). */
 .cch-pill {
-  position: sticky;
-  top: 76px;
   z-index: 15;
-  justify-self: center;
   min-height: 36px;
   padding: 0 16px;
   border: 0;
@@ -67,11 +50,7 @@
   cursor: pointer;
 }
 
-/* ── Channel list extras ────────────────────────────────────────────── */
-.cw-chan {
-  gap: 5px;
-}
-
+/* ── Channel forms (add one, or its settings) ───────────────────────── */
 .cch-chan-form {
   display: grid;
   gap: 10px;
@@ -119,7 +98,7 @@
 
 /* The site frames every input with !important rules; this one sits bare
    inside its own frame, so it has to answer in kind (and outrank them). */
-html body .cch-search .cch-search-input {
+html body form.cch-search input.cch-search-input {
   flex: 1;
   min-width: 0;
   min-height: 40px;
@@ -157,14 +136,6 @@ html body .cch-search .cch-search-input {
 }
 
 /* ── The open channel ───────────────────────────────────────────────── */
-.cch-chanbar-top {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-
 .cch-chanbar-what {
   display: grid;
   gap: 2px;
@@ -178,19 +149,6 @@ html body .cch-search .cch-search-input {
   gap: 6px;
   font-size: 16px;
   color: var(--fc-ink);
-}
-
-.cch-settings summary {
-  list-style: none;
-  cursor: pointer;
-}
-
-.cch-settings summary::-webkit-details-marker {
-  display: none;
-}
-
-.cch-settings .cch-chan-form {
-  margin-bottom: 10px;
 }
 
 .cch-people {
@@ -209,29 +167,7 @@ html body .cch-search .cch-search-input {
   padding: 0 6px;
 }
 
-/* ── A post's heading: who and when, stacked, so names are not cut ──── */
-.cch-who {
-  display: grid;
-  gap: 1px;
-  min-width: 0;
-}
-
-.cch-who strong {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  overflow-wrap: anywhere;
-}
-
-/* ── A post's own tools ─────────────────────────────────────────────── */
-.cch-post-tools {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  margin-left: auto;
-}
-
+/* ── A message's own tools ──────────────────────────────────────────── */
 /* Same shape as the remove button beside it; gold once saved. */
 html body .cch-save {
   display: grid;
@@ -280,7 +216,7 @@ html body .cch-save.is-on svg {
 }
 
 /* While a post or reply is being edited, the editor stands in for its text. */
-.cm-post:has(> .cch-edit[open]) > .cm-post-text,
+.csl-msg-main:has(> .cch-edit[open]) > .cm-post-text,
 .cth-reply-main:has(> .cch-edit[open]) > .cth-reply-text {
   display: none;
 }
@@ -345,6 +281,7 @@ html body .cch-save.is-on svg {
 }
 
 .cch-file.is-audio .cch-file-name {
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -455,9 +392,5 @@ html body .cch-save.is-on svg {
   .cch-member-tools {
     flex-basis: 100%;
     margin-left: 42px;
-  }
-
-  .cch-pill {
-    top: 68px;
   }
 }

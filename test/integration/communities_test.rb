@@ -25,7 +25,7 @@ class CommunitiesTest < ActionDispatch::IntegrationTest
     assert community.kind_workplace?
     assert community.invite_code.present?
 
-    get community_path(community)
+    get community_path(community, tab: "about")
     assert_select ".cm-head .cm-badge", text: "Workplace"
     assert_select "input.cm-invite-link[value=?]", community_invite_url(code: community.invite_code)
     assert_select "a.cm-btn-whatsapp[href^='https://api.whatsapp.com/send?text=']"

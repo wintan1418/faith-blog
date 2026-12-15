@@ -389,6 +389,12 @@ application.register("community-live", CommunityLiveController)
 import EventTimeController from "./event_time_controller"
 application.register("event-time", EventTimeController)
 
+import CommunityShellController from "./community_shell_controller"
+application.register("community-shell", CommunityShellController)
+
+import CommunityTypingController from "./community_typing_controller"
+application.register("community-typing", CommunityTypingController)
+
 import FutureController from "./future_controller"
 application.register("future", FutureController)
 

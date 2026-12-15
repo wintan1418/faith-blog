@@ -11,10 +11,12 @@ class CommunityBreathsController < ApplicationController
 
   # One post, drawn for the person asking. The live stream fetches this when
   # it hears a post changed. 204 when the post is not part of what they are
-  # looking at (another channel); 404 when it is gone or not theirs to see.
+  # looking at (another channel, or a channel while they read General); 404
+  # when it is gone or not theirs to see.
   def show
     load_stream_context
     return head :no_content if @channel && @breath.channel_id != @channel.id
+    return head :no_content if params[:general].present? && @breath.channel_id
 
     @breath = with_post_parts(visible_breaths).find(@breath.id)
     @membership.mark_read!(@channel) if params[:seen].present? && @membership.last_read_at
@@ -32,7 +34,14 @@ class CommunityBreathsController < ApplicationController
     attach(breath.files, :files)
     build_poll(breath)
     if breath.save
-      redirect_to community_path(@community, channel: channel&.slug), notice: "Posted."
+      # From the message box: straight into the open channel, no reload.
+      if params[:live].present? && request.headers["Accept"].to_s.include?("turbo-stream")
+        load_stream_context
+        @channel = channel
+        render turbo_stream: turbo_stream.append("cw-posts", partial: "communities/post", locals: { breath: with_post_parts(@community.breaths).find(breath.id) })
+      else
+        redirect_to community_path(@community, channel: channel&.slug), notice: "Posted."
+      end
     else
       redirect_to community_path(@community, channel: channel&.slug), alert: breath.errors.full_messages.to_sentence
     end
