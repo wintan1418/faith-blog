@@ -3,9 +3,10 @@ import { restoreTypingScroll } from "../caret_in_view"
 
 // The community post editor: formatting buttons that wrap the selection, a box
 // that grows with the text, a live character count, Ctrl/Cmd + Enter to post,
-// and a draft kept on this device until the post is sent.
+// pictures (up to four, named under the box once chosen), and a draft kept on
+// this device until the post is sent.
 export default class extends Controller {
-  static targets = ["input", "count", "submit"]
+  static targets = ["input", "count", "submit", "files", "picked"]
   static values = { key: String }
 
   connect() {
@@ -26,14 +27,36 @@ export default class extends Controller {
       this.countTarget.textContent = el.value.length > el.maxLength * 0.8 ? left + " left" : ""
       this.countTarget.classList.toggle("is-low", left < 100)
     }
-    if (this.hasSubmitTarget) this.submitTarget.disabled = el.value.trim().length === 0
+    if (this.hasSubmitTarget) this.submitTarget.disabled = el.value.trim().length === 0 && !this.hasPictures
     this.write(el.value)
   }
 
+  get hasPictures() { return this.hasFilesTarget && this.filesTarget.files.length > 0 }
+
+  // Pictures were chosen: keep the first four, and say what will be posted.
+  picked() {
+    const input = this.filesTarget
+    if (input.files.length > 4) {
+      const kept = new DataTransfer()
+      Array.from(input.files).slice(0, 4).forEach((file) => kept.items.add(file))
+      input.files = kept.files
+      this.note = "Only the first 4 pictures were kept."
+    } else {
+      this.note = ""
+    }
+    if (this.hasPickedTarget) {
+      const names = Array.from(input.files).map((file) => file.name)
+      this.pickedTarget.hidden = names.length === 0
+      this.pickedTarget.textContent = names.length ? `${names.length} picture${names.length === 1 ? "" : "s"}: ${names.join(", ")}. ${this.note}`.trim() : ""
+    }
+    this.changed()
+  }
+
   keys(event) {
+    if (event.defaultPrevented) return // the @ and # picker took this key
     if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
       event.preventDefault()
-      if (this.inputTarget.value.trim()) this.element.requestSubmit()
+      if (this.inputTarget.value.trim() || this.hasPictures) this.element.requestSubmit()
     }
   }
 

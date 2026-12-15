@@ -6,7 +6,9 @@ class CommunityBreathsController < ApplicationController
 
   def create
     channel = @community.channels.find_by(slug: nested_param(:community_breath, :channel).to_s)
-    breath = @community.breaths.build(user: current_user, body: nested_param(:community_breath, :body), channel: channel)
+    breath = @community.breaths.build(user: current_user, body: nested_param(:community_breath, :body).to_s, channel: channel)
+    pictures = Array(nested_param(:community_breath, :images)).select { |file| file.respond_to?(:content_type) }
+    breath.images.attach(pictures) if pictures.any?
     if breath.save
       redirect_to community_path(@community, channel: channel&.slug), notice: "Posted."
     else

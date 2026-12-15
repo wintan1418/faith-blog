@@ -21,7 +21,7 @@
   <% if @breaths.any? %>
     <div class="cm-posts">
       <% @breaths.each do |breath| %>
-        <article class="cm-card cm-post<%= ' is-pinned' if breath.pinned? %>">
+        <article class="cm-card cm-post<%= ' is-pinned' if breath.pinned? %>" id="cw-post-<%= breath.id %>">
           <% if breath.pinned? %><p class="cm-pin-badge"><%= render_icon("pin", classes: "h-3.5 w-3.5") %> Pinned</p><% end %>
           <header class="cm-post-head">
             <%= render "communities/avatar", user: breath.user %>
@@ -40,7 +40,16 @@
             <% end %>
           </header>
           <% if breath.channel && !@channel %><p class="cw-tagline"><%= link_to "# #{breath.channel.name}", community_path(@community, channel: breath.channel.slug), class: "cw-tag" %></p><% end %>
-          <div class="cm-post-text cw-text"><%= community_text(breath.body) %></div>
+          <% if breath.body.present? %><div class="cm-post-text cw-text"><%= community_text(breath.body) %></div><% end %>
+          <% if breath.images.attached? %>
+            <div class="cth-photos is-<%= [ breath.images.size, 4 ].min %>" data-controller="lightbox" data-testid="post-photos">
+              <% breath.images.first(4).each do |image| %>
+                <%= image_tag photo_src(image), class: "cth-photo", alt: "Picture from #{breath.user.display_name.presence || breath.user.username}", loading: "lazy", decoding: "async" %>
+              <% end %>
+            </div>
+          <% end %>
+          <%= render "communities/reactions", community: @community, target: breath %>
+          <%= render "communities/thread", breath: breath, owner: owner %>
         </article>
       <% end %>
     </div>

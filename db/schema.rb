@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_13_130000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_15_183834) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -526,6 +526,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_130000) do
     t.datetime "pinned_at"
     t.boolean "welcome", default: false, null: false
     t.bigint "channel_id"
+    t.integer "replies_count", default: 0, null: false
     t.index ["channel_id"], name: "index_community_breaths_on_channel_id"
     t.index ["community_id", "created_at"], name: "index_community_breaths_on_community_id_and_created_at"
     t.index ["community_id"], name: "index_community_breaths_on_community_id"
@@ -602,6 +603,28 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_130000) do
     t.index ["community_id", "status"], name: "index_community_prayers_on_community_id_and_status"
     t.index ["community_id"], name: "index_community_prayers_on_community_id"
     t.index ["user_id"], name: "index_community_prayers_on_user_id"
+  end
+
+  create_table "community_reactions", force: :cascade do |t|
+    t.string "reactable_type", null: false
+    t.bigint "reactable_id", null: false
+    t.bigint "user_id", null: false
+    t.string "emoji", limit: 16, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["reactable_type", "reactable_id", "user_id", "emoji"], name: "index_community_reactions_once_each", unique: true
+    t.index ["reactable_type", "reactable_id"], name: "index_community_reactions_on_reactable"
+    t.index ["user_id"], name: "index_community_reactions_on_user_id"
+  end
+
+  create_table "community_replies", force: :cascade do |t|
+    t.bigint "community_breath_id", null: false
+    t.bigint "user_id", null: false
+    t.text "body", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["community_breath_id"], name: "index_community_replies_on_community_breath_id"
+    t.index ["user_id"], name: "index_community_replies_on_user_id"
   end
 
   create_table "connection_requests", force: :cascade do |t|
@@ -1951,6 +1974,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_130000) do
   add_foreign_key "community_prayer_amens", "users"
   add_foreign_key "community_prayers", "communities"
   add_foreign_key "community_prayers", "users"
+  add_foreign_key "community_reactions", "users"
+  add_foreign_key "community_replies", "community_breaths"
+  add_foreign_key "community_replies", "users"
   add_foreign_key "connection_requests", "users", column: "receiver_id"
   add_foreign_key "connection_requests", "users", column: "sender_id"
   add_foreign_key "contact_shares", "users", column: "owner_id", on_delete: :cascade

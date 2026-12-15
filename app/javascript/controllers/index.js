@@ -377,6 +377,12 @@ application.register("invite-share", InviteShareController)
 import FlyerShareController from "./flyer_share_controller"
 application.register("flyer-share", FlyerShareController)
 
+import CommunityMentionController from "./community_mention_controller"
+application.register("community-mention", CommunityMentionController)
+
+import ThreadOpenController from "./thread_open_controller"
+application.register("thread-open", ThreadOpenController)
+
 import FutureController from "./future_controller"
 application.register("future", FutureController)
 

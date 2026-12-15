@@ -50,7 +50,9 @@ class Notification < ApplicationRecord
     status_reaction:        44,
     christmas_countdown:    45,
     page_claimed:           46,
-    page_welcomed:          47
+    page_welcomed:          47,
+    community_reply:        48, # a reply in a community thread you are part of
+    community_mention:      49  # you were @mentioned in a community post or reply
   }
 
   # Associations
@@ -70,6 +72,7 @@ class Notification < ApplicationRecord
     connection_accepted post_reshared direct_message breath_from_followee everyone_mention prayer_joined
     prayer_answered thread_new_voice community_breath community_prayer community_prayer_answered birthday skill_endorsed
     series_new_part page_invite page_mentioned contact_shared community_joined first_breath status_reaction
+    community_reply community_mention
   ].freeze
 
   before_create :conceal_anonymous_author
@@ -122,7 +125,8 @@ class Notification < ApplicationRecord
     feedback_request: "chat", contact_shared: "mail", live_event: "megaphone",
     community_joined: "userplus", we_missed_you: "sparkles", friday_night_live: "trophy",
     first_breath: "sparkles", status_reaction: "heart", christmas_countdown: "gift",
-    page_claimed: "badgecheck", page_welcomed: "sparkles"
+    page_claimed: "badgecheck", page_welcomed: "sparkles",
+    community_reply: "comment", community_mention: "megaphone"
   }.freeze
 
   def web_icon
@@ -207,6 +211,10 @@ class Notification < ApplicationRecord
       v[:notify_done, actor: notifiable.try(:user)&.display_name || "Someone", community: community_name_suffix] + e.(v[:notify_done_emoji])
     when :community_joined
       "#{actor&.display_name || 'Someone'} joined #{community_name_suffix}#{e.(" 👋")}"
+    when :community_reply
+      "#{actor&.display_name || 'Someone'} replied in a thread in #{community_name_suffix}"
+    when :community_mention
+      "#{actor&.display_name || 'Someone'} mentioned you in #{community_name_suffix}"
     when :first_breath
       "#{actor&.display_name || 'Someone'} just posted for the first time. Say welcome#{e.(" 👋")}"
     when :status_reaction
@@ -297,6 +305,11 @@ class Notification < ApplicationRecord
     when :community_breath, :community_prayer, :community_prayer_answered, :community_joined
       community = notifiable.try(:community)
       community ? Rails.application.routes.url_helpers.community_path(community) : Rails.application.routes.url_helpers.communities_path
+    when :community_reply, :community_mention
+      # Straight to the post the thread hangs from.
+      community = notifiable.try(:community)
+      post = notifiable.is_a?(CommunityReply) ? notifiable.breath : notifiable
+      community ? Rails.application.routes.url_helpers.community_path(community, anchor: "cw-post-#{post.id}") : Rails.application.routes.url_helpers.communities_path
     when :birthday
       Rails.application.routes.url_helpers.user_path(actor.username)
     when :contact_shared

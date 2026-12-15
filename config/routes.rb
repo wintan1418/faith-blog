@@ -130,6 +130,11 @@ Rails.application.routes.draw do
       member do
         post :pin
         delete :pin, action: :unpin
+        post :react, to: "community_reactions#toggle", defaults: { on: "breath" }
+      end
+      # The thread under a post.
+      resources :replies, controller: "community_replies", only: [ :create, :destroy ] do
+        post :react, on: :member, to: "community_reactions#toggle", defaults: { on: "reply" }
       end
     end
     resources :invites, controller: "community_invites", only: :create
