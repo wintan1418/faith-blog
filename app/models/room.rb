@@ -21,6 +21,11 @@ class Room < ApplicationRecord
   # Scopes
   scope :public_rooms, -> { where(is_public: true) }
   scope :ordered, -> { order(position: :asc) }
+  # Rooms whose breaths still appear in the main feed when rooms otherwise
+  # stay in their rooms: prayer rooms (so the family can pray) and Toons (a
+  # weekly series for everyone, which nobody would find behind a door).
+  FEED_SLUGS = %w[toons].freeze
+  scope :shown_in_feed, -> { prayers.or(where(slug: FEED_SLUGS)) }
 
   # Private rooms (is_public = false) are for their members and staff only.
   def accessible_by?(user)

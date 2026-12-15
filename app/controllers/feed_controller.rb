@@ -54,11 +54,12 @@ class FeedController < ApplicationController
     # Breaths made inside a room are read in that room: the main feed leaves
     # them out unless the member switched them on. A tapped chip still shows
     # its rooms (Faith brings the prayer room), since that is a deliberate look.
-    # Prayer requests are the exception: they stay, so the family can pray.
+    # Prayer requests and Toons are the exceptions (Room.shown_in_feed): they
+    # stay, so the family can pray and nobody misses an episode.
     if self.class.rooms_stay_in_rooms && !@category && !current_user.rooms_in_feed?
-      prayer_rooms = Room.prayers.select(:id)
-      posts = posts.where(room_id: nil).or(posts.where(room_id: prayer_rooms))
-      @rooms_today = Post.published.where.not(room_id: nil).where.not(room_id: prayer_rooms)
+      feed_rooms = Room.shown_in_feed.select(:id)
+      posts = posts.where(room_id: nil).or(posts.where(room_id: feed_rooms))
+      @rooms_today = Post.published.where.not(room_id: nil).where.not(room_id: feed_rooms)
                          .in_rooms_visible_to(current_user).where(published_at: 24.hours.ago..).count
     end
     # Posts newer than the last visit come first and get a small "New" dot.

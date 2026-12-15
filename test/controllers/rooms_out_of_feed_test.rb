@@ -3,7 +3,7 @@
 require "test_helper"
 
 # Breaths made inside a room are read in that room, not on the main feed,
-# unless the member switches them on. Prayer requests always stay.
+# unless the member switches them on. Prayer requests and Toons always stay.
 class RoomsOutOfFeedTest < ActionDispatch::IntegrationTest
   setup do
     FeedController.rooms_stay_in_rooms = true
@@ -16,6 +16,8 @@ class RoomsOutOfFeedTest < ActionDispatch::IntegrationTest
     @open_post = breath("An open breath", room: nil)
     @room_post = breath("A lounge breath", room: lounge)
     @prayer_post = breath("Please pray for me", room: prayers)
+    toons = Room.create!(name: "Toons", description: "x", room_type: :general, is_public: true)
+    @toon_post = breath("Acts 2.0 · Episode 2", room: toons)
     sign_in @reader
   end
 
@@ -29,6 +31,7 @@ class RoomsOutOfFeedTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "#post_#{@open_post.id}"
     assert_select "#post_#{@prayer_post.id}"
+    assert_select "#post_#{@toon_post.id}", true, "Toons episodes are for everyone, so they stay in the feed"
     assert_select "#post_#{@room_post.id}", false
     assert_select "a[data-testid=rooms-row][href=?]", rooms_path, text: /1 new breath/
     # Phones show the same count as a pill inside the Today card.
