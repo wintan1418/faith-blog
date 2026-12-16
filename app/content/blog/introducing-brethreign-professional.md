@@ -5,7 +5,7 @@ category: Professional
 order: 1
 cover: [profile-pro, pf-tab]
 cover_title: "Introducing Brethreign Professional"
-featured: true
+featured: false
 ---
 
 Brethreign has always been a place to share what God is doing in your life. From this month it is also a place to show the work you do with that life. This post explains why we built a professional side, what you can use today, and how to set yours up in three steps.
