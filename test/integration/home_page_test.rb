@@ -14,10 +14,10 @@ class HomePageTest < ActionDispatch::IntegrationTest
     assert_select "meta[name=description][content*='Built on Christian values, open to everyone']"
     assert_select ".hp[data-guest-gate-allow]"
     assert_select "h1.hp-display", /Find room to/
-    assert_select ".hp-chapter", 6
+    assert_select ".hp-chapter", 4
     assert_select "[data-testid=landing-communities][href=?]", for_communities_path
-    assert_select ".hp-badges a[href=?]", AppDownloadsController::PLAY
-    assert_select ".hp-badges a[href=?]", AppDownloadsController::APP_STORE
+    assert_select ".hp-badges a[href=?]", app_download_path(to: "android", ref: "landing-final")
+    assert_select ".hp-badges a[href=?]", app_download_path(to: "ios", ref: "landing-final")
     assert_select "a.hp-btn[href=?]", new_user_registration_path, minimum: 2
     assert_select ".lp", 0
     assert_no_match(/style="/, css_select(".hp-chapter, .hp-hero, .hp-final").to_s, "no inline styles")
@@ -63,10 +63,31 @@ class HomePageTest < ActionDispatch::IntegrationTest
     assert_no_match(/The family so far/, response.body)
   end
 
+  test "every way in sits in the hero: Join, the app store for this phone, and a QR code for computers" do
+    get root_path, headers: { "User-Agent" => "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Safari/604.1" }
+    assert_select "[data-testid=landing-hero-ways-in] a.hp-btn[href=?]", new_user_registration_path
+    assert_select ".hp-badges-hero a[data-testid=get-app-ios][href=?]", app_download_path(to: "ios", ref: "landing-hero")
+    assert_select ".hp-badges-hero a[data-testid=get-app-play]", 0, "an iPhone sees only its own store"
+    assert_select "[data-testid=landing-qr] svg"
+    events = css_select(".hp [data-landing-join-event-param]").map { |el| el["data-landing-join-event-param"] }
+    assert_includes events, "hero_google"
+    assert_includes events, "hero_app"
+  end
+
+  test "Continue with Google is in the hero when Google sign-in is set up" do
+    saved = ENV.values_at("GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET")
+    ENV["GOOGLE_CLIENT_ID"] = "id"
+    ENV["GOOGLE_CLIENT_SECRET"] = "secret"
+    get root_path
+    assert_select "[data-testid=landing-hero-ways-in] .hp-google .google-auth-button", text: /Continue with Google/
+  ensure
+    ENV["GOOGLE_CLIENT_ID"], ENV["GOOGLE_CLIENT_SECRET"] = saved
+  end
+
   test "every chapter shows a real screenshot that exists" do
     get root_path
     sources = css_select(".hp-phone img").map { |img| img["src"] }
-    assert_equal 7, sources.size
+    assert_equal 5, sources.size
     sources.each { |src| assert Rails.root.join("public", src.delete_prefix("/")).exist?, "#{src} is missing" }
   end
 

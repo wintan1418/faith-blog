@@ -45,6 +45,14 @@ module ApplicationHelper
     !user_signed_in? && !hotwire_native_app?
   end
 
+  # Pages people share (a breath, a profile, a Page, a series) keep a join
+  # bar at the bottom for signed-out visitors on phones.
+  GUEST_JOIN_BAR_PAGES = %w[posts#show users#show org_pages#show series#show].freeze
+
+  def guest_join_bar?
+    guest_gate? && GUEST_JOIN_BAR_PAGES.include?("#{controller_name}##{action_name}")
+  end
+
   def page_title(title = nil)
     base_title = "Brethreign"
     title.present? ? "#{title} - #{base_title}" : base_title

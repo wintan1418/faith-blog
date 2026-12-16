@@ -85,6 +85,41 @@ html a.guest-gate-btn.guest-gate-btn-outline { background: transparent; }
 html .guest-gate-btn-outline:hover { background: var(--fc-accent-soft); }
 html .guest-gate-btn:focus-visible, html .guest-gate-close:focus-visible { outline: 3px solid var(--fc-accent-glow); outline-offset: 2px; box-shadow: none; }
 
+/* Continue with Google, between Create account and Sign in. The partial
+   brings a divider line for the auth pages; here it steps aside. */
+.guest-gate-google .auth-divider { display: none; }
+.guest-gate-google form { width: 100%; margin: 0; }
+.guest-gate-google .google-auth-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  border: 1.5px solid var(--fc-line-strong);
+  border-radius: 999px;
+  background: var(--fc-surface);
+  color: var(--fc-ink);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.guest-gate-google .google-auth-button:hover { background: var(--fc-accent-soft); }
+
+/* "Or get the app", a quiet line under the buttons. */
+html a.guest-gate-app {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 1rem;
+  color: var(--fc-muted);
+  font-size: 0.92rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 /* End of the public feed. */
 .guest-more {
   margin-top: 1rem;

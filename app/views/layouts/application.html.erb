@@ -237,6 +237,7 @@
       <div hidden data-controller="impressions" data-impressions-url-value="<%= impressions_path %>"></div>
       <%= render "shared/reactors_modal" %>
       <%= render "shared/guest_gate" if guest_gate? %>
+      <%= render "shared/guest_join_bar" if guest_join_bar? %>
 
       <% if user_signed_in? %>
         <%# Not on pages that are a composer themselves (new / edit breath): two

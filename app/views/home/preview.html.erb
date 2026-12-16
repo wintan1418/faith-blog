@@ -12,7 +12,7 @@
 <% stories = @landing_testimonials || [] %>
 <% chapters = [
      { key: "breaths", tone: "light", title: "Say what's on your heart.",
-       text: "Short posts we call breaths: a win, a worry, a question, a word that helped. Real people answer, and they keep it kind. No outrage algorithm.",
+       text: "Short posts we call breaths: a win, a worry, a question, a word that helped. Real people answer in Rooms for marriage, work, money and the hard questions, and they keep it kind.",
        image: "breath", alt: "A breath on Brethreign, open with its conversation" },
      { key: "prayer", tone: "dark", title: "Nobody prays alone.",
        text: "Ask for prayer and people stand with you. When the answer comes, it goes on the Wall of Answered Prayers for all to see.",
@@ -21,16 +21,10 @@
      { key: "word", tone: "light", title: "The Word, right alongside.",
        text: "A chapter a day, an open Bible one tap away, and every verse someone mentions opens where you are.",
        image: "scripture", alt: "Psalm 23 open in Brethreign" },
-     { key: "rooms", tone: "dark", title: "A room for every season.",
-       text: "Marriage, parenting, work, singleness, the hard questions. Join a Room, or gather your own people in a private community.",
-       image: "rooms", alt: "Rooms on Brethreign" },
-     { key: "communities", tone: "light", title: "Bring your whole group.",
+     { key: "communities", tone: "dark", title: "Bring your whole group.",
        text: "A private home for your church, your team or your family: channels, announcements nobody misses, events with sign-up lists. Nobody sees your phone number.",
        image: "communities", alt: "A community on Brethreign with a must-read announcement above its messages",
-       link: [ "See how communities work", for_communities_path ] },
-     { key: "inbox", tone: "dark", title: "Conversations that stay between you.",
-       text: "Message the people you're connected with. Voice notes, photos and a verse when words run out.",
-       image: "inbox", alt: "The Brethreign inbox" }
+       link: [ "See how communities work", for_communities_path ] }
    ] %>
 
 <div class="hp" data-guest-gate-allow data-controller="home-preview landing-join" data-home-preview-tone-value="dark"
@@ -56,10 +50,24 @@
           <p class="hp-eyebrow hp-rise">Built on Christian values, open to everyone</p>
           <h1 id="hp-title" class="hp-display hp-rise">Find room to <em>breathe.</em></h1>
           <p class="hp-lede hp-rise">Everyday conversation about relationships, work and purpose, with people who keep it kind.</p>
-          <div class="hp-cta hp-rise">
+          <%# Every way in, above the fold: email, Google (the most-tapped way in),
+              and the app (a phone sees its own store; a computer gets a QR code). %>
+          <div class="hp-cta hp-cta-hero hp-rise" data-testid="landing-hero-ways-in">
             <%= link_to new_user_registration_path, class: "hp-btn", data: { action: "landing-join#track", landing_join_event_param: "hero_join" } do %>Join free <%= render_icon("arrowright", classes: "hp-btn-arrow") %><% end %>
-            <%= link_to "Look around first", root_path(browse: 1), class: "hp-link", data: { action: "landing-join#track", landing_join_event_param: "hero_browse" } %>
+            <div class="hp-google" data-action="click->landing-join#track" data-landing-join-event-param="hero_google">
+              <%= render "devise/shared/google_sign_in", divider: nil %>
+            </div>
           </div>
+          <div class="hp-app hp-rise">
+            <div class="hp-app-stores" data-action="click->landing-join#track" data-landing-join-event-param="hero_app">
+              <%= render "shared/store_badges", css: "hp-badges hp-badges-hero", ref: "landing-hero", own_store_only: true %>
+            </div>
+            <div class="hp-qr" data-testid="landing-qr">
+              <span class="hp-qr-code"><%= download_qr_svg("landing-qr") %></span>
+              <span class="hp-qr-text"><strong>Get the app</strong> Scan with your phone's camera</span>
+            </div>
+          </div>
+          <p class="hp-browse hp-rise"><%= link_to "Look around first", root_path(browse: 1), class: "hp-link", data: { action: "landing-join#track", landing_join_event_param: "hero_browse" } %></p>
         </div>
         <figure class="hp-phone hp-phone-hero hp-rise" data-home-preview-target="drift">
           <img src="/home-preview/feed.jpg" alt="The Brethreign feed on a phone" width="780" height="1688" fetchpriority="high">
@@ -113,7 +121,8 @@
         <div class="hp-cta hp-cta-centre hp-rise">
           <%= link_to new_user_registration_path, class: "hp-btn", data: { action: "landing-join#track", landing_join_event_param: "prompt_join" } do %>Join free <%= render_icon("arrowright", classes: "hp-btn-arrow") %><% end %>
         </div>
-        <div class="hp-stores hp-rise" data-action="click->landing-join#track" data-landing-join-event-param="hero_app"><%= render "shared/store_badges", css: "hp-badges" %></div>
+        <div class="hp-google hp-google-final hp-rise" data-action="click->landing-join#track" data-landing-join-event-param="prompt_google"><%= render "devise/shared/google_sign_in", divider: nil %></div>
+        <div class="hp-stores hp-rise" data-action="click->landing-join#track" data-landing-join-event-param="prompt_app"><%= render "shared/store_badges", css: "hp-badges", ref: "landing-final", own_store_only: true %></div>
       <p class="hp-next hp-rise" data-testid="landing-future">
         Calls, reels, podcasts, live rooms and a job board are on the way.
         <%= link_to "See where we're going", future_path, class: "hp-link" %>
