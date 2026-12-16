@@ -197,3 +197,12 @@
     --csl-rest-room: 62px; /* Send is an icon on phones */
   }
 }
+
+/* ── Only draw what's on screen ─────────────────────────────────────── */
+/* The browser skips laying out and painting messages far from view until
+   they scroll near, then remembers their real height (auto) so the list
+   doesn't jump. Opening a long channel on a phone was mostly this work. */
+.csl-list > .csl-msg {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 132px;
+}

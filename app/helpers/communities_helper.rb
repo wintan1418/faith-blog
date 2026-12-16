@@ -67,4 +67,16 @@ module CommunitiesHelper
       [ [ c.slug.downcase, c ], [ c.name.downcase.delete(" "), c ] ]
     }.to_h
   end
+
+  # A tool button on a community message (save, pin, must-read, remove).
+  # Rather than a form of its own on every message (each with its own
+  # security token), it points at one shared form that
+  # community_actions_controller.js fills in and sends. Hundreds of forms on a
+  # long channel made phones stutter.
+  def community_act_button(url, method: :post, stream: false, confirm: nil, **options, &block)
+    data = (options.delete(:data) || {}).merge(action: "community-actions#act", url: url, method: method.to_s)
+    data[:stream] = "1" if stream
+    data[:confirm] = confirm if confirm
+    button_tag(type: "button", data: data, **options, &block)
+  end
 end

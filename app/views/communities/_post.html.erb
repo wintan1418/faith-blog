@@ -60,17 +60,17 @@
   <div class="csl-msg-tools">
     <%= render "communities/save_button", breath: breath %>
     <% if community_staff? && !breath.imported? %>
-      <%= button_to must_read_community_breath_path(@community, breath, channel: @channel&.slug), method: (breath.must_read? ? :delete : :post), form_class: "inline", class: "cm-x#{' is-on' if breath.must_read?}",
+      <%= community_act_button must_read_community_breath_path(@community, breath, channel: @channel&.slug), method: (breath.must_read? ? :delete : :post), class: "cm-x#{' is-on' if breath.must_read?}",
             aria: { label: (breath.must_read? ? "No longer a must-read" : "Mark must-read") }, title: (breath.must_read? ? "No longer a must-read" : "Mark must-read: stays on top for each person until they tap Seen"),
             data: { testid: "must-read-toggle" } do %><%= render_icon("megaphone", classes: "h-4 w-4") %><% end %>
     <% end %>
     <% if community_staff? %>
-      <%= button_to pin_community_breath_path(@community, breath, channel: @channel&.slug), method: (breath.pinned? ? :delete : :post), form_class: "inline", class: "cm-x#{' is-on' if breath.pinned?}",
+      <%= community_act_button pin_community_breath_path(@community, breath, channel: @channel&.slug), method: (breath.pinned? ? :delete : :post), class: "cm-x#{' is-on' if breath.pinned?}",
             aria: { label: (breath.pinned? ? "Unpin" : "Pin") }, title: (breath.pinned? ? "Unpin" : "Pin to this channel"), data: { testid: "pin-post" } do %><%= render_icon("pin", classes: "h-4 w-4") %><% end %>
     <% end %>
     <% if mine || community_staff? %>
-      <%= button_to community_breath_path(@community, breath, channel: @channel&.slug), method: :delete, form_class: "inline", class: "cm-x", aria: { label: "Remove message" },
-            data: { turbo_confirm: "Remove this message?" } do %><%= render_icon("x", classes: "h-4 w-4") %><% end %>
+      <%= community_act_button community_breath_path(@community, breath, channel: @channel&.slug), method: :delete, class: "cm-x", aria: { label: "Remove message" },
+            confirm: "Remove this message?" do %><%= render_icon("x", classes: "h-4 w-4") %><% end %>
     <% end %>
   </div>
 </article>
