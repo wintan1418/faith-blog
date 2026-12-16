@@ -1,0 +1,15 @@
+<%# Tools every message shares, on the page once instead of under each one
+    (community_actions_controller.js): the emoji picker, which opens beside
+    whichever message's smile was tapped, and the form behind each message's
+    save, pin, must-read and remove buttons. %>
+<div class="cth-picker-pop" hidden data-community-actions-target="picker">
+  <%= form_with url: community_path(@community), class: "cth-picker-menu", role: "menu", aria: { label: "Pick a reaction" },
+        data: { turbo_stream: true, community_actions_target: "pickerForm" } do %>
+    <% CommunityReaction::CHOICES.each do |emoji| %>
+      <button type="submit" name="emoji" value="<%= emoji %>" class="cth-pick" role="menuitem" aria-label="React <%= emoji %>"><%= emoji %></button>
+    <% end %>
+  <% end %>
+</div>
+<%= form_with url: community_path(@community), method: :post, class: "cth-act-form", hidden: true, data: { community_actions_target: "actForm" } do %>
+  <%= hidden_field_tag :_method, "post", id: nil, data: { community_actions_target: "method" } %>
+<% end %>

@@ -318,8 +318,9 @@ class CommunityEdgeTest < ActionDispatch::IntegrationTest
     assert oldest, "a loader for earlier messages"
     assert_select "script#community-mention-data", 1
     assert_select "[data-community-mention-people-value]", 0, "the @ list is on the page once, not on every reply box"
-    assert_select ".cth-picker-menu", CommunitiesController::PAGE
-    assert_select ".cth-picker-menu form", 0, "one form per emoji picker"
+    assert_select ".cth-picker-menu", 1, "one emoji picker for the whole page"
+    assert_select ".csl-msg .cth-add", CommunitiesController::PAGE
+    assert_select "#cw-posts form:not(.cth-reply-form)", 0, "a message's tools share one form instead of each having its own"
 
     get older_community_path(@community, before: oldest["data-before"])
     assert_response :success

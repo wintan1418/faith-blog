@@ -1,5 +1,7 @@
 <%# The reaction bar under a community post or reply: a chip per emoji given
-    (tap to add yours or take it back) and a picker for a new one.
+    (tap to add yours or take it back) and a button that opens the picker.
+    The picker is on the page once (communities/_stream), not under every
+    message; community_actions_controller.js points it at this bar.
     locals: community, target (a CommunityBreath or CommunityReply) %>
 <% breath = target.is_a?(CommunityReply) ? target.breath : target %>
 <% url = target.is_a?(CommunityReply) ? react_community_breath_reply_path(community, breath, target) : react_community_breath_path(community, target) %>
@@ -10,13 +12,6 @@
       <span class="cth-chip-emoji"><%= emoji %></span><span class="cth-chip-count"><%= count %></span>
     <% end %>
   <% end %>
-  <details class="cth-picker">
-    <summary class="cth-add" aria-label="Add a reaction" title="Add a reaction"><%= render_icon("smile", classes: "h-4 w-4") %><span>+</span></summary>
-    <%# One form, a button per emoji: far lighter than a form each. %>
-    <%= form_with url: url, class: "cth-picker-menu", role: "menu", data: { turbo_stream: true } do %>
-      <% CommunityReaction::CHOICES.each do |emoji| %>
-        <button type="submit" name="emoji" value="<%= emoji %>" class="cth-pick" role="menuitem" aria-label="React <%= emoji %>"><%= emoji %></button>
-      <% end %>
-    <% end %>
-  </details>
+  <button type="button" class="cth-add" aria-label="Add a reaction" title="Add a reaction" aria-haspopup="menu"
+          data-action="community-actions#pick" data-url="<%= url %>"><%= render_icon("smile", classes: "h-4 w-4") %><span>+</span></button>
 </div>

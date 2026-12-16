@@ -389,6 +389,9 @@ application.register("community-live", CommunityLiveController)
 import CommunitySendController from "./community_send_controller"
 application.register("community-send", CommunitySendController)
 
+import CommunityActionsController from "./community_actions_controller"
+application.register("community-actions", CommunityActionsController)
+
 import CommunityThemeController from "./community_theme_controller"
 application.register("community-theme", CommunityThemeController)
 

@@ -29,8 +29,8 @@
             <span class="csl-when"><%= local_time_tag(reply.created_at, "inbox", reply.created_at.strftime("%-d %b")) %><%= " · edited" if reply.edited? %></span>
             <% if reply.imported? %><span class="cxe-from">from <%= breath.imported_source %></span><% end %>
             <% if (reply.user_id == current_user.id && !reply.imported?) || community_staff? %>
-              <%= button_to community_breath_reply_path(@community, breath, reply, channel: @channel&.slug), method: :delete, form_class: "inline cth-reply-x", class: "cm-x",
-                    aria: { label: "Remove reply" }, data: { turbo_confirm: "Remove this reply?" } do %><%= render_icon("x", classes: "h-3.5 w-3.5") %><% end %>
+              <%= community_act_button community_breath_reply_path(@community, breath, reply, channel: @channel&.slug), method: :delete, class: "cm-x cth-reply-x",
+                    aria: { label: "Remove reply" }, confirm: "Remove this reply?" do %><%= render_icon("x", classes: "h-3.5 w-3.5") %><% end %>
             <% end %>
           </header>
           <div class="cw-text cth-reply-text"><%= community_text(reply.body, everyone: reply.mentions_everyone?) %></div>

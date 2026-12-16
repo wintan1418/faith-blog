@@ -44,10 +44,6 @@
   font-size: 15px;
 }
 
-.cth-picker {
-  position: relative;
-}
-
 .cth-add {
   display: inline-flex;
   align-items: center;
@@ -63,15 +59,41 @@
   cursor: pointer;
 }
 
-.cth-add::-webkit-details-marker {
+.cth-add[aria-expanded="true"] {
+  border-style: solid;
+  border-color: var(--fc-accent);
+  color: var(--fc-accent);
+}
+
+/* The shared form behind every message's tool buttons is never seen. */
+.cth-act-form {
   display: none;
 }
 
+/* The one emoji picker, opened beside whichever smile was tapped
+   (community_actions_controller.js sets where). */
+.cth-picker-pop {
+  position: fixed;
+  z-index: 60;
+  top: var(--pick-top, 50%);
+  left: var(--pick-left, 50%);
+  animation: cth-pop 0.14s ease-out;
+}
+
+@keyframes cth-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cth-picker-pop {
+    animation: none;
+  }
+}
+
 .cth-picker-menu {
-  position: absolute;
-  z-index: 20;
-  left: 0;
-  bottom: calc(100% + 6px);
   display: flex;
   gap: 2px;
   padding: 6px;

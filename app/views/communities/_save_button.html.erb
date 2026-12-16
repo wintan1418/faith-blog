@@ -1,6 +1,6 @@
 <%# Keep a post to come back to. Only the person who saved it sees it under "Saved".
     locals: breath %>
 <% saved = breath.saved_by?(current_user) %>
-<%= button_to save_community_breath_path(@community || breath.community, breath), form_class: "inline", form: { id: dom_id(breath, :save) },
+<%= community_act_button save_community_breath_path(@community || breath.community, breath), stream: true, id: dom_id(breath, :save),
       class: "cch-save#{' is-on' if saved}", aria: { label: (saved ? "Remove from saved" : "Save this post"), pressed: saved }, title: (saved ? "Saved. Tap to remove" : "Save for later"),
-      data: { turbo_stream: true, testid: "save-post" } do %><%= render_icon("bookmark", classes: "h-4 w-4") %><% end %>
+      data: { testid: "save-post" } do %><%= render_icon("bookmark", classes: "h-4 w-4") %><% end %>
