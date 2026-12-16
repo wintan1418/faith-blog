@@ -727,6 +727,9 @@ Rails.application.routes.draw do
   get  "seeds", to: "seeds#show", as: :seeds_guide
   post "seeds/rank_seen", to: "seeds#rank_seen", as: :seeds_rank_seen
   post "dismissals", to: "dismissals#create", as: :dismissals
+  # "Find your people" on the feed: one-tap Follow and Follow all.
+  post "people-to-follow/all", to: "people_to_follow#all", as: :people_to_follow_all
+  post "people-to-follow/:user_id", to: "people_to_follow#create", as: :people_to_follow, constraints: { user_id: /\d+/ }
   # First-run onboarding: hide or bring back the getting-started list; finish or retake the tour.
   scope "onboarding", controller: "onboarding", as: "onboarding" do
     post "hide", action: :hide, as: :hide

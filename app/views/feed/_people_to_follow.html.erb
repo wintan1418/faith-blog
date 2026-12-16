@@ -1,0 +1,40 @@
+<%# "Find your people": the first people a new member follows, one tap each
+    (PeopleToFollow). Shows near the top of the feed until they follow
+    PeopleToFollow::ENOUGH people or close it. Styles: people_to_follow.css
+    (ptf- prefix). Locals: picks (PeopleToFollow::Pick). %>
+<section id="people-to-follow" class="ptf" aria-labelledby="ptf-title" data-testid="people-to-follow"
+         data-controller="dismiss-card" data-dismiss-card-key-value="<%= PeopleToFollow::DISMISS_KEY %>">
+  <div class="ptf-head">
+    <div>
+      <h2 id="ptf-title" class="ptf-title">Find your people</h2>
+      <p class="ptf-sub">Follow a few people and your feed fills up with their breaths.</p>
+    </div>
+    <button type="button" class="ptf-close" data-action="dismiss-card#close" aria-label="Not now"><%= render_icon("x", classes: "h-4 w-4") %></button>
+  </div>
+
+  <div class="ptf-row">
+    <% picks.each do |pick| %>
+      <% person = pick.user %>
+      <article class="ptf-card">
+        <%= link_to user_path(person.username), class: "ptf-who" do %>
+          <% if person.profile&.avatar&.attached? %>
+            <%= image_tag avatar_src(person.profile, 160), class: "ptf-avatar", alt: "" %>
+          <% else %>
+            <span class="ptf-avatar ptf-avatar--initial" style="<%= avatar_tint_style(person.username) %>"><%= person.username.first.upcase %></span>
+          <% end %>
+          <span class="ptf-name"><%= person.display_name %></span>
+          <span class="ptf-reason"><%= pick.reason %></span>
+        <% end %>
+        <div id="<%= dom_id(person, :ptf_action) %>">
+          <%= button_to "Follow", people_to_follow_path(user_id: person.id), class: "ptf-follow",
+                        form: { class: "ptf-form" }, aria: { label: "Follow #{person.display_name}" } %>
+        </div>
+      </article>
+    <% end %>
+  </div>
+
+  <%= button_to people_to_follow_all_path, params: { user_ids: picks.map { |p| p.user.id } }, class: "ptf-all",
+                form: { class: "ptf-all-form" } do %>
+    <%= render_icon("users", classes: "h-4 w-4") %> Follow all <%= picks.size %>
+  <% end %>
+</section>

@@ -70,7 +70,7 @@ production:
 
   weekly_digest:
     class: WeeklyDigestFanoutJob
-    schedule: every Sunday at 8am
+    schedule: every day at 8am
 
   scheduled_post_publisher:
     class: ScheduledPostPublisherJob

@@ -1,0 +1,8 @@
+<%# The card after Follow all (PeopleToFollowController#all). %>
+<div class="ptf-done" data-testid="people-to-follow-done">
+  <span class="ptf-done-icon" aria-hidden="true"><%= render_icon("check", classes: "h-5 w-5") %></span>
+  <div>
+    <p class="ptf-title">You now follow <%= pluralize(count, "person", plural: "people") %></p>
+    <p class="ptf-sub">Their breaths will start filling your feed. <%= link_to "Find more people", suggested_people_path, class: "ptf-more" %></p>
+  </div>
+</div>
