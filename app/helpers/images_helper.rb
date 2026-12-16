@@ -19,6 +19,15 @@ module ImagesHelper
     width.positive? && height >= width * 1.15
   end
 
+  # True for a strip at least twice as tall as it is wide (a Brethreign Toons
+  # episode drawn one panel under another). Read top to bottom, it is shown
+  # whole on its post and as a teaser of its top in the feed.
+  def strip_image?(attachment)
+    meta = (attachment.try(:blob) || attachment).try(:metadata) || {}
+    width, height = meta["width"].to_i, meta["height"].to_i
+    width.positive? && height >= width * 2
+  end
+
   # A post or message photo, no wider than `width` (never upscaled).
   def photo_src(attachment, width: 1080)
     resized_image_src(attachment, width: width, crop: "limit")

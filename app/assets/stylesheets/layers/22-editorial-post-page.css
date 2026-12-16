@@ -342,6 +342,25 @@ html.dark nav.post-toc {
   margin-inline: auto;
 }
 
+/* A comic strip (a Toons episode, panels one under another) is shown whole
+   and read by scrolling, as wide as a phone allows. */
+.post-hero.is-strip {
+  aspect-ratio: auto;
+  max-width: 640px;
+  margin-inline: auto;
+}
+
+.post-hero.is-strip img {
+  height: auto;
+  object-fit: contain;
+}
+
+@media (max-width: 640px) {
+  .post-hero.is-strip {
+    border-radius: 10px;
+  }
+}
+
 /* ── Editorial body ── */
 .post-body {
   font-family: var(--post-sans);

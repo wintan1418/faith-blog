@@ -27,4 +27,12 @@ class ImagesHelperTest < ActionView::TestCase
   test "anything not on Cloudinary falls back to the original" do
     assert_same blob, resized_image_src(blob, width: 96, crop: "fill")
   end
+
+  test "a comic strip is told apart from a tall flyer" do
+    sized = ->(w, h) { blob.tap { |b| b.metadata = { "width" => w, "height" => h } } }
+    assert strip_image?(sized.(1080, 4070)), "a toon drawn panel under panel"
+    assert_not strip_image?(sized.(1080, 1350)), "a 4:5 poster is tall, not a strip"
+    assert tall_image?(sized.(1080, 1350))
+    assert_not strip_image?(sized.(0, 0)), "unknown sizes are not strips"
+  end
 end

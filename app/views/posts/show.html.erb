@@ -89,8 +89,9 @@
           <% if @post.images.size > 1 %>
             <%= render "posts/slides", post: @post %>
           <% elsif @post.has_images? %>
-            <figure class="post-hero<%= ' is-tall' if tall_image?(@post.images.first) %>">
-              <%= image_tag photo_src(@post.images.first, width: 1600), alt: @post.title %>
+            <% hero = @post.images.first %>
+            <figure class="post-hero<%= strip_image?(hero) ? ' is-strip' : (' is-tall' if tall_image?(hero)) %>">
+              <%= image_tag photo_src(hero, width: 1600), alt: @post.title %>
             </figure>
           <% end %>
 
