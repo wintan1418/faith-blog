@@ -114,12 +114,15 @@ class CommunitiesController < ApplicationController
     end
   end
 
-  # Leaders: bring a WhatsApp group's history across from its exported file.
+  # Leaders: bring a group's history across: a WhatsApp chat's .txt export,
+  # or the .zip of a Slack workspace export.
   def import_chat
-    result = Community::WhatsappImport.new(@community, by: current_user).call(params[:file])
-    if result.error
-      redirect_to community_path(@community, tab: "about"), alert: result.error
+    if Community::SlackImport.slack_export?(params[:file])
+      import_slack
     else
+      result = Community::WhatsappImport.new(@community, by: current_user).call(params[:file])
+      return redirect_to(community_path(@community, tab: "about"), alert: result.error) if result.error
+
       redirect_to community_path(@community, channel: result.channel.slug),
                   notice: "Brought across #{helpers.pluralize(result.count, 'message')} from #{helpers.pluralize(result.people, 'person')}."
     end
@@ -264,6 +267,15 @@ class CommunitiesController < ApplicationController
   end
 
   private
+
+  def import_slack
+    result = Community::SlackImport.new(@community, by: current_user).call(params[:file])
+    return redirect_to(community_path(@community, tab: "about"), alert: result.error) if result.error
+
+    redirect_to community_path(@community, channel: result.channel&.slug),
+                notice: "Brought across #{helpers.pluralize(result.count, 'message')} and #{helpers.pluralize(result.replies, 'thread reply', plural: 'thread replies')} " \
+                        "from #{helpers.pluralize(result.people, 'person')} into #{helpers.pluralize(result.channels, 'channel')}."
+  end
 
   # Created after following an outreach email's start link: credit the invite.
   def credit_outreach_invite(community)

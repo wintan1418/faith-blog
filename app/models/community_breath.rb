@@ -57,6 +57,9 @@ class CommunityBreath < ApplicationRecord
   def pinned? = pinned_at.present?
   def must_read? = must_read_at.present?
   def imported? = imported_name.present?
+
+  # Where a brought-across message came from, for its "from …" label.
+  def imported_source = imported_from == "slack" ? "Slack" : "WhatsApp"
   def seen_by?(user) = user_id == user&.id || acks.any? { |a| a.user_id == user&.id }
 
   # A leader marks a message as one nobody should miss: it stays at the top

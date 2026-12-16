@@ -17,7 +17,7 @@
     <header class="cm-post-head csl-msg-head">
       <strong><%= name %></strong>
       <span class="csl-when" title="<%= breath.created_at.utc.strftime("%-d %b %Y, %H:%M UTC") %>"><%= local_time_tag(breath.created_at, "time", breath.created_at.strftime("%H:%M")) %><% if breath.edited? %> · edited<% end %></span>
-      <% if breath.imported? %><span class="cxe-from">from WhatsApp</span><% end %>
+      <% if breath.imported? %><span class="cxe-from">from <%= breath.imported_source %></span><% end %>
       <% if breath.must_read? %><span class="cxe-must-tag"><%= render_icon("megaphone", classes: "h-3.5 w-3.5") %> Must read</span><% end %>
       <% if breath.pinned? %><span class="cm-pin-badge"><%= render_icon("pin", classes: "h-3.5 w-3.5") %> Pinned</span><% end %>
       <% if unread %><span class="cch-new">New</span><% end %>
