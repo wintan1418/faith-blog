@@ -365,6 +365,39 @@
   max-height: none;
 }
 
+/* A comic strip in the feed: its top (the title and first panel) in a 4:5
+   frame, with a way through to the whole strip on its page. */
+.fc-breath-media-grid.is-1.is-strip {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 5;
+  max-width: 520px;
+}
+
+.fc-breath-media-grid.is-1.is-strip .fc-breath-media-image {
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  object-fit: cover;
+  object-position: top;
+}
+
+.fc-strip-more {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 46px 12px 14px;
+  background: linear-gradient(transparent, rgba(7, 18, 13, 0.82) 55%);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 800;
+}
+
 .fc-breath-media-grid.is-2 {
   grid-template-columns: 1fr 1fr;
   aspect-ratio: 16 / 9;
