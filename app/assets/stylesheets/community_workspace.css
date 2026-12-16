@@ -532,13 +532,19 @@ html body .csl-side .csl-back {
   color: #b8902f;
 }
 
-/* With a mouse the tools appear on the message you point at; a saved or
-   pinned mark always shows. On touch screens they are always there. */
+/* The tools float over the top corner of the message they belong to. With
+   a mouse they appear on the message you point at (a saved or pinned mark
+   always shows); on a touch screen, tap a message to bring them up and tap
+   anywhere else to put them away (community_actions_controller.js), so the
+   words always have the full width. */
+.csl-msg-tools {
+  border: 1px solid var(--fc-line);
+  background: var(--fc-surface);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.1);
+}
+
 @media (hover: hover) {
   .csl-msg-tools {
-    border: 1px solid var(--fc-line);
-    background: var(--fc-surface);
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.1);
     opacity: 0;
     transition: opacity 0.12s;
   }
@@ -550,10 +556,22 @@ html body .csl-side .csl-back {
   }
 }
 
-/* Where the tools are always showing, the name leaves room for them. */
 @media (hover: none) {
-  .csl-msg-head {
-    padding-right: 150px;
+  /* Kept inside the message: anything outside its box is clipped while
+     off-screen messages are skipped (community_flow.css). */
+  .csl-msg-tools {
+    top: 4px;
+    z-index: 5;
+    display: none;
+  }
+
+  .csl-msg.is-picked {
+    background: color-mix(in srgb, var(--cx-accent, #3cdb9d) 8%, transparent);
+  }
+
+  .csl-msg.is-picked .csl-msg-tools {
+    display: flex;
+    animation: cth-pop 0.14s ease-out;
   }
 }
 
