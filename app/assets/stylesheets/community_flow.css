@@ -1,0 +1,141 @@
+/* Community channels: how the message list moves.
+   Older pages arriving at the top, the start of a channel, the day pill
+   that stays in view while you scroll, and new messages easing in.
+   (Layout of the list itself is in community_workspace.css.) */
+
+/* ── Loading earlier messages ───────────────────────────────────────── */
+.csl-older {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 18px 16px 8px;
+  color: var(--fc-muted);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.csl-older-dots {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.csl-older-dots i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--fc-accent);
+  opacity: 0.35;
+  animation: csl-older-dot 1s ease-in-out infinite;
+}
+
+.csl-older-dots i:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.csl-older-dots i:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+.csl-older.is-failed .csl-older-dots {
+  display: none;
+}
+
+@keyframes csl-older-dot {
+  50% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+}
+
+/* ── The start of a channel ─────────────────────────────────────────── */
+.csl-start {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 22px 16px 10px;
+  padding: 16px 18px;
+  border: 1px solid var(--fc-line);
+  border-radius: 18px;
+  background:
+    radial-gradient(120% 140% at 0% 0%, var(--fc-accent-soft), transparent 60%),
+    var(--fc-surface);
+  color: var(--fc-muted);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.csl-start strong {
+  display: block;
+  color: var(--fc-ink);
+  font-size: 15px;
+}
+
+.csl-start-mark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: var(--fc-accent);
+  color: #fff;
+  font-size: 22px;
+  font-weight: 800;
+}
+
+/* ── The day pill stays in view while you scroll through that day ───── */
+.csl-scroll .csl-day {
+  position: sticky;
+  top: 8px;
+  z-index: 4;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.csl-scroll .csl-day::before,
+.csl-scroll .csl-day::after {
+  display: none;
+}
+
+.csl-scroll .csl-day span {
+  box-shadow: 0 4px 14px -6px rgba(0, 0, 0, 0.25);
+  backdrop-filter: blur(8px);
+  transition: opacity 0.4s ease;
+}
+
+/* Floating at the top with nothing moving: fade away until the next scroll. */
+.csl-scroll .csl-day.is-resting span {
+  opacity: 0;
+}
+
+/* ── New messages ease in; a message you jumped to glows briefly ────── */
+.csl-msg.is-arriving {
+  animation: csl-arrive 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes csl-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+.csl-msg.is-found {
+  animation: csl-found 2.2s ease-out;
+}
+
+@keyframes csl-found {
+  0%,
+  30% {
+    background: var(--fc-accent-soft);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .csl-older-dots i,
+  .csl-msg.is-arriving,
+  .csl-msg.is-found {
+    animation: none;
+  }
+}

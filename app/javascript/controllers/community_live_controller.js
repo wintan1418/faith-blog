@@ -22,15 +22,20 @@ Turbo.StreamActions.community_live = function () {
 //   - while you are typing inside a message, only its replies, reactions
 //     and poll are refreshed, so the keyboard and your words are left alone
 //   - a removed message disappears
+// Only the latest page of messages comes with the page. Scrolling near the
+// top fetches the page before it and slips it in above without moving what
+// you are reading; a link to an older message fetches pages until it is there.
 export default class extends Controller {
-  static targets = ["pill", "empty", "list", "scroll"]
-  static values = { url: String, channel: String, general: Boolean, insert: Boolean }
+  static targets = ["pill", "empty", "list", "scroll", "older"]
+  static values = { url: String, older: String, channel: String, general: Boolean, insert: Boolean }
 
   connect() {
     this.timers = new Map()
     this.atBottom = true
     this.heard = (event) => this.changed(event.detail)
     this.sent = () => { this.atBottom = true; this.toBottom() }
+    this.jump = (event) => this.followLink(event)
+    document.addEventListener("click", this.jump)
     document.addEventListener("community:live", this.heard)
     window.addEventListener("community:sent", this.sent)
     // Anything added to the list while you are at the bottom keeps you there.
@@ -43,16 +48,100 @@ export default class extends Controller {
   }
 
   disconnect() {
+    document.removeEventListener("click", this.jump)
+    this.topWatcher?.disconnect()
     document.removeEventListener("community:live", this.heard)
     window.removeEventListener("community:sent", this.sent)
     this.watcher?.disconnect()
     this.timers.forEach((timer) => clearTimeout(timer))
+    clearTimeout(this.restTimer)
+  }
+
+  // ── Older messages ────────────────────────────────────────────────────
+
+  // Each loader that appears is watched; when it comes near the top of the
+  // list, the page before is fetched.
+  olderTargetConnected(loader) {
+    this.topWatcher ||= new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) this.loadOlder()
+    }, { root: this.scrollTarget, rootMargin: "800px 0px 0px 0px" })
+    this.topWatcher.observe(loader)
+  }
+
+  olderTargetDisconnected(loader) { this.topWatcher?.unobserve(loader) }
+
+  async loadOlder(until = null) {
+    if (this.loading || !this.hasOlderTarget) return false
+    const loader = this.olderTarget
+    this.loading = true
+    const query = new URLSearchParams({ before: loader.dataset.before })
+    if (until) query.set("until", until)
+    if (this.channelValue) query.set("channel", this.channelValue)
+    try {
+      const response = await fetch(`${this.olderValue}?${query}`, { headers: { Accept: "text/html", "X-Requested-With": "XMLHttpRequest" }, credentials: "same-origin" })
+      if (!response.ok) throw new Error(response.status)
+      const holder = document.createElement("template")
+      holder.innerHTML = await response.text()
+      this.prepend(loader, holder.content)
+      return true
+    } catch {
+      loader.classList.add("is-failed")
+      loader.querySelector("span:last-child").textContent = "Couldn't load earlier messages. Scroll to try again."
+      return false
+    } finally {
+      this.loading = false
+    }
+  }
+
+  // Puts an older page above the list, keeping your place: the list grows
+  // upwards and the scroll position moves by exactly what was added.
+  prepend(loader, page) {
+    const box = this.scrollTarget
+    const fromBottom = box.scrollHeight - box.scrollTop
+    const firstDay = this.listTarget.querySelector(".csl-day")
+    const days = page.querySelectorAll(".csl-day")
+    const lastNewDay = days[days.length - 1]
+    // The day line at the join would show twice: keep the earlier one.
+    if (firstDay && lastNewDay && firstDay.dataset.day === lastNewDay.dataset.day) firstDay.remove()
+    loader.replaceWith(page)
+    box.scrollTop = box.scrollHeight - fromBottom
+  }
+
+  // A link to a message further back than the page loaded: fetch everything
+  // down to it in one request, then show it.
+  async reveal(id) {
+    while (this.loading) await new Promise((resolve) => setTimeout(resolve, 50))
+    if (!document.getElementById(id)) await this.loadOlder(id.replace("cw-post-", ""))
+    const target = document.getElementById(id)
+    if (!target) return false
+    target.scrollIntoView({ block: "center" })
+    target.classList.add("is-found")
+    setTimeout(() => target.classList.remove("is-found"), 2200)
+    return true
+  }
+
+  followLink(event) {
+    const link = event.target.closest("a[href]")
+    if (!link) return
+    const url = new URL(link.href, window.location.href)
+    if (url.pathname !== window.location.pathname || !url.hash.startsWith("#cw-post-")) return
+    if (url.search && url.search !== window.location.search) return
+    const id = url.hash.slice(1)
+    if (document.getElementById(id)) return // already here: the browser scrolls to it
+    event.preventDefault()
+    this.reveal(id)
   }
 
   // Where to open: the message an alert pointed at, else the first unread
   // one, else the newest.
   start() {
-    const linked = window.location.hash.startsWith("#cw-post-") && document.getElementById(window.location.hash.slice(1))
+    const wanted = window.location.hash.startsWith("#cw-post-") && window.location.hash.slice(1)
+    if (wanted && !document.getElementById(wanted) && this.hasOlderTarget) {
+      this.toBottom()
+      this.reveal(wanted)
+      return this.scrolled()
+    }
+    const linked = wanted && document.getElementById(wanted)
     const firstNew = this.listTarget.querySelector(".cm-post.is-new")
     if (linked) linked.scrollIntoView({ block: "center" })
     else if (firstNew && this.insertValue) firstNew.scrollIntoView({ block: "center" })
@@ -65,9 +154,23 @@ export default class extends Controller {
   }
 
   scrolled() {
+    this.settleDays()
     const box = this.scrollTarget
     this.atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 140
     if (this.atBottom && this.hasPillTarget) this.pillTarget.hidden = true
+  }
+
+  // The day pill floats at the top while you scroll, then fades once you
+  // stop, so it never sits over someone's words.
+  settleDays() {
+    this.scrollTarget.querySelectorAll(".csl-day.is-resting").forEach((day) => day.classList.remove("is-resting"))
+    clearTimeout(this.restTimer)
+    this.restTimer = setTimeout(() => {
+      const top = this.scrollTarget.getBoundingClientRect().top
+      this.scrollTarget.querySelectorAll(".csl-day").forEach((day) => {
+        if (Math.abs(day.getBoundingClientRect().top - top - 8) < 2) day.classList.add("is-resting")
+      })
+    }, 1200)
   }
 
   toBottom() { this.scrollTarget.scrollTop = this.scrollTarget.scrollHeight }
@@ -144,7 +247,8 @@ export default class extends Controller {
   }
 
   add(fresh) {
-    fresh.classList.add("is-new")
+    fresh.classList.add("is-new", "is-arriving")
+    fresh.addEventListener("animationend", () => fresh.classList.remove("is-arriving"), { once: true })
     const wasAtBottom = this.atBottom
     this.listTarget.append(fresh)
     // Reading further up? Say there is something new instead of jumping.

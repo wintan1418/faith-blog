@@ -137,6 +137,7 @@ Rails.application.routes.draw do
       post :read_all
       patch :settings
       post :import_chat
+      get :older
       post :groups, action: :create_group
       post "groups/:group_slug/join", action: :join_group, as: :join_group
       post "requests/:request_id", action: :accept_request, as: :accept_request

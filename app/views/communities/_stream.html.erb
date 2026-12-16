@@ -3,9 +3,10 @@
     bottom. New messages arrive live. A search or the Saved view shows
     matching messages from every channel instead, with no message box. %>
 <% filtered = @query || @saved_only %>
-<% last_day = nil %>
-<% previous = nil %>
 <%= turbo_stream_from @community, :live %>
+<%# The @ and # picker lists, once for the page: the message box and every
+    reply box read them from here. %>
+<script type="application/json" id="community-mention-data"><%= json_escape({ people: @mention_people, channels: @mention_channels }.to_json).html_safe %></script>
 <header class="csl-top">
   <button type="button" class="csl-menu" aria-label="Channels and sections" data-action="community-shell#open"><span aria-hidden="true">☰</span></button>
   <div class="csl-title">
@@ -71,24 +72,14 @@
 <% end %>
 
 <div class="csl-body" data-controller="community-live" data-community-live-url-value="<%= community_breaths_path(@community) %>"
+     data-community-live-older-value="<%= older_community_path(@community) %>"
      data-community-live-channel-value="<%= @channel&.slug %>" data-community-live-general-value="<%= @channel.nil? %>" data-community-live-insert-value="<%= !filtered %>">
   <div class="csl-scroll" data-community-live-target="scroll" data-action="scroll->community-live#scrolled">
     <p class="cm-empty csl-empty" data-community-live-target="empty" <%= "hidden" if @breaths.any? %>>
       <% if @query %>Nothing matches “<%= @query %>”.<% elsif @saved_only %>Nothing saved yet. Tap the bookmark on a message to keep it here.<% else %>This is the start of #<%= @channel ? @channel.name.downcase : "general" %>. Say something.<% end %>
     </p>
     <div class="cm-posts csl-list" id="cw-posts" data-community-live-target="list">
-      <% @breaths.each do |breath| %>
-        <% day = breath.created_at.to_date %>
-        <% if day != last_day %>
-          <% last_day = day %>
-          <div class="csl-day" role="separator"><span><%= local_time_tag(breath.created_at, "day", breath.created_at.strftime("%-d %B")) %></span></div>
-        <% end %>
-        <%# A run of messages from one person within five minutes reads as one block. %>
-        <% follows = previous && day == previous.created_at.to_date && previous.user_id == breath.user_id && previous.imported_name == breath.imported_name &&
-                     breath.created_at - previous.created_at < 5.minutes && !breath.pinned? && !breath.must_read? %>
-        <%= render "communities/post", breath: breath, follows: follows %>
-        <% previous = breath %>
-      <% end %>
+      <%= render "communities/messages", breaths: @breaths, more: @more %>
     </div>
   </div>
   <button type="button" class="cch-pill csl-pill" hidden data-community-live-target="pill" data-action="community-live#showNew">New messages ↓</button>

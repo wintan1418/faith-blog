@@ -3,10 +3,24 @@ import { Controller } from "@hotwired/stimulus"
 // The @ and # pickers in a community editor. Typing @ lists the members of
 // this community, typing # lists its channels; the list narrows as you type,
 // arrow keys move through it, Enter or Tab (or a tap) puts the choice in, and
-// Escape closes it. The lists come from the page, so nothing is fetched.
+// Escape closes it. The lists come from the page, so nothing is fetched:
+// one JSON block (#community-mention-data) that every box on the page shares.
 export default class extends Controller {
   static targets = ["input", "menu"]
-  static values = { people: Array, channels: Array }
+
+  get lists() {
+    if (!this._lists) {
+      try {
+        this._lists = JSON.parse(document.getElementById("community-mention-data")?.textContent || "{}")
+      } catch {
+        this._lists = {}
+      }
+    }
+    return this._lists
+  }
+
+  get peopleValue() { return this.lists.people || [] }
+  get channelsValue() { return this.lists.channels || [] }
 
   typed() {
     const found = this.tokenBeforeCaret()

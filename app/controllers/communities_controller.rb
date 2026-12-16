@@ -6,9 +6,13 @@
 class CommunitiesController < ApplicationController
   include CommunityScope
 
+  # Messages drawn when a channel opens; older ones load as you scroll up.
+  PAGE = 40
+  MAX_JUMP = 3_000 # the most one jump to an old message will fetch
+
   before_action :authenticate_user!, except: :join_confirm
   before_action :set_community, only: [ :destroy, :leave ]
-  before_action :set_community_and_require_membership!, only: [ :show, :poster, :rotate_invite, :remove_member, :describe, :alerts, :set_role, :intro, :read_all,
+  before_action :set_community_and_require_membership!, only: [ :show, :older, :poster, :rotate_invite, :remove_member, :describe, :alerts, :set_role, :intro, :read_all,
                                                                 :settings, :import_chat, :create_group, :join_group, :accept_request, :decline_request ]
   before_action :require_owner!, only: :destroy
   before_action :require_leader!, only: [ :rotate_invite, :remove_member, :describe, :set_role, :settings, :import_chat, :create_group, :accept_request, :decline_request ]
@@ -62,6 +66,26 @@ class CommunitiesController < ApplicationController
     @kit = @community.starter_kit
     @checklist = (@kit.checklist if @community.owned_by?(current_user) && !current_user.card_dismissed?(@kit.checklist_key))
     @checklist = nil if @checklist&.all?(&:done)
+  end
+
+  # The next page of older messages in a channel, for scrolling up: only the
+  # messages (and the loader for the page before them), no layout. With
+  # `until` (a message further back, from a link), everything down to that
+  # message comes in one go, plus a page before it.
+  def older
+    load_stream_context
+    @read_before = @membership.read_before(@channel)
+    anchor = visible_breaths.find_by(id: params[:before])
+    return head(:not_found) unless anchor
+
+    scope = visible_breaths.where(channel_id: @channel&.id)
+                           .where("(community_breaths.created_at, community_breaths.id) < (?, ?)", anchor.created_at, anchor.id)
+    size = PAGE
+    if (target = visible_breaths.where(channel_id: @channel&.id).find_by(id: params[:until]))
+      size += scope.where("(community_breaths.created_at, community_breaths.id) >= (?, ?)", target.created_at, target.id).count
+    end
+    breaths, more = message_page(scope, size.clamp(PAGE, MAX_JUMP))
+    render partial: "communities/messages", locals: { breaths: breaths, more: more }
   end
 
   # A member chooses how much this community alerts them.
@@ -307,8 +331,9 @@ class CommunitiesController < ApplicationController
     @membership.mark_read!(@channel) if @tab == "stream" && !@query && !@saved_only && !preloading
   end
 
-  # The latest 200 messages of the open channel, oldest first. A search or
-  # the Saved view looks across every channel the person can see.
+  # The latest PAGE messages of the open channel, oldest first (older ones
+  # load as you scroll up). A search or the Saved view looks across every
+  # channel the person can see, up to 200 results.
   def load_messages
     scope = visible_breaths
     if @query || @saved_only
@@ -319,7 +344,13 @@ class CommunitiesController < ApplicationController
       scope = scope.where(channel_id: @channel&.id)
       @pinned = scope.where.not(pinned_at: nil).order(pinned_at: :desc).limit(5).includes(:user).to_a
     end
-    @breaths = with_post_parts(scope.order(created_at: :desc).limit(200)).to_a.reverse
+    @breaths, @more = message_page(scope, @query || @saved_only ? 200 : PAGE)
+  end
+
+  # Up to `size` messages before a point, oldest first, and whether there are more.
+  def message_page(scope, size)
+    rows = with_post_parts(scope.reorder(created_at: :desc, id: :desc).limit(size + 1)).to_a
+    [ rows.first(size).reverse, rows.size > size ]
   end
 
   def require_owner!
