@@ -47,6 +47,10 @@ module InviteAttribution
     return if user.invited_by_id.present? || user.accepted_invitations.exists?
 
     user.update_column(:invited_by_id, inviter.id)
+    # They came because of this person: start them off following them, so
+    # their first feed has someone in it (the inviter is told, as with any
+    # follow, and can follow back).
+    user.follow(inviter)
     inviter
   rescue StandardError => e
     Rails.logger.warn("[InviteAttribution] user #{user&.id}: #{e.class}: #{e.message}")

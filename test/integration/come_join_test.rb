@@ -126,6 +126,7 @@ class ComeJoinTest < ActionDispatch::IntegrationTest
     assert_equal @ada, friend.invited_by
     assert_equal [ friend ], @ada.invitees.to_a
     assert cookies[InviteAttribution::COOKIE.to_s].blank?, "the cookie is used once"
+    assert friend.following?(@ada), "they start off following whoever invited them"
   end
 
   test "signing up without the link credits nobody" do

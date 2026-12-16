@@ -1,0 +1,180 @@
+/* "Find your people" (feed/_people_to_follow.html.erb, PeopleToFollow).
+   A card near the top of the feed: a swipeable row of people, each with a
+   one-tap Follow, and Follow all underneath. Uses the feed's colour tokens,
+   so it follows the light and dark themes. */
+
+.ptf {
+  margin: 0 0 14px;
+  padding: 18px 0 16px;
+  border: 1px solid var(--fc-line);
+  border-radius: var(--fc-radius, 20px);
+  background: var(--fc-surface);
+}
+
+/* ── Heading and close ──────────────────────────────────────────────── */
+.ptf-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 18px;
+}
+
+/* The site sets every heading and paragraph colour with !important. */
+.ptf .ptf-title {
+  margin: 0;
+  font-size: 1.08rem;
+  font-weight: 800;
+  color: var(--fc-ink) !important;
+}
+.ptf .ptf-sub {
+  margin: 3px 0 0;
+  font-size: 0.88rem;
+  line-height: 1.4;
+  color: var(--fc-muted) !important;
+}
+
+.ptf-close {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--fc-accent-soft);
+  color: var(--fc-muted);
+  cursor: pointer;
+}
+
+/* ── The row of people ──────────────────────────────────────────────── */
+.ptf-row {
+  display: flex;
+  gap: 10px;
+  margin-top: 14px;
+  padding: 2px 18px 4px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.ptf-row::-webkit-scrollbar { display: none; }
+
+.ptf-card {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: 138px;
+  padding: 14px 10px 12px;
+  border: 1px solid var(--fc-line);
+  border-radius: 16px;
+  scroll-snap-align: start;
+  text-align: center;
+}
+
+.ptf a.ptf-who {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  width: 100%;
+  color: var(--fc-ink);
+  text-decoration: none;
+}
+.ptf-avatar {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  margin-bottom: 4px;
+  border-radius: 50%;
+  object-fit: cover;
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: #fff;
+}
+.ptf-name {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 0.92rem;
+  font-weight: 700;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.ptf-reason {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 0.76rem;
+  color: var(--fc-muted);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* ── Follow, Following and Follow all ───────────────────────────────── */
+.ptf-form,
+.ptf-all-form { margin: 0; }
+
+.ptf .ptf-follow {
+  min-width: 96px;
+  padding: 7px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--fc-fill);
+  color: var(--fc-on-fill);
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ptf .ptf-follow:hover { background: var(--fc-fill-hover); }
+
+.ptf-following {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 7px 0;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--fc-accent);
+}
+
+.ptf-all-form { padding: 12px 18px 0; }
+.ptf .ptf-all {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  padding: 10px 16px;
+  border: 1.5px solid var(--fc-line-strong);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--fc-accent);
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ptf .ptf-all:hover { background: var(--fc-accent-soft); }
+
+/* ── After Follow all ───────────────────────────────────────────────── */
+.ptf-done {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 18px;
+}
+.ptf-done-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--fc-accent-soft);
+  color: var(--fc-accent);
+}
+.ptf a.ptf-more {
+  font-weight: 700;
+  color: var(--fc-accent);
+}

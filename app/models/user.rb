@@ -686,7 +686,11 @@ class User < ApplicationRecord
     pending.update_all(invited_user_id: id, accepted_at: Time.current, updated_at: Time.current)
     # The first person who emailed them an invite is who brought them in; a
     # personal invite link (InviteAttribution) never overrides that.
-    update_column(:invited_by_id, first_inviter_id) if first_inviter_id && invited_by_id.nil? && first_inviter_id != id
+    return unless first_inviter_id && invited_by_id.nil? && first_inviter_id != id
+
+    update_column(:invited_by_id, first_inviter_id)
+    # Start them off following whoever invited them (see InviteAttribution).
+    User.active.find_by(id: first_inviter_id)&.then { |inviter| follow(inviter) }
   end
 
   def send_welcome_note

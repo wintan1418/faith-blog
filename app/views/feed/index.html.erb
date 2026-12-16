@@ -448,6 +448,9 @@
                 <% if @welcome_team_invite && (index == 9 || (index == @items.size - 1 && index < 9)) %>
                   <%= render "engage/welcome_team_card" %>
                 <% end %>
+                <% if index.zero? && @people_to_follow.present? %>
+                  <%= render "feed/people_to_follow", picks: @people_to_follow %>
+                <% end %>
                 <% if index == 3 && @suggestions %>
                   <%= render "shared/brethren_suggestions", suggestions: @suggestions, nudge: @suggestion_nudge %>
                 <% end %>

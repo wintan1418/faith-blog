@@ -421,7 +421,15 @@ class FeedController < ApplicationController
   # Only the infinite-scroll stream skips the sidebar. A full page at ?page=2 (reload,
   # Back, a shared link) still renders the sidebar, so it needs the data.
   # "Brethren you may know" row (first page only). Never let it break the feed.
+  # A member still finding their people gets "Find your people" near the top
+  # instead (one-tap Follow; see PeopleToFollow).
   def load_suggestions
+    @people_to_follow = PeopleToFollow.for(current_user) if PeopleToFollow.wanted?(current_user)
+    if @people_to_follow.present?
+      @suggestions = nil
+      return
+    end
+
     @suggestions = BrethrenSuggestions.for(current_user, limit: 10)
     @suggestion_nudge = current_user.profile&.assembly.blank? && current_user.experiences.none?
   rescue StandardError => e

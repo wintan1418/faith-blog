@@ -79,6 +79,7 @@ class WriteRouteSweepTest < ActionDispatch::IntegrationTest
     in [ "users", "username" ] then @other.username
     in [ "messages", "id" ] then @file_message.id
     in [ "message_blocks", "user_id" ] then @other.id
+    in [ "people_to_follow", "user_id" ] then @other.id
     in [ "connection_requests", "id" ] then @connection_id
     in [ "invitations", "id" ] then 0
     in [ "whats_new", "id" ] then 0
