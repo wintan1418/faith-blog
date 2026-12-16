@@ -320,7 +320,7 @@ class CommunityEdgeTest < ActionDispatch::IntegrationTest
       ],
       "engineering/2024-01-13.json" => [ { type: "message", user: "U2", text: "Deploy is green", ts: "1705136300.000100",
                                            files: [ { name: "graph.png", title: "Build graph" } ] } ],
-      "random-stuff/2024-01-13.json" => [ { type: "message", user: "U1", text: "Lunch?", ts: "1705136400.000100" } ],
+      "random-stuff/2024-01-13.json" => [ { type: "message", user: "U1", text: "Lunch? :pray::skin-tone-3: :tada: :not_an_emoji:", ts: "1705136400.000100" } ],
       "leads/2024-01-13.json" => [ { type: "message", user: "U1", text: "Salaries next week", ts: "1705136500.000100" } ],
       "D1/2024-01-13.json" => [ { type: "message", user: "U1", text: "a private DM", ts: "1705136600.000100" } ]
     }
@@ -353,7 +353,7 @@ class CommunityEdgeTest < ActionDispatch::IntegrationTest
     assert_equal [ [ "Ada Obi", "Me, this week" ] ], thread.replies.map { |r| [ r.imported_name, r.body ] }
 
     assert_equal "Deploy is green\n📎 Build graph", engineering.breaths.sole.body, "an existing channel is used, files are named"
-    assert_equal "Lunch?", @community.channels.find_by!(slug: "random-stuff").breaths.sole.body
+    assert_equal "Lunch? 🙏 🎉 :not_an_emoji:", @community.channels.find_by!(slug: "random-stuff").breaths.sole.body
     leads = @community.channels.find_by!(slug: "leads")
     assert leads.private?, "a private Slack channel stays private"
     assert_no_match(/private DM/, CommunityBreath.where(community: @community).pluck(:body).join)
