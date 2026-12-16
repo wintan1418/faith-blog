@@ -24,7 +24,7 @@ class BlogTest < ActionDispatch::IntegrationTest
     assert_select "h1", text: /Learn your way around/
     assert_select ".bl-card--wide .bl-card-title", text: BlogArticle.featured.title
     assert_select ".bl-grid .bl-card", count: BlogArticle.all.size - 1
-    assert_select ".bl-series-list li", count: BlogArticle.in_category("Professional").size - 1
+    assert_select ".bl-series-list li", count: BlogArticle.in_category("Professional").count { |a| a != BlogArticle.featured }
   end
 
   test "a category shows only its articles" do
