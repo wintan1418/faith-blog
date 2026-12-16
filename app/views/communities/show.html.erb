@@ -4,7 +4,7 @@
     from the menu button. %>
 <% titles = { "home" => "Home", "catchup" => "Catch up", "pulse" => "Weekly pulse", "groups" => "Groups", "prayers" => @community.vocab[:list], "events" => "Events",
              "week" => "This week", "asks" => "Asks and offers", "members" => "Members", "about" => "About and invite" } %>
-<div class="csl is-accent-<%= @community.accent %><%= ' has-rail' if @tab == 'stream' %>" data-controller="community-shell" data-testid="community-shell">
+<div class="csl is-accent-<%= @community.accent %> is-theme-<%= CommunityTheme.for(current_user.community_theme).slug %> is-text-<%= CommunityTheme.size_for(current_user.community_text_size).slug %><%= ' has-rail' if @tab == 'stream' %>" data-controller="community-shell" data-testid="community-shell">
   <%= render "communities/sidebar" %>
   <button type="button" class="csl-veil" aria-label="Close the menu" data-action="community-shell#close"></button>
   <section class="csl-main">

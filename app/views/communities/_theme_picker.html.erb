@@ -1,0 +1,34 @@
+<%# How this person's community workspaces look, and how large the words are
+    (CommunityTheme). Picking one
+    changes the page at once and is remembered for next time; nobody else
+    sees it. Without JavaScript the form saves and comes back here. %>
+<% current = CommunityTheme.for(current_user.community_theme) %>
+<% size = CommunityTheme.size_for(current_user.community_text_size) %>
+<details class="csl-theme" data-controller="community-theme" data-testid="theme-picker">
+  <summary class="csl-link">
+    <span class="csl-mark"><%= render_icon("palette", classes: "h-3.5 w-3.5") %></span>
+    <span class="csl-label">Theme &amp; text</span>
+    <span class="csl-num" data-community-theme-target="name"><%= current.name %></span>
+  </summary>
+  <%= form_with url: community_theme_path, method: :patch, class: "csl-theme-grid",
+        data: { turbo: false, action: "submit->community-theme#pick" } do %>
+    <% CommunityTheme::ALL.each do |theme| %>
+      <button type="submit" name="theme" value="<%= theme.slug %>" class="csl-swatch is-<%= theme.slug %><%= ' is-on' if theme == current %>"
+              aria-pressed="<%= theme == current %>" title="<%= theme.blurb %>" data-community-theme-target="swatch" data-name="<%= theme.name %>">
+        <span class="csl-swatch-art" aria-hidden="true"><i></i><b></b><b></b><em></em></span>
+        <span class="csl-swatch-name"><%= theme.name %></span>
+      </button>
+    <% end %>
+    <p class="csl-theme-head">Text size</p>
+    <div class="csl-sizes" role="group" aria-label="Text size">
+      <% CommunityTheme::SIZES.each do |option| %>
+        <button type="submit" name="text_size" value="<%= option.slug %>" class="csl-size is-<%= option.slug %><%= ' is-on' if option == size %>"
+                aria-pressed="<%= option == size %>" title="<%= option.name %>" data-community-theme-target="size">
+          <span class="csl-size-sample" aria-hidden="true"><%= option.sample %></span>
+          <span class="csl-size-name"><%= option.name %></span>
+        </button>
+      <% end %>
+    </div>
+    <p class="csl-theme-note">Only you see your theme and text size.</p>
+  <% end %>
+</details>

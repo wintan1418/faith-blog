@@ -1,0 +1,380 @@
+/* Community themes: how a person's community workspaces look (CommunityTheme,
+   chosen in the side menu, seen only by them). A theme sets the side menu's
+   colours, the chat's background and its mood; the community keeps its own
+   accent (.is-accent-*). Light canvases stay light only when the site is in
+   light mode: in dark mode each theme keeps its tint on a dark ground.
+   The variables are declared on .csl in community_workspace.css. */
+
+/* ── Evergreen (default): Brethreign's deep green ───────────────────── */
+html:not(.theme-dark) .csl.is-theme-evergreen {
+  --csl-canvas:
+    radial-gradient(70% 45% at 100% 100%, color-mix(in srgb, var(--cx-accent, #3cdb9d) 9%, transparent), transparent 70%),
+    var(--fc-surface);
+}
+
+/* ── Daylight: a light side menu, airy all through ──────────────────── */
+.csl.is-theme-daylight {
+  --csl-side-bg: linear-gradient(180deg, #fbf8f1, #f0e9da);
+  --csl-side-fg: 28 33 30;
+  --csl-side-strong: 7 18 13;
+  --csl-side-glow: 30%;
+  --csl-canvas:
+    radial-gradient(60% 40% at 100% 0%, rgba(212, 175, 89, 0.16), transparent 70%),
+    #fffbf2;
+}
+
+.csl.is-theme-daylight .csl-side {
+  border-right: 1px solid var(--fc-line);
+}
+
+html.theme-dark .csl.is-theme-daylight {
+  --csl-side-bg: linear-gradient(180deg, #1c2622, #131b18);
+  --csl-side-fg: 236 241 238;
+  --csl-side-strong: 255 255 255;
+  --csl-canvas: var(--fc-surface);
+}
+
+/* ── Midnight: dark everywhere, whatever the site is set to ─────────── */
+.csl.is-theme-midnight {
+  --csl-side-bg: linear-gradient(180deg, #0b1115, #05080a);
+  --csl-side-fg: 226 232 236;
+  --csl-side-strong: 255 255 255;
+  --csl-side-glow: 16%;
+  --fc-bg: #0b1013;
+  --fc-surface: #10161a;
+  --fc-card: #151c21;
+  --fc-ink: #e8eef0;
+  --fc-soft: #c9d3d8;
+  --fc-muted: #9aa7ae;
+  --fc-faint: #86939a;
+  --fc-line: rgba(255, 255, 255, 0.08);
+  --fc-line-strong: rgba(255, 255, 255, 0.15);
+  --fc-accent: #4cc995;
+  --fc-accent-deep: #3bb583;
+  --fc-accent-soft: rgba(76, 201, 149, 0.14);
+  --fc-accent-glow: rgba(76, 201, 149, 0.26);
+  --fc-fill: #4cc995;
+  --fc-fill-hover: #6fd6aa;
+  --fc-on-fill: #06231a;
+  --fc-on-accent: #06231a;
+  --fc-gold: #e9be68;
+  --fc-gold-soft: rgba(233, 190, 104, 0.12);
+  --fc-gold-line: rgba(233, 190, 104, 0.3);
+  --csl-canvas:
+    radial-gradient(60% 40% at 85% 0%, color-mix(in srgb, var(--cx-accent, #3cdb9d) 10%, transparent), transparent 70%),
+    radial-gradient(50% 35% at 0% 100%, rgba(108, 140, 255, 0.07), transparent 70%),
+    #10161a;
+  color-scheme: dark;
+  color: var(--fc-ink);
+  border-color: rgba(255, 255, 255, 0.06);
+}
+
+/* ── Ocean: deep blue, calm and cool ────────────────────────────────── */
+.csl.is-theme-ocean {
+  --csl-side-bg: linear-gradient(180deg, #11304d, #071a2b);
+  --csl-side-fg: 228 238 247;
+  --csl-side-strong: 255 255 255;
+  --csl-canvas:
+    radial-gradient(80% 50% at 100% 100%, rgba(108, 203, 255, 0.2), transparent 70%),
+    linear-gradient(180deg, #f3f8fd, #e6f0fa);
+}
+
+html.theme-dark .csl.is-theme-ocean {
+  --csl-canvas:
+    radial-gradient(80% 50% at 100% 100%, rgba(108, 203, 255, 0.08), transparent 70%),
+    color-mix(in srgb, var(--fc-surface) 75%, #0c2740);
+}
+
+/* ── Sunset: warm plum and evening glow ─────────────────────────────── */
+.csl.is-theme-sunset {
+  --csl-side-bg: linear-gradient(180deg, #3f1836, #1d0a19);
+  --csl-side-fg: 250 236 240;
+  --csl-side-strong: 255 255 255;
+  --csl-side-glow: 26%;
+  --csl-canvas:
+    radial-gradient(70% 45% at 100% 0%, rgba(255, 138, 110, 0.2), transparent 70%),
+    radial-gradient(60% 40% at 0% 100%, rgba(226, 189, 98, 0.18), transparent 70%),
+    #fff6f0;
+}
+
+html.theme-dark .csl.is-theme-sunset {
+  --csl-canvas:
+    radial-gradient(70% 45% at 100% 0%, rgba(255, 138, 110, 0.08), transparent 70%),
+    color-mix(in srgb, var(--fc-surface) 78%, #341329);
+}
+
+/* ── Graphite: quiet and focused, no colour but the accent ──────────── */
+.csl.is-theme-graphite {
+  --csl-side-bg: linear-gradient(180deg, #1d1f23, #121316);
+  --csl-side-fg: 236 237 240;
+  --csl-side-strong: 255 255 255;
+  --csl-side-glow: 0%;
+  --csl-canvas: #f6f6f7;
+}
+
+html.theme-dark .csl.is-theme-graphite {
+  --csl-canvas: #141517;
+}
+
+/* ── Phones: the theme wears the channel's top bar ─────────────────── */
+/* The side menu (where a theme shows most) is tucked away on phones, so the
+   bar above the conversation takes the theme's colours instead. */
+@media (max-width: 1023px) {
+  /* The site colours every heading and paragraph from --fc-ink and
+     --fc-muted (with !important), so the bar retints those instead. */
+  .csl .csl-top {
+    --fc-ink: rgb(var(--csl-side-strong));
+    --fc-soft: rgb(var(--csl-side-fg) / 0.85);
+    --fc-muted: rgb(var(--csl-side-fg) / 0.72);
+    background: var(--csl-side-bg);
+    border-bottom-color: transparent;
+    color: rgb(var(--csl-side-strong));
+  }
+
+  .csl .csl-top .csl-search {
+    border-color: rgb(var(--csl-side-fg) / 0.2);
+    background: rgb(var(--csl-side-fg) / 0.1);
+    color: rgb(var(--csl-side-fg) / 0.75);
+  }
+
+  /* The site paints every input with !important rules; in the bar the
+     search box sits bare on the theme, so this answers in kind. */
+  html body .csl .csl-top .csl-search input {
+    background: transparent !important;
+    color: rgb(var(--csl-side-strong)) !important;
+  }
+
+  .csl .csl-top .csl-search input::placeholder {
+    color: rgb(var(--csl-side-fg) / 0.65);
+  }
+}
+
+/* ── The picker in the side menu ────────────────────────────────────── */
+.csl-theme > summary {
+  list-style: none;
+}
+
+.csl-theme > summary::-webkit-details-marker {
+  display: none;
+}
+
+.csl-theme-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 6px 4px 4px;
+}
+
+.csl-swatch {
+  display: grid;
+  gap: 5px;
+  padding: 5px;
+  border: 1px solid rgb(var(--csl-side-fg) / 0.14);
+  border-radius: 12px;
+  background: rgb(var(--csl-side-fg) / 0.04);
+  color: rgb(var(--csl-side-fg) / 0.85);
+  font: inherit;
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.csl-swatch:hover {
+  transform: translateY(-1px);
+}
+
+.csl-swatch.is-on {
+  border-color: var(--cx-accent, #3cdb9d);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--cx-accent, #3cdb9d) 40%, transparent);
+}
+
+.csl-swatch-name {
+  font-size: 11px;
+  font-weight: 700;
+  text-align: center;
+}
+
+/* A tiny drawing of the theme: its side menu, two lines of chat and the
+   accent dot. */
+.csl-swatch-art {
+  position: relative;
+  display: block;
+  height: 40px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--sw-canvas);
+}
+
+.csl-swatch-art i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 32%;
+  background: var(--sw-side);
+}
+
+.csl-swatch-art b {
+  position: absolute;
+  left: 42%;
+  right: 12%;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--sw-ink);
+  opacity: 0.35;
+}
+
+.csl-swatch-art b:first-of-type {
+  top: 12px;
+}
+
+.csl-swatch-art b:last-of-type {
+  top: 22px;
+  right: 30%;
+}
+
+.csl-swatch-art em {
+  position: absolute;
+  left: 9%;
+  top: 9px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--cx-accent, #3cdb9d);
+}
+
+.csl-swatch.is-evergreen {
+  --sw-side: linear-gradient(180deg, #0d2219, #07120d);
+  --sw-canvas: #ffffff;
+  --sw-ink: #1c211e;
+}
+
+.csl-swatch.is-daylight {
+  --sw-side: #efe8d8;
+  --sw-canvas: #fffdf8;
+  --sw-ink: #1c211e;
+}
+
+.csl-swatch.is-midnight {
+  --sw-side: #05080a;
+  --sw-canvas: #10161a;
+  --sw-ink: #e8eef0;
+}
+
+.csl-swatch.is-ocean {
+  --sw-side: linear-gradient(180deg, #11304d, #071a2b);
+  --sw-canvas: #eef4fa;
+  --sw-ink: #14212e;
+}
+
+.csl-swatch.is-sunset {
+  --sw-side: linear-gradient(180deg, #3f1836, #1d0a19);
+  --sw-canvas: #fff3ea;
+  --sw-ink: #2a1a22;
+}
+
+.csl-swatch.is-graphite {
+  --sw-side: #17191c;
+  --sw-canvas: #fafafa;
+  --sw-ink: #1d1f22;
+}
+
+.csl-theme-note {
+  grid-column: 1 / -1;
+  margin: 2px 0 0;
+  color: rgb(var(--csl-side-fg) / 0.55);
+  font-size: 11.5px;
+  text-align: center;
+}
+
+/* Switching themes eases instead of snapping. */
+.csl-side,
+.csl-main {
+  transition: background 0.35s ease, color 0.35s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .csl-side,
+  .csl-main,
+  .csl-swatch {
+    transition: none;
+  }
+}
+
+/* ── Text size ─────────────────────────────────────────────────────── */
+/* The conversation (messages, threads, names, times) scales as one, the way a reader zooms a page, so nothing ends up tiny
+   beside something large. Standard is a touch larger than the layout's own
+   sizes, which read small on phones. */
+.csl {
+  --csl-zoom: 1.07;
+}
+
+.csl.is-text-small {
+  --csl-zoom: 0.94;
+}
+
+.csl.is-text-large {
+  --csl-zoom: 1.2;
+}
+
+.csl.is-text-xlarge {
+  --csl-zoom: 1.34;
+}
+
+/* The message box keeps its own 16px words: zooming it would push Send
+   off the edge of a phone at the larger sizes. */
+.csl .csl-list {
+  zoom: var(--csl-zoom);
+}
+
+.csl-theme-head {
+  grid-column: 1 / -1;
+  margin: 8px 0 0;
+  color: rgb(var(--csl-side-fg) / 0.7);
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.csl-sizes {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.csl-size {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 7px 2px 6px;
+  border: 1.5px solid rgb(var(--csl-side-fg) / 0.14);
+  border-radius: 10px;
+  background: rgb(var(--csl-side-fg) / 0.05);
+  color: rgb(var(--csl-side-fg) / 0.9);
+  cursor: pointer;
+}
+
+.csl-size:hover,
+.csl-size:focus-visible {
+  border-color: rgb(var(--csl-side-fg) / 0.35);
+}
+
+.csl-size.is-on {
+  border-color: var(--cx-accent, #3cdb9d);
+  background: rgb(var(--csl-side-fg) / 0.12);
+}
+
+.csl-size-sample {
+  font-weight: 800;
+  line-height: 1;
+}
+
+.csl-size.is-small .csl-size-sample { font-size: 13px; }
+.csl-size.is-standard .csl-size-sample { font-size: 16px; }
+.csl-size.is-large .csl-size-sample { font-size: 19px; }
+.csl-size.is-xlarge .csl-size-sample { font-size: 22px; }
+
+.csl-size-name {
+  font-size: 10.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}

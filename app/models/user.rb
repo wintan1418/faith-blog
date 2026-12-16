@@ -54,6 +54,8 @@ class User < ApplicationRecord
   has_many :announcements, dependent: :destroy
 
   validates :accent_color, inclusion: { in: ->(_) { AccentPalette.slugs } }, allow_blank: true
+  validates :community_theme, inclusion: { in: ->(_) { CommunityTheme.slugs } }
+  validates :community_text_size, inclusion: { in: ->(_) { CommunityTheme.size_slugs } }
   has_many :game_attempts, dependent: :destroy
   has_many :word_hunt_finds, dependent: :destroy
   has_many :user_badges, dependent: :destroy

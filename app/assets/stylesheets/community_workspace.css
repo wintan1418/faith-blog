@@ -43,6 +43,12 @@
 /* ── The frame ──────────────────────────────────────────────────────── */
 .csl {
   --cx-ink: #07120d;
+  /* The side menu's colours; each theme (community_themes.css) sets its own. */
+  --csl-side-bg: linear-gradient(180deg, #0d2219, #07120d);
+  --csl-side-fg: 245 241 230;
+  --csl-side-strong: 255 253 247;
+  --csl-side-glow: 22%;
+  --csl-canvas: var(--fc-surface);
   position: relative;
   display: grid;
   grid-template-columns: 272px minmax(0, 1fr);
@@ -62,7 +68,7 @@
   flex-direction: column;
   min-width: 0;
   min-height: 0;
-  background: var(--fc-surface);
+  background: var(--csl-canvas);
 }
 
 .csl-veil {
@@ -77,9 +83,9 @@
   min-height: 0;
   padding: 14px 10px;
   background:
-    radial-gradient(120% 60% at 0% 0%, color-mix(in srgb, var(--cx-accent, #3cdb9d) 22%, transparent), transparent 70%),
-    linear-gradient(180deg, #0d2219, #07120d);
-  color: #f5f1e6;
+    radial-gradient(120% 60% at 0% 0%, color-mix(in srgb, var(--cx-accent, #3cdb9d) var(--csl-side-glow), transparent), transparent 70%),
+    var(--csl-side-bg);
+  color: rgb(var(--csl-side-fg));
   overflow-y: auto;
   scrollbar-width: thin;
 }
@@ -89,7 +95,7 @@
   align-items: center;
   gap: 10px;
   padding: 2px 6px 14px;
-  border-bottom: 1px solid rgba(245, 241, 230, 0.12);
+  border-bottom: 1px solid rgb(var(--csl-side-fg) / 0.12);
 }
 
 .csl-side-tile {
@@ -112,7 +118,7 @@
 
 .csl-side-name {
   overflow: hidden;
-  color: #fffdf7;
+  color: rgb(var(--csl-side-strong));
   font-size: 15px;
   font-weight: 800;
   text-overflow: ellipsis;
@@ -120,7 +126,7 @@
 }
 
 .csl-side-meta {
-  color: rgba(245, 241, 230, 0.66);
+  color: rgb(var(--csl-side-fg) / 0.66);
   font-size: 12px;
 }
 
@@ -138,7 +144,7 @@
 html body .csl-side .csl-nav-title {
   margin: 0;
   padding: 0 8px 4px;
-  color: rgba(245, 241, 230, 0.6) !important;
+  color: rgb(var(--csl-side-fg) / 0.6) !important;
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.12em;
@@ -153,7 +159,7 @@ html body .csl-side .csl-link {
   min-height: 34px;
   padding: 0 8px;
   border-radius: 8px;
-  color: rgba(245, 241, 230, 0.82) !important;
+  color: rgb(var(--csl-side-fg) / 0.82) !important;
   font-size: 14.5px;
   font-weight: 600;
   text-decoration: none;
@@ -166,11 +172,11 @@ html body .csl-side .csl-link {
 }
 
 html body .csl-side .csl-link:hover {
-  background: rgba(245, 241, 230, 0.08);
+  background: rgb(var(--csl-side-fg) / 0.08);
 }
 
 html body .csl-side .csl-link.is-unread {
-  color: #fffdf7 !important;
+  color: rgb(var(--csl-side-strong)) !important;
   font-weight: 800;
 }
 
@@ -200,8 +206,8 @@ html body .csl-side .csl-parent {
   margin: -6px 0 0;
   padding: 6px 8px;
   border-radius: 8px;
-  background: rgba(245, 241, 230, 0.08);
-  color: rgba(245, 241, 230, 0.85) !important;
+  background: rgb(var(--csl-side-fg) / 0.08);
+  color: rgb(var(--csl-side-fg) / 0.85) !important;
   font-size: 12.5px;
   font-weight: 700;
   text-decoration: none;
@@ -238,7 +244,7 @@ html body .csl-side .csl-back {
   gap: 4px;
   margin-top: auto;
   padding: 8px;
-  color: rgba(245, 241, 230, 0.7) !important;
+  color: rgb(var(--csl-side-fg) / 0.7) !important;
   font-size: 13px;
   font-weight: 700;
   text-decoration: none;
@@ -562,7 +568,7 @@ html body .csl-side .csl-back {
 /* ── The message box ────────────────────────────────────────────────── */
 .csl-dock {
   padding: 0 16px 12px;
-  background: var(--fc-surface);
+  background: transparent;
 }
 
 .csl-typing {
