@@ -382,6 +382,7 @@ html body a.gv-link { font-weight: 700; color: var(--fc-accent); overflow-wrap: 
 .gv-stage h3 { margin: 0; font-family: var(--fc-display); font-size: 22px; color: var(--fc-ink) !important; }
 .gv-stage ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .gv-stage li { display: flex; gap: 8px; align-items: center; font-size: 14.5px; color: var(--fc-ink); }
+.gv-stage li svg { flex: none; }
 .gv-stage-tag { display: inline-flex; gap: 6px; align-items: center; margin: 0; font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
 .gv-stage.is-live .gv-stage-tag, .gv-stage.is-live li svg { color: var(--fc-accent); }
 .gv-stage.is-next { border: 2px solid #d4af59; background: linear-gradient(170deg, #fff8e8, var(--fc-surface)); box-shadow: 0 24px 50px -30px rgba(168, 116, 26, .55); }

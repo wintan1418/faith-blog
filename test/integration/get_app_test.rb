@@ -41,6 +41,23 @@ class GetAppTest < ActionDispatch::IntegrationTest
       assert_select "a[data-testid=app-prompt-ios][href=?]", AppDownloadsController::APP_STORE
     end
     assert_select "[data-testid=app-prompt][data-guest-gate-allow]", 1, "closing it must not open the sign-up wall"
+    assert_select "[data-testid=app-prompt][data-app-prompt-track-url-value=?]", landing_track_path
+  end
+
+  test "what visitors do with the home page app prompt is counted" do
+    %w[app_shown app_store app_dismiss].each do |event|
+      assert_difference -> { Ahoy::Event.where(name: "Landing: #{event}").count } do
+        post landing_track_path, params: { event: event, label: "ios" },
+                                 headers: { "User-Agent" => "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Safari/604.1" }
+      end
+      assert_response :no_content
+    end
+  end
+
+  test "the feed's app prompt isn't counted as landing traffic" do
+    sign_in @me
+    get feed_path
+    assert_select "[data-testid=app-prompt][data-app-prompt-track-url-value]", 0
   end
 
   test "members who have only used the website are offered the app on the feed" do
