@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_16_090000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_16_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -545,6 +545,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_090000) do
     t.datetime "edited_at"
     t.datetime "must_read_at"
     t.string "imported_name"
+    t.string "imported_from"
     t.index ["channel_id"], name: "index_community_breaths_on_channel_id"
     t.index ["community_id", "created_at"], name: "index_community_breaths_on_community_id_and_created_at"
     t.index ["community_id", "must_read_at"], name: "index_community_breaths_on_community_id_and_must_read_at", where: "(must_read_at IS NOT NULL)"
@@ -741,6 +742,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_090000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.datetime "edited_at"
+    t.string "imported_name"
     t.index ["community_breath_id"], name: "index_community_replies_on_community_breath_id"
     t.index ["user_id"], name: "index_community_replies_on_user_id"
   end

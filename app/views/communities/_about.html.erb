@@ -121,6 +121,20 @@
         <p class="cm-muted cm-small">Messages go into a channel called “WhatsApp history”, each with the name and date it had. Phone numbers are masked. Nobody is alerted. Up to the latest 5,000 messages.</p>
       <% end %>
     </details>
+
+    <details class="cm-card cxe-import" data-testid="slack-import">
+      <summary class="cxe-summary"><%= render_icon("download", classes: "h-4 w-4") %> Bring your Slack workspace across</summary>
+      <ol class="cxe-steps">
+        <li>A Slack workspace owner or admin opens <strong>Workspace settings</strong>, then <strong>Import/Export Data</strong>, then <strong>Export</strong>.</li>
+        <li>Choose the dates (all time is fine) and start the export. Slack emails a link when it's ready.</li>
+        <li>Download the .zip and choose it here as it is. Don't unzip it.</li>
+      </ol>
+      <%= form_with url: import_chat_community_path(@community), multipart: true, class: "cm-form" do %>
+        <%= file_field_tag :file, accept: ".zip,application/zip", required: true, class: "cm-input", "aria-label": "Slack export file", data: { testid: "slack-file" } %>
+        <%= submit_tag "Bring it across", name: nil, class: "cm-btn cm-btn-primary" %>
+        <p class="cm-muted cm-small">Each Slack channel goes into the channel with the same name here (#general into General), and channels you don't have yet are made, private ones kept private. Threads stay threads, and every message keeps its author's name and date. Direct messages are left out. Nobody is alerted. Up to the latest 30,000 messages.</p>
+      <% end %>
+    </details>
   <% end %>
 
   <div class="cm-admin">

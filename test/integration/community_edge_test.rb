@@ -302,6 +302,78 @@ class CommunityEdgeTest < ActionDispatch::IntegrationTest
     assert_equal [ [ "Ada", Time.utc(2024, 1, 13, 21, 15) ], [ "Tunde", Time.utc(2024, 1, 14, 7, 2) ] ], messages.map { |m| [ m.name, m.at ] }
   end
 
+  # ── Slack import ────────────────────────────────────────────────────
+
+  def slack_export
+    files = {
+      "users.json" => [ { id: "U1", name: "ada", real_name: "Ada Obi" }, { id: "U2", name: "tunde", profile: { real_name: "Tunde Bakare" } } ],
+      "channels.json" => [ { id: "C1", name: "general" }, { id: "C2", name: "engineering" }, { id: "C3", name: "random-stuff" } ],
+      "groups.json" => [ { id: "G1", name: "leads" } ],
+      "dms.json" => [ { id: "D1", members: %w[U1 U2] } ],
+      "general/2024-01-13.json" => [
+        { type: "message", user: "U1", text: "Morning <@U2>, see <https://example.com/doc|the doc> &amp; <#C2|engineering>", ts: "1705136100.000100" },
+        { type: "message", subtype: "channel_join", user: "U2", text: "<@U2> has joined the channel", ts: "1705136150.000100" },
+        { type: "message", user: "U2", text: "Who's on call?", ts: "1705136200.000100", thread_ts: "1705136200.000100", reply_count: 1 }
+      ],
+      "general/2024-01-14.json" => [
+        { type: "message", user: "U1", text: "Me, this week", ts: "1705222600.000100", thread_ts: "1705136200.000100" }
+      ],
+      "engineering/2024-01-13.json" => [ { type: "message", user: "U2", text: "Deploy is green", ts: "1705136300.000100",
+                                           files: [ { name: "graph.png", title: "Build graph" } ] } ],
+      "random-stuff/2024-01-13.json" => [ { type: "message", user: "U1", text: "Lunch?", ts: "1705136400.000100" } ],
+      "leads/2024-01-13.json" => [ { type: "message", user: "U1", text: "Salaries next week", ts: "1705136500.000100" } ],
+      "D1/2024-01-13.json" => [ { type: "message", user: "U1", text: "a private DM", ts: "1705136600.000100" } ]
+    }
+    buffer = Zip::OutputStream.write_buffer do |zip|
+      files.each { |name, data| zip.put_next_entry(name) && zip.write(data.to_json) }
+    end
+    Rack::Test::UploadedFile.new(StringIO.new(buffer.string), "application/zip", true, original_filename: "Wintech Slack export.zip")
+  end
+
+  test "a leader brings a Slack workspace across: channels by name, threads kept, nobody alerted, DMs left out" do
+    engineering = @community.channels.create!(name: "Engineering")
+
+    sign_in @member
+    post import_chat_community_path(@community), params: { file: slack_export }
+    assert_equal 0, @community.breaths.where(imported_from: "slack").count, "only leaders import"
+
+    sign_in @owner
+    assert_no_difference -> { Notification.count } do
+      post import_chat_community_path(@community), params: { file: slack_export }
+    end
+    assert_match(/5 messages and 1 thread reply from 2 people into/, flash[:notice])
+
+    general = @community.breaths.where(channel_id: nil, imported_from: "slack").order(:created_at)
+    assert_equal [ "Ada Obi", "Tunde Bakare" ], general.map(&:imported_name)
+    assert_equal "Morning @Tunde Bakare, see the doc (https://example.com/doc) & #engineering", general.first.body
+    assert_equal Time.utc(2024, 1, 13, 8, 55), general.first.created_at.change(usec: 0)
+
+    thread = general.second
+    assert_equal 1, thread.reload.replies_count
+    assert_equal [ [ "Ada Obi", "Me, this week" ] ], thread.replies.map { |r| [ r.imported_name, r.body ] }
+
+    assert_equal "Deploy is green\n📎 Build graph", engineering.breaths.sole.body, "an existing channel is used, files are named"
+    assert_equal "Lunch?", @community.channels.find_by!(slug: "random-stuff").breaths.sole.body
+    leads = @community.channels.find_by!(slug: "leads")
+    assert leads.private?, "a private Slack channel stays private"
+    assert_no_match(/private DM/, CommunityBreath.where(community: @community).pluck(:body).join)
+
+    get community_path(@community)
+    assert_select ".cxe-from", text: "from Slack", minimum: 1
+    assert_select ".cth-reply strong", "Ada Obi"
+    assert_select "[data-testid=edit-reply]", 0, "nobody edits a reply that was brought across"
+  end
+
+  test "a zip that isn't a Slack export is turned away kindly" do
+    buffer = Zip::OutputStream.write_buffer { |zip| zip.put_next_entry("notes.txt") && zip.write("hello") }
+    file = Rack::Test::UploadedFile.new(StringIO.new(buffer.string), "application/zip", true, original_filename: "notes.zip")
+    sign_in @owner
+    assert_no_difference -> { CommunityBreath.count } do
+      post import_chat_community_path(@community), params: { file: file }
+    end
+    assert flash[:alert].present?
+  end
+
   # ── Home ────────────────────────────────────────────────────────────
 
   test "home shows the community at a glance in its own colour" do

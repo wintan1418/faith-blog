@@ -16,6 +16,7 @@ class CommunityReply < ApplicationRecord
   delegate :community, to: :breath
 
   def edited? = edited_at.present?
+  def imported? = imported_name.present?
   def mention_channel = breath.channel
 
   after_create_commit :notify_thread
