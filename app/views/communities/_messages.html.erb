@@ -1,0 +1,31 @@
+<%# A run of messages in a channel, oldest first, with a day line wherever
+    the day changes. Used for the page a channel opens on and for each older
+    page fetched as you scroll up (communities#older). Above them sits either
+    the loader for the page before, or the start of the channel.
+    locals: breaths, more %>
+<% channel_name = @channel ? @channel.name.downcase : "general" %>
+<% if more && breaths.any? %>
+  <div class="csl-older" data-community-live-target="older" data-before="<%= breaths.first.id %>" role="status">
+    <span class="csl-older-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+    <span>Loading earlier messages</span>
+  </div>
+<% elsif breaths.any? && !(@query || @saved_only) %>
+  <div class="csl-start" data-testid="channel-start">
+    <span class="csl-start-mark" aria-hidden="true"><%= @channel&.private? ? render_icon("lock", classes: "h-5 w-5") : "#" %></span>
+    <p><strong>This is the beginning of #<%= channel_name %>.</strong> Everything ever said here is below.</p>
+  </div>
+<% end %>
+<% last_day = nil %>
+<% previous = nil %>
+<% breaths.each do |breath| %>
+  <% day = breath.created_at.to_date %>
+  <% if day != last_day %>
+    <% last_day = day %>
+    <div class="csl-day" role="separator" data-day="<%= day.iso8601 %>"><span><%= local_time_tag(breath.created_at, "day", breath.created_at.strftime("%-d %B")) %></span></div>
+  <% end %>
+  <%# A run of messages from one person within five minutes reads as one block. %>
+  <% follows = previous && day == previous.created_at.to_date && previous.user_id == breath.user_id && previous.imported_name == breath.imported_name &&
+               breath.created_at - previous.created_at < 5.minutes && !breath.pinned? && !breath.must_read? %>
+  <%= render "communities/post", breath: breath, follows: follows %>
+  <% previous = breath %>
+<% end %>

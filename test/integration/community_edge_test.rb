@@ -302,6 +302,56 @@ class CommunityEdgeTest < ActionDispatch::IntegrationTest
     assert_equal [ [ "Ada", Time.utc(2024, 1, 13, 21, 15) ], [ "Tunde", Time.utc(2024, 1, 14, 7, 2) ] ], messages.map { |m| [ m.name, m.at ] }
   end
 
+  # ── A long channel stays light ──────────────────────────────────────
+
+  test "a long channel opens on its latest page, and older pages load before it with no layout" do
+    now = Time.current
+    rows = (1..95).map { |i| { community_id: @community.id, user_id: @other.id, body: "Message #{i}", created_at: now - (100 - i).minutes, updated_at: now } }
+    CommunityBreath.insert_all(rows)
+
+    sign_in @member
+    get community_path(@community)
+    assert_select ".csl-msg", CommunitiesController::PAGE
+    assert_select ".csl-msg .cw-text", text: "Message 95"
+    assert_select ".csl-msg .cw-text", text: "Message 55", count: 0
+    oldest = css_select(".csl-older").first
+    assert oldest, "a loader for earlier messages"
+    assert_select "script#community-mention-data", 1
+    assert_select "[data-community-mention-people-value]", 0, "the @ list is on the page once, not on every reply box"
+    assert_select ".cth-picker-menu", CommunitiesController::PAGE
+    assert_select ".cth-picker-menu form", 0, "one form per emoji picker"
+
+    get older_community_path(@community, before: oldest["data-before"])
+    assert_response :success
+    assert_no_match(/<html/, response.body)
+    assert_select ".csl-msg", CommunitiesController::PAGE
+    assert_select ".csl-msg .cw-text", text: "Message 55"
+    page_two = css_select(".csl-older").first
+
+    get older_community_path(@community, before: page_two["data-before"])
+    assert_select ".csl-msg", 16 # 95 + the welcome message, less two pages
+    assert_select ".csl-older", 0
+    assert_select "[data-testid=channel-start]", 1
+  end
+
+  test "a link to an old message fetches everything down to it in one go" do
+    now = Time.current
+    CommunityBreath.insert_all((1..90).map { |i| { community_id: @community.id, user_id: @other.id, body: "Message #{i}", created_at: now - (100 - i).minutes, updated_at: now } })
+    newest_loaded = @community.breaths.order(:created_at).last(CommunitiesController::PAGE).first
+    target = @community.breaths.find_by!(body: "Message 3")
+
+    sign_in @member
+    get older_community_path(@community, before: newest_loaded.id, until: target.id)
+    assert_select "#cw-post-#{target.id}", 1
+    assert_select ".csl-msg .cw-text", text: "Message 49"
+  end
+
+  test "older messages stay private to members" do
+    sign_in @outsider
+    get older_community_path(@community, before: @general.id)
+    assert_redirected_to communities_path
+  end
+
   # ── Slack import ────────────────────────────────────────────────────
 
   def slack_export

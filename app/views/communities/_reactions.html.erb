@@ -12,10 +12,11 @@
   <% end %>
   <details class="cth-picker">
     <summary class="cth-add" aria-label="Add a reaction" title="Add a reaction"><%= render_icon("smile", classes: "h-4 w-4") %><span>+</span></summary>
-    <div class="cth-picker-menu" role="menu">
+    <%# One form, a button per emoji: far lighter than a form each. %>
+    <%= form_with url: url, class: "cth-picker-menu", role: "menu", data: { turbo_stream: true } do %>
       <% CommunityReaction::CHOICES.each do |emoji| %>
-        <%= button_to emoji, url, params: { emoji: emoji }, form_class: "cth-react-form", class: "cth-pick", role: "menuitem", data: { turbo_stream: true } %>
+        <button type="submit" name="emoji" value="<%= emoji %>" class="cth-pick" role="menuitem" aria-label="React <%= emoji %>"><%= emoji %></button>
       <% end %>
-    </div>
+    <% end %>
   </details>
 </div>

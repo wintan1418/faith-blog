@@ -5,8 +5,7 @@
 <% where = @channel ? @channel.name.downcase : "general" %>
 <%= form_with url: community_breaths_path(@community), scope: :community_breath, class: "cw-editor csl-composer", id: "cm-compose", multipart: true,
       data: { controller: "community-editor community-mention", community_editor_key_value: "community-#{@community.id}-#{@channel&.id || 'general'}",
-              action: "turbo:submit-end->community-editor#sent input->community-typing#typed",
-              community_mention_people_value: @mention_people.to_json, community_mention_channels_value: @mention_channels.to_json } do |f| %>
+              action: "turbo:submit-end->community-editor#sent input->community-typing#typed" } do |f| %>
   <%= f.hidden_field :channel, value: @channel&.slug, id: nil %>
   <%= hidden_field_tag :live, 1, id: nil %>
   <%= f.label :body, "Message ##{where}", class: "sr-only" %>

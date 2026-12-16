@@ -49,7 +49,7 @@
       </article>
     <% end %>
     <%= form_with url: community_breath_replies_path(@community, breath, channel: @channel&.slug), scope: :community_reply, class: "cth-reply-form",
-          data: { controller: "community-mention", community_mention_people_value: @mention_people.to_json, community_mention_channels_value: @mention_channels.to_json } do |f| %>
+          data: { controller: "community-mention" } do |f| %>
       <%= f.label :body, "Reply", class: "sr-only", for: "reply-body-#{breath.id}" %>
       <div class="cth-reply-field">
         <%= f.text_area :body, id: "reply-body-#{breath.id}", rows: 1, maxlength: 2000, required: true, placeholder: "Reply… use @ to mention someone",
