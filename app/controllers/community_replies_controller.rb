@@ -22,7 +22,13 @@ class CommunityRepliesController < ApplicationController
         format.html { redirect_to back, notice: "Reply sent." }
       end
     else
-      redirect_to back, alert: reply.errors.full_messages.to_sentence
+      respond_to do |format|
+        # Say why under the reply box; the words stay where they are.
+        format.turbo_stream do
+          render turbo_stream: turbo_stream.update("reply-error-#{@breath.id}", reply.errors.full_messages.to_sentence), status: :unprocessable_content
+        end
+        format.html { redirect_to back, alert: reply.errors.full_messages.to_sentence }
+      end
     end
   end
 

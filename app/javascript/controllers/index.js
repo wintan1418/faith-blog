@@ -386,6 +386,9 @@ application.register("thread-open", ThreadOpenController)
 import CommunityLiveController from "./community_live_controller"
 application.register("community-live", CommunityLiveController)
 
+import CommunitySendController from "./community_send_controller"
+application.register("community-send", CommunitySendController)
+
 import EventTimeController from "./event_time_controller"
 application.register("event-time", EventTimeController)
 

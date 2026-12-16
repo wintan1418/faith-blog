@@ -4,18 +4,20 @@
     message is sent without reloading the page. %>
 <% where = @channel ? @channel.name.downcase : "general" %>
 <%= form_with url: community_breaths_path(@community), scope: :community_breath, class: "cw-editor csl-composer", id: "cm-compose", multipart: true,
-      data: { controller: "community-editor community-mention", community_editor_key_value: "community-#{@community.id}-#{@channel&.id || 'general'}",
-              action: "turbo:submit-end->community-editor#sent input->community-typing#typed" } do |f| %>
+      data: { controller: "community-editor community-mention community-send", community_editor_key_value: "community-#{@community.id}-#{@channel&.id || 'general'}",
+              community_send_place_value: "list",
+              action: "turbo:submit-start->community-send#start turbo:submit-end->community-send#finish turbo:submit-end->community-editor#sent input->community-typing#typed" } do |f| %>
   <%= f.hidden_field :channel, value: @channel&.slug, id: nil %>
   <%= hidden_field_tag :live, 1, id: nil %>
   <%= f.label :body, "Message ##{where}", class: "sr-only" %>
   <div class="cth-reply-field">
     <%= f.text_area :body, placeholder: "Message ##{where}", maxlength: 2000, rows: 1, class: "cm-input cw-editor-text",
-          data: { community_editor_target: "input", community_mention_target: "input",
+          data: { community_editor_target: "input", community_mention_target: "input", community_send_target: "input",
                   action: "input->community-editor#changed keydown->community-mention#keys keydown->community-editor#keys input->community-mention#typed" } %>
     <ul class="cth-suggest" hidden data-community-mention-target="menu" role="listbox"></ul>
   </div>
   <div class="cth-picked" hidden data-community-editor-target="picked" aria-live="polite"></div>
+  <p class="csl-send-error" id="cm-compose-error" role="alert" data-community-send-target="error"></p>
   <fieldset class="cpl-make-options" hidden data-community-editor-target="poll" data-testid="composer-poll">
     <legend class="cm-label">Your message is the question. Give two to six options.</legend>
     <% CommunityPoll::MAX_OPTIONS.times do |i| %>

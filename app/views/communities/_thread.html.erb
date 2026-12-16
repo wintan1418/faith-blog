@@ -49,14 +49,16 @@
       </article>
     <% end %>
     <%= form_with url: community_breath_replies_path(@community, breath, channel: @channel&.slug), scope: :community_reply, class: "cth-reply-form",
-          data: { controller: "community-mention" } do |f| %>
+          data: { controller: "community-mention community-send", community_send_place_value: "thread",
+                  action: "turbo:submit-start->community-send#start turbo:submit-end->community-send#finish" } do |f| %>
       <%= f.label :body, "Reply", class: "sr-only", for: "reply-body-#{breath.id}" %>
       <div class="cth-reply-field">
         <%= f.text_area :body, id: "reply-body-#{breath.id}", rows: 1, maxlength: 2000, required: true, placeholder: "Reply… use @ to mention someone",
-              class: "cm-input cth-reply-input", data: { community_mention_target: "input", action: "input->community-mention#typed keydown->community-mention#keys" } %>
+              class: "cm-input cth-reply-input", data: { community_mention_target: "input", community_send_target: "input", action: "input->community-mention#typed keydown->community-mention#keys" } %>
         <ul class="cth-suggest" hidden data-community-mention-target="menu" role="listbox"></ul>
       </div>
       <%= f.submit "Reply", class: "cm-btn cm-btn-primary cth-reply-send" %>
+      <p class="csl-send-error" id="reply-error-<%= breath.id %>" role="alert" data-community-send-target="error"></p>
     <% end %>
   </div>
 </details>

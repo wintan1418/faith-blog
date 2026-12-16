@@ -6,6 +6,27 @@
 <%= turbo_stream_from @community, :live %>
 <%# The @ and # picker lists, once for the page: the message box and every
     reply box read them from here. %>
+<%# What appears the moment you press Send, until the server confirms (community_send_controller).
+    Their classes go on when a copy is drawn, so the templates never count as posts. %>
+<% my_name = current_user.display_name.presence || current_user.username %>
+<template id="community-pending">
+  <article data-pending-class="cm-post csl-msg is-pending">
+    <%= render "communities/avatar", user: current_user %>
+    <div class="csl-msg-main">
+      <header class="cm-post-head csl-msg-head"><strong><%= my_name %></strong><span class="csl-when csl-pending-state">Sending…</span></header>
+      <div class="cm-post-text cw-text csl-pending-text"></div>
+    </div>
+  </article>
+</template>
+<template id="community-pending-reply">
+  <article data-pending-class="cth-reply is-pending">
+    <%= render "communities/avatar", user: current_user %>
+    <div class="cth-reply-main">
+      <header class="cth-reply-head"><strong><%= my_name %></strong><span class="csl-when csl-pending-state">Sending…</span></header>
+      <div class="cw-text cth-reply-text csl-pending-text"></div>
+    </div>
+  </article>
+</template>
 <script type="application/json" id="community-mention-data"><%= json_escape({ people: @mention_people, channels: @mention_channels }.to_json).html_safe %></script>
 <header class="csl-top">
   <button type="button" class="csl-menu" aria-label="Channels and sections" data-action="community-shell#open"><span aria-hidden="true">☰</span></button>
