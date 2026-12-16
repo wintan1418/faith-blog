@@ -1,0 +1,68 @@
+/* Signed-out join bar (shared/_guest_join_bar.html.erb,
+   guest_join_bar_controller.js). Phones only: one row above the tab bar
+   on breaths, profiles and Pages that someone shared. */
+
+.gjb { display: none; }
+
+@media (max-width: 760px) {
+  .gjb {
+    position: fixed;
+    z-index: 60;
+    left: 8px;
+    right: 8px;
+    bottom: calc(var(--gjb-nav, 64px) + 8px);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 8px 8px 14px;
+    border: 1px solid rgba(60, 219, 157, 0.3);
+    border-radius: 16px;
+    background: #0b2a20;
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.3);
+  }
+
+  /* The site colours every <p> with !important in the light theme; the bar
+     is dark on every theme, so its text answers in kind. */
+  .gjb .gjb-text {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    font-size: 0.78rem;
+    line-height: 1.3;
+    color: rgba(245, 241, 230, 0.75) !important;
+  }
+  .gjb .gjb-text strong {
+    display: block;
+    font-size: 0.9rem;
+    color: #fffdf7;
+  }
+
+  .gjb a.gjb-join {
+    flex: none;
+    padding: 10px 16px;
+    border-radius: 999px;
+    background: #3cdb9d;
+    color: #07120d;
+    font-size: 0.9rem;
+    font-weight: 800;
+    text-decoration: none;
+  }
+
+  .gjb a.gjb-app {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 9px 12px;
+    border: 1px solid rgba(245, 241, 230, 0.28);
+    border-radius: 999px;
+    color: #f5f1e6;
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .gjb-app-icon { width: 16px; height: 16px; }
+
+  /* Room for the bar under the last thing on the page. */
+  body:has(.gjb) main { padding-bottom: 76px; }
+}

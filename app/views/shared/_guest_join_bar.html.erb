@@ -1,0 +1,12 @@
+<%# Phones only: a signed-out visitor reading a breath, a profile or a Page
+    someone shared keeps a way in at the bottom of the screen, just above the
+    tab bar. Most new members arrive through these shared links. Styles:
+    guest_join_bar.css (gjb- prefix). Stores: /download counts the ref. %>
+<% place = controller_name.dasherize %>
+<div class="gjb" data-guest-gate-allow data-controller="guest-join-bar" data-testid="guest-join-bar">
+  <p class="gjb-text"><strong>Join Brethreign</strong> Kind people, everyday talk</p>
+  <%= link_to "Join free", new_user_registration_path, class: "gjb-join", data: { turbo_frame: "_top", guest_gate_auth: true } %>
+  <%= link_to app_download_path(ref: "guest-bar-#{place}"), class: "gjb-app", target: "_blank", rel: "noopener", "aria-label": "Get the Brethreign app" do %>
+    <%= render_icon("smartphone", classes: "gjb-app-icon") %><span>App</span>
+  <% end %>
+</div>

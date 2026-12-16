@@ -1,9 +1,19 @@
-<%# The official Google Play and App Store badges, same height, side by side. %>
+<%# The official Google Play and App Store badges, same height, side by side.
+    Locals: css; ref (optional: links go through /download?to=…&ref=… so each
+    tap is counted by place); own_store_only (a phone sees only its own store). %>
+<% ref = local_assigns[:ref] %>
+<% phone = local_assigns[:own_store_only] ? request.user_agent.to_s[/Android|iPhone|iPad|iPod/i] : nil %>
+<% play_href = ref ? app_download_path(to: "android", ref: ref) : AppDownloadsController::PLAY %>
+<% ios_href = ref ? app_download_path(to: "ios", ref: ref) : AppDownloadsController::APP_STORE %>
 <div class="sb<%= " #{local_assigns[:css]}" if local_assigns[:css] %>">
-  <a class="sb-badge" href="<%= AppDownloadsController::PLAY %>" target="_blank" rel="noopener noreferrer" data-testid="get-app-play" aria-label="Get it on Google Play">
-    <img src="/badges/google-play.png" alt="Get it on Google Play" width="564" height="168">
-  </a>
-  <a class="sb-badge" href="<%= AppDownloadsController::APP_STORE %>" target="_blank" rel="noopener noreferrer" data-testid="get-app-ios" aria-label="Download on the App Store">
-    <img src="/badges/app-store.svg" alt="Download on the App Store" width="120" height="40">
-  </a>
+  <% unless phone.to_s.match?(/iPhone|iPad|iPod/i) %>
+    <a class="sb-badge" href="<%= play_href %>" target="_blank" rel="noopener noreferrer" data-testid="get-app-play" aria-label="Get it on Google Play">
+      <img src="/badges/google-play.png" alt="Get it on Google Play" width="564" height="168">
+    </a>
+  <% end %>
+  <% unless phone.to_s.match?(/Android/i) %>
+    <a class="sb-badge" href="<%= ios_href %>" target="_blank" rel="noopener noreferrer" data-testid="get-app-ios" aria-label="Download on the App Store">
+      <img src="/badges/app-store.svg" alt="Download on the App Store" width="120" height="40">
+    </a>
+  <% end %>
 </div>

@@ -145,7 +145,9 @@ import GiveAccountsController from "./give_accounts_controller"
 application.register("give-accounts", GiveAccountsController)
 
 import GiveTrackController from "./give_track_controller"
+import GuestJoinBarController from "./guest_join_bar_controller"
 application.register("give-track", GiveTrackController)
+application.register("guest-join-bar", GuestJoinBarController)
 
 import GivingController from "./giving_controller"
 application.register("giving", GivingController)
