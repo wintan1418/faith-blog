@@ -1,0 +1,112 @@
+/* The comment box on a breath's page, on phones: a reply bar pinned to the
+   foot of the screen, full width, the way phone apps do it (LinkedIn, X).
+   Resting, it is one line: your avatar and "Share encouragement…". Tapped,
+   it opens into a full-width writing panel with its tools on one row, and
+   the site's bottom menu steps aside while you write. Desktop keeps the box
+   in the conversation. composer_controller.js measures the bottom menu
+   (--cd-nav). */
+
+@media (max-width: 760px) {
+  .post-page-shell:has(.post-conversation-composer) {
+    padding-bottom: 104px;
+  }
+
+  .post-conversation-composer {
+    position: fixed;
+    right: 0;
+    bottom: var(--cd-nav, 64px);
+    left: 0;
+    z-index: 45;
+    max-height: 78vh;
+    margin: 0;
+    padding: 8px max(12px, env(safe-area-inset-right, 0px)) calc(8px + var(--cd-lift, 0px)) max(12px, env(safe-area-inset-left, 0px));
+    overflow-y: auto;
+    border: 0;
+    border-top: 1px solid var(--fc-line);
+    border-radius: 0;
+    background: var(--fc-surface);
+    box-shadow: 0 -8px 24px rgba(7, 18, 13, 0.08);
+  }
+
+  /* The desktop focus ring would draw a box round the whole bar. */
+  .post-conversation-composer:focus-within {
+    box-shadow: 0 -8px 24px rgba(7, 18, 13, 0.08);
+  }
+
+  .post-conversation-composer .composer-form {
+    grid-template-columns: 34px minmax(0, 1fr);
+    gap: 10px;
+    align-items: center;
+  }
+
+  .post-conversation-composer .composer-avatar {
+    width: 34px;
+    height: 34px;
+  }
+
+  .post-conversation-composer .composer-collapsed {
+    overflow: hidden;
+    padding: 10px 16px;
+    font-size: 15px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* ── Writing ─────────────────────────────────────────────────────── */
+  .post-conversation-composer:has(.composer-expanded:not(.hidden)) {
+    bottom: 0;
+    padding-top: 12px;
+    padding-bottom: max(10px, env(safe-area-inset-bottom, 0px));
+    border-radius: 18px 18px 0 0;
+    box-shadow: 0 -12px 34px rgba(7, 18, 13, 0.16);
+  }
+
+  body:has(.post-conversation-composer .composer-expanded:not(.hidden)) .fc-bottom-nav {
+    display: none;
+  }
+
+  /* The words get the whole width; the avatar steps out. */
+  .post-conversation-composer:has(.composer-expanded:not(.hidden)) .composer-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .post-conversation-composer:has(.composer-expanded:not(.hidden)) .composer-avatar {
+    display: none;
+  }
+
+  /* The site sizes the comment box with !important rules; on a phone it
+     starts at two lines and grows, so this answers in kind. */
+  .post-conversation-composer .composer-input,
+  .post-conversation-composer .composer-input.trix-content {
+    min-height: 52px !important;
+    max-height: 38vh;
+    overflow-y: auto;
+    font-size: 16px !important;
+  }
+
+  /* Tools on one row: emoji, GIF, Brotherly, then Cancel and Post. */
+  .post-conversation-composer .composer-toolbar {
+    flex-wrap: nowrap;
+    gap: 4px;
+    margin-top: 8px;
+  }
+
+  .post-conversation-composer .composer-spacer {
+    flex: 1;
+    flex-basis: auto;
+    height: auto;
+  }
+
+  .post-conversation-composer .composer-toolbar .fc-btn {
+    min-height: 36px;
+    padding-inline: 14px;
+    white-space: nowrap;
+  }
+
+  /* Pickers open upwards: the panel is at the foot of the screen. */
+  .post-conversation-composer [data-emoji-picker-target="picker"] {
+    top: auto;
+    bottom: calc(100% + 8px);
+    margin-top: 0;
+  }
+}
