@@ -38,6 +38,7 @@ Rails.application.routes.draw do
   get "about", to: "pages#about"
   # What Communities are, for someone deciding whether to move their group here.
   get "for-communities", to: "pages#communities", as: :for_communities
+  patch "community-theme", to: "community_themes#update", as: :community_theme
   # Brethreign Tomorrow: the public tour of what we're building next.
   get "future", to: "future#show", as: :future
   # Christmas 2026: carols on the way and the 12 Days of Christmas (Christmas2026). Remove after the season.
