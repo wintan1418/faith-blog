@@ -106,6 +106,39 @@ body:not(.hotwire-native):has(.fc-bottom-nav) .gta {
 .gta-later:focus-visible,
 .gta-close:focus-visible { outline: 2px solid #3cdb9d; outline-offset: 2px; }
 
+/* ── Phones: one slim row, so it never hides the page ───────────────
+   Mark, title, the phone's own store badge and the close button; the
+   longer line and "Not now" (the × does the same) step aside. */
+@media (max-width: 760px) {
+  .gta {
+    grid-template-columns: auto 1fr auto;
+    gap: 10px;
+    padding: 10px 46px 10px 10px;
+    border-radius: 16px;
+  }
+  .gta-mark {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+  }
+  .gta-mark-svg { width: 20px; height: 20px; }
+  .gta-text { padding-right: 0; }
+  .gta .gta-title { font-size: 0.9rem; }
+  .gta .gta-sub,
+  .gta .gta-later { display: none; }
+  .gta-stores {
+    grid-column: auto;
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+  .gta-store img { height: 34px; }
+  .gta-close {
+    top: 50%;
+    right: 8px;
+    transform: translateY(-50%);
+  }
+}
+
 /* ── Computers: a card in the corner ────────────────────────────────── */
 @media (min-width: 761px) {
   .gta { left: auto; right: 24px; bottom: 24px; width: 380px; }

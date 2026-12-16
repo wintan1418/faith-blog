@@ -9,7 +9,7 @@ const DAY = 24 * 60 * 60 * 1000
 
 export default class extends Controller {
   static targets = ["android", "ios"]
-  static values = { key: String, delay: { type: Number, default: 4000 }, days: { type: Number, default: 7 } }
+  static values = { key: String, delay: { type: Number, default: 4000 }, days: { type: Number, default: 7 }, trackUrl: String }
 
   connect() {
     if (this.snoozed() || this.installed()) return
@@ -28,12 +28,30 @@ export default class extends Controller {
     if (typing) return
     this.element.hidden = false
     requestAnimationFrame(() => this.element.classList.add("is-in"))
+    this.track("app_shown")
   }
 
-  dismiss() { this.close(this.daysValue) }
+  dismiss() {
+    this.track("app_dismiss")
+    this.close(this.daysValue)
+  }
 
   // They went to a store: don't ask again for a good while.
-  chose() { this.close(30) }
+  chose(event) {
+    this.track("app_store", event?.currentTarget === (this.hasIosTarget && this.iosTarget) ? "ios" : "android")
+    this.close(30)
+  }
+
+  // Where tracking is on (the home page), count what visitors do with it.
+  track(event, label = "") {
+    if (!this.trackUrlValue) return
+    const body = new FormData()
+    body.append("event", event)
+    body.append("label", label)
+    try {
+      if (!navigator.sendBeacon?.(this.trackUrlValue, body)) fetch(this.trackUrlValue, { method: "POST", body, keepalive: true })
+    } catch (_) { /* counting must never get in the way */ }
+  }
 
   close(days) {
     this.remember(days)
