@@ -139,3 +139,61 @@
     animation: none;
   }
 }
+
+/* ── Sending: your words appear at once, faded, until confirmed ─────── */
+.csl-msg.is-pending,
+.cth-reply.is-pending {
+  opacity: 0.6;
+  animation: csl-arrive 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.csl-pending-text {
+  white-space: pre-wrap;
+}
+
+.csl-pending-state {
+  font-style: italic;
+}
+
+/* Why a message couldn't go, under its box. Empty, it takes no room. */
+.csl-send-error {
+  margin: 6px 2px 0;
+  color: #b3122e;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.csl-send-error:empty {
+  display: none;
+}
+
+/* ── The message box rests as one slim line ─────────────────────────── */
+/* With nothing in it and nobody typing, it is a single line with Send
+   beside it. Tapping in (or a draft, a poll or a picked file) opens it up:
+   the formatting tools appear and the box grows as the words do. */
+.csl-composer {
+  position: relative;
+  --csl-rest-room: 104px; /* room for Send with its word */
+}
+
+.csl-composer:not(:focus-within, :has(textarea:not(:placeholder-shown), [data-community-editor-target="poll"]:not([hidden]), .cth-picked:not([hidden]))) {
+  padding-block: 4px;
+  padding-right: var(--csl-rest-room);
+}
+
+.csl-composer:not(:focus-within, :has(textarea:not(:placeholder-shown), [data-community-editor-target="poll"]:not([hidden]), .cth-picked:not([hidden]))) .cw-editor-bar {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  transform: translateY(-50%);
+}
+
+.csl-composer:not(:focus-within, :has(textarea:not(:placeholder-shown), [data-community-editor-target="poll"]:not([hidden]), .cth-picked:not([hidden]))) .cw-tools {
+  display: none;
+}
+
+@media (max-width: 1023px) {
+  .csl-composer {
+    --csl-rest-room: 62px; /* Send is an icon on phones */
+  }
+}

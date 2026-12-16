@@ -26,7 +26,10 @@ class CommunityBreathsController < ApplicationController
   def create
     channel = @community.visible_channels(current_user).find_by(slug: nested_param(:community_breath, :channel).to_s)
     if channel && !channel.can_post?(@membership)
-      return redirect_to community_path(@community, channel: channel.slug), alert: "Only the owner, admins and moderators post in ##{channel.name}. You can still reply."
+      message = "Only the owner, admins and moderators post in ##{channel.name}. You can still reply."
+      return refuse_live(message, :forbidden) if live_send?
+
+      return redirect_to community_path(@community, channel: channel.slug), alert: message
     end
 
     breath = @community.breaths.build(user: current_user, body: nested_param(:community_breath, :body).to_s, channel: channel)
@@ -35,13 +38,15 @@ class CommunityBreathsController < ApplicationController
     build_poll(breath)
     if breath.save
       # From the message box: straight into the open channel, no reload.
-      if params[:live].present? && request.headers["Accept"].to_s.include?("turbo-stream")
+      if live_send?
         load_stream_context
         @channel = channel
         render turbo_stream: turbo_stream.append("cw-posts", partial: "communities/post", locals: { breath: with_post_parts(@community.breaths).find(breath.id) })
       else
         redirect_to community_path(@community, channel: channel&.slug), notice: "Posted."
       end
+    elsif live_send?
+      refuse_live(breath.errors.full_messages.to_sentence, :unprocessable_content)
     else
       redirect_to community_path(@community, channel: channel&.slug), alert: breath.errors.full_messages.to_sentence
     end
@@ -138,6 +143,16 @@ class CommunityBreathsController < ApplicationController
   end
 
   private
+
+  # Sent from the message box without leaving the page.
+  def live_send? = params[:live].present? && request.headers["Accept"].to_s.include?("turbo-stream")
+
+  # A message that can't go: say why under the box, and leave the page (and
+  # the words, which the box puts back) where they are. A redirect here would
+  # reload the whole channel.
+  def refuse_live(message, status)
+    render turbo_stream: turbo_stream.update("cm-compose-error", message), status: status
+  end
 
   def set_breath
     @breath = visible_breaths.find(params[:id])
