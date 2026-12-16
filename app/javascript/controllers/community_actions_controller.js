@@ -76,6 +76,17 @@ export default class extends Controller {
     this.element.querySelector(".csl-scroll")?.removeEventListener("scroll", this.moved)
   }
 
+  // On a touch screen a message's tools (save, pin, remove) come up when
+  // the message is tapped, and go when anything else is.
+  touch(event) {
+    if (!window.matchMedia("(hover: none)").matches) return
+    const message = event.target.closest(".csl-msg")
+    const onControl = event.target.closest("a, button, summary, input, textarea, select, label, details[open] > :not(summary), .csl-msg-tools")
+    if (message && onControl) return
+    this.element.querySelectorAll(".csl-msg.is-picked").forEach((m) => { if (m !== message) m.classList.remove("is-picked") })
+    if (message) message.classList.toggle("is-picked")
+  }
+
   // A reaction is on its way: show it now.
   started(event) {
     const form = event.target
