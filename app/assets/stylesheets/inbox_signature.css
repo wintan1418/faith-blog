@@ -1,370 +1,91 @@
-/* The inbox's signature ("Upper Room"). Loads after evergreen_inbox.css and
-   restyles it; new pieces use the ib- prefix.
+/* The inbox's signature. Loads after evergreen_inbox.css and restyles it;
+   new pieces use the ib- prefix. Three ideas in one:
 
-   - Dayspring: the chat is lit by the viewer's time of day. Dawn is rose
-     and gold, day is clear linen, dusk is amber, night is deep and still,
-     with light falling from above. inbox_signature_controller.js sets
-     data-daypart on .msg-page.
-   - Bubbles: mine in a lit evergreen, theirs on warm paper, lifted.
-   - A message that arrives while the chat is open rises in, softly lit.
-   - The typing dots breathe instead of bouncing.
-   - Unread chats carry a gold ember; people online wear a breathing halo.
-   - "Start with peace": opening lines for a new chat. */
+   - Their colour: every chat is lit by the other person's own profile
+     colour (--ib-c, set inline by MessagingHelper#chat_colour_style). Their
+     ring in the list, the glow behind the chat, their bubbles softly tinted,
+     the Send button.
+   - Letters: names, titles and verses set in serif on fine paper; your words
+     in deep evergreen ink; an unread chat carries a wax seal in their colour.
+   - Night chapel: in the dark theme a glow of evergreen and gold, and their
+     colour, behind frosted glass. Verses are gold everywhere.
 
-/* ── Dayspring light, per time of day ──────────────────────────────── */
+   Plus: messages that arrive rise in, the typing dots breathe, people online
+   wear a breathing ring, and a new chat offers "Start with peace". */
+
 .msg-page {
-  --ib-light: rgba(255, 238, 200, 0.75);
-  --ib-tint: rgba(13, 106, 75, 0.07);
-  --ib-wash: var(--fc-surface-2);
-  --ib-mine-a: var(--fc-fill);
-  --ib-mine-b: #0b5940;
-  --ib-mine-glow: rgba(13, 106, 75, 0.28);
-  --ib-ember: #e0a43a;
-  --ib-glass: rgba(255, 253, 247, 0.78);
-}
-.msg-page[data-daypart="dawn"] {
-  --ib-light: rgba(255, 200, 175, 0.85);
-  --ib-tint: rgba(233, 150, 122, 0.14);
-}
-.msg-page[data-daypart="dusk"] {
-  --ib-light: rgba(255, 196, 120, 0.85);
-  --ib-tint: rgba(200, 120, 40, 0.14);
-}
-.msg-page[data-daypart="night"] {
-  --ib-light: rgba(175, 190, 245, 0.55);
-  --ib-tint: rgba(40, 60, 110, 0.16);
-  --ib-wash: color-mix(in srgb, var(--fc-surface-2) 90%, #34457f);
+  --ib-c: #0d6a4b;
+  --ib-c-bright: #3cdb9d;
+  --ib-c-soft: rgba(13, 106, 75, 0.14);
+  --ib-paper: #fbf8f1;
+  --ib-paper-2: #f4eee1;
+  --ib-ink: #123a2c;
+  --ib-ink-2: #0b2a1f;
+  --ib-on-ink: #f6efdc;
+  --ib-gold: #a8801f;
+  --ib-gold-soft: rgba(212, 168, 90, 0.14);
+  --ib-glass: rgba(255, 252, 245, 0.8);
+  --ib-line: rgba(80, 60, 20, 0.10);
+  --ib-shadow: rgba(40, 30, 10, 0.08);
 }
 html.theme-dark .msg-page {
-  --ib-light: rgba(233, 190, 104, 0.10);
-  --ib-tint: rgba(76, 201, 149, 0.06);
-  --ib-wash: var(--fc-bg-2);
-  --ib-mine-b: #35b07e;
-  --ib-mine-glow: rgba(76, 201, 149, 0.22);
-  --ib-glass: rgba(20, 28, 25, 0.78);
+  --ib-paper: #0a1411;
+  --ib-paper-2: #101c18;
+  --ib-ink: #1f8a5f;
+  --ib-ink-2: #0f5a40;
+  --ib-on-ink: #f2faf5;
+  --ib-gold: #e9c77a;
+  --ib-gold-soft: rgba(233, 199, 122, 0.12);
+  --ib-glass: rgba(14, 24, 20, 0.72);
+  --ib-line: rgba(255, 255, 255, 0.08);
+  --ib-shadow: rgba(0, 0, 0, 0.35);
 }
-html.theme-dark .msg-page[data-daypart="night"] { --ib-light: rgba(150, 170, 255, 0.10); }
 
-/* The chat column: a wash of the day's light, falling from above. */
-/* No position here: on phones the open chat is position: fixed (messaging.css). */
-.msg-page .msg-thread {
-  isolation: isolate;
+/* ── The page: fine paper by day, the chapel by night ──────────────── */
+.msg-page .msg-shell {
+  background: var(--ib-paper);
+  box-shadow: 0 0 0 1px var(--ib-line), 0 24px 60px var(--ib-shadow);
+}
+.msg-page .msg-list {
   background:
-    radial-gradient(90% 55% at 50% -8%, var(--ib-light), transparent 62%),
-    radial-gradient(60% 40% at 0% 100%, var(--ib-tint), transparent 70%),
-    radial-gradient(60% 40% at 100% 100%, var(--ib-tint), transparent 70%),
-    var(--ib-wash);
-  transition: background 1.2s ease;
+    radial-gradient(rgba(120, 90, 40, 0.045) 1px, transparent 1px) 0 0 / 4px 4px,
+    var(--ib-paper);
 }
-/* A faint field of light: still on paper, stars at night. */
-.msg-page .msg-thread::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background-image: radial-gradient(currentColor 0.6px, transparent 0.8px);
-  background-size: 26px 26px;
-  color: var(--fc-ink);
-  opacity: 0.035;
-  -webkit-mask-image: linear-gradient(to bottom, #000, transparent 75%);
-  mask-image: linear-gradient(to bottom, #000, transparent 75%);
-}
-.msg-page[data-daypart="night"] .msg-thread::before { opacity: 0.09; }
-@media (min-width: 900px) {
-  .msg-page .msg-thread { position: relative; }
-}
+html.theme-dark .msg-page .msg-list { background: var(--ib-paper); }
 
-/* ── The sky: both headers show the viewer's sky right now ─────────── */
-.msg-page {
-  --ib-sky: linear-gradient(180deg, #2f78bd 0%, #4f97d3 45%, #8cc3e6 100%);
-  --ib-sky-ink: #ffffff;
-  --ib-orb-x: 50%;
-  --ib-orb-y: 30%;
-}
-.msg-page[data-daypart="dawn"] { --ib-sky: linear-gradient(180deg, #34406e 0%, #8e5a86 38%, #e58b7c 72%, #f8c58f 100%); }
-.msg-page[data-daypart="dusk"] { --ib-sky: linear-gradient(180deg, #23285a 0%, #6e3f78 35%, #cf6a5a 72%, #f0a95e 100%); }
-.msg-page[data-daypart="night"] { --ib-sky: linear-gradient(180deg, #0b1224 0%, #152238 55%, #1f3346 100%); }
-
-.ib-sky {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  overflow: hidden;
-  background: var(--ib-sky);
-  transition: background 1.2s ease;
-}
-/* Stars, only at night. */
-.ib-stars {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  background-image:
-    radial-gradient(1.2px 1.2px at 12% 22%, #fff, transparent),
-    radial-gradient(1px 1px at 28% 64%, #fff, transparent),
-    radial-gradient(1.4px 1.4px at 41% 18%, #fff, transparent),
-    radial-gradient(1px 1px at 57% 46%, #fff, transparent),
-    radial-gradient(1.2px 1.2px at 69% 14%, #fff, transparent),
-    radial-gradient(1px 1px at 83% 58%, #fff, transparent),
-    radial-gradient(1.3px 1.3px at 92% 26%, #fff, transparent),
-    radial-gradient(1px 1px at 6% 72%, #fff, transparent);
-  animation: ib-twinkle 5s ease-in-out infinite;
-}
-.msg-page[data-daypart="night"] .ib-stars { opacity: 0.35; }
-@keyframes ib-twinkle {
-  0%, 100% { filter: brightness(1); }
-  50% { filter: brightness(0.55); }
-}
-
-/* The sun (day) or the moon (night), placed by the hour along an arc. */
-.ib-orb {
-  position: absolute;
-  left: var(--ib-orb-x);
-  top: var(--ib-orb-y);
-  width: 120px;
-  height: 120px;
-  border-radius: 50%;
-  transform: translate(-50%, -50%);
-  background: radial-gradient(circle, rgba(255, 240, 200, 0.95) 0%, rgba(255, 214, 140, 0.55) 18%, rgba(255, 200, 120, 0.18) 42%, transparent 70%);
-  transition: left 1.2s ease, top 1.2s ease;
-}
-/* At night, a cool, quiet moonlight rather than a drawn moon. */
-.msg-page[data-orb="moon"] .ib-orb {
-  background: radial-gradient(circle, rgba(235, 242, 255, 0.85) 0%, rgba(190, 210, 245, 0.35) 14%, rgba(160, 185, 235, 0.10) 38%, transparent 66%);
-}
-
-/* Evergreen hills along the bottom of the list's sky. */
-.ib-hills {
-  position: absolute;
-  inset: auto 0 0 0;
-  height: 58px;
-  background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 46' preserveAspectRatio='none'%3E%3Cpath d='M0 30 C60 10 110 12 170 26 S290 44 400 18 V46 H0Z' fill='%230d6a4b' fill-opacity='.55'/%3E%3Cpath d='M0 38 C80 22 150 30 220 36 S330 30 400 34 V46 H0Z' fill='%230a4532' fill-opacity='.75'/%3E%3C/svg%3E") bottom / 100% 100% no-repeat;
-}
-
-/* In the list's sky the orb keeps to the right half, clear of the title. */
-.msg-page .msg-list-head .ib-orb { left: calc(48% + var(--ib-orb-x) * 0.36); }
-
-/* The list's header: the sky, with the greeting and title in its light. */
-.msg-page .msg-list-head {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  min-height: 150px;
-  align-items: flex-start;
-  padding: 22px 20px 56px;
-  border-bottom: 0;
-}
-.msg-page .msg-list-head .msg-list-title,
-.msg-page .msg-list-head .ib-greet {
-  color: var(--ib-sky-ink) !important; /* the site sets heading and paragraph colour with !important */
-  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.25);
-}
-.msg-page .msg-list-head .ib-greet { opacity: 0.92; }
-.msg-page .msg-list-head .msg-new-btn {
-  background: rgba(255, 255, 255, 0.2);
-  color: #fff;
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
-}
-/* The rest of the list rises over the hills like a sheet. */
-.msg-page .msg-search-row {
-  position: relative;
-  margin-top: -22px;
-  padding-top: 16px;
-  border-radius: 24px 24px 0 0;
-  background: var(--fc-surface);
-}
-
-/* The chat's header: the same sky, narrower, the name in its light. */
-/* No overflow: hidden here: the "..." menu drops out of this header.
-   The sky clips itself (.ib-sky). */
-.msg-page .msg-thread-head {
-  isolation: isolate;
-  background: transparent;
-  box-shadow: none;
-  z-index: 3;
-}
-/* In the chat's header the orb keeps to the middle of the sky, clear of the name and buttons. */
-.msg-page .msg-thread-head .ib-orb {
-  left: calc(52% + var(--ib-orb-x) * 0.36);
-  top: calc(18% + var(--ib-orb-y) * 0.7);
-  width: 90px;
-  height: 90px;
-}
-.msg-page .msg-thread-head :is(.msg-thread-name, .msg-thread-status, .msg-thread-typing, .msg-icon-btn) {
-  color: var(--ib-sky-ink) !important; /* evergreen_inbox.css sets these with !important */
-  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.25);
-}
-.msg-page .msg-thread-head .msg-icon-btn:hover { background: rgba(255, 255, 255, 0.16); }
-.msg-page .msg-thread-head .msg-avatar img,
-.msg-page .msg-thread-head .msg-avatar-initial { box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.7); }
-.msg-page .msg-thread-head .msg-avatar.is-online::after { box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.85); }
-.msg-page .msg-thread-name { font-size: 1.02rem; font-weight: 800; letter-spacing: -0.01em; }
-
-/* In the apps the native bar shows "Messaging", so the sky keeps the greeting
-   (larger) and New message, and drops the title. */
-body.hotwire-native .msg-page .msg-list-head { display: flex; min-height: 112px; }
-body.hotwire-native .msg-page .msg-list-head .msg-list-title { display: none; }
-body.hotwire-native .msg-page .msg-list-head .ib-greet { font-size: 1.35rem; font-weight: 800; }
-body.hotwire-native .msg-page .msg-compose-inline { display: none; }
-.msg-page .msg-thread-head .msg-thread-status.is-online::before {
-  content: "";
-  display: inline-block;
-  width: 7px;
-  height: 7px;
-  margin-right: 6px;
-  border-radius: 50%;
-  background: var(--msg-online);
-  vertical-align: 1px;
-  animation: ib-breathe 2.4s ease-in-out infinite;
-}
-
-/* ── Intro and "Start with peace" ──────────────────────────────────── */
-.msg-page .msg-intro { padding-top: 18px; }
-.msg-page .msg-intro .msg-avatar img,
-.msg-page .msg-intro .msg-avatar-initial {
-  box-shadow: 0 0 0 4px var(--fc-surface), 0 0 0 5px var(--fc-gold-line), 0 14px 32px var(--ib-mine-glow);
-}
-.msg-page .msg-intro-name { font-size: 1.15rem; letter-spacing: -0.01em; }
-
-.ib-starters {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
-  max-width: 440px;
-  margin: 18px auto 0;
-}
-.msg-page .ib-starters-label {
-  flex-basis: 100%;
-  margin: 0 0 2px;
-  font-size: 0.72rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--fc-gold) !important; /* the site sets paragraph colour with !important */
-}
-.ib-starter {
-  padding: 9px 14px;
-  border: 0;
-  border-radius: 18px 18px 18px 6px;
-  background: var(--fc-surface);
-  box-shadow: 0 0 0 1px var(--fc-line), 0 4px 14px rgba(0, 0, 0, 0.05);
-  color: var(--fc-ink);
-  font: inherit;
-  font-size: 0.88rem;
-  font-weight: 600;
-  text-align: center;
-  cursor: pointer;
-  transition: transform 0.18s ease, box-shadow 0.18s ease;
-}
-.ib-starter:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 0 0 1px var(--fc-accent-glow), 0 10px 24px var(--ib-mine-glow);
-}
-.ib-starter:focus-visible { outline: 2px solid var(--fc-accent); outline-offset: 2px; }
-
-/* ── Bubbles ───────────────────────────────────────────────────────── */
-.msg-page .msg-bubble {
-  border-radius: 22px 22px 22px 8px;
-  box-shadow: 0 0 0 1px var(--fc-line), 0 2px 10px rgba(30, 24, 10, 0.05);
-}
-/* Mine: evergreen, lit from the top left. */
-.msg-page .msg-item.is-mine .msg-bubble:not(.is-plain) {
-  border-radius: 22px 22px 8px 22px;
-  background:
-    linear-gradient(160deg, rgba(255, 255, 255, 0.16), transparent 45%),
-    linear-gradient(135deg, var(--ib-mine-a), var(--ib-mine-b));
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 6px 18px var(--ib-mine-glow);
-}
-/* Within a run of messages from one person, the inner corners close up. */
-.msg-page .msg-item.is-theirs:not(.starts-group) .msg-bubble { border-top-left-radius: 8px; }
-.msg-page .msg-item.is-mine:not(.starts-group) .msg-bubble:not(.is-plain) { border-top-right-radius: 8px; }
-
-/* Day pill: frosted, floating over the light. */
-.msg-page .msg-day > span {
-  background: var(--ib-glass);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
-  box-shadow: 0 0 0 1px var(--fc-line);
-  letter-spacing: 0.02em;
-}
-
-/* A message arriving while the chat is open rises in, softly lit. */
-.msg-item.is-arriving { animation: ib-arrive 0.55s cubic-bezier(0.2, 0.9, 0.25, 1.15) both; }
-.msg-item.is-arriving .msg-bubble:not(.is-plain) { animation: ib-glow 1.4s ease-out both; }
-@keyframes ib-arrive {
-  from { opacity: 0; transform: translateY(14px) scale(0.96); }
-  to { opacity: 1; transform: none; }
-}
-@keyframes ib-glow {
-  0% { filter: brightness(1.18); }
-  100% { filter: none; }
-}
-
-/* ── Typing: the dots breathe ──────────────────────────────────────── */
-.msg-page .msg-typing .typing-dots {
-  background: var(--fc-surface);
-  box-shadow: 0 0 0 1px var(--fc-line), 0 2px 10px rgba(30, 24, 10, 0.05);
-}
-.msg-page .msg-typing .typing-dots span {
-  background: var(--fc-accent);
-  animation: ib-breathe 1.6s ease-in-out infinite;
-}
-.msg-page .msg-typing .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
-.msg-page .msg-typing .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
-@keyframes ib-breathe {
-  0%, 100% { opacity: 0.35; transform: scale(0.8); }
-  50% { opacity: 1; transform: scale(1.15); }
-}
-
-/* ── Composer: a floating dock over the light ──────────────────────── */
-.msg-page .msg-composer {
-  background: transparent;
-  box-shadow: none;
-}
-.msg-page .msg-compose-field {
-  background: var(--fc-surface);
-  box-shadow: 0 0 0 1px var(--fc-line), 0 8px 28px rgba(30, 24, 10, 0.08);
-  transition: box-shadow 0.2s ease;
-}
-.msg-page .msg-compose-field:focus-within {
-  box-shadow: 0 0 0 2px var(--fc-accent-glow), 0 10px 30px var(--ib-mine-glow);
-}
-.msg-page .msg-attach-btn {
-  background: var(--fc-surface);
-  box-shadow: 0 0 0 1px var(--fc-line), 0 8px 28px rgba(30, 24, 10, 0.08);
-}
-/* Send lights up once there is something to send.
-   evergreen_inbox.css sets the button with high specificity and !important. */
-html body .msg-page .msg-send:not(.hidden) {
-  background: linear-gradient(135deg, var(--ib-mine-a), var(--ib-mine-b));
-  box-shadow: 0 8px 22px var(--ib-mine-glow);
-  transition: transform 0.15s ease;
-}
-html body .msg-page .msg-send:not(.hidden):active { transform: scale(0.92); }
-
-/* Phones: the verse button moves into the + menu, so emoji, GIF and the
-   microphone get full-size touch targets in the message box. */
-.ib-attach-verse { display: none; border: 0; background: transparent; width: 100%; font: inherit; text-align: left; }
-@media (max-width: 600px) {
-  .msg-page .ib-attach-verse { display: flex; }
-  .msg-page .msg-tool--verse { display: none; }
-  html body .msg-page .msg-compose-tools .msg-tool,
-  html body .msg-page .msg-compose-tools .msg-tool--gif { width: 38px; height: 44px; }
-  .msg-page .msg-compose-tools { gap: 2px; padding-right: 4px; }
-}
-
-/* ── Conversation list ─────────────────────────────────────────────── */
+/* ── List header: a letterhead ─────────────────────────────────────── */
 .ib-titles { display: flex; flex-direction: column; min-width: 0; }
+.msg-page .msg-list-head { padding: 22px 20px 10px; border-bottom: 0; }
 .msg-page .ib-greet {
-  margin: 0 0 2px;
-  font-size: 0.82rem;
-  font-weight: 700;
+  margin: 0 0 4px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ib-gold) !important; /* the site sets paragraph colour with !important */
 }
-.msg-page .msg-list-title { font-size: 1.75rem; font-weight: 800; letter-spacing: -0.02em; }
+.msg-page .msg-list-title {
+  font-family: var(--fc-serif);
+  font-size: 2rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+}
+.msg-page .msg-list-head .msg-new-btn {
+  background: var(--ib-ink);
+  color: var(--ib-on-ink);
+  box-shadow: 0 8px 20px var(--ib-shadow);
+}
+.msg-page .msg-search {
+  background: var(--ib-paper-2);
+  box-shadow: inset 0 0 0 1px var(--ib-line);
+}
+
+/* In the apps the native bar shows "Messaging": keep the greeting, drop the title. */
+body.hotwire-native .msg-page .msg-list-head { display: flex; padding-bottom: 4px; }
+body.hotwire-native .msg-page .msg-list-head .msg-list-title { display: none; }
+body.hotwire-native .msg-page .msg-list-head .ib-greet { margin: 4px 0; font-size: 0.78rem; }
+body.hotwire-native .msg-page .msg-compose-inline { display: none; }
 
 /* The privacy promise: one line until opened. */
 .ib-privacy { margin: 0 16px 8px; }
@@ -392,47 +113,265 @@ html body .msg-page .msg-send:not(.hidden):active { transform: scale(0.92); }
   color: var(--fc-muted) !important; /* the site sets paragraph colour with !important */
 }
 
-/* Rows: an unread chat carries a gold ember and a little warmth. */
-.msg-page .msg-row { position: relative; transition: background 0.18s ease, transform 0.18s ease; }
-.msg-page .msg-row:active { transform: scale(0.985); }
-.msg-page .msg-row.is-unread { background: linear-gradient(90deg, var(--fc-gold-soft), transparent 70%); }
-.msg-page .msg-row.is-unread::before {
+/* ── Active now: each face ringed in its own colour, breathing ─────── */
+.msg-page .msg-active-person .msg-avatar { position: relative; }
+.msg-page .msg-active-person .msg-avatar::before {
   content: "";
   position: absolute;
-  left: 2px;
-  top: 22%;
-  bottom: 22%;
-  width: 3px;
-  border-radius: 3px;
-  background: var(--ib-ember);
-  box-shadow: 0 0 10px var(--ib-ember);
-}
-.msg-page .msg-row-unread {
-  background: linear-gradient(135deg, var(--ib-mine-a), var(--ib-mine-b));
-  box-shadow: 0 3px 10px var(--ib-mine-glow);
-}
-.msg-page .msg-row.is-active {
-  background: var(--fc-accent-soft);
-  box-shadow: inset 3px 0 0 var(--fc-accent);
-}
-
-/* People online wear a breathing halo (Active now, and online rows). */
-.msg-page .msg-active-person .msg-avatar,
-.msg-page .msg-row .msg-avatar.is-online { position: relative; }
-.msg-page .msg-active-person .msg-avatar::before,
-.msg-page .msg-row .msg-avatar.is-online::before {
-  content: "";
-  position: absolute;
-  inset: -3px;
+  inset: -4px;
   border-radius: 50%;
-  border: 2px solid var(--msg-online);
-  opacity: 0.6;
-  animation: ib-halo 2.8s ease-in-out infinite;
-  pointer-events: none;
+  background: conic-gradient(var(--ib-c), var(--ib-c-bright), var(--ib-c));
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px));
+  animation: ib-halo 3s ease-in-out infinite;
 }
 @keyframes ib-halo {
-  0%, 100% { transform: scale(1); opacity: 0.55; }
-  50% { transform: scale(1.07); opacity: 0.15; }
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.06); opacity: 0.55; }
+}
+
+/* ── Rows: a ring in their colour, serif names, a wax seal ─────────── */
+.msg-page .msg-row { position: relative; transition: background 0.18s ease, transform 0.18s ease; }
+.msg-page .msg-row:active { transform: scale(0.985); }
+.msg-page .msg-row > .msg-avatar img,
+.msg-page .msg-row > .msg-avatar .msg-avatar-initial {
+  box-shadow: 0 0 0 2px var(--ib-paper), 0 0 0 4px var(--ib-c);
+}
+.msg-page .msg-row-name {
+  font-family: var(--fc-serif);
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+}
+.msg-page .msg-row.is-unread .msg-row-name { font-weight: 700; }
+.msg-page .msg-row.is-unread { background: linear-gradient(90deg, var(--ib-c-soft), transparent 75%); }
+.msg-page .msg-row.is-unread .msg-row-time { color: var(--ib-c); }
+.msg-page .msg-row.is-active {
+  background: var(--ib-c-soft);
+  box-shadow: inset 3px 0 0 var(--ib-c);
+}
+/* The unread count, pressed into a wax seal of their colour.
+   evergreen_inbox.css sets its colours with !important. */
+.msg-page .msg-row-unread {
+  min-width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, var(--ib-c-bright), var(--ib-c) 70%) !important;
+  box-shadow: inset 0 0 0 2.5px rgba(255, 255, 255, 0.22), inset 0 -2px 3px rgba(0, 0, 0, 0.25), 0 3px 8px var(--ib-c-soft);
+  color: #fff !important;
+  font-size: 0.72rem;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.35);
+}
+
+/* ── The chat: lit by their colour ─────────────────────────────────── */
+.msg-page .msg-thread {
+  isolation: isolate;
+  background:
+    radial-gradient(80% 45% at 50% -5%, var(--ib-c-soft), transparent 70%),
+    var(--ib-paper);
+}
+html.theme-dark .msg-page .msg-thread {
+  background:
+    radial-gradient(55% 35% at 15% 5%, rgba(46, 180, 120, 0.20), transparent 70%),
+    radial-gradient(45% 30% at 90% 30%, rgba(214, 170, 80, 0.12), transparent 70%),
+    radial-gradient(60% 40% at 50% 100%, var(--ib-c-soft), transparent 70%),
+    var(--ib-paper);
+}
+/* Only on computers: on phones the open chat is position: fixed (messaging.css). */
+@media (min-width: 900px) {
+  .msg-page .msg-thread { position: relative; }
+}
+
+.msg-page .msg-thread-head {
+  background: var(--ib-glass);
+  -webkit-backdrop-filter: saturate(160%) blur(18px);
+  backdrop-filter: saturate(160%) blur(18px);
+  box-shadow: 0 1px 0 var(--ib-line);
+  z-index: 3;
+}
+.msg-page .msg-thread-name {
+  font-family: var(--fc-serif);
+  font-size: 1.15rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.msg-page .msg-thread-head .msg-avatar img,
+.msg-page .msg-thread-head .msg-avatar-initial {
+  box-shadow: 0 0 0 2px var(--ib-paper), 0 0 0 4px var(--ib-c);
+}
+.msg-page .msg-thread-status.is-online::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: var(--msg-online);
+  vertical-align: 1px;
+  animation: ib-breathe 2.4s ease-in-out infinite;
+}
+
+/* Who you're writing to, at the top of the chat. */
+.msg-page .msg-intro { padding-top: 22px; }
+.msg-page .msg-intro .msg-avatar img,
+.msg-page .msg-intro .msg-avatar-initial {
+  box-shadow: 0 0 0 4px var(--ib-paper), 0 0 0 6px var(--ib-c), 0 18px 40px var(--ib-c-soft);
+}
+.msg-page .msg-intro-name {
+  font-family: var(--fc-serif);
+  font-size: 1.4rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+/* Days: small capitals, as in a letter. */
+.msg-page .msg-day > span {
+  background: transparent;
+  box-shadow: none;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ib-gold);
+}
+
+/* ── Bubbles: theirs in their colour, yours in evergreen ink ───────── */
+.msg-page .msg-bubble:not(.is-plain) {
+  border-radius: 22px 22px 22px 6px;
+  background: color-mix(in srgb, var(--ib-c) 9%, var(--fc-surface));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ib-c) 16%, transparent);
+}
+html.theme-dark .msg-page .msg-bubble:not(.is-plain) {
+  background: color-mix(in srgb, var(--ib-c) 16%, rgba(255, 255, 255, 0.05));
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+.msg-page .msg-item.is-mine .msg-bubble:not(.is-plain) {
+  border-radius: 22px 22px 6px 22px;
+  background: linear-gradient(150deg, var(--ib-ink), var(--ib-ink-2));
+  color: var(--ib-on-ink);
+  box-shadow: 0 10px 24px rgba(18, 58, 44, 0.22);
+}
+.msg-page .msg-item.is-theirs:not(.starts-group) .msg-bubble:not(.is-plain) { border-top-left-radius: 6px; }
+.msg-page .msg-item.is-mine:not(.starts-group) .msg-bubble:not(.is-plain) { border-top-right-radius: 6px; }
+
+/* A shared verse: gold, in serif. */
+.msg-page .dm-scripture-card {
+  border: 0;
+  border-radius: 20px;
+  background: linear-gradient(160deg, var(--ib-gold-soft), transparent), var(--fc-surface);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ib-gold) 35%, transparent), 0 12px 28px var(--ib-shadow);
+}
+html.theme-dark .msg-page .dm-scripture-card {
+  background: linear-gradient(160deg, rgba(233, 199, 122, 0.16), rgba(233, 199, 122, 0.04));
+}
+.msg-page .dm-scripture-head {
+  background: transparent;
+  color: var(--ib-gold);
+  font-size: 0.66rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.msg-page .dm-scripture-text { font-family: var(--fc-serif); font-size: 1.02rem; line-height: 1.5; }
+.msg-page .dm-scripture-ref { color: var(--ib-gold); letter-spacing: 0.08em; text-transform: uppercase; }
+
+/* A message arriving while the chat is open rises in, softly lit. */
+.msg-item.is-arriving { animation: ib-arrive 0.55s cubic-bezier(0.2, 0.9, 0.25, 1.15) both; }
+.msg-item.is-arriving .msg-bubble:not(.is-plain) { animation: ib-glow 1.4s ease-out both; }
+@keyframes ib-arrive {
+  from { opacity: 0; transform: translateY(14px) scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes ib-glow {
+  0% { filter: brightness(1.2); }
+  100% { filter: none; }
+}
+
+/* ── Typing: the dots breathe, in their colour ─────────────────────── */
+.msg-page .msg-typing .typing-dots {
+  background: color-mix(in srgb, var(--ib-c) 9%, var(--fc-surface));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ib-c) 16%, transparent);
+}
+.msg-page .msg-typing .typing-dots span {
+  background: var(--ib-c);
+  animation: ib-breathe 1.6s ease-in-out infinite;
+}
+.msg-page .msg-typing .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+.msg-page .msg-typing .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+@keyframes ib-breathe {
+  0%, 100% { opacity: 0.35; transform: scale(0.8); }
+  50% { opacity: 1; transform: scale(1.15); }
+}
+
+/* ── "Start with peace" ────────────────────────────────────────────── */
+.ib-starters {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  max-width: 440px;
+  margin: 18px auto 0;
+}
+.msg-page .ib-starters-label {
+  flex-basis: 100%;
+  margin: 0 0 2px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ib-gold) !important; /* the site sets paragraph colour with !important */
+}
+.ib-starter {
+  padding: 9px 15px;
+  border: 0;
+  border-radius: 18px 18px 18px 6px;
+  background: color-mix(in srgb, var(--ib-c) 9%, var(--fc-surface));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ib-c) 20%, transparent);
+  color: var(--fc-ink);
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+.ib-starter:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 0 1px var(--ib-c), 0 10px 24px var(--ib-c-soft);
+}
+.ib-starter:focus-visible { outline: 2px solid var(--ib-c); outline-offset: 2px; }
+
+/* ── Composer: a floating glass capsule, Send in their colour ──────── */
+.msg-page .msg-composer { background: transparent; box-shadow: none; }
+.msg-page .msg-compose-field,
+.msg-page .msg-attach-btn {
+  background: var(--ib-glass);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 0 0 1px var(--ib-line), 0 10px 30px var(--ib-shadow);
+}
+.msg-page .msg-compose-field:focus-within {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--ib-c) 45%, transparent), 0 12px 32px var(--ib-c-soft);
+}
+/* evergreen_inbox.css sets the Send button with high specificity and !important. */
+html body .msg-page .msg-send:not(.hidden) {
+  background: radial-gradient(circle at 35% 30%, var(--ib-c-bright), var(--ib-c) 75%) !important;
+  color: #fff !important;
+  box-shadow: 0 8px 22px var(--ib-c-soft);
+  transition: transform 0.15s ease;
+}
+html body .msg-page .msg-send:not(.hidden):active { transform: scale(0.92); }
+
+/* Phones: Share a verse moves into the + menu, so emoji, GIF and the
+   microphone get full-size touch targets in the message box. */
+.ib-attach-verse { display: none; width: 100%; border: 0; background: transparent; font: inherit; text-align: left; }
+@media (max-width: 600px) {
+  .msg-page .ib-attach-verse { display: flex; }
+  .msg-page .msg-tool--verse { display: none; }
+  html body .msg-page .msg-compose-tools .msg-tool,
+  html body .msg-page .msg-compose-tools .msg-tool--gif { width: 38px; height: 44px; }
+  .msg-page .msg-compose-tools { gap: 2px; padding-right: 4px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -440,6 +379,5 @@ html body .msg-page .msg-send:not(.hidden):active { transform: scale(0.92); }
   .msg-item.is-arriving .msg-bubble,
   .msg-page .msg-typing .typing-dots span,
   .msg-page .msg-thread-status.is-online::before,
-  .msg-page .msg-active-person .msg-avatar::before,
-  .msg-page .msg-row .msg-avatar.is-online::before { animation: none; }
+  .msg-page .msg-active-person .msg-avatar::before { animation: none; }
 }
