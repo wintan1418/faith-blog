@@ -84,7 +84,7 @@ html.theme-dark .msg-page[data-daypart="night"] { --ib-light: rgba(150, 170, 255
 }
 .msg-page[data-daypart="dawn"] { --ib-sky: linear-gradient(180deg, #34406e 0%, #8e5a86 38%, #e58b7c 72%, #f8c58f 100%); }
 .msg-page[data-daypart="dusk"] { --ib-sky: linear-gradient(180deg, #23285a 0%, #6e3f78 35%, #cf6a5a 72%, #f0a95e 100%); }
-.msg-page[data-daypart="night"] { --ib-sky: linear-gradient(180deg, #050a1a 0%, #0d1736 50%, #1c2a57 100%); }
+.msg-page[data-daypart="night"] { --ib-sky: linear-gradient(180deg, #0b1224 0%, #152238 55%, #1f3346 100%); }
 
 .ib-sky {
   position: absolute;
@@ -110,9 +110,7 @@ html.theme-dark .msg-page[data-daypart="night"] { --ib-light: rgba(150, 170, 255
     radial-gradient(1px 1px at 6% 72%, #fff, transparent);
   animation: ib-twinkle 5s ease-in-out infinite;
 }
-.msg-page[data-daypart="night"] .ib-stars,
-.msg-page[data-daypart="dawn"] .ib-stars { opacity: 0.8; }
-.msg-page[data-daypart="dawn"] .ib-stars { opacity: 0.35; }
+.msg-page[data-daypart="night"] .ib-stars { opacity: 0.35; }
 @keyframes ib-twinkle {
   0%, 100% { filter: brightness(1); }
   50% { filter: brightness(0.55); }
@@ -123,20 +121,18 @@ html.theme-dark .msg-page[data-daypart="night"] { --ib-light: rgba(150, 170, 255
   position: absolute;
   left: var(--ib-orb-x);
   top: var(--ib-orb-y);
-  width: 34px;
-  height: 34px;
+  width: 120px;
+  height: 120px;
   border-radius: 50%;
   transform: translate(-50%, -50%);
-  background: radial-gradient(circle at 40% 40%, #fffbe8, #ffe08a 55%, #ffc24d);
-  box-shadow: 0 0 0 8px rgba(255, 224, 138, 0.18), 0 0 40px 14px rgba(255, 210, 110, 0.55);
+  background: radial-gradient(circle, rgba(255, 240, 200, 0.95) 0%, rgba(255, 214, 140, 0.55) 18%, rgba(255, 200, 120, 0.18) 42%, transparent 70%);
   transition: left 1.2s ease, top 1.2s ease;
 }
+/* At night, a cool, quiet moonlight rather than a drawn moon. */
 .msg-page[data-orb="moon"] .ib-orb {
-  width: 26px;
-  height: 26px;
-  background: radial-gradient(circle at 35% 35%, #ffffff, #e6ebf7 60%, #c9d2ea);
-  box-shadow: inset -7px -3px 0 0 rgba(160, 175, 215, 0.55), 0 0 26px 6px rgba(200, 215, 255, 0.35);
+  background: radial-gradient(circle, rgba(235, 242, 255, 0.85) 0%, rgba(190, 210, 245, 0.35) 14%, rgba(160, 185, 235, 0.10) 38%, transparent 66%);
 }
+
 /* Evergreen hills along the bottom of the list's sky. */
 .ib-hills {
   position: absolute;
@@ -182,9 +178,10 @@ html.theme-dark .msg-page[data-daypart="night"] { --ib-light: rgba(150, 170, 255
 }
 
 /* The chat's header: the same sky, narrower, the name in its light. */
+/* No overflow: hidden here: the "..." menu drops out of this header.
+   The sky clips itself (.ib-sky). */
 .msg-page .msg-thread-head {
   isolation: isolate;
-  overflow: hidden;
   background: transparent;
   box-shadow: none;
   z-index: 3;
@@ -193,10 +190,9 @@ html.theme-dark .msg-page[data-daypart="night"] { --ib-light: rgba(150, 170, 255
 .msg-page .msg-thread-head .ib-orb {
   left: calc(52% + var(--ib-orb-x) * 0.36);
   top: calc(18% + var(--ib-orb-y) * 0.7);
-  width: 24px;
-  height: 24px;
+  width: 90px;
+  height: 90px;
 }
-.msg-page[data-orb="moon"] .msg-thread-head .ib-orb { width: 18px; height: 18px; }
 .msg-page .msg-thread-head :is(.msg-thread-name, .msg-thread-status, .msg-thread-typing, .msg-icon-btn) {
   color: var(--ib-sky-ink) !important; /* evergreen_inbox.css sets these with !important */
   text-shadow: 0 1px 10px rgba(0, 0, 0, 0.25);
