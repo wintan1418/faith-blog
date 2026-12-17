@@ -74,6 +74,16 @@
         <%= render "conversations/avatar", user: other_user, size: "h-20 w-20" %>
         <p class="msg-intro-name"><%= other_user.display_name %></p>
         <p class="msg-intro-bio">This conversation is private between you and <%= other_user.display_name %>. Start with a kind word.</p>
+        <%# "Start with peace": one tap puts an opening line in the message box. %>
+        <div class="ib-starters" role="group" aria-label="Start with peace">
+          <p class="ib-starters-label">Start with peace</p>
+          <% [ "Peace be with you, #{other_user.display_name.split.first} 🕊️",
+               "How can I pray for you today? 🙏",
+               "I thought of you today. How are you doing?",
+               "Grace and peace to you. Glad we're connected." ].each do |line| %>
+            <button type="button" class="ib-starter" data-action="inbox-signature#start" data-inbox-signature-text-param="<%= line %>"><%= line %></button>
+          <% end %>
+        </div>
       </div>
     <% end %>
   </div>

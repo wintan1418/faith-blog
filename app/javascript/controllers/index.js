@@ -172,6 +172,8 @@ application.register("image-preview", ImagePreviewController)
 
 import InboxRefreshController from "./inbox_refresh_controller"
 application.register("inbox-refresh", InboxRefreshController)
+import InboxSignatureController from "./inbox_signature_controller"
+application.register("inbox-signature", InboxSignatureController)
 
 import InboxTypingController from "./inbox_typing_controller"
 application.register("inbox-typing", InboxTypingController)
