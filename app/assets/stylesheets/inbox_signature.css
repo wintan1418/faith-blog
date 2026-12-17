@@ -1,0 +1,322 @@
+/* The inbox's signature ("Upper Room"). Loads after evergreen_inbox.css and
+   restyles it; new pieces use the ib- prefix.
+
+   - Dayspring: the chat is lit by the viewer's time of day. Dawn is rose
+     and gold, day is clear linen, dusk is amber, night is deep and still,
+     with light falling from above. inbox_signature_controller.js sets
+     data-daypart on .msg-page.
+   - Bubbles: mine in a lit evergreen, theirs on warm paper, lifted.
+   - A message that arrives while the chat is open rises in, softly lit.
+   - The typing dots breathe instead of bouncing.
+   - Unread chats carry a gold ember; people online wear a breathing halo.
+   - "Start with peace": opening lines for a new chat. */
+
+/* ── Dayspring light, per time of day ──────────────────────────────── */
+.msg-page {
+  --ib-light: rgba(255, 238, 200, 0.75);
+  --ib-tint: rgba(13, 106, 75, 0.07);
+  --ib-wash: var(--fc-surface-2);
+  --ib-mine-a: var(--fc-fill);
+  --ib-mine-b: #0b5940;
+  --ib-mine-glow: rgba(13, 106, 75, 0.28);
+  --ib-ember: #e0a43a;
+  --ib-glass: rgba(255, 253, 247, 0.78);
+}
+.msg-page[data-daypart="dawn"] {
+  --ib-light: rgba(255, 200, 175, 0.85);
+  --ib-tint: rgba(233, 150, 122, 0.14);
+}
+.msg-page[data-daypart="dusk"] {
+  --ib-light: rgba(255, 196, 120, 0.85);
+  --ib-tint: rgba(200, 120, 40, 0.14);
+}
+.msg-page[data-daypart="night"] {
+  --ib-light: rgba(175, 190, 245, 0.55);
+  --ib-tint: rgba(40, 60, 110, 0.16);
+  --ib-wash: color-mix(in srgb, var(--fc-surface-2) 90%, #34457f);
+}
+html.theme-dark .msg-page {
+  --ib-light: rgba(233, 190, 104, 0.10);
+  --ib-tint: rgba(76, 201, 149, 0.06);
+  --ib-wash: var(--fc-bg-2);
+  --ib-mine-b: #35b07e;
+  --ib-mine-glow: rgba(76, 201, 149, 0.22);
+  --ib-glass: rgba(20, 28, 25, 0.78);
+}
+html.theme-dark .msg-page[data-daypart="night"] { --ib-light: rgba(150, 170, 255, 0.10); }
+
+/* The chat column: a wash of the day's light, falling from above. */
+/* No position here: on phones the open chat is position: fixed (messaging.css). */
+.msg-page .msg-thread {
+  isolation: isolate;
+  background:
+    radial-gradient(90% 55% at 50% -8%, var(--ib-light), transparent 62%),
+    radial-gradient(60% 40% at 0% 100%, var(--ib-tint), transparent 70%),
+    radial-gradient(60% 40% at 100% 100%, var(--ib-tint), transparent 70%),
+    var(--ib-wash);
+  transition: background 1.2s ease;
+}
+/* A faint field of light: still on paper, stars at night. */
+.msg-page .msg-thread::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: radial-gradient(currentColor 0.6px, transparent 0.8px);
+  background-size: 26px 26px;
+  color: var(--fc-ink);
+  opacity: 0.035;
+  -webkit-mask-image: linear-gradient(to bottom, #000, transparent 75%);
+  mask-image: linear-gradient(to bottom, #000, transparent 75%);
+}
+.msg-page[data-daypart="night"] .msg-thread::before { opacity: 0.09; }
+/* Rays of the day's light, falling from the top of the chat. */
+.msg-page .msg-thread::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 35% 0;
+  z-index: -1;
+  pointer-events: none;
+  background: repeating-conic-gradient(from 160deg at 50% -30%, transparent 0deg 5deg, var(--ib-light) 5deg 7deg, transparent 7deg 13deg);
+  opacity: 0.22;
+  -webkit-mask-image: radial-gradient(70% 90% at 50% 0%, #000, transparent 75%);
+  mask-image: radial-gradient(70% 90% at 50% 0%, #000, transparent 75%);
+}
+@media (min-width: 900px) {
+  .msg-page .msg-thread { position: relative; }
+}
+
+/* ── Header: glass over the light ──────────────────────────────────── */
+.msg-page .msg-thread-head {
+  background: var(--ib-glass);
+  -webkit-backdrop-filter: saturate(160%) blur(16px);
+  backdrop-filter: saturate(160%) blur(16px);
+  box-shadow: 0 1px 0 var(--fc-line);
+  z-index: 3;
+}
+.msg-page .msg-thread-name { font-size: 1.02rem; font-weight: 800; letter-spacing: -0.01em; }
+.msg-page .msg-thread-status.is-online::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: var(--msg-online);
+  vertical-align: 1px;
+  animation: ib-breathe 2.4s ease-in-out infinite;
+}
+
+/* ── Intro and "Start with peace" ──────────────────────────────────── */
+.msg-page .msg-intro { padding-top: 18px; }
+.msg-page .msg-intro .msg-avatar img,
+.msg-page .msg-intro .msg-avatar-initial {
+  box-shadow: 0 0 0 4px var(--fc-surface), 0 0 0 5px var(--fc-gold-line), 0 14px 32px var(--ib-mine-glow);
+}
+.msg-page .msg-intro-name { font-size: 1.15rem; letter-spacing: -0.01em; }
+
+.ib-starters {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  max-width: 440px;
+  margin: 18px auto 0;
+}
+.msg-page .ib-starters-label {
+  flex-basis: 100%;
+  margin: 0 0 2px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--fc-gold) !important; /* the site sets paragraph colour with !important */
+}
+.ib-starter {
+  padding: 9px 14px;
+  border: 0;
+  border-radius: 18px 18px 18px 6px;
+  background: var(--fc-surface);
+  box-shadow: 0 0 0 1px var(--fc-line), 0 4px 14px rgba(0, 0, 0, 0.05);
+  color: var(--fc-ink);
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+.ib-starter:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 0 1px var(--fc-accent-glow), 0 10px 24px var(--ib-mine-glow);
+}
+.ib-starter:focus-visible { outline: 2px solid var(--fc-accent); outline-offset: 2px; }
+
+/* ── Bubbles ───────────────────────────────────────────────────────── */
+.msg-page .msg-bubble {
+  border-radius: 22px 22px 22px 8px;
+  box-shadow: 0 0 0 1px var(--fc-line), 0 2px 10px rgba(30, 24, 10, 0.05);
+}
+/* Mine: evergreen, lit from the top left. */
+.msg-page .msg-item.is-mine .msg-bubble:not(.is-plain) {
+  border-radius: 22px 22px 8px 22px;
+  background:
+    linear-gradient(160deg, rgba(255, 255, 255, 0.16), transparent 45%),
+    linear-gradient(135deg, var(--ib-mine-a), var(--ib-mine-b));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 6px 18px var(--ib-mine-glow);
+}
+/* Within a run of messages from one person, the inner corners close up. */
+.msg-page .msg-item.is-theirs:not(.starts-group) .msg-bubble { border-top-left-radius: 8px; }
+.msg-page .msg-item.is-mine:not(.starts-group) .msg-bubble:not(.is-plain) { border-top-right-radius: 8px; }
+
+/* Day pill: frosted, floating over the light. */
+.msg-page .msg-day > span {
+  background: var(--ib-glass);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 0 0 1px var(--fc-line);
+  letter-spacing: 0.02em;
+}
+
+/* A message arriving while the chat is open rises in, softly lit. */
+.msg-item.is-arriving { animation: ib-arrive 0.55s cubic-bezier(0.2, 0.9, 0.25, 1.15) both; }
+.msg-item.is-arriving .msg-bubble:not(.is-plain) { animation: ib-glow 1.4s ease-out both; }
+@keyframes ib-arrive {
+  from { opacity: 0; transform: translateY(14px) scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes ib-glow {
+  0% { filter: brightness(1.18); }
+  100% { filter: none; }
+}
+
+/* ── Typing: the dots breathe ──────────────────────────────────────── */
+.msg-page .msg-typing .typing-dots {
+  background: var(--fc-surface);
+  box-shadow: 0 0 0 1px var(--fc-line), 0 2px 10px rgba(30, 24, 10, 0.05);
+}
+.msg-page .msg-typing .typing-dots span {
+  background: var(--fc-accent);
+  animation: ib-breathe 1.6s ease-in-out infinite;
+}
+.msg-page .msg-typing .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+.msg-page .msg-typing .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+@keyframes ib-breathe {
+  0%, 100% { opacity: 0.35; transform: scale(0.8); }
+  50% { opacity: 1; transform: scale(1.15); }
+}
+
+/* ── Composer: a floating dock over the light ──────────────────────── */
+.msg-page .msg-composer {
+  background: transparent;
+  box-shadow: none;
+}
+.msg-page .msg-compose-field {
+  background: var(--fc-surface);
+  box-shadow: 0 0 0 1px var(--fc-line), 0 8px 28px rgba(30, 24, 10, 0.08);
+  transition: box-shadow 0.2s ease;
+}
+.msg-page .msg-compose-field:focus-within {
+  box-shadow: 0 0 0 2px var(--fc-accent-glow), 0 10px 30px var(--ib-mine-glow);
+}
+.msg-page .msg-attach-btn {
+  background: var(--fc-surface);
+  box-shadow: 0 0 0 1px var(--fc-line), 0 8px 28px rgba(30, 24, 10, 0.08);
+}
+/* Send lights up once there is something to send.
+   evergreen_inbox.css sets the button with high specificity and !important. */
+html body .msg-page .msg-send:not(.hidden) {
+  background: linear-gradient(135deg, var(--ib-mine-a), var(--ib-mine-b));
+  box-shadow: 0 8px 22px var(--ib-mine-glow);
+  transition: transform 0.15s ease;
+}
+html body .msg-page .msg-send:not(.hidden):active { transform: scale(0.92); }
+
+/* ── Conversation list ─────────────────────────────────────────────── */
+.ib-titles { display: flex; flex-direction: column; min-width: 0; }
+.msg-page .ib-greet {
+  margin: 0 0 1px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--fc-gold) !important; /* the site sets paragraph colour with !important */
+}
+.msg-page .msg-list-title { font-size: 1.6rem; letter-spacing: -0.02em; }
+
+/* The privacy promise: one line until opened. */
+.ib-privacy { margin: 0 16px 8px; }
+.ib-privacy-summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--fc-accent-soft);
+  color: var(--fc-accent);
+  font-size: 0.76rem;
+  font-weight: 700;
+  list-style: none;
+  cursor: pointer;
+}
+.ib-privacy-summary::-webkit-details-marker { display: none; }
+.ib-privacy-icon { width: 13px; height: 13px; }
+.ib-privacy-chevron { width: 13px; height: 13px; transition: transform 0.2s ease; }
+.ib-privacy[open] .ib-privacy-chevron { transform: rotate(180deg); }
+.msg-page .ib-privacy-text {
+  margin: 8px 2px 4px;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--fc-muted) !important; /* the site sets paragraph colour with !important */
+}
+
+/* Rows: an unread chat carries a gold ember and a little warmth. */
+.msg-page .msg-row { position: relative; transition: background 0.18s ease, transform 0.18s ease; }
+.msg-page .msg-row:active { transform: scale(0.985); }
+.msg-page .msg-row.is-unread { background: linear-gradient(90deg, var(--fc-gold-soft), transparent 70%); }
+.msg-page .msg-row.is-unread::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 22%;
+  bottom: 22%;
+  width: 3px;
+  border-radius: 3px;
+  background: var(--ib-ember);
+  box-shadow: 0 0 10px var(--ib-ember);
+}
+.msg-page .msg-row-unread {
+  background: linear-gradient(135deg, var(--ib-mine-a), var(--ib-mine-b));
+  box-shadow: 0 3px 10px var(--ib-mine-glow);
+}
+.msg-page .msg-row.is-active {
+  background: var(--fc-accent-soft);
+  box-shadow: inset 3px 0 0 var(--fc-accent);
+}
+
+/* People online wear a breathing halo (Active now, and online rows). */
+.msg-page .msg-active-person .msg-avatar,
+.msg-page .msg-row .msg-avatar.is-online { position: relative; }
+.msg-page .msg-active-person .msg-avatar::before,
+.msg-page .msg-row .msg-avatar.is-online::before {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  border: 2px solid var(--msg-online);
+  opacity: 0.6;
+  animation: ib-halo 2.8s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes ib-halo {
+  0%, 100% { transform: scale(1); opacity: 0.55; }
+  50% { transform: scale(1.07); opacity: 0.15; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .msg-item.is-arriving,
+  .msg-item.is-arriving .msg-bubble,
+  .msg-page .msg-typing .typing-dots span,
+  .msg-page .msg-thread-status.is-online::before,
+  .msg-page .msg-active-person .msg-avatar::before,
+  .msg-page .msg-row .msg-avatar.is-online::before { animation: none; }
+}

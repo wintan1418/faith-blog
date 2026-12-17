@@ -9,7 +9,11 @@
 <% active_now = (chatting + others).first(12) %>
 <aside class="msg-list" aria-label="Conversations">
   <header class="msg-list-head">
-    <h1 class="msg-list-title">Messages</h1>
+    <div class="ib-titles">
+      <%# The time of day is the viewer's, so the inbox-signature controller fills it in. %>
+      <p class="ib-greet" data-inbox-signature-target="greeting">Peace be with you</p>
+      <h1 class="msg-list-title">Messages</h1>
+    </div>
     <%= link_to new_conversation_path, class: "msg-new-btn", title: "New message", aria: { label: "New message" } do %>
       <%= render_icon("compose", classes: "h-5 w-5") %>
     <% end %>
@@ -26,10 +30,15 @@
     <% end %>
   </div>
 
-  <p class="msg-privacy-note">
-    <%= render_icon("lock", classes: "msg-privacy-icon") %>
-    Your chats are private. Messages between connected brethren aren't read by anyone; we only check photos and a stranger's first messages, and anything you report.
-  </p>
+  <%# The privacy promise, folded into one line until opened. %>
+  <details class="ib-privacy">
+    <summary class="ib-privacy-summary">
+      <%= render_icon("lock", classes: "ib-privacy-icon") %>
+      <span>Private by design</span>
+      <%= render_icon("chevrondown", classes: "ib-privacy-chevron") %>
+    </summary>
+    <p class="ib-privacy-text">Messages between connected brethren aren't read by anyone. We only check photos, a stranger's first messages, and anything you report.</p>
+  </details>
 
   <%# Statuses: moved here from the feed. %>
   <% if @status_feed %>

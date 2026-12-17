@@ -5,7 +5,7 @@
 <%# The conversation header already shows who it is; the app's top bar just says Messaging. %>
 <% content_for(:app_title) { "Messaging" } %>
 
-<div class="msg-page msg-page--thread">
+<div class="msg-page msg-page--thread" data-controller="inbox-signature" data-inbox-signature-name-value="<%= current_user.display_name.split.first %>">
   <div class="msg-shell">
     <%= render "conversations/list", conversations: @conversations, filter: "all", active: @conversation %>
     <%= render "conversations/thread", conversation: @conversation, messages: @messages, message: @message %>
