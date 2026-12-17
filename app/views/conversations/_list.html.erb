@@ -9,6 +9,8 @@
 <% active_now = (chatting + others).first(12) %>
 <aside class="msg-list" aria-label="Conversations">
   <header class="msg-list-head">
+    <%# The viewer's own sky: the sun or moon where it is in their sky right now (inbox-signature controller). %>
+    <span class="ib-sky" aria-hidden="true"><span class="ib-stars"></span><span class="ib-orb"></span><span class="ib-hills"></span></span>
     <div class="ib-titles">
       <%# The time of day is the viewer's, so the inbox-signature controller fills it in. %>
       <p class="ib-greet" data-inbox-signature-target="greeting">Peace be with you</p>

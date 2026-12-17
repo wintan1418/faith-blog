@@ -71,32 +71,149 @@ html.theme-dark .msg-page[data-daypart="night"] { --ib-light: rgba(150, 170, 255
   mask-image: linear-gradient(to bottom, #000, transparent 75%);
 }
 .msg-page[data-daypart="night"] .msg-thread::before { opacity: 0.09; }
-/* Rays of the day's light, falling from the top of the chat. */
-.msg-page .msg-thread::after {
-  content: "";
-  position: absolute;
-  inset: 0 0 35% 0;
-  z-index: -1;
-  pointer-events: none;
-  background: repeating-conic-gradient(from 160deg at 50% -30%, transparent 0deg 5deg, var(--ib-light) 5deg 7deg, transparent 7deg 13deg);
-  opacity: 0.22;
-  -webkit-mask-image: radial-gradient(70% 90% at 50% 0%, #000, transparent 75%);
-  mask-image: radial-gradient(70% 90% at 50% 0%, #000, transparent 75%);
-}
 @media (min-width: 900px) {
   .msg-page .msg-thread { position: relative; }
 }
 
-/* ── Header: glass over the light ──────────────────────────────────── */
+/* ── The sky: both headers show the viewer's sky right now ─────────── */
+.msg-page {
+  --ib-sky: linear-gradient(180deg, #2f78bd 0%, #4f97d3 45%, #8cc3e6 100%);
+  --ib-sky-ink: #ffffff;
+  --ib-orb-x: 50%;
+  --ib-orb-y: 30%;
+}
+.msg-page[data-daypart="dawn"] { --ib-sky: linear-gradient(180deg, #34406e 0%, #8e5a86 38%, #e58b7c 72%, #f8c58f 100%); }
+.msg-page[data-daypart="dusk"] { --ib-sky: linear-gradient(180deg, #23285a 0%, #6e3f78 35%, #cf6a5a 72%, #f0a95e 100%); }
+.msg-page[data-daypart="night"] { --ib-sky: linear-gradient(180deg, #050a1a 0%, #0d1736 50%, #1c2a57 100%); }
+
+.ib-sky {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  background: var(--ib-sky);
+  transition: background 1.2s ease;
+}
+/* Stars, only at night. */
+.ib-stars {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background-image:
+    radial-gradient(1.2px 1.2px at 12% 22%, #fff, transparent),
+    radial-gradient(1px 1px at 28% 64%, #fff, transparent),
+    radial-gradient(1.4px 1.4px at 41% 18%, #fff, transparent),
+    radial-gradient(1px 1px at 57% 46%, #fff, transparent),
+    radial-gradient(1.2px 1.2px at 69% 14%, #fff, transparent),
+    radial-gradient(1px 1px at 83% 58%, #fff, transparent),
+    radial-gradient(1.3px 1.3px at 92% 26%, #fff, transparent),
+    radial-gradient(1px 1px at 6% 72%, #fff, transparent);
+  animation: ib-twinkle 5s ease-in-out infinite;
+}
+.msg-page[data-daypart="night"] .ib-stars,
+.msg-page[data-daypart="dawn"] .ib-stars { opacity: 0.8; }
+.msg-page[data-daypart="dawn"] .ib-stars { opacity: 0.35; }
+@keyframes ib-twinkle {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(0.55); }
+}
+
+/* The sun (day) or the moon (night), placed by the hour along an arc. */
+.ib-orb {
+  position: absolute;
+  left: var(--ib-orb-x);
+  top: var(--ib-orb-y);
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle at 40% 40%, #fffbe8, #ffe08a 55%, #ffc24d);
+  box-shadow: 0 0 0 8px rgba(255, 224, 138, 0.18), 0 0 40px 14px rgba(255, 210, 110, 0.55);
+  transition: left 1.2s ease, top 1.2s ease;
+}
+.msg-page[data-orb="moon"] .ib-orb {
+  width: 26px;
+  height: 26px;
+  background: radial-gradient(circle at 35% 35%, #ffffff, #e6ebf7 60%, #c9d2ea);
+  box-shadow: inset -7px -3px 0 0 rgba(160, 175, 215, 0.55), 0 0 26px 6px rgba(200, 215, 255, 0.35);
+}
+/* Evergreen hills along the bottom of the list's sky. */
+.ib-hills {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 58px;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 46' preserveAspectRatio='none'%3E%3Cpath d='M0 30 C60 10 110 12 170 26 S290 44 400 18 V46 H0Z' fill='%230d6a4b' fill-opacity='.55'/%3E%3Cpath d='M0 38 C80 22 150 30 220 36 S330 30 400 34 V46 H0Z' fill='%230a4532' fill-opacity='.75'/%3E%3C/svg%3E") bottom / 100% 100% no-repeat;
+}
+
+/* In the list's sky the orb keeps to the right half, clear of the title. */
+.msg-page .msg-list-head .ib-orb { left: calc(48% + var(--ib-orb-x) * 0.36); }
+
+/* The list's header: the sky, with the greeting and title in its light. */
+.msg-page .msg-list-head {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 150px;
+  align-items: flex-start;
+  padding: 22px 20px 56px;
+  border-bottom: 0;
+}
+.msg-page .msg-list-head .msg-list-title,
+.msg-page .msg-list-head .ib-greet {
+  color: var(--ib-sky-ink) !important; /* the site sets heading and paragraph colour with !important */
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.25);
+}
+.msg-page .msg-list-head .ib-greet { opacity: 0.92; }
+.msg-page .msg-list-head .msg-new-btn {
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+}
+/* The rest of the list rises over the hills like a sheet. */
+.msg-page .msg-search-row {
+  position: relative;
+  margin-top: -22px;
+  padding-top: 16px;
+  border-radius: 24px 24px 0 0;
+  background: var(--fc-surface);
+}
+
+/* The chat's header: the same sky, narrower, the name in its light. */
 .msg-page .msg-thread-head {
-  background: var(--ib-glass);
-  -webkit-backdrop-filter: saturate(160%) blur(16px);
-  backdrop-filter: saturate(160%) blur(16px);
-  box-shadow: 0 1px 0 var(--fc-line);
+  isolation: isolate;
+  overflow: hidden;
+  background: transparent;
+  box-shadow: none;
   z-index: 3;
 }
+/* In the chat's header the orb keeps to the middle of the sky, clear of the name and buttons. */
+.msg-page .msg-thread-head .ib-orb {
+  left: calc(52% + var(--ib-orb-x) * 0.36);
+  top: calc(18% + var(--ib-orb-y) * 0.7);
+  width: 24px;
+  height: 24px;
+}
+.msg-page[data-orb="moon"] .msg-thread-head .ib-orb { width: 18px; height: 18px; }
+.msg-page .msg-thread-head :is(.msg-thread-name, .msg-thread-status, .msg-thread-typing, .msg-icon-btn) {
+  color: var(--ib-sky-ink) !important; /* evergreen_inbox.css sets these with !important */
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.25);
+}
+.msg-page .msg-thread-head .msg-icon-btn:hover { background: rgba(255, 255, 255, 0.16); }
+.msg-page .msg-thread-head .msg-avatar img,
+.msg-page .msg-thread-head .msg-avatar-initial { box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.7); }
+.msg-page .msg-thread-head .msg-avatar.is-online::after { box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.85); }
 .msg-page .msg-thread-name { font-size: 1.02rem; font-weight: 800; letter-spacing: -0.01em; }
-.msg-page .msg-thread-status.is-online::before {
+
+/* In the apps the native bar shows "Messaging", so the sky keeps the greeting
+   (larger) and New message, and drops the title. */
+body.hotwire-native .msg-page .msg-list-head { display: flex; min-height: 112px; }
+body.hotwire-native .msg-page .msg-list-head .msg-list-title { display: none; }
+body.hotwire-native .msg-page .msg-list-head .ib-greet { font-size: 1.35rem; font-weight: 800; }
+body.hotwire-native .msg-page .msg-compose-inline { display: none; }
+.msg-page .msg-thread-head .msg-thread-status.is-online::before {
   content: "";
   display: inline-block;
   width: 7px;
@@ -233,15 +350,25 @@ html body .msg-page .msg-send:not(.hidden) {
 }
 html body .msg-page .msg-send:not(.hidden):active { transform: scale(0.92); }
 
+/* Phones: the verse button moves into the + menu, so emoji, GIF and the
+   microphone get full-size touch targets in the message box. */
+.ib-attach-verse { display: none; border: 0; background: transparent; width: 100%; font: inherit; text-align: left; }
+@media (max-width: 600px) {
+  .msg-page .ib-attach-verse { display: flex; }
+  .msg-page .msg-tool--verse { display: none; }
+  html body .msg-page .msg-compose-tools .msg-tool,
+  html body .msg-page .msg-compose-tools .msg-tool--gif { width: 38px; height: 44px; }
+  .msg-page .msg-compose-tools { gap: 2px; padding-right: 4px; }
+}
+
 /* ── Conversation list ─────────────────────────────────────────────── */
 .ib-titles { display: flex; flex-direction: column; min-width: 0; }
 .msg-page .ib-greet {
-  margin: 0 0 1px;
-  font-size: 0.78rem;
+  margin: 0 0 2px;
+  font-size: 0.82rem;
   font-weight: 700;
-  color: var(--fc-gold) !important; /* the site sets paragraph colour with !important */
 }
-.msg-page .msg-list-title { font-size: 1.6rem; letter-spacing: -0.02em; }
+.msg-page .msg-list-title { font-size: 1.75rem; font-weight: 800; letter-spacing: -0.02em; }
 
 /* The privacy promise: one line until opened. */
 .ib-privacy { margin: 0 16px 8px; }

@@ -100,6 +100,11 @@
               aria: { label: "Attach a document" },
               data: { dm_composer_target: "documentInput", action: "change->dm-composer#previewDocuments change->dropdown#close" } %>
         </label>
+        <%# On phones the verse button moves here, so the message box has room (inbox_signature.css). %>
+        <button type="button" class="msg-attach-item ib-attach-verse" data-action="click->dm-composer#toggleVersePanel click->dropdown#close">
+          <%= render_icon("book_open", classes: "h-5 w-5") %>
+          <span>Share a verse</span>
+        </button>
       </div>
     </div>
 
