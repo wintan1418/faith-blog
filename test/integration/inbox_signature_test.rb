@@ -32,4 +32,15 @@ class InboxSignatureTest < ActionDispatch::IntegrationTest
     assert_select "details.ib-privacy summary", text: /Private by design/
     assert_select ".ib-privacy-text", text: /aren't read by anyone/
   end
+
+  test "each chat is lit by the other person's colour, even if they never picked one" do
+    @friend.update_column(:accent_color, "violet")
+    get conversation_path(@conversation)
+    assert_select ".msg-thread[style*='--ib-c: #{AccentPalette.for("violet")[:accent_2]}']"
+    assert_select "textarea.msg-compose-input[placeholder='Write to sig_friend…']"
+
+    @friend.update_column(:accent_color, AccentPalette::DEFAULT)
+    get conversation_path(@conversation)
+    assert_select ".msg-thread[style*='--ib-c: #']", 1, "a steady colour from the palette by username"
+  end
 end

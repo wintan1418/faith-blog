@@ -9,7 +9,7 @@
   </section>
 <% else %>
 
-<section class="msg-thread" aria-label="Chat with <%= other_user.display_name %>"
+<section class="msg-thread" aria-label="Chat with <%= other_user.display_name %>" style="<%= chat_colour_style(other_user) %>"
          data-controller="typing"
          data-typing-conversation-id-value="<%= conversation.id %>"
          data-typing-user-id-value="<%= current_user.id %>"
@@ -18,7 +18,6 @@
   <%= turbo_stream_from [conversation, current_user.id, :read_receipt] %>
 
   <header class="msg-thread-head">
-    <span class="ib-sky" aria-hidden="true"><span class="ib-stars"></span><span class="ib-orb"></span></span>
     <%= link_to conversations_path, class: "msg-icon-btn msg-thread-back", title: "Back to messages", aria: { label: "Back to messages" } do %>
       <%= render_icon("chevron_left", classes: "h-6 w-6") %>
     <% end %>

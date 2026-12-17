@@ -119,4 +119,18 @@ module MessagingHelper
     conversation_message_file_path(message.conversation_id, message, attachment.id,
                                    filename: attachment.filename.to_s, inline: 1)
   end
+
+  # The colour a chat is lit by (inbox_signature.css): the other person's own
+  # profile colour, or, if they never picked one, a steady colour from the
+  # same palette chosen by their username, so every friendship looks its own.
+  CHAT_COLOURS = (AccentPalette.slugs - %w[mint slate lime]).freeze
+
+  def chat_colour_style(user)
+    return "" unless user
+
+    slug = user.accent_color.presence
+    slug = CHAT_COLOURS[user.username.to_s.bytes.sum % CHAT_COLOURS.size] if slug.nil? || slug == AccentPalette::DEFAULT
+    swatch = AccentPalette.for(slug)
+    "--ib-c: #{swatch[:accent_2]}; --ib-c-bright: #{swatch[:accent]}; --ib-c-soft: #{swatch[:accent_soft]};"
+  end
 end

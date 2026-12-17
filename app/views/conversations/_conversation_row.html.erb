@@ -12,6 +12,7 @@
 <%# inbox-typing: a green "typing…" replaces the preview while they write. %>
 <%= link_to conversation_path(conversation), id: dom_id(conversation, :inbox_row),
       class: "msg-row#{' is-active' if active}#{' is-unread' if unread_count.positive?}",
+      style: chat_colour_style(other_user),
       aria: { current: (active ? "page" : nil) },
       data: { turbo_prefetch: false, controller: "inbox-typing", inbox_typing_conversation_id_value: conversation.id, inbox_typing_user_id_value: viewer.id } do %>
   <% if other_user %>

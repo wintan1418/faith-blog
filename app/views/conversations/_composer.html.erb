@@ -114,7 +114,7 @@
                       rows: 1,
                       class: "msg-compose-input",
                       maxlength: 4000,
-                      placeholder: "Write a message…",
+                      placeholder: (conversation.other_participant_for(current_user)&.display_name&.then { |name| "Write to #{name.split.first}…" } || "Write a message…"),
                       aria: { label: "Write a message" },
                       data: {
                         typing_target: "input",

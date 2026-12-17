@@ -9,8 +9,6 @@
 <% active_now = (chatting + others).first(12) %>
 <aside class="msg-list" aria-label="Conversations">
   <header class="msg-list-head">
-    <%# The viewer's own sky: the sun or moon where it is in their sky right now (inbox-signature controller). %>
-    <span class="ib-sky" aria-hidden="true"><span class="ib-stars"></span><span class="ib-orb"></span><span class="ib-hills"></span></span>
     <div class="ib-titles">
       <%# The time of day is the viewer's, so the inbox-signature controller fills it in. %>
       <p class="ib-greet" data-inbox-signature-target="greeting">Peace be with you</p>
@@ -51,7 +49,7 @@
       <p class="msg-active-label" id="msg_active_label">Active now</p>
       <div class="msg-active-row">
         <% active_now.each do |person, href| %>
-          <%= link_to href, class: "msg-active-person", aria: { label: "#{person.display_name}, active now" } do %>
+          <%= link_to href, class: "msg-active-person", style: chat_colour_style(person), aria: { label: "#{person.display_name}, active now" } do %>
             <%= render "conversations/avatar", user: person, size: "h-12 w-12", online: true %>
             <span class="msg-active-name" aria-hidden="true"><%= person.display_name.split.first %></span>
           <% end %>
