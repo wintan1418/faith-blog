@@ -37,7 +37,7 @@ module DirectUploadGuard
 
   def reel_video?(type, size)
     Reel::VIDEO_TYPES.include?(type) && size.positive? && size <= Reel::MAX_BYTES &&
-      Reel.can_post?(warden.user(:user))
+      Reel.can_post?(warden.user(:user)) && !Reel.full?
   end
 end
 

@@ -7,6 +7,9 @@
 # Reels are in preview: only admins can post them for now (Reel.can_post?).
 class Reel < ApplicationRecord
   MAX_SECONDS = 90
+  # Preview: at most this many reels on the site at once (removing one frees a
+  # space; failed uploads don't count). Raise it when Reels open up.
+  CAP = 6
   MAX_BYTES = 200.megabytes
   CAPTION_MAX = 300
   VIDEO_TYPES = %w[video/mp4 video/quicktime video/webm video/x-m4v video/3gpp].freeze
@@ -24,6 +27,7 @@ class Reel < ApplicationRecord
 
   validates :caption, length: { maximum: CAPTION_MAX }
   validate :source_is_a_video, on: :create
+  validate :within_cap, on: :create
 
   before_validation :normalize_caption
   after_create_commit :process_video
@@ -34,6 +38,10 @@ class Reel < ApplicationRecord
 
   # Preview: admins post; everyone else watches.
   def self.can_post?(user) = user.present? && (user.admin? || user.super_admin?)
+
+  def self.counted_toward_cap = where(removed_at: nil).where.not(state: :failed)
+  def self.spaces_left = [ CAP - counted_toward_cap.count, 0 ].max
+  def self.full? = spaces_left.zero?
 
   def published? = state_ready? && moderation_approved? && removed_at.nil?
   def seconds = (duration_ms.to_i / 1000.0).round
@@ -51,6 +59,10 @@ class Reel < ApplicationRecord
 
   def normalize_caption
     self.caption = caption.to_s.gsub(/\r\n?/, "\n").strip.presence
+  end
+
+  def within_cap
+    errors.add(:base, "Reels are capped at #{CAP} for now. Remove one to post another.") if Reel.full?
   end
 
   def source_is_a_video

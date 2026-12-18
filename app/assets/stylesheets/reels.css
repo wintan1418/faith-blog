@@ -782,3 +782,6 @@
   text-decoration: none;
 }
 .rl .rl-gate-store { color: var(--rl-ink) !important; } /* beats html.theme-light a */
+
+/* How many of the capped reels are used (reels/new) */
+.rl-cap { margin: 1rem 0 0; font-weight: 700; color: var(--fc-muted); }

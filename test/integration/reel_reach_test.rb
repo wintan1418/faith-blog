@@ -61,4 +61,25 @@ class ReelReachTest < ActionDispatch::IntegrationTest
   test "reel links open in the apps" do
     assert_includes WellKnownController::APP_PATHS, "/reels"
   end
+
+  test "reels are capped; removing one frees a space" do
+    reels = Array.new(Reel::CAP) { published_reel(@admin) }
+    sign_in @admin
+    get new_reel_path
+    assert_select "[data-testid=reels-cap]", text: /#{Reel::CAP} of #{Reel::CAP}/
+    assert_select "form.rl-form", 0
+
+    blob = ActiveStorage::Blob.create_and_upload!(io: StringIO.new("fake"), filename: "clip.mp4", content_type: "video/mp4")
+    assert_no_difference -> { Reel.count } do
+      post reels_path, params: { reel: { source: blob.signed_id } }
+    end
+    video = { filename: "clip.mp4", byte_size: 1.megabyte, checksum: Digest::MD5.base64digest("x"), content_type: "video/mp4" }
+    post rails_direct_uploads_path, params: { blob: video }, as: :json
+    assert_response :unprocessable_entity
+
+    reels.first.remove!
+    assert_difference -> { Reel.count }, 1 do
+      post reels_path, params: { reel: { source: blob.signed_id } }
+    end
+  end
 end
