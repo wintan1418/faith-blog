@@ -699,21 +699,7 @@ html body .gv-hero p.gv-proof { display: inline-flex; align-items: center; gap: 
 .rm-communities-text small { display: block; font-size: 0.85rem; line-height: 1.35; color: var(--fc-muted); }
 @media (min-width: 1184px) { .rm-communities { margin-inline: auto; } }
 
-/* Give page: Venmo for US givers, under the bank accounts. */
-.gv-venmo {
-  margin-top: 14px;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  padding: 18px 20px;
-  border-radius: 22px;
-  border: 1px solid var(--fc-line);
-  background: var(--fc-surface);
-}
-.gv-venmo > div { flex: 1 1 260px; min-width: 0; }
-.gv-venmo h3 { margin: 0 0 4px; font-size: 1.05rem; }
-.gv-venmo p { margin: 0; color: var(--fc-muted); line-height: 1.5; }
-.gv-venmo-btn { background: #008cff; color: #fff; }
-html.theme-light .gv-venmo a.gv-venmo-btn { color: #fff; } /* the light theme recolours links */
+/* Give page: a tab's own button (Venmo opens the app), under its details. */
+.gv-link-btn { margin-top: 14px; }
+.gv-link-btn.is-venmo { background: #008cff; color: #fff; }
+html.theme-light .gv-account a.gv-link-btn.is-venmo { color: #fff; } /* the light theme recolours links */

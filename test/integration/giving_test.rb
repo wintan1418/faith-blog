@@ -43,17 +43,19 @@ class GivingTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_no_match "only admins can see", response.body
     assert_select "button.give-submit", count: 0 # no Paystack key: no card form
-    assert_select ".gv-tab", count: 4
+    assert_select ".gv-tab", count: 5
+    assert_equal %w[venmo usd eur gbp ngn], css_select(".gv-tab").map { |tab| tab["data-account"] }
     assert_select ".gv-account h3", text: /Nigeria \(Naira\)/
     assert_select ".gv-account h3", text: /United States \(US dollars\)/
     assert_select ".gv-account h3", text: /United Kingdom \(British pounds\)/
     assert_select ".gv-account h3", text: /Europe \(Euros\)/
-    assert_select "[data-testid=give-venmo] a[href^='https://venmo.com/'][target=_blank]", text: /Open Venmo/
+    assert_select ".gv-account h3", text: /Venmo \(United States\)/
+    assert_select "[data-testid=give-link-venmo][href^='https://venmo.com/'][target=_blank]", text: "Open Venmo"
     %w[0241384038 214576492569 101019644 04-13-07 GB82CLJU04130735348916 CLJUGB21XXX].each do |value|
       assert_select ".gv-field[data-copy-text-text-value=?] .gv-value", value, text: value
     end
-    assert_select ".gv-copy-all", count: 4
-    assert_match "founder's own accounts", response.body
+    assert_select ".gv-copy-all", count: 5
+    assert_match "bank accounts are the founder's own", response.body
     assert_select ".gv-goal-amount", text: "$30,000"
     assert_select ".gv-goal-label", text: /Audio Bible, Reels, and Multilingual/
     assert_select ".gv-stage", count: 3

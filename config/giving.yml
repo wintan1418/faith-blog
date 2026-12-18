@@ -7,18 +7,15 @@ shared:
     username: wintan
     email: wintan1418@gmail.com
     linkedin: https://www.linkedin.com/in/oluwintan
-  # Venmo (US only): Emmanuel Boateng's, on the Brethreign team.
-  venmo:
-    url: https://venmo.com/code?user_id=2860619992662016562&created=1797629216
-    holder: Emmanuel Boateng
+  # Tabs show in this order. `link` adds a button (Venmo opens the app).
   accounts:
-    - id: ngn
-      title: Nigeria (Naira)
-      note: Instant from Nigeria, and from abroad through LemFi or Remitly.
+    # Venmo (US): Emmanuel Boateng's, on the Brethreign team.
+    - id: venmo
+      title: Venmo (United States)
+      note: Quickest from a US phone. Goes to Emmanuel Boateng, on the Brethreign team. Add the note Brethreign.
+      link: [ "Open Venmo", "https://venmo.com/code?user_id=2860619992662016562&created=1797629216" ]
       fields:
-        - [ "Account name", "Oluwadare Juwon" ]
-        - [ "Account number", "0241384038" ]
-        - [ "Bank", "Union Bank" ]
+        - [ "Venmo", "Emmanuel Boateng" ]
     - id: usd
       title: United States (US dollars)
       note: ACH or wire transfer. Can take 1 to 3 business days.
@@ -30,15 +27,6 @@ shared:
         - [ "Account type", "Checking" ]
         - [ "Bank", "Lead Bank" ]
         - [ "Bank address", "1801 Main St., Kansas City, MO 64108" ]
-    - id: gbp
-      title: United Kingdom (British pounds)
-      note: UK bank transfer, usually within minutes.
-      fields:
-        - [ "Account name", "Juwon Joshua Oluwadare" ]
-        - [ "Account number", "35348916" ]
-        - [ "Sort code", "04-13-07" ]
-        - [ "Bank", "Clear Junction Limited" ]
-        - [ "Bank address", "4th Floor Imperial House, 15 Kingsway, London WC2B 6UN" ]
     - id: eur
       title: Europe (Euros)
       note: SEPA or international transfer using the IBAN and SWIFT code.
@@ -48,6 +36,22 @@ shared:
         - [ "SWIFT / BIC", "CLJUGB21XXX" ]
         - [ "Bank", "Clear Junction Limited" ]
         - [ "Bank address", "4th Floor Imperial House, 15 Kingsway, London WC2B 6UN" ]
+    - id: gbp
+      title: United Kingdom (British pounds)
+      note: UK bank transfer, usually within minutes.
+      fields:
+        - [ "Account name", "Juwon Joshua Oluwadare" ]
+        - [ "Account number", "35348916" ]
+        - [ "Sort code", "04-13-07" ]
+        - [ "Bank", "Clear Junction Limited" ]
+        - [ "Bank address", "4th Floor Imperial House, 15 Kingsway, London WC2B 6UN" ]
+    - id: ngn
+      title: Nigeria (Naira)
+      note: Instant from Nigeria, and from abroad through LemFi or Remitly.
+      fields:
+        - [ "Account name", "Oluwadare Juwon" ]
+        - [ "Account number", "0241384038" ]
+        - [ "Bank", "Union Bank" ]
   # The urgent next features: one total, not split per feature (US dollars).
   next:
     total: 30000
