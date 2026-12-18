@@ -12,6 +12,13 @@ class UserBadge < ApplicationRecord
 
   # `emoji` is for push and email text; `icon` is what the site shows.
   CATALOG = {
+    # Given by the team, not counted: an admin marks the volunteer "Active"
+    # in Admin → Ambassadors (AmbassadorApplication#sync_badge).
+    "ambassador" => {
+      name: "Brethreign Ambassador", emoji: "🌍", icon: "globe",
+      blurb: "Shares Brethreign in their nation as a volunteer ambassador",
+      earned: ->(u) { AmbassadorApplication.status_active.where(user_id: u.id).exists? }
+    },
     "first_breath" => {
       name: "First Breath", emoji: "🌱", icon: "sprout",
       blurb: "Published your first breath",
