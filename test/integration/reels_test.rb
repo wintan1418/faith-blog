@@ -110,8 +110,24 @@ class ReelsTest < ActionDispatch::IntegrationTest
 
   test "a view counts once per session" do
     reel = published_reel(@admin)
-    2.times { post view_reel_path(reel) }
+    post view_reel_path(reel)
+    assert_equal({ "counted" => true, "views" => 1 }, response.parsed_body)
+    post view_reel_path(reel)
+    assert_equal({ "counted" => false, "views" => 1 }, response.parsed_body)
     assert_equal 1, reel.reload.views_count
+  end
+
+  test "view counts show in the player and on the feed row, shortened" do
+    reel = published_reel(@admin)
+    reel.update_columns(views_count: 1234)
+    get reels_path
+    assert_select "[data-testid=reel-views] [data-views]", text: "1.2K"
+    sign_in @member
+    create_post_for_shelf = Post.create!(user: @admin, room: Room.create!(name: "Shelf room", description: "x", is_public: true),
+                                         content: "Hello", status: :published, moderation_status: :approved, published_at: 1.minute.ago)
+    assert create_post_for_shelf.persisted?
+    get feed_path
+    assert_select "[data-testid=reel-shelf-views]", text: /1.2K/
   end
 
   test "only the author or an admin can remove a reel" do
