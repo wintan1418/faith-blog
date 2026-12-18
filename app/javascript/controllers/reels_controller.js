@@ -6,7 +6,7 @@ import { Controller } from "@hotwired/stimulus"
 // Reels start muted (browsers block sound until a tap); one tap turns sound on
 // for every reel after it.
 export default class extends Controller {
-  static targets = ["feed", "item", "soundHint"]
+  static targets = ["feed", "item", "soundHint", "sheet", "caption", "copy", "commentSheet", "commentFrame"]
   static values = { signedIn: Boolean, signInUrl: String }
 
   connect() {
@@ -16,6 +16,7 @@ export default class extends Controller {
       this.observer.observe(item)
       this.watchProgress(item)
     })
+    this.markLongCaptions()
     this.onKey = (event) => this.keyNav(event)
     document.addEventListener("keydown", this.onKey)
   }
@@ -90,20 +91,67 @@ export default class extends Controller {
     button.querySelector("[data-count]").textContent = data.likes
   }
 
-  async share(event) {
+  // The share sheet, for the reel whose Share was tapped.
+  share(event) {
+    this.sharing = event.currentTarget.closest(".rl-item")
+    this.sheetTarget.querySelector("[data-sheet-link=send]").href = this.sharing.dataset.sendUrl
+    this.sheetTarget.querySelector("[data-sheet-link=status]").href = this.sharing.dataset.statusUrl
+    this.sheetTarget.hidden = false
+  }
+
+  closeSheet() {
+    if (this.hasSheetTarget) this.sheetTarget.hidden = true
+    if (this.hasCommentSheetTarget) this.commentSheetTarget.hidden = true
+  }
+
+  closeSheetOutside(event) {
+    if (event.target === event.currentTarget) this.closeSheet()
+  }
+
+  // Comments open in a sheet over the reel; the video keeps playing behind.
+  openComments(event) {
     const item = event.currentTarget.closest(".rl-item")
-    const url = item.dataset.shareUrl
-    const text = item.dataset.shareText
+    const url = item.dataset.commentsUrl
+    if (this.commentFrameTarget.getAttribute("src") === url) this.commentFrameTarget.reload()
+    else this.commentFrameTarget.src = url
+    this.commentSheetTarget.hidden = false
+  }
+
+  async shareOut() {
+    const { shareUrl: url, shareText: text } = this.sharing.dataset
     if (navigator.share) {
       try { await navigator.share({ title: "Brethreign Reels", text, url }) } catch (_) { /* closed the sheet */ }
-      return
+    } else {
+      window.open(`https://wa.me/?text=${encodeURIComponent(`${text ? `${text} ` : ""}${url}`)}`, "_blank", "noopener")
     }
+    this.closeSheet()
+  }
+
+  async copyLink() {
+    const label = this.copyTarget.querySelector("strong")
     try {
-      await navigator.clipboard.writeText(url)
-      this.flash(event.currentTarget, "Copied")
+      await navigator.clipboard.writeText(this.sharing.dataset.shareUrl)
+      label.textContent = "Link copied"
     } catch (_) {
-      window.prompt("Copy this link", url)
+      label.textContent = this.sharing.dataset.shareUrl
     }
+    setTimeout(() => { label.textContent = "Copy link"; this.closeSheet() }, 1200)
+  }
+
+  // Captions are clamped to three lines; those that don't fit get a "more".
+  markLongCaptions() {
+    this.captionTargets.forEach((caption) => {
+      const more = caption.nextElementSibling
+      if (more && caption.scrollHeight > caption.clientHeight + 2) more.hidden = false
+    })
+  }
+
+  toggleCaption(event) {
+    const item = event.currentTarget.closest(".rl-item")
+    const more = item.querySelector(".rl-more")
+    if (!more || more.hidden) return
+    const open = item.classList.toggle("is-caption-open")
+    more.textContent = open ? "less" : "more"
   }
 
   countView(item) {
@@ -121,6 +169,10 @@ export default class extends Controller {
   }
 
   keyNav(event) {
+    if ((this.hasSheetTarget && !this.sheetTarget.hidden) || (this.hasCommentSheetTarget && !this.commentSheetTarget.hidden)) {
+      if (event.key === "Escape") this.closeSheet()
+      return
+    }
     if (!["ArrowDown", "ArrowUp", "j", "k", " "].includes(event.key) || !this.current) return
     if (event.target.closest("input, textarea, [contenteditable]")) return
     event.preventDefault()
@@ -128,13 +180,6 @@ export default class extends Controller {
     const step = ["ArrowDown", "j"].includes(event.key) ? 1 : -1
     const target = this.itemTargets[this.itemTargets.indexOf(this.current) + step]
     target?.scrollIntoView({ behavior: "smooth" })
-  }
-
-  flash(button, text) {
-    const label = button.querySelector(".rl-act-count")
-    const before = label.textContent
-    label.textContent = text
-    setTimeout(() => { label.textContent = before }, 1500)
   }
 
   lightConnection() {

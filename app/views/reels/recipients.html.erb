@@ -1,0 +1,41 @@
+<% content_for(:title) { "Send a reel - Brethreign" } %>
+<% content_for(:app_title) { "Send to people" } %>
+
+<div class="rl-new" data-testid="reel-send-page">
+  <div class="rl-new-head">
+    <%= link_to reel_path(@reel), class: "rl-new-back" do %><%= render_icon("chevronleft", classes: "h-5 w-5") %> Back to the reel<% end %>
+    <h1>Send to people</h1>
+    <p>They get it in your chat with them and can play it right there.</p>
+  </div>
+
+  <div class="rl-send-reel">
+    <% if @reel.poster.attached? %>
+      <%= image_tag resized_image_src(@reel.poster, width: 160, crop: "limit"), alt: "", class: "rl-send-thumb" %>
+    <% end %>
+    <p><%= @reel.caption.presence || "Reel by #{@reel.user.display_name}" %></p>
+  </div>
+
+  <% if @people.empty? %>
+    <p class="rl-send-empty">You can send reels to your connections. Connect with people first, then share it with them.</p>
+  <% else %>
+    <%= form_with url: send_to_reel_path(@reel), method: :post, class: "rl-form", data: { controller: "reel-send", turbo: false } do %>
+      <label class="rl-label" for="rl-send-filter">Choose up to <%= ReelsController::SEND_MAX %> people</label>
+      <input id="rl-send-filter" type="search" class="rl-textarea" placeholder="Search your connections"
+             data-action="input->reel-send#filter" autocomplete="off">
+      <ul class="rl-send-list">
+        <% @people.each do |person| %>
+          <li data-reel-send-target="person" data-name="<%= "#{person.display_name} #{person.username}".downcase %>">
+            <label class="rl-send-person">
+              <input type="checkbox" name="user_ids[]" value="<%= person.id %>" data-action="change->reel-send#count">
+              <%= render "statuses/avatar", user: person, size: 36 %>
+              <span class="rl-send-name"><strong><%= person.display_name %></strong> <small>@<%= person.username %></small></span>
+            </label>
+          </li>
+        <% end %>
+      </ul>
+      <label class="rl-label" for="rl-send-note">Add a note (optional)</label>
+      <textarea id="rl-send-note" name="note" rows="2" maxlength="500" class="rl-textarea" placeholder="Watch this"></textarea>
+      <button type="submit" class="rl-submit" data-reel-send-target="submit" disabled>Send</button>
+    <% end %>
+  <% end %>
+</div>

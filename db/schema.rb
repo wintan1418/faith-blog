@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_18_200000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_18_220000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -1121,9 +1121,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_200000) do
     t.integer "gif_width"
     t.integer "gif_height"
     t.string "gif_title"
+    t.bigint "reel_id"
     t.index ["conversation_id", "created_at"], name: "index_messages_on_conversation_id_and_created_at"
     t.index ["conversation_id"], name: "index_messages_on_conversation_id"
     t.index ["deleted_at"], name: "index_messages_on_deleted_at"
+    t.index ["reel_id"], name: "index_messages_on_reel_id"
     t.index ["reply_to_id"], name: "index_messages_on_reply_to_id"
     t.index ["sender_id", "created_at"], name: "index_messages_on_sender_id_and_created_at"
     t.index ["sender_id"], name: "index_messages_on_sender_id"
@@ -1487,6 +1489,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_200000) do
     t.index ["user_id", "searched_at"], name: "index_recent_searches_on_user_id_and_searched_at"
   end
 
+  create_table "reel_comments", force: :cascade do |t|
+    t.bigint "reel_id", null: false
+    t.bigint "user_id", null: false
+    t.string "body", limit: 500, null: false
+    t.datetime "removed_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["reel_id", "created_at"], name: "index_reel_comments_on_reel_id_and_created_at"
+    t.index ["reel_id"], name: "index_reel_comments_on_reel_id"
+    t.index ["user_id"], name: "index_reel_comments_on_user_id"
+  end
+
   create_table "reel_likes", force: :cascade do |t|
     t.bigint "reel_id", null: false
     t.bigint "user_id", null: false
@@ -1512,6 +1526,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_200000) do
     t.datetime "removed_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "comments_count", default: 0, null: false
     t.index ["state", "moderation_status", "created_at"], name: "index_reels_on_state_and_moderation_status_and_created_at"
     t.index ["user_id"], name: "index_reels_on_user_id"
   end
@@ -2189,6 +2204,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_200000) do
   add_foreign_key "message_blocks", "users", column: "blocker_id"
   add_foreign_key "messages", "conversations"
   add_foreign_key "messages", "messages", column: "reply_to_id", on_delete: :nullify
+  add_foreign_key "messages", "reels", on_delete: :nullify
   add_foreign_key "messages", "users", column: "sender_id"
   add_foreign_key "moderation_logs", "ai_moderation_reviews"
   add_foreign_key "moderation_logs", "users", column: "moderator_id"
@@ -2228,6 +2244,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_200000) do
   add_foreign_key "profiles", "users"
   add_foreign_key "push_subscriptions", "users"
   add_foreign_key "recent_searches", "users", on_delete: :cascade
+  add_foreign_key "reel_comments", "reels", on_delete: :cascade
+  add_foreign_key "reel_comments", "users", on_delete: :cascade
   add_foreign_key "reel_likes", "reels"
   add_foreign_key "reel_likes", "users"
   add_foreign_key "reels", "users"

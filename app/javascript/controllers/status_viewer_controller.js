@@ -83,6 +83,7 @@ export default class extends Controller {
 
   render() {
     cancelAnimationFrame(this.frame)
+    this.stopReel()
     this.reasons.clear()
     this.paused = 0
     const author = this.author
@@ -140,6 +141,9 @@ export default class extends Controller {
     } else if (status.kind === "photo") {
       this.duration = PHOTO_MS
       this.waitForPhoto()
+    } else if (this.reelVideo) {
+      this.duration = Math.min(90, status.shared.seconds || 15) * 1000
+      this.waitForReel()
     } else {
       this.duration = readingTime(status.body)
       this.start()
@@ -184,6 +188,7 @@ export default class extends Controller {
   sharedCard(status) {
     const stage = el("div", { class: "st-v-shared" })
     const c = status.shared
+    if (c?.type === "Reel") return this.sharedReel(status, c)
     if (!c) {
       stage.append(el("p", { class: "st-v-shared-gone", text: "This breath isn't available any more." }))
       return stage
@@ -207,6 +212,56 @@ export default class extends Controller {
     stage.append(card)
     if (status.body) stage.append(el("p", { class: "st-v-shared-caption", text: status.body }))
     return stage
+  }
+
+  // A shared reel plays full size, with sound when the browser allows it; the
+  // status lasts as long as the reel. "Watch on Reels" opens it in the player.
+  sharedReel(status, c) {
+    const video = el("video", { class: "st-v-reel", src: c.video, poster: c.image || null, playsinline: true, preload: "auto",
+                                "data-testid": "status-reel", "aria-label": c.excerpt || `Reel by ${c.author}` })
+    this.reelVideo = video
+    this.reelSoundButton = el("button", {
+      type: "button", class: "st-v-reel-sound", hidden: true, "data-testid": "status-reel-sound",
+      onpointerdown: (e) => e.stopPropagation(), onpointerup: (e) => e.stopPropagation(),
+      onclick: () => { video.muted = false; video.play().catch(() => {}); this.reelSoundButton.hidden = true }
+    }, [ el("span", { text: "Tap for sound" }) ])
+    const open = el("a", { class: "st-v-reel-open", href: c.url, "data-turbo": "true",
+                           onpointerdown: (e) => e.stopPropagation(), onpointerup: (e) => e.stopPropagation() },
+                    [ el("span", { text: `${c.author} · Watch on Reels` }) ])
+    open.addEventListener("click", () => this.stopReel())
+    return el("div", { class: "st-v-reel-stage" }, [
+      video, this.reelSoundButton, open, status.body ? el("p", { class: "st-v-shared-caption", text: status.body }) : null
+    ])
+  }
+
+  // Wait until the reel can play (at most 8 seconds), then start it and the bar together.
+  waitForReel() {
+    const video = this.reelVideo
+    this.pause("loading")
+    const go = () => {
+      clearTimeout(timer)
+      if (video !== this.reelVideo) return
+      if (video.duration) this.duration = Math.min(90, video.duration) * 1000
+      this.resume("loading")
+      if (!this.started) this.start()
+      video.play().catch(() => {
+        // The browser won't start it with sound: play muted and offer the sound.
+        video.muted = true
+        video.play().catch(() => {})
+        this.reelSoundButton?.removeAttribute("hidden")
+      })
+    }
+    const timer = setTimeout(go, 8000)
+    if (video.readyState >= 3) go()
+    else video.addEventListener("canplay", go, { once: true })
+  }
+
+  stopReel() {
+    if (!this.reelVideo) return
+    this.reelVideo.pause()
+    this.reelVideo.removeAttribute("src")
+    this.reelVideo.load()
+    this.reelVideo = null
   }
 
   // WhatsApp-style: the whole photo (never cropped) on a blurred copy of
@@ -320,7 +375,7 @@ export default class extends Controller {
   }
 
   pause(reason) {
-    if (reason === "hold" || reason === "hidden") this.audio?.pause()
+    if (reason === "hold" || reason === "hidden") { this.audio?.pause(); this.reelVideo?.pause() }
     this.reasons.add(reason)
     this.paused = this.reasons.size
     this.element.classList.toggle("is-paused", this.reasons.has("hold"))
@@ -329,6 +384,7 @@ export default class extends Controller {
 
   resume(reason) {
     if ((reason === "hold" || reason === "hidden") && this.status?.track && this.audio?.src) this.audio.play().catch(() => {})
+    if ((reason === "hold" || reason === "hidden") && this.reelVideo && this.started) this.reelVideo.play().catch(() => {})
     this.reasons.delete(reason)
     this.paused = this.reasons.size
     this.element.classList.toggle("is-paused", this.reasons.has("hold"))
@@ -366,6 +422,7 @@ export default class extends Controller {
   }
 
   close() {
+    this.stopReel()
     this.stopSound()
     this.stopSong()
     cancelAnimationFrame(this.frame)

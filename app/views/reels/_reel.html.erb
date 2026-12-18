@@ -6,7 +6,10 @@
          data-hd="<%= rails_blob_path(reel.video) %>"
          data-sd="<%= rails_blob_path(reel.video_small.attached? ? reel.video_small : reel.video) %>"
          data-view-url="<%= view_reel_path(reel) %>" data-like-url="<%= like_reel_path(reel) %>"
-         data-share-url="<%= reel_url(reel) %>" data-share-text="<%= reel.caption.to_s.truncate(120) %>">
+         data-share-url="<%= reel_url(reel) %>" data-share-text="<%= reel.caption.to_s.truncate(120) %>"
+         data-send-url="<%= recipients_reel_path(reel) %>"
+         data-comments-url="<%= reel_comments_path(reel) %>"
+         data-status-url="<%= new_status_share_path(type: "Reel", id: reel.id) %>">
   <video class="rl-video<%= ' rl-video-wide' if reel.width.to_i > reel.height.to_i %>" playsinline loop muted preload="none"
          poster="<%= url_for(resized_image_src(reel.poster, width: 720, crop: "limit")) if reel.poster.attached? %>"
          data-action="click->reels#togglePlay" aria-label="<%= reel.caption.presence || "Reel by #{author.display_name}" %>"></video>
@@ -18,7 +21,11 @@
       <span class="rl-author-name"><%= author.display_name %></span>
       <% if reel.sample? %><span class="rl-pill rl-pill-sample" title="A sample reel made to show what Reels will look like">Sample</span><% end %>
     <% end %>
-    <% if reel.caption.present? %><p class="rl-caption"><%= reel.caption %></p><% end %>
+    <% if reel.caption.present? %>
+      <%# Long captions show three lines and a "more" that opens the rest (tap again to close). %>
+      <p class="rl-caption" data-reels-target="caption" data-action="click->reels#toggleCaption"><%= reel.caption %></p>
+      <button type="button" class="rl-more" data-action="reels#toggleCaption" hidden>more</button>
+    <% end %>
   </div>
 
   <div class="rl-actions">
@@ -26,6 +33,10 @@
             aria-pressed="<%= liked %>" aria-label="Like">
       <%= render_icon("heart", classes: "h-7 w-7") %>
       <span class="rl-act-count" data-count><%= reel.likes_count %></span>
+    </button>
+    <button type="button" class="rl-act" data-action="reels#openComments" aria-label="Comments" data-testid="reel-comments-btn">
+      <%= render_icon("comment", classes: "h-7 w-7") %>
+      <span class="rl-act-count" id="reel_comment_count_<%= reel.id %>"><%= reel.comments_count %></span>
     </button>
     <button type="button" class="rl-act" data-action="reels#share" aria-label="Share">
       <%= render_icon("send", classes: "h-7 w-7") %>

@@ -6,12 +6,16 @@
 class ReelsController < ApplicationController
   FEED_SIZE = 30
 
-  before_action :authenticate_user!, only: %i[new create destroy like]
+  SEND_MAX = 10 # people per send
+
+  before_action :authenticate_user!, only: %i[new create destroy like recipients send_to]
   before_action :require_poster, only: %i[new create]
-  before_action :set_reel, only: %i[show destroy like view]
+  before_action :set_reel, only: %i[show destroy like view recipients send_to]
+  before_action :require_published, only: %i[recipients send_to]
 
   member_rate_limit to: 10, within: 1.hour, only: :create, name: "reel-create"
   member_rate_limit to: 120, within: 1.minute, only: :like, name: "reel-like", json: true
+  member_rate_limit to: 20, within: 1.hour, only: :send_to, name: "reel-send"
 
   def index
     @reels = feed
@@ -59,6 +63,27 @@ class ReelsController < ApplicationController
     render json: { liked: true, likes: @reel.reload.likes_count }
   end
 
+  # "Send to people": pick connections (the only people you can message).
+  def recipients
+    @people = current_user.connections.select(&:active?).sort_by { |u| u.display_name.downcase }
+  end
+
+  # Each picked connection gets the reel in your chat with them, with an optional note.
+  def send_to
+    ids = Array(params[:user_ids]).map(&:to_i).uniq.first(SEND_MAX)
+    people = User.where(id: ids & current_user.connection_ids).active.to_a
+    return redirect_to(recipients_reel_path(@reel), alert: "Pick at least one person.") if people.empty?
+
+    note = params[:note].to_s.strip.first(500)
+    sent = people.count do |person|
+      next false if MessageBlock.between?(current_user, person)
+
+      conversation = Conversation.find_or_create_between!(current_user, person)
+      conversation.messages.create(sender: current_user, reel: @reel, body: note).persisted?
+    end
+    redirect_to reel_path(@reel), notice: sent.positive? ? "Sent to #{helpers.pluralize(sent, "person")}." : "It couldn't be sent."
+  end
+
   # Counted once per reel per browser session, after a couple of seconds of watching.
   def view
     seen = Array(session[:seen_reels]).last(200)
@@ -82,6 +107,10 @@ class ReelsController < ApplicationController
 
   def set_reel
     @reel = Reel.find(params[:id])
+  end
+
+  def require_published
+    redirect_to reels_path, alert: "That reel isn't available." unless @reel.published?
   end
 
   def require_poster

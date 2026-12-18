@@ -20,14 +20,15 @@ class Message < ApplicationRecord
 
   has_many_attached :images
   has_one_attached  :voice_note
+  belongs_to :reel, optional: true # a reel sent from /reels (ReelShares)
   has_many_attached :documents
 
   def edited?
     edited_at.present?
   end
 
-  # Body is optional when the message carries an image, a voice note, or a
-  # shared scripture. When none of those are present, body must be there.
+  # Body is optional when the message carries an image, a voice note, a
+  # shared scripture or a reel. When none of those are present, body must be there.
   before_validation :normalize_scripture_ref
   # body is NOT NULL at the DB level; a message carried only by an image,
   # voice note, or verse still needs an empty string rather than nil.
@@ -79,12 +80,17 @@ class Message < ApplicationRecord
     return "🎤 Voice note" if has_voice_note?
     return "📄 #{documents.first.filename}".truncate(length) if has_documents?
     return "📖 #{scripture_ref}" if has_scripture?
+    return "🎬 Reel" if has_reel?
 
     "Message"
   end
 
   def has_scripture?
     scripture_ref.present?
+  end
+
+  def has_reel?
+    reel_id.present?
   end
 
   def forwardable?
@@ -96,7 +102,8 @@ class Message < ApplicationRecord
   # message follows (membership, blocks, clean language) still applies.
   def forward_to(conversation, by:)
     copy = conversation.messages.build(sender: by, body: body, scripture_ref: scripture_ref, forwarded: true,
-                                       gif_url: gif_url, gif_width: gif_width, gif_height: gif_height, gif_title: gif_title)
+                                       gif_url: gif_url, gif_width: gif_width, gif_height: gif_height, gif_title: gif_title,
+                                       reel_id: reel_id)
     copy.images.attach(images.blobs) if has_images?
     copy.voice_note.attach(voice_note.blob) if has_voice_note?
     copy.documents.attach(documents.blobs) if has_documents?
@@ -226,7 +233,7 @@ class Message < ApplicationRecord
   # A body isn't required when the message already carries something to say:
   # an image, a voice note, a shared verse, or a GIF.
   def body_optional?
-    has_attachments? || scripture_ref.present? || has_gif?
+    has_attachments? || scripture_ref.present? || has_gif? || has_reel?
   end
 
   # Accept free-form input like "read John 3:16 today" and keep just the

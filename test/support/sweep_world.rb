@@ -152,7 +152,8 @@ module SweepWorld
     in [ "admin/outreach_invites", "id" ] then @outreach_invite.id
     in [ "admin/friday_nights", "id" ] then @friday_night.id
     in [ "statuses" | "admin/statuses", "id" ] then @status.id
-    in [ "reels", "id" ] then @reel.id
+    in [ "reels", "id" ] | [ "reel_comments", "reel_id" ] then @reel.id
+    in [ "reel_comments", "id" ] then (@reel.comments.first || @reel.comments.create!(user: @other, body: "A sweep comment")).id
     in [ "status_shares", "type" ] then "Post"
     in [ "statuses", "username" ] then @other.username
     in [ "close_friends" | "status_mutes", "user_id" ] then @other.id

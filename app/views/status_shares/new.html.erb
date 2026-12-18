@@ -40,7 +40,7 @@
                          aria: { label: "Community" }, data: { status_share_form_target: "community" } %>
           <% end %>
         </div>
-        <p class="st-audience-hint">On your status for 24 hours. People tap the card to open the breath.</p>
+        <p class="st-audience-hint">On your status for 24 hours. <%= @shareable.is_a?(Reel) ? "It plays for them with sound, like any status." : "People tap the card to open the breath." %></p>
       </div>
       <button type="submit" class="st-submit" data-testid="share-submit">Share to my Status</button>
     <% end %>

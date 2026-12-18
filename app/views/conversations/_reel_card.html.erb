@@ -1,0 +1,18 @@
+<%# A reel sent in a chat: it plays right here (tap play, sound on), with a link
+    to watch it full screen. A reel taken down since shows a note instead. locals: message %>
+<% reel = message.reel %>
+<% if reel&.published? %>
+  <figure class="msg-reel" data-testid="msg-reel">
+    <video class="msg-reel-video" controls playsinline preload="none"
+           poster="<%= url_for(resized_image_src(reel.poster, width: 480, crop: "limit")) if reel.poster.attached? %>"
+           aria-label="<%= reel.caption.presence || "Reel by #{reel.user.display_name}" %>">
+      <source src="<%= rails_blob_path(reel.video_small.attached? ? reel.video_small : reel.video) %>" type="video/mp4">
+    </video>
+    <figcaption class="msg-reel-foot">
+      <span class="msg-reel-who"><%= render_icon("film", classes: "h-4 w-4") %> <%= reel.user.display_name %></span>
+      <%= link_to "Watch full screen", reel_path(reel), class: "msg-reel-open", data: { turbo_frame: "_top" } %>
+    </figcaption>
+  </figure>
+<% else %>
+  <p class="msg-reel-gone">This reel isn't available any more.</p>
+<% end %>

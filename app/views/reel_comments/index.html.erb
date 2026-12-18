@@ -1,0 +1,13 @@
+<turbo-frame id="reel_comments">
+  <div class="rl-comments" data-testid="reel-comments">
+    <ul class="rl-comment-list" id="reel_comment_list">
+      <%= render partial: "reel_comments/comment", collection: @comments, as: :comment %>
+    </ul>
+    <% if @comments.empty? %><p class="rl-comments-empty" id="reel_comments_empty">No comments yet. Be the first.</p><% end %>
+    <% if user_signed_in? %>
+      <%= render "reel_comments/form", reel: @reel, comment: @comment %>
+    <% else %>
+      <%= link_to "Sign in to comment", new_user_session_path, class: "rl-comments-signin", data: { turbo_frame: "_top" } %>
+    <% end %>
+  </div>
+</turbo-frame>
