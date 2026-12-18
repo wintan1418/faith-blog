@@ -24,8 +24,19 @@ class ImagesHelperTest < ActionView::TestCase
     end
   end
 
-  test "anything not on Cloudinary falls back to the original" do
-    assert_same blob, resized_image_src(blob, width: 96, crop: "fill")
+  test "images stored elsewhere (Cloudflare R2) get a WebP variant made on our server" do
+    avatar = resized_image_src(blob, width: 96, height: 96, crop: "fill", gravity: "face")
+    assert_respond_to avatar, :variation
+    assert_equal [ 96, 96, { crop: :attention } ], avatar.variation.transformations[:resize_to_fill]
+    assert_equal :webp, avatar.variation.transformations[:format]
+
+    photo = photo_src(blob, width: 1080)
+    assert_equal [ 1080, nil ], photo.variation.transformations[:resize_to_limit]
+  end
+
+  test "files that can't be resized fall back to the original" do
+    pdf = ActiveStorage::Blob.create_and_upload!(io: StringIO.new("%PDF-1.4"), filename: "a.pdf", content_type: "application/pdf")
+    assert_same pdf, resized_image_src(pdf, width: 96, crop: "fill")
   end
 
   test "a comic strip is told apart from a tall flyer" do
