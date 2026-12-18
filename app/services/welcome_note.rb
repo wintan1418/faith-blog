@@ -74,6 +74,8 @@ class WelcomeNote
 
     conversation = Conversation.find_or_create_between!(from, user)
     conversation.messages.create!(sender: from, body: inbox_text(user, existing: existing), quiet: true)
+    # New members also get the Reels preview message (it plays in the chat).
+    ReelsAnnouncement.deliver!(users: User.where(id: user.id), quiet: true) if ReelsAnnouncement::FOR_NEW_MEMBERS && !existing
   rescue StandardError => e
     Rails.logger.warn("[WelcomeNote] inbox note to user #{user.id} failed: #{e.class}: #{e.message}")
   end
