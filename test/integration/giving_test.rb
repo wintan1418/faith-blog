@@ -48,6 +48,7 @@ class GivingTest < ActionDispatch::IntegrationTest
     assert_select ".gv-account h3", text: /United States \(US dollars\)/
     assert_select ".gv-account h3", text: /United Kingdom \(British pounds\)/
     assert_select ".gv-account h3", text: /Europe \(Euros\)/
+    assert_select "[data-testid=give-venmo] a[href^='https://venmo.com/'][target=_blank]", text: /Open Venmo/
     %w[0241384038 214576492569 101019644 04-13-07 GB82CLJU04130735348916 CLJUGB21XXX].each do |value|
       assert_select ".gv-field[data-copy-text-text-value=?] .gv-value", value, text: value
     end

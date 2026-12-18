@@ -7,6 +7,10 @@ shared:
     username: wintan
     email: wintan1418@gmail.com
     linkedin: https://www.linkedin.com/in/oluwintan
+  # Venmo (US only): Emmanuel Boateng's, on the Brethreign team.
+  venmo:
+    url: https://venmo.com/code?user_id=2860619992662016562&created=1797629216
+    holder: Emmanuel Boateng
   accounts:
     - id: ngn
       title: Nigeria (Naira)

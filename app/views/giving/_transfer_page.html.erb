@@ -127,8 +127,21 @@
     </div>
   <% end %>
 
+  <% if (venmo = t["venmo"]) %>
+    <div class="gv-venmo" data-testid="give-venmo">
+      <div>
+        <h3><span aria-hidden="true">🇺🇸</span> In the US? Give with Venmo</h3>
+        <p>Quickest from a US phone. Venmo goes to <%= venmo["holder"] %>, on the Brethreign team. Add the note <strong>Brethreign</strong>.</p>
+      </div>
+      <%= link_to venmo["url"], class: "gv-btn gv-venmo-btn", target: "_blank", rel: "noopener",
+            data: { action: "give-track#send", give_track_event_param: "venmo", give_track_label_param: "venmo" } do %>
+        Open Venmo
+      <% end %>
+    </div>
+  <% end %>
+
   <% unless t["registered"] %>
-    <p class="gv-note"><%= render_icon("shieldcheck", classes: "h-5 w-5") %><span>These are the founder's own accounts, used until Brethreign's registered business account is ready. Every gift is recorded, thanked and receipted, and goes to the work above.</span></p>
+    <p class="gv-note"><%= render_icon("shieldcheck", classes: "h-5 w-5") %><span>The bank accounts above are the founder's own, used until Brethreign's registered business account is ready. Every gift is recorded, thanked and receipted, and goes to the work above.</span></p>
   <% end %>
 </section>
 
