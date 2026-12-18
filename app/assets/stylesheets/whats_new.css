@@ -158,3 +158,19 @@ html dialog.wn[open] { position: fixed; inset: 0; margin: auto; height: fit-cont
 .wna-mile-body b { font-size: 12px; line-height: 1.25; }
 .wna-cheers { flex-wrap: wrap; justify-content: center; }
 .wna-cheers .wna-pill { font-size: 9.5px; }
+
+/* [[reel_preview]]: a reel plays in the slide, like a trailer */
+.wn-reel {
+  display: block;
+  width: 150px;
+  max-width: 100%;
+  aspect-ratio: 9 / 16;
+  margin: 0 auto 1rem;
+  border-radius: 1rem;
+  object-fit: cover;
+  background: #000;
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.25);
+}
+
+/* [[partner]]: two buttons side by side, stacking on narrow phones */
+.wn-action-pair { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; }

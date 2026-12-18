@@ -19,7 +19,12 @@
         <div class="wn-track" data-whats-new-target="track">
           <% slides.each_with_index do |slide, i| %>
             <section class="wn-slide<%= ' is-active' if i.zero? %>" data-whats-new-target="slide" aria-hidden="<%= i.zero? ? 'false' : 'true' %>">
-              <% if celebrate_art.include?(slide.action.to_s) || (pictured.include?(slide.action.to_s.delete_prefix("phone_")) && release.title.to_s.match?(/moved/i)) %>
+              <% if slide.action == "reel_preview" && (preview_reel ||= ReelsAnnouncement.reel)&.video_small&.attached? %>
+                <%# A reel playing in the slide (muted, looping), like a trailer. %>
+                <video class="wn-reel" autoplay muted loop playsinline preload="metadata" aria-label="A Brethreign reel"
+                       src="<%= rails_blob_path(preview_reel.video_small) %>"
+                       poster="<%= url_for(resized_image_src(preview_reel.poster, width: 360, crop: "limit")) if preview_reel.poster.attached? %>"></video>
+              <% elsif celebrate_art.include?(slide.action.to_s) || (pictured.include?(slide.action.to_s.delete_prefix("phone_")) && release.title.to_s.match?(/moved/i)) %>
                 <%= render "shared/whats_new_art", action: slide.action %>
               <% else %>
               <div class="wn-emoji-wrap" aria-hidden="true">
@@ -31,6 +36,15 @@
               <% if slide.text %><p class="wn-text"><%= slide.text %></p><% end %>
               <% if slide.action == "celebrate" %>
                 <div class="wn-action"><%= link_to "Celebrate something", new_milestone_path, class: "fc-btn fc-btn-primary", data: { action: "whats-new#markSeen", testid: "wn-celebrate" } %></div>
+              <% end %>
+              <% if slide.action == "reel_preview" %>
+                <div class="wn-action"><%= link_to "Watch the reels", reels_path, class: "fc-btn fc-btn-primary", data: { action: "whats-new#markSeen", testid: "wn-reels" } %></div>
+              <% end %>
+              <% if slide.action == "partner" %>
+                <div class="wn-action wn-action-pair">
+                  <%= link_to "Partner with us", donation_path, class: "fc-btn fc-btn-primary", data: { action: "whats-new#markSeen", testid: "wn-partner" } %>
+                  <%= link_to "See what's coming", future_path, class: "fc-btn", data: { action: "whats-new#markSeen" } %>
+                </div>
               <% end %>
               <% if slide.action == "updates" %>
                 <div class="wn-action"><%= link_to "Open Updates", feed_updates_path, class: "fc-btn fc-btn-primary" %></div>
