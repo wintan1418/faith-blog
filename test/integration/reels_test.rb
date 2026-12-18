@@ -133,6 +133,7 @@ class ReelsTest < ActionDispatch::IntegrationTest
     get feed_path
     assert_response :success
     assert_select "[data-testid=reels-shelf] a[href=?]", reel_path(reel)
+    assert_operator response.body.index("reels-shelf"), :<, response.body.index("feed_list"), "the row sits above the posts"
   end
 
   test "the feed has no reels row when there are no reels" do

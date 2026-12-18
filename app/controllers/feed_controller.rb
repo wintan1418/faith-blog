@@ -511,7 +511,7 @@ class FeedController < ApplicationController
   # The day's #31DaysOfGrateful in one card: how many gave thanks today, the
   # latest three, and whether the viewer still has today's to write. Their
   # breaths are left out of the feed itself. Never lets the feed fail.
-  # A row of reel covers in the feed (after the fifth post); tapping one opens
+  # A row of reel covers near the top of the feed, right under the day's verse; tapping one opens
   # /reels at that reel. Only published reels, newest first.
   def load_reels_shelf
     @reels_shelf = Reel.published.includes(poster_attachment: :blob).order(created_at: :desc).limit(8).to_a
