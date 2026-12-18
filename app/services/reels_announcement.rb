@@ -2,8 +2,9 @@
 
 # One inbox message from the founder to every member: the "partner with us"
 # sample reel, which plays right in the chat, with a short note and the links
-# (partner/donate, what's coming, all reels). Sent once per person; running it
-# again skips anyone who already has it.
+# (partner/donate, what's coming, all reels). Sent to everyone on 2026-12-18,
+# and to each new member after their welcome note. Once per person; running
+# it again skips anyone who already has it.
 #
 #   ReelsAnnouncement.preview(user)   # the words one person would get
 #   ReelsAnnouncement.deliver!        # => number sent
@@ -13,6 +14,9 @@ module ReelsAnnouncement
   DONATE_URL = "https://brethreign.com/donation"
   FUTURE_URL = "https://brethreign.com/future"
   REELS_URL = "https://brethreign.com/reels"
+  # New members get it too, right after the welcome note (WelcomeNote). Set to
+  # false when Reels are switched on for everyone and this no longer fits.
+  FOR_NEW_MEMBERS = true
 
   module_function
 
@@ -43,7 +47,7 @@ module ReelsAnnouncement
     TEXT
   end
 
-  def deliver!(users: User.active)
+  def deliver!(users: User.active, quiet: false)
     who = founder or return 0
     clip = reel or return 0
 
@@ -51,7 +55,7 @@ module ReelsAnnouncement
       conversation = Conversation.find_or_create_between!(who, user)
       next false if conversation.messages.where(sender: who, reel: clip).exists?
 
-      conversation.messages.create!(sender: who, reel: clip, body: preview(user)).persisted?
+      conversation.messages.create!(sender: who, reel: clip, body: preview(user), quiet: quiet).persisted?
     rescue StandardError => e
       Rails.logger.warn("[reels announcement] user #{user.id} failed: #{e.class}: #{e.message}")
       false

@@ -27,4 +27,18 @@ class ReelsAnnouncementTest < ActiveSupport::TestCase
     ReelsAnnouncement.deliver!
     assert_not Conversation.between(@founder, @founder)&.messages&.exists?
   end
+
+  test "a new member gets it right after their welcome note" do
+    newcomer = create_member("ra_new")
+    WelcomeNote.deliver(newcomer)
+    messages = Conversation.between(@founder, newcomer).messages.order(:id)
+    assert_equal 2, messages.size
+    assert_equal @reel, messages.last.reel
+  end
+
+  test "members welcomed later (who joined before) don't get it from the welcome" do
+    oldie = create_member("ra_old")
+    WelcomeNote.deliver(oldie, existing: true)
+    assert_not Conversation.between(@founder, oldie).messages.where(reel: @reel).exists?
+  end
 end
