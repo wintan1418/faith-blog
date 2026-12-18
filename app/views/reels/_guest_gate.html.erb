@@ -1,0 +1,19 @@
+<%# After a few reels, visitors who aren't signed in are asked to join (or get
+    the app) to keep watching. Not a reels target: nothing plays here. %>
+<% in_app = request.user_agent.to_s.match?(/Hotwire Native|Turbo Native/) %>
+<section class="rl-item rl-gate" data-testid="reels-guest-gate" aria-labelledby="rl-gate-title">
+  <div class="rl-gate-inner">
+    <%= render "shared/logomark", css_class: "rl-gate-mark" %>
+    <h2 id="rl-gate-title" class="rl-gate-title">Keep watching on Brethreign</h2>
+    <p class="rl-gate-text">Join to watch every reel, comment, and share them with your people. A social and professional network built on Christian values, open to everyone.</p>
+    <%= link_to "Create your account", new_user_registration_path, class: "rl-gate-btn is-primary", data: { testid: "reels-gate-join", turbo_frame: "_top" } %>
+    <%= link_to "I already have an account", new_user_session_path, class: "rl-gate-btn", data: { turbo_frame: "_top" } %>
+    <% unless in_app %>
+      <p class="rl-gate-or">or get the app</p>
+      <div class="rl-gate-stores">
+        <%= link_to "iPhone app", ios_store_url, class: "rl-gate-store", target: "_blank", rel: "noopener" %>
+        <%= link_to "Android app", android_store_url, class: "rl-gate-store", target: "_blank", rel: "noopener" %>
+      </div>
+    <% end %>
+  </div>
+</section>

@@ -87,7 +87,8 @@ class ReelTranscoder
   end
 
   def run!(*command)
-    out, err, status = Open3.capture3("timeout", TIMEOUT.to_s, *command)
+    # nice: visitors' pages always come before a reel being converted.
+    out, err, status = Open3.capture3("timeout", TIMEOUT.to_s, "nice", "-n", "10", *command)
     return out if status.success?
 
     Rails.logger.warn("[ReelTranscoder] #{command.first} failed: #{err.lines.last(3).join.strip}")

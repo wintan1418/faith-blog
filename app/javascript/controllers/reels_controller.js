@@ -6,7 +6,7 @@ import { Controller } from "@hotwired/stimulus"
 // Reels start muted (browsers block sound until a tap); one tap turns sound on
 // for every reel after it.
 export default class extends Controller {
-  static targets = ["feed", "item", "soundHint", "sheet", "caption", "copy", "commentSheet", "commentFrame"]
+  static targets = ["feed", "item", "soundHint", "sheet", "caption", "copy", "commentSheet", "commentFrame", "moreShare", "videoShare"]
   static values = { signedIn: Boolean, signInUrl: String }
 
   connect() {
@@ -17,6 +17,11 @@ export default class extends Controller {
       this.watchProgress(item)
     })
     this.markLongCaptions()
+    // "More" is the phone's own share sheet: the Android app's, or the browser's.
+    if (this.hasMoreShareTarget && (window.BrethreignNative || navigator.share)) this.moreShareTarget.hidden = false
+    // Sending the file itself needs the browser's share sheet with files (phones).
+    const probe = typeof File === "function" && new File([ "" ], "reel.mp4", { type: "video/mp4" })
+    if (this.hasVideoShareTarget && navigator.canShare && probe && navigator.canShare({ files: [ probe ] })) this.videoShareTarget.hidden = false
     this.onKey = (event) => this.keyNav(event)
     document.addEventListener("keydown", this.onKey)
   }
@@ -97,6 +102,15 @@ export default class extends Controller {
     this.sheetTarget.querySelector("[data-sheet-link=send]").href = this.sharing.dataset.sendUrl
     this.sheetTarget.querySelector("[data-sheet-link=status]").href = this.sharing.dataset.statusUrl
     this.sheetTarget.hidden = false
+    // Safari only opens the share sheet straight after a tap, so the video for
+    // "Send the video" is fetched now, while the person looks at the options.
+    if (this.hasVideoShareTarget && !this.videoShareTarget.hidden) this.videoFile = this.fetchVideo(this.sharing)
+  }
+
+  async fetchVideo(item) {
+    const response = await fetch(item.dataset.sd)
+    if (!response.ok) throw new Error(`status ${response.status}`)
+    return new File([ await response.blob() ], "brethreign-reel.mp4", { type: "video/mp4" })
   }
 
   closeSheet() {
@@ -117,13 +131,44 @@ export default class extends Controller {
     this.commentSheetTarget.hidden = false
   }
 
-  async shareOut() {
+  // Out to another app. Inside our apps a new window goes nowhere, so the
+  // link is opened in place and the phone hands it to WhatsApp, X or Facebook.
+  async shareOut(event) {
     const { shareUrl: url, shareText: text } = this.sharing.dataset
-    if (navigator.share) {
-      try { await navigator.share({ title: "Brethreign Reels", text, url }) } catch (_) { /* closed the sheet */ }
+    const words = text ? `${text} ${url}` : url
+    const network = event.params.network
+    if (network === "more") {
+      if (window.BrethreignNative) window.BrethreignNative.share(words, "Brethreign Reels")
+      else try { await navigator.share({ title: "Brethreign Reels", text, url }) } catch (_) { /* closed the sheet */ }
     } else {
-      window.open(`https://wa.me/?text=${encodeURIComponent(`${text ? `${text} ` : ""}${url}`)}`, "_blank", "noopener")
+      const links = {
+        whatsapp: `https://api.whatsapp.com/send?text=${encodeURIComponent(words)}`,
+        x: `https://twitter.com/intent/tweet?${new URLSearchParams({ text: text || "", url })}`,
+        facebook: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`
+      }
+      if (/Hotwire Native|Turbo Native/.test(navigator.userAgent)) window.location.href = links[network]
+      else window.open(links[network], "_blank", "noopener")
     }
+    this.closeSheet()
+  }
+
+  // The light video file goes out through the phone's share sheet, so it plays
+  // where it lands; the words carry the link back to the reel. If the file
+  // can't be fetched, the link is shared instead.
+  async shareVideo() {
+    const item = this.sharing
+    const { shareUrl: url, shareText: text } = item.dataset
+    const label = this.videoShareTarget.querySelector("strong")
+    label.textContent = "Getting the video…"
+    try {
+      const file = await (this.videoFile || this.fetchVideo(item))
+      await navigator.share({ files: [ file ], text: `${text ? `${text}\n` : ""}Watch more on Brethreign: ${url}` })
+    } catch (error) {
+      if (error?.name !== "AbortError") {
+        try { await navigator.share({ title: "Brethreign Reels", text, url }) } catch (_) { /* closed */ }
+      }
+    }
+    label.textContent = "Send the video"
     this.closeSheet()
   }
 

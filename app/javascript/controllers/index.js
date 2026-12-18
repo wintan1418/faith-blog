@@ -361,6 +361,9 @@ application.register("reading-share", ReadingShareController)
 import ReelSendController from "./reel_send_controller"
 application.register("reel-send", ReelSendController)
 
+import ReelUploadController from "./reel_upload_controller"
+application.register("reel-upload", ReelUploadController)
+
 import ReelsController from "./reels_controller"
 application.register("reels", ReelsController)
 

@@ -7,6 +7,7 @@ class ReelsController < ApplicationController
   FEED_SIZE = 30
 
   SEND_MAX = 10 # people per send
+  GUEST_PREVIEW = 3 # reels a visitor watches before being asked to join
 
   before_action :authenticate_user!, only: %i[new create destroy like recipients send_to]
   before_action :require_poster, only: %i[new create]
@@ -19,6 +20,7 @@ class ReelsController < ApplicationController
 
   def index
     @reels = feed
+    limit_for_guests
     load_likes
   end
 
@@ -27,6 +29,7 @@ class ReelsController < ApplicationController
     return redirect_to(reels_path, alert: "That reel isn't available.") unless @reel.published?
 
     @reels = [ @reel ] + feed.where.not(id: @reel.id).first(FEED_SIZE - 1)
+    limit_for_guests
     load_likes
     render :index
   end
@@ -107,6 +110,15 @@ class ReelsController < ApplicationController
 
   def set_reel
     @reel = Reel.find(params[:id])
+  end
+
+  # Visitors who aren't signed in (someone opening a shared link) watch a few
+  # reels, then a card asks them to join or get the app to keep watching.
+  def limit_for_guests
+    return if user_signed_in?
+
+    @guest_gate = @reels.size > GUEST_PREVIEW
+    @reels = @reels.first(GUEST_PREVIEW)
   end
 
   def require_published
