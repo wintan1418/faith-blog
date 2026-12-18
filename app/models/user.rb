@@ -163,6 +163,7 @@ class User < ApplicationRecord
   after_create_commit :announce_join
   after_create_commit :send_welcome_note
   after_create_commit :accept_pending_invitations
+  after_create_commit { AmbassadorApplication.claim_for(self) } # volunteers who signed up before joining
 
   # Scopes
   # Members (the site health check's account never appears in member lists).

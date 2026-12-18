@@ -117,12 +117,12 @@
             </span>
           </div>
 
-          <% badges = @user.user_badges.order(:awarded_at) %>
+          <% badges = @user.user_badges.order(:awarded_at).sort_by { |b| b.slug == AmbassadorApplication::BADGE ? 0 : 1 } %>
           <% if badges.any? %>
             <div class="profile-badges" aria-label="Milestones">
               <% badges.each do |badge| %>
                 <% info = badge.info %>
-                <span class="profile-badge" title="<%= info[:name] %> — <%= info[:blurb] %>">
+                <span class="profile-badge<%= ' is-ambassador' if badge.slug == AmbassadorApplication::BADGE %>" title="<%= info[:name] %> — <%= info[:blurb] %>">
                   <span class="profile-badge-emoji"><%= render_icon(info[:icon] || "trophy", classes: "h-3.5 w-3.5") %></span>
                   <span class="profile-badge-name"><%= info[:name] %></span>
                 </span>

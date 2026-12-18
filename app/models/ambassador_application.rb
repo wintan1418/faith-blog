@@ -39,10 +39,36 @@ class AmbassadorApplication < ApplicationRecord
 
   scope :newest_first, -> { order(created_at: :desc) }
 
+  BADGE = "ambassador"
+
+  # Marking someone Active gives them the Ambassador badge on their profile;
+  # any other status takes it off (unless another active sign-up is theirs).
+  # Someone who signed up signed out is matched to their account by email.
+  after_save_commit :sync_badge, if: -> { saved_change_to_status? || saved_change_to_user_id? }
+
+  # When a volunteer later joins with the same email (User after_create).
+  def self.claim_for(user)
+    where(user_id: nil, email: user.email.to_s.strip.downcase).find_each { |a| a.update!(user: user) }
+  end
+
   def country_name = COUNTRIES[country]
   def reach_names = reach.map { |r| REACH[r] }
 
   def self.country_counts = group(:country).count.sort_by { |_, n| -n }.to_h
+
+  def sync_badge
+    if user_id.nil? && (match = User.find_by(email: email))
+      update_column(:user_id, match.id)
+      self.user = match
+    end
+    return unless user
+
+    if status_active?
+      UserBadge.check!(user)
+    elsif !AmbassadorApplication.status_active.where(user_id: user_id).exists?
+      user.user_badges.where(slug: BADGE).destroy_all
+    end
+  end
 
   private
 
