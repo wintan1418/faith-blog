@@ -358,6 +358,9 @@ application.register("reactors-modal", ReactorsModalController)
 import ReadingShareController from "./reading_share_controller"
 application.register("reading-share", ReadingShareController)
 
+import ReelSendController from "./reel_send_controller"
+application.register("reel-send", ReelSendController)
+
 import ReelsController from "./reels_controller"
 application.register("reels", ReelsController)
 

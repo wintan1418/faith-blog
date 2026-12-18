@@ -11,7 +11,7 @@
 <% starts_group = message_starts_group?(message, previous) %>
 <%# Photos alone, or a verse alone, sit on the chat without a bubble around them. %>
 <% plain = !deleted && !removed && message.body.blank? && !message.reply_to && !message.forwarded? &&
-           !message.has_voice_note? && !message.has_documents? && (message.has_images? || message.has_scripture? || message.has_gif?) %>
+           !message.has_voice_note? && !message.has_documents? && (message.has_images? || message.has_scripture? || message.has_gif? || message.has_reel?) %>
 
 <%
   loaded_likes = message.likes.loaded? ? message.likes.to_a : message.likes.includes(:user).to_a
@@ -62,6 +62,10 @@
 
           <% if message.has_scripture? %>
             <%= render "conversations/scripture_card", message: message %>
+          <% end %>
+
+          <% if message.has_reel? %>
+            <%= render "conversations/reel_card", message: message %>
           <% end %>
 
           <% if message.has_gif? %>

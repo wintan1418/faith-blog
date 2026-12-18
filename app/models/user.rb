@@ -106,6 +106,7 @@ class User < ApplicationRecord
   has_many :statuses, dependent: :destroy
   has_many :reels, dependent: :destroy
   has_many :reel_likes, dependent: :delete_all
+  has_many :reel_comments, dependent: :delete_all
   has_many :status_views, foreign_key: :viewer_id, dependent: :delete_all
   has_many :status_reactions, dependent: :delete_all
   has_many :close_friendships, dependent: :delete_all

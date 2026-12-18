@@ -30,6 +30,42 @@
     <button type="button" class="rl-sound" data-reels-target="soundHint" data-action="reels#toggleSound">
       <%= render_icon("volumeoff", classes: "h-4 w-4") %> Tap for sound
     </button>
+
+    <%# Comments for the reel on screen, loaded into the frame when opened. %>
+    <div class="rl-sheet" data-reels-target="commentSheet" data-action="click->reels#closeSheetOutside" hidden>
+      <div class="rl-sheet-panel rl-comments-panel" role="dialog" aria-modal="true" aria-labelledby="rl-comments-title">
+        <div class="rl-comments-top">
+          <h2 id="rl-comments-title" class="rl-sheet-title">Comments</h2>
+          <button type="button" class="rl-comments-close" data-action="reels#closeSheet" aria-label="Close comments">
+            <%= render_icon("close", classes: "h-5 w-5") %>
+          </button>
+        </div>
+        <turbo-frame id="reel_comments" data-reels-target="commentFrame">
+          <p class="rl-comments-empty">Loading…</p>
+        </turbo-frame>
+      </div>
+    </div>
+
+    <%# Share: to people on Brethreign (a chat), to your status (it plays there),
+        or out (phone share sheet, WhatsApp, copy link). Filled in for the reel on screen. %>
+    <div class="rl-sheet" data-reels-target="sheet" data-action="click->reels#closeSheetOutside" hidden>
+      <div class="rl-sheet-panel" role="dialog" aria-modal="true" aria-labelledby="rl-sheet-title" data-testid="reel-share-sheet">
+        <h2 id="rl-sheet-title" class="rl-sheet-title">Share this reel</h2>
+        <a class="rl-sheet-opt" data-sheet-link="send" href="#" data-testid="reel-send-people">
+          <%= render_icon("send", classes: "h-5 w-5") %><span><strong>Send to people</strong><small>It plays right in your chat with them</small></span>
+        </a>
+        <a class="rl-sheet-opt" data-sheet-link="status" href="#" data-testid="reel-to-status">
+          <%= render_icon("film", classes: "h-5 w-5") %><span><strong>Add to my status</strong><small>Your followers watch it for 24 hours</small></span>
+        </a>
+        <button type="button" class="rl-sheet-opt" data-action="reels#shareOut">
+          <%= render_icon("share", classes: "h-5 w-5") %><span><strong>Share outside Brethreign</strong><small>WhatsApp, X, Instagram and more</small></span>
+        </button>
+        <button type="button" class="rl-sheet-opt" data-action="reels#copyLink" data-reels-target="copy">
+          <%= render_icon("link", classes: "h-5 w-5") %><span><strong>Copy link</strong></span>
+        </button>
+        <button type="button" class="rl-sheet-cancel" data-action="reels#closeSheet">Cancel</button>
+      </div>
+    </div>
   <% else %>
     <div class="rl-empty" data-testid="reels-empty">
       <%= render_icon("film", classes: "h-10 w-10") %>

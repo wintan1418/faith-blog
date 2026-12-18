@@ -289,7 +289,10 @@ Rails.application.routes.draw do
     member do
       post :like
       post :view
+      get :recipients, path: "send"
+      post :send_to, path: "send"
     end
+    resources :comments, controller: "reel_comments", only: %i[index create destroy]
   end
   get "status/:username", to: "statuses#show", as: :status_viewer, constraints: { username: %r{[^/.]+} }
 
