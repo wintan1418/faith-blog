@@ -9,7 +9,9 @@
        and remove the location and camera details from the file.</p>
   </div>
 
-  <%= form_with model: @reel, url: reels_path, class: "rl-form", data: { turbo: false } do |f| %>
+  <%= form_with model: @reel, url: reels_path, class: "rl-form",
+                data: { turbo: false, controller: "reel-upload", action: "submit->reel-upload#submit",
+                        reel_upload_url_value: rails_direct_uploads_path, reel_upload_max_bytes_value: Reel::MAX_BYTES } do |f| %>
     <% if @reel.errors.any? %>
       <div class="rl-form-errors" role="alert"><%= @reel.errors.full_messages.to_sentence %></div>
     <% end %>
@@ -18,14 +20,20 @@
       <%= render_icon("film", classes: "h-8 w-8") %>
       <span class="rl-file-title">Choose a video</span>
       <span class="rl-file-hint">MP4, MOV or WebM, up to <%= Reel::MAX_BYTES / 1.megabyte %> MB</span>
-      <%= f.file_field :source, accept: Reel::VIDEO_TYPES.join(","), required: true, class: "rl-file-input" %>
+      <%= f.file_field :source, accept: Reel::VIDEO_TYPES.join(","), required: true, class: "rl-file-input",
+                     data: { reel_upload_target: "file" } %>
     </label>
 
     <%= f.label :caption, "Caption", class: "rl-label" %>
     <%= f.text_area :caption, rows: 3, maxlength: Reel::CAPTION_MAX, class: "rl-textarea",
                     placeholder: "What's this about? Add a verse if it fits." %>
 
-    <%= f.submit "Post reel", class: "rl-submit", data: { disable_with: "Uploading…" } %>
+    <div class="rl-upload" data-reel-upload-target="progress" hidden>
+      <div class="rl-upload-track"><span class="rl-upload-bar" data-reel-upload-target="bar"></span></div>
+      <p class="rl-upload-label" data-reel-upload-target="label" role="status" aria-live="polite"></p>
+    </div>
+
+    <%= f.submit "Post reel", class: "rl-submit", data: { reel_upload_target: "submit" } %>
   <% end %>
 
   <% if @mine.any? %>

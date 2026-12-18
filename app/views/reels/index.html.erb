@@ -2,6 +2,16 @@
 <% content_for(:title) { first && @reel ? "#{first.user.display_name} on Brethreign Reels" : "Reels - Brethreign" } %>
 <% content_for(:app_title) { "Reels" } %>
 <% content_for(:meta_description) { (@reel&.caption.presence || "Short videos from the Brethreign community: faith, work, family and everyday life.").truncate(160) } %>
+<% if @reel&.published? && @reel.video_small.attached? %>
+  <%# Apps that play video in link previews (Facebook, LinkedIn, Telegram…) use the light file. %>
+  <% content_for :head do %>
+    <meta property="og:video" content="<%= rails_blob_url(@reel.video_small) %>">
+    <meta property="og:video:secure_url" content="<%= rails_blob_url(@reel.video_small) %>">
+    <meta property="og:video:type" content="video/mp4">
+    <meta property="og:video:width" content="480">
+    <meta property="og:video:height" content="854">
+  <% end %>
+<% end %>
 <% if @reel&.poster&.attached? %>
   <% content_for(:og_image) { "#{request.base_url}#{url_for(@reel.poster)}" } %>
   <% content_for(:og_image_type) { "image/jpeg" } %>
@@ -26,6 +36,7 @@
   <% if @reels.any? %>
     <div class="rl-feed" data-reels-target="feed">
       <%= render partial: "reels/reel", collection: @reels, as: :reel %>
+      <% if @guest_gate %><%= render "reels/guest_gate" %><% end %>
     </div>
     <button type="button" class="rl-sound" data-reels-target="soundHint" data-action="reels#toggleSound">
       <%= render_icon("volumeoff", classes: "h-4 w-4") %> Tap for sound
@@ -57,9 +68,24 @@
         <a class="rl-sheet-opt" data-sheet-link="status" href="#" data-testid="reel-to-status">
           <%= render_icon("film", classes: "h-5 w-5") %><span><strong>Add to my status</strong><small>Your followers watch it for 24 hours</small></span>
         </a>
-        <button type="button" class="rl-sheet-opt" data-action="reels#shareOut">
-          <%= render_icon("share", classes: "h-5 w-5") %><span><strong>Share outside Brethreign</strong><small>WhatsApp, X, Instagram and more</small></span>
+        <button type="button" class="rl-sheet-opt" data-action="reels#shareVideo" data-reels-target="videoShare" data-testid="reel-share-video" hidden>
+          <%= render_icon("film", classes: "h-5 w-5") %><span><strong>Send the video</strong><small>It plays right in WhatsApp or Instagram, with a link back</small></span>
         </button>
+        <p class="rl-sheet-sub">Share outside Brethreign</p>
+        <div class="rl-sheet-out">
+          <button type="button" class="rl-out" data-action="reels#shareOut" data-reels-network-param="whatsapp" data-testid="reel-share-whatsapp">
+            <span class="rl-out-ico is-wa"><%= render_icon("send", classes: "h-5 w-5") %></span>WhatsApp
+          </button>
+          <button type="button" class="rl-out" data-action="reels#shareOut" data-reels-network-param="x">
+            <span class="rl-out-ico is-x">𝕏</span>X
+          </button>
+          <button type="button" class="rl-out" data-action="reels#shareOut" data-reels-network-param="facebook">
+            <span class="rl-out-ico is-fb">f</span>Facebook
+          </button>
+          <button type="button" class="rl-out" data-action="reels#shareOut" data-reels-network-param="more" data-reels-target="moreShare" hidden>
+            <span class="rl-out-ico"><%= render_icon("share", classes: "h-5 w-5") %></span>More
+          </button>
+        </div>
         <button type="button" class="rl-sheet-opt" data-action="reels#copyLink" data-reels-target="copy">
           <%= render_icon("link", classes: "h-5 w-5") %><span><strong>Copy link</strong></span>
         </button>

@@ -22,7 +22,7 @@ class WellKnownController < ApplicationController
     /rooms /circles /communities /c/ /series /p/ /pages
     /feed /notifications /inbox /bookmarks /search /invite
     /scripture /reading_plans /resources /bible-today /blog /history
-    /games /answered /live/ /advent /grateful /pathways /picks/ /around /future
+    /games /answered /live/ /advent /grateful /pathways /picks/ /around /future /reels
   ].freeze
 
   # The home page itself (shared as brethreign.com/?ref=…). Exact match only.
