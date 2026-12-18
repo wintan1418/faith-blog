@@ -3,8 +3,8 @@
 <% nxt = t["next"] %>
 <% vision = t["vision"] %>
 <% roadmap = t["roadmap"] %>
-<% flags = { "ngn" => "🇳🇬", "usd" => "🇺🇸", "gbp" => "🇬🇧", "eur" => "🇪🇺" } %>
-<% short = { "ngn" => "Naira", "usd" => "Dollars", "gbp" => "Pounds", "eur" => "Euros" } %>
+<% flags = { "venmo" => "🇺🇸", "ngn" => "🇳🇬", "usd" => "🇺🇸", "gbp" => "🇬🇧", "eur" => "🇪🇺" } %>
+<% short = { "venmo" => "Venmo", "ngn" => "Naira", "usd" => "Dollars", "gbp" => "Pounds", "eur" => "Euros" } %>
 <% icons = [ "music", "film", "globe" ] %>
 <% bar_colors = %w[#0d6a4b #3cdb9d #d4af59 #7aa7ff #c29af2] %>
 <% c = t["contact"] %>
@@ -83,9 +83,9 @@
 </section>
 
 <section id="give-transfer" class="gv-section" aria-labelledby="gv-transfer-title" data-controller="give-accounts">
-  <h2 id="gv-transfer-title" class="gv-h2">Give by bank transfer</h2>
+  <h2 id="gv-transfer-title" class="gv-h2">Ways to give</h2>
   <ol class="gv-steps">
-    <li><span>1</span>Choose your currency</li>
+    <li><span>1</span>Choose Venmo or your currency</li>
     <li><span>2</span>Send with the reference <strong>Brethreign</strong></li>
     <li><span>3</span>Message us for your receipt</li>
   </ol>
@@ -124,11 +124,15 @@
           </div>
         <% end %>
       </dl>
+      <% if (label, url = account["link"]) && url %>
+        <%= link_to label, url, class: "gv-btn gv-link-btn is-#{account["id"]}", target: "_blank", rel: "noopener",
+              data: { testid: "give-link-#{account["id"]}", action: "give-track#send", give_track_event_param: "link", give_track_label_param: account["id"] } %>
+      <% end %>
     </div>
   <% end %>
 
   <% unless t["registered"] %>
-    <p class="gv-note"><%= render_icon("shieldcheck", classes: "h-5 w-5") %><span>These are the founder's own accounts, used until Brethreign's registered business account is ready. Every gift is recorded, thanked and receipted, and goes to the work above.</span></p>
+    <p class="gv-note"><%= render_icon("shieldcheck", classes: "h-5 w-5") %><span>The bank accounts are the founder's own, used until Brethreign's registered business account is ready. Every gift is recorded, thanked and receipted, and goes to the work above.</span></p>
   <% end %>
 </section>
 

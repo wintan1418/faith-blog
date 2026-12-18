@@ -1,6 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 
-// /give: the currency tabs (Naira, Dollars, Pounds, Euros) over the bank accounts.
+// /give: the tabs (Venmo, Dollars, Euros, Pounds, Naira) over the ways to give.
 export default class extends Controller {
   static targets = ["tab", "panel"]
 
