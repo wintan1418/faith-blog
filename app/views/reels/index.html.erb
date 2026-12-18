@@ -1,0 +1,41 @@
+<% first = @reels.first %>
+<% content_for(:title) { first && @reel ? "#{first.user.display_name} on Brethreign Reels" : "Reels - Brethreign" } %>
+<% content_for(:app_title) { "Reels" } %>
+<% content_for(:meta_description) { (@reel&.caption.presence || "Short videos from the Brethreign community: faith, work, family and everyday life.").truncate(160) } %>
+<% if @reel&.poster&.attached? %>
+  <% content_for(:og_image) { "#{request.base_url}#{url_for(@reel.poster)}" } %>
+  <% content_for(:og_image_type) { "image/jpeg" } %>
+<% end %>
+
+<div class="rl" data-controller="reels" data-guest-gate-allow data-testid="reels"
+     data-reels-signed-in-value="<%= user_signed_in? %>" data-reels-sign-in-url-value="<%= new_user_session_path %>">
+  <header class="rl-bar">
+    <%= link_to root_path, class: "rl-bar-btn", aria: { label: "Back to Brethreign" }, data: { turbo_action: "replace" } do %>
+      <%= render_icon("chevronleft", classes: "h-6 w-6") %>
+    <% end %>
+    <h1 class="rl-bar-title">Reels <span class="rl-pill">Preview</span></h1>
+    <% if Reel.can_post?(current_user) %>
+      <%= link_to new_reel_path, class: "rl-bar-btn", aria: { label: "Post a reel" }, data: { testid: "reels-new" } do %>
+        <%= render_icon("plus", classes: "h-6 w-6") %>
+      <% end %>
+    <% else %>
+      <span class="rl-bar-spacer" aria-hidden="true"></span>
+    <% end %>
+  </header>
+
+  <% if @reels.any? %>
+    <div class="rl-feed" data-reels-target="feed">
+      <%= render partial: "reels/reel", collection: @reels, as: :reel %>
+    </div>
+    <button type="button" class="rl-sound" data-reels-target="soundHint" data-action="reels#toggleSound">
+      <%= render_icon("volumeoff", classes: "h-4 w-4") %> Tap for sound
+    </button>
+  <% else %>
+    <div class="rl-empty" data-testid="reels-empty">
+      <%= render_icon("film", classes: "h-10 w-10") %>
+      <h2>Reels are coming</h2>
+      <p>Short videos from the community, up to 90 seconds. The first ones are on their way.</p>
+      <%= link_to "Back to the feed", root_path, class: "rl-empty-btn" %>
+    </div>
+  <% end %>
+</div>

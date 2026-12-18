@@ -1,0 +1,49 @@
+<% content_for(:title) { "Post a reel - Brethreign" } %>
+<% content_for(:app_title) { "Post a reel" } %>
+
+<div class="rl-new" data-testid="reels-new-page">
+  <div class="rl-new-head">
+    <%= link_to reels_path, class: "rl-new-back" do %><%= render_icon("chevronleft", classes: "h-5 w-5") %> Reels<% end %>
+    <h1>Post a reel</h1>
+    <p>A vertical video up to <%= Reel::MAX_SECONDS %> seconds. We convert it on our server so it looks sharp and loads fast,
+       and remove the location and camera details from the file.</p>
+  </div>
+
+  <%= form_with model: @reel, url: reels_path, class: "rl-form", data: { turbo: false } do |f| %>
+    <% if @reel.errors.any? %>
+      <div class="rl-form-errors" role="alert"><%= @reel.errors.full_messages.to_sentence %></div>
+    <% end %>
+
+    <label class="rl-file">
+      <%= render_icon("film", classes: "h-8 w-8") %>
+      <span class="rl-file-title">Choose a video</span>
+      <span class="rl-file-hint">MP4, MOV or WebM, up to <%= Reel::MAX_BYTES / 1.megabyte %> MB</span>
+      <%= f.file_field :source, accept: Reel::VIDEO_TYPES.join(","), required: true, class: "rl-file-input" %>
+    </label>
+
+    <%= f.label :caption, "Caption", class: "rl-label" %>
+    <%= f.text_area :caption, rows: 3, maxlength: Reel::CAPTION_MAX, class: "rl-textarea",
+                    placeholder: "What's this about? Add a verse if it fits." %>
+
+    <%= f.submit "Post reel", class: "rl-submit", data: { disable_with: "Uploading…" } %>
+  <% end %>
+
+  <% if @mine.any? %>
+    <h2 class="rl-mine-title">Your reels</h2>
+    <ul class="rl-mine">
+      <% @mine.each do |reel| %>
+        <li class="rl-mine-row">
+          <span class="rl-mine-state rl-mine-<%= reel.state %>"><%= { "processing" => "Preparing", "ready" => "Live", "failed" => "Failed" }[reel.state] %></span>
+          <span class="rl-mine-caption">
+            <% if reel.state_ready? %><%= link_to (reel.caption.presence || "Untitled reel").truncate(60), reel_path(reel) %>
+            <% else %><%= (reel.caption.presence || "Untitled reel").truncate(60) %><% end %>
+            <% if reel.state_failed? %><small><%= reel.failure_reason %></small><% end %>
+          </span>
+          <span class="rl-mine-meta"><%= reel.state_ready? ? "#{reel.seconds}s · #{reel.views_count} views" : time_ago_in_words(reel.created_at) + " ago" %></span>
+          <%= button_to "Remove", reel_path(reel), method: :delete, class: "rl-mine-remove",
+                        form: { data: { turbo_confirm: "Remove this reel?" } } %>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+</div>

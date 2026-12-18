@@ -457,6 +457,9 @@
                 <% if @invite_card && (index == 7 || (index == @items.size - 1 && index < 7)) %>
                   <%= render "invitations/feed_card" %>
                 <% end %>
+                <% if @reels_shelf.present? && (index == 4 || (index == @items.size - 1 && index < 4)) %>
+                  <%= render "reels/shelf", reels: @reels_shelf %>
+                <% end %>
                 <% if @socials_card && (index == 5 || (index == @items.size - 1 && index < 5)) %>
                   <%= render "socials/feed_card" %>
                 <% end %>

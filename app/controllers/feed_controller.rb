@@ -38,6 +38,7 @@ class FeedController < ApplicationController
       load_unanswered_breaths if @feed_filter.empty? || @feed_filter.include?("people")
       load_grateful_card
       load_welcome_team_invite
+      load_reels_shelf
     end
     # Pinned breaths (admin-featured) lead the feed — a community noticeboard.
     # A category chip shows only that category, so nothing is pinned above it.
@@ -510,6 +511,15 @@ class FeedController < ApplicationController
   # The day's #31DaysOfGrateful in one card: how many gave thanks today, the
   # latest three, and whether the viewer still has today's to write. Their
   # breaths are left out of the feed itself. Never lets the feed fail.
+  # A row of reel covers in the feed (after the fifth post); tapping one opens
+  # /reels at that reel. Only published reels, newest first.
+  def load_reels_shelf
+    @reels_shelf = Reel.published.includes(poster_attachment: :blob).order(created_at: :desc).limit(8).to_a
+  rescue StandardError => e
+    Rails.logger.warn("[feed] reels shelf failed: #{e.class}: #{e.message}")
+    @reels_shelf = []
+  end
+
   def load_grateful_card
     return unless Gratitude.live?
 

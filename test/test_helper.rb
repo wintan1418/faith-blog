@@ -4,6 +4,7 @@ require "rails/test_help"
 require_relative "support/klipy_stubs"
 require_relative "support/bible_text_fixture"
 require_relative "support/account_security_helpers"
+require_relative "support/reel_helpers"
 
 Rails.application.reload_routes!
 
