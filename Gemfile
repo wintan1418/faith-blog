@@ -59,6 +59,8 @@ gem "ruby-vips", "~> 2.2.5" # share cards, flyers and link-preview images draw w
 
 # Cloudinary for cloud file storage
 gem "cloudinary"
+# Cloudflare R2 (S3-compatible) for uploads
+gem "aws-sdk-s3", require: false
 
 # Import from LinkedIn: read the profile PDF and the data-export ZIP.
 gem "pdf-reader", "~> 2.12"

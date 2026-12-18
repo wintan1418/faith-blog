@@ -28,6 +28,18 @@ local:
 #   storage_access_key: <%= Rails.application.credentials.dig(:azure_storage, :storage_access_key) %>
 #   container: your_container_name-<%= Rails.env %>
 
+# Cloudflare R2, S3-compatible. Set R2_ACCOUNT_ID, R2_ACCESS_KEY_ID,
+# R2_SECRET_ACCESS_KEY and R2_BUCKET; switch with RAILS_STORAGE_SERVICE=r2.
+r2:
+  service: S3
+  endpoint: https://<%= ENV["R2_ACCOUNT_ID"] %>.r2.cloudflarestorage.com
+  access_key_id: <%= ENV["R2_ACCESS_KEY_ID"] %>
+  secret_access_key: <%= ENV["R2_SECRET_ACCESS_KEY"] %>
+  region: auto
+  bucket: <%= ENV.fetch("R2_BUCKET", "brethreign-media") %>
+  request_checksum_calculation: when_required
+  response_checksum_validation: when_required
+
 # Cloudinary configuration
 # Set CLOUDINARY_URL or cloudinary:cloud_name/api_key/api_secret credentials.
 cloudinary:

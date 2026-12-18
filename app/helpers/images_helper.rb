@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
-# Uploaded images, resized and compressed by Cloudinary's CDN (best format for the
-# device, e.g. AVIF/WebP) instead of downloading the full original through our
-# server. Anything not stored on Cloudinary (development, tests) uses the original.
+# Uploaded images, resized and compressed instead of sending the full original.
+# Images still on Cloudinary are resized by its CDN; everything else (Cloudflare
+# R2) gets an Active Storage WebP variant made once by vips on our server.
 module ImagesHelper
   # Profile photo cropped square around the face. `px` is the pixel size to fetch;
   # use about twice the displayed size so it stays sharp on phone screens.
@@ -35,7 +35,8 @@ module ImagesHelper
 
   def resized_image_src(attachment, width:, crop:, height: nil, gravity: nil)
     blob = attachment.try(:blob) || attachment
-    return attachment unless blob.is_a?(ActiveStorage::Blob) && blob.image? && cloudinary_service?(blob.service)
+    return attachment unless blob.is_a?(ActiveStorage::Blob) && blob.image?
+    return resized_variant(attachment, width: width, height: height, crop: crop) unless cloudinary_service?(blob.service)
 
     blob.service.url(
       blob.key, filename: blob.filename, content_type: blob.content_type,
@@ -48,6 +49,18 @@ module ImagesHelper
   end
 
   private
+
+  # "fill" crops to exactly width x height around the most interesting part of
+  # the picture (a face, usually); anything else only shrinks to the width.
+  def resized_variant(attachment, width:, height:, crop:)
+    return attachment unless attachment.respond_to?(:variant) && attachment.variable?
+
+    if crop == "fill" && height
+      attachment.variant(resize_to_fill: [ width, height, { crop: :attention } ], format: :webp, saver: { quality: 80 })
+    else
+      attachment.variant(resize_to_limit: [ width, nil ], format: :webp, saver: { quality: 80 })
+    end
+  end
 
   def cloudinary_service?(service)
     service.class.name == "ActiveStorage::Service::CloudinaryService"
