@@ -1,0 +1,44 @@
+<% content_for(:title) { "Ambassadors - Admin" } %>
+<div class="amb-admin">
+  <div class="amb-admin-head">
+    <h1>Ambassadors</h1>
+    <%= link_to "Download CSV", admin_ambassador_applications_path(format: :csv, country: params[:country]), class: "fc-btn fc-btn-primary", data: { turbo: false } %>
+  </div>
+  <p class="amb-admin-sub">Volunteers from <%= link_to "/ambassadors", ambassadors_path, target: "_blank" %>. Each nation's flyer adds <code>?country=XX&amp;ref=flyer</code>.</p>
+
+  <nav class="amb-admin-counts" aria-label="By country">
+    <%= link_to "All (#{@counts.values.sum})", admin_ambassador_applications_path, class: ("is-on" if params[:country].blank?) %>
+    <% @counts.each do |code, n| %>
+      <%= link_to "#{AmbassadorApplication::COUNTRIES[code]} (#{n})", admin_ambassador_applications_path(country: code), class: ("is-on" if params[:country] == code) %>
+    <% end %>
+  </nav>
+
+  <% if @applications.empty? %>
+    <p class="amb-admin-sub">No sign-ups yet.</p>
+  <% else %>
+    <div class="amb-admin-table">
+      <table>
+        <thead><tr><th>When</th><th>Name</th><th>Contact</th><th>Where</th><th>Can share in</th><th>Note</th><th>Status</th></tr></thead>
+        <tbody>
+          <% @applications.each do |a| %>
+            <tr>
+              <td><%= a.created_at.to_date %></td>
+              <td><%= a.name %><% if a.user %><br><%= link_to "@#{a.user.username}", user_path(a.user.username) %><% end %></td>
+              <td><%= a.email %><% if a.phone %><br><%= a.phone %><% end %></td>
+              <td><%= [ a.city, a.country_name ].compact.join(", ") %><% if a.source %><br><small><%= a.source %></small><% end %></td>
+              <td><%= a.reach_names.join(", ") %></td>
+              <td><%= a.message.to_s.truncate(140) %></td>
+              <td>
+                <%= form_with url: admin_ambassador_application_path(a), method: :patch, class: "amb-admin-status" do %>
+                  <%= select_tag :status, options_for_select(AmbassadorApplication.statuses.keys.map { |s| [ s.humanize, s ] }, a.status), aria: { label: "Status" } %>
+                  <%= submit_tag "Save", class: "fc-btn" %>
+                <% end %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+    <%== pagy_nav(@pagy) if @pagy.pages > 1 %>
+  <% end %>
+</div>

@@ -528,6 +528,10 @@ Rails.application.routes.draw do
   post "waitlist", to: "app_waitlist_entries#create", as: :waitlist
   # Shareable link straight to the app waitlist: brethreign.com/waitlist (also /app).
   get "waitlist", to: "app_waitlist_entries#new", as: :join_waitlist
+  resources :ambassadors, only: %i[create] do
+    get :thanks, on: :collection
+  end
+  get "ambassadors", to: "ambassadors#new"
   get "waitlist/leave/:token", to: "app_waitlist_entries#leave", as: :leave_waitlist
   post "waitlist/leave/:token", to: "app_waitlist_entries#destroy"
   # One link for flyers and QR codes: the right store for the phone, or both on a computer.
@@ -554,6 +558,7 @@ Rails.application.routes.draw do
       post :create_link, on: :collection, path: "links"
     end
     resources :testimonials, only: %i[index update]
+    resources :ambassador_applications, only: %i[index update], path: "ambassadors"
     resources :app_waitlist_entries, only: :index, path: "app-waitlist" do
       post "notify/:platform", on: :collection, action: :notify, as: :notify, constraints: { platform: /ios|android/ }
     end

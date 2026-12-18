@@ -17,6 +17,7 @@ const OPEN_PATHS = [
   /^\/users\/?$/,                                                       // sign-up form submit
   /^\/auth\//,                                                          // app sign-in hand-offs
   /^\/(privacy|terms|child-safety|about|guidelines|contact)\/?$/,
+  /^\/ambassadors(\/thanks)?\/?$/,                                     // volunteer sign-up (campaign flyers)
   /^\/waitlist(\/leave\/[^/]+)?\/?$/,                                                   // "Get the app" on the welcome page
   /^\/scripture(\/|$)/                                                   // the public Bible pages (books, chapters, verses)
 ]

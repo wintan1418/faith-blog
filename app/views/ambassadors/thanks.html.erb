@@ -1,0 +1,11 @@
+<% content_for(:title) { "Thank you - Brethreign Ambassadors" } %>
+<div class="amb amb-thanks" data-guest-gate-allow data-testid="ambassadors-thanks">
+  <%= render "shared/logomark", css_class: "amb-mark" %>
+  <h1 class="amb-title">Thank you. You're in! 🙌</h1>
+  <p class="amb-lead">We'll be in touch soon with your nation's flyers and the first things you can share. Meanwhile, follow along and invite one friend today.</p>
+  <div class="amb-thanks-links">
+    <%= link_to "Watch the reels", reels_path, class: "amb-submit" %>
+    <%= link_to "Get the iPhone app", ios_store_url, class: "amb-btn", target: "_blank", rel: "noopener" %>
+    <%= link_to "Get the Android app", android_store_url, class: "amb-btn", target: "_blank", rel: "noopener" %>
+  </div>
+</div>

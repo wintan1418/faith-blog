@@ -1,0 +1,97 @@
+<% content_for(:title) { "Become a Brethreign Ambassador" } %>
+<% content_for(:app_title) { "Ambassadors" } %>
+<% content_for(:meta_description) { "Volunteer to share Brethreign in your school, church, community or workplace. A social and professional network built on Christian values, open to everyone." } %>
+
+<div class="amb" data-guest-gate-allow data-testid="ambassadors-page">
+  <header class="amb-hero">
+    <%= render "shared/logomark", css_class: "amb-mark" %>
+    <p class="amb-eyebrow">Volunteers wanted in every nation</p>
+    <h1 class="amb-title">Become a Brethreign Ambassador</h1>
+    <p class="amb-lead">Help people in your city find a better corner of the internet. Brethreign is a social and professional network built on Christian values, open to everyone, and it grows one school, church, community and workplace at a time.</p>
+  </header>
+
+  <section class="amb-grid" aria-label="What ambassadors do">
+    <div class="amb-card">
+      <h2>What you'd do</h2>
+      <ul>
+        <li>Tell your school, church, fellowship or workplace about Brethreign</li>
+        <li>Share our posts, reels and flyers on your socials and groups</li>
+        <li>Help a church, team or group set up their own Community</li>
+        <li>Tell us what people in your city need from Brethreign</li>
+      </ul>
+    </div>
+    <div class="amb-card">
+      <h2>What you get</h2>
+      <ul>
+        <li>A direct line to the founding team</li>
+        <li>First look at new features before anyone else</li>
+        <li>Flyers and posts made for your nation, ready to share</li>
+        <li>A part in building something good, from the start</li>
+      </ul>
+    </div>
+  </section>
+
+  <%= form_with model: @application, url: ambassadors_path, class: "amb-form", data: { turbo: false } do |f| %>
+    <h2 class="amb-form-title">Sign up to volunteer</h2>
+    <% if @application.errors.any? %>
+      <p class="amb-errors" role="alert"><%= @application.errors.full_messages.to_sentence %></p>
+    <% end %>
+
+    <div class="amb-row">
+      <div class="amb-field">
+        <%= f.label :name, "Your name" %>
+        <%= f.text_field :name, required: true, maxlength: 120, autocomplete: "name" %>
+      </div>
+      <div class="amb-field">
+        <%= f.label :email %>
+        <%= f.email_field :email, required: true, maxlength: 255, autocomplete: "email" %>
+      </div>
+    </div>
+    <div class="amb-row">
+      <div class="amb-field">
+        <%= f.label :country %>
+        <%= f.select :country, AmbassadorApplication::COUNTRIES.map { |code, name| [ name, code ] }, { include_blank: "Choose your country" }, required: true %>
+      </div>
+      <div class="amb-field">
+        <%= f.label :city, "City or town" %>
+        <%= f.text_field :city, maxlength: 120, autocomplete: "address-level2" %>
+      </div>
+    </div>
+    <div class="amb-field">
+      <%= f.label :phone, "WhatsApp number (optional)" %>
+      <%= f.telephone_field :phone, maxlength: 40, autocomplete: "tel", placeholder: "+233 …" %>
+    </div>
+
+    <fieldset class="amb-field amb-reach">
+      <legend>Where can you share Brethreign?</legend>
+      <% AmbassadorApplication::REACH.each do |key, label| %>
+        <label class="amb-check">
+          <input type="checkbox" name="ambassador_application[reach][]" value="<%= key %>" <%= "checked" if @application.reach.include?(key) %>>
+          <span><%= label %></span>
+        </label>
+      <% end %>
+    </fieldset>
+
+    <div class="amb-field">
+      <%= f.label :message, "Anything you'd like us to know? (optional)" %>
+      <%= f.text_area :message, rows: 3, maxlength: 1000, placeholder: "e.g. I lead a youth fellowship of 80 people" %>
+    </div>
+
+    <%= f.hidden_field :source %>
+    <%# Bot guard (SignupGuard): a field people never see, and when the form was shown. %>
+    <div class="amb-hp" aria-hidden="true">
+      <label for="amb_hp">Leave this field empty</label>
+      <input type="text" name="<%= SignupGuard::HONEYPOT_PARAM %>" id="amb_hp" value="" tabindex="-1" autocomplete="off">
+    </div>
+    <%= hidden_field_tag SignupGuard::TOKEN_PARAM, SignupGuard.form_token, id: nil %>
+
+    <%= f.submit "Count me in", class: "amb-submit", data: { testid: "ambassadors-submit" } %>
+    <p class="amb-note">We'll only use your details to get in touch about volunteering.</p>
+  <% end %>
+
+  <p class="amb-foot">
+    New to Brethreign? <%= link_to "Look around", root_path %> ·
+    <%= link_to "iPhone app", ios_store_url, target: "_blank", rel: "noopener" %> ·
+    <%= link_to "Android app", android_store_url, target: "_blank", rel: "noopener" %>
+  </p>
+</div>
