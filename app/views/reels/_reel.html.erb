@@ -42,6 +42,11 @@
       <%= render_icon("send", classes: "h-7 w-7") %>
       <span class="rl-act-count">Share</span>
     </button>
+    <span class="rl-act rl-views" title="Views" data-testid="reel-views">
+      <%= render_icon("eye", classes: "h-7 w-7") %>
+      <span class="rl-act-count" data-views><%= reel_count(reel.views_count) %></span>
+      <span class="sr-only">views</span>
+    </span>
     <button type="button" class="rl-act" data-action="reels#toggleSound" aria-label="Sound on or off">
       <span class="rl-icon-muted"><%= render_icon("volumeoff", classes: "h-7 w-7") %></span>
       <span class="rl-icon-sound"><%= render_icon("volume", classes: "h-7 w-7") %></span>

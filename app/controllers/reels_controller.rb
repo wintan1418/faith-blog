@@ -88,13 +88,16 @@ class ReelsController < ApplicationController
   end
 
   # Counted once per reel per browser session, after a couple of seconds of watching.
+  # Counted once per browser session. Replies with the count, and whether
+  # this view was new, so the player can show the new number.
   def view
     seen = Array(session[:seen_reels]).last(200)
-    unless seen.include?(@reel.id)
+    counted = !seen.include?(@reel.id)
+    if counted
       Reel.where(id: @reel.id).update_all("views_count = views_count + 1")
       session[:seen_reels] = seen + [ @reel.id ]
     end
-    head :no_content
+    render json: { counted: counted, views: @reel.reload.views_count }
   end
 
   private

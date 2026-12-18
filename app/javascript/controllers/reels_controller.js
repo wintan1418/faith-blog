@@ -5,6 +5,9 @@ import { Controller } from "@hotwired/stimulus"
 // instant. Slow connections and data saver get the lighter 480p file.
 // Reels start muted (browsers block sound until a tap); one tap turns sound on
 // for every reel after it.
+// 12, 1.2K, 3.4M: the same short count the page renders (ReelsHelper#reel_count).
+const compactCount = (n) => new Intl.NumberFormat("en", { notation: "compact", maximumSignificantDigits: 2 }).format(n)
+
 export default class extends Controller {
   static targets = ["feed", "item", "soundHint", "sheet", "caption", "copy", "commentSheet", "commentFrame", "moreShare", "videoShare"]
   static values = { signedIn: Boolean, signInUrl: String }
@@ -199,10 +202,14 @@ export default class extends Controller {
     more.textContent = open ? "less" : "more"
   }
 
-  countView(item) {
+  async countView(item) {
     if (item !== this.current || item.dataset.viewed) return
     item.dataset.viewed = "1"
-    this.post(item.dataset.viewUrl)
+    const response = await this.post(item.dataset.viewUrl)
+    if (!response?.ok) return
+    const data = await response.json().catch(() => null)
+    const label = item.querySelector("[data-views]")
+    if (data?.counted && label) label.textContent = compactCount(data.views)
   }
 
   watchProgress(item) {
