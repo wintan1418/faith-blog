@@ -59,4 +59,25 @@ class AmbassadorsTest < ActionDispatch::IntegrationTest
     get admin_ambassador_applications_path
     assert_response :redirect
   end
+
+  test "marking a volunteer active gives the Ambassador badge; changing it takes it off" do
+    member = create_member("amb_vol")
+    post ambassadors_path, params: form_params(email: member.email)
+    application = AmbassadorApplication.last
+    sign_in @admin
+    patch admin_ambassador_application_path(application), params: { status: "active" }
+    assert_equal member, application.reload.user
+    assert member.user_badges.exists?(slug: "ambassador")
+    get user_path(member.username)
+    assert_select ".profile-badge.is-ambassador", text: /Brethreign Ambassador/
+
+    patch admin_ambassador_application_path(application), params: { status: "contacted" }
+    assert_not member.user_badges.exists?(slug: "ambassador")
+  end
+
+  test "someone who signed up before joining is matched when they join" do
+    post ambassadors_path, params: form_params(email: "later@example.com")
+    joined = User.create!(username: "amb_later", email: "later@example.com", password: SecureRandom.base58(24))
+    assert_equal joined, AmbassadorApplication.last.user
+  end
 end
