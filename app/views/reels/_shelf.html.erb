@@ -1,0 +1,19 @@
+<%# The feed's row of reel covers. Each opens the full-screen player at that reel. locals: reels %>
+<section class="rl-shelf" aria-labelledby="rl-shelf-title" data-testid="reels-shelf">
+  <header class="rl-shelf-head">
+    <h2 id="rl-shelf-title" class="rl-shelf-title">
+      <%= render_icon("film", classes: "h-5 w-5") %> Reels <span class="rl-shelf-pill">Preview</span>
+    </h2>
+    <%= link_to "Watch all", reels_path, class: "rl-shelf-all" %>
+  </header>
+  <div class="rl-shelf-row">
+    <% reels.each do |reel| %>
+      <%= link_to reel_path(reel), class: "rl-shelf-card", aria: { label: reel.caption.presence || "Watch reel" } do %>
+        <% if reel.poster.attached? %>
+          <%= image_tag resized_image_src(reel.poster, width: 240, crop: "limit"), alt: "", loading: "lazy", decoding: "async", class: "rl-shelf-img" %>
+        <% end %>
+        <span class="rl-shelf-time"><%= render_icon("play", classes: "h-3 w-3") %> <%= reel.seconds / 60 %>:<%= format("%02d", reel.seconds % 60) %></span>
+      <% end %>
+    <% end %>
+  </div>
+</section>

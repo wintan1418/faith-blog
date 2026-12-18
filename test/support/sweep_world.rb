@@ -79,6 +79,7 @@ module SweepWorld
     @community_prayer.mark_answered!(by: @other)
     Follow.find_or_create_by!(follower: @member, following: @other)
     @status = Status.create!(user: @other, kind: :text, body: "A sweep status", background: "mint", audience: :followers)
+    @reel = Object.new.extend(ReelHelpers).published_reel(@other, caption: "A sweep reel")
 
     @conversation = Conversation.find_or_create_between!(@member, @other)
     @message = Message.create!(conversation: @conversation, sender: @other, body: "Hello brother!")
@@ -151,6 +152,7 @@ module SweepWorld
     in [ "admin/outreach_invites", "id" ] then @outreach_invite.id
     in [ "admin/friday_nights", "id" ] then @friday_night.id
     in [ "statuses" | "admin/statuses", "id" ] then @status.id
+    in [ "reels", "id" ] then @reel.id
     in [ "status_shares", "type" ] then "Post"
     in [ "statuses", "username" ] then @other.username
     in [ "close_friends" | "status_mutes", "user_id" ] then @other.id

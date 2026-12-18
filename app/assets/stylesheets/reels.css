@@ -1,0 +1,405 @@
+/* Reels (/reels): full-screen vertical videos, swiped one at a time.
+   The player is always dark, like a cinema, whatever the site's theme.
+   On a wide screen the reel sits in a phone-shaped column in the middle.
+   Prefix rl- (no other stylesheet uses it). */
+
+.rl {
+  --rl-ink: #f5f7f6;
+  --rl-soft: rgba(245, 247, 246, 0.82);
+  --rl-scrim: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.45) 35%, rgba(0, 0, 0, 0.72) 100%);
+  --rl-mint: #3cdb9d;
+  --rl-heart: #ff4d6a;
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: #050807;
+  color: var(--rl-ink);
+}
+
+/* Top bar */
+.rl-bar {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: calc(env(safe-area-inset-top, 0px) + 0.5rem) 0.75rem 0.5rem;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0) 100%);
+  pointer-events: none;
+}
+.rl-bar-btn,
+.rl-bar-spacer {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 999px;
+  color: var(--rl-ink);
+  pointer-events: auto;
+}
+.rl-bar-btn:hover { background: rgba(255, 255, 255, 0.12); }
+.rl-bar-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  font-family: var(--fc-display);
+  font-size: 1.15rem;
+  font-weight: 800;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+}
+.rl-pill {
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  background: rgba(60, 219, 157, 0.18);
+  color: var(--rl-mint);
+  font-family: var(--fc-sans);
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.rl-pill-sample {
+  background: rgba(0, 0, 0, 0.45);
+  color: var(--rl-ink);
+}
+
+/* The feed: one reel per screen, snapping */
+.rl-feed {
+  height: 100%;
+  overflow-y: auto;
+  scroll-snap-type: y mandatory;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.rl-feed::-webkit-scrollbar { display: none; }
+
+.rl-item {
+  position: relative;
+  height: 100%;
+  max-width: min(100%, calc(100dvh * 9 / 16));
+  margin-inline: auto;
+  overflow: hidden;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  background: #000;
+}
+.rl-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: #000;
+}
+.rl-video-wide { object-fit: contain; }
+
+.rl-paused {
+  position: absolute;
+  inset: 0;
+  display: none;
+  place-items: center;
+  color: rgba(255, 255, 255, 0.85);
+  pointer-events: none;
+}
+.rl-item.is-paused .rl-paused { display: grid; }
+
+/* Author and caption, bottom left */
+.rl-info {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 3rem 4.5rem calc(env(safe-area-inset-bottom, 0px) + 1.25rem) 1rem;
+  background: var(--rl-scrim);
+  pointer-events: none;
+}
+.rl-author {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--rl-ink);
+  font-weight: 700;
+  text-decoration: none;
+  pointer-events: auto;
+}
+.rl-author .st-av { width: 36px; height: 36px; border: 2px solid rgba(255, 255, 255, 0.85); }
+.rl-author-name { text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5); }
+.rl-caption {
+  display: -webkit-box;
+  margin: 0.6rem 0 0;
+  overflow: hidden;
+  color: var(--rl-soft);
+  font-size: 0.92rem;
+  line-height: 1.4;
+  white-space: pre-line;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+/* Like, share, sound: bottom right */
+.rl-actions {
+  position: absolute;
+  right: 0.5rem;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 1.5rem);
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+.rl-act {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  min-width: 3.25rem;
+  border: 0;
+  background: none;
+  color: var(--rl-ink);
+  cursor: pointer;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.5));
+}
+.rl-act-count { font-size: 0.75rem; font-weight: 700; }
+.rl-act.is-on { color: var(--rl-heart); }
+.rl-act.is-on svg { fill: currentColor; }
+.rl-act:active { transform: scale(0.92); }
+
+.rl-icon-sound { display: none; }
+.rl.is-sound-on .rl-icon-sound { display: block; }
+.rl.is-sound-on .rl-icon-muted { display: none; }
+
+.rl-progress {
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: rgba(255, 255, 255, 0.18);
+}
+.rl-progress span {
+  display: block;
+  height: 100%;
+  background: var(--rl-ink);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+/* "Tap for sound" hint, until the first tap */
+.rl-sound {
+  position: absolute;
+  top: calc(env(safe-area-inset-top, 0px) + 3.75rem);
+  left: 50%;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 0.9rem;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.55);
+  color: var(--rl-ink);
+  font-size: 0.8rem;
+  font-weight: 700;
+  transform: translateX(-50%);
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+}
+
+/* Nothing posted yet */
+.rl-empty {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 0.75rem;
+  height: 100%;
+  padding-inline: 1.5rem;
+  color: var(--rl-soft);
+  text-align: center;
+}
+.rl-empty h2 { margin: 0; color: var(--rl-ink); font-family: var(--fc-display); font-size: 1.4rem; }
+.rl-empty p { max-width: 22rem; margin: 0; }
+.rl-empty-btn {
+  margin-top: 0.5rem;
+  padding: 0.6rem 1.2rem;
+  border-radius: 999px;
+  background: var(--rl-mint);
+  color: #05140e;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+/* Posting page (/reels/new): an ordinary page in the site's theme */
+.rl-new {
+  max-width: 36rem;
+  margin-inline: auto;
+  padding: 1.25rem 1rem 3rem;
+  color: var(--fc-ink);
+}
+.rl-new-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: var(--fc-muted);
+  font-weight: 600;
+  text-decoration: none;
+}
+.rl-new-head h1 { margin: 0.75rem 0 0.25rem; font-family: var(--fc-display); font-size: 1.5rem; font-weight: 800; }
+.rl-new-head p { margin: 0; color: var(--fc-muted); line-height: 1.5; }
+
+.rl-form { display: grid; gap: 0.75rem; margin-top: 1.25rem; }
+.rl-form-errors {
+  padding: 0.75rem 1rem;
+  border-radius: 0.75rem;
+  background: rgba(229, 72, 77, 0.1);
+  color: #b4232a;
+  font-weight: 600;
+}
+.rl-file {
+  display: grid;
+  justify-items: center;
+  gap: 0.35rem;
+  padding: 1.5rem 1rem;
+  border: 2px dashed var(--fc-line-strong);
+  border-radius: 1rem;
+  background: var(--fc-surface-2);
+  color: var(--fc-accent);
+  text-align: center;
+  cursor: pointer;
+}
+.rl-file-title { color: var(--fc-ink); font-weight: 700; }
+.rl-file-hint { color: var(--fc-muted); font-size: 0.85rem; }
+.rl-file-input { max-width: 100%; margin-top: 0.5rem; color: var(--fc-soft); font-size: 0.85rem; }
+.rl-label { font-weight: 700; }
+.rl-textarea {
+  width: 100%;
+  padding: 0.75rem;
+  border: 1px solid var(--fc-line-strong);
+  border-radius: 0.75rem;
+  background: var(--fc-surface);
+  color: var(--fc-ink);
+  font: inherit;
+}
+.rl-submit {
+  justify-self: start;
+  padding: 0.7rem 1.4rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--fc-accent);
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.rl-mine-title { margin: 2rem 0 0.5rem; font-size: 1.05rem; font-weight: 800; }
+.rl-mine { display: grid; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
+.rl-mine-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  padding: 0.75rem;
+  border: 1px solid var(--fc-line);
+  border-radius: 0.75rem;
+  background: var(--fc-surface);
+}
+.rl-mine-state {
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.rl-mine-processing { background: var(--fc-surface-3); color: var(--fc-soft); }
+.rl-mine-ready { background: var(--fc-accent-soft); color: var(--fc-accent); }
+.rl-mine-failed { background: rgba(229, 72, 77, 0.12); color: #b4232a; }
+.rl-mine-caption { min-width: 0; overflow-wrap: anywhere; }
+.rl-mine-caption a { color: var(--fc-ink); font-weight: 600; }
+.rl-mine-caption small { display: block; color: #b4232a; }
+.rl-mine-meta { color: var(--fc-muted); font-size: 0.8rem; }
+.rl-mine-row form { grid-column: 1 / -1; justify-self: end; }
+.rl-mine-remove {
+  border: 0;
+  background: none;
+  color: var(--fc-muted);
+  font-size: 0.8rem;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.rl-sound[hidden] { display: none; }
+
+/* The light theme forces heading, paragraph and link colours site-wide
+   (html.theme-light h1 / p / a, some with !important). The player is always
+   dark, so its own text has to win: !important here is deliberate. */
+.rl .rl-bar-title,
+.rl .rl-empty h2 { color: var(--rl-ink) !important; }
+.rl .rl-caption,
+.rl .rl-empty p { color: var(--rl-soft) !important; }
+.rl .rl-author,
+.rl .rl-bar-btn { color: var(--rl-ink); }
+
+/* Feed row of reel covers (reels/_shelf), between posts. Site theme. */
+.rl-shelf {
+  display: grid;
+  gap: 0.6rem;
+  padding: 0.85rem 0 1rem;
+  border: 1px solid var(--fc-line);
+  border-radius: 1rem;
+  background: var(--fc-card);
+}
+.rl-shelf-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-inline: 1rem;
+}
+.rl-shelf-title {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0;
+  color: var(--fc-ink);
+  font-size: 1rem;
+  font-weight: 800;
+}
+.rl-shelf-title svg { color: var(--fc-accent); }
+.rl-shelf-pill {
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  background: var(--fc-accent-soft);
+  color: var(--fc-accent);
+  font-size: 0.62rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.rl-shelf-all { color: var(--fc-accent); font-size: 0.85rem; font-weight: 700; text-decoration: none; }
+.rl-shelf-row {
+  display: flex;
+  gap: 0.5rem;
+  padding-inline: 1rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 1rem;
+  scrollbar-width: none;
+}
+.rl-shelf-row::-webkit-scrollbar { display: none; }
+.rl-shelf .rl-shelf-card { /* .rl-shelf: beats the light theme's link colour */
+  position: relative;
+  flex: 0 0 7.5rem;
+  aspect-ratio: 9 / 16;
+  overflow: hidden;
+  border-radius: 0.85rem;
+  background: #0b1110;
+  color: #fff;
+  text-decoration: none;
+  scroll-snap-align: start;
+}
+.rl-shelf-img { width: 100%; height: 100%; object-fit: cover; }
+.rl-shelf-time {
+  position: absolute;
+  top: 0.45rem;
+  right: 0.45rem;
+  padding: 0.1rem 0.4rem;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.45);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+}

@@ -285,6 +285,12 @@ Rails.application.routes.draw do
       get :viewers
     end
   end
+  resources :reels, only: %i[index show new create destroy] do
+    member do
+      post :like
+      post :view
+    end
+  end
   get "status/:username", to: "statuses#show", as: :status_viewer, constraints: { username: %r{[^/.]+} }
 
   # Mentions autocomplete

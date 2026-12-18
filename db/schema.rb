@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_16_150000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_18_200000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -1487,6 +1487,35 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_150000) do
     t.index ["user_id", "searched_at"], name: "index_recent_searches_on_user_id_and_searched_at"
   end
 
+  create_table "reel_likes", force: :cascade do |t|
+    t.bigint "reel_id", null: false
+    t.bigint "user_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["reel_id", "user_id"], name: "index_reel_likes_on_reel_id_and_user_id", unique: true
+    t.index ["reel_id"], name: "index_reel_likes_on_reel_id"
+    t.index ["user_id"], name: "index_reel_likes_on_user_id"
+  end
+
+  create_table "reels", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "caption", limit: 300
+    t.integer "state", default: 0, null: false
+    t.integer "moderation_status", default: 0, null: false
+    t.integer "duration_ms"
+    t.integer "width"
+    t.integer "height"
+    t.boolean "sample", default: false, null: false
+    t.integer "likes_count", default: 0, null: false
+    t.integer "views_count", default: 0, null: false
+    t.string "failure_reason"
+    t.datetime "removed_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["state", "moderation_status", "created_at"], name: "index_reels_on_state_and_moderation_status_and_created_at"
+    t.index ["user_id"], name: "index_reels_on_user_id"
+  end
+
   create_table "reports", force: :cascade do |t|
     t.bigint "reporter_id", null: false
     t.string "reportable_type", null: false
@@ -2199,6 +2228,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_150000) do
   add_foreign_key "profiles", "users"
   add_foreign_key "push_subscriptions", "users"
   add_foreign_key "recent_searches", "users", on_delete: :cascade
+  add_foreign_key "reel_likes", "reels"
+  add_foreign_key "reel_likes", "users"
+  add_foreign_key "reels", "users"
   add_foreign_key "reports", "users", column: "reporter_id"
   add_foreign_key "reports", "users", column: "reviewed_by_id"
   add_foreign_key "reshares", "posts"

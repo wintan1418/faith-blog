@@ -16,9 +16,8 @@ application.register("admin-trailer", AdminTrailerController)
 import AdventShareController from "./advent_share_controller"
 application.register("advent-share", AdventShareController)
 
-// Christmas 2026 countdown (/christmas). Remove after the season.
-import ChristmasController from "./christmas_controller"
-application.register("christmas", ChristmasController)
+import AppPromptController from "./app_prompt_controller"
+application.register("app-prompt", AppPromptController)
 
 import AroundHelloController from "./around_hello_controller"
 application.register("around-hello", AroundHelloController)
@@ -38,6 +37,12 @@ application.register("bible-drawer", BibleDrawerController)
 import BibleDwellController from "./bible_dwell_controller"
 application.register("bible-dwell", BibleDwellController)
 
+import BreathLengthController from "./breath_length_controller"
+application.register("breath-length", BreathLengthController)
+
+import BuildCreditController from "./build_credit_controller"
+application.register("build-credit", BuildCreditController)
+
 import CardShareController from "./card_share_controller"
 application.register("card-share", CardShareController)
 
@@ -50,17 +55,20 @@ application.register("celebration", CelebrationController)
 import ChartTipController from "./chart_tip_controller"
 application.register("chart-tip", ChartTipController)
 
-import ChatScrollController from "./chat_scroll_controller"
-application.register("chat-scroll", ChatScrollController)
-
 import ChatCatchupController from "./chat_catchup_controller"
 application.register("chat-catchup", ChatCatchupController)
 
 import ChatReadController from "./chat_read_controller"
 application.register("chat-read", ChatReadController)
 
+import ChatScrollController from "./chat_scroll_controller"
+application.register("chat-scroll", ChatScrollController)
+
 import ChessPuzzleController from "./chess_puzzle_controller"
 application.register("chess-puzzle", ChessPuzzleController)
+
+import ChristmasController from "./christmas_controller"
+application.register("christmas", ChristmasController)
 
 import CityPickerController from "./city_picker_controller"
 application.register("city-picker", CityPickerController)
@@ -74,6 +82,30 @@ application.register("code-entry", CodeEntryController)
 import CommentEditController from "./comment_edit_controller"
 application.register("comment-edit", CommentEditController)
 
+import CommunityActionsController from "./community_actions_controller"
+application.register("community-actions", CommunityActionsController)
+
+import CommunityEditorController from "./community_editor_controller"
+application.register("community-editor", CommunityEditorController)
+
+import CommunityLiveController from "./community_live_controller"
+application.register("community-live", CommunityLiveController)
+
+import CommunityMentionController from "./community_mention_controller"
+application.register("community-mention", CommunityMentionController)
+
+import CommunitySendController from "./community_send_controller"
+application.register("community-send", CommunitySendController)
+
+import CommunityShellController from "./community_shell_controller"
+application.register("community-shell", CommunityShellController)
+
+import CommunityThemeController from "./community_theme_controller"
+application.register("community-theme", CommunityThemeController)
+
+import CommunityTypingController from "./community_typing_controller"
+application.register("community-typing", CommunityTypingController)
+
 import ComposerAssistantController from "./composer_assistant_controller"
 application.register("composer-assistant", ComposerAssistantController)
 
@@ -84,11 +116,7 @@ import ComposerModalController from "./composer_modal_controller"
 application.register("composer-modal", ComposerModalController)
 
 import ComposerModeController from "./composer_mode_controller"
-import BreathLengthController from "./breath_length_controller"
-import DraftKeeperController from "./draft_keeper_controller"
 application.register("composer-mode", ComposerModeController)
-application.register("breath-length", BreathLengthController)
-application.register("draft-keeper", DraftKeeperController)
 
 import CopyTextController from "./copy_text_controller"
 application.register("copy-text", CopyTextController)
@@ -108,6 +136,9 @@ application.register("dismiss-card", DismissCardController)
 import DmComposerController from "./dm_composer_controller"
 application.register("dm-composer", DmComposerController)
 
+import DraftKeeperController from "./draft_keeper_controller"
+application.register("draft-keeper", DraftKeeperController)
+
 import DropdownController from "./dropdown_controller"
 application.register("dropdown", DropdownController)
 
@@ -117,14 +148,17 @@ application.register("emoji-picker", EmojiPickerController)
 import EmojiReactionsController from "./emoji_reactions_controller"
 application.register("emoji-reactions", EmojiReactionsController)
 
+import EventTimeController from "./event_time_controller"
+application.register("event-time", EventTimeController)
+
 import ExpandTextController from "./expand_text_controller"
 application.register("expand-text", ExpandTextController)
 
-import FeedTabsController from "./feed_tabs_controller"
-application.register("feed-tabs", FeedTabsController)
-
 import FeedPickerController from "./feed_picker_controller"
 application.register("feed-picker", FeedPickerController)
+
+import FeedTabsController from "./feed_tabs_controller"
+application.register("feed-tabs", FeedTabsController)
 
 import FeedbackController from "./feedback_controller"
 application.register("feedback", FeedbackController)
@@ -132,11 +166,17 @@ application.register("feedback", FeedbackController)
 import FlashController from "./flash_controller"
 application.register("flash", FlashController)
 
+import FlyerShareController from "./flyer_share_controller"
+application.register("flyer-share", FlyerShareController)
+
 import ForwardPickerController from "./forward_picker_controller"
 application.register("forward-picker", ForwardPickerController)
 
 import FrameRefreshController from "./frame_refresh_controller"
 application.register("frame-refresh", FrameRefreshController)
+
+import FutureController from "./future_controller"
+application.register("future", FutureController)
 
 import GifPickerController from "./gif_picker_controller"
 application.register("gif-picker", GifPickerController)
@@ -145,9 +185,7 @@ import GiveAccountsController from "./give_accounts_controller"
 application.register("give-accounts", GiveAccountsController)
 
 import GiveTrackController from "./give_track_controller"
-import GuestJoinBarController from "./guest_join_bar_controller"
 application.register("give-track", GiveTrackController)
-application.register("guest-join-bar", GuestJoinBarController)
 
 import GivingController from "./giving_controller"
 application.register("giving", GivingController)
@@ -161,17 +199,27 @@ application.register("grateful-share", GratefulShareController)
 import GuestGateController from "./guest_gate_controller"
 application.register("guest-gate", GuestGateController)
 
+import GuestJoinBarController from "./guest_join_bar_controller"
+application.register("guest-join-bar", GuestJoinBarController)
+
 import HelloController from "./hello_controller"
 application.register("hello", HelloController)
 
 import HistoryArenaController from "./history_arena_controller"
 application.register("history-arena", HistoryArenaController)
 
+import HomePreviewController from "./home_preview_controller"
+application.register("home-preview", HomePreviewController)
+
 import ImagePreviewController from "./image_preview_controller"
 application.register("image-preview", ImagePreviewController)
 
+import ImpressionsController from "./impressions_controller"
+application.register("impressions", ImpressionsController)
+
 import InboxRefreshController from "./inbox_refresh_controller"
 application.register("inbox-refresh", InboxRefreshController)
+
 import InboxSignatureController from "./inbox_signature_controller"
 application.register("inbox-signature", InboxSignatureController)
 
@@ -186,6 +234,9 @@ application.register("invite-flyer", InviteFlyerController)
 
 import InviteLinkController from "./invite_link_controller"
 application.register("invite-link", InviteLinkController)
+
+import InviteShareController from "./invite_share_controller"
+application.register("invite-share", InviteShareController)
 
 import JoinsFilterController from "./joins_filter_controller"
 application.register("joins-filter", JoinsFilterController)
@@ -229,6 +280,9 @@ application.register("message-menu", MessageMenuController)
 import MessageShareController from "./message_share_controller"
 application.register("message-share", MessageShareController)
 
+import MilestoneFormController from "./milestone_form_controller"
+application.register("milestone-form", MilestoneFormController)
+
 import NewPostsPillController from "./new_posts_pill_controller"
 application.register("new-posts-pill", NewPostsPillController)
 
@@ -247,6 +301,9 @@ application.register("office", OfficeController)
 import OnboardingController from "./onboarding_controller"
 application.register("onboarding", OnboardingController)
 
+import OutreachTemplateController from "./outreach_template_controller"
+application.register("outreach-template", OutreachTemplateController)
+
 import PageWizardController from "./page_wizard_controller"
 application.register("page-wizard", PageWizardController)
 
@@ -264,6 +321,9 @@ application.register("post-as", PostAsController)
 
 import PostFormController from "./post_form_controller"
 application.register("post-form", PostFormController)
+
+import PosterDownloadController from "./poster_download_controller"
+application.register("poster-download", PosterDownloadController)
 
 import PresenceController from "./presence_controller"
 application.register("presence", PresenceController)
@@ -297,6 +357,9 @@ application.register("reactors-modal", ReactorsModalController)
 
 import ReadingShareController from "./reading_share_controller"
 application.register("reading-share", ReadingShareController)
+
+import ReelsController from "./reels_controller"
+application.register("reels", ReelsController)
 
 import ReplyToggleController from "./reply_toggle_controller"
 application.register("reply-toggle", ReplyToggleController)
@@ -337,8 +400,23 @@ application.register("socials-card", SocialsCardController)
 import StaleFrameController from "./stale_frame_controller"
 application.register("stale-frame", StaleFrameController)
 
+import StatusComposerController from "./status_composer_controller"
+application.register("status-composer", StatusComposerController)
+
+import StatusShareFormController from "./status_share_form_controller"
+application.register("status-share-form", StatusShareFormController)
+
+import StatusStripController from "./status_strip_controller"
+application.register("status-strip", StatusStripController)
+
+import StatusViewerController from "./status_viewer_controller"
+application.register("status-viewer", StatusViewerController)
+
 import ThemeController from "./theme_controller"
 application.register("theme", ThemeController)
+
+import ThreadOpenController from "./thread_open_controller"
+application.register("thread-open", ThreadOpenController)
 
 import ThreadToggleController from "./thread_toggle_controller"
 application.register("thread-toggle", ThreadToggleController)
@@ -365,75 +443,7 @@ import WalkStripController from "./walk_strip_controller"
 application.register("walk-strip", WalkStripController)
 
 import WhatsNewController from "./whats_new_controller"
-import WordHuntController from "./word_hunt_controller"
-import PosterDownloadController from "./poster_download_controller"
-import OutreachTemplateController from "./outreach_template_controller"
 application.register("whats-new", WhatsNewController)
+
+import WordHuntController from "./word_hunt_controller"
 application.register("word-hunt", WordHuntController)
-application.register("poster-download", PosterDownloadController)
-application.register("outreach-template", OutreachTemplateController)
-
-import ImpressionsController from "./impressions_controller"
-import InviteShareController from "./invite_share_controller"
-application.register("impressions", ImpressionsController)
-application.register("invite-share", InviteShareController)
-
-import FlyerShareController from "./flyer_share_controller"
-application.register("flyer-share", FlyerShareController)
-
-import CommunityMentionController from "./community_mention_controller"
-application.register("community-mention", CommunityMentionController)
-
-import ThreadOpenController from "./thread_open_controller"
-application.register("thread-open", ThreadOpenController)
-
-import CommunityLiveController from "./community_live_controller"
-application.register("community-live", CommunityLiveController)
-
-import CommunitySendController from "./community_send_controller"
-application.register("community-send", CommunitySendController)
-
-import CommunityActionsController from "./community_actions_controller"
-application.register("community-actions", CommunityActionsController)
-
-import CommunityThemeController from "./community_theme_controller"
-application.register("community-theme", CommunityThemeController)
-
-import EventTimeController from "./event_time_controller"
-application.register("event-time", EventTimeController)
-
-import CommunityShellController from "./community_shell_controller"
-application.register("community-shell", CommunityShellController)
-
-import CommunityTypingController from "./community_typing_controller"
-application.register("community-typing", CommunityTypingController)
-
-import FutureController from "./future_controller"
-application.register("future", FutureController)
-
-import StatusComposerController from "./status_composer_controller"
-application.register("status-composer", StatusComposerController)
-
-import StatusViewerController from "./status_viewer_controller"
-application.register("status-viewer", StatusViewerController)
-
-import StatusStripController from "./status_strip_controller"
-application.register("status-strip", StatusStripController)
-
-import StatusShareFormController from "./status_share_form_controller"
-application.register("status-share-form", StatusShareFormController)
-
-import MilestoneFormController from "./milestone_form_controller"
-application.register("milestone-form", MilestoneFormController)
-
-import CommunityEditorController from "./community_editor_controller"
-application.register("community-editor", CommunityEditorController)
-
-import AppPromptController from "./app_prompt_controller"
-application.register("app-prompt", AppPromptController)
-
-import HomePreviewController from "./home_preview_controller"
-application.register("home-preview", HomePreviewController)
-
-import BuildCreditController from "./build_credit_controller"
-application.register("build-credit", BuildCreditController)
