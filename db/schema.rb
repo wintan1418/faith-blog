@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_18_220000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_18_230000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -127,6 +127,24 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_220000) do
     t.index ["severity"], name: "index_ai_moderation_reviews_on_severity"
     t.index ["status"], name: "index_ai_moderation_reviews_on_status"
     t.index ["user_id"], name: "index_ai_moderation_reviews_on_user_id"
+  end
+
+  create_table "ambassador_applications", force: :cascade do |t|
+    t.bigint "user_id"
+    t.string "name", limit: 120, null: false
+    t.string "email", limit: 255, null: false
+    t.string "phone", limit: 40
+    t.string "country", limit: 2, null: false
+    t.string "city", limit: 120
+    t.string "reach", default: [], null: false, array: true
+    t.text "message"
+    t.string "source", limit: 60
+    t.integer "status", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["country"], name: "index_ambassador_applications_on_country"
+    t.index ["created_at"], name: "index_ambassador_applications_on_created_at"
+    t.index ["user_id"], name: "index_ambassador_applications_on_user_id"
   end
 
   create_table "announcements", force: :cascade do |t|
@@ -2113,6 +2131,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_220000) do
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "ai_moderation_reviews", "users"
+  add_foreign_key "ambassador_applications", "users", on_delete: :nullify
   add_foreign_key "announcements", "users"
   add_foreign_key "bible_habits", "users", on_delete: :cascade
   add_foreign_key "bible_reading_days", "users", on_delete: :cascade

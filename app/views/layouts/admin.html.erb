@@ -84,6 +84,7 @@
       ["Site search", admin_search_insights_path, "search", request.path.start_with?("/admin/search-insights")],
       ["Updates bots", admin_bots_path, "newspaper", request.path.include?("/admin/bots")],
       ["App versions", edit_admin_app_release_path, "smartphone", request.path.include?("/admin/app-versions")],
+      ["Ambassadors", admin_ambassador_applications_path, "users", request.path.include?("/admin/ambassadors")],
       ["App waitlist", admin_app_waitlist_entries_path, "bell", request.path.include?("/admin/app-waitlist")],
       ["Push test", admin_push_test_path, "bell", request.path.include?("/admin/push-test")],
       ["Giving page (preview)", give_path, "handheart", false]

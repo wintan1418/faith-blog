@@ -153,6 +153,8 @@ module SweepWorld
     in [ "admin/friday_nights", "id" ] then @friday_night.id
     in [ "statuses" | "admin/statuses", "id" ] then @status.id
     in [ "reels", "id" ] | [ "reel_comments", "reel_id" ] then @reel.id
+    in [ "admin/ambassador_applications", "id" ]
+      (AmbassadorApplication.first || AmbassadorApplication.create!(name: "Sweep", email: "sweep@example.com", country: "GH", reach: %w[schools])).id
     in [ "reel_comments", "id" ] then (@reel.comments.first || @reel.comments.create!(user: @other, body: "A sweep comment")).id
     in [ "status_shares", "type" ] then "Post"
     in [ "statuses", "username" ] then @other.username

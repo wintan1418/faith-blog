@@ -1,0 +1,113 @@
+/* Brethreign Ambassadors: volunteer sign-up (ambassadors/new, thanks). amb- prefix. */
+.amb {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 3rem;
+}
+.amb-hero { text-align: center; }
+.amb-mark { width: 3.25rem; height: 3.25rem; margin: 0 auto 0.75rem; }
+.amb-eyebrow {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--fc-accent);
+}
+.amb-title {
+  margin: 0.4rem 0 0.6rem;
+  font-family: var(--fc-display);
+  font-size: clamp(1.7rem, 5vw, 2.4rem);
+  font-weight: 800;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+.amb-lead { max-width: 36rem; margin: 0 auto; line-height: 1.6; color: var(--fc-muted); }
+
+.amb-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 0.85rem;
+  margin: 1.75rem 0;
+}
+.amb-card {
+  padding: 1.1rem 1.2rem;
+  border: 1px solid var(--fc-line);
+  border-radius: 1rem;
+  background: var(--fc-card);
+}
+.amb-card h2 { margin: 0 0 0.5rem; font-size: 1.05rem; font-weight: 800; }
+.amb-card ul { display: grid; gap: 0.4rem; margin: 0; padding-left: 1.2rem; list-style: disc; line-height: 1.45; }
+.amb-card li::marker { color: var(--fc-accent); }
+
+.amb-form {
+  display: grid;
+  gap: 0.9rem;
+  padding: 1.25rem;
+  border: 1px solid var(--fc-line);
+  border-radius: 1.1rem;
+  background: var(--fc-card);
+}
+.amb-form-title { margin: 0; font-size: 1.2rem; font-weight: 800; }
+.amb-errors { margin: 0; padding: 0.7rem 0.9rem; border-radius: 0.7rem; background: #fde8e4; color: #8a2414; }
+.amb-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 0.9rem; }
+.amb-field { display: grid; gap: 0.35rem; min-width: 0; }
+.amb-field label,
+.amb-field legend { font-weight: 700; font-size: 0.92rem; }
+.amb-field input[type="text"],
+.amb-field input[type="email"],
+.amb-field input[type="tel"],
+.amb-field select,
+.amb-field textarea {
+  width: 100%;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid var(--fc-line);
+  border-radius: 0.7rem;
+  background: var(--fc-bg, #fff);
+  font: inherit;
+}
+.amb-reach { margin: 0; padding: 0; border: 0; }
+.amb-reach legend { margin-bottom: 0.35rem; }
+.amb-check { display: flex; align-items: center; gap: 0.6rem; padding: 0.35rem 0; cursor: pointer; }
+.amb-check input { width: 1.1rem; height: 1.1rem; accent-color: var(--fc-accent); }
+.amb-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.amb-submit,
+.amb-btn {
+  display: inline-block;
+  padding: 0.85rem 1.25rem;
+  border: 0;
+  border-radius: 999px;
+  font-weight: 800;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+.amb-submit { background: var(--fc-accent); color: #fff; }
+.amb-btn { border: 1px solid var(--fc-line); background: var(--fc-card); }
+/* html.theme-light a forces link colours; the filled button keeps white text. */
+.amb a.amb-submit { color: #fff !important; }
+.amb-note { margin: 0; font-size: 0.82rem; color: var(--fc-muted); }
+.amb-foot { margin-top: 1.25rem; text-align: center; font-size: 0.9rem; color: var(--fc-muted); }
+
+.amb-thanks { display: grid; justify-items: center; gap: 0.5rem; text-align: center; padding-top: 3rem; }
+.amb-thanks-links { display: grid; gap: 0.6rem; width: 100%; max-width: 20rem; margin-top: 1rem; }
+
+/* Admin → Ambassadors */
+.amb-admin { display: grid; gap: 1rem; }
+.amb-admin-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; }
+.amb-admin-head h1 { margin: 0; font-size: 1.5rem; font-weight: 800; }
+.amb-admin-sub { margin: 0; color: var(--fc-muted); }
+.amb-admin-counts { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.amb-admin-counts a {
+  padding: 0.35rem 0.75rem;
+  border: 1px solid var(--fc-line);
+  border-radius: 999px;
+  font-size: 0.85rem;
+  text-decoration: none;
+}
+.amb-admin-counts a.is-on { border-color: var(--fc-accent); font-weight: 800; }
+.amb-admin-table { overflow-x: auto; }
+.amb-admin-table table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+.amb-admin-table th,
+.amb-admin-table td { padding: 0.55rem 0.6rem; border-bottom: 1px solid var(--fc-line); text-align: left; vertical-align: top; }
+.amb-admin-status { display: flex; gap: 0.35rem; align-items: center; }
