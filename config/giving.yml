@@ -16,6 +16,13 @@ shared:
       link: [ "Open Venmo", "https://venmo.com/code?user_id=2860619992662016562&created=1797629216" ]
       fields:
         - [ "Venmo", "Emmanuel Boateng" ]
+    # Cash App (US): Emmanuel Boateng's, on the Brethreign team.
+    - id: cashapp
+      title: Cash App (United States)
+      note: Quick from a US phone. Goes to Emmanuel Boateng, on the Brethreign team. Add the note Brethreign.
+      link: [ "Open Cash App", "https://cash.app/$EmmanuelBoateng33" ]
+      fields:
+        - [ "Cash App", "$EmmanuelBoateng33" ]
     - id: usd
       title: United States (US dollars)
       note: ACH or wire transfer. Can take 1 to 3 business days.

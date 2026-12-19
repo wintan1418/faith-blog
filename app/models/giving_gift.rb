@@ -7,7 +7,7 @@ class GivingGift < ApplicationRecord
   CURRENCIES = { "USD" => "$", "EUR" => "€", "GBP" => "£", "NGN" => "₦" }.freeze
   # How it was sent: the tabs on /give, plus card and other.
   METHODS = {
-    "venmo" => [ "Venmo", "USD" ], "usd" => [ "US bank transfer", "USD" ], "eur" => [ "Euro transfer", "EUR" ],
+    "venmo" => [ "Venmo", "USD" ], "cashapp" => [ "Cash App", "USD" ], "usd" => [ "US bank transfer", "USD" ], "eur" => [ "Euro transfer", "EUR" ],
     "gbp" => [ "UK transfer", "GBP" ], "ngn" => [ "Naira transfer", "NGN" ], "card" => [ "Card", "USD" ], "other" => [ "Other", "USD" ]
   }.freeze
   STATUSES = %w[reported confirmed declined].freeze
