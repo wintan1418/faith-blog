@@ -73,7 +73,12 @@
       </section>
     <% else %>
       <section class="cj-share">
-        <p class="mystic-copy">Your personal invite link opens once you're 18. You can still invite friends by email below.</p>
+        <%# Say why truthfully: under 18, or the account is limited for now. %>
+        <% if current_user.profile&.minor? %>
+          <p class="mystic-copy">Your personal invite link opens once you're 18. You can still invite friends by email below.</p>
+        <% else %>
+          <p class="mystic-copy" data-testid="invite-link-paused">Your personal invite link is paused on your account for now. You can still invite friends by email below, or message us through <%= link_to "Contact us", contact_path %> if you think this is a mistake.</p>
+        <% end %>
       </section>
     <% end %>
 

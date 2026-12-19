@@ -76,8 +76,28 @@ export default class extends Controller {
     }
   }
 
-  bold() { this.wrap("**", "**", "bold text") }
-  italic() { this.wrap("*", "*", "italic text") }
+  bold() { this.toggleStars(2, "bold text") }
+  italic() { this.toggleStars(1, "italic text") }
+
+  // A tool was pressed while typing: keep the focus (and the keyboard) on the
+  // words. Without this the empty box folds to one line on Android before the
+  // tap lands, so the tool never runs. Clicks still go through.
+  keep(event) {
+    if (document.activeElement === this.inputTarget) event.preventDefault()
+  }
+
+  // Bold (**) and italic (*) switch off when pressed again on text that already
+  // has them, instead of piling up stars. ***both*** counts as either.
+  toggleStars(size, placeholder) {
+    const el = this.inputTarget, value = el.value, start = el.selectionStart, end = el.selectionEnd
+    const run = (from, step) => { let n = 0; while (value[from + n * step] === "*") n++; return n }
+    const around = Math.min(run(start - 1, -1), run(end, 1))
+    const on = start !== end && (around === size || around === 3)
+    if (!on) return this.wrap("*".repeat(size), "*".repeat(size), placeholder)
+
+    const chosen = value.slice(start, end)
+    this.replace(start - size, end + size, chosen, start - size, end - size)
+  }
   link() { this.wrap("", "", "https://") }
 
   list() {
