@@ -2,6 +2,7 @@
     when the reel comes into view, so the page never downloads videos nobody watches. %>
 <% author = reel.user %>
 <% liked = @liked_ids.include?(reel.id) %>
+<% place = @place&.dig(reel.id) %>
 <article class="rl-item" id="<%= dom_id(reel) %>" data-reels-target="item" data-testid="reel"
          data-hd="<%= rails_blob_path(reel.video) %>"
          data-sd="<%= rails_blob_path(reel.video_small.attached? ? reel.video_small : reel.video) %>"
@@ -9,15 +10,34 @@
          data-share-url="<%= reel_url(reel) %>" data-share-text="<%= reel.caption.to_s.truncate(120) %>"
          data-send-url="<%= recipients_reel_path(reel) %>"
          data-comments-url="<%= reel_comments_path(reel) %>"
-         data-status-url="<%= new_status_share_path(type: "Reel", id: reel.id) %>">
-  <video class="rl-video<%= ' rl-video-wide' if reel.width.to_i > reel.height.to_i %>" playsinline loop muted preload="none"
+         data-status-url="<%= new_status_share_path(type: "Reel", id: reel.id) %>"
+         data-user-id="<%= reel.user_id %>">
+  <video class="rl-video<%= ' rl-video-wide' if reel.width.to_i > reel.height.to_i %>" playsinline muted preload="none"
          poster="<%= url_for(resized_image_src(reel.poster, width: 720, crop: "limit")) if reel.poster.attached? %>"
          data-action="click->reels#togglePlay" aria-label="<%= reel.caption.presence || "Reel by #{author.display_name}" %>"></video>
+  <%# Someone with several reels: one bar per reel, and tap the sides for the one
+      before or the next (like Stories). Each moves on to the next when it ends. %>
+  <% if place && place.last > 1 %>
+    <div class="rl-segs" aria-hidden="true" data-testid="reel-segments">
+      <% place.last.times do |i| %>
+        <span class="<%= 'is-done' if i + 1 < place.first %>"><% if i + 1 == place.first %><i data-seg-progress></i><% end %></span>
+      <% end %>
+    </div>
+    <% if place.first > 1 %>
+      <button type="button" class="rl-tap rl-tap-prev" data-action="reels#prev" aria-label="Previous reel by <%= author.display_name %>" data-testid="reel-prev">
+        <%= render_icon("chevronleft", classes: "h-6 w-6") %>
+      </button>
+    <% end %>
+    <% if place.first < place.last %>
+      <button type="button" class="rl-tap rl-tap-next" data-action="reels#next" aria-label="Next reel by <%= author.display_name %>" data-testid="reel-next">
+        <%= render_icon("chevronright", classes: "h-6 w-6") %>
+      </button>
+    <% end %>
+  <% end %>
   <div class="rl-paused" aria-hidden="true"><%= render_icon("play", classes: "h-10 w-10") %></div>
 
   <div class="rl-info">
     <%# Picture and name open this person's reels on their own. %>
-    <% place = @place&.dig(reel.id) %>
     <%= link_to reels_path(by: author.username), class: "rl-author", data: { testid: "reel-author" }, aria: { label: "#{author.display_name}'s reels" } do %>
       <%= render "statuses/avatar", user: author, size: 36 %>
       <span class="rl-author-name"><%= author.display_name %></span>

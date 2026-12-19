@@ -214,10 +214,29 @@ export default class extends Controller {
 
   watchProgress(item) {
     const video = this.video(item)
-    const bar = item.querySelector("[data-progress]")
+    const bars = item.querySelectorAll("[data-progress], [data-seg-progress]")
     video.addEventListener("timeupdate", () => {
-      if (video.duration) bar.style.transform = `scaleX(${video.currentTime / video.duration})`
+      if (video.duration) bars.forEach((bar) => { bar.style.transform = `scaleX(${video.currentTime / video.duration})` })
     })
+    // The next reel by the same person follows on; otherwise it plays again.
+    video.addEventListener("ended", () => {
+      const next = this.sibling(item, 1)
+      if (next && next.dataset.userId === item.dataset.userId) return next.scrollIntoView({ behavior: "smooth" })
+      video.currentTime = 0
+      video.play().catch(() => {})
+    })
+  }
+
+  next(event) {
+    this.sibling(event.target.closest(".rl-item"), 1)?.scrollIntoView({ behavior: "smooth" })
+  }
+
+  prev(event) {
+    this.sibling(event.target.closest(".rl-item"), -1)?.scrollIntoView({ behavior: "smooth" })
+  }
+
+  sibling(item, step) {
+    return this.itemTargets[this.itemTargets.indexOf(item) + step]
   }
 
   keyNav(event) {
