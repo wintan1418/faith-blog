@@ -866,6 +866,14 @@
 /* Feed row covers: the person's picture (top left), name and "+2" (more reels). */
 .rl-shelf-av { position: absolute; top: 0.4rem; left: 0.4rem; display: flex; }
 .rl-shelf-av .st-av { width: 28px; height: 28px; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35); }
+/* Not watched yet: a brand ring round the card and the face, like Stories. */
+.rl-shelf .rl-shelf-card.is-unseen { outline: 2.5px solid #3cdb9d; outline-offset: -2.5px; }
+.rl-shelf-card.is-unseen .rl-shelf-av {
+  padding: 2px;
+  border-radius: 999px;
+  background: conic-gradient(#3cdb9d, #f5c451, #ff8a65, #3cdb9d);
+}
+.rl-shelf-card.is-unseen .rl-shelf-av .st-av { border-width: 1.5px; }
 .rl-shelf-name {
   position: absolute;
   left: 0.45rem;

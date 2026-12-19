@@ -26,6 +26,7 @@ class CommunitiesController < ApplicationController
     @new_community = Community.new(kind: :church)
     @unread = current_user.community_memberships.where.not(last_read_at: nil).includes(:community)
                           .to_h { |membership| [ membership.community_id, membership.unread_total ] }
+    load_card_previews(@communities.map(&:id))
   end
 
   # The community as a workspace: channels down the side, one channel's
@@ -361,5 +362,20 @@ class CommunitiesController < ApplicationController
 
   def community_params
     params.expect(community: [ :name, :description, :kind ])
+  end
+
+  # Each card on the list shows a few members' faces and the latest message,
+  # like a chat list. Only General and public channels are previewed, so a
+  # private channel's words never show on the card.
+  def load_card_previews(ids)
+    open_breaths = CommunityBreath.where(community_id: ids)
+                                  .left_joins(:channel)
+                                  .where("community_breaths.channel_id IS NULL OR community_channels.private = ?", false)
+    latest_ids = open_breaths.group(:community_id).maximum(:id).values
+    @latest = CommunityBreath.where(id: latest_ids).includes(:user).index_by(&:community_id)
+    member_ids = CommunityMembership.where(community_id: ids).order(created_at: :desc).pluck(:community_id, :user_id)
+                                    .group_by(&:first).transform_values { |rows| rows.map(&:last).first(4) }
+    people = User.where(id: member_ids.values.flatten.uniq).includes(profile: { avatar_attachment: :blob }).index_by(&:id)
+    @faces = member_ids.transform_values { |uids| uids.filter_map { |uid| people[uid] } }
   end
 end

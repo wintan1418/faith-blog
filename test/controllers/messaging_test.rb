@@ -170,7 +170,7 @@ class MessagingTest < ActionDispatch::IntegrationTest
     assert_select ".msg-list-title", text: "Messages"
     assert_select ".msg-active .msg-active-person[href=?]", conversation_path(@with_maria)
     assert_select ".msg-active .msg-active-person", count: 1, message: "James hides his status"
-    assert_select "##{ActionView::RecordIdentifier.dom_id(@with_maria, :inbox_row)}[data-controller='inbox-typing'][data-inbox-typing-conversation-id-value=?]", @with_maria.id.to_s do
+    assert_select "##{ActionView::RecordIdentifier.dom_id(@with_maria, :inbox_row)} .msg-row[data-controller='inbox-typing'][data-inbox-typing-conversation-id-value=?]", @with_maria.id.to_s do
       assert_select ".msg-avatar.is-online"
       assert_select ".msg-row-typing", text: "typing…"
     end

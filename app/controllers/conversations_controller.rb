@@ -78,7 +78,7 @@ class ConversationsController < ApplicationController
 
   def archive
     @conversation.participant_for(current_user)&.update!(archived_at: Time.current)
-    redirect_to conversations_path, notice: "Conversation archived."
+    redirect_to conversations_path, notice: "Chat archived. It comes back when there's a new message."
   end
 
   def search

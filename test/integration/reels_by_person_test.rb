@@ -73,6 +73,18 @@ class ReelsByPersonTest < ActionDispatch::IntegrationTest
     assert_select "[data-testid=reel-shelf-more]", count: 1, text: "+1"
   end
 
+  test "people with reels you haven't watched get a ring and come first" do
+    sign_in @member
+    post view_reel_path(@ada1), as: :json
+    post view_reel_path(@ada2), as: :json
+    get feed_path
+
+    cards = css_select("[data-testid=reel-shelf-card]")
+    assert_equal reels_path(from: "rl_kofi"), cards.first["href"]
+    assert_equal "true", cards.first["data-unseen"]
+    assert_equal "false", cards.last["data-unseen"]
+  end
+
   test "profiles get a Reels tab once someone has posted" do
     sign_in @member
     get user_path("rl_ada")

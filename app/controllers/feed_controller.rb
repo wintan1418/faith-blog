@@ -518,7 +518,11 @@ class FeedController < ApplicationController
     latest = Reel.published.includes(poster_attachment: :blob, user: { profile: { avatar_attachment: :blob } })
                  .order(created_at: :desc).limit(80).to_a.uniq(&:user_id).first(10)
     counts = Reel.published.where(user_id: latest.map(&:user_id)).group(:user_id).count
+    # People with a reel you haven't watched get a ring and come first, like Stories.
+    seen = Array(session[:seen_reels])
+    @reels_unseen = Reel.published.where(user_id: latest.map(&:user_id)).where.not(id: seen).distinct.pluck(:user_id).to_set
     @reels_shelf = latest.map { |reel| [ reel, counts[reel.user_id].to_i ] }
+                         .sort_by.with_index { |(reel, _), i| [ @reels_unseen.include?(reel.user_id) ? 0 : 1, i ] }
   rescue StandardError => e
     Rails.logger.warn("[feed] reels shelf failed: #{e.class}: #{e.message}")
     @reels_shelf = []
