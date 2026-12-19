@@ -73,12 +73,14 @@
               <div class="profile-owner-actions">
                 <%= link_to "Edit Profile", edit_settings_profile_path, class: "btn btn-secondary" %>
                 <%= link_to "My card", card_path(@user.username), class: "btn btn-secondary" %>
-                <%= link_to "Create a page", new_org_page_path, class: "btn btn-secondary" %>
+                <%= link_to "Create a page", new_org_page_path, class: "btn btn-secondary#{' is-wide' if hotwire_native_app?}" %>
                 <%# The apps have no site header, so its Give button is missing there. The www
                     address is a different host, which makes the app hand the giving page to
                     the phone's browser instead of taking the gift inside the app. %>
                 <% if hotwire_native_app? %>
-                  <%= link_to "Support Brethreign", "https://www.brethreign.com/donation", class: "btn btn-secondary" %>
+                  <%= link_to "https://www.brethreign.com/donation", class: "btn btn-secondary is-wide profile-support-btn" do %>
+                    <%= render_icon("heart", classes: "h-4 w-4") %> Support Brethreign
+                  <% end %>
                 <% end %>
               </div>
             <% end %>
