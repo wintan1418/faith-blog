@@ -160,6 +160,9 @@ application.register("feed-picker", FeedPickerController)
 import FeedTabsController from "./feed_tabs_controller"
 application.register("feed-tabs", FeedTabsController)
 
+import EdgeFadeController from "./edge_fade_controller"
+application.register("edge-fade", EdgeFadeController)
+
 import FeedbackController from "./feedback_controller"
 application.register("feedback", FeedbackController)
 

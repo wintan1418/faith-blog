@@ -29,7 +29,7 @@
   </header>
 
   <% if @query.text.present? %>
-    <nav class="srch-tabs" aria-label="What to search">
+    <nav class="srch-tabs" aria-label="What to search" data-controller="edge-fade">
       <%= search_tab_link("top", "Top", @tab) %>
       <%= search_tab_link("breaths", "Breaths", @tab) %>
       <%= search_tab_link("people", "People", @tab) %>

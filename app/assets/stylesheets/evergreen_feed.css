@@ -352,9 +352,13 @@ html .sdm-menu .sdm-me { min-height: 56px; }
 @media (max-width: 760px) {
   html .fc-bottom-nav.eg-bottom {
     height: calc(64px + env(safe-area-inset-bottom, 0px));
-    box-shadow: 0 -1px 0 var(--fc-line) !important;
+    box-shadow: 0 -1px 0 var(--fc-line), 0 -8px 24px rgba(11, 42, 32, 0.06) !important;
     border-top: 0 !important;
   }
+  /* Solid, so posts and cards don't show through behind the tabs.
+     !important: brand_polish.css sets a see-through bar with !important. */
+  html:not(.theme-dark) body .fc-bottom-nav.eg-bottom { background: #faf6ed !important; }
+  html.theme-dark body .fc-bottom-nav.eg-bottom { background: #0e1a15 !important; }
   html .eg-bottom .fc-bottom-nav-item {
     min-height: 44px;
     gap: 3px;
@@ -1333,6 +1337,13 @@ html body a.eg-give:hover, html body a.eg-give.is-active { background: #f2c25e; 
 html body a.eg-give:focus-visible { outline: 2px solid #a8741a; outline-offset: 2px; }
 .eg-give-ico { width: 18px; height: 18px; }
 html.theme-dark body a.eg-give { background: #3a2e12; color: #e8d39f; box-shadow: inset 0 0 0 1px rgba(232, 211, 159, .35); }
+/* Phones: Give lives in the account menu (first item), so the top bar keeps four buttons. */
+.eg-menu-give { display: none; }
+@media (max-width: 640px) {
+  html body a.eg-give.is-member-bar { display: none; }
+  html body .eg-menu-give { display: flex; }
+  html body .eg-menu-give svg { color: #b8862a; }
+}
 @media (max-width: 420px) { html body a.eg-give { padding: 0; width: 40px; min-height: 40px; justify-content: center; } .eg-give-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); } }
 html body a.welcome-give { margin-top: 14px; align-self: center; }
 @media (max-width: 420px) { html .eg-guest-theme { display: none; } }

@@ -39,20 +39,26 @@
         <section class="fc-notifpage-group">
           <h2 class="fc-notifpage-daylabel"><%= label %></h2>
           <div class="fc-notifpage-card">
-            <% rows.each do |notification| %>
+            <% alert_bundles(rows).each do |bundle| %>
+              <% notification = bundle.lead %>
               <%# One compact row (alr-): the whole row opens the alert; a pending
-                  connection request can be answered right here. %>
+                  connection request can be answered right here. Alerts that say
+                  the same thing about the same place share one row. %>
               <% ask = notification.connection_request? && notification.notifiable.is_a?(ConnectionRequest) ? notification.notifiable : nil %>
               <% answerable = ask&.pending? && ask.receiver_id == current_user.id %>
-              <div class="alr-row<%= ' is-unread' if notification.unread? %><%= ' has-acts' if answerable %>" data-notifications-page-target="row">
-                <%= link_to visit_notification_path(notification), class: "alr-link",
+              <% visit_url = bundle.many? ? visit_notification_path(notification, also: bundle.rest.map(&:id).join(",")) : visit_notification_path(notification) %>
+              <div class="alr-row<%= ' is-unread' if bundle.unread? %><%= ' has-acts' if answerable %><%= ' is-bundle' if bundle.many? %>" data-notifications-page-target="row"<%= ' data-testid="alert-bundle"'.html_safe if bundle.many? %>>
+                <%= link_to visit_url, class: "alr-link",
                             data: { action: "notifications-page#open", turbo_prefetch: false } do %>
                   <span class="alr-av">
-                    <% if notification.actor %>
-                      <% if notification.actor.profile&.avatar&.attached? %>
-                        <%= image_tag avatar_src(notification.actor.profile), class: "alr-av-img", alt: "" %>
-                      <% else %>
-                        <span class="alr-av-img" style="<%= avatar_tint_style(notification.actor.username) %>"><%= notification.actor.username.first.upcase %></span>
+                    <% faces = bundle.many? ? bundle.actors.first(2) : [ notification.actor ].compact %>
+                    <% if faces.any? %>
+                      <% faces.each_with_index do |face, i| %>
+                        <% if face.profile&.avatar&.attached? %>
+                          <%= image_tag avatar_src(face.profile), class: "alr-av-img#{' is-second' if i == 1}", alt: "" %>
+                        <% else %>
+                          <span class="alr-av-img<%= ' is-second' if i == 1 %>" style="<%= avatar_tint_style(face.username) %>"><%= face.username.first.upcase %></span>
+                        <% end %>
                       <% end %>
                     <% else %>
                       <span class="alr-av-img is-system"><%= render_icon("sparkles", classes: "alr-av-ico") %></span>
@@ -60,7 +66,7 @@
                     <span class="alr-kind is-<%= notification.web_icon %>"><%= render_icon(notification.web_icon, classes: "alr-kind-ico") %></span>
                   </span>
                   <span class="alr-body">
-                    <span class="alr-text"><%= notification.web_message %></span>
+                    <span class="alr-text"><%= bundle.many? ? alert_bundle_message(bundle) : notification.web_message %></span>
                     <time class="alr-time" datetime="<%= notification.created_at.iso8601 %>" title="<%= time_ago_in_words(notification.created_at) %> ago"><%= time_ago_short(notification.created_at) %></time>
                   </span>
                 <% end %>
@@ -70,7 +76,7 @@
                     <%= button_to "Decline", decline_connection_request_path(ask, format: :html), class: "alr-act", form_class: "alr-act-form" %>
                   </div>
                 <% end %>
-                <% if notification.unread? %>
+                <% if bundle.unread? %>
                   <span class="alr-dot" aria-label="Unread"></span>
                 <% end %>
               </div>

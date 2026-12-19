@@ -4,7 +4,7 @@ class NotificationsController < ApplicationController
   before_action :authenticate_user!
 
   def index
-    @pagy, @notifications = pagy(current_user.notifications.activity.recent.includes(actor: { profile: { avatar_attachment: :blob } }))
+    @pagy, @notifications = pagy(current_user.notifications.activity.recent.includes(:notifiable, actor: { profile: { avatar_attachment: :blob } }))
   end
 
   # Lazy-loaded fragment for the navbar bell modal. Renders without
@@ -27,6 +27,9 @@ class NotificationsController < ApplicationController
     end
 
     notification.mark_as_read!
+    # A grouped row ("5 new posts in …") marks the whole group read.
+    also = Array(params[:also]).flat_map { |v| v.to_s.split(",") }.map(&:to_i).first(50)
+    current_user.notifications.unread.where(id: also).update_all(read_at: Time.current) if also.any?
     redirect_to notification.target_path
   end
 

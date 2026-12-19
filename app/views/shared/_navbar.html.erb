@@ -92,7 +92,8 @@
           <% end %>
         </button>
 
-        <%= link_to donation_path, class: "eg-give#{' is-active' if request.path.in?(%w[/donation /give])}", title: "Give to Brethreign", aria: { label: "Give to Brethreign" }, data: { guest_gate_allow: true } do %>
+        <%# On phones Give moves into the account menu, so the bar keeps four buttons. %>
+        <%= link_to donation_path, class: "eg-give is-member-bar#{' is-active' if request.path.in?(%w[/donation /give])}", title: "Give to Brethreign", aria: { label: "Give to Brethreign" }, data: { guest_gate_allow: true } do %>
           <%= render_icon("heart", classes: "eg-give-ico") %><span class="eg-give-label">Give</span>
         <% end %>
         <button type="button"
@@ -121,6 +122,10 @@
               stay at the bottom, under a line. %>
           <div data-dropdown-target="menu" class="fc-dropdown-menu eg-menu sdm-menu hidden" role="menu">
             <div class="sdm-scroll">
+            <%= link_to donation_path, class: "fc-dropdown-item eg-menu-item eg-menu-give", data: { testid: "menu-give" } do %>
+              <%= render_icon("heart", classes: "eg-menu-ico") %>
+              <span class="eg-menu-grow">Give to Brethreign</span>
+            <% end %>
             <%= link_to connection_requests_path, class: "fc-dropdown-item eg-menu-item" do %>
               <%= render_icon("userplus", classes: "eg-menu-ico") %>
               <span class="eg-menu-grow">Connection requests</span>
