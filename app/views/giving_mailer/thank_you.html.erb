@@ -1,0 +1,11 @@
+<p><%= @first_name.present? ? "Dear #{@first_name}," : "Dear friend," %></p>
+<p>Thank you. Your gift of <strong><%= @gift.display_amount %></strong> to Brethreign has arrived.</p>
+<p>It goes into what we're building now and keeps Brethreign safe and free: servers, moderation, the apps, and fair pay for the developers, moderators and media team who have served as volunteers until now.</p>
+<table style="width:100%; border-collapse:collapse; background:#f5f1e6; border-radius:10px; margin:16px 0; font-size:14px;">
+  <tr><td style="padding:10px 14px; color:#5e6862;">Amount</td><td style="padding:10px 14px; text-align:right;"><strong><%= @gift.display_amount %></strong></td></tr>
+  <tr><td style="padding:10px 14px; color:#5e6862;">Sent by</td><td style="padding:10px 14px; text-align:right;"><%= @gift.via_label %></td></tr>
+  <tr><td style="padding:10px 14px; color:#5e6862;">Received</td><td style="padding:10px 14px; text-align:right;"><%= @gift.received_on&.strftime("%-d %B %Y") %></td></tr>
+</table>
+<p>We keep giving open: Phase <%= @progress.phase %> has now raised <strong>$<%= number_with_delimiter(@progress.raised_usd) %> of $<%= number_with_delimiter(@progress.goal_usd) %></strong>. You can follow it at <a href="<%= give_url(anchor: "give-progress") %>">brethreign.com/give</a>, and we'll send you an update on what your gift made possible.</p>
+<p style="font-style:italic; color:#333b37;">"Each of you should give what you have decided in your heart to give... for God loves a cheerful giver." 2 Corinthians 9:7</p>
+<p>With gratitude,<br>Juwon Oluwadare, founder, and the Brethreign team</p>

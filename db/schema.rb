@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_18_230000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_19_190000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -963,6 +963,28 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_230000) do
     t.index ["played_at"], name: "index_game_attempts_on_played_at"
     t.index ["user_id", "kind"], name: "index_game_attempts_on_user_id_and_kind"
     t.index ["user_id"], name: "index_game_attempts_on_user_id"
+  end
+
+  create_table "giving_gifts", force: :cascade do |t|
+    t.integer "amount_minor", null: false
+    t.string "currency", limit: 3, default: "USD", null: false
+    t.integer "usd_cents"
+    t.string "via", limit: 16, default: "other", null: false
+    t.string "status", limit: 16, default: "reported", null: false
+    t.integer "phase", default: 1, null: false
+    t.string "name", limit: 80
+    t.string "email"
+    t.text "message"
+    t.boolean "show_name", default: false, null: false
+    t.date "received_on"
+    t.datetime "confirmed_at"
+    t.bigint "user_id"
+    t.bigint "recorded_by_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["recorded_by_id"], name: "index_giving_gifts_on_recorded_by_id"
+    t.index ["status", "phase"], name: "index_giving_gifts_on_status_and_phase"
+    t.index ["user_id"], name: "index_giving_gifts_on_user_id"
   end
 
   create_table "golden_breaths", force: :cascade do |t|
@@ -2208,6 +2230,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_230000) do
   add_foreign_key "follows", "users", column: "follower_id"
   add_foreign_key "follows", "users", column: "following_id"
   add_foreign_key "game_attempts", "users"
+  add_foreign_key "giving_gifts", "users", column: "recorded_by_id", on_delete: :nullify
+  add_foreign_key "giving_gifts", "users", on_delete: :nullify
   add_foreign_key "gratitude_entries", "posts", on_delete: :nullify
   add_foreign_key "gratitude_entries", "users", on_delete: :cascade
   add_foreign_key "invitations", "users", column: "invited_user_id"

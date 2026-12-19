@@ -4,8 +4,9 @@
 # payments start once PAYSTACK_SECRET_KEY is set.
 class GivingController < ApplicationController
   skip_forgery_protection only: :webhook
-  before_action :ensure_visible, only: %i[show create]
+  before_action :ensure_visible, only: %i[show create sent]
   member_rate_limit to: 10, within: 10.minutes, only: :create, name: "give", per: :ip
+  member_rate_limit to: 5, within: 1.hour, only: :sent, name: "give-sent", per: :ip
   member_rate_limit to: 60, within: 10.minutes, only: :track, name: "give-track", per: :ip
 
   TRACKED = %w[copy copy_all tab contact].freeze
@@ -13,6 +14,24 @@ class GivingController < ApplicationController
   def show
     @donation = Donation.new(currency: params[:currency].presence_in(Donation::CURRENCIES.keys) || "NGN",
                              frequency: "one_time", email: current_user&.email, name: current_user&.display_name)
+    @gift = GivingGift.new(via: "venmo", currency: "USD", email: current_user&.email, name: current_user&.display_name)
+    @progress = GivingGift.progress
+    @ledger = GivingGift.confirmed.in_phase(@progress.phase).order(received_on: :desc, confirmed_at: :desc).limit(30)
+  end
+
+  # "I've sent it": a giver who used Venmo or a transfer tells us, so we can
+  # match it, thank them and count it once it lands (admins confirm it).
+  def sent
+    # A filled hidden field means a bot, not a giver.
+    return redirect_to(give_path(anchor: "give-sent")) if params[:website].present?
+
+    @gift = GivingGift.new(gift_params.merge(status: "reported", user: current_user, phase: GivingGift.current_phase))
+    if @gift.save
+      GivingMailer.reported(@gift).deliver_later
+      redirect_to give_path(anchor: "give-sent"), notice: "Thank you! We'll confirm your gift as soon as it lands#{' and email your receipt' if @gift.email.present?}."
+    else
+      redirect_to give_path(anchor: "give-sent"), alert: "Please check the amount: #{@gift.errors.full_messages.to_sentence}."
+    end
   end
 
   # What people copy or tap on the transfer page ("copy" "usd: Account number"),
@@ -68,6 +87,10 @@ class GivingController < ApplicationController
   def ensure_visible
     return if Donation.public? || current_user&.admin? || current_user&.super_admin?
     raise ActionController::RoutingError, "Not Found"
+  end
+
+  def gift_params
+    params.expect(giving_gift: [ :amount, :currency, :via, :name, :email, :message, :show_name ])
   end
 
   def donation_params

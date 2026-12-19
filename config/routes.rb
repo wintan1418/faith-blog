@@ -48,7 +48,8 @@ Rails.application.routes.draw do
   get "give", to: "giving#show", as: :give
   get "donation", to: "giving#show", as: :donation # the same page; the header's Give button links here
   post "give", to: "giving#create"
-  post "give/track", to: "giving#track", as: :give_track # what visitors copy or tap on the giving page
+  post "give/track", to: "giving#track", as: :give_track
+  post "give/sent", to: "giving#sent", as: :give_sent # "I've sent it" after Venmo or a transfer # what visitors copy or tap on the giving page
   post "welcome/track", to: "landing_tracks#create", as: :landing_track # what visitors tap on the welcome page
   get "give/thanks", to: "giving#thanks", as: :give_thanks
   post "give/webhook", to: "giving#webhook", as: :give_webhook
@@ -546,6 +547,7 @@ Rails.application.routes.draw do
   # Admin namespace
   namespace :admin do
     root to: "dashboard#index"
+    resources :giving_gifts, path: "giving", only: %i[index create update]
     resources :prepared_pages, path: "outreach/pages", param: :handle, only: %i[new create show] do
       member do
         post :revoke

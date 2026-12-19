@@ -1,0 +1,9 @@
+A gift was reported on the giving page.
+
+Amount: <%= @gift.display_amount %>
+Sent by: <%= @gift.via_label %>
+From: <%= @gift.name.presence || "No name given" %><%= " (#{@gift.email})" if @gift.email.present? %>
+<% if @gift.message.present? %>Note: <%= @gift.message %>
+<% end %>
+When it lands, confirm it here so it counts on the page and they get their receipt:
+<%= admin_giving_gifts_url %>

@@ -1,0 +1,12 @@
+<%= @first_name.present? ? "Dear #{@first_name}," : "Dear friend," %>
+
+Thank you. Your gift of <%= @gift.display_amount %> to Brethreign has arrived (sent by <%= @gift.via_label %>, received <%= @gift.received_on&.strftime("%-d %B %Y") %>).
+
+It goes into what we're building now and keeps Brethreign safe and free: servers, moderation, the apps, and fair pay for the developers, moderators and media team who have served as volunteers until now.
+
+We keep giving open: Phase <%= @progress.phase %> has now raised $<%= number_with_delimiter(@progress.raised_usd) %> of $<%= number_with_delimiter(@progress.goal_usd) %>. Follow it at <%= give_url(anchor: "give-progress") %>
+
+"Each of you should give what you have decided in your heart to give... for God loves a cheerful giver." 2 Corinthians 9:7
+
+With gratitude,
+Juwon Oluwadare, founder, and the Brethreign team
