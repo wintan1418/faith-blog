@@ -89,6 +89,7 @@ class WriteRouteSweepTest < ActionDispatch::IntegrationTest
     in [ "giving", _ ] then "x"
     in [ "admin/bots", "id" ] then 0
     in [ "admin/announcements", "id" ] then 0
+    in [ "admin/giving_gifts", "id" ] then (@giving_gift ||= GivingGift.create!(amount: 10, currency: "USD", via: "venmo")).id
     in [ "admin/office/messages", "conversation_id" ] then @office_conversation.id
     else sweep_param_for(controller, name)
     end

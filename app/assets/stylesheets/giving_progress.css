@@ -1,0 +1,289 @@
+/* /give: phase progress in the open, the list of confirmed gifts, and the
+   "I've sent it" form under the ways to give. */
+
+/* The bar, as a native <progress> (also used in Admin → Giving). */
+.gv-meter {
+  display: block;
+  width: 100%;
+  height: 12px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 999px;
+  background: var(--fc-line);
+  appearance: none;
+}
+
+.gv-meter::-webkit-progress-bar { border-radius: 999px; background: var(--fc-line); }
+.gv-meter::-webkit-progress-value { border-radius: 999px; background: linear-gradient(90deg, #0d6a4b, #3cdb9d); }
+.gv-meter::-moz-progress-bar { border-radius: 999px; background: linear-gradient(90deg, #0d6a4b, #3cdb9d); }
+
+/* In the dark hero: a lighter track and a gold-to-mint fill. A sliver of
+   fill always shows, so a first gift is visible on a big goal. */
+.gv-meter.is-hero {
+  width: min(420px, 100%);
+  height: 10px;
+  margin-top: 14px;
+  background: rgba(245, 241, 230, 0.16);
+}
+
+.gv-meter.is-hero::-webkit-progress-bar { background: rgba(245, 241, 230, 0.16); }
+.gv-meter.is-hero::-webkit-progress-value { min-width: 10px; background: linear-gradient(90deg, #d4af59, #3cdb9d); }
+.gv-meter.is-hero::-moz-progress-bar { background: linear-gradient(90deg, #d4af59, #3cdb9d); }
+
+.gvp-hero { width: 100%; }
+
+/* Links on the dark hero would take the site's link colour. */
+html body .gv-hero a.gvp-hero-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  color: #3cdb9d;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+/* ── Every gift, in the open ──────────────────────────────────────────── */
+.gvp-card {
+  padding: 22px;
+  border: 1px solid var(--fc-line);
+  border-radius: 22px;
+  background: var(--fc-surface);
+}
+
+.gvp-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.gvp-phase {
+  margin: 0 0 4px;
+  color: var(--fc-muted);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.gvp-total {
+  margin: 0;
+  color: var(--fc-soft);
+  font-size: 17px;
+}
+
+.gvp-total strong {
+  color: var(--fc-ink);
+  font-family: var(--fc-display);
+  font-size: 34px;
+  font-variant-numeric: tabular-nums;
+}
+
+.gvp-pct {
+  margin: 0;
+  color: var(--fc-accent);
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.gvp-meta {
+  margin: 10px 0 0;
+  color: var(--fc-muted);
+  font-size: 13.5px;
+}
+
+.gvp-list {
+  display: grid;
+  gap: 2px;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gvp-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 4px;
+  border-top: 1px solid var(--fc-line);
+}
+
+.gvp-item-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  background: var(--fc-gold-soft);
+  color: #a8741a;
+}
+
+.gvp-item-main {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  color: var(--fc-ink);
+}
+
+.gvp-item-main small,
+.gvp-item-amount small {
+  color: var(--fc-muted);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.gvp-item-amount {
+  display: grid;
+  justify-items: end;
+  color: var(--fc-ink);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.gvp-empty {
+  margin: 18px 0 0;
+  color: var(--fc-muted);
+}
+
+.gvp-foot {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin: 18px 0 0;
+  color: var(--fc-soft);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.gvp-foot svg { flex: none; margin-top: 2px; color: var(--fc-accent); }
+
+/* ── "I've sent it" ───────────────────────────────────────────────────── */
+.gvp-sent {
+  margin-top: 14px;
+  border: 1.5px solid color-mix(in srgb, var(--fc-accent) 45%, var(--fc-line));
+  border-radius: 18px;
+  background: var(--fc-surface);
+  scroll-margin-top: 80px;
+}
+
+.gvp-sent-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 0 18px;
+  color: var(--fc-accent);
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+  list-style: none;
+}
+
+.gvp-sent-toggle::-webkit-details-marker { display: none; }
+.gvp-sent[open] .gvp-sent-toggle { border-bottom: 1px solid var(--fc-line); }
+
+.gvp-sent-lede,
+.gvp-sent-done,
+.gvp-sent-error {
+  margin: 14px 18px 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.gvp-sent-lede { color: var(--fc-soft); }
+
+.gvp-sent-done {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--fc-accent) 12%, var(--fc-surface));
+  color: var(--fc-ink);
+  font-weight: 700;
+}
+
+.gvp-sent-error {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #fdecea;
+  color: #8a1c12;
+}
+
+.gvp-form {
+  display: grid;
+  gap: 12px;
+  padding: 14px 18px 18px;
+}
+
+.gvp-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+}
+
+.gvp-row:has(.is-small) { grid-template-columns: minmax(0, 1fr) 110px; }
+
+.gvp-field {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  color: var(--fc-muted);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.gvp-field :is(input, select, textarea) {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 12px;
+  border: 1px solid var(--fc-line-strong, var(--fc-line));
+  border-radius: 12px;
+  background: var(--fc-bg);
+  color: var(--fc-ink);
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.gvp-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--fc-ink);
+  font-size: 14px;
+}
+
+.gvp-check input { width: 18px; height: 18px; accent-color: var(--fc-accent); }
+
+.gvp-trap {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+/* A <button>, not the page's <a> buttons, so it brings its own look. */
+html body button.gvp-submit {
+  justify-content: center;
+  width: 100%;
+  min-height: 50px;
+  border: 0;
+  border-radius: 14px;
+  background: #0d6a4b;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+html body button.gvp-submit:hover { background: #0b5a40; }
+
+@media (max-width: 520px) {
+  .gvp-row { grid-template-columns: minmax(0, 1fr); }
+  .gvp-row:has(.is-small) { grid-template-columns: minmax(0, 1fr) 96px; }
+  .gvp-card { padding: 18px 16px; }
+  .gvp-total strong { font-size: 28px; }
+}

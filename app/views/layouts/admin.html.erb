@@ -87,7 +87,8 @@
       ["Ambassadors", admin_ambassador_applications_path, "users", request.path.include?("/admin/ambassadors")],
       ["App waitlist", admin_app_waitlist_entries_path, "bell", request.path.include?("/admin/app-waitlist")],
       ["Push test", admin_push_test_path, "bell", request.path.include?("/admin/push-test")],
-      ["Giving page (preview)", give_path, "handheart", false]
+      ["Giving", admin_giving_gifts_path, "handheart", request.path.start_with?("/admin/giving")],
+      ["Giving page", give_path, "handheart", false]
     ] %>
 
     <div class="fc-app fc-admin min-h-full">

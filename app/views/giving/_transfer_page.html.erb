@@ -18,10 +18,20 @@
     <% if numbers.any? %>
       <p class="gv-proof" data-testid="give-proof"><span aria-hidden="true"></span><%= number_with_delimiter(numbers.members) %> members<% if numbers.countries > 1 %> in <%= numbers.countries %> countries<% end %> · <%= Date.current.strftime("%-d %B %Y") %></p>
     <% end %>
-    <div class="gv-goal">
-      <span class="gv-goal-amount">$<%= number_with_delimiter(nxt["total"]) %></span>
-      <span class="gv-goal-label">for our next features: <%= nxt["features"].map(&:first).to_sentence %></span>
-    </div>
+    <% if @progress&.any? %>
+      <%# Phase progress, in the open: confirmed gifts only (Admin → Giving). %>
+      <div class="gv-goal gvp-hero" data-testid="give-progress-hero">
+        <span class="gv-goal-amount">$<%= number_with_delimiter(@progress.raised_usd) %></span>
+        <span class="gv-goal-label">raised of $<%= number_with_delimiter(@progress.goal_usd) %> · Phase <%= @progress.phase %>: <%= nxt["features"].map(&:first).to_sentence %></span>
+        <progress class="gv-meter is-hero" value="<%= @progress.raised_usd %>" max="<%= @progress.goal_usd %>"><%= @progress.percent.round %>%</progress>
+        <a href="#give-progress" class="gvp-hero-link">See every gift <%= render_icon("arrowright", classes: "h-4 w-4") %></a>
+      </div>
+    <% else %>
+      <div class="gv-goal">
+        <span class="gv-goal-amount">$<%= number_with_delimiter(nxt["total"]) %></span>
+        <span class="gv-goal-label">for our next features: <%= nxt["features"].map(&:first).to_sentence %></span>
+      </div>
+    <% end %>
     <div class="gv-hero-actions">
       <a href="#give-transfer" class="gv-btn gv-btn-light"><%= render_icon("heart", classes: "h-5 w-5") %> Give now</a>
       <a href="#give-projects" class="gv-btn gv-btn-ghost">See what you're funding</a>
@@ -87,7 +97,7 @@
   <ol class="gv-steps">
     <li><span>1</span>Choose Venmo or your currency</li>
     <li><span>2</span>Send with the reference <strong>Brethreign</strong></li>
-    <li><span>3</span>Message us for your receipt</li>
+    <li><span>3</span>Tap <strong>I've sent it</strong> below so we can thank you</li>
   </ol>
 
   <div class="gv-tabs" role="tablist" aria-label="Currency">
@@ -131,10 +141,70 @@
     </div>
   <% end %>
 
+  <%# "I've sent it": the giver tells us, an admin confirms it when it lands. %>
+  <% if @gift %>
+    <details class="gvp-sent" id="give-sent" data-testid="give-sent" <%= "open" if flash[:notice] || flash[:alert] %>>
+      <summary class="gvp-sent-toggle"><%= render_icon("checkcircle", classes: "h-5 w-5") %> I've sent it</summary>
+      <% if flash[:notice] %><p class="gvp-sent-done" role="status"><%= flash[:notice] %></p><% end %>
+      <% if flash[:alert] %><p class="gvp-sent-error" role="alert"><%= flash[:alert] %></p><% end %>
+      <p class="gvp-sent-lede">Tell us what you sent, so we can match it, thank you and add it to the progress above once it arrives. Your name stays private unless you choose to show it.</p>
+      <%= form_with model: @gift, url: give_sent_path, method: :post, class: "gvp-form", data: { turbo: false } do |f| %>
+        <div class="gvp-row">
+          <label class="gvp-field"><span>Amount</span><%= f.number_field :amount, step: "any", min: 0, required: true, inputmode: "decimal", value: nil %></label>
+          <label class="gvp-field is-small"><span>Currency</span><%= f.select :currency, GivingGift::CURRENCIES.keys, {}, data: { give_accounts_target: "currency" } %></label>
+        </div>
+        <label class="gvp-field"><span>Sent by</span><%= f.select :via, GivingGift::METHODS.except("card").map { |k, (name, _)| [ name, k ] }, {}, data: { give_accounts_target: "via" } %></label>
+        <div class="gvp-row">
+          <label class="gvp-field"><span>Your name</span><%= f.text_field :name, autocomplete: "name", placeholder: "Optional", maxlength: 80 %></label>
+          <label class="gvp-field"><span>Email for your receipt</span><%= f.email_field :email, autocomplete: "email", placeholder: "Optional" %></label>
+        </div>
+        <label class="gvp-field"><span>A note to the team</span><%= f.text_area :message, rows: 2, maxlength: 500, placeholder: "Optional" %></label>
+        <label class="gvp-check"><%= f.check_box :show_name %><span>Show my first name on the list of gifts</span></label>
+        <%# Left empty by people; bots fill it. %>
+        <label class="gvp-trap" aria-hidden="true">Website<%= text_field_tag :website, nil, tabindex: -1, autocomplete: "off" %></label>
+        <button type="submit" class="gv-btn gvp-submit"><%= render_icon("heart", classes: "h-5 w-5") %> Let us know</button>
+      <% end %>
+    </details>
+  <% end %>
+
   <% unless t["registered"] %>
     <p class="gv-note"><%= render_icon("shieldcheck", classes: "h-5 w-5") %><span>The bank accounts are the founder's own, used until Brethreign's registered business account is ready. Every gift is recorded, thanked and receipted, and goes to the work above.</span></p>
   <% end %>
 </section>
+
+<% if @progress %>
+  <%# Every confirmed gift of this phase, in the open: amount, how, when, and a
+      first name only when the giver chose to show it. %>
+  <section id="give-progress" class="gv-section gvp" aria-labelledby="gvp-title" data-testid="give-progress">
+    <h2 id="gvp-title" class="gv-h2">Every gift, in the open</h2>
+    <div class="gvp-card">
+      <div class="gvp-head">
+        <div>
+          <p class="gvp-phase">Phase <%= @progress.phase %> · <%= nxt["features"].map(&:first).to_sentence %></p>
+          <p class="gvp-total"><strong>$<%= number_with_delimiter(@progress.raised_usd) %></strong> of $<%= number_with_delimiter(@progress.goal_usd) %></p>
+        </div>
+        <p class="gvp-pct"><%= @progress.percent < 1 && @progress.any? ? @progress.percent.round(1) : @progress.percent.round %>%</p>
+      </div>
+      <progress class="gv-meter" value="<%= @progress.raised_usd %>" max="<%= @progress.goal_usd %>"><%= @progress.percent.round %>%</progress>
+      <p class="gvp-meta"><%= pluralize(@progress.gifts, "gift") %><% if @progress.updated_at %> · updated <%= @progress.updated_at.to_date.strftime("%-d %B %Y") %><% end %> · $<%= number_with_delimiter([ @progress.goal_usd - @progress.raised_usd, 0 ].max) %> to go</p>
+
+      <% if @ledger.any? %>
+        <ul class="gvp-list">
+          <% @ledger.each do |gift| %>
+            <li class="gvp-item" data-testid="give-ledger-row">
+              <span class="gvp-item-icon" aria-hidden="true"><%= render_icon("heart", classes: "h-4 w-4") %></span>
+              <span class="gvp-item-main"><strong><%= gift.public_name %></strong><small><%= gift.via_label %> · <%= gift.received_on&.strftime("%-d %b %Y") %></small></span>
+              <span class="gvp-item-amount"><%= gift.display_amount %><% unless gift.currency == "USD" %><small>about <%= gift.display_usd %></small><% end %></span>
+            </li>
+          <% end %>
+        </ul>
+      <% else %>
+        <p class="gvp-empty">The first gift of this phase will show here.</p>
+      <% end %>
+      <p class="gvp-foot"><%= render_icon("shieldcheck", classes: "h-4 w-4") %> Only gifts that have arrived are counted. Gifts in other currencies count at their US-dollar value on the day they land. We'll post what each phase built here when it's done.</p>
+    </div>
+  </section>
+<% end %>
 
 <div class="gv-section gv-two">
   <section class="gv-card" aria-labelledby="gv-contact-title">

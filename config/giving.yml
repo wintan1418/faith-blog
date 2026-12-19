@@ -54,6 +54,7 @@ shared:
         - [ "Bank", "Union Bank" ]
   # The urgent next features: one total, not split per feature (US dollars).
   next:
+    phase: 1
     total: 30000
     features:
       - [ "Audio Bible", "Every chapter read aloud in a natural voice." ]
