@@ -27,6 +27,25 @@ class ReelsByPersonTest < ActionDispatch::IntegrationTest
     assert_select "[data-testid=reel-author][href=?]", reels_path(by: "rl_ada")
   end
 
+  test "a person's reels get a bar each and next/previous taps, like Stories" do
+    sign_in @member
+    get reels_path(by: "rl_ada")
+    first, second = css_select("[data-testid=reel]")
+    assert_equal 2, first.css(".rl-segs span").size
+    assert first.at_css("[data-testid=reel-next]")
+    assert_nil first.at_css("[data-testid=reel-prev]")
+    assert second.at_css("[data-testid=reel-prev]")
+    assert_nil second.at_css("[data-testid=reel-next]")
+    assert_equal 1, second.css(".rl-segs .is-done").size
+  end
+
+  test "someone with one reel gets no bars or taps" do
+    sign_in @member
+    get reels_path(by: "rl_kofi")
+    assert_select "[data-testid=reel-segments]", count: 0
+    assert_select "[data-testid=reel-next]", count: 0
+  end
+
   test "?by shows one person's reels only, with their name on top" do
     sign_in @member
     get reels_path(by: "RL_Kofi")

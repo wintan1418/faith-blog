@@ -179,6 +179,57 @@
   transform-origin: left;
 }
 
+/* Several reels by one person: a bar per reel, and tap the sides to move */
+.rl-segs {
+  position: absolute;
+  top: calc(env(safe-area-inset-top, 0px) + 3.6rem);
+  left: 0.75rem;
+  right: 0.75rem;
+  z-index: 2;
+  display: flex;
+  gap: 4px;
+  pointer-events: none;
+}
+.rl-segs span {
+  flex: 1;
+  height: 3px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.3);
+}
+.rl-segs span.is-done { background: var(--rl-ink); }
+.rl-segs i {
+  display: block;
+  height: 100%;
+  background: var(--rl-ink);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.rl-tap {
+  position: absolute;
+  top: 14%;
+  bottom: 34%;
+  z-index: 1;
+  width: 26%;
+  display: flex;
+  align-items: center;
+  padding: 0 0.5rem;
+  border: 0;
+  background: none;
+  color: var(--rl-ink);
+  cursor: pointer;
+}
+.rl-tap-prev { left: 0; justify-content: flex-start; }
+.rl-tap-next { right: 0; justify-content: flex-end; }
+.rl-tap svg {
+  padding: 0.35rem;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.35);
+  box-sizing: content-box;
+  opacity: 0.75;
+}
+.rl-tap:hover svg { opacity: 1; }
+
 /* "Tap for sound" hint, until the first tap */
 .rl-sound {
   position: absolute;
