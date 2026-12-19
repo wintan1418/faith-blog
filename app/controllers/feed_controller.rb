@@ -511,10 +511,14 @@ class FeedController < ApplicationController
   # The day's #31DaysOfGrateful in one card: how many gave thanks today, the
   # latest three, and whether the viewer still has today's to write. Their
   # breaths are left out of the feed itself. Never lets the feed fail.
-  # A row of reel covers near the top of the feed, right under the day's verse; tapping one opens
-  # /reels at that reel. Only published reels, newest first.
+  # A row of reel covers near the top of the feed, right under the day's verse:
+  # one cover per person (their newest reel), so one busy poster can't fill it.
+  # Tapping a cover plays that person's reels, then everyone else's.
   def load_reels_shelf
-    @reels_shelf = Reel.published.includes(poster_attachment: :blob).order(created_at: :desc).limit(8).to_a
+    latest = Reel.published.includes(poster_attachment: :blob, user: { profile: { avatar_attachment: :blob } })
+                 .order(created_at: :desc).limit(80).to_a.uniq(&:user_id).first(10)
+    counts = Reel.published.where(user_id: latest.map(&:user_id)).group(:user_id).count
+    @reels_shelf = latest.map { |reel| [ reel, counts[reel.user_id].to_i ] }
   rescue StandardError => e
     Rails.logger.warn("[feed] reels shelf failed: #{e.class}: #{e.message}")
     @reels_shelf = []

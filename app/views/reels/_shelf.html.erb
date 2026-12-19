@@ -1,4 +1,6 @@
-<%# The feed's row of reel covers. Each opens the full-screen player at that reel. locals: reels %>
+<%# The feed's row of reel covers: one per person, their newest, with their picture and
+    "+2" when they have more. Each plays that person's reels, then everyone else's.
+    locals: reels ([reel, that person's reel count] pairs) %>
 <section class="rl-shelf" aria-labelledby="rl-shelf-title" data-testid="reels-shelf">
   <header class="rl-shelf-head">
     <h2 id="rl-shelf-title" class="rl-shelf-title">
@@ -7,13 +9,18 @@
     <%= link_to "Watch all", reels_path, class: "rl-shelf-all" %>
   </header>
   <div class="rl-shelf-row">
-    <% reels.each do |reel| %>
-      <%= link_to reel_path(reel), class: "rl-shelf-card", aria: { label: reel.caption.presence || "Watch reel" } do %>
+    <% reels.each do |reel, count| %>
+      <% author = reel.user %>
+      <%= link_to reels_path(from: author.username), class: "rl-shelf-card", data: { testid: "reel-shelf-card" },
+            aria: { label: "#{author.display_name}'s reels#{" (#{count})" if count > 1}" } do %>
         <% if reel.poster.attached? %>
           <%= image_tag resized_image_src(reel.poster, width: 240, crop: "limit"), alt: "", loading: "lazy", decoding: "async", class: "rl-shelf-img" %>
         <% end %>
+        <span class="rl-shelf-av"><%= render "statuses/avatar", user: author, size: 28 %></span>
         <span class="rl-shelf-time"><%= reel.seconds / 60 %>:<%= format("%02d", reel.seconds % 60) %></span>
+        <span class="rl-shelf-name"><%= author.display_name %></span>
         <span class="rl-shelf-views" data-testid="reel-shelf-views"><%= render_icon("play", classes: "h-3 w-3") %> <%= reel_count(reel.views_count) %></span>
+        <% if count > 1 %><span class="rl-shelf-more" data-testid="reel-shelf-more">+<%= count - 1 %></span><% end %>
       <% end %>
     <% end %>
   </div>
