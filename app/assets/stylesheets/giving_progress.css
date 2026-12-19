@@ -287,3 +287,7 @@ html body button.gvp-submit:hover { background: #0b5a40; }
   .gvp-card { padding: 18px 16px; }
   .gvp-total strong { font-size: 28px; }
 }
+
+/* Cash App's own green on its "Open Cash App" button, as Venmo has its blue
+   (evergreen_pages.css). The light theme recolours links, hence the html prefix. */
+html .gv-account a.gv-link-btn.is-cashapp { background: #00d64f; color: #fff; }

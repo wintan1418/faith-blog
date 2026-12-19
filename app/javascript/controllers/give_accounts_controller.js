@@ -5,7 +5,7 @@ export default class extends Controller {
   static targets = ["tab", "panel", "via", "currency"]
 
   // Which currency each tab sends in, to pre-fill "I've sent it".
-  static CURRENCY = { venmo: "USD", usd: "USD", eur: "EUR", gbp: "GBP", ngn: "NGN" }
+  static CURRENCY = { venmo: "USD", cashapp: "USD", usd: "USD", eur: "EUR", gbp: "GBP", ngn: "NGN" }
 
   select(event) {
     const id = event.currentTarget.dataset.account
