@@ -62,6 +62,9 @@
 }
 .alr-av-img.is-system { background: var(--fc-accent); color: var(--fc-on-accent); }
 .alr-av-ico { width: 16px; height: 16px; }
+/* A grouped alert shows two faces, the second tucked behind the first. */
+.alr-row.is-bundle .alr-av-img:not(.is-second) { position: absolute; left: -2px; bottom: 0; z-index: 1; width: 30px; height: 30px; font-size: 12px; box-shadow: 0 0 0 2px var(--fc-surface, #fff); }
+.alr-row.is-bundle .alr-av-img.is-second { position: absolute; right: -6px; top: -4px; width: 26px; height: 26px; font-size: 11px; box-shadow: 0 0 0 2px var(--fc-surface, #fff); }
 .alr-kind {
   position: absolute; right: -4px; bottom: -4px;
   display: grid; place-items: center;
