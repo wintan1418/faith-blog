@@ -404,6 +404,42 @@ html body .csl-side .csl-back {
   margin: auto 16px 12px;
 }
 
+/* Openers in a quiet channel: tap one to start a message with it. */
+.csl-starters {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 4px 16px 16px;
+}
+
+.csl-starters-label {
+  flex-basis: 100%;
+  margin: 0 0 2px;
+  text-align: center;
+  color: var(--fc-muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.csl-starter {
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1.5px solid color-mix(in srgb, var(--fc-accent) 45%, transparent);
+  border-radius: 999px;
+  background: var(--fc-surface);
+  color: var(--fc-ink);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.15s;
+}
+
+.csl-starter:hover { background: color-mix(in srgb, var(--fc-accent) 10%, var(--fc-surface)); }
+.csl-starter:active { transform: scale(0.97); }
+
 .csl-day {
   display: flex;
   align-items: center;

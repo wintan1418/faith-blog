@@ -20,7 +20,23 @@
               <strong><%= community.name %></strong>
               <span><% if community.parent %>In <%= community.parent.name %> · <% end %><%= pluralize(community.members_count, "member") %><% if community.attributes["last_breath_at"].present? %> · active <%= time_ago_in_words(Time.zone.parse(community.attributes["last_breath_at"].to_s)) %> ago<% end %></span>
             </span>
+            <% latest = @latest[community.id] %>
+            <span class="cxi-latest" data-testid="community-card-latest">
+              <% if latest %>
+                <strong><%= latest.user == current_user ? "You" : (latest.user.display_name.presence || latest.user.username) %>:</strong>
+                <%= latest.body.to_s.squish.truncate(80).presence || (latest.images.attached? ? "Shared a photo" : "Shared a file") %>
+              <% else %>
+                No messages yet. Be the first to say hello.
+              <% end %>
+            </span>
             <span class="cxi-foot">
+              <% faces = @faces[community.id] || [] %>
+              <% if faces.any? %>
+                <span class="cxi-faces" aria-label="<%= pluralize(community.members_count, "member") %>">
+                  <% faces.each do |person| %><%= render "communities/avatar", user: person, css: "cxi-face" %><% end %>
+                  <% if community.members_count > faces.size %><span class="cxi-face cxi-face-more">+<%= community.members_count - faces.size %></span><% end %>
+                </span>
+              <% end %>
               <span class="cm-badge"><%= community.group? ? "Group" : community.kind_label %></span>
               <% if @unread[community.id].to_i.positive? %><span class="cch-count" data-testid="community-unread"><%= @unread[community.id] %> new</span><% end %>
             </span>

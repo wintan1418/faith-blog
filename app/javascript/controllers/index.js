@@ -163,6 +163,15 @@ application.register("feed-tabs", FeedTabsController)
 import EdgeFadeController from "./edge_fade_controller"
 application.register("edge-fade", EdgeFadeController)
 
+import StarterPromptsController from "./starter_prompts_controller"
+application.register("starter-prompts", StarterPromptsController)
+
+import DockRevealController from "./dock_reveal_controller"
+application.register("dock-reveal", DockRevealController)
+
+import SwipeRowController from "./swipe_row_controller"
+application.register("swipe-row", SwipeRowController)
+
 import FeedbackController from "./feedback_controller"
 application.register("feedback", FeedbackController)
 

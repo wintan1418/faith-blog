@@ -147,7 +147,7 @@
           <%= render "posts/reactions_bar", post: @post %>
         </article>
 
-        <section id="comments" class="post-conversation">
+        <section id="comments" class="post-conversation" data-controller="dock-reveal">
           <header class="post-conversation-head">
             <div>
               <h2>The Conversation</h2>
@@ -157,7 +157,7 @@
 
           <% if @post.allow_comments? %>
             <% if user_signed_in? %>
-              <div class="post-conversation-composer" data-controller="composer">
+              <div class="post-conversation-composer" data-controller="composer" data-dock-reveal-target="dock">
                 <%= render "comments/form", post: @post, comment: @new_comment %>
               </div>
             <% else %>

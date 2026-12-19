@@ -114,6 +114,9 @@ class Message < ApplicationRecord
   scope :visible, -> { where(deleted_at: nil) }
   scope :oldest_first, -> { order(created_at: :asc) }
 
+  # A new message brings an archived chat back for everyone in it, so nobody
+  # misses a reply because they archived the chat once.
+  after_create :bring_back_archived_chat
   after_create_commit :touch_conversation
   after_create_commit :broadcast_to_participants
   after_create_commit :broadcast_inbox_rows
@@ -285,6 +288,10 @@ class Message < ApplicationRecord
     return if images.count <= MAX_IMAGES
 
     errors.add(:images, "cannot exceed #{MAX_IMAGES} images per message")
+  end
+
+  def bring_back_archived_chat
+    ConversationParticipant.where(conversation_id: conversation_id).where.not(archived_at: nil).update_all(archived_at: nil)
   end
 
   # Move this chat to the top of each participant's open inbox list, with the

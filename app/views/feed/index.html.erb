@@ -226,7 +226,7 @@
       </div>
 
       <%# Reels (preview): a row of covers right under the day's verse. %>
-      <%= render "reels/shelf", reels: @reels_shelf if @reels_shelf.present? %>
+      <%= render "reels/shelf", reels: @reels_shelf, unseen: @reels_unseen if @reels_shelf.present? %>
 
       <%# One notice at a time above the posts, most pressing first, so they
           don't pile up: a page waiting to be claimed, launch day, the tour,

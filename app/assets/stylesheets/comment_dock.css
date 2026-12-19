@@ -28,6 +28,16 @@
     box-shadow: 0 -8px 24px rgba(7, 18, 13, 0.08);
   }
 
+  /* While the reader is still in the post, the bar waits below the screen
+     (dock_reveal_controller.js); it slides up at the conversation. */
+  .post-conversation-composer {
+    transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .post-conversation-composer.is-away:not(:has(.composer-expanded:not(.hidden))):not(:focus-within) {
+    transform: translateY(calc(100% + var(--cd-nav, 64px)));
+  }
+
   /* The desktop focus ring would draw a box round the whole bar. */
   .post-conversation-composer:focus-within {
     box-shadow: 0 -8px 24px rgba(7, 18, 13, 0.08);

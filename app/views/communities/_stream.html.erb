@@ -99,6 +99,16 @@
     <p class="cm-empty csl-empty" data-community-live-target="empty" <%= "hidden" if @breaths.any? %>>
       <% if @query %>Nothing matches “<%= @query %>”.<% elsif @saved_only %>Nothing saved yet. Tap the bookmark on a message to keep it here.<% else %>This is the start of #<%= @channel ? @channel.name.downcase : "general" %>. Say something.<% end %>
     </p>
+    <%# A quiet channel: a few openers to tap. Each fills the message box, ready to finish and send. %>
+    <% if @breaths.none? && !filtered && (@channel.nil? || @channel.can_post?(community_membership)) %>
+      <% starters = @community.workspace? ? [ "A win from this week:", "Something I'm working on:", "A question for the team:" ] : [ "A win from this week:", "Something I'd love prayer for:", "A question for everyone:" ] %>
+      <div class="csl-starters" data-controller="starter-prompts" data-community-live-target="empty" data-testid="channel-starters">
+        <p class="csl-starters-label">Get it going</p>
+        <% starters.each do |line| %>
+          <button type="button" class="csl-starter" data-action="starter-prompts#use" data-starter-prompts-text-param="<%= line %> "><%= line.delete_suffix(":") %></button>
+        <% end %>
+      </div>
+    <% end %>
     <div class="cm-posts csl-list" id="cw-posts" data-community-live-target="list">
       <%= render "communities/messages", breaths: @breaths, more: @more %>
     </div>

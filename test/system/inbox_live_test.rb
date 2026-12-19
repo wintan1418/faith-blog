@@ -108,7 +108,7 @@ class InboxLiveTest < ApplicationSystemTestCase
     # Keep saying "typing" until the page's subscription is live.
     seen = 20.times.any? do
       ConversationTypingChannel.broadcast_to(@chat, user_id: @friend.id, username: @friend.display_name, typing: true)
-      has_selector?("#{row}.is-typing .msg-row-typing", text: "typing…", wait: 0.4)
+      has_selector?("#{row} .msg-row.is-typing .msg-row-typing", text: "typing…", wait: 0.4)
     end
     assert seen, "the row shows typing…"
     assert_no_selector "#{row} .msg-row-preview", text: "Hello brother"

@@ -40,7 +40,7 @@ export default class extends Controller {
     window.addEventListener("community:sent", this.sent)
     // Anything added to the list while you are at the bottom keeps you there.
     this.watcher = new MutationObserver(() => {
-      if (this.hasEmptyTarget) this.emptyTarget.hidden = !!this.listTarget.querySelector(".cm-post")
+      this.emptyTargets.forEach(el => { el.hidden = !!this.listTarget.querySelector(".cm-post") })
       if (this.atBottom) this.toBottom()
     })
     this.watcher.observe(this.listTarget, { childList: true })

@@ -9,12 +9,16 @@
 <% unread_count = local_assigns.key?(:unread) ? local_assigns[:unread].to_i : conversation.unread_count_for(viewer) %>
 <% preview_icon = conversation_preview_icon(latest_message) %>
 
-<%# inbox-typing: a green "typing…" replaces the preview while they write. %>
-<%= link_to conversation_path(conversation), id: dom_id(conversation, :inbox_row),
+<%# inbox-typing: a green "typing…" replaces the preview while they write.
+    swipe-row: on a phone, swipe the row left for Read and Archive. The wrapper
+    carries the row's id, so live updates replace the whole thing. %>
+<div id="<%= dom_id(conversation, :inbox_row) %>" class="msg-swipe" data-turbo-prefetch="false"
+     data-controller="swipe-row" data-swipe-row-read-url-value="<%= mark_read_conversation_path(conversation, format: :json) %>">
+<%= link_to conversation_path(conversation),
       class: "msg-row#{' is-active' if active}#{' is-unread' if unread_count.positive?}",
       style: chat_colour_style(other_user),
       aria: { current: (active ? "page" : nil) },
-      data: { turbo_prefetch: false, controller: "inbox-typing", inbox_typing_conversation_id_value: conversation.id, inbox_typing_user_id_value: viewer.id } do %>
+      data: { turbo_prefetch: false, swipe_row_target: "row", controller: "inbox-typing", inbox_typing_conversation_id_value: conversation.id, inbox_typing_user_id_value: viewer.id } do %>
   <% if other_user %>
     <%= render "conversations/avatar", user: other_user, size: "h-12 w-12", online: other_user.visible_online? %>
   <% else %>
@@ -38,3 +42,14 @@
     </span>
   </span>
 <% end %>
+<div class="msg-swipe-acts" data-swipe-row-target="acts">
+  <% if unread_count.positive? %>
+    <button type="button" class="msg-swipe-act is-read" data-action="swipe-row#markRead" data-testid="swipe-read">
+      <%= render_icon("check", classes: "h-5 w-5") %><span>Read</span>
+    </button>
+  <% end %>
+  <%= button_to archive_conversation_path(conversation), class: "msg-swipe-act is-archive", form_class: "msg-swipe-form", data: { testid: "swipe-archive" } do %>
+    <%= render_icon("archive", classes: "h-5 w-5") %><span>Archive</span>
+  <% end %>
+</div>
+</div>

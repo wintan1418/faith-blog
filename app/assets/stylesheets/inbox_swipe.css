@@ -1,0 +1,53 @@
+/* Inbox rows on phones: swipe left for Read and Archive (swipe_row_controller.js).
+   The actions sit under the right end of the row and show only while the row
+   is pulled aside, so nothing changes for computers. */
+.msg-swipe {
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+}
+
+.msg-swipe > .msg-row {
+  position: relative;
+  z-index: 1;
+  transform: translateX(var(--swipe-x, 0px));
+  transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+  touch-action: pan-y;
+}
+
+.msg-swipe.is-dragging > .msg-row { transition: none; }
+
+.msg-swipe.is-open > .msg-row { transform: translateX(calc(-1 * var(--swipe-open, 160px))); }
+
+.msg-swipe-acts {
+  position: absolute;
+  inset: 0 0 0 auto;
+  display: flex;
+  visibility: hidden;
+}
+
+.msg-swipe.is-dragging .msg-swipe-acts,
+.msg-swipe.is-open .msg-swipe-acts { visibility: visible; }
+
+.msg-swipe-form { display: flex; margin: 0; }
+
+/* Buttons inside the inbox pick up the site's button colours with
+   !important; these are the swipe colours, so they answer in kind. */
+html body .msg-swipe-act {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  width: 80px;
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+  color: #fff !important;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+html body .msg-swipe-act.is-read { background: #1f8a5f !important; }
+html body .msg-swipe-act.is-archive { background: #5b6b63 !important; }
