@@ -3,6 +3,8 @@
    is pulled aside, so nothing changes for computers. */
 .msg-swipe {
   position: relative;
+  flex: none; /* the list is a fixed-height flex column: with many chats, a
+                 row that clips its overflow would otherwise shrink to 0px */
   overflow: hidden;
   border-radius: 16px;
 }
