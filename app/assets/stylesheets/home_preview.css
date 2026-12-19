@@ -107,34 +107,40 @@
 .hp a.hp-pill {
   display: inline-flex;
   align-items: center;
-  padding: 10px 18px;
+  min-height: 40px;
+  padding: 0 18px;
   border-radius: 999px;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  letter-spacing: 0;
   text-decoration: none;
-  transition: background 0.35s ease, color 0.35s ease, border-color 0.35s ease;
+  transition: background 0.35s ease, color 0.35s ease, border-color 0.35s ease, transform 0.2s ease;
 }
+.hp a.hp-pill:active { transform: scale(0.97); }
+/* Sign in: an outline in the brand mint, clear on the dark green. */
 .hp a.hp-pill-quiet {
-  border: 1px solid rgba(245, 241, 230, 0.28);
-  background: rgba(245, 241, 230, 0.1);
+  border: 1.5px solid rgba(60, 219, 157, 0.55);
+  background: transparent;
   color: var(--hp-cream);
-  backdrop-filter: blur(10px);
 }
+.hp a.hp-pill-quiet:hover { background: rgba(60, 219, 157, 0.12); }
+/* Join free: the brand mint, the same as the big Join button below. */
 .hp a.hp-pill-solid {
-  border: 1px solid transparent;
-  background: var(--hp-cream);
+  border: 1.5px solid transparent;
+  background: var(--hp-mint);
   color: var(--hp-ink);
+  box-shadow: 0 6px 18px rgba(60, 219, 157, 0.28);
 }
+.hp a.hp-pill-solid:hover { background: #5be4ad; }
 .hp[data-tone="light"] a.hp-pill-quiet {
-  border-color: rgba(11, 42, 32, 0.18);
-  background: rgba(11, 42, 32, 0.06);
+  border-color: rgba(11, 42, 32, 0.25);
+  background: transparent;
   color: var(--hp-ink);
 }
 .hp[data-tone="light"] a.hp-pill-solid {
   background: var(--hp-night);
   color: var(--hp-cream);
+  box-shadow: none;
 }
 
 /* ── Words ──────────────────────────────────────────────────────────── */
@@ -605,10 +611,8 @@
   align-items: center;
   gap: 6px;
   padding: 0 6px;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   color: #d9b45f;
   text-decoration: none;
 }
@@ -665,13 +669,29 @@
     min-height: 0;
     padding: 96px 0 84px;
   }
-  .hp a.hp-pill { padding: 9px 14px; font-size: 12px; letter-spacing: 0.08em; }
+  .hp a.hp-pill { min-height: 38px; padding: 0 15px; font-size: 14px; }
+  /* On phones the bar gets a frosted backing, so it stays clean over the page. */
+  .hp-top {
+    padding-top: calc(12px + env(safe-area-inset-top, 0px));
+    padding-bottom: 12px;
+    background: rgba(11, 42, 32, 0.78);
+    -webkit-backdrop-filter: blur(14px) saturate(1.4);
+    backdrop-filter: blur(14px) saturate(1.4);
+    border-bottom: 1px solid rgba(245, 241, 230, 0.08);
+    transition: background 0.35s ease, border-color 0.35s ease;
+  }
+  .hp[data-tone="light"] .hp-top {
+    background: rgba(251, 248, 240, 0.85);
+    border-bottom-color: rgba(11, 42, 32, 0.08);
+  }
   .hp-cta-hero > * { flex: 1 1 100%; }
   .hp-cta-hero a.hp-btn,
   .hp-google form,
   .hp-google .google-auth-button { justify-content: center; width: 100%; }
   .hp-app { margin-top: 18px; }
-  .hp-app-stores { display: block; }
+  .hp-app-stores { display: block; width: 100%; }
+  .hp .hp-badges-hero { justify-content: flex-start; flex-wrap: nowrap; gap: 10px; }
+  .hp-badges-hero .sb-badge img { height: 44px; }
   .hp-qr { display: none; }
   .hp-logo { height: 26px; }
   .hp-thread path { stroke-opacity: 0.34; }
