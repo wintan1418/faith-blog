@@ -43,8 +43,10 @@ class GivingTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_no_match "only admins can see", response.body
     assert_select "button.give-submit", count: 0 # no Paystack key: no card form
-    assert_select ".gv-tab", count: 5
-    assert_equal %w[venmo usd eur gbp ngn], css_select(".gv-tab").map { |tab| tab["data-account"] }
+    assert_select ".gv-tab", count: 6
+    assert_equal %w[venmo cashapp usd eur gbp ngn], css_select(".gv-tab").map { |tab| tab["data-account"] }
+    assert_select ".gv-account h3", text: /Cash App \(United States\)/
+    assert_select "a.gv-link-btn.is-cashapp[href=?]", "https://cash.app/$EmmanuelBoateng33"
     assert_select ".gv-account h3", text: /Nigeria \(Naira\)/
     assert_select ".gv-account h3", text: /United States \(US dollars\)/
     assert_select ".gv-account h3", text: /United Kingdom \(British pounds\)/
@@ -54,7 +56,7 @@ class GivingTest < ActionDispatch::IntegrationTest
     %w[0241384038 214576492569 101019644 04-13-07 GB82CLJU04130735348916 CLJUGB21XXX].each do |value|
       assert_select ".gv-field[data-copy-text-text-value=?] .gv-value", value, text: value
     end
-    assert_select ".gv-copy-all", count: 5
+    assert_select ".gv-copy-all", count: 6
     assert_match "bank accounts are the founder's own", response.body
     assert_select ".gv-goal-amount", text: "$30,000"
     assert_select ".gv-goal-label", text: /Audio Bible, Reels, and Multilingual/
