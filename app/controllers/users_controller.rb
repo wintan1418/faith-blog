@@ -23,7 +23,7 @@ class UsersController < ApplicationController
     @suggestions = BrethrenSuggestions.for(current_user, limit: 48)
   end
 
-  PROFILE_TABS = %w[breaths professional portfolio about].freeze
+  PROFILE_TABS = %w[breaths reels professional portfolio about].freeze
 
   def show
     @profile_private = !profile_visible_to_viewer?(@user)
@@ -32,6 +32,7 @@ class UsersController < ApplicationController
     @profile_private ||= @blocked
     @tab = PROFILE_TABS.include?(params[:tab]) ? params[:tab] : "breaths"
     @strength = ProfessionalStrength.new(@user) if @tab == "professional" && @user == current_user
+    @reels = @user.reels.published.includes(poster_attachment: :blob).order(created_at: :desc).limit(60) if @tab == "reels"
 
     if @profile_private || @tab != "breaths"
       @items = []

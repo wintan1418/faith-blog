@@ -1,5 +1,5 @@
 <% first = @reels.first %>
-<% content_for(:title) { first && @reel ? "#{first.user.display_name} on Brethreign Reels" : "Reels - Brethreign" } %>
+<% content_for(:title) { (@reel || @by) && first ? "#{(@by || first.user).display_name} on Brethreign Reels" : "Reels - Brethreign" } %>
 <% content_for(:app_title) { "Reels" } %>
 <% content_for(:meta_description) { (@reel&.caption.presence || "Short videos from the Brethreign community: faith, work, family and everyday life.").truncate(160) } %>
 <% if @reel&.published? && @reel.video_small.attached? %>
@@ -23,7 +23,15 @@
     <%= link_to root_path, class: "rl-bar-btn", aria: { label: "Back to Brethreign" }, data: { turbo_action: "replace" } do %>
       <%= render_icon("chevronleft", classes: "h-6 w-6") %>
     <% end %>
-    <h1 class="rl-bar-title">Reels <span class="rl-pill">Preview</span></h1>
+    <% if @by %>
+      <%# One person's reels: their picture and name, tap for their profile. %>
+      <%= link_to user_path(@by.username), class: "rl-bar-title rl-bar-person", data: { testid: "reels-by" } do %>
+        <%= render "statuses/avatar", user: @by, size: 26 %>
+        <span><%= @by.display_name %>'s reels</span>
+      <% end %>
+    <% else %>
+      <h1 class="rl-bar-title">Reels <span class="rl-pill">Preview</span></h1>
+    <% end %>
     <% if Reel.can_post?(current_user) %>
       <%= link_to new_reel_path, class: "rl-bar-btn", aria: { label: "Post a reel" }, data: { testid: "reels-new" } do %>
         <%= render_icon("plus", classes: "h-6 w-6") %>

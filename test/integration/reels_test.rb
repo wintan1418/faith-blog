@@ -142,13 +142,13 @@ class ReelsTest < ActionDispatch::IntegrationTest
     assert reel.reload.removed_at
   end
 
-  test "the feed shows a row of reels, each opening the player at that reel" do
-    reel = published_reel(@admin)
+  test "the feed shows a row of reels, each opening that person's reels" do
+    published_reel(@admin)
     @admin.posts.create!(content: "Grateful today.", status: :published, published_at: Time.current)
     sign_in @member
     get feed_path
     assert_response :success
-    assert_select "[data-testid=reels-shelf] a[href=?]", reel_path(reel)
+    assert_select "[data-testid=reels-shelf] a[href=?]", reels_path(from: @admin.username)
     assert_operator response.body.index("reels-shelf"), :<, response.body.index("feed_list"), "the row sits above the posts"
   end
 

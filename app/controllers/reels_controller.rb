@@ -18,8 +18,14 @@ class ReelsController < ApplicationController
   member_rate_limit to: 120, within: 1.minute, only: :like, name: "reel-like", json: true
   member_rate_limit to: 20, within: 1.hour, only: :send_to, name: "reel-send"
 
+  # Grouped by person: each person's reels together (newest first), people in
+  # order of their latest reel. ?by=username shows one person's reels only;
+  # ?from=username starts with them, then everyone else (the feed row's covers).
   def index
-    @reels = feed
+    @by = person(params[:by])
+    reels = @by ? feed.where(user: @by) : feed
+    first = @by || person(params[:from])
+    @reels = by_person(reels, first_user_id: first&.id)
     limit_for_guests
     load_likes
   end
@@ -28,7 +34,8 @@ class ReelsController < ApplicationController
   def show
     return redirect_to(reels_path, alert: "That reel isn't available.") unless @reel.published?
 
-    @reels = [ @reel ] + feed.where.not(id: @reel.id).first(FEED_SIZE - 1)
+    list = by_person([ @reel ] + feed.where.not(id: @reel.id).first(FEED_SIZE - 1), first_user_id: @reel.user_id)
+    @reels = [ @reel ] + (list - [ @reel ]) # the shared reel first, then the rest of that person's
     limit_for_guests
     load_likes
     render :index
@@ -105,6 +112,23 @@ class ReelsController < ApplicationController
   def feed
     Reel.published.includes(user: { profile: { avatar_attachment: :blob } }, poster_attachment: :blob)
         .order(created_at: :desc).limit(FEED_SIZE)
+  end
+
+  # Usernames match whatever the case ("Wintan" or "wintan").
+  def person(username)
+    User.find_by("LOWER(username) = ?", username.to_s.downcase) if username.present?
+  end
+
+  # Each person's reels back to back, people ordered by their newest reel
+  # (the list arrives newest first), optionally starting with one person.
+  # Sets @place: reel id => [position, how many] within that person's run.
+  def by_person(reels, first_user_id: nil)
+    groups = reels.to_a.group_by(&:user_id)
+    order = groups.keys
+    order.unshift(order.delete(first_user_id)) if first_user_id && order.include?(first_user_id)
+    list = order.flat_map { |id| groups[id] }
+    @place = list.group_by(&:user_id).values.flat_map { |run| run.each_with_index.map { |r, i| [ r.id, [ i + 1, run.size ] ] } }.to_h
+    list
   end
 
   def load_likes

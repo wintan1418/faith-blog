@@ -803,3 +803,68 @@
   font-weight: 700;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
 }
+
+/* One person's reels (?by=): their picture and name in the top bar. */
+.rl .rl-bar-person { color: #fff; text-decoration: none; min-width: 0; }
+.rl-bar-person span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rl-bar-person .st-av { width: 26px; height: 26px; flex: none; border: 2px solid rgba(255, 255, 255, 0.85); }
+
+/* "2 of 3": where you are in this person's reels. */
+.rl-pill-count { background: rgba(255, 255, 255, 0.18); color: #fff; }
+
+/* Feed row covers: the person's picture (top left), name and "+2" (more reels). */
+.rl-shelf-av { position: absolute; top: 0.4rem; left: 0.4rem; display: flex; }
+.rl-shelf-av .st-av { width: 28px; height: 28px; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35); }
+.rl-shelf-name {
+  position: absolute;
+  left: 0.45rem;
+  right: 0.45rem;
+  bottom: 1.85rem;
+  overflow: hidden;
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+}
+.rl-shelf-more {
+  position: absolute;
+  right: 0.45rem;
+  bottom: 0.45rem;
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  background: var(--rl-mint, #3cdb9d);
+  color: #07281d;
+  font-size: 0.68rem;
+  font-weight: 800;
+}
+.rl-shelf-card::after { /* a soft shade at the bottom so the name reads on any cover */
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 45%;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.6), transparent);
+  pointer-events: none;
+}
+.rl-shelf-card > span { z-index: 1; }
+
+/* Profile → Reels tab (users/_reels_tab): a three-across grid of covers. */
+.pf-reels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.35rem; }
+@media (min-width: 760px) { .pf-reels { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.5rem; } }
+.pf-reels .pf-reel { position: relative; aspect-ratio: 9 / 16; overflow: hidden; border-radius: 0.6rem; background: #0b1110; }
+.pf-reel img { width: 100%; height: 100%; object-fit: cover; }
+.pf-reel-views {
+  position: absolute;
+  left: 0.4rem;
+  bottom: 0.4rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+}
+.pf-reels-empty { color: var(--fc-muted); text-align: center; padding: 2rem 0; }

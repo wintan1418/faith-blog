@@ -16,9 +16,12 @@
   <div class="rl-paused" aria-hidden="true"><%= render_icon("play", classes: "h-10 w-10") %></div>
 
   <div class="rl-info">
-    <%= link_to user_path(author.username), class: "rl-author" do %>
+    <%# Picture and name open this person's reels on their own. %>
+    <% place = @place&.dig(reel.id) %>
+    <%= link_to reels_path(by: author.username), class: "rl-author", data: { testid: "reel-author" }, aria: { label: "#{author.display_name}'s reels" } do %>
       <%= render "statuses/avatar", user: author, size: 36 %>
       <span class="rl-author-name"><%= author.display_name %></span>
+      <% if place && place.last > 1 %><span class="rl-pill rl-pill-count" data-testid="reel-place"><%= place.first %> of <%= place.last %></span><% end %>
       <% if reel.sample? %><span class="rl-pill rl-pill-sample" title="A sample reel made to show what Reels will look like">Sample</span><% end %>
     <% end %>
     <% if reel.caption.present? %>
