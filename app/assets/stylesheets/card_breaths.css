@@ -1,6 +1,7 @@
 /* Card breath: a short breath on a designed card, the look of the share card
-   (dark evergreen, a mint glow along the top, large light text). The same in
-   light and dark themes. Prefix: cbreath (unused elsewhere). */
+   (a mint glow along the top, large text). Dark evergreen with light words in
+   the dark theme; soft mint with dark green words in the light theme (see the
+   end of this file). Prefix: cbreath (unused elsewhere). */
 .cbreath {
   position: relative; overflow: hidden; margin-top: 0.35rem; padding: 1.25rem 1.25rem 1.35rem; border-radius: 20px;
   color: #f5f1e6; border: 1px solid rgba(60, 219, 157, 0.22);
@@ -38,3 +39,37 @@ html body .post-body.cbreath .trix-content :is(div, p, li, blockquote, strong, e
   color: #f5f1e6 !important;
 }
 html body .post-body.cbreath .trix-content { font-size: 1.18rem; line-height: 1.5; }
+
+/* ── Light theme ──────────────────────────────────────────────────────────
+   On a light page the dark card read as a heavy black block (Dec 2026), so in
+   light mode the card is soft mint with dark green words. Same shape, glow and
+   size; !important answers the rules above, which beat the site's own. */
+html:not(.theme-dark) body .cbreath,
+html:not(.theme-dark) body .post-body.cbreath,
+html:not(.theme-dark) body .fc-breath-body.cbreath {
+  border-color: rgba(13, 106, 75, 0.18);
+  box-shadow: 0 14px 30px -20px rgba(13, 106, 75, 0.45);
+  background:
+    radial-gradient(120% 70% at 50% -10%, rgba(60, 219, 157, 0.28), transparent 62%),
+    linear-gradient(180deg, #f3fbf6 0%, #e9f6ee 60%, #e2f2e9 100%) !important;
+}
+
+html:not(.theme-dark) body .cbreath .fc-breath-copy,
+html:not(.theme-dark) body .cbreath .fc-social-text,
+html:not(.theme-dark) body .cbreath .fc-breath-copy p,
+html:not(.theme-dark) body .cbreath .fc-social-text p,
+html:not(.theme-dark) body .post-body.cbreath .trix-content,
+html:not(.theme-dark) body .post-body.cbreath .trix-content :is(div, p, li, blockquote, strong, em, b, i, span, h1, h2, h3, h4) {
+  color: #0b2a20 !important;
+}
+
+html:not(.theme-dark) body .cbreath .fc-breath-title { color: #0b2a20 !important; }
+html:not(.theme-dark) body .cbreath a:not(.cbreath-series) { color: #0d6a4b !important; }
+
+html:not(.theme-dark) body .cbreath-series {
+  background: rgba(13, 106, 75, 0.1);
+  color: #0d6a4b !important;
+}
+
+html:not(.theme-dark) body .cbreath-series:hover { background: rgba(13, 106, 75, 0.16); }
+html:not(.theme-dark) .cbreath::before { background: linear-gradient(90deg, transparent, #1fbf82, transparent); }
