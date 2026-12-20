@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_19_190000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_20_200000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -1839,6 +1839,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_190000) do
     t.index ["user_id", "series_id"], name: "index_series_follows_on_user_id_and_series_id", unique: true
   end
 
+  create_table "share_trailers", force: :cascade do |t|
+    t.bigint "post_id", null: false
+    t.bigint "user_id", null: false
+    t.text "body", null: false
+    t.string "model"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["post_id"], name: "index_share_trailers_on_post_id"
+    t.index ["user_id", "post_id"], name: "index_share_trailers_on_user_id_and_post_id"
+    t.index ["user_id"], name: "index_share_trailers_on_user_id"
+  end
+
   create_table "site_settings", force: :cascade do |t|
     t.string "key", null: false
     t.text "value"
@@ -2310,6 +2322,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_190000) do
   add_foreign_key "series", "users", on_delete: :cascade
   add_foreign_key "series_follows", "series", on_delete: :cascade
   add_foreign_key "series_follows", "users", on_delete: :cascade
+  add_foreign_key "share_trailers", "posts"
+  add_foreign_key "share_trailers", "users"
   add_foreign_key "skill_endorsements", "users"
   add_foreign_key "skill_endorsements", "users", column: "endorser_id"
   add_foreign_key "status_mutes", "users", column: "muted_id", on_delete: :cascade

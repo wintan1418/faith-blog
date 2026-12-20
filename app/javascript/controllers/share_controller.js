@@ -3,6 +3,8 @@ import { flipIfNoRoomAbove } from "../menu_flip"
 
 // The card renderer and sheet load the first time someone opens them.
 let sheetModule
+let trailerModule
+const loadTrailerSheet = () => (trailerModule ||= import("../share/trailer_sheet").catch((error) => { trailerModule = null; throw error }))
 const loadShareSheet = () => (sheetModule ||= import("../share/share_sheet").catch((error) => { sheetModule = null; throw error }))
 
 export default class extends Controller {
@@ -14,6 +16,8 @@ export default class extends Controller {
     // A breath's card data (ShareCardsController). Menus without one (a
     // series) still get a card, drawn from the values below.
     cardUrl:     String,
+    // "Write a trailer" (ShareTrailersController); members only.
+    trailerUrl:  String,
     image:       String,
     accent:      { type: String, default: "#3cdb9d" },
     accentDeep:  { type: String, default: "#10b981" }
@@ -138,6 +142,20 @@ export default class extends Controller {
   snapshot(event) {
     event.preventDefault()
     this.openSheet("image")
+  }
+
+  // A short AI teaser to post with the link (status, stories, X).
+  async trailer(event) {
+    event.preventDefault()
+    this.hide()
+    if (!this.trailerUrlValue) return
+    try {
+      const { openTrailerSheet } = await loadTrailerSheet()
+      openTrailerSheet({ url: this.trailerUrlValue, title: this.titleValue, flash: (text, error) => this.flash(text, error) })
+    } catch (err) {
+      console.error("Trailer sheet failed to load", err)
+      this.flash("Couldn't open the trailer. Check your connection.", true)
+    }
   }
 
   // The breath and its best replies, one card each.
