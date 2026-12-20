@@ -14,7 +14,8 @@
      data-share-title-value="<%= post.title %>"
      data-share-author-value="<%= author %>"
      data-share-snippet-value="<%= snippet %>"
-     data-share-card-url-value="<%= post_share_card_path(post) if imageable %>">
+     data-share-card-url-value="<%= post_share_card_path(post) if imageable %>"
+     data-share-trailer-url-value="<%= post_trailer_path(post) if imageable && sharer %>">
   <button type="button"
           class="fc-breath-action"
           data-action="click->share#toggle"
@@ -38,6 +39,11 @@
     <% end %>
     <% if imageable %>
       <hr class="fc-share-divider">
+      <% if sharer %>
+        <button type="button" data-action="click->share#trailer" role="menuitem" class="fc-share-snap" data-testid="share-trailer">
+          Write a trailer
+        </button>
+      <% end %>
       <button type="button" data-action="click->share#snapshot" role="menuitem" class="fc-share-snap">
         Snapshot for status
       </button>

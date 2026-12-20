@@ -236,6 +236,9 @@ Rails.application.routes.draw do
   # on the image (and in its QR code), and the link-preview card.
   get "posts/:id/share_card", to: "share_cards#show", as: :post_share_card, defaults: { format: :json }
   get "share/qr", to: "share_cards#qr", as: :share_qr, defaults: { format: :json }
+  # "Write a trailer": a short AI teaser to share with the link (ShareTrailersController).
+  get "posts/:id/trailer", to: "share_trailers#show", as: :post_trailer, defaults: { format: :json }
+  post "posts/:id/trailer", to: "share_trailers#create", defaults: { format: :json }
   get "b/:code(/:ref)", to: "short_links#show", as: :short_post,
                         constraints: { code: /[0-9a-z]{1,12}/, ref: /[A-Za-z0-9_]{1,30}/ }
   get "og/posts/:id.:format", to: "post_og_images#show", as: :post_og_image, constraints: { format: "jpg" }

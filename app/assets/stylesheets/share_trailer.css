@@ -1,0 +1,73 @@
+/* ==========================================
+   "Write a trailer" sheet (share/trailer_sheet.js). Reuses the share
+   sheet's dialog, header and buttons (share_sheet.css); evergreen tokens
+   only, so light and dark both work.
+   ========================================== */
+
+dialog.trailer-sheet {
+  width: min(560px, calc(100vw - 32px));
+}
+
+.trailer-panel {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 32px);
+}
+
+.trailer-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-height: 0;
+  padding: 1.1rem 1.5rem;
+  overflow-y: auto;
+}
+
+.trailer-loading {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 2.2rem 0;
+  color: var(--fc-muted);
+  font-size: 0.95rem;
+}
+
+.trailer-text {
+  width: 100%;
+  min-height: 12rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--fc-line);
+  border-radius: 14px;
+  background: var(--fc-surface-2);
+  color: var(--fc-ink);
+  font: inherit;
+  font-size: 1rem;
+  line-height: 1.5;
+  resize: vertical;
+}
+.trailer-text:focus {
+  outline: 2px solid var(--fc-accent);
+  outline-offset: 1px;
+}
+
+.trailer-status {
+  min-height: 1.2em;
+  font-size: 0.88rem;
+  color: var(--fc-muted);
+}
+.trailer-status.is-error { color: var(--fc-danger, #c2410c); }
+
+.trailer-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.9rem 1.5rem 1.1rem;
+  border-top: 1px solid var(--fc-line);
+}
+
+.trailer-actions {
+  display: flex;
+  gap: 0.6rem;
+}
