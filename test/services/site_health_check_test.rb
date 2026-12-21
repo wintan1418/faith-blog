@@ -84,4 +84,19 @@ class SiteHealthCheckTest < ActiveSupport::TestCase
     assert_equal "signin", SiteHealthCheck.sign_in_token(page)
     assert_equal "page-wide", SiteHealthCheck.sign_in_token(%(<meta name="csrf-token" content="page-wide">) + page)
   end
+
+  # 21 Dec 2026: the after-deploy check and the 10-minute check overlapped. The
+  # second run's fresh password signed the first run out halfway through its pages.
+  test "a second run signing in signs the first run out, so runs must never overlap" do
+    hc = SiteHealthCheck.new
+    monitor = SiteHealthCheck.monitor_user
+    first = SiteHealthCheck.browser
+    assert hc.send(:sign_in, first, monitor)
+    assert hc.send(:sign_in, SiteHealthCheck.browser, monitor.reload)
+    first.get("/inbox")
+    assert_includes first.response.location.to_s, "/users/sign_in", "this is why two runs at once report healthy pages as broken"
+
+    assert_equal 1, SiteHealthCheckJob.concurrency_limit
+    assert_equal "site_health_check", SiteHealthCheckJob.new.concurrency_key.split("/").last
+  end
 end
