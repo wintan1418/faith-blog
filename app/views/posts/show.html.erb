@@ -101,7 +101,10 @@
           <% elsif @post.milestone? %>
             <%= render "posts/milestone_card", post: @post %>
           <% else %>
-            <div class="post-body<%= ' cbreath' if @post.card? && @post.card_allowed? %>" data-toc-target="body" data-controller="scripture">
+            <%# A long read remembers how far you got, for "Continue reading" on its feed card. %>
+            <div class="post-body<%= ' cbreath' if @post.card? && @post.card_allowed? %>" data-toc-target="body"
+                 data-controller="scripture<%= ' read-progress' if @post.long_form? && !@post.threaded? %>"
+                 data-read-progress-id-value="<%= @post.id %>" data-read-progress-mode-value="page">
               <%= render_rich_social_text(@post.content, class_name: "fc-social-text") %>
             </div>
           <% end %>

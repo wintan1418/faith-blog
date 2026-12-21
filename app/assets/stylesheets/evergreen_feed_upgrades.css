@@ -1,0 +1,304 @@
+/* Feed upgrades (Dec 2026): the quiet action row, best reply, praying faces,
+   long-read progress, time dividers, "You're all caught up", loading cards
+   and soft photo loading. Loaded after evergreen_feed.css. */
+
+/* ─── Action row: icons with counts in one quiet line ─────────────────── */
+html body .eg-post .fc-breath-actions.fu-actions {
+  align-items: center;
+  gap: 2px !important;
+  margin: 10px 10px 0 !important;
+  padding: 2px 0 4px !important;
+}
+html body .eg-post .fu-actions > * { flex: 0 0 auto; }
+html body .eg-post .fu-actions .fc-breath-action {
+  flex: 0 0 auto;
+  width: auto;
+  height: 40px;
+  min-height: 40px;
+  padding: 0 10px !important;
+  flex-direction: row !important;
+  gap: 6px !important;
+  border-radius: 999px !important;
+}
+html body .eg-post .fu-actions .fc-breath-action svg { width: 20px; height: 20px; }
+/* The words stay for screen readers and tests; the icons speak on screen. */
+html body .eg-post .fu-actions .fc-action-label,
+html body .eg-post .fu-actions .fc-react-label {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+/* Counts show only in the feed card's row (the breath's own page has its own bar). */
+.fu-count { display: none; }
+html body .eg-post .fu-actions .fu-count {
+  display: inline;
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+/* Share sits at the far end; who reacted and the views just before it. */
+html body .eg-post .fu-actions > .fc-breath-stats {
+  order: 4;
+  margin-left: auto;
+  padding: 0 4px 0 0;
+  gap: 10px;
+}
+html body .eg-post .fu-actions > .fc-share { order: 5; }
+html body .eg-post .fu-actions > .fc-breath-stats.is-empty { display: flex; visibility: hidden; padding: 0; }
+html body .eg-post .fu-actions .fc-breath-stats-count { display: none; }
+html body .eg-post .fu-actions .fc-breath-stats-meta { margin-left: 0; gap: 0; }
+html body .eg-post .fu-actions .fc-breath-stats-meta > span:not(.fc-breath-views) { display: none; }
+html body .eg-post .fu-actions > .fc-share { margin-left: 0; }
+
+@media (max-width: 520px) {
+  html body .eg-post .fc-breath-actions.fu-actions { margin: 8px 6px 0 !important; }
+  html body .eg-post .fu-actions .fc-breath-action {
+    flex-direction: row !important;
+    height: 40px;
+    min-height: 40px;
+    padding: 0 9px !important;
+  }
+  html body .eg-post .fu-actions .eg-react-dot { width: 18px; height: 18px; }
+}
+
+/* ─── Best reply under a breath ───────────────────────────────────────── */
+html body .eg-post .fu-reply {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: calc(100% - 36px);
+  margin: 12px 18px 0;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--fc-surface-2);
+  color: var(--fc-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+html body .eg-post .fu-reply:hover { background: var(--fc-surface-3, var(--fc-surface-2)); }
+.fu-reply-face { flex: none; padding-top: 1px; }
+.fu-reply-body { flex: 1; min-width: 0; display: grid; gap: 3px; }
+.fu-reply-text {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.fu-reply-text strong { font-weight: 800; }
+.fu-reply-more { font-size: 13px; font-weight: 700; color: var(--fc-soft); }
+.fu-reply-likes {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding-top: 2px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--eg-love);
+}
+.fu-reply-likes svg { fill: currentColor; }
+
+@media (max-width: 520px) {
+  html body .eg-post .fu-reply { width: calc(100% - 28px); margin: 10px 14px 0; }
+}
+
+/* ─── Faces (praying stack, best reply) ───────────────────────────────── */
+.fu-face {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  object-fit: cover;
+  display: inline-grid;
+  place-items: center;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--fc-avatar-fg, var(--fc-ink));
+  background: var(--fc-avatar-bg, var(--fc-surface-3, var(--fc-line)));
+}
+.fu-face.is-anon { background: var(--fc-surface-3, var(--fc-line)); color: var(--fc-soft); }
+.fu-faces { display: inline-flex; }
+.fu-faces .fu-face {
+  width: 22px;
+  height: 22px;
+  margin-left: -7px;
+  box-shadow: 0 0 0 2px var(--fc-surface);
+}
+.fu-faces .fu-face:first-child { margin-left: 0; }
+
+/* ─── Live prayer count: a gold chip that glows softly ────────────────── */
+html body .eg-pray-count.fu-praying {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 14px 0 8px;
+  border-radius: 999px;
+  background: var(--fc-gold-soft);
+  box-shadow: inset 0 0 0 1px var(--fc-gold-line);
+  color: var(--fc-gold);
+  font-weight: 700;
+  animation: fu-pray-glow 2.8s ease-in-out infinite;
+}
+html body .eg-pray-count.fu-praying strong { color: var(--fc-gold); }
+html body .eg-pray-count.fu-praying .fu-faces .fu-face { box-shadow: 0 0 0 2px var(--fc-surface); }
+@keyframes fu-pray-glow {
+  0%, 100% { box-shadow: inset 0 0 0 1px var(--fc-gold-line), 0 0 0 0 rgba(200, 162, 74, 0); }
+  50%      { box-shadow: inset 0 0 0 1px var(--fc-gold-line), 0 0 0 4px rgba(200, 162, 74, 0.12); }
+}
+
+/* ─── Long reads: where you got to ────────────────────────────────────── */
+.fu-resume {
+  display: grid;
+  gap: 8px;
+  margin-top: 4px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--fc-surface-2);
+  color: var(--fc-ink);
+  text-decoration: none;
+}
+.fu-resume[hidden] { display: none; }
+.fu-resume-bar {
+  display: block;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--fc-line);
+  overflow: hidden;
+}
+.fu-resume-bar i { display: block; height: 100%; width: 0; border-radius: inherit; background: var(--fc-accent); }
+.fu-resume-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 13px; color: var(--fc-soft); }
+.fu-resume-row strong { display: inline-flex; align-items: center; gap: 2px; color: var(--fc-accent); font-weight: 800; }
+
+/* ─── Time dividers ───────────────────────────────────────────────────── */
+.fu-time {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 6px 4px -2px;
+  color: var(--fc-soft);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.fu-time::before,
+.fu-time::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--fc-line);
+}
+.fu-time-label { white-space: nowrap; }
+
+/* ─── You're all caught up ────────────────────────────────────────────── */
+.fu-caught {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  margin: 10px 0;
+  padding: 26px 22px 24px;
+  border-radius: var(--fc-radius, 20px);
+  background: var(--fc-surface);
+  box-shadow: inset 0 0 0 1px var(--fc-line);
+  text-align: center;
+}
+.fu-caught-ring {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  margin-bottom: 4px;
+  color: var(--fc-accent);
+  box-shadow: inset 0 0 0 2.5px var(--fc-accent);
+  background: color-mix(in srgb, var(--fc-accent) 10%, transparent);
+}
+.fu-caught-ring svg { stroke-width: 2.6; }
+.fu-caught-title {
+  margin: 0;
+  font-family: var(--fc-display, inherit);
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--fc-ink);
+}
+.fu-caught-sub { margin: 0; font-size: 14px; color: var(--fc-soft); }
+.fu-caught-verse {
+  max-width: 440px;
+  margin: 10px 0 4px;
+  padding: 0;
+  border: 0;
+}
+.fu-caught-verse p {
+  margin: 0;
+  font-family: var(--fc-display, inherit);
+  font-size: 16px;
+  font-style: italic;
+  line-height: 1.5;
+  color: var(--fc-ink);
+}
+.fu-caught-verse cite {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--fc-soft);
+}
+.fu-caught-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  margin-top: 8px;
+  padding: 0 18px;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1.5px var(--fc-line-strong, var(--fc-line));
+  color: var(--fc-ink);
+  font-size: 14px;
+  font-weight: 800;
+  text-decoration: none;
+}
+.fu-caught-btn:hover { background: var(--fc-surface-2); }
+.fu-anchor { display: block; scroll-margin-top: 90px; }
+
+/* ─── Loading cards ───────────────────────────────────────────────────── */
+.fu-skel-card.fc-skel-card {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding: 16px 18px;
+}
+.fu-skel-head { display: flex; align-items: center; gap: 12px; margin-bottom: 4px; }
+.fu-skel-who { flex: 1; }
+.fu-skel-who .fc-skel-line { margin-bottom: 6px; }
+.fc-skel-line.fu-skel-tiny { width: 22%; height: 9px; }
+.fu-skel-card > .fc-skel-line { margin-bottom: 0; }
+.fu-skel-photo { height: 180px; border-radius: 14px; }
+.fu-skel-actions { display: flex; gap: 14px; padding-top: 4px; }
+.fu-skel-dot { width: 44px; height: 20px; border-radius: 999px; }
+
+/* ─── Photos fade in from a soft blur ─────────────────────────────────── */
+.fc-breath-media-image[data-controller~="img-fade"] {
+  transition: opacity 0.45s ease, filter 0.6s ease;
+}
+.fc-breath-media-image.is-loading {
+  opacity: 0;
+  filter: blur(14px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html body .eg-pray-count.fu-praying { animation: none; }
+  .fc-breath-media-image[data-controller~="img-fade"] { transition: none; }
+  .fc-breath-media-image.is-loading { filter: none; }
+  .fu-skel-card .fc-skel::after { animation: none; }
+}

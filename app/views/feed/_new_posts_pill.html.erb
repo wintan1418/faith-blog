@@ -1,4 +1,5 @@
-<%# The inside of the "New posts" pill (feed/new_posts). count: 0 keeps it hidden. %>
+<%# The inside of the "New posts" pill (feed/new_posts): "3 new from John, Sarah
+    and Ada" with their faces. count: 0 keeps it hidden. %>
 <span class="fc-pill-inner" data-new-posts-count="<%= count %>">
   <% if count.positive? %>
     <span class="fc-pill-arrow" aria-hidden="true">&uarr;</span>
@@ -13,6 +14,17 @@
         <% end %>
       </span>
     <% end %>
-    <span class="fc-pill-label"><%= count == 1 ? "1 new post" : "#{count > 99 ? '99+' : count} new posts" %></span>
+    <%
+      shown = count > 99 ? "99+" : count.to_s
+      names = authors.map { |a| a.display_name.to_s.split.first.presence || a.username }
+      names << "others" if names.any? && local_assigns[:more_authors]
+    %>
+    <span class="fc-pill-label">
+      <% if names.any? %>
+        <%= shown %> new from <%= names.to_sentence(two_words_connector: " and ", last_word_connector: " and ") %>
+      <% else %>
+        <%= count == 1 ? "1 new post" : "#{shown} new posts" %>
+      <% end %>
+    </span>
   <% end %>
 </span>

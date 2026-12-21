@@ -124,7 +124,7 @@ class FeedMixAndNewPostsTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "[data-new-posts-count='4']"
     assert_select ".fc-pill-face", 3
-    assert_select ".fc-pill-label", "4 new posts"
+    assert_select ".fc-pill-label", "4 new from member4, member3, member2 and others"
   end
 
   test "new_posts leaves out blocked people, held posts, and never shows an anonymous author" do

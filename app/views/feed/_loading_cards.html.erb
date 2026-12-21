@@ -1,0 +1,20 @@
+<%# While the next page loads: two breath-shaped placeholders that shimmer
+    (a still tint when the member prefers less motion). %>
+<% 2.times do |n| %>
+  <div class="fu-skel-card fc-skel-card" aria-hidden="true">
+    <div class="fu-skel-head">
+      <div class="fc-skel fc-skel-avatar"></div>
+      <div class="fu-skel-who">
+        <div class="fc-skel fc-skel-line is-short"></div>
+        <div class="fc-skel fc-skel-line fu-skel-tiny"></div>
+      </div>
+    </div>
+    <div class="fc-skel fc-skel-line is-long"></div>
+    <div class="fc-skel fc-skel-line is-mid"></div>
+    <% if n.zero? %><div class="fc-skel fu-skel-photo"></div><% end %>
+    <div class="fu-skel-actions">
+      <% 4.times do %><div class="fc-skel fu-skel-dot"></div><% end %>
+    </div>
+  </div>
+<% end %>
+<span class="eg-sr" role="status">Loading more breaths</span>

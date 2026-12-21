@@ -154,6 +154,9 @@ application.register("event-time", EventTimeController)
 import ExpandTextController from "./expand_text_controller"
 application.register("expand-text", ExpandTextController)
 
+import FeedDividersController from "./feed_dividers_controller"
+application.register("feed-dividers", FeedDividersController)
+
 import FeedPickerController from "./feed_picker_controller"
 application.register("feed-picker", FeedPickerController)
 
@@ -225,6 +228,9 @@ application.register("home-preview", HomePreviewController)
 
 import ImagePreviewController from "./image_preview_controller"
 application.register("image-preview", ImagePreviewController)
+
+import ImgFadeController from "./img_fade_controller"
+application.register("img-fade", ImgFadeController)
 
 import ImpressionsController from "./impressions_controller"
 application.register("impressions", ImpressionsController)
@@ -366,6 +372,9 @@ application.register("reactions", ReactionsController)
 
 import ReactorsModalController from "./reactors_modal_controller"
 application.register("reactors-modal", ReactorsModalController)
+
+import ReadProgressController from "./read_progress_controller"
+application.register("read-progress", ReadProgressController)
 
 import ReadingShareController from "./reading_share_controller"
 application.register("reading-share", ReadingShareController)

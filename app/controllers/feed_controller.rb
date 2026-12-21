@@ -93,15 +93,18 @@ class FeedController < ApplicationController
                   .where.not(id: GratitudeEntry.post_ids) # gathered into one card, so not counted as new posts
                   .in_rooms_visible_to(current_user).without_blocked_authors(current_user.blocked_user_ids)
       @new_posts_count = scope.count
-      author_ids = scope.named.personal.reorder(published_at: :desc).limit(30).pluck(:user_id).uniq.first(3)
+      recent_author_ids = scope.named.personal.reorder(published_at: :desc).limit(30).pluck(:user_id).uniq
+      @new_posts_more_authors = recent_author_ids.size > 3 || scope.where(anonymous: true).exists?
+      author_ids = recent_author_ids.first(3)
       authors = User.includes(profile: { avatar_attachment: :blob }).where(id: author_ids).index_by(&:id)
       @new_posts_authors = author_ids.filter_map { |id| authors[id] }
     else
       @new_posts_count = 0
       @new_posts_authors = []
+      @new_posts_more_authors = false
     end
     render partial: "feed/new_posts_pill", formats: [ :html ],
-           locals: { count: @new_posts_count, authors: @new_posts_authors }
+           locals: { count: @new_posts_count, authors: @new_posts_authors, more_authors: @new_posts_more_authors }
   end
 
   def threads
@@ -405,6 +408,7 @@ class FeedController < ApplicationController
   end
 
   def respond_to_feed
+    preload_feed_extras
     respond_to do |format|
       format.html { render :index }
       # Only infinite scroll (?page=N) wants the stream. A Turbo form that redirects
@@ -417,6 +421,31 @@ class FeedController < ApplicationController
         end
       end
     end
+  end
+
+  # The best reply under each breath and the faces praying for each prayer
+  # request on this page: two queries for the whole page, not one per card.
+  def preload_feed_extras
+    posts = Array(@items).reject(&:bot?).map(&:post) + Array(@pinned_posts)
+    return if posts.empty?
+
+    with_replies = posts.select { |p| p.comments_count.to_i.positive? }.map(&:id)
+    @feed_top_replies = {}
+    if with_replies.any?
+      best = Comment.visible_for(current_user).active.root_comments.where(post_id: with_replies)
+                    .select("DISTINCT ON (comments.post_id) comments.*")
+                    .reorder(Arel.sql("comments.post_id, comments.likes_count DESC, comments.created_at ASC"))
+      @feed_top_replies = Comment.from(best, :comments).includes(:post, :rich_text_content, user: { profile: { avatar_attachment: :blob } })
+                                 .index_by(&:post_id)
+    end
+
+    asks = posts.select(&:prayer_status_prayer_pending?).map(&:id)
+    @feed_praying_faces = {}
+    return if asks.empty?
+
+    rows = PrayerIntercession.where(post_id: asks).where.not(user_id: current_user.blocked_user_ids)
+                             .includes(user: { profile: { avatar_attachment: :blob } }).order(created_at: :desc)
+    @feed_praying_faces = rows.group_by(&:post_id).transform_values { |list| list.first(3).map(&:user) }
   end
 
   # Only the infinite-scroll stream skips the sidebar. A full page at ?page=2 (reload,
