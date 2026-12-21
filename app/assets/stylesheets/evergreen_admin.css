@@ -298,6 +298,8 @@ html body a.jn-member { display: inline-flex; align-items: center; gap: 10px; te
 .jn-initial { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 800; color: var(--fc-on-fill, #fff); background: var(--fc-fill, #0d6a4b); }
 .jn-pill { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 12.5px; font-weight: 600; background: color-mix(in srgb, var(--fc-accent) 12%, transparent); color: var(--fc-ink); }
 .jn-detail { display: block; margin-top: 3px; }
+/* The country the member gave, with the network they joined from under it. */
+.jn-place { display: block; min-width: 0; }
 .jn-empty { margin: 18px 0 6px; text-align: center; color: var(--fc-muted); }
 .jn-tip { margin-top: 12px; }
 /* Phones: each member becomes a small card. */
