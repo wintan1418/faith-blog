@@ -293,11 +293,14 @@ Rails.application.routes.draw do
   resources :reels, only: %i[index show new create destroy] do
     member do
       post :like
+      post :save
       post :view
       get :recipients, path: "send"
       post :send_to, path: "send"
     end
-    resources :comments, controller: "reel_comments", only: %i[index create destroy]
+    resources :comments, controller: "reel_comments", only: %i[index create destroy] do
+      post :like, on: :member
+    end
   end
   get "status/:username", to: "statuses#show", as: :status_viewer, constraints: { username: %r{[^/.]+} }
 

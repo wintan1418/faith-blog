@@ -1,59 +1,54 @@
 <%# One full-screen reel. The video's address is set by the reels controller only
-    when the reel comes into view, so the page never downloads videos nobody watches. %>
+    when the reel comes into view, so the page never downloads videos nobody watches.
+    Right rail: like, comments, share, save, more, and the sound disc (their reels).
+    Bottom: author with Follow, a two-line caption, the audio line, and a thin
+    progress line you can drag. %>
 <% author = reel.user %>
 <% liked = @liked_ids.include?(reel.id) %>
-<% place = @place&.dig(reel.id) %>
+<% saved = @saved_ids&.include?(reel.id) %>
+<% mine = user_signed_in? && current_user.id == author.id %>
+<% following = @followed_ids&.include?(author.id) %>
 <article class="rl-item" id="<%= dom_id(reel) %>" data-reels-target="item" data-testid="reel"
          data-hd="<%= rails_blob_path(reel.video) %>"
          data-sd="<%= rails_blob_path(reel.video_small.attached? ? reel.video_small : reel.video) %>"
          data-view-url="<%= view_reel_path(reel) %>" data-like-url="<%= like_reel_path(reel) %>"
+         data-save-url="<%= save_reel_path(reel) %>"
          data-share-url="<%= reel_url(reel) %>" data-share-text="<%= reel.caption.to_s.truncate(120) %>"
          data-send-url="<%= recipients_reel_path(reel) %>"
          data-comments-url="<%= reel_comments_path(reel) %>"
          data-status-url="<%= new_status_share_path(type: "Reel", id: reel.id) %>"
+         data-views="<%= reel_count(reel.views_count) %>"
+         data-author="<%= author.display_name %>" data-author-reels="<%= reels_path(by: author.username) %>"
          data-user-id="<%= reel.user_id %>">
   <video class="rl-video<%= ' rl-video-wide' if reel.width.to_i > reel.height.to_i %>" playsinline muted preload="none"
          poster="<%= url_for(resized_image_src(reel.poster, width: 720, crop: "limit")) if reel.poster.attached? %>"
          data-action="click->reels#togglePlay" aria-label="<%= reel.caption.presence || "Reel by #{author.display_name}" %>"></video>
-  <%# Someone with several reels: one bar per reel, and tap the sides for the one
-      before or the next (like Stories). Each moves on to the next when it ends. %>
-  <% if place && place.last > 1 %>
-    <div class="rl-segs" aria-hidden="true" data-testid="reel-segments">
-      <% place.last.times do |i| %>
-        <span class="<%= 'is-done' if i + 1 < place.first %>"><% if i + 1 == place.first %><i data-seg-progress></i><% end %></span>
-      <% end %>
-    </div>
-    <% if place.first > 1 %>
-      <button type="button" class="rl-tap rl-tap-prev" data-action="reels#prev" aria-label="Previous reel by <%= author.display_name %>" data-testid="reel-prev">
-        <%= render_icon("chevronleft", classes: "h-6 w-6") %>
-      </button>
-    <% end %>
-    <% if place.first < place.last %>
-      <button type="button" class="rl-tap rl-tap-next" data-action="reels#next" aria-label="Next reel by <%= author.display_name %>" data-testid="reel-next">
-        <%= render_icon("chevronright", classes: "h-6 w-6") %>
-      </button>
-    <% end %>
-  <% end %>
   <div class="rl-paused" aria-hidden="true"><%= render_icon("play", classes: "h-10 w-10") %></div>
 
   <div class="rl-info">
-    <%# Picture and name open this person's reels on their own. %>
-    <%= link_to reels_path(by: author.username), class: "rl-author", data: { testid: "reel-author" }, aria: { label: "#{author.display_name}'s reels" } do %>
-      <%= render "statuses/avatar", user: author, size: 36 %>
-      <span class="rl-author-name"><%= author.display_name %></span>
-      <% if place && place.last > 1 %><span class="rl-pill rl-pill-count" data-testid="reel-place"><%= place.first %> of <%= place.last %></span><% end %>
+    <div class="rl-author-row">
+      <%# Picture and name open this person's reels on their own. %>
+      <%= link_to reels_path(by: author.username), class: "rl-author", data: { testid: "reel-author" }, aria: { label: "#{author.display_name}'s reels" } do %>
+        <%= render "statuses/avatar", user: author, size: 34 %>
+        <span class="rl-author-name"><%= author.display_name %></span>
+      <% end %>
       <% if reel.sample? %><span class="rl-pill rl-pill-sample" title="A sample reel made to show what Reels will look like">Sample</span><% end %>
-    <% end %>
+      <% unless mine %>
+        <button type="button" class="rl-follow<%= ' is-on' if following %>" data-action="reels#follow" data-testid="reel-follow"
+                data-follow-url="<%= follow_user_path(author.username) %>" data-unfollow-url="<%= unfollow_user_path(author.username) %>"
+                aria-pressed="<%= following.present? %>"><%= following ? "Following" : "Follow" %></button>
+      <% end %>
+    </div>
     <% if reel.caption.present? %>
-      <%# Long captions show three lines and a "more" that opens the rest (tap again to close). %>
+      <%# Two lines and a "more" that opens the rest (tap again to close). %>
       <p class="rl-caption" data-reels-target="caption" data-action="click->reels#toggleCaption"><%= reel.caption %></p>
       <button type="button" class="rl-more" data-action="reels#toggleCaption" hidden>more</button>
     <% end %>
+    <p class="rl-audio"><%= render_icon("music", classes: "rl-audio-ico") %><span>Original audio · <%= author.display_name %></span></p>
   </div>
 
   <div class="rl-actions">
-    <button type="button" class="rl-act<%= ' is-on' if liked %>" data-action="reels#like"
-            aria-pressed="<%= liked %>" aria-label="Like">
+    <button type="button" class="rl-act<%= ' is-on' if liked %>" data-action="reels#like" aria-pressed="<%= liked %>" aria-label="Like">
       <%= render_icon("heart", classes: "h-7 w-7") %>
       <span class="rl-act-count" data-count><%= reel.likes_count %></span>
     </button>
@@ -65,16 +60,19 @@
       <%= render_icon("send", classes: "h-7 w-7") %>
       <span class="rl-act-count">Share</span>
     </button>
-    <span class="rl-act rl-views" title="Views" data-testid="reel-views">
-      <%= render_icon("eye", classes: "h-7 w-7") %>
-      <span class="rl-act-count" data-views><%= reel_count(reel.views_count) %></span>
-      <span class="sr-only">views</span>
-    </span>
-    <button type="button" class="rl-act" data-action="reels#toggleSound" aria-label="Sound on or off">
-      <span class="rl-icon-muted"><%= render_icon("volumeoff", classes: "h-7 w-7") %></span>
-      <span class="rl-icon-sound"><%= render_icon("volume", classes: "h-7 w-7") %></span>
+    <button type="button" class="rl-act<%= ' is-on' if saved %>" data-action="reels#save" aria-pressed="<%= saved.present? %>" aria-label="Save" data-testid="reel-save">
+      <%= render_icon("bookmark", classes: "h-7 w-7") %>
+      <span class="rl-act-count" data-save-label><%= saved ? "Saved" : "Save" %></span>
     </button>
+    <button type="button" class="rl-act" data-action="reels#openMore" aria-label="More" data-testid="reel-more">
+      <%= render_icon("morehorizontal", classes: "h-7 w-7") %>
+    </button>
+    <%= link_to reels_path(by: author.username), class: "rl-disc", aria: { label: "More reels by #{author.display_name}" } do %>
+      <%= render "statuses/avatar", user: author, size: 30 %>
+    <% end %>
   </div>
 
-  <div class="rl-progress" aria-hidden="true"><span data-progress></span></div>
+  <div class="rl-progress" data-action="pointerdown->reels#seekStart" aria-hidden="true">
+    <span class="rl-progress-track"><span data-progress></span></span>
+  </div>
 </article>

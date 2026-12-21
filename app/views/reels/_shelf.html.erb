@@ -1,14 +1,14 @@
-<%# The feed's row of reel covers: one per person, their newest, with their picture and
-    "+2" when they have more. Each plays that person's reels, then everyone else's.
+<%# The feed's row of reel covers: one per person, their newest. Cards run off the
+    right edge so it's clear the row scrolls; each shows the view count, a green
+    dot when this viewer hasn't watched it, the caption and the author. Each plays
+    that person's reels, then everyone else's.
     locals: reels ([reel, that person's reel count] pairs), unseen (user ids with a reel
-    this viewer hasn't watched: their card gets a ring) %>
+    this viewer hasn't watched) %>
 <% unseen = local_assigns[:unseen] || Set.new %>
 <section class="rl-shelf" aria-labelledby="rl-shelf-title" data-testid="reels-shelf">
   <header class="rl-shelf-head">
-    <h2 id="rl-shelf-title" class="rl-shelf-title">
-      <%= render_icon("film", classes: "h-5 w-5") %> Reels <span class="rl-shelf-pill">Preview</span>
-    </h2>
-    <%= link_to "Watch all", reels_path, class: "rl-shelf-all" %>
+    <h2 id="rl-shelf-title" class="rl-shelf-title">Reels <span class="rl-shelf-pill">Preview</span></h2>
+    <%= link_to reels_path, class: "rl-shelf-all" do %>See all <%= render_icon("chevronright", classes: "h-4 w-4") %><% end %>
   </header>
   <div class="rl-shelf-row">
     <% reels.each do |reel, count| %>
@@ -19,11 +19,12 @@
         <% if reel.poster.attached? %>
           <%= image_tag resized_image_src(reel.poster, width: 240, crop: "limit"), alt: "", loading: "lazy", decoding: "async", class: "rl-shelf-img" %>
         <% end %>
-        <span class="rl-shelf-av"><%= render "statuses/avatar", user: author, size: 28 %></span>
-        <span class="rl-shelf-time"><%= reel.seconds / 60 %>:<%= format("%02d", reel.seconds % 60) %></span>
-        <span class="rl-shelf-name"><%= author.display_name %></span>
         <span class="rl-shelf-views" data-testid="reel-shelf-views"><%= render_icon("play", classes: "h-3 w-3") %> <%= reel_count(reel.views_count) %></span>
-        <% if count > 1 %><span class="rl-shelf-more" data-testid="reel-shelf-more">+<%= count - 1 %></span><% end %>
+        <% if fresh %><span class="rl-shelf-new" aria-hidden="true"></span><% end %>
+        <span class="rl-shelf-foot">
+          <% if reel.caption.present? %><span class="rl-shelf-cap"><%= reel.caption.truncate(40) %></span><% end %>
+          <span class="rl-shelf-by"><%= render "statuses/avatar", user: author, size: 18 %><span class="rl-shelf-name"><%= author.display_name %></span></span>
+        </span>
       <% end %>
     <% end %>
   </div>

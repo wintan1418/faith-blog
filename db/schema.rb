@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_21_220000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_21_230000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -1532,6 +1532,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_220000) do
     t.index ["user_id", "searched_at"], name: "index_recent_searches_on_user_id_and_searched_at"
   end
 
+  create_table "reel_comment_likes", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "reel_comment_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["reel_comment_id"], name: "index_reel_comment_likes_on_reel_comment_id"
+    t.index ["user_id", "reel_comment_id"], name: "index_reel_comment_likes_on_user_id_and_reel_comment_id", unique: true
+    t.index ["user_id"], name: "index_reel_comment_likes_on_user_id"
+  end
+
   create_table "reel_comments", force: :cascade do |t|
     t.bigint "reel_id", null: false
     t.bigint "user_id", null: false
@@ -1539,6 +1549,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_220000) do
     t.datetime "removed_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "parent_id"
+    t.integer "likes_count", default: 0, null: false
+    t.integer "replies_count", default: 0, null: false
+    t.index ["parent_id"], name: "index_reel_comments_on_parent_id"
     t.index ["reel_id", "created_at"], name: "index_reel_comments_on_reel_id_and_created_at"
     t.index ["reel_id"], name: "index_reel_comments_on_reel_id"
     t.index ["user_id"], name: "index_reel_comments_on_user_id"
@@ -1552,6 +1566,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_220000) do
     t.index ["reel_id", "user_id"], name: "index_reel_likes_on_reel_id_and_user_id", unique: true
     t.index ["reel_id"], name: "index_reel_likes_on_reel_id"
     t.index ["user_id"], name: "index_reel_likes_on_user_id"
+  end
+
+  create_table "reel_saves", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "reel_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["reel_id"], name: "index_reel_saves_on_reel_id"
+    t.index ["user_id", "reel_id"], name: "index_reel_saves_on_user_id_and_reel_id", unique: true
+    t.index ["user_id"], name: "index_reel_saves_on_user_id"
   end
 
   create_table "reels", force: :cascade do |t|
@@ -2311,10 +2335,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_220000) do
   add_foreign_key "profiles", "users"
   add_foreign_key "push_subscriptions", "users"
   add_foreign_key "recent_searches", "users", on_delete: :cascade
+  add_foreign_key "reel_comment_likes", "reel_comments", on_delete: :cascade
+  add_foreign_key "reel_comment_likes", "users", on_delete: :cascade
+  add_foreign_key "reel_comments", "reel_comments", column: "parent_id", on_delete: :cascade
   add_foreign_key "reel_comments", "reels", on_delete: :cascade
   add_foreign_key "reel_comments", "users", on_delete: :cascade
   add_foreign_key "reel_likes", "reels"
   add_foreign_key "reel_likes", "users"
+  add_foreign_key "reel_saves", "reels", on_delete: :cascade
+  add_foreign_key "reel_saves", "users", on_delete: :cascade
   add_foreign_key "reels", "users"
   add_foreign_key "reports", "users", column: "reporter_id"
   add_foreign_key "reports", "users", column: "reviewed_by_id"

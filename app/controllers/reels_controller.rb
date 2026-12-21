@@ -9,13 +9,14 @@ class ReelsController < ApplicationController
   SEND_MAX = 10 # people per send
   GUEST_PREVIEW = 3 # reels a visitor watches before being asked to join
 
-  before_action :authenticate_user!, only: %i[new create destroy like recipients send_to]
+  before_action :authenticate_user!, only: %i[new create destroy like save recipients send_to]
   before_action :require_poster, only: %i[new create]
-  before_action :set_reel, only: %i[show destroy like view recipients send_to]
+  before_action :set_reel, only: %i[show destroy like save view recipients send_to]
   before_action :require_published, only: %i[recipients send_to]
 
   member_rate_limit to: 10, within: 1.hour, only: :create, name: "reel-create"
   member_rate_limit to: 120, within: 1.minute, only: :like, name: "reel-like", json: true
+  member_rate_limit to: 120, within: 1.minute, only: :save, name: "reel-save", json: true
   member_rate_limit to: 20, within: 1.hour, only: :send_to, name: "reel-send"
 
   # Grouped by person: each person's reels together (newest first), people in
@@ -23,7 +24,9 @@ class ReelsController < ApplicationController
   # ?from=username starts with them, then everyone else (the feed row's covers).
   def index
     @by = person(params[:by])
+    @tab = params[:tab] == "following" && user_signed_in? && !@by ? "following" : "for_you"
     reels = @by ? feed.where(user: @by) : feed
+    reels = reels.where(user_id: current_user.following_ids) if @tab == "following"
     first = @by || person(params[:from])
     @reels = by_person(reels, first_user_id: first&.id)
     limit_for_guests
@@ -63,6 +66,15 @@ class ReelsController < ApplicationController
 
     @reel.remove!
     redirect_to new_reel_path, notice: "Reel removed."
+  end
+
+  # The bookmark on the rail: save to watch again, tap again to unsave.
+  def save
+    saved = @reel.reel_saves.find_by(user: current_user)
+    saved ? saved.destroy! : @reel.reel_saves.create!(user: current_user)
+    render json: { saved: saved.nil? }
+  rescue ActiveRecord::RecordNotUnique
+    render json: { saved: true }
   end
 
   def like
@@ -121,18 +133,19 @@ class ReelsController < ApplicationController
 
   # Each person's reels back to back, people ordered by their newest reel
   # (the list arrives newest first), optionally starting with one person.
-  # Sets @place: reel id => [position, how many] within that person's run.
   def by_person(reels, first_user_id: nil)
     groups = reels.to_a.group_by(&:user_id)
     order = groups.keys
     order.unshift(order.delete(first_user_id)) if first_user_id && order.include?(first_user_id)
-    list = order.flat_map { |id| groups[id] }
-    @place = list.group_by(&:user_id).values.flat_map { |run| run.each_with_index.map { |r, i| [ r.id, [ i + 1, run.size ] ] } }.to_h
-    list
+    order.flat_map { |id| groups[id] }
   end
 
+  # What this viewer has liked and saved, and who they follow, for the rail.
   def load_likes
-    @liked_ids = user_signed_in? ? current_user.reel_likes.where(reel_id: @reels.map(&:id)).pluck(:reel_id).to_set : Set.new
+    ids = @reels.map(&:id)
+    @liked_ids = user_signed_in? ? current_user.reel_likes.where(reel_id: ids).pluck(:reel_id).to_set : Set.new
+    @saved_ids = user_signed_in? ? current_user.reel_saves.where(reel_id: ids).pluck(:reel_id).to_set : Set.new
+    @followed_ids = user_signed_in? ? current_user.following_ids.to_set : Set.new
   end
 
   def set_reel

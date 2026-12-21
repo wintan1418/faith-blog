@@ -1,11 +1,21 @@
 <turbo-frame id="reel_comments">
-  <div class="rl-comments" data-testid="reel-comments">
+  <div class="rl-comments" data-testid="reel-comments" data-controller="reel-comments" data-reel-comments-signed-in-value="<%= user_signed_in? %>">
+    <p class="rl-comments-count" data-testid="reel-comments-count"><%= pluralize(@total, "comment") %></p>
     <ul class="rl-comment-list" id="reel_comment_list">
-      <%= render partial: "reel_comments/comment", collection: @comments, as: :comment %>
+      <% @comments.each do |comment| %>
+        <%= render "reel_comments/comment", comment: comment, replies: @replies[comment.id], liked_ids: @liked_ids %>
+      <% end %>
     </ul>
     <% if @comments.empty? %><p class="rl-comments-empty" id="reel_comments_empty">No comments yet. Be the first.</p><% end %>
     <% if user_signed_in? %>
-      <%= render "reel_comments/form", reel: @reel, comment: @comment %>
+      <div class="rl-comments-foot">
+        <div class="rl-emoji-row" role="group" aria-label="Add an emoji">
+          <% %w[❤️ 🙌 🔥 🙏 👏 😢 😍 😂].each do |emoji| %>
+            <button type="button" class="rl-emoji" data-action="reel-comments#emoji" data-emoji="<%= emoji %>"><%= emoji %></button>
+          <% end %>
+        </div>
+        <%= render "reel_comments/form", reel: @reel, comment: @comment %>
+      </div>
     <% else %>
       <%= link_to "Sign in to comment", new_user_session_path, class: "rl-comments-signin", data: { turbo_frame: "_top" } %>
     <% end %>

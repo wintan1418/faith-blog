@@ -1,4 +1,8 @@
-<%= turbo_stream.append "reel_comment_list", partial: "reel_comments/comment", locals: { comment: @comment } %>
+<% if @comment.parent_id %>
+  <%= turbo_stream.append "reel_replies_#{@comment.parent_id}", partial: "reel_comments/comment", locals: { comment: @comment, liked_ids: @liked_ids } %>
+<% else %>
+  <%= turbo_stream.append "reel_comment_list", partial: "reel_comments/comment", locals: { comment: @comment, replies: [], liked_ids: @liked_ids } %>
+<% end %>
 <%= turbo_stream.replace "reel_comment_form", partial: "reel_comments/form", locals: { reel: @reel, comment: @reel.comments.build } %>
 <%= turbo_stream.update "reel_comment_count_#{@reel.id}", @reel.reload.comments_count.to_s %>
 <%= turbo_stream.remove "reel_comments_empty" %>

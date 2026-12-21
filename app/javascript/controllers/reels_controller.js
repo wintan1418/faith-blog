@@ -3,13 +3,15 @@ import { Controller } from "@hotwired/stimulus"
 // /reels: one full-screen video at a time, swiped (or scrolled) vertically.
 // Only the reel on screen plays; the next one is fetched ahead so the swipe is
 // instant. Slow connections and data saver get the lighter 480p file.
-// Reels start muted (browsers block sound until a tap); one tap turns sound on
-// for every reel after it.
+// Reels start muted (browsers block sound until a tap); the small sound icon
+// (or a tap on the video) turns sound on for every reel after it. The thin line
+// at the bottom shows how far in you are and can be dragged to seek.
 // 12, 1.2K, 3.4M: the same short count the page renders (ReelsHelper#reel_count).
 const compactCount = (n) => new Intl.NumberFormat("en", { notation: "compact", maximumSignificantDigits: 2 }).format(n)
 
 export default class extends Controller {
-  static targets = ["feed", "item", "soundHint", "sheet", "caption", "copy", "commentSheet", "commentFrame", "moreShare", "videoShare"]
+  static targets = ["feed", "item", "sheet", "caption", "copy", "commentSheet", "commentFrame", "moreShare", "videoShare",
+    "moreSheet", "moreViews", "moreReels", "moreReelsLabel"]
   static values = { signedIn: Boolean, signInUrl: String }
 
   connect() {
@@ -33,6 +35,7 @@ export default class extends Controller {
     this.observer?.disconnect()
     document.removeEventListener("keydown", this.onKey)
     this.itemTargets.forEach((item) => this.video(item).pause())
+    this.stopSeek()
   }
 
   onVisible(entries) {
@@ -81,7 +84,6 @@ export default class extends Controller {
   toggleSound() {
     this.muted = !this.muted
     this.element.classList.toggle("is-sound-on", !this.muted)
-    if (this.hasSoundHintTarget) this.soundHintTarget.hidden = true
     this.itemTargets.forEach((item) => { this.video(item).muted = this.muted })
     if (this.current && this.video(this.current).paused) this.play(this.current)
   }
@@ -97,6 +99,53 @@ export default class extends Controller {
     button.classList.toggle("is-on", data.liked)
     button.setAttribute("aria-pressed", String(data.liked))
     button.querySelector("[data-count]").textContent = data.likes
+  }
+
+  // The bookmark: save this reel to watch again.
+  async save(event) {
+    const button = event.currentTarget
+    if (!this.signedInValue) return window.location.assign(this.signInUrlValue)
+
+    const response = await this.post(button.closest(".rl-item").dataset.saveUrl)
+    if (!response?.ok) return
+    const data = await response.json()
+    button.classList.toggle("is-on", data.saved)
+    button.setAttribute("aria-pressed", String(data.saved))
+    button.querySelector("[data-save-label]").textContent = data.saved ? "Saved" : "Save"
+  }
+
+  // Follow the person whose reel this is. Every reel of theirs on the page updates.
+  async follow(event) {
+    const button = event.currentTarget
+    if (!this.signedInValue) return window.location.assign(this.signInUrlValue)
+
+    const on = button.classList.contains("is-on")
+    const token = document.querySelector("meta[name='csrf-token']")?.content
+    button.disabled = true
+    const response = await fetch(on ? button.dataset.unfollowUrl : button.dataset.followUrl, {
+      method: on ? "DELETE" : "POST", credentials: "same-origin",
+      headers: { "X-CSRF-Token": token, Accept: "text/vnd.turbo-stream.html" }
+    }).catch(() => null)
+    button.disabled = false
+    if (!response?.ok) return
+    const userId = button.closest(".rl-item").dataset.userId
+    this.itemTargets.filter((item) => item.dataset.userId === userId).forEach((item) => {
+      const each = item.querySelector(".rl-follow")
+      if (!each) return
+      each.classList.toggle("is-on", !on)
+      each.setAttribute("aria-pressed", String(!on))
+      each.textContent = on ? "Follow" : "Following"
+    })
+  }
+
+  // More: the view count, this person's other reels, copy link.
+  openMore(event) {
+    this.sharing = event.currentTarget.closest(".rl-item")
+    const { views, author, authorReels } = this.sharing.dataset
+    this.moreViewsTarget.textContent = `${views} ${views === "1" ? "view" : "views"}`
+    this.moreReelsTarget.href = authorReels
+    this.moreReelsLabelTarget.textContent = `More reels by ${author}`
+    this.moreSheetTarget.hidden = false
   }
 
   // The share sheet, for the reel whose Share was tapped.
@@ -119,6 +168,7 @@ export default class extends Controller {
   closeSheet() {
     if (this.hasSheetTarget) this.sheetTarget.hidden = true
     if (this.hasCommentSheetTarget) this.commentSheetTarget.hidden = true
+    if (this.hasMoreSheetTarget) this.moreSheetTarget.hidden = true
   }
 
   closeSheetOutside(event) {
@@ -175,8 +225,8 @@ export default class extends Controller {
     this.closeSheet()
   }
 
-  async copyLink() {
-    const label = this.copyTarget.querySelector("strong")
+  async copyLink(event) {
+    const label = event.currentTarget.querySelector("strong")
     try {
       await navigator.clipboard.writeText(this.sharing.dataset.shareUrl)
       label.textContent = "Link copied"
@@ -189,7 +239,7 @@ export default class extends Controller {
   // Captions are clamped to three lines; those that don't fit get a "more".
   markLongCaptions() {
     this.captionTargets.forEach((caption) => {
-      const more = caption.nextElementSibling
+      const more = caption.nextElementSibling?.classList.contains("rl-more") ? caption.nextElementSibling : null
       if (more && caption.scrollHeight > caption.clientHeight + 2) more.hidden = false
     })
   }
@@ -208,15 +258,14 @@ export default class extends Controller {
     const response = await this.post(item.dataset.viewUrl)
     if (!response?.ok) return
     const data = await response.json().catch(() => null)
-    const label = item.querySelector("[data-views]")
-    if (data?.counted && label) label.textContent = compactCount(data.views)
+    if (data?.counted) item.dataset.views = compactCount(data.views)
   }
 
   watchProgress(item) {
     const video = this.video(item)
-    const bars = item.querySelectorAll("[data-progress], [data-seg-progress]")
+    const bar = item.querySelector("[data-progress]")
     video.addEventListener("timeupdate", () => {
-      if (video.duration) bars.forEach((bar) => { bar.style.transform = `scaleX(${video.currentTime / video.duration})` })
+      if (video.duration && !this.seeking) bar.style.transform = `scaleX(${video.currentTime / video.duration})`
     })
     // The next reel by the same person follows on; otherwise it plays again.
     video.addEventListener("ended", () => {
@@ -227,12 +276,39 @@ export default class extends Controller {
     })
   }
 
-  next(event) {
-    this.sibling(event.target.closest(".rl-item"), 1)?.scrollIntoView({ behavior: "smooth" })
+  // Drag along the thin line at the bottom to move through the reel.
+  seekStart(event) {
+    const line = event.currentTarget
+    const item = line.closest(".rl-item")
+    const video = this.video(item)
+    if (!video.duration) return
+    event.preventDefault()
+    this.seeking = { line, item, video }
+    item.classList.add("is-seeking")
+    this.onSeekMove = (e) => this.seekTo(e.clientX)
+    this.onSeekEnd = () => this.stopSeek()
+    window.addEventListener("pointermove", this.onSeekMove)
+    window.addEventListener("pointerup", this.onSeekEnd, { once: true })
+    window.addEventListener("pointercancel", this.onSeekEnd, { once: true })
+    this.seekTo(event.clientX)
   }
 
-  prev(event) {
-    this.sibling(event.target.closest(".rl-item"), -1)?.scrollIntoView({ behavior: "smooth" })
+  seekTo(x) {
+    if (!this.seeking) return
+    const { line, video, item } = this.seeking
+    const box = line.getBoundingClientRect()
+    const share = Math.min(1, Math.max(0, (x - box.left) / box.width))
+    video.currentTime = share * video.duration
+    item.querySelector("[data-progress]").style.transform = `scaleX(${share})`
+  }
+
+  stopSeek() {
+    if (!this.seeking) return
+    this.seeking.item.classList.remove("is-seeking")
+    window.removeEventListener("pointermove", this.onSeekMove)
+    window.removeEventListener("pointerup", this.onSeekEnd)
+    window.removeEventListener("pointercancel", this.onSeekEnd)
+    this.seeking = null
   }
 
   sibling(item, step) {
@@ -240,7 +316,8 @@ export default class extends Controller {
   }
 
   keyNav(event) {
-    if ((this.hasSheetTarget && !this.sheetTarget.hidden) || (this.hasCommentSheetTarget && !this.commentSheetTarget.hidden)) {
+    const sheets = [ this.hasSheetTarget && this.sheetTarget, this.hasCommentSheetTarget && this.commentSheetTarget, this.hasMoreSheetTarget && this.moreSheetTarget ]
+    if (sheets.some((sheet) => sheet && !sheet.hidden)) {
       if (event.key === "Escape") this.closeSheet()
       return
     }
