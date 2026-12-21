@@ -88,7 +88,14 @@
                 <% end %>
               </td>
               <td data-label="Joined"><time datetime="<%= r.joined_at.iso8601 %>"><%= r.joined_at.in_time_zone("Africa/Lagos").strftime("%-d %b %Y, %H:%M") %></time></td>
-              <td data-label="Country"><%= country %></td>
+              <td data-label="Country">
+                <span class="jn-place">
+                  <%= country %>
+                  <% if r.connected_from.present? && r.connected_from != r.country %>
+                    <small class="jn-muted jn-detail">Joined from <%= AdminDashboardStats.country_label(r.connected_from) %></small>
+                  <% end %>
+                </span>
+              </td>
               <td data-label="Came from"><span class="jn-pill"><%= r.channel.presence || "Unknown" %></span><% if r.detail %><small class="jn-muted jn-detail"><%= r.detail %></small><% end %></td>
               <td data-label="Platform"><%= r.platform.presence || "Unknown" %></td>
               <td data-label="First page"><code><%= r.landing || "—" %></code></td>
