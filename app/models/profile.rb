@@ -167,6 +167,15 @@ class Profile < ApplicationRecord
     errors.add(:base, "Pick your city first so breathers near you can find you.")
   end
 
+  # The country the member says they live in: their city's, or a country they
+  # typed on its own ("Australia"). Nil when they haven't said.
+  def country_code
+    return city.country_code if city
+    return if location.blank?
+
+    City.country_code_for(City.normalize(location.split(",").last))
+  end
+
   # The city and the location text stay in step: picking a city writes
   # "Akure, Ondo, Nigeria"; typing a location looks for the city it names.
   def sync_city_and_location

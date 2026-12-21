@@ -5,7 +5,9 @@
 # visit that browser ever made (same Ahoy visitor), which says where they
 # first came from: an invite, Facebook, Google, a shared link, the app…
 class JoinSources
-  Row = Data.define(:user, :country, :channel, :detail, :platform, :landing, :joined_at)
+  # country: where the member says they live (their profile), else where they
+  # connected from. connected_from: the country of the network they signed up on.
+  Row = Data.define(:user, :country, :connected_from, :channel, :detail, :platform, :landing, :joined_at)
 
   PERIODS = { "7" => 7.days, "30" => 30.days, "90" => 90.days, "all" => nil }.freeze
   PLATFORMS = { "web" => "Web", "ios_app" => "iPhone app", "android_app" => "Android app" }.freeze
@@ -35,7 +37,7 @@ class JoinSources
   end
 
   def rows
-    users = User.includes(:invited_by).order(created_at: :desc)
+    users = User.includes(:invited_by, profile: :city).order(created_at: :desc)
     users = users.where(created_at: @since..) if @since
     users = users.to_a
     return [] if users.empty?
@@ -50,7 +52,8 @@ class JoinSources
       sv = signup[user.id]
       fv = (sv && first[sv.visitor_token]) || sv
       channel, detail = channel_for(user, fv, sv)
-      Row.new(user: user, country: sv&.country.presence || fv&.country.presence, channel: channel, detail: detail,
+      network = sv&.country.presence || fv&.country.presence
+      Row.new(user: user, country: user.profile&.country_code || network, connected_from: network, channel: channel, detail: detail,
               platform: PLATFORMS.fetch(sv&.platform.to_s, "Web"), landing: path(fv&.landing_page), joined_at: user.created_at)
     end
   end

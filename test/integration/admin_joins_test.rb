@@ -28,6 +28,27 @@ class AdminJoinsTest < ActionDispatch::IntegrationTest
     visit_for(app, token: "t-app", at: 1.hour.ago, platform: "ios_app", landing_page: "https://brethreign.com/", country: "GB")
   end
 
+  test "the country a member gives on their profile beats the network they joined from" do
+    City.create!(geonames_id: 9_000_101, name: "Sydney", country_code: "AU", country_name: "Australia",
+                 admin1_code: "02", admin1_name: "New South Wales", lat: -33.9, lng: 151.2, population: 4_600_000)
+    au = member("based_in_au")
+    au.profile.update!(location: "Australia")
+    visit_for(au, token: "t-au", at: 1.hour.ago, landing_page: "https://brethreign.com/", country: "NG")
+    lagos = member("in_lagos")
+    lagos.profile.update!(city: cities(:lagos))
+    visit_for(lagos, token: "t-la", at: 1.hour.ago, landing_page: "https://brethreign.com/", country: "GB")
+
+    rows = JoinSources.call(period: "30").index_by { |r| r.user.username }
+    assert_equal "AU", rows["based_in_au"].country
+    assert_equal "NG", rows["based_in_au"].connected_from
+    assert_equal "NG", rows["in_lagos"].country
+    assert_equal "NG", rows["from_google"].country, "no location given: the network's country"
+
+    sign_in @admin
+    get admin_joins_path
+    assert_select "tr[data-name=based_in_au] td[data-label=Country]", text: /Australia.*Joined from.*Nigeria/m
+  end
+
   test "admins see countries, channels, platforms and first pages; members can't" do
     sign_in @admin
     get admin_joins_path
