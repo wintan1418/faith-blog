@@ -406,7 +406,7 @@ html.st-viewer-open, html.st-viewer-open body { overflow: hidden; overscroll-beh
   display: flex;
   align-items: center;
   gap: 0.6rem;
-  padding: 0 0.5rem 0 0.85rem;
+  padding: 0 0.35rem 0 0.2rem;
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
   transition: opacity 0.2s ease;
 }
@@ -429,6 +429,8 @@ html.st-viewer-open, html.st-viewer-open body { overflow: hidden; overscroll-beh
 .st-v-btn:hover { background: rgba(255, 255, 255, 0.12); }
 .st-v-btn svg { width: 22px; height: 22px; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.5)); }
 .st-v-btn.is-small { width: 34px; height: 34px; color: inherit; }
+.st-v-head { gap: 0.5rem; }
+.st-v-back { margin-right: -0.2rem; }
 .st-v-media {
   position: absolute;
   inset: 0;

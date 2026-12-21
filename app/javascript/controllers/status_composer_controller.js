@@ -1,7 +1,8 @@
 import { Controller } from "@hotwired/stimulus"
 import { materializeEmojiPicker } from "../lazy_libs"
 
-// New status: a text card (background, font, ready-made cards) or a photo.
+// New status, full screen like WhatsApp's: a text card (tap the palette for
+// the next colour, T for the next font, or start from an idea) or a photo.
 // Photos are made ready in the browser before upload: turned upright, scaled
 // to at most 1440px and re-encoded (WebP, or JPEG where WebP can't be made),
 // so a 12MP camera shot leaves the phone as a few hundred KB. The server
@@ -13,23 +14,30 @@ export default class extends Controller {
   static targets = [ "form", "kind", "card", "tab", "textPanel", "photoPanel", "preview", "text", "count",
                      "file", "photo", "dropEmpty", "photoNote", "caption", "audience", "community", "submit", "drop",
                      "emojiButton", "emojiPop", "photoBackdrop", "captionPreview", "trackKey", "trackStart", "songUrl", "musicLabel", "musicClear", "musicSheet",
+                     "musicChip", "ideas", "fontButton",
                      "musicTab", "musicPanel", "startBox", "startLabel", "startRange", "songInput", "songNote",
                      "songStart", "songStartBox", "songStartLabel", "songStartRange" ]
-  static values = { kind: String, backgrounds: Object }
+  static values = { kind: String }
 
   connect() {
+    document.documentElement.classList.add("stc-open") // full screen: the page behind doesn't scroll
     this.apply(this.kindValue || "text")
     this.restyle()
     this.typed()
   }
 
+  // Photo: straight to the gallery (inside the tap, so the phone allows it).
   switch(event) {
-    this.apply(event.currentTarget.dataset.kind)
+    const kind = event.currentTarget.dataset.kind
+    this.apply(kind)
+    if (kind === "photo" && !this.fileTarget.files?.length) this.fileTarget.click()
+    if (kind === "text") this.textTarget.focus({ preventScroll: true })
   }
 
   apply(kind) {
     this.kindValue = kind
     this.kindTarget.value = kind
+    this.element.dataset.kind = kind
     const photo = kind === "photo"
     this.textPanelTarget.hidden = photo
     this.photoPanelTarget.hidden = !photo
@@ -47,17 +55,26 @@ export default class extends Controller {
     // Long statuses get smaller type so they still fit the card.
     const size = length > 450 ? "xxs" : length > 300 ? "xs" : length > 180 ? "s" : length > 90 ? "m" : "l"
     this.previewTarget.dataset.size = size
+    this.element.classList.toggle("has-text", length > 0) // the ideas make way once you type
   }
 
   restyle() {
     const bg = this.formTarget.querySelector("input[name='status[background]']:checked")?.value || "evergreen"
     const font = this.formTarget.querySelector("input[name='status[font]']:checked")?.value || "sans"
-    const look = this.backgroundsValue[bg]
-    if (look) {
-      this.previewTarget.style.background = look.bg
-      this.previewTarget.style.color = look.ink
-    }
+    this.previewTarget.dataset.stBg = bg
     this.previewTarget.dataset.font = font
+    if (this.hasFontButtonTarget) this.fontButtonTarget.dataset.font = font
+  }
+
+  nextBackground() { this.cycle("status[background]") }
+  nextFont() { this.cycle("status[font]") }
+
+  // Tick the next radio in the group (wrapping round) and repaint.
+  cycle(name) {
+    const radios = [ ...this.formTarget.querySelectorAll(`input[name='${name}']`) ]
+    const at = radios.findIndex(r => r.checked)
+    radios[(at + 1) % radios.length].checked = true
+    this.restyle()
   }
 
   useCard(event) {
@@ -162,7 +179,7 @@ export default class extends Controller {
     }
     this.stopPreview()
     this.submitTarget.disabled = true
-    this.submitTarget.textContent = "Sharing…"
+    this.submitTarget.classList.add("is-sending")
   }
 
   // ── Emoji (the shared picker; its emoji data loads only when first opened) ──
@@ -181,12 +198,11 @@ export default class extends Controller {
       this.emojiField = field
       this.caret = [ field.selectionStart ?? field.value.length, field.selectionEnd ?? field.value.length ]
       // Under the field it's for, so it never hides behind the phone keyboard.
-      const anchor = field === this.captionTarget ? this.captionTarget.closest(".st-caption-row") : this.previewTarget
+      const anchor = field === this.captionTarget ? this.captionTarget.closest(".st-caption-row") : this.element.querySelector(".st-swatches")
       anchor.after(this.emojiPopTarget)
     }
     this.emojiPopTarget.hidden = !opening
     this.emojiButtonTargets.forEach(b => b.setAttribute("aria-expanded", String(opening && b === button)))
-    if (opening) this.emojiPopTarget.scrollIntoView({ block: "nearest", behavior: "smooth" })
   }
 
   insertEmoji(emoji) {
@@ -239,8 +255,8 @@ export default class extends Controller {
     this.startBoxTarget.hidden = false
     this.startRangeTarget.max = Math.max(0, Math.floor(Number(btn.dataset.seconds) - 15))
     if (!same) { this.startRangeTarget.value = 0; this.startChanged() }
-    this.musicLabelTarget.textContent = `♪ ${btn.dataset.title}`
-    this.musicClearTarget.hidden = false
+    this.musicLabelTarget.textContent = btn.dataset.title
+    this.musicChipTarget.hidden = false
     this.preview(btn.dataset.url)
   }
 
@@ -290,8 +306,8 @@ export default class extends Controller {
     this.trackKeyTarget.value = ""
     this.startBoxTarget.hidden = true
     this.element.querySelectorAll(".st-track").forEach(b => b.setAttribute("aria-pressed", "false"))
-    this.musicLabelTarget.textContent = value ? "♪ Song link added" : "Add music"
-    this.musicClearTarget.hidden = !value
+    this.musicLabelTarget.textContent = value ? "Song link added" : "Add music"
+    this.musicChipTarget.hidden = !value
   }
 
   clearMusic() {
@@ -305,10 +321,11 @@ export default class extends Controller {
     this.startBoxTarget.hidden = true
     this.element.querySelectorAll(".st-track").forEach(b => b.setAttribute("aria-pressed", "false"))
     this.musicLabelTarget.textContent = "Add music"
-    this.musicClearTarget.hidden = true
+    this.musicChipTarget.hidden = true
   }
 
   disconnect() {
+    document.documentElement.classList.remove("stc-open")
     this.stopPreview()
     if (this.previewUrl) URL.revokeObjectURL(this.previewUrl)
   }

@@ -101,15 +101,15 @@ export default class extends Controller {
     })
 
     const head = el("header", { class: "st-v-head" }, [
-      avatar(author, 36),
+      el("button", { type: "button", class: "st-v-btn st-v-back", "aria-label": "Close", "data-testid": "status-close", onclick: () => this.close() }, [ icon("back") ]),
+      avatar(author, 38),
       el("div", { class: "st-v-who" }, [
         el("strong", { text: author.mine ? "You" : author.name }),
         el("span", { text: [ status.ago, status.audience ].filter(Boolean).join(" · ") }),
         status.resharedFrom ? el("span", { class: "st-v-from", "data-testid": "status-reshared-from", text: `Shared from ${status.resharedFrom}` }) : null
       ]),
       status.track ? this.soundButton() : null,
-      el("button", { type: "button", class: "st-v-btn", "aria-label": "More", "data-testid": "status-more", onclick: () => this.openMenu() }, [ icon("more") ]),
-      el("button", { type: "button", class: "st-v-btn", "aria-label": "Close", "data-testid": "status-close", onclick: () => this.close() }, [ icon("close") ])
+      el("button", { type: "button", class: "st-v-btn", "aria-label": "More", "data-testid": "status-more", onclick: () => this.openMenu() }, [ icon("more") ])
     ])
 
     this.media = el("div", { class: "st-v-media" })
@@ -1025,7 +1025,8 @@ function readingTime(text = "") {
 
 const PATHS = {
   close: "M6 6l12 12M18 6L6 18",
-  more: "M5 12h.01M12 12h.01M19 12h.01",
+  back: "M19 12H5m6-6l-6 6 6 6",
+  more: "M12 5h.01M12 12h.01M12 19h.01",
   send: "M4 12l16-8-6 16-2.5-6.5z",
   eye: "M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12zm10 3a3 3 0 1 0 0-6 3 3 0 0 0 0 6z",
   share: "M12 3v12M7 8l5-5 5 5M5 14v6h14v-6",
