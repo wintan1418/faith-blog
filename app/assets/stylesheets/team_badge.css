@@ -1,0 +1,32 @@
+/* "Brethreign Team" badge by staff names (TeamHelper#team_badge). team-badge prefix. */
+.team-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background: color-mix(in oklch, var(--fc-accent, #0d6a4b) 14%, transparent);
+  color: var(--fc-accent, #0d6a4b);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.4;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.team-badge-icon {
+  width: 0.85rem;
+  height: 0.85rem;
+  flex-shrink: 0;
+}
+
+.team-badge--compact {
+  padding: 0.05rem 0.4rem;
+  font-size: 0.66rem;
+}
+
+html.theme-dark .team-badge {
+  background: color-mix(in oklch, var(--fc-accent, #3cdb9d) 20%, transparent);
+  color: var(--fc-accent-2, #3cdb9d);
+}

@@ -612,6 +612,7 @@ Rails.application.routes.draw do
         post :activate
         post :make_moderator
         post :make_admin
+        patch :staff
         get :security
         get :breaths
         post :resend_verification

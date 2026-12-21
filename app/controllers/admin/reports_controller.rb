@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 class Admin::ReportsController < ApplicationController
-  before_action :authenticate_admin!
+  before_action :authenticate_staff! # Brethreign Team staff work this queue too
   layout "admin"
   before_action :set_report, only: [ :show, :resolve, :dismiss, :retire_question, :edit_question, :update_question ]
 

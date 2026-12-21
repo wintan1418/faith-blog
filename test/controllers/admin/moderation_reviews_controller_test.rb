@@ -55,6 +55,18 @@ class Admin::ModerationReviewsControllerTest < ActionDispatch::IntegrationTest
     assert_match @review.summary, @response.body
   end
 
+  test "a review whose content was deleted still shows in the queue and can be dismissed" do
+    @review.update_columns(reviewable_id: 0)
+    sign_in @admin
+    get admin_moderation_reviews_path
+    assert_response :success
+    assert_match "(deleted)", response.body
+    get admin_moderation_review_path(@review)
+    assert_response :success
+    post decide_admin_moderation_review_path(@review), params: { decision: "dismiss", notes: "" }
+    assert_equal "dismissed", @review.reload.status
+  end
+
   test "decide=dismiss marks the review dismissed and writes a moderation log" do
     sign_in @admin
     assert_difference -> { ModerationLog.count }, 1 do

@@ -96,6 +96,11 @@ class ApplicationController < ActionController::Base
     redirect_to root_path, alert: "Access denied." unless current_user&.super_admin?
   end
 
+  # Admins, plus Brethreign Team staff (User#can_use_staff_tools?).
+  def authenticate_staff!
+    redirect_to root_path, alert: "Access denied." unless current_user&.can_use_staff_tools?
+  end
+
   def authenticate_moderator!
     redirect_to root_path, alert: "Access denied." unless current_user&.admin_or_moderator?
   end
