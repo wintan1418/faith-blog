@@ -19,6 +19,7 @@
 
 <div class="rl" data-controller="reels" data-guest-gate-allow data-testid="reels"
      data-reels-signed-in-value="<%= user_signed_in? %>" data-reels-sign-in-url-value="<%= new_user_session_path %>">
+  <%# One clean header: back, For you / Following, and a camera for those who post. %>
   <header class="rl-bar">
     <%= link_to root_path, class: "rl-bar-btn", aria: { label: "Back to Brethreign" }, data: { turbo_action: "replace" } do %>
       <%= render_icon("chevronleft", classes: "h-6 w-6") %>
@@ -30,11 +31,16 @@
         <span><%= @by.display_name %>'s reels</span>
       <% end %>
     <% else %>
-      <h1 class="rl-bar-title">Reels <span class="rl-pill">Preview</span></h1>
+      <h1 class="sr-only">Reels</h1>
+      <nav class="rl-tabs" aria-label="Reels">
+        <%= link_to "For you", reels_path, class: "rl-tab#{' is-on' if @tab == 'for_you'}", aria: { current: (@tab == "for_you" ? "page" : nil) }, data: { turbo_action: "replace" } %>
+        <%= link_to "Following", (user_signed_in? ? reels_path(tab: "following") : new_user_session_path), class: "rl-tab#{' is-on' if @tab == 'following'}",
+                    aria: { current: (@tab == "following" ? "page" : nil) }, data: { turbo_action: "replace", testid: "reels-following-tab" } %>
+      </nav>
     <% end %>
     <% if Reel.can_post?(current_user) %>
       <%= link_to new_reel_path, class: "rl-bar-btn", aria: { label: "Post a reel" }, data: { testid: "reels-new" } do %>
-        <%= render_icon("plus", classes: "h-6 w-6") %>
+        <%= render_icon("camera", classes: "h-6 w-6") %>
       <% end %>
     <% else %>
       <span class="rl-bar-spacer" aria-hidden="true"></span>
@@ -46,15 +52,32 @@
       <%= render partial: "reels/reel", collection: @reels, as: :reel %>
       <% if @guest_gate %><%= render "reels/guest_gate" %><% end %>
     </div>
-    <button type="button" class="rl-sound" data-reels-target="soundHint" data-action="reels#toggleSound">
-      <%= render_icon("volumeoff", classes: "h-4 w-4") %> Tap for sound
+    <%# Sound: a small icon under the header. Tapping the video does the same. %>
+    <button type="button" class="rl-mute" data-action="reels#toggleSound" aria-label="Sound on or off" data-testid="reel-mute">
+      <span class="rl-icon-muted"><%= render_icon("volumeoff", classes: "h-5 w-5") %></span>
+      <span class="rl-icon-sound"><%= render_icon("volume", classes: "h-5 w-5") %></span>
     </button>
+
+    <%# More: views, their other reels, copy link. Filled in for the reel on screen. %>
+    <div class="rl-sheet" data-reels-target="moreSheet" data-action="click->reels#closeSheetOutside" hidden>
+      <div class="rl-sheet-panel" role="dialog" aria-modal="true" aria-label="More" data-testid="reel-more-sheet">
+        <p class="rl-more-views"><%= render_icon("eye", classes: "h-5 w-5") %><span data-reels-target="moreViews"></span></p>
+        <a class="rl-sheet-opt" href="#" data-reels-target="moreReels">
+          <%= render_icon("film", classes: "h-5 w-5") %><span><strong data-reels-target="moreReelsLabel">More reels</strong></span>
+        </a>
+        <button type="button" class="rl-sheet-opt" data-action="reels#copyLink" data-reels-target="moreCopy">
+          <%= render_icon("link", classes: "h-5 w-5") %><span><strong>Copy link</strong></span>
+        </button>
+        <button type="button" class="rl-sheet-cancel" data-action="reels#closeSheet">Cancel</button>
+      </div>
+    </div>
 
     <%# Comments for the reel on screen, loaded into the frame when opened. %>
     <div class="rl-sheet" data-reels-target="commentSheet" data-action="click->reels#closeSheetOutside" hidden>
       <div class="rl-sheet-panel rl-comments-panel" role="dialog" aria-modal="true" aria-labelledby="rl-comments-title">
         <div class="rl-comments-top">
-          <h2 id="rl-comments-title" class="rl-sheet-title">Comments</h2>
+          <h2 id="rl-comments-title" class="sr-only">Comments</h2>
+          <span class="rl-sheet-grab" aria-hidden="true"></span>
           <button type="button" class="rl-comments-close" data-action="reels#closeSheet" aria-label="Close comments">
             <%= render_icon("close", classes: "h-5 w-5") %>
           </button>
@@ -103,8 +126,14 @@
   <% else %>
     <div class="rl-empty" data-testid="reels-empty">
       <%= render_icon("film", classes: "h-10 w-10") %>
-      <h2>Reels are coming</h2>
-      <p>Short videos from the community, up to 90 seconds. The first ones are on their way.</p>
+      <% if @tab == "following" %>
+        <h2>Nothing here yet</h2>
+        <p>Reels from people you follow show up here. Tap Follow on a reel you like.</p>
+        <%= link_to "Watch For you", reels_path, class: "rl-empty-btn" %>
+      <% else %>
+        <h2>Reels are coming</h2>
+        <p>Short videos from the community, up to 90 seconds. The first ones are on their way.</p>
+      <% end %>
       <%= link_to "Back to the feed", root_path, class: "rl-empty-btn" %>
     </div>
   <% end %>

@@ -19,6 +19,7 @@ class Reel < ApplicationRecord
 
   belongs_to :user
   has_many :reel_likes, dependent: :delete_all
+  has_many :reel_saves, class_name: "ReelSave", dependent: :delete_all
   has_many :comments, class_name: "ReelComment", dependent: :delete_all
   has_one_attached :source
   has_one_attached :video

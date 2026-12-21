@@ -120,7 +120,7 @@
   text-decoration: none;
   pointer-events: auto;
 }
-.rl-author .st-av { width: 36px; height: 36px; border: 2px solid rgba(255, 255, 255, 0.85); }
+.rl-author .st-av { width: 34px; height: 34px; border: 2px solid rgba(255, 255, 255, 0.85); }
 .rl-author-name { text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5); }
 .rl-caption {
   display: -webkit-box;
@@ -132,7 +132,8 @@
   white-space: pre-line;
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
 }
 
 /* Like, share, sound: bottom right */
@@ -165,91 +166,34 @@
 .rl.is-sound-on .rl-icon-sound { display: block; }
 .rl.is-sound-on .rl-icon-muted { display: none; }
 
+/* The thin line at the very bottom. The touch area is taller than the line
+   so it's easy to grab; it thickens while dragged. */
 .rl-progress {
   position: absolute;
-  inset: auto 0 0;
-  height: 3px;
-  background: rgba(255, 255, 255, 0.18);
-}
-.rl-progress span {
-  display: block;
-  height: 100%;
-  background: var(--rl-ink);
-  transform: scaleX(0);
-  transform-origin: left;
-}
-
-/* Several reels by one person: a bar per reel, and tap the sides to move */
-.rl-segs {
-  position: absolute;
-  top: calc(env(safe-area-inset-top, 0px) + 3.6rem);
-  left: 0.75rem;
-  right: 0.75rem;
+  inset: auto 0 env(safe-area-inset-bottom, 0px);
   z-index: 2;
   display: flex;
-  gap: 4px;
-  pointer-events: none;
+  align-items: flex-end;
+  height: 1rem;
+  cursor: pointer;
+  touch-action: none;
 }
-.rl-segs span {
-  flex: 1;
-  height: 3px;
-  border-radius: 999px;
-  overflow: hidden;
-  background: rgba(255, 255, 255, 0.3);
+.rl-progress-track {
+  display: block;
+  width: 100%;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.22);
+  transition: height 0.15s ease;
 }
-.rl-segs span.is-done { background: var(--rl-ink); }
-.rl-segs i {
+.rl-progress-track span {
   display: block;
   height: 100%;
   background: var(--rl-ink);
   transform: scaleX(0);
   transform-origin: left;
 }
-.rl-tap {
-  position: absolute;
-  top: 14%;
-  bottom: 34%;
-  z-index: 1;
-  width: 26%;
-  display: flex;
-  align-items: center;
-  padding: 0 0.5rem;
-  border: 0;
-  background: none;
-  color: var(--rl-ink);
-  cursor: pointer;
-}
-.rl-tap-prev { left: 0; justify-content: flex-start; }
-.rl-tap-next { right: 0; justify-content: flex-end; }
-.rl-tap svg {
-  padding: 0.35rem;
-  border-radius: 999px;
-  background: rgba(0, 0, 0, 0.35);
-  box-sizing: content-box;
-  opacity: 0.75;
-}
-.rl-tap:hover svg { opacity: 1; }
-
-/* "Tap for sound" hint, until the first tap */
-.rl-sound {
-  position: absolute;
-  top: calc(env(safe-area-inset-top, 0px) + 3.75rem);
-  left: 50%;
-  z-index: 3;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.45rem 0.9rem;
-  border: 0;
-  border-radius: 999px;
-  background: rgba(0, 0, 0, 0.55);
-  color: var(--rl-ink);
-  font-size: 0.8rem;
-  font-weight: 700;
-  transform: translateX(-50%);
-  cursor: pointer;
-  backdrop-filter: blur(6px);
-}
+.rl-progress:hover .rl-progress-track,
+.rl-item.is-seeking .rl-progress-track { height: 5px; }
 
 /* Nothing posted yet */
 .rl-empty {
@@ -371,7 +315,6 @@
   text-decoration: underline;
   cursor: pointer;
 }
-.rl-sound[hidden] { display: none; }
 
 /* The light theme forces heading, paragraph and link colours site-wide
    (html.theme-light h1 / p / a, some with !important). The player is always
@@ -440,21 +383,6 @@
   scroll-snap-align: start;
 }
 .rl-shelf-img { width: 100%; height: 100%; object-fit: cover; }
-.rl-shelf-time {
-  position: absolute;
-  top: 0.45rem;
-  right: 0.45rem;
-  padding: 0.1rem 0.4rem;
-  border-radius: 999px;
-  background: rgba(0, 0, 0, 0.45);
-  display: inline-flex;
-  align-items: center;
-  gap: 0.2rem;
-  font-size: 0.68rem;
-  font-weight: 700;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
-}
-
 /* Caption "more": long captions open in place, scrolling if very long. */
 .rl-caption { pointer-events: auto; cursor: pointer; }
 .rl-item.is-caption-open .rl-caption {
@@ -721,6 +649,8 @@
   display: grid;
   place-items: center;
   width: 2.75rem;
+  height: 2.75rem;
+  flex: none;
   border: 0;
   border-radius: 999px;
   background: #3ddc97;
@@ -837,8 +767,6 @@
 /* How many of the capped reels are used (reels/new) */
 .rl-cap { margin: 1rem 0 0; font-weight: 700; color: var(--fc-muted); }
 
-/* Views: in the player's action column (not a button) and on feed-row covers. */
-.rl-views { cursor: default; }
 .rl-shelf-views {
   position: absolute;
   left: 0.45rem;
@@ -860,45 +788,6 @@
 .rl-bar-person span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rl-bar-person .st-av { width: 26px; height: 26px; flex: none; border: 2px solid rgba(255, 255, 255, 0.85); }
 
-/* "2 of 3": where you are in this person's reels. */
-.rl-pill-count { background: rgba(255, 255, 255, 0.18); color: #fff; }
-
-/* Feed row covers: the person's picture (top left), name and "+2" (more reels). */
-.rl-shelf-av { position: absolute; top: 0.4rem; left: 0.4rem; display: flex; }
-.rl-shelf-av .st-av { width: 28px; height: 28px; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35); }
-/* Not watched yet: a brand ring round the card and the face, like Stories. */
-.rl-shelf .rl-shelf-card.is-unseen { outline: 2.5px solid #3cdb9d; outline-offset: -2.5px; }
-.rl-shelf-card.is-unseen .rl-shelf-av {
-  padding: 2px;
-  border-radius: 999px;
-  background: conic-gradient(#3cdb9d, #f5c451, #ff8a65, #3cdb9d);
-}
-.rl-shelf-card.is-unseen .rl-shelf-av .st-av { border-width: 1.5px; }
-.rl-shelf-name {
-  position: absolute;
-  left: 0.45rem;
-  right: 0.45rem;
-  bottom: 1.85rem;
-  overflow: hidden;
-  color: #fff;
-  font-size: 0.75rem;
-  font-weight: 700;
-  line-height: 1.2;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
-}
-.rl-shelf-more {
-  position: absolute;
-  right: 0.45rem;
-  bottom: 0.45rem;
-  padding: 0.1rem 0.45rem;
-  border-radius: 999px;
-  background: var(--rl-mint, #3cdb9d);
-  color: #07281d;
-  font-size: 0.68rem;
-  font-weight: 800;
-}
 .rl-shelf-card::after { /* a soft shade at the bottom so the name reads on any cover */
   content: "";
   position: absolute;
@@ -927,3 +816,212 @@
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
 }
 .pf-reels-empty { color: var(--fc-muted); text-align: center; padding: 2rem 0; }
+
+/* Header tabs: For you / Following (reels/index) */
+.rl-tabs { display: flex; gap: 1.25rem; pointer-events: auto; }
+.rl .rl-tab {
+  padding: 0.3rem 0 0.35rem;
+  border-bottom: 2px solid transparent;
+  color: rgba(255, 255, 255, 0.62) !important; /* beats html.theme-light a */
+  font-size: 1rem;
+  font-weight: 700;
+  text-decoration: none;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+}
+.rl .rl-tab.is-on { border-bottom-color: var(--rl-ink); color: var(--rl-ink) !important; }
+
+/* Sound: a small round icon under the header, top right */
+.rl-mute {
+  position: absolute;
+  top: calc(env(safe-area-inset-top, 0px) + 3.6rem);
+  right: max(0.85rem, calc(50% - min(50%, calc(100dvh * 9 / 32)) + 0.85rem));
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.4);
+  color: var(--rl-ink);
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+}
+
+/* Author row: name and Follow side by side; then caption; then the audio line */
+.rl-author-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; pointer-events: auto; }
+.rl-follow {
+  padding: 0.28rem 0.8rem;
+  border: 1.5px solid rgba(255, 255, 255, 0.85);
+  border-radius: 0.5rem;
+  background: none;
+  color: var(--rl-ink);
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.rl-follow.is-on { border-color: rgba(255, 255, 255, 0.35); color: var(--rl-soft); }
+.rl .rl-audio {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  max-width: 100%;
+  margin: 0.6rem 0 0;
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.35);
+  color: var(--rl-ink) !important; /* beats html.theme-light p */
+  font-size: 0.8rem;
+}
+.rl-audio span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rl-audio-ico { width: 0.9rem; height: 0.9rem; flex: none; }
+
+/* Right rail: saved bookmark fills mint; the disc opens their reels */
+.rl-act[aria-label="Save"].is-on { color: var(--rl-mint); }
+.rl-disc {
+  display: grid;
+  place-items: center;
+  margin-top: 0.2rem;
+  padding: 3px;
+  border-radius: 0.55rem;
+  background: rgba(255, 255, 255, 0.85);
+}
+.rl-disc .st-av { width: 30px; height: 30px; border-radius: 0.4rem; }
+.rl-item:not(.is-paused) .rl-disc { animation: rl-disc-pulse 3s ease-in-out infinite; }
+@keyframes rl-disc-pulse { 50% { transform: scale(0.94); } }
+
+/* More sheet: views at the top */
+.rl .rl-more-views {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0 0 0.25rem;
+  padding: 0.6rem;
+  color: var(--rl-soft) !important; /* beats html.theme-light p */
+  font-weight: 700;
+}
+
+/* Comments sheet follows the site's theme (white in light mode): the player's
+   colour tokens point at the site's inside it. */
+.rl .rl-comments-panel {
+  --rl-ink: var(--fc-ink);
+  --rl-soft: var(--fc-muted);
+  max-width: 32rem;
+  background: var(--fc-card);
+}
+.rl-sheet-grab { justify-self: center; width: 2.5rem; height: 4px; border-radius: 999px; background: var(--fc-line-strong); }
+.rl .rl-comments-count { margin: 0 0 0.4rem; padding-bottom: 0.6rem; border-bottom: 1px solid var(--fc-line); text-align: center; font-weight: 800; color: var(--fc-ink) !important; } /* beats html.theme-light p */
+.rl-comment { flex-wrap: wrap; }
+.rl-comment-av .st-av { width: 34px; height: 34px; }
+.rl-comment.is-reply .rl-comment-av .st-av { width: 26px; height: 26px; }
+.rl .rl-comment-tools { display: flex; align-items: center; gap: 0.9rem; margin: 0.25rem 0 0; color: var(--fc-muted) !important; font-size: 0.78rem; }
+.rl-comment-reply,
+.rl-comment-del {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--fc-muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.rl-comment-del-form { display: inline; }
+.rl-comment-like {
+  display: grid;
+  justify-items: center;
+  gap: 0.1rem;
+  min-width: 2rem;
+  padding: 0.2rem 0;
+  border: 0;
+  background: none;
+  color: var(--fc-muted);
+  font-size: 0.7rem;
+  cursor: pointer;
+}
+.rl-comment-like.is-on { color: var(--rl-heart); }
+.rl-comment-like.is-on svg { fill: currentColor; }
+.rl-replies { flex-basis: 100%; margin: 0; padding: 0 0 0 2.6rem; list-style: none; }
+.rl-replies:empty { display: none; }
+.rl-replies .rl-comment { padding: 0.4rem 0 0; }
+
+.rl-comments-foot { border-top: 1px solid var(--fc-line); }
+.rl-emoji-row { display: flex; justify-content: space-between; gap: 0.25rem; padding: 0.5rem 0.1rem; overflow-x: auto; scrollbar-width: none; }
+.rl-emoji {
+  flex: none;
+  padding: 0.2rem 0.3rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: none;
+  font-size: 1.45rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.rl-emoji:active { transform: scale(0.88); }
+.rl .rl-comments-panel .rl-comment-form { padding-top: 0.2rem; border-top: 0; }
+.rl-comment-row { align-items: center; }
+.rl-comment-row .st-av { width: 32px; height: 32px; flex: none; }
+.rl .rl-comments-panel input.rl-comment-input[type] {
+  border-color: var(--fc-line-strong);
+  background: var(--fc-surface-2) !important;
+  color: var(--fc-ink) !important;
+}
+.rl .rl-comments-panel input.rl-comment-input[type]::placeholder { color: var(--fc-muted); }
+.rl .rl-replying {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 0 0.4rem;
+  color: var(--fc-muted) !important;
+  font-size: 0.8rem;
+}
+.rl-replying button { padding: 0.2rem; border: 0; background: none; color: var(--fc-muted); cursor: pointer; }
+
+/* Feed row: lighter header, cards running off the right edge, a green dot for new */
+.rl-shelf-all { display: inline-flex; align-items: center; gap: 0.1rem; }
+.rl-shelf-row { padding-right: 0; scroll-padding-inline: 1rem 0; }
+.rl-shelf .rl-shelf-card { flex-basis: 8.25rem; }
+.rl-shelf-views { top: 0.45rem; bottom: auto; }
+.rl-shelf-new {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  width: 0.6rem;
+  height: 0.6rem;
+  border: 2px solid #fff;
+  border-radius: 999px;
+  background: #3cdb9d;
+}
+.rl-shelf-foot {
+  position: absolute;
+  inset: auto 0.5rem 0.5rem;
+  display: grid;
+  gap: 0.25rem;
+  min-width: 0;
+}
+.rl-shelf-cap {
+  overflow: hidden;
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 800;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+}
+.rl-shelf-by { display: flex; align-items: center; gap: 0.3rem; min-width: 0; }
+.rl-shelf-by .st-av { width: 18px; height: 18px; flex: none; border: 1.5px solid #fff; }
+.rl-shelf .rl-shelf-name {
+  position: static;
+  overflow: hidden;
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rl-item:not(.is-paused) .rl-disc { animation: none; }
+  .rl-progress-track { transition: none; }
+}

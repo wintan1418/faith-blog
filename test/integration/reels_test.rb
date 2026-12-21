@@ -121,7 +121,7 @@ class ReelsTest < ActionDispatch::IntegrationTest
     reel = published_reel(@admin)
     reel.update_columns(views_count: 1234)
     get reels_path
-    assert_select "[data-testid=reel-views] [data-views]", text: "1.2K"
+    assert_select "[data-testid=reel][data-views='1.2K']" # shown in the More sheet
     sign_in @member
     create_post_for_shelf = Post.create!(user: @admin, room: Room.create!(name: "Shelf room", description: "x", is_public: true),
                                          content: "Hello", status: :published, moderation_status: :approved, published_at: 1.minute.ago)

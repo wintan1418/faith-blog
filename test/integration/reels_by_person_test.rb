@@ -23,27 +23,15 @@ class ReelsByPersonTest < ActionDispatch::IntegrationTest
     sign_in @member
     get reels_path
     assert_equal [ "Ada two", "Ada one", "Kofi one" ], captions
-    assert_select "[data-testid=reel-place]", text: "1 of 2"
     assert_select "[data-testid=reel-author][href=?]", reels_path(by: "rl_ada")
   end
 
-  test "a person's reels get a bar each and next/previous taps, like Stories" do
+  test "the player has no bars, counters or side arrows: swipe for the next" do
     sign_in @member
     get reels_path(by: "rl_ada")
-    first, second = css_select("[data-testid=reel]")
-    assert_equal 2, first.css(".rl-segs span").size
-    assert first.at_css("[data-testid=reel-next]")
-    assert_nil first.at_css("[data-testid=reel-prev]")
-    assert second.at_css("[data-testid=reel-prev]")
-    assert_nil second.at_css("[data-testid=reel-next]")
-    assert_equal 1, second.css(".rl-segs .is-done").size
-  end
-
-  test "someone with one reel gets no bars or taps" do
-    sign_in @member
-    get reels_path(by: "rl_kofi")
-    assert_select "[data-testid=reel-segments]", count: 0
-    assert_select "[data-testid=reel-next]", count: 0
+    assert_select "[data-testid=reel]", count: 2
+    assert_select ".rl-segs, .rl-tap, [data-testid=reel-place]", count: 0
+    assert_select ".rl-progress", count: 2
   end
 
   test "?by shows one person's reels only, with their name on top" do
@@ -64,16 +52,18 @@ class ReelsByPersonTest < ActionDispatch::IntegrationTest
     assert_equal [ "Ada one", "Ada two", "Kofi one" ], captions
   end
 
-  test "the feed row shows one cover per person, with their picture and +N" do
+  test "the feed row shows one cover per person, with their name and views" do
     sign_in @member
     get feed_path
     assert_select "[data-testid=reel-shelf-card]", count: 2
     assert_select "[data-testid=reel-shelf-card][href=?]", reels_path(from: "rl_ada")
-    assert_select "[data-testid=reel-shelf-card] .rl-shelf-av", count: 2
-    assert_select "[data-testid=reel-shelf-more]", count: 1, text: "+1"
+    assert_select "[data-testid=reel-shelf-card] .rl-shelf-by .st-av", count: 2
+    assert_select "[data-testid=reel-shelf-card] .rl-shelf-name", text: @ada.display_name
+    assert_select "[data-testid=reel-shelf-views]", count: 2
+    assert_select ".rl-shelf-more", count: 0
   end
 
-  test "people with reels you haven't watched get a ring and come first" do
+  test "people with reels you haven't watched get a green dot and come first" do
     sign_in @member
     post view_reel_path(@ada1), as: :json
     post view_reel_path(@ada2), as: :json
@@ -83,6 +73,8 @@ class ReelsByPersonTest < ActionDispatch::IntegrationTest
     assert_equal reels_path(from: "rl_kofi"), cards.first["href"]
     assert_equal "true", cards.first["data-unseen"]
     assert_equal "false", cards.last["data-unseen"]
+    assert cards.first.at_css(".rl-shelf-new")
+    assert_nil cards.last.at_css(".rl-shelf-new")
   end
 
   test "profiles get a Reels tab once someone has posted" do

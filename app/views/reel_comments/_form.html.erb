@@ -2,9 +2,15 @@
   <% if comment.errors.any? %>
     <p class="rl-comment-error" role="alert"><%= comment.errors.full_messages.to_sentence %></p>
   <% end %>
+  <p class="rl-replying" data-reel-comments-target="replying" hidden>
+    <span>Replying to <strong data-reel-comments-target="replyName"></strong></span>
+    <button type="button" data-action="reel-comments#cancelReply" aria-label="Cancel reply"><%= render_icon("close", classes: "h-4 w-4") %></button>
+  </p>
+  <%= f.hidden_field :parent_id, value: nil, data: { reel_comments_target: "parent" } %>
   <div class="rl-comment-row">
-    <%= f.text_field :body, value: (comment.body if comment.errors.any?), maxlength: ReelComment::MAX, placeholder: "Add a comment",
-                     class: "rl-comment-input", autocomplete: "off", aria: { label: "Comment" } %>
+    <%= render "statuses/avatar", user: current_user, size: 32 %>
+    <%= f.text_field :body, value: (comment.body if comment.errors.any?), maxlength: ReelComment::MAX, placeholder: "Add a comment…",
+                     class: "rl-comment-input", autocomplete: "off", aria: { label: "Comment" }, data: { reel_comments_target: "input" } %>
     <button type="submit" class="rl-comment-send" aria-label="Post comment"><%= render_icon("send", classes: "h-5 w-5") %></button>
   </div>
 <% end %>

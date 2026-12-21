@@ -1,17 +1,38 @@
-<li class="rl-comment" id="<%= dom_id(comment) %>">
+<%# One reel comment: picture, name, time, words, a heart with its count, and
+    Reply. A top-level comment keeps its replies in a list under it.
+    locals: comment, replies (top-level only), liked_ids %>
+<% replies = local_assigns[:replies] %>
+<% liked = local_assigns.fetch(:liked_ids, Set.new).include?(comment.id) %>
+<li class="rl-comment<%= ' is-reply' if comment.parent_id %>" id="<%= dom_id(comment) %>" data-testid="reel-comment">
   <%= link_to user_path(comment.user.username), class: "rl-comment-av", data: { turbo_frame: "_top" } do %>
-    <%= render "statuses/avatar", user: comment.user, size: 32 %>
+    <%= render "statuses/avatar", user: comment.user, size: comment.parent_id ? 26 : 34 %>
   <% end %>
   <div class="rl-comment-main">
     <p class="rl-comment-head">
       <%= link_to comment.user.display_name, user_path(comment.user.username), class: "rl-comment-name", data: { turbo_frame: "_top" } %>
-      <span class="rl-comment-ago"><%= time_ago_in_words(comment.created_at) %> ago</span>
+      <span class="rl-comment-ago"><%= time_ago_short(comment.created_at) %></span>
     </p>
     <p class="rl-comment-body"><%= comment.body %></p>
+    <p class="rl-comment-tools">
+      <% if user_signed_in? %>
+        <button type="button" class="rl-comment-reply" data-action="reel-comments#reply"
+                data-parent-id="<%= comment.parent_id || comment.id %>" data-name="<%= comment.user.display_name %>" data-testid="reel-comment-reply">Reply</button>
+      <% end %>
+      <% if comment.removable_by?(current_user) %>
+        <%= button_to "Delete", reel_comment_path(comment.reel_id, comment), method: :delete, class: "rl-comment-del", form_class: "rl-comment-del-form" %>
+      <% end %>
+    </p>
   </div>
-  <% if comment.removable_by?(current_user) %>
-    <%= button_to reel_comment_path(comment.reel_id, comment), method: :delete, class: "rl-comment-del", aria: { label: "Delete comment" } do %>
-      <%= render_icon("trash", classes: "h-4 w-4") %>
-    <% end %>
+  <button type="button" class="rl-comment-like<%= ' is-on' if liked %>" aria-pressed="<%= liked %>" aria-label="Like comment"
+          data-action="reel-comments#like" data-url="<%= like_reel_comment_path(comment.reel_id, comment) %>" data-testid="reel-comment-like">
+    <%= render_icon("heart", classes: "h-4 w-4") %>
+    <span data-count><%= comment.likes_count if comment.likes_count.positive? %></span>
+  </button>
+  <% unless comment.parent_id %>
+    <ul class="rl-replies" id="reel_replies_<%= comment.id %>">
+      <% Array(replies).each do |reply| %>
+        <%= render "reel_comments/comment", comment: reply, liked_ids: local_assigns.fetch(:liked_ids, Set.new) %>
+      <% end %>
+    </ul>
   <% end %>
 </li>
