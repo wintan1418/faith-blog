@@ -48,6 +48,12 @@ class City < ApplicationRecord
     name, qualifier = split_query(query)
     return none if name.length < 2
 
+    # "Australia" means the country: its biggest cities, not the town of
+    # Australia in Cuba (a new member picked that one in Dec 2026).
+    if qualifier.blank? && (code = country_code_for(name))
+      return where(country_code: code).order(population: :desc, id: :asc).limit(limit)
+    end
+
     scope = where("cities.search_tokens LIKE ?", "%|#{sanitize_sql_like(name)}%")
     scope = narrowed_by(scope, qualifier)
     hint = country.to_s.upcase[/\A[A-Z]{2}\z/]
@@ -92,6 +98,10 @@ class City < ApplicationRecord
     end
 
     Match.new(status: :matched, city: top, candidates: exact)
+  end
+
+  def self.country_code_for(name)
+    COUNTRY_ALIASES[name] || where("LOWER(cities.country_name) = ?", name).pick(:country_code)
   end
 
   def self.country_name?(name)
