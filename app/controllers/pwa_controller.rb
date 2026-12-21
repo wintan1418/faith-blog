@@ -21,10 +21,10 @@ class PwaController < ApplicationController
       # The Brethreign mark on a night tile. ?v= makes installed apps pick up
       # the new icons after the November 2026 rebrand.
       icons: [
-        { src: "/icon-192.png?v=2", sizes: "192x192", type: "image/png", purpose: "any" },
-        { src: "/icon.png?v=2", sizes: "512x512", type: "image/png", purpose: "any" },
-        { src: "/icon-maskable-192.png?v=2", sizes: "192x192", type: "image/png", purpose: "maskable" },
-        { src: "/icon-maskable-512.png?v=2", sizes: "512x512", type: "image/png", purpose: "maskable" }
+        { src: "/icon-192.png?v=3", sizes: "192x192", type: "image/png", purpose: "any" },
+        { src: "/icon.png?v=3", sizes: "512x512", type: "image/png", purpose: "any" },
+        { src: "/icon-maskable-192.png?v=3", sizes: "192x192", type: "image/png", purpose: "maskable" },
+        { src: "/icon-maskable-512.png?v=3", sizes: "512x512", type: "image/png", purpose: "maskable" }
       ],
       shortcuts: [
         { name: "Feed",          short_name: "Feed",       url: "/feed" },
