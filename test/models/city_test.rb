@@ -10,6 +10,20 @@ class CityTest < ActiveSupport::TestCase
     assert_equal "Toronto, Ontario, Canada", cities(:toronto).label
   end
 
+  test "typing a country lists its biggest cities, not towns that share its name" do
+    cuba = City.create!(geonames_id: 9_000_001, name: "Australia", country_code: "CU", country_name: "Cuba",
+                        admin1_code: "03", admin1_name: "Matanzas", lat: 22.6, lng: -81.0, population: 5_000)
+    sydney = City.create!(geonames_id: 9_000_002, name: "Sydney", country_code: "AU", country_name: "Australia",
+                          admin1_code: "02", admin1_name: "New South Wales", lat: -33.9, lng: 151.2, population: 4_600_000)
+
+    results = City.search("Australia").to_a
+    assert_equal sydney, results.first
+    assert_not_includes results, cuba
+    assert_equal "NG", City.search("Nigeria").first.country_code
+    assert_equal "GB", City.search("UK").first.country_code
+    assert_equal cuba, City.search("Australia, Cuba").first, "a qualifier still finds the town"
+  end
+
   test "type-ahead matches the start of any name, own names and bigger places first" do
     assert_equal cities(:akure), City.search("aku").first
     assert_equal cities(:london), City.search("lon").first
