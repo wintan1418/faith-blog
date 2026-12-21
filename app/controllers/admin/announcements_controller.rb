@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 class Admin::AnnouncementsController < ApplicationController
-  before_action :authenticate_admin!
+  before_action -> { authenticate_staff_area!(:social) } # admins, and the team's social media person
   before_action :set_announcement, only: [ :destroy ]
   layout "admin"
 

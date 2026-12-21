@@ -58,6 +58,7 @@
     <% queue_count = AiModerationReview.where(status: %i[pending flagged]).count %>
     <% admin_nav_items = [
       ["Dashboard", admin_root_path, "dashboard", current_page?(admin_root_path)],
+      ["Work space", admin_team_path, "sparkles", request.path.start_with?("/admin/work-space")],
       ["The Office", admin_office_path, "compose", request.path.start_with?("/admin/office")],
       ["Brethreign today", admin_trailer_path, "film", request.path.start_with?("/admin/trailer")],
       ["Users", admin_users_path, "users", request.path.include?("/admin/users")],
@@ -80,6 +81,7 @@
       ["Celebrations", admin_celebrations_path, "sparkles", request.path.include?("/admin/celebrations")],
       ["Feedback", admin_feedback_campaigns_path, "chat", request.path.start_with?("/admin/feedback")],
       ["Testimonials", admin_testimonials_path, "quote", request.path.start_with?("/admin/testimonials")],
+      ["Toons studio", admin_toons_path, "compose", request.path.start_with?("/admin/toons")],
       ["Search & indexing", admin_seo_path, "search", request.path.start_with?("/admin/seo")],
       ["Site search", admin_search_insights_path, "search", request.path.start_with?("/admin/search-insights")],
       ["Updates bots", admin_bots_path, "newspaper", request.path.include?("/admin/bots")],
@@ -90,14 +92,19 @@
       ["Giving", admin_giving_gifts_path, "handheart", request.path.start_with?("/admin/giving")],
       ["Giving page", give_path, "handheart", false]
     ] %>
+    <%# The team sees moderation, reports and testimonials, plus the parts of
+        the console they've been given (User::STAFF_AREAS). %>
     <% unless current_user.admin? || current_user.super_admin? %>
-      <% admin_nav_items = admin_nav_items.select { |label, *| [ "Moderation", "Reports" ].include?(label) } %>
+      <% team_labels = [ "Work space", "Moderation", "Reports", "Testimonials" ] %>
+      <% team_labels += [ "Brethreign today", "Celebrations", "Golden breaths", "Friday Night Live", "Announcements", "Site search", "Feedback" ] if current_user.staff_area?(:social) %>
+      <% team_labels += [ "Toons studio" ] if current_user.staff_area?(:toons) %>
+      <% admin_nav_items = admin_nav_items.select { |label, *| team_labels.include?(label) } %>
     <% end %>
 
     <div class="fc-app fc-admin min-h-full">
       <div class="admin-shell">
         <aside class="admin-sidebar">
-          <%= link_to (current_user.admin? || current_user.super_admin? ? admin_root_path : admin_moderation_reviews_path), class: "admin-brand" do %>
+          <%= link_to (current_user.admin? || current_user.super_admin? ? admin_root_path : admin_team_path), class: "admin-brand" do %>
             <span class="admin-brand-lockup">
               <%= render "shared/logo", css_class: "admin-brand-logo", label: "Brethreign" %>
               <span class="block text-xs font-bold text-[var(--fc-muted)]">Admin console</span>

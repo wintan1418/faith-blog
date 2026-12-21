@@ -334,6 +334,15 @@ class User < ApplicationRecord
   def team_member? = staff? && active?
   def can_use_staff_tools? = admin? || super_admin? || team_member?
 
+  # Extra parts of the admin console a team member works in, on top of
+  # moderation, reports and testimonials. Admins have them all.
+  STAFF_AREAS = {
+    "social" => "Social media (Brethreign today, Celebrations, Golden breaths, Friday Night Live, Announcements, Site search, Feedback)",
+    "toons" => "Toons studio (create and schedule Brethreign Toons episodes)"
+  }.freeze
+
+  def staff_area?(area) = admin? || super_admin? || (team_member? && staff_areas.include?(area.to_s))
+
   # Strictly higher role than `other` (and never yourself).
   def outranks?(other)
     other.present? && other != self && self.class.roles.fetch(role) > self.class.roles.fetch(other.role)

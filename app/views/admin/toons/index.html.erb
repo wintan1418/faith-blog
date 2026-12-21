@@ -1,0 +1,43 @@
+<% content_for(:page_title) { "Toons studio" } %>
+
+<div class="toon-studio-head">
+  <p class="toon-studio-lead">
+    Write a Brethreign Toons episode and publish it now or schedule it. It goes out as
+    <strong>@<%= ToonEpisode::ACCOUNT %></strong> in the Toons room, as the next part of its series.
+  </p>
+  <%= link_to "+ New episode", new_admin_toon_path, class: "fc-btn fc-btn-primary", data: { testid: "toon-new" } %>
+</div>
+
+<h2 class="toon-studio-section">Coming up</h2>
+<% if @upcoming.empty? %>
+  <p class="toon-studio-empty">Nothing scheduled. Start a new episode.</p>
+<% else %>
+  <ul class="toon-studio-list" data-testid="toon-upcoming">
+    <% @upcoming.each do |post| %>
+      <li class="toon-studio-row" id="<%= dom_id(post) %>">
+        <div class="toon-studio-body">
+          <p class="toon-studio-title"><%= post.title %></p>
+          <p class="toon-studio-meta">Goes out <%= l(post.scheduled_for.in_time_zone(ToonEpisode::ZONE), format: :long) %> (Lagos)</p>
+        </div>
+        <%= button_to "Cancel", admin_toon_path(post.id), method: :delete, class: "fc-btn toon-studio-cancel",
+                      form: { data: { turbo_confirm: "Cancel #{post.title}? It won't go out." } } %>
+      </li>
+    <% end %>
+  </ul>
+<% end %>
+
+<h2 class="toon-studio-section">Recently out</h2>
+<% if @recent.empty? %>
+  <p class="toon-studio-empty">No episodes yet.</p>
+<% else %>
+  <ul class="toon-studio-list">
+    <% @recent.each do |post| %>
+      <li class="toon-studio-row">
+        <div class="toon-studio-body">
+          <%= link_to post.title, post_path(post), class: "toon-studio-title" %>
+          <p class="toon-studio-meta"><%= time_ago_in_words(post.published_at || post.created_at) %> ago · <%= pluralize(post.comments_count.to_i, "comment") %></p>
+        </div>
+      </li>
+    <% end %>
+  </ul>
+<% end %>

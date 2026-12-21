@@ -3,7 +3,7 @@
 # Admin → Celebrations: special occasions members see as a banner, a strip,
 # a one-time pop-up and a share card while they run.
 class Admin::CelebrationsController < ApplicationController
-  before_action :authenticate_admin!
+  before_action -> { authenticate_staff_area!(:social) } # admins, and the team's social media person
   before_action :set_celebration, only: %i[edit update destroy activate deactivate]
   layout "admin"
 

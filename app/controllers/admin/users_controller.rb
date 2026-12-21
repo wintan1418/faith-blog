@@ -3,11 +3,11 @@
 class Admin::UsersController < ApplicationController
   before_action :authenticate_admin!
   layout "admin"
-  before_action :set_user, only: [ :show, :edit, :update, :destroy, :suspend, :activate, :make_moderator, :make_admin, :staff,
+  before_action :set_user, only: [ :show, :edit, :update, :destroy, :suspend, :activate, :make_moderator, :make_admin, :staff, :staff_areas,
                                    :security, :breaths, :resend_verification, :reset_two_factor ]
   # Role changes and deleting accounts are for super admins only; and nobody
   # can act on themselves or on someone of equal or higher rank.
-  before_action :require_super_admin!, only: [ :destroy, :make_moderator, :make_admin, :staff ]
+  before_action :require_super_admin!, only: [ :destroy, :make_moderator, :make_admin, :staff, :staff_areas ]
   before_action :require_outranks_target!, only: [ :edit, :update, :destroy, :suspend, :activate, :make_moderator, :make_admin,
                                                    :reset_two_factor ]
 
@@ -133,11 +133,22 @@ class Admin::UsersController < ApplicationController
   def staff
     on = ActiveModel::Type::Boolean.new.cast(params[:staff].to_s) == true
     title = params[:staff_title].to_s.strip.first(40).presence
-    if @user.update(staff: on, staff_title: on ? title : nil)
+    if @user.update(staff: on, staff_title: on ? title : nil, staff_areas: on ? @user.staff_areas : [])
       ModerationLog.log_action(moderator: current_user, action: on ? "added_to_team" : "removed_from_team", target: @user, notes: title)
       redirect_to admin_user_path(@user), notice: on ? "#{@user.username} is on the Brethreign Team." : "#{@user.username} is off the Brethreign Team."
     else
       redirect_to admin_user_path(@user), alert: @user.errors.full_messages.to_sentence
+    end
+  end
+
+  # The parts of the console a team member works in (User::STAFF_AREAS).
+  def staff_areas
+    areas = Array(params[:staff_areas]).map(&:to_s) & User::STAFF_AREAS.keys
+    if @user.staff? && @user.update(staff_areas: areas)
+      ModerationLog.log_action(moderator: current_user, action: "team_areas_changed", target: @user, notes: areas.join(", ").presence || "none")
+      redirect_to admin_user_path(@user), notice: "Saved #{@user.username}'s team areas."
+    else
+      redirect_to admin_user_path(@user), alert: "Add them to the team first."
     end
   end
 

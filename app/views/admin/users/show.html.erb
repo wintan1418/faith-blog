@@ -33,8 +33,18 @@
 <% if current_user.super_admin? && current_user.outranks?(@user) %>
   <div class="mt-6 rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
     <h2 class="text-lg font-bold text-gray-900">Brethreign Team</h2>
-    <p class="mt-1 text-sm text-gray-600">Team members get a badge by their name, and can work the Moderation queue and Reports and post Reels. Nothing else in the admin console.</p>
+    <p class="mt-1 text-sm text-gray-600">Team members get a badge by their name and work the Moderation queue, Reports and Testimonials. Tick the extra areas each person works in. Only admins post Reels.</p>
     <% if @user.staff? %>
+      <%= form_with url: staff_areas_admin_user_path(@user), method: :patch, class: "mt-4 flex flex-col gap-2", data: { testid: "staff-areas" } do |f| %>
+        <%= hidden_field_tag "staff_areas[]", "", id: nil %>
+        <% User::STAFF_AREAS.each do |key, label| %>
+          <label class="flex items-start gap-2 text-sm text-gray-700">
+            <%= check_box_tag "staff_areas[]", key, @user.staff_areas.include?(key), id: "staff_area_#{key}" %>
+            <span><%= label %></span>
+          </label>
+        <% end %>
+        <div><%= f.submit "Save areas", class: "btn btn-primary btn-sm" %></div>
+      <% end %>
       <%= button_to "Remove from the team", staff_admin_user_path(@user), method: :patch, params: { staff: false }, class: "btn btn-secondary btn-sm mt-4" %>
     <% else %>
       <%= form_with url: staff_admin_user_path(@user), method: :patch, class: "mt-4 flex flex-wrap items-end gap-3" do |f| %>

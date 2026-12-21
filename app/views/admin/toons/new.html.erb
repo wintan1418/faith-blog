@@ -1,0 +1,72 @@
+<% content_for(:page_title) { "New Toons episode" } %>
+<% series = ToonEpisode.series_list %>
+<% next_numbers = ToonEpisode.next_episodes %>
+
+<div class="toon-studio-card">
+  <%= form_with model: @episode, scope: :toon_episode, url: admin_toons_path, class: "toon-studio-form",
+                html: { multipart: true }, data: { controller: "toon-studio", toon_studio_next_value: next_numbers.to_json } do |f| %>
+    <% if @episode.errors.any? %>
+      <div class="toon-studio-errors" role="alert" data-testid="toon-errors"><%= @episode.errors.full_messages.to_sentence %></div>
+    <% end %>
+
+    <fieldset>
+      <legend>Which episode</legend>
+      <div class="toon-studio-grid">
+        <div>
+          <%= f.label :series_id, "Series" %>
+          <%= f.select :series_id, series.map { |s| [ s.title, s.id ] }, { include_blank: "Choose a series" },
+                       required: true, class: "toon-studio-input", data: { action: "toon-studio#pickSeries" } %>
+        </div>
+        <div>
+          <%= f.label :episode, "Episode number" %>
+          <%= f.number_field :episode, min: 1, required: true, class: "toon-studio-input", data: { toon_studio_target: "episode" } %>
+          <p class="toon-studio-hint">Filled in with the next one. Change it only to fill a gap.</p>
+        </div>
+      </div>
+      <div>
+        <%= f.label :title, "Episode title" %>
+        <%= f.text_field :title, required: true, maxlength: 120, placeholder: "The Group Chat", class: "toon-studio-input" %>
+        <p class="toon-studio-hint">Shown as “Series · Episode N: Title”.</p>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>The strip</legend>
+      <%= f.file_field :strip, accept: "image/png,image/jpeg,image/webp", required: true, class: "toon-studio-file" %>
+      <p class="toon-studio-hint">The tall phone strip (1080 wide, panels stacked), not the 2×2 poster.</p>
+    </fieldset>
+
+    <fieldset>
+      <legend>The words</legend>
+      <div>
+        <%= f.label :intro, "Intro" %>
+        <%= f.text_area :intro, rows: 3, required: true, maxlength: 2000, class: "toon-studio-input",
+                        placeholder: "James is laughing out loud on the sofa. “What's so funny?” “Nothing. Work chat.”" %>
+      </div>
+      <div>
+        <%= f.label :question, "Question for the comments" %>
+        <%= f.text_field :question, class: "toon-studio-input", placeholder: "Couples: who gets the best of your laughter, your spouse or your phone?" %>
+      </div>
+      <div>
+        <%= f.label :references, "Bible references" %>
+        <%= f.text_field :references, class: "toon-studio-input", placeholder: "Song of Solomon 2:15 · Proverbs 5:18" %>
+      </div>
+      <div>
+        <%= f.label :returns, "When it returns (optional)" %>
+        <%= f.text_field :returns, class: "toon-studio-input", placeholder: "A new Brethreign Toons episode every weekday. This one returns next Saturday." %>
+        <p class="toon-studio-hint">Leave empty and it says it returns next week on the day it goes out. A follow-the-series link is added at the end.</p>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>When it goes out</legend>
+      <%= f.datetime_field :publish_at, class: "toon-studio-input toon-studio-when" %>
+      <p class="toon-studio-hint">Lagos time. Episodes usually go out at 6pm. Clear it to publish straight away.</p>
+    </fieldset>
+
+    <div class="toon-studio-actions">
+      <%= link_to "Back", admin_toons_path, class: "fc-btn" %>
+      <%= f.submit "Save episode", class: "fc-btn fc-btn-primary", data: { testid: "toon-save" } %>
+    </div>
+  <% end %>
+</div>

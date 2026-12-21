@@ -234,8 +234,8 @@
                 <%= render_icon("dashboard", classes: "eg-menu-ico") %> Admin Dashboard
               <% end %>
             <% elsif current_user.team_member? %>
-              <%= link_to admin_moderation_reviews_path, class: "fc-dropdown-item eg-menu-item" do %>
-                <%= render_icon("shieldcheck", classes: "eg-menu-ico") %> Team tools
+              <%= link_to admin_team_path, class: "fc-dropdown-item eg-menu-item", data: { testid: "work-space-link" } do %>
+                <%= render_icon("shieldcheck", classes: "eg-menu-ico") %> Work space
               <% end %>
             <% end %>
             </div>

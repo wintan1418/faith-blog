@@ -564,6 +564,8 @@ Rails.application.routes.draw do
       post :create_link, on: :collection, path: "links"
     end
     resources :testimonials, only: %i[index update]
+    resources :toons, only: %i[index new create destroy]
+    get "work-space", to: "team#show", as: :team
     resources :ambassador_applications, only: %i[index update], path: "ambassadors"
     resources :app_waitlist_entries, only: :index, path: "app-waitlist" do
       post "notify/:platform", on: :collection, action: :notify, as: :notify, constraints: { platform: /ios|android/ }
@@ -614,6 +616,7 @@ Rails.application.routes.draw do
         post :make_moderator
         post :make_admin
         patch :staff
+        patch :staff_areas
         get :security
         get :breaths
         post :resend_verification

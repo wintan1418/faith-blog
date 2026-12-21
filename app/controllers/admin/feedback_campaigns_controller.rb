@@ -5,7 +5,7 @@ require "csv"
 # Admin → Feedback: write a survey, launch it (now or scheduled), watch the
 # answers come in, export them, close it.
 class Admin::FeedbackCampaignsController < ApplicationController
-  before_action :authenticate_admin!
+  before_action -> { authenticate_staff_area!(:social) } # admins, and the team's social media person
   before_action :set_campaign, except: %i[index new create]
   layout "admin"
 
