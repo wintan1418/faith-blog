@@ -13,7 +13,9 @@
   posted_at       = post.published_at || post.created_at
   verified        = !post.anonymous? && !post.page_post? && post.user.respond_to?(:verified_at) && post.user.verified_at.present?
 %>
-<article class="fc-breath eg-post<%= ' fc-card-held-author' if post.held_for_review? %><%= ' is-prayer' if praying_request %><%= ' is-answered' if answered %><%= ' is-pinned' if post.featured? %>" id="<%= dom_id(post) %>" data-impression-id="<%= post.id %>">
+<%# data-feed-at / data-fresh: the feed's time dividers and "You're all caught up" line (feed_dividers_controller). %>
+<article class="fc-breath eg-post<%= ' fc-card-held-author' if post.held_for_review? %><%= ' is-prayer' if praying_request %><%= ' is-answered' if answered %><%= ' is-pinned' if post.featured? %>" id="<%= dom_id(post) %>" data-impression-id="<%= post.id %>"
+         data-feed-at="<%= ((local_assigns[:feed_at] || posted_at).to_f * 1000).to_i %>"<% if local_assigns[:fresh] %> data-fresh="true"<% end %>>
   <% if praying_request || answered %>
     <div class="eg-post-band">
       <%= render_icon(answered ? "answered" : "pray", classes: "eg-i18") %>
@@ -144,6 +146,13 @@
               data-expand-text-target="toggle"
               data-action="click->expand-text#expand">…more</button>
     <% end %>
+    <% if post.long_form? && !post.threaded? %>
+      <%# Long reads: where you got to on the breath's page, if you stopped part way. %>
+      <%= link_to post_path(post), class: "fu-resume", hidden: true, data: { controller: "read-progress", read_progress_id_value: post.id, read_progress_mode_value: "card", testid: "read-resume" } do %>
+        <span class="fu-resume-bar" aria-hidden="true"><i data-read-progress-target="bar"></i></span>
+        <span class="fu-resume-row"><span data-read-progress-target="label">You read part of this</span><strong>Continue reading <%= render_icon("chevronright", classes: "h-4 w-4") %></strong></span>
+      <% end %>
+    <% end %>
   </div>
   <% end %>
 
@@ -170,13 +179,13 @@
       <% if strip %>
         <%# A comic strip: its top in the feed, the whole strip on its page. %>
         <%= link_to post_path(post), class: grid_class, data: { testid: "strip-teaser" } do %>
-          <%= image_tag photo_src(imgs.first), class: "fc-breath-media-image", alt: post.title, loading: "lazy", decoding: "async" %>
+          <%= image_tag photo_src(imgs.first), class: "fc-breath-media-image", alt: post.title, loading: "lazy", decoding: "async", data: { controller: "img-fade" } %>
           <span class="fc-strip-more">Read the whole toon <%= render_icon("chevronright", classes: "h-4 w-4") %></span>
         <% end %>
       <% else %>
         <div class="<%= grid_class %>" data-controller="lightbox">
           <% imgs.each do |img| %>
-            <%= image_tag photo_src(img), class: "fc-breath-media-image", alt: post.title, loading: "lazy", decoding: "async" %>
+            <%= image_tag photo_src(img), class: "fc-breath-media-image", alt: post.title, loading: "lazy", decoding: "async", data: { controller: "img-fade" } %>
           <% end %>
         </div>
       <% end %>
@@ -224,8 +233,13 @@
           <span>I'm praying</span>
         <% end %>
       <% end %>
-      <span class="eg-pray-count">
+      <span class="eg-pray-count<%= ' fu-praying' if post.intercessions_count.to_i.positive? %>" data-testid="praying-count">
         <% if post.intercessions_count.to_i.positive? %>
+          <% if (faces = praying_faces_for(post)).any? %>
+            <span class="fu-faces" aria-hidden="true">
+              <% faces.each do |person| %><%= render "posts/feed_face", user: person %><% end %>
+            </span>
+          <% end %>
           <strong><%= post.intercessions_count %></strong> praying
         <% else %>
           Be the first to pray
@@ -235,10 +249,13 @@
   <% end %>
 
   <%= render "posts/first_reply_prompt", post: post %>
+  <% if (best_reply = top_reply_for(post)) %>
+    <%= render "posts/top_reply", post: post, reply: best_reply %>
+  <% end %>
 
-  <%= render "posts/reaction_summary", post: post %>
-
-  <footer class="fc-breath-actions eg-actions">
+  <%# One quiet line: Like, Comment and Repost with their counts, Share, then
+      who reacted and the views at the end. %>
+  <footer class="fc-breath-actions eg-actions fu-actions">
     <%= render "posts/reactions", post: post %>
 
     <button type="button"
@@ -251,10 +268,12 @@
             title="Comment">
       <%= render_icon("comment", classes: "eg-i22") %>
       <span class="fc-action-label">Comment</span>
+      <% if post.comments_count.to_i.positive? %><span class="fu-count" aria-hidden="true"><%= compact_count(post.comments_count) %></span><% end %>
     </button>
 
     <%= render "reshares/button", post: post %>
     <%= render "posts/share_button", post: post %>
+    <%= render "posts/reaction_summary", post: post %>
   </footer>
 
   <%= turbo_frame_tag dom_id(post, :thread), class: "fc-breath-thread" %>

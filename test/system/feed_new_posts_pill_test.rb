@@ -30,7 +30,7 @@ class FeedNewPostsPillTest < ApplicationSystemTestCase
     Post.create!(user: @friend, room: @room, title: "Fresh off the press", content: "Just now",
                  status: :published, moderation_status: :approved)
 
-    assert_selector ".fc-new-posts-pill", visible: true, text: "1 new post", wait: 5
+    assert_selector ".fc-new-posts-pill", visible: true, text: "1 new from", wait: 5
     assert_selector ".fc-new-posts-pill .fc-pill-face", count: 1
     assert_no_selector ".fc-breath-title", text: "Fresh off the press"
 

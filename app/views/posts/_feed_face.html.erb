@@ -1,0 +1,6 @@
+<%# A small round face in the feed (the praying stack). Local: user %>
+<% if user.profile&.avatar&.attached? %>
+  <%= image_tag avatar_src(user.profile, 48), class: "fu-face", alt: "", loading: "lazy", decoding: "async" %>
+<% else %>
+  <span class="fu-face is-initial" style="<%= avatar_tint_style(user.username) %>"><%= user.username.first.upcase %></span>
+<% end %>

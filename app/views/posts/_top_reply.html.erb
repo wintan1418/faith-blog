@@ -1,0 +1,28 @@
+<%# Under a breath in the feed: its best reply (most liked, then earliest), two
+    lines at most, and how many replies there are. Tapping opens the thread in
+    place, like the Comment button. The hidden author of an anonymous breath
+    stays "Anonymous (author)". Locals: post, reply %>
+<% masked = comment_author_masked?(reply, post) %>
+<% text = reply.content.to_plain_text.to_s.squish.presence || (reply.respond_to?(:has_gif?) && reply.has_gif? ? "Sent a GIF" : "") %>
+<button type="button" class="fu-reply" data-testid="top-reply"
+        data-controller="thread-toggle"
+        data-thread-toggle-url-value="<%= inline_thread_post_path(post) %>"
+        data-thread-toggle-frame-value="<%= dom_id(post, :thread) %>"
+        data-action="click->thread-toggle#toggle">
+  <span class="fu-reply-face">
+    <% if masked %>
+      <span class="fu-face is-anon"><%= render_icon("users", classes: "h-3 w-3") %></span>
+    <% else %>
+      <%= render "posts/feed_face", user: reply.user %>
+    <% end %>
+  </span>
+  <span class="fu-reply-body">
+    <span class="fu-reply-text"><strong><%= masked ? "Anonymous (author)" : reply.user.display_name %></strong> <%= text.truncate(220) %></span>
+    <% if post.comments_count.to_i > 1 %>
+      <span class="fu-reply-more">See all <%= post.comments_count %> replies</span>
+    <% end %>
+  </span>
+  <% if reply.likes_count.to_i.positive? %>
+    <span class="fu-reply-likes" aria-label="<%= pluralize(reply.likes_count, "like") %>"><%= render_icon("heart", classes: "h-3 w-3") %><%= compact_count(reply.likes_count) %></span>
+  <% end %>
+</button>

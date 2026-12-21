@@ -439,12 +439,17 @@
           <% end %>
 
           <% if @items.any? %>
-            <div id="feed_list" class="eg-stream">
+            <%# Time dividers only where the feed runs newest first (not Trending). %>
+            <div id="feed_list" class="eg-stream"<% if action_name.in?(%w[index following]) %> data-controller="feed-dividers"<% end %>>
               <% @items.each_with_index do |item, index| %>
                 <% if item.bot? %>
                   <%= render "bot_items/card", item: item.bot_item, my_reaction: @my_bot_reactions[item.bot_item.id] %>
                 <% else %>
-                  <%= render "posts/card", post: item.post, reshared_by: item.reshared_by, fresh: feed_fresh?(item), show_category: true %>
+                  <%= render "posts/card", post: item.post, reshared_by: item.reshared_by, fresh: feed_fresh?(item), show_category: true, feed_at: item.timestamp %>
+                <% end %>
+                <%# The new breaths since their last visit end here: older ones follow. %>
+                <% if feed_fresh?(item) && (following = @items[index + 1]) && !feed_fresh?(following) && params[:page].to_i <= 1 %>
+                  <%= render "feed/caught_up", where: :fresh %>
                 <% end %>
                 <% if @grateful_card && (index == 1 || (index == @items.size - 1 && index < 1)) %>
                   <%= render "feed/grateful_card" %>
@@ -475,21 +480,10 @@
               <div id="feed_more"
                    data-controller="infinite-scroll"
                    data-infinite-scroll-url-value="<%= feed_next_page_url %>">
-                <div class="fc-skel-card">
-                  <div class="fc-skel fc-skel-avatar"></div>
-                  <div>
-                    <div class="fc-skel fc-skel-line is-short"></div>
-                    <div class="fc-skel fc-skel-line is-long"></div>
-                    <div class="fc-skel fc-skel-line is-mid"></div>
-                  </div>
-                </div>
+                <%= render "feed/loading_cards" %>
               </div>
             <% else %>
-              <div class="fc-caught-up" role="status">
-                <span class="fc-caught-up-line" aria-hidden="true"></span>
-                <span class="fc-caught-up-text"><%= render_icon("answered", classes: "h-4 w-4") %> You're all caught up</span>
-                <span class="fc-caught-up-line" aria-hidden="true"></span>
-              </div>
+              <%= render "feed/caught_up", where: :end %>
             <% end %>
           <% else %>
             <div class="fc-empty">

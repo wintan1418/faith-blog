@@ -1,0 +1,19 @@
+<%# "You're all caught up": a check ring, a short verse (one a day) and, under
+    the breaths that came in since the last visit, a link down to the older
+    ones. Local: where (:fresh = after the new breaths, :end = the feed ran out) %>
+<% reference, verse = caught_up_verse %>
+<div class="fu-caught<%= ' is-end' if where == :end %>" role="status" data-testid="caught-up-<%= where %>">
+  <span class="fu-caught-ring" aria-hidden="true"><%= render_icon("check", classes: "h-5 w-5") %></span>
+  <p class="fu-caught-title">You're all caught up</p>
+  <p class="fu-caught-sub"><%= where == :fresh ? "You've seen everything new since your last visit." : "That's every breath for now." %></p>
+  <blockquote class="fu-caught-verse">
+    <p>&ldquo;<%= verse %>&rdquo;</p>
+    <cite><%= reference %></cite>
+  </blockquote>
+  <% if where == :fresh %>
+    <a class="fu-caught-btn" href="#feed_older">See older breaths <%= render_icon("chevrondown", classes: "h-4 w-4") %></a>
+  <% else %>
+    <a class="fu-caught-btn" href="#feed_stream" data-turbo="false">Back to the top <%= render_icon("chevronup", classes: "h-4 w-4") %></a>
+  <% end %>
+</div>
+<% if where == :fresh %><span id="feed_older" class="fu-anchor" aria-hidden="true"></span><% end %>
