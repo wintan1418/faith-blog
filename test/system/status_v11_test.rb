@@ -80,22 +80,25 @@ class StatusV11Test < ApplicationSystemTestCase
       .transform_keys(&:to_sym)
   end
 
-  test "captioned photos: whole picture, caption band at the bottom above the reply bar, never over the middle" do
+  test "captioned photos, WhatsApp style: the photo uses the screen, the caption floats just above the reply bar" do
     { "tall" => [ 900, 1600 ], "wide" => [ 1600, 900 ], "square" => [ 1200, 1200 ] }.each_with_index do |(shape, (w, h)), i|
       photo_status(@author, width: w, height: h, caption: "#{shape.capitalize} photo. #{LONG}")
       phone
       login_as @friend, scope: :user
       visit status_viewer_path(@author.username, status: @author.statuses.order(:id).last.id)
       assert_selector ".st-v-img.is-in", wait: 10
-      assert_equal "contain", page.evaluate_script("getComputedStyle(document.querySelector('.st-v-img')).objectFit")
+      # A phone-shaped photo fills the screen; others show whole on a blurred copy.
+      fit = page.evaluate_script("getComputedStyle(document.querySelector('.st-v-img')).objectFit")
+      assert_equal(shape == "tall" ? "cover" : "contain", fit, "#{shape}: object-fit")
       assert_selector ".st-v-backdrop", visible: :all
+      photo = rect(".st-v-img")
+      assert_in_delta page.evaluate_script("window.innerWidth"), photo[:right] - photo[:left], 2, "#{shape}: the photo spans the screen"
 
-      band = rect(".st-v-caption")
+      band = rect(".st-v-caption-text")
       foot = rect(".st-v-foot")
-      image = rendered_image_box
-      assert_in_delta foot[:top], band[:bottom], 2, "#{shape}: the caption sits right above the reply bar"
-      assert_operator band[:top], :>=, image[:bottom] - 1, "#{shape}: the caption sits under the photo, never on it"
-      assert_equal "left", page.evaluate_script("getComputedStyle(document.querySelector('.st-v-caption')).textAlign")
+      assert_operator band[:bottom], :<=, foot[:top] + 1, "#{shape}: the caption sits above the reply bar"
+      assert_operator foot[:top] - band[:bottom], :<, 48, "#{shape}: right above it (with room for \"more\")"
+      assert_equal "center", page.evaluate_script("getComputedStyle(document.querySelector('.st-v-caption')).textAlign")
 
       lines = page.evaluate_script("(() => { const p = document.querySelector('.st-v-caption-text'); return Math.round(p.clientHeight / parseFloat(getComputedStyle(p).lineHeight)) })()")
       assert_operator lines, :<=, 3, "#{shape}: at most three lines until 'more'"
@@ -106,7 +109,7 @@ class StatusV11Test < ApplicationSystemTestCase
       before = progress.call
       sleep 1.2
       assert_equal before, progress.call, "#{shape}: the timer waits while the caption is open"
-      assert_operator rect(".st-v-caption")[:height], :>, band[:height], "#{shape}: the caption opens upwards"
+      assert_operator rect(".st-v-caption-text")[:height], :>, band[:height], "#{shape}: the caption opens upwards"
       no_sideways_scroll!
       shot("viewer-caption-#{shape}.png") if i.zero?
       if shape == "tall"
@@ -196,39 +199,30 @@ class StatusV11Test < ApplicationSystemTestCase
     phone
     login_as @author, scope: :user
     visit conversations_path
-    assert_selector ".st-item-me .st-ring.is-unseen"
-    find(".st-item-me .st-ring").click
+    assert_selector ".st-card.is-me .st-ring.is-unseen"
+    find(".st-card.is-me .st-ring").click
     assert_selector ".st-v-text", text: "Mine"
     find("[data-testid=status-close]").click
-    assert_selector ".st-item-me .st-ring.is-seen"
+    assert_selector ".st-card.is-me .st-ring.is-seen"
   end
 
-  test "unseen rings glow and turn; seen rings are still; paused off screen; still for reduced motion" do
+  test "status cards: unseen people get a green ring, seen ones a grey one, each card showing their latest status" do
     @author.statuses.create!(kind: :text, body: "Hello", background: "mint")
     @other.statuses.create!(kind: :text, body: "Seen one", background: "gold").tap { |s| StatusView.create!(status: s, viewer: @friend) }
     phone
     login_as @friend, scope: :user
     visit conversations_path
-    anim = ->(sel, pseudo) { page.evaluate_script("getComputedStyle(document.querySelector(#{sel.to_json}), '#{pseudo}').animationName") }
-    assert_equal "st-ring-spin", anim.(".st-ring.is-unseen", "::before")
-    assert_match(/st-ring-glow/, anim.(".st-ring.is-unseen", "::after"))
-    assert_equal "none", page.evaluate_script("getComputedStyle(document.querySelector('.st-ring.is-seen'), '::before').content").then { |c| c == "none" || c == "normal" ? "none" : c }
+    unseen = find("[data-testid=status-author][data-unseen=true]")
+    assert unseen.has_css?(".st-card-text[data-st-bg=mint]", text: "Hello")
+    assert_equal "rgb(37, 201, 127)", page.evaluate_script("getComputedStyle(document.querySelector('.st-ring.is-unseen')).backgroundColor")
+    seen = find("[data-testid=status-author][data-unseen=false]")
+    assert seen.has_css?(".st-card-text[data-st-bg=gold]", text: "Seen one")
+    refute_equal "rgb(37, 201, 127)", page.evaluate_script("getComputedStyle(document.querySelector('.st-ring.is-seen')).backgroundColor")
+    card = rect("[data-testid=status-author]")
+    assert_operator card[:bottom] - card[:top], :>, (card[:right] - card[:left]) * 1.4, "cards are tall, like WhatsApp's"
+    no_sideways_scroll!
     dark!
-    shot("strip-unseen-dark.png")
-
-    # The inbox list is short in this test: add room below, then scroll the strip away.
-    page.execute_script(<<~JS)
-      const list = document.querySelector(".msg-list"); const pad = document.createElement("div"); pad.style.height = "3000px"; list.appendChild(pad)
-      list.scrollTop = 99999; window.scrollTo({ top: document.body.scrollHeight, behavior: "instant" })
-    JS
-    assert_selector ".st-strip.is-offscreen", wait: 3
-    assert_equal "paused", page.evaluate_script("getComputedStyle(document.querySelector('.st-ring.is-unseen'), '::before').animationPlayState")
-
-    page.driver.browser.execute_cdp("Emulation.setEmulatedMedia", features: [ { name: "prefers-reduced-motion", value: "reduce" } ])
-    visit conversations_path
-    assert_equal "none", anim.(".st-ring.is-unseen", "::before")
-  ensure
-    page.driver.browser.execute_cdp("Emulation.setEmulatedMedia", features: [])
+    shot("strip-cards-dark.png")
   end
 
   WORDS = %w[grace mercy hope faith peace patience kindness goodness morning light family friends work prayer rest joy].freeze

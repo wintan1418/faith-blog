@@ -161,14 +161,28 @@ class StatusesSystemTest < ApplicationSystemTestCase
     phone
     login_as @friend, scope: :user
     visit status_viewer_path(@author.username)
+    # The bar: Reply, a heart and reshare. The reactions rise when you reply.
+    assert_selector "[data-testid=status-heart]"
+    assert_selector "[data-testid=status-reshare]"
+    assert_no_selector "[data-testid=status-react-rooting]"
+    find("[data-testid=status-open-reactions]").click
+    assert_selector ".st-v-frame.is-replying"
+    shot("viewer-reactions.png")
     find("[data-testid=status-react-rooting]").click
-    assert_selector "[data-testid=status-react-rooting].is-on"
-    shot("viewer-react.png")
+    assert_no_selector ".st-v-frame.is-replying"
+    assert_selector "[data-testid=status-heart].is-on", text: "💪"
     find("[data-testid=status-reply-input]").fill_in(with: "Congratulations!")
+    assert_no_selector "[data-testid=status-heart]" # the send button takes its place
     find("[data-testid=status-reply-send]").click
     assert_selector ".st-v-toast", text: "Reply sent"
     assert_equal "rooting", s.status_reactions.find_by(user: @friend).kind
-    assert_includes Message.last.body, "Congratulations!"
+    assert_equal "Congratulations!", Message.last.body
+    assert_equal s, Message.last.status
+
+    # The heart on its own is a love reaction.
+    find("[data-testid=status-heart]").click
+    assert_selector "[data-testid=status-heart].is-on", text: "❤️"
+    assert_equal "heart", s.status_reactions.find_by(user: @friend).reload.kind
   end
 
   test "the author sees who viewed, and Share to WhatsApp Status makes an image without navigating" do
@@ -177,7 +191,7 @@ class StatusesSystemTest < ApplicationSystemTestCase
     phone
     login_as @author, scope: :user
     visit status_viewer_path(@author.username)
-    assert_selector "[data-testid=status-seen-by]", text: "Seen by 1"
+    assert_selector "[data-testid=status-seen-by][aria-label='Seen by 1']", text: "1"
     find("[data-testid=status-seen-by]").click
     assert_selector ".st-v-person", text: "stsys_friend"
     shot("viewer-seen-by.png")

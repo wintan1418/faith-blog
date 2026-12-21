@@ -60,6 +60,10 @@
             </a>
           <% end %>
 
+          <% if message.status_reply? %>
+            <%= render "conversations/status_quote", message: message, viewer_id: viewer_id %>
+          <% end %>
+
           <% if message.has_scripture? %>
             <%= render "conversations/scripture_card", message: message %>
           <% end %>

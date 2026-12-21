@@ -8,12 +8,17 @@
   </header>
 
   <section class="st-settings-card">
-    <h2>Replies</h2>
+    <h2>Replies and reshares</h2>
     <%= form_with url: status_settings_path, method: :patch, class: "st-toggle-form", data: { controller: "auto-submit" } do %>
       <%= hidden_field_tag :status_replies_allowed, "0", id: nil %>
       <label class="st-toggle">
         <%= check_box_tag :status_replies_allowed, "1", current_user.status_replies_allowed?, data: { action: "auto-submit#submit" } %>
         <span><strong>Let connections reply</strong><small>Replies arrive in your inbox. Turn off to allow reactions only.</small></span>
+      </label>
+      <%= hidden_field_tag :status_reshares_allowed, "0", id: nil %>
+      <label class="st-toggle">
+        <%= check_box_tag :status_reshares_allowed, "1", current_user.status_reshares_allowed?, data: { action: "auto-submit#submit" } %>
+        <span><strong>Let people reshare</strong><small>Statuses you share with followers can go on their status, with your name on it. Close friends and community statuses never can.</small></span>
       </label>
       <noscript><button type="submit" class="st-submit">Save</button></noscript>
     <% end %>

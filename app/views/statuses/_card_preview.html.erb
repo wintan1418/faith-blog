@@ -1,0 +1,23 @@
+<%# The picture on a status card: the latest status itself (a photo, the text
+    on its background, or the shared breath/reel), or for "Add status" your
+    profile photo. locals: status (or nil), user %>
+<% if status&.kind_photo? && status.image.attached? %>
+  <%= image_tag photo_src(status.image, width: 240), class: "st-card-media", alt: "", loading: "lazy", decoding: "async" %>
+<% elsif status&.kind_text? %>
+  <span class="st-card-media st-card-text" data-st-bg="<%= status.background.presence || "evergreen" %>" data-font="<%= status.font || "sans" %>" aria-hidden="true">
+    <span><%= status.body.to_s.truncate(70) %></span>
+  </span>
+<% elsif status&.kind_shared? %>
+  <% poster = status.shareable.is_a?(Reel) && status.shareable.poster.attached? ? status.shareable.poster : (status.shareable.images.first if status.shareable.respond_to?(:images) && status.shareable.images.attached?) %>
+  <% if poster %>
+    <%= image_tag photo_src(poster, width: 240), class: "st-card-media", alt: "", loading: "lazy", decoding: "async" %>
+  <% else %>
+    <span class="st-card-media st-card-text" data-st-bg="evergreen" aria-hidden="true">
+      <span><%= (status.shareable.try(:title).presence || status.body.presence || "Shared a breath").to_s.truncate(60) %></span>
+    </span>
+  <% end %>
+<% elsif user.profile&.avatar&.attached? %>
+  <%= image_tag avatar_src(user.profile, 240), class: "st-card-media", alt: "", loading: "lazy", decoding: "async" %>
+<% else %>
+  <span class="st-card-media st-card-text" data-st-bg="mint" aria-hidden="true"><span class="st-card-initial"><%= user.username.first.upcase %></span></span>
+<% end %>

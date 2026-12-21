@@ -151,9 +151,112 @@ class StatusesTest < ActionDispatch::IntegrationTest
     end
     message = Message.last
     assert_equal @friend, message.sender
-    assert_includes message.body, "Replied to your status"
-    assert_includes message.body, "Grateful for today"
+    assert_equal "So true!", message.body
+    assert_equal s, message.status
+    assert_equal "Grateful for today", message.status_quote["text"]
+    assert_equal "sunrise", message.status_quote["bg"]
     assert_includes message.conversation.participants, @author
+
+    # The chat shows it as a quote card: "You · Status" for the author, opening the status.
+    sign_in @author
+    get conversation_path(message.conversation)
+    assert_select "a.msg-stq[href=?]", status_viewer_path(@author.username, status: s.id) do
+      assert_select ".msg-stq-name", text: "You · Status"
+      assert_select ".msg-stq-snippet", text: "Grateful for today"
+      assert_select ".msg-stq-card[data-st-bg=sunrise]"
+    end
+    assert_select ".msg-body", text: "So true!"
+
+    # Once the status is gone the card stays, without the link.
+    s.destroy
+    assert_nil message.reload.status
+    get conversation_path(message.conversation)
+    assert_select "div.msg-stq.is-gone .msg-stq-snippet", text: "Grateful for today"
+    assert_select "a.msg-stq", 0
+  end
+
+  test "reply to a photo status quotes it with a thumbnail" do
+    sign_in @author
+    post statuses_path, params: { status: { kind: "photo", body: "The lake", audience: "followers",
+                                            image: Rack::Test::UploadedFile.new(PHOTO, "image/jpeg") } }
+    s = @author.statuses.last
+    sign_in @friend
+    json_post reply_status_path(s), body: "Beautiful"
+    message = Message.last
+    assert_equal "photo", message.status_quote["kind"]
+    assert message.status_quote["placeholder"].start_with?("data:image/webp")
+    get conversation_path(message.conversation)
+    assert_select ".msg-stq .msg-stq-name", text: "#{@author.display_name} · Status"
+    assert_select ".msg-stq img.msg-stq-thumb"
+  end
+
+  test "reshare: followers' statuses only, with the author's say-so" do
+    s = text_status
+    sign_in @fan
+    assert_difference -> { @fan.statuses.count }, 1 do
+      json_post reshare_status_path(s), audience: "close_friends"
+    end
+    copy = @fan.statuses.last
+    assert response.parsed_body["ok"]
+    assert_equal [ "text", "Grateful for today", "sunrise", "close_friends", @author ],
+                 [ copy.kind, copy.body, copy.background, copy.audience, copy.reshared_from ]
+
+    # A reshare of the reshare still credits the first author.
+    Follow.create!(follower: @stranger, following: @fan)
+    copy.update_columns(audience: Status.audiences[:followers])
+    sign_in @stranger
+    json_post reshare_status_path(copy)
+    assert_equal @author, @stranger.statuses.last.reshared_from
+
+    # Not your own, not close friends / connections statuses, not when turned off.
+    sign_in @author
+    json_post reshare_status_path(s)
+    assert_match(/your own/, response.parsed_body["error"])
+
+    sign_in @fan
+    connections_only = text_status(audience: :connections)
+    sign_in @friend
+    json_post reshare_status_path(connections_only)
+    assert_match(/shared with followers/, response.parsed_body["error"])
+
+    @author.update!(status_reshares_allowed: false)
+    sign_in @fan
+    assert_no_difference -> { Status.count } do
+      json_post reshare_status_path(s)
+    end
+    assert_match(/doesn't allow reshares/, response.parsed_body["error"])
+
+    # Someone who can't see it gets nothing.
+    sign_in @stranger
+    json_post reshare_status_path(s)
+    assert_response :not_found
+  end
+
+  test "reshare a photo status: its own copy of the picture" do
+    sign_in @author
+    post statuses_path, params: { status: { kind: "photo", body: "The lake", audience: "followers",
+                                            image: Rack::Test::UploadedFile.new(PHOTO, "image/jpeg") } }
+    s = @author.statuses.last
+    sign_in @fan
+    json_post reshare_status_path(s)
+    copy = @fan.statuses.last
+    assert copy.image.attached?
+    refute_equal s.image.blob.id, copy.image.blob.id
+    assert_equal [ s.image_width, s.image_height, "The lake" ], [ copy.image_width, copy.image_height, copy.body ]
+  end
+
+  test "the viewer says who may reshare and whose status a reshare came from" do
+    s = text_status
+    sign_in @fan
+    json_post reshare_status_path(s)
+    sign_in @friend
+    Follow.create!(follower: @friend, following: @fan)
+    get status_viewer_path(@fan.username)
+    payload = JSON.parse(css_select("script[data-status-viewer-target=data]").first.text)
+    fan = payload["authors"].find { |a| a["username"] == @fan.username }
+    assert fan["canReshare"]
+    assert_equal @author.display_name, fan["statuses"].first["resharedFrom"]
+    assert fan["statuses"].first["reshareable"]
   end
 
   test "reply turned off by the author" do
@@ -237,6 +340,12 @@ class StatusesTest < ActionDispatch::IntegrationTest
 
     patch status_settings_path, params: { status_replies_allowed: "0" }
     refute @author.reload.status_replies_allowed?
+    assert @author.status_reshares_allowed?, "a setting left out of the request stays as it was"
+    patch status_settings_path, params: { status_replies_allowed: "1", status_reshares_allowed: "0" }
+    assert @author.reload.status_replies_allowed?
+    refute @author.status_reshares_allowed?
+    get status_settings_path
+    assert_select "input[type=checkbox][name=status_reshares_allowed]:not([checked])"
   end
 
   test "a soundtrack and start point are saved and reach the viewer" do
