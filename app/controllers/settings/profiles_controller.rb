@@ -13,11 +13,23 @@ class Settings::ProfilesController < ApplicationController
     if @profile.update(profile_params)
       recede_or_redirect_to user_path(current_user.username), notice: "Profile updated successfully!"
     else
+      forget_unsaved_avatar
       render :edit, status: :unprocessable_entity
     end
   end
 
   private
+
+  # A refused photo (too big, wrong type) is never stored, so it has no URL:
+  # showing it again would crash the page. Put the saved photo back and let
+  # the error message explain.
+  def forget_unsaved_avatar
+    return unless @profile.attachment_changes.key?("avatar")
+
+    @profile.attachment_changes.delete("avatar")
+    @profile.association(:avatar_attachment).reset
+    @profile.association(:avatar_blob).reset
+  end
 
   def profile_params
     params.expect(profile: [ :bio, :location, :faith_background, :website, :public_profile, :avatar,
