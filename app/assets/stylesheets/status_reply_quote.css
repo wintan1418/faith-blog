@@ -62,3 +62,14 @@ html.theme-dark .msg-stq { background: var(--fc-surface-2); }
 .msg-item.is-mine .msg-stq-name,
 .msg-item.is-mine .msg-stq-line { color: var(--fc-on-fill); }
 .msg-item.is-mine .msg-stq-line { opacity: 0.88; }
+
+/* In the chat list: a reply to a status starts with a tiny copy of it. */
+.msg-row-stq {
+  flex: none;
+  display: inline-block;
+  width: 16px;
+  height: 22px;
+  border-radius: 4px;
+  object-fit: cover;
+  vertical-align: middle;
+}

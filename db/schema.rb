@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_21_180000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_21_200000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -1932,8 +1932,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_180000) do
     t.string "song_youtube_id"
     t.integer "song_start"
     t.bigint "reshared_from_id"
+    t.bigint "reshare_of_id"
     t.index ["community_id"], name: "index_statuses_on_community_id"
     t.index ["expires_at"], name: "index_statuses_on_expires_at"
+    t.index ["reshare_of_id"], name: "index_statuses_on_reshare_of_id"
     t.index ["reshared_from_id"], name: "index_statuses_on_reshared_from_id"
     t.index ["shareable_type", "shareable_id"], name: "index_statuses_on_shareable"
     t.index ["user_id", "expires_at"], name: "index_statuses_on_user_id_and_expires_at"
@@ -2342,6 +2344,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_180000) do
   add_foreign_key "status_views", "statuses", on_delete: :cascade
   add_foreign_key "status_views", "users", column: "viewer_id", on_delete: :cascade
   add_foreign_key "statuses", "communities"
+  add_foreign_key "statuses", "statuses", column: "reshare_of_id", on_delete: :nullify
   add_foreign_key "statuses", "users"
   add_foreign_key "statuses", "users", column: "reshared_from_id", on_delete: :nullify
   add_foreign_key "suggestion_dismissals", "users"

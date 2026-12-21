@@ -7,13 +7,28 @@ import { loadYouTube, soundWanted, rememberSound } from "../status_youtube"
 // on a computer. Views are recorded as each status is shown. Your own
 // statuses show who saw them, a share-to-WhatsApp-Status button and delete.
 // Others' statuses get a WhatsApp-style bar: a Reply pill (focusing it opens
-// the reactions above it), a heart, and reshare to your own status.
+// the reactions above it), a heart, and reshare to your own status, with
+// quick replies that fit the status above it. A prayer request swaps the bar
+// for one big "I'm praying". A verse in the words becomes a "Read the
+// chapter" chip. Swipe up on your own for its insights.
 const PHOTO_MS = 7000
 const SONG_MS = 30000 // a song status plays about 30 seconds of its clip
 const YT_ERRORS = [ 2, 5, 100, 101, 150 ] // bad id, HTML5 error, removed, embedding not allowed
 const HOLD_MS = 220
 const SWIPE_X = 60
 const SWIPE_DOWN = 90
+// One-tap replies that fit the status (sent as a normal reply).
+const QUICK_REPLIES = {
+  verse: [ "🙏 Amen", "Needed this today", "Thank you for sharing" ],
+  grateful: [ "🙏 Amen", "Love this", "Thank God!" ],
+  win: [ "Congrats! 🎉", "So proud of you", "🔥🔥" ],
+  open_to_work: [ "I'll keep an eye out", "Praying it comes soon 🙏", "Sharing with my network" ],
+  hiring: [ "Interested!", "I know someone", "Sharing this" ],
+  scripture: [ "🙏 Amen", "Needed this today", "So true" ],
+  photo: [ "😍 Love this", "Beautiful", "🔥" ],
+  shared: [ "Thanks for sharing", "Love this", "🙌" ],
+  text: [ "❤️ Love this", "So true", "🙌" ]
+}
 const REPORT_REASONS = [ "Spam or a scam", "Nudity or sexual content", "Harassment or hate", "False information", "Something else" ]
 
 export default class extends Controller {
@@ -82,7 +97,7 @@ export default class extends Controller {
 
   // ── Drawing ─────────────────────────────────────────────────────────
 
-  render() {
+  render(turn = null) {
     cancelAnimationFrame(this.frame)
     this.stopReel()
     this.reasons.clear()
@@ -90,6 +105,11 @@ export default class extends Controller {
     const author = this.author
     const status = this.status
     const frame = el("div", { class: "st-v-frame", "data-testid": "status-frame", "data-status-id": status.id })
+    // Changing person turns like a cube, as on WhatsApp and Instagram.
+    if (turn && !this.reduced) {
+      frame.classList.add(`is-turn-${turn}`)
+      frame.addEventListener("animationend", () => frame.classList.remove(`is-turn-${turn}`), { once: true })
+    }
 
     const bars = el("div", { class: "st-v-bars", "aria-hidden": "true" })
     this.fill = null
@@ -128,7 +148,12 @@ export default class extends Controller {
     const shadeBottom = el("div", { class: "st-v-shade is-bottom", "aria-hidden": "true" })
     this.scrim = el("div", { class: "st-v-scrim", "aria-hidden": "true", onclick: () => this.closeReply() })
     this.frameEl = frame
-    frame.append(this.media, shadeTop, shadeBottom, bars, head, this.scrim, author.mine ? this.mineFoot(status) : this.othersFoot(author, status))
+    const nextAuthor = author.mine ? null : this.authors[this.a + 1]
+    const peek = nextAuthor ? el("button", {
+      type: "button", class: "st-v-peek", "aria-label": `Next: ${nextAuthor.name}`, "data-testid": "status-peek",
+      onclick: () => this.nextAuthor()
+    }, [ avatar(nextAuthor, 30) ]) : null
+    frame.append(this.media, shadeTop, shadeBottom, bars, head, this.scrim, peek, author.mine ? this.mineFoot(status) : this.othersFoot(author, status))
     this.sheet = el("div", { class: "st-v-sheet", hidden: true, role: "dialog", "aria-modal": "true" })
     frame.append(this.sheet)
     this.toast = el("div", { class: "st-v-toast", role: "status", "aria-live": "polite" })
@@ -163,7 +188,11 @@ export default class extends Controller {
     const card = el("div", { class: "st-v-text", "data-font": status.font, "data-size": sizeFor(status.body) })
     card.style.background = status.background
     card.style.color = status.color
-    const body = el("div", { class: "st-v-text-body" }, [ el("p", { text: status.body || "" }) ])
+    const body = el("div", { class: "st-v-text-body" }, [
+      status.cardLabel ? el("span", { class: "st-v-card-label", "data-testid": "status-card-label", text: status.cardLabel }) : null,
+      el("p", { text: status.body || "" }),
+      status.verse ? this.verseChip(status.verse) : null
+    ])
     card.append(body)
     requestAnimationFrame(() => {
       if (body.scrollHeight <= body.clientHeight + 2) return
@@ -186,6 +215,16 @@ export default class extends Controller {
     body.addEventListener("pointerdown", (e) => { if (card.classList.contains("is-open")) e.stopPropagation() })
     body.addEventListener("pointerup", (e) => { if (card.classList.contains("is-open")) e.stopPropagation() })
     return card
+  }
+
+  // "Psalm 46:10 · Read the chapter": opens the passage (pauses the status).
+  verseChip(verse) {
+    const chip = el("a", { class: "st-v-verse", href: verse.url, "data-turbo": "true", "data-testid": "status-verse",
+                           onpointerdown: (e) => e.stopPropagation(), onpointerup: (e) => e.stopPropagation() }, [
+      icon("book"), el("span", { text: `${verse.label} · Read the chapter` })
+    ])
+    chip.addEventListener("click", () => { this.stopSound(); this.stopSong() })
+    return chip
   }
 
   // A breath someone put on their status: a card that opens the breath, and
@@ -284,7 +323,7 @@ export default class extends Controller {
     this.img.src = status.image
     box.append(this.img)
     requestAnimationFrame(() => this.fitPhoto(box, status))
-    if (status.body) box.append(this.caption(status.body))
+    if (status.body) box.append(this.caption(status.body, status.verse))
     return box
   }
 
@@ -299,9 +338,9 @@ export default class extends Controller {
     box.classList.toggle("is-fill", ratio > 0.85 && ratio < 1.25)
   }
 
-  caption(text) {
+  caption(text, verse = null) {
     const p = el("p", { class: "st-v-caption-text", text })
-    const band = el("div", { class: "st-v-caption", "data-testid": "status-caption" }, [ p ])
+    const band = el("div", { class: "st-v-caption", "data-testid": "status-caption" }, [ verse ? this.verseChip(verse) : null, p ])
     // Scrolling an opened caption must not count as a tap or swipe.
     band.addEventListener("pointerdown", (e) => { if (band.classList.contains("is-open")) e.stopPropagation() })
     band.addEventListener("pointerup", (e) => { if (band.classList.contains("is-open")) e.stopPropagation() })
@@ -333,6 +372,7 @@ export default class extends Controller {
   }
 
   othersFoot(author, status) {
+    if (status.card === "pray" && !this.prayReply) return this.prayFoot(author, status)
     const foot = el("footer", { class: "st-v-foot" })
     // The reactions tray: slides up over a dimmed status while you reply.
     const tray = el("div", { class: "st-v-tray", role: "group", "aria-label": "React" })
@@ -345,6 +385,12 @@ export default class extends Controller {
       }, [ el("span", { class: "st-v-react-mark", text: r.mark }), r.label ? el("small", { text: r.label }) : null ]))
     })
     foot.append(tray)
+
+    if (author.canReply) {
+      const picks = QUICK_REPLIES[status.card] || (status.verse && QUICK_REPLIES.scripture) || QUICK_REPLIES[status.kind] || QUICK_REPLIES.text
+      foot.append(el("div", { class: "st-v-quick", role: "group", "aria-label": "Quick replies", "data-testid": "status-quick-replies" },
+        picks.map(text => el("button", { type: "button", class: "st-v-quick-btn", text, onclick: (e) => this.quickReply(text, e.currentTarget) }))))
+    }
 
     const bar = el("div", { class: "st-v-bar-row" })
     if (author.canReply) {
@@ -371,6 +417,50 @@ export default class extends Controller {
     foot.append(bar)
     this.paintHeart(status)
     return foot
+  }
+
+  // A prayer request: one big "I'm praying" (the 🙏 reaction, so they're
+  // told), how many are praying, and a button for a written reply instead.
+  prayFoot(author, status) {
+    const count = el("p", { class: "st-v-praying", "data-testid": "status-praying" })
+    const button = el("button", { type: "button", class: "st-v-pray", "data-testid": "status-pray-btn",
+                                  onclick: (e) => this.react(this.payload.reactions.find(r => r.kind === "prayed"), e.currentTarget) })
+    this.prayEls = { count, button, statusId: status.id, base: (status.praying || 0) - (status.myReaction === "prayed" ? 1 : 0) }
+    const row = el("div", { class: "st-v-bar-row" }, [
+      button,
+      author.canReply ? el("button", { type: "button", class: "st-v-icon-btn is-glass", "aria-label": `Write to ${author.name}`, "data-testid": "status-pray-write",
+                                       onclick: () => { this.prayReply = true; this.render(); this.prayReply = false; this.openReply(); this.frameEl.querySelector(".st-v-reply-input")?.focus() } }, [ icon("chat") ]) : null
+    ])
+    this.paintPraying(status)
+    return el("footer", { class: "st-v-foot is-pray" }, [ count, row ])
+  }
+
+  paintPraying(status) {
+    if (!this.prayEls || this.prayEls.statusId !== status.id) return
+    const { count, button, base } = this.prayEls
+    const mine = status.myReaction === "prayed"
+    const others = Math.max(0, base)
+    button.classList.toggle("is-on", mine)
+    button.setAttribute("aria-pressed", String(mine))
+    button.textContent = mine ? "🙏 You're praying" : "🙏 I'm praying"
+    count.textContent = mine
+      ? (others ? `You and ${others} ${others === 1 ? "other" : "others"} are praying` : "You're praying for them")
+      : (others ? `${others} ${others === 1 ? "person is" : "people are"} praying` : "Be the first to pray")
+  }
+
+  async quickReply(text, button) {
+    button.disabled = true
+    try {
+      const res = await this.post(`/statuses/${this.status.id}/reply`, { body: text })
+      const json = await res.json()
+      if (!res.ok || !json.ok) throw new Error(json.error || "Couldn't send")
+      button.classList.add("is-sent")
+      this.say("Reply sent ✓")
+    } catch (error) {
+      this.say(error.message || "Couldn't send. Try again.")
+    } finally {
+      button.disabled = false
+    }
   }
 
   openReply() {
@@ -405,7 +495,7 @@ export default class extends Controller {
 
   mineFoot(status) {
     return el("footer", { class: "st-v-foot is-mine" }, [
-      el("button", { type: "button", class: "st-v-seen", "data-testid": "status-seen-by", "aria-label": `Seen by ${status.views || 0}`,
+      el("button", { type: "button", class: "st-v-seen", "data-testid": "status-seen-by", "aria-label": `Seen by ${status.views || 0}. Swipe up for insights`,
                      onclick: () => this.openViewers() }, [
         icon("up"),
         el("span", { class: "st-v-seen-line" }, [
@@ -501,14 +591,14 @@ export default class extends Controller {
     this.a += 1
     const unseen = this.author.statuses.findIndex(st => !st.seen && !this.viewed.has(st.id))
     this.s = unseen === -1 ? 0 : unseen
-    this.render()
+    this.render("next")
   }
 
   prevAuthor() {
     if (this.a === 0) return this.render()
     this.a -= 1
     this.s = 0
-    this.render()
+    this.render("prev")
   }
 
   close() {
@@ -712,6 +802,7 @@ export default class extends Controller {
       const dx = e.clientX - g.x
       const dy = e.clientY - g.y
       if (dy > SWIPE_DOWN && dy > Math.abs(dx)) return this.close()
+      if (-dy > SWIPE_X && -dy > Math.abs(dx) && this.author.mine) return this.openViewers()
       if (Math.abs(dx) > SWIPE_X && Math.abs(dx) > Math.abs(dy)) return dx < 0 ? this.nextAuthor() : this.prevAuthor()
       if (g.held || Math.abs(dx) > 10 || Math.abs(dy) > 10) return
       const box = area.getBoundingClientRect()
@@ -784,6 +875,7 @@ export default class extends Controller {
       b.setAttribute("aria-pressed", String(on))
     })
     this.paintHeart(status)
+    this.paintPraying(status)
   }
 
   burst(mark, button) {
@@ -893,16 +985,42 @@ export default class extends Controller {
     }
   }
 
+  // Insights on your own status: views, reactions, replies and reshares,
+  // when it disappears, then who saw it and what they did. Keep it as a
+  // breath, share it, or delete it from here.
   async openViewers() {
+    const status = this.status
+    const tiles = el("div", { class: "st-v-stats", "data-testid": "status-insights" })
+    const tip = el("p", { class: "st-v-expiry", hidden: true })
     const list = el("ul", { class: "st-v-people" }, [ el("li", { class: "st-v-dim", text: "Loading…" }) ])
-    this.openSheet("Seen by", [ list ])
+    const keep = status.kind !== "shared" && status.body
+      ? el("a", { class: "st-v-act is-main", href: `/posts/new?prefill=${encodeURIComponent(status.body)}`, "data-turbo": "true", "data-testid": "status-post-as-breath" },
+               [ icon("plus"), el("span", { text: "Post as breath" }) ])
+      : null
+    const acts = el("div", { class: "st-v-acts" }, [
+      keep,
+      el("button", { type: "button", class: "st-v-act", onclick: () => this.shareToWhatsApp() }, [ icon("share"), el("span", { text: "Share" }) ]),
+      el("button", { type: "button", class: "st-v-act is-danger", onclick: () => this.confirmDelete() }, [ icon("trash"), el("span", { text: "Delete" }) ])
+    ])
+    this.openSheet(`Viewed by ${status.views || 0}`, [ tiles, tip, list, acts ])
     try {
-      const res = await fetch(`/statuses/${this.status.id}/viewers`, { headers: { Accept: "application/json" }, credentials: "same-origin" })
+      const res = await fetch(`/statuses/${status.id}/viewers`, { headers: { Accept: "application/json" }, credentials: "same-origin" })
       const json = await res.json()
+      const st = json.stats || { views: json.count }
+      const tile = (n, label, hi) => el("div", { class: `st-v-stat${hi ? " is-hi" : ""}` }, [ el("strong", { text: String(n || 0) }), el("span", { text: label }) ])
+      tiles.replaceChildren(
+        tile(st.views, st.views === 1 ? "View" : "Views", true),
+        tile(st.reactions, st.reactions === 1 ? "Reaction" : "Reactions"),
+        tile(st.replies, st.replies === 1 ? "Reply" : "Replies"),
+        tile(st.reshares, st.reshares === 1 ? "Reshare" : "Reshares")
+      )
+      if (json.expires) { tip.textContent = `⏳ ${json.expires}.${keep ? " Post it as a breath to keep it on your profile." : ""}`; tip.hidden = false }
       list.replaceChildren(...(json.people.length ? json.people.map(p => el("li", { class: "st-v-person" }, [
-        avatar(p, 36), el("span", { class: "st-v-person-name", text: p.name }),
-        p.reaction ? el("span", { class: "st-v-person-react", text: p.reaction }) : null,
-        el("span", { class: "st-v-dim", text: p.at })
+        avatar(p, 38),
+        el("span", { class: "st-v-person-text" }, [ el("span", { class: "st-v-person-name", text: p.name }), el("span", { class: "st-v-dim", text: p.at }) ]),
+        p.replied ? el("span", { class: "st-v-tag", text: "Replied" }) : null,
+        p.reshared ? el("span", { class: "st-v-tag", text: "Reshared" }) : null,
+        p.reaction ? el("span", { class: "st-v-person-react", text: p.reaction }) : null
       ])) : [ el("li", { class: "st-v-dim", text: "No views yet." }) ]))
     } catch (_) {
       list.replaceChildren(el("li", { class: "st-v-dim", text: "Couldn't load. Try again." }))
@@ -1040,7 +1158,9 @@ const PATHS = {
   heart: "M12 20s-7.5-4.6-9.2-9.4C1.6 7.2 3.8 4 7.1 4c2 0 3.6 1.1 4.9 2.9C13.3 5.1 14.9 4 16.9 4c3.3 0 5.5 3.2 4.3 6.6C19.5 15.4 12 20 12 20z",
   smile: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8.5 14.5s1.3 2 3.5 2 3.5-2 3.5-2M9 9.5h.01M15 9.5h.01",
   reshare: "M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3",
-  up: "M6 15l6-6 6 6"
+  up: "M6 15l6-6 6 6",
+  book: "M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 19V5M8 7h7",
+  chat: "M4 5h16v11H9l-5 4z"
 }
 
 function icon(name) {

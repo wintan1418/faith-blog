@@ -1,0 +1,20 @@
+<%# The ring round a person in the status row, cut into one segment per status
+    (WhatsApp's way of showing how many there are). Each segment is mint until
+    you've seen that status, then grey; status_strip_controller greys them
+    straight away after you watch. locals: statuses, seen (Set of ids), mine %>
+<% count = [ statuses.size, 1 ].max %>
+<% gap = count > 1 ? 3.5 : 0 %>
+<% circumference = 2 * Math::PI * 31 %>
+<% length = (circumference / count) - gap %>
+<svg class="st-ring-art" viewBox="0 0 68 68" aria-hidden="true">
+  <% if statuses.empty? %>
+    <circle class="st-seg is-seen" cx="34" cy="34" r="31"/>
+  <% else %>
+    <% statuses.each_with_index do |status, i| %>
+      <circle class="st-seg <%= mine || seen.include?(status.id) ? 'is-seen' : 'is-unseen' %>" cx="34" cy="34" r="31"
+              data-status-id="<%= status.id %>"
+              stroke-dasharray="<%= length.round(2) %> <%= (circumference - length).round(2) %>"
+              stroke-dashoffset="<%= (-(circumference / count) * i - gap / 2).round(2) %>"/>
+    <% end %>
+  <% end %>
+</svg>

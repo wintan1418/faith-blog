@@ -34,6 +34,11 @@ class Status < ApplicationRecord
     "prayed" => "🙏", "rooting" => "💪"
   }.freeze
   REACTION_LABELS = { "prayed" => "I prayed", "rooting" => "Rooting for you" }.freeze
+  # The label a ready-made card wears in the viewer, so people know how to respond.
+  CARD_LABELS = {
+    "verse" => "📖 Verse of today", "grateful" => "🌤 Grateful", "win" => "🏆 Win of the week",
+    "pray" => "🙏 Prayer request", "open_to_work" => "💼 Open to work", "hiring" => "📣 Hiring"
+  }.freeze
 
   enum :kind, { text: 0, photo: 1, shared: 2 }, prefix: :kind, validate: true
   enum :audience, { followers: 0, connections: 1, close_friends: 2, community: 3 }, prefix: :for, validate: true
@@ -44,6 +49,8 @@ class Status < ApplicationRecord
   belongs_to :shareable, polymorphic: true, optional: true
   belongs_to :removed_by, class_name: "User", optional: true
   belongs_to :reshared_from, class_name: "User", optional: true # whose status this reshares
+  belongs_to :reshare_of, class_name: "Status", optional: true # the status this reshare copies
+  has_many :reshares, class_name: "Status", foreign_key: :reshare_of_id, inverse_of: :reshare_of, dependent: :nullify
   has_one_attached :image
   has_many :status_views, dependent: :delete_all
   has_many :status_reactions, dependent: :delete_all
@@ -157,6 +164,18 @@ class Status < ApplicationRecord
   def quote_snapshot
     { "kind" => kind, "text" => body.to_s.squish.truncate(140), "bg" => background.presence || "evergreen",
       "placeholder" => placeholder, "author_id" => user_id }
+  end
+
+  def prayer_request? = card == "pray"
+
+  # The first Bible reference in the words ("Psalm 46:10"), for a "Read the
+  # chapter" chip in the viewer. Text and captions only.
+  def scripture_reference
+    return nil if body.blank? || kind_shared?
+
+    Scripture::Reference.scan(body).first&.first
+  rescue StandardError
+    nil
   end
 
   def self.reaction_label(kind) = REACTION_LABELS[kind] || REACTIONS[kind]

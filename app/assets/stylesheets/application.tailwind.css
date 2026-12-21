@@ -6,6 +6,8 @@
 @import "./invites.css";
 @import "./engage.css";
 @import "./statuses.css";
+@import "./status_strip.css";
+@import "./status_viewer_smart.css";
 @import "./status_reply_quote.css";
 @import "./status_composer.css";
 @import "./reels.css";

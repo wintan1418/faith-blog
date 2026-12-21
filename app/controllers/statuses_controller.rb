@@ -47,7 +47,7 @@ class StatusesController < ApplicationController
       author = User.active.find_by("LOWER(username) = ?", params[:username].to_s.downcase)
       statuses = author ? Status.visible_to(current_user).where(user_id: author.id).order(:created_at)
                                 .includes(:community, image_attachment: :blob).to_a : []
-      queue = statuses.any? ? [ StatusFeed::Author.new(user: author, statuses: statuses, unseen: true) ] : []
+      queue = statuses.any? ? [ StatusFeed::Author.new(user: author, statuses: statuses, unseen: true, close: false) ] : []
     end
     return redirect_to(conversations_path, notice: "That status isn't available any more.") if queue.empty?
 
@@ -135,7 +135,7 @@ class StatusesController < ApplicationController
                                        soundtrack_key: @status.soundtrack_key, soundtrack_start: @status.soundtrack_start,
                                        song_url: @status.song_url, song_title: @status.song_title, song_artist: @status.song_artist,
                                        song_youtube_id: @status.song_youtube_id, song_start: @status.song_start,
-                                       reshared_from: @status.reshared_from || @status.user)
+                                       reshared_from: @status.reshared_from || @status.user, reshare_of: @status)
     copy_photo(copy) if @status.kind_photo?
     if copy.save
       render json: { ok: true, url: status_viewer_path(current_user.username, status: copy.id) }
@@ -156,17 +156,25 @@ class StatusesController < ApplicationController
     end
   end
 
-  # Who saw your status, and how they reacted (the author only).
+  # Who saw your status and what they did (the author only): the numbers for
+  # the insight tiles, then each viewer with their reaction, and whether they
+  # replied or reshared it.
   def viewers
     return head(:not_found) unless @status.mine?(current_user)
 
     reactions = @status.status_reactions.pluck(:user_id, :kind).to_h
+    repliers = Message.where(status_id: @status.id).distinct.pluck(:sender_id).to_set
+    resharers = @status.reshares.pluck(:user_id).to_set
     views = @status.status_views.includes(viewer: { profile: { avatar_attachment: :blob } }).order(created_at: :desc).limit(200)
     render json: {
       count: @status.views_count,
+      stats: { views: @status.views_count, reactions: reactions.size, replies: repliers.size, reshares: resharers.size },
+      expires: expires_label(@status),
       people: views.filter_map do |view|
         next unless view.viewer
-        person_json(view.viewer).merge(reaction: Status::REACTIONS[reactions[view.viewer_id]], at: helpers.time_ago_short(view.created_at))
+
+        person_json(view.viewer).merge(reaction: Status::REACTIONS[reactions[view.viewer_id]], at: helpers.time_ago_short(view.created_at),
+                                       replied: repliers.include?(view.viewer_id), reshared: resharers.include?(view.viewer_id))
       end
     }
   end
@@ -229,6 +237,20 @@ class StatusesController < ApplicationController
     nil
   end
 
+  def expires_label(status)
+    left = status.expires_at - Time.current
+    return "Disappears in under a minute" if left < 1.minute
+    return "Disappears in #{(left / 1.minute).ceil}m" if left < 1.hour
+
+    "Disappears in #{(left / 1.hour).floor}h"
+  end
+
+  # "Read the chapter": the reference and its page, from the words.
+  def verse_json(status)
+    ref = status.scripture_reference
+    { label: ref.to_s, url: scripture_page_path(ref.slug) } if ref
+  end
+
   def person_json(user)
     profile = user.profile
     {
@@ -249,6 +271,7 @@ class StatusesController < ApplicationController
     connection_ids = current_user.connection_ids.to_set
     all_ids = queue.flat_map { |a| a.statuses.map(&:id) }
     my_reactions = StatusReaction.where(user_id: current_user.id, status_id: all_ids).pluck(:status_id, :kind).to_h
+    praying = StatusReaction.where(status_id: all_ids, kind: "prayed").group(:status_id).count
     {
       me: current_user.username,
       start: start_status,
@@ -265,7 +288,8 @@ class StatusesController < ApplicationController
           statuses: author.statuses.map do |s|
             {
               id: s.id, kind: s.kind, body: s.body, background: s.background_css, color: s.text_color,
-              font: s.font || "sans", card: s.card, image: image_url(s), placeholder: s.placeholder,
+              font: s.font || "sans", card: s.card, cardLabel: Status::CARD_LABELS[s.card], image: image_url(s), placeholder: s.placeholder,
+              verse: verse_json(s), praying: (praying[s.id].to_i if s.prayer_request?),
               width: s.image_width, height: s.image_height, ago: helpers.time_ago_short(s.created_at),
               seen: mine || feed.seen_ids.include?(s.id), myReaction: (my_reactions[s.id] unless mine),
               audience: (s.audience_label if mine), views: (s.views_count if mine),

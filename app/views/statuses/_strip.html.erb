@@ -1,39 +1,47 @@
-<%# Inbox: the status row (StatusFeed), as cards like WhatsApp's Updates tab:
-    each shows the person's latest status, their photo in a ring (mint while
-    there's something unseen) and their name. Yours comes first. locals: feed %>
+<%# Inbox: the status row (StatusFeed), round like WhatsApp's Updates tab. Each
+    person is a circle showing their latest status inside a ring cut into one
+    segment per status: mint for each one you haven't seen, grey once you
+    have. Yours comes first, with a + to add another. Then any prayer
+    requests you haven't prayed for, as a card with a one-tap Pray.
+    locals: feed %>
 <% mine = feed.mine %>
+<% seen = feed.seen_ids %>
+<% fresh = feed.others.count(&:unseen) %>
 <section class="st-strip" aria-labelledby="st-strip-title" data-testid="status-strip" data-controller="status-strip">
   <div class="st-strip-head">
     <h2 class="st-strip-title" id="st-strip-title">Status</h2>
-    <%= link_to "Privacy", status_settings_path, class: "st-strip-link" %>
+    <% if fresh.positive? %>
+      <span class="st-strip-new" data-status-strip-target="fresh" data-testid="status-new-count"><%= fresh %> new</span>
+    <% end %>
+    <%= link_to status_settings_path, class: "st-strip-link" do %>
+      <%= "Muted #{feed.muted_count} · " if feed.muted_count.positive? %>Privacy
+    <% end %>
   </div>
   <div class="st-strip-row">
-    <div class="st-card is-me">
-      <%= link_to (mine ? status_viewer_path(current_user.username) : new_status_path), class: "st-card-link",
+    <div class="st-item is-me">
+      <%= link_to (mine ? status_viewer_path(current_user.username) : new_status_path), class: "st-item-link",
                   aria: { label: mine ? "Your status" : "Add a status" } do %>
-        <%= render "statuses/card_preview", status: mine&.statuses&.last, user: current_user %>
-        <span class="st-card-shade" aria-hidden="true"></span>
-        <% if mine %>
-          <span class="st-ring is-mine is-unseen" data-status-strip-target="mine" data-status-ids="<%= mine.statuses.map(&:id).join(" ") %>">
-            <%= render "statuses/avatar", user: current_user, size: 34 %>
-          </span>
-        <% end %>
-        <span class="st-card-name"><%= mine ? "My status" : "Add status" %></span>
+        <span class="st-ring <%= mine ? 'is-mine is-unseen' : 'is-empty' %>"
+              <% if mine %>data-status-strip-target="mine" data-status-ids="<%= mine.statuses.map(&:id).join(" ") %>"<% end %>>
+          <%= render "statuses/ring", statuses: mine&.statuses || [], seen: seen, mine: true %>
+          <span class="st-face"><%= render "statuses/avatar", user: current_user, size: 60 %></span>
+        </span>
+        <span class="st-item-name"><%= mine ? "My status" : "Add status" %></span>
       <% end %>
       <%= link_to new_status_path, class: "st-add", aria: { label: "Add a status" }, data: { testid: "status-add" } do %>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg>
       <% end %>
     </div>
     <% feed.others.each do |author| %>
-      <%= link_to status_viewer_path(author.username), class: "st-card st-card-link",
+      <%= link_to status_viewer_path(author.username), class: "st-item st-item-link",
                   data: { testid: "status-author", unseen: author.unseen, status_strip_target: "author",
-                          status_ids: author.statuses.map(&:id).join(" "), latest: author.latest_at.to_f } do %>
-        <%= render "statuses/card_preview", status: author.statuses.last, user: author.user %>
-        <span class="st-card-shade" aria-hidden="true"></span>
+                          status_ids: author.statuses.map(&:id).join(" "), latest: author.latest_at.to_f, close: author.close } do %>
         <span class="st-ring <%= author.unseen ? 'is-unseen' : 'is-seen' %>">
-          <%= render "statuses/avatar", user: author.user, size: 34 %>
+          <%= render "statuses/ring", statuses: author.statuses, seen: seen, mine: false %>
+          <span class="st-face"><%= render "statuses/card_preview", status: author.statuses.last, user: author.user %></span>
+          <% if author.statuses.last.prayer_request? %><span class="st-badge" aria-hidden="true">🙏</span><% end %>
         </span>
-        <span class="st-card-name"><%= author.user.display_name %></span>
+        <span class="st-item-name"><%= author.user.display_name %></span>
       <% end %>
     <% end %>
     <% if feed.others.empty? %>
@@ -43,4 +51,16 @@
       <% end %>
     <% end %>
   </div>
+  <% if (ask = feed.prayer_requests.first) %>
+    <div class="st-pray" data-controller="status-pray" data-status-pray-url-value="<%= react_status_path(ask) %>" data-testid="status-prayer-request">
+      <%= link_to status_viewer_path(ask.user.username, status: ask.id), class: "st-pray-link" do %>
+        <%= render "statuses/avatar", user: ask.user, size: 40 %>
+        <span class="st-pray-text">
+          <strong><%= ask.user.display_name %> asked for prayer</strong>
+          <span>“<%= ask.body.to_s.delete_prefix("Please pray for me:").strip.truncate(60) %>” · <%= time_ago_short(ask.created_at) %></span>
+        </span>
+      <% end %>
+      <button type="button" class="st-pray-btn" data-status-pray-target="button" data-action="status-pray#pray" data-testid="status-pray">🙏 Pray</button>
+    </div>
+  <% end %>
 </section>

@@ -512,7 +512,11 @@ class Notification < ApplicationRecord
   def status_reaction_text(e)
     name = actor&.display_name || "Someone"
     others = notifiable.try(:reactions_count).to_i - 1
-    return "#{name} and #{others} #{others == 1 ? 'other' : 'others'} reacted to your status" if others.positive?
+    if others.positive?
+      return "#{name} and #{others} #{others == 1 ? 'other' : 'others'} are praying for you#{e.(" 🙏")}" if notifiable.try(:prayer_request?)
+
+      return "#{name} and #{others} #{others == 1 ? 'other' : 'others'} reacted to your status"
+    end
 
     kind = notifiable.try(:status_reactions)&.find_by(user_id: actor_id)&.kind
     mark = Status::REACTIONS[kind]

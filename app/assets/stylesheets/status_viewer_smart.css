@@ -1,0 +1,242 @@
+/* The status viewer's smart parts (status_viewer_controller): the card label
+   and "Read the chapter" chip on a status, quick replies, the prayer-request
+   footer, the peek at who's next and the turn to them, the frosted bar, and
+   the insights sheet on your own status. */
+
+/* ── On the status ── */
+.st-v-card-label {
+  display: inline-block;
+  margin-bottom: 1rem;
+  padding: 0.35rem 0.8rem;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  font-family: var(--fc-sans);
+  font-style: normal;
+  font-size: 0.78rem;
+  font-weight: 750;
+  letter-spacing: 0.01em;
+}
+.st-v-verse {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 1.1rem;
+  padding: 0.5rem 0.95rem 0.5rem 0.75rem;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  color: inherit;
+  font-family: var(--fc-sans);
+  font-style: normal;
+  font-size: 0.82rem;
+  font-weight: 750;
+  text-decoration: none;
+  pointer-events: auto;
+}
+.st-v-verse svg { width: 16px; height: 16px; flex: none; }
+.st-v-verse:hover { background: rgba(255, 255, 255, 0.28); }
+.st-v-caption .st-v-verse { margin: 0 0 0.5rem; color: #fff; }
+html .st-viewer .st-v-verse, html .st-viewer .st-v-card-label { color: inherit; }
+
+/* ── Who's next: a frosted tab on the right edge ── */
+.st-v-peek {
+  position: absolute;
+  z-index: 4;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 40px;
+  height: 84px;
+  display: grid;
+  place-items: center;
+  padding: 0 0 0 4px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-right: 0;
+  border-radius: 16px 0 0 16px;
+  background: rgba(255, 255, 255, 0.14);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+}
+.st-v-peek .st-v-av { width: 30px; height: 30px; border-radius: 50%; box-shadow: 0 0 0 2px #25c97f; object-fit: cover; font-size: 0.75rem; }
+.st-v-frame.is-replying .st-v-peek, .st-viewer.is-paused .st-v-peek { opacity: 0; pointer-events: none; }
+
+/* Changing person: a cube turn. */
+.st-v-stage { perspective: 1200px; }
+.st-v-frame.is-turn-next { animation: st-turn-next 0.42s cubic-bezier(0.3, 0.7, 0.3, 1); transform-origin: left center; }
+.st-v-frame.is-turn-prev { animation: st-turn-prev 0.42s cubic-bezier(0.3, 0.7, 0.3, 1); transform-origin: right center; }
+@keyframes st-turn-next { from { transform: rotateY(-70deg); opacity: 0.4; } }
+@keyframes st-turn-prev { from { transform: rotateY(70deg); opacity: 0.4; } }
+
+/* ── The bar: frosted glass ── */
+.st-v-reply {
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.14);
+  -webkit-backdrop-filter: blur(16px) saturate(1.3);
+  backdrop-filter: blur(16px) saturate(1.3);
+}
+.st-v-icon-btn.is-glass,
+.st-v-foot:not(.is-mine) .st-v-bar-row > .st-v-icon-btn {
+  width: 48px;
+  height: 48px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.14);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+}
+.st-v-foot:not(.is-mine) .st-v-bar-row > .st-v-icon-btn svg { width: 23px; height: 23px; filter: none; }
+
+/* Quick replies above the bar. */
+.st-v-quick {
+  display: flex;
+  gap: 0.45rem;
+  overflow-x: auto;
+  margin: 0 calc(-1 * max(0.75rem, env(safe-area-inset-left, 0px)));
+  padding: 0 max(0.75rem, env(safe-area-inset-left, 0px));
+  scrollbar-width: none;
+}
+.st-v-quick::-webkit-scrollbar { display: none; }
+.st-v-frame.is-replying .st-v-quick { display: none; }
+.st-v-quick-btn {
+  flex: none;
+  min-height: 38px;
+  padding: 0 0.95rem;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  color: #fff;
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 650;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 0.12s ease, background 0.15s ease;
+}
+.st-v-quick-btn:active { transform: scale(0.95); }
+.st-v-quick-btn.is-sent { background: rgba(37, 201, 127, 0.4); border-color: transparent; }
+
+/* ── A prayer request: one big button ── */
+.st-v-foot.is-pray { gap: 0.7rem; }
+.st-v-praying {
+  margin: 0;
+  text-align: center;
+  font-size: 0.86rem;
+  font-weight: 650;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+}
+.st-v-pray {
+  flex: 1;
+  min-width: 0;
+  height: 52px;
+  border: 0;
+  border-radius: 999px;
+  background: #fff;
+  color: #0d1f18;
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.12s ease, background 0.2s ease;
+}
+.st-v-pray:active { transform: scale(0.97); }
+.st-v-pray.is-on { background: #25c97f; color: #04130c; }
+
+/* ── Insights on your own status ── */
+.st-v-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.4rem; margin-bottom: 0.7rem; }
+.st-v-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0.6rem 0.2rem;
+  border-radius: 14px;
+  background: var(--fc-surface-2, #f3f0e8);
+}
+.st-v-stat strong { font-size: 1.25rem; font-weight: 800; line-height: 1.2; }
+.st-v-stat span { font-size: 0.7rem; font-weight: 650; color: var(--fc-muted); }
+.st-v-stat.is-hi { background: color-mix(in srgb, #25c97f 16%, var(--fc-surface, #fff)); }
+.st-v-stat.is-hi strong { color: var(--fc-accent); }
+.st-v-expiry {
+  margin: 0 0 0.5rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: 12px;
+  background: color-mix(in srgb, #f4b740 18%, var(--fc-surface, #fff));
+  color: var(--fc-ink);
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+.st-v-expiry[hidden] { display: none; }
+.st-v-person-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.st-v-person-text .st-v-dim { font-size: 0.76rem; }
+.st-v-tag {
+  flex: none;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, #25c97f 16%, var(--fc-surface, #fff));
+  color: var(--fc-accent);
+  font-size: 0.72rem;
+  font-weight: 750;
+}
+.st-v-acts {
+  position: sticky;
+  bottom: calc(-1rem - env(safe-area-inset-bottom, 0px));
+  display: flex;
+  gap: 0.4rem;
+  margin: 0.6rem -0.9rem calc(-1rem - env(safe-area-inset-bottom, 0px));
+  padding: 0.6rem 0.9rem calc(0.9rem + env(safe-area-inset-bottom, 0px));
+  background: var(--fc-surface, #fff);
+  border-top: 1px solid var(--fc-line, #e6e0d2);
+}
+.st-v-act {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--fc-surface-2, #f3f0e8);
+  color: var(--fc-ink);
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 750;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+}
+.st-v-act svg { width: 17px; height: 17px; flex: none; }
+.st-v-act.is-main { flex: 1.5; background: var(--fc-ink); color: var(--fc-bg); }
+.st-v-act.is-danger { color: #c62828; }
+
+@media (prefers-reduced-motion: reduce) {
+  .st-v-frame.is-turn-next, .st-v-frame.is-turn-prev { animation: none; }
+  .st-v-quick-btn, .st-v-pray, .st-v-peek { transition: none; }
+}
+
+/* The site styles bare p/strong/span; these keep their own colours. */
+html .st-viewer .st-v-praying,
+html .st-viewer .st-v-quick-btn { color: #fff !important; }
+html .st-viewer .st-v-pray { color: #0d1f18 !important; }
+html .st-viewer .st-v-pray.is-on { color: #04130c !important; }
+html .st-viewer .st-v-stat strong,
+html .st-viewer .st-v-expiry,
+html .st-viewer .st-v-act { color: var(--fc-ink) !important; }
+html .st-viewer .st-v-stat.is-hi strong,
+html .st-viewer .st-v-tag { color: var(--fc-accent) !important; }
+html .st-viewer .st-v-stat span { color: var(--fc-muted) !important; }
+html .st-viewer .st-v-act.is-main,
+html .st-viewer .st-v-act.is-main span { color: var(--fc-bg) !important; }
+html .st-viewer .st-v-act.is-danger,
+html .st-viewer .st-v-act.is-danger span { color: #c62828 !important; }
+
+/* Room for the peek tab, so it never covers the words. */
+.st-v-frame:has(.st-v-peek) .st-v-text { padding-left: 2.9rem; padding-right: 2.9rem; }

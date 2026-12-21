@@ -199,27 +199,31 @@ class StatusV11Test < ApplicationSystemTestCase
     phone
     login_as @author, scope: :user
     visit conversations_path
-    assert_selector ".st-card.is-me .st-ring.is-unseen"
-    find(".st-card.is-me .st-ring").click
+    assert_selector ".st-item.is-me .st-ring.is-unseen"
+    find(".st-item.is-me .st-ring").click
     assert_selector ".st-v-text", text: "Mine"
     find("[data-testid=status-close]").click
-    assert_selector ".st-card.is-me .st-ring.is-seen"
+    assert_selector ".st-item.is-me .st-ring.is-seen"
   end
 
-  test "status cards: unseen people get a green ring, seen ones a grey one, each card showing their latest status" do
+  test "status circles: a ring segment per status, mint until seen, each circle showing their latest status" do
+    @author.statuses.create!(kind: :text, body: "First", background: "evergreen")
     @author.statuses.create!(kind: :text, body: "Hello", background: "mint")
     @other.statuses.create!(kind: :text, body: "Seen one", background: "gold").tap { |s| StatusView.create!(status: s, viewer: @friend) }
     phone
     login_as @friend, scope: :user
     visit conversations_path
+    assert_selector "[data-testid=status-new-count]", text: "1 new"
     unseen = find("[data-testid=status-author][data-unseen=true]")
     assert unseen.has_css?(".st-card-text[data-st-bg=mint]", text: "Hello")
-    assert_equal "rgb(37, 201, 127)", page.evaluate_script("getComputedStyle(document.querySelector('.st-ring.is-unseen')).backgroundColor")
+    assert_equal 2, unseen.all(".st-seg.is-unseen").size, "one segment per status"
+    assert_equal "rgb(37, 201, 127)", page.evaluate_script("getComputedStyle(document.querySelector('[data-unseen=true] .st-seg.is-unseen')).stroke")
     seen = find("[data-testid=status-author][data-unseen=false]")
     assert seen.has_css?(".st-card-text[data-st-bg=gold]", text: "Seen one")
-    refute_equal "rgb(37, 201, 127)", page.evaluate_script("getComputedStyle(document.querySelector('.st-ring.is-seen')).backgroundColor")
-    card = rect("[data-testid=status-author]")
-    assert_operator card[:bottom] - card[:top], :>, (card[:right] - card[:left]) * 1.4, "cards are tall, like WhatsApp's"
+    assert seen.has_css?(".st-seg.is-seen")
+    assert_no_selector "[data-unseen=false] .st-seg.is-unseen"
+    ring = rect("[data-testid=status-author] .st-ring")
+    assert_in_delta ring[:right] - ring[:left], ring[:bottom] - ring[:top], 1, "round, like WhatsApp's"
     no_sideways_scroll!
     dark!
     shot("strip-cards-dark.png")
