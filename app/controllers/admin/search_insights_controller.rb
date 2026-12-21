@@ -4,7 +4,7 @@
 # nothing (content worth writing, or words search should understand).
 # Built from SearchQuery: normalized words and counts, no IPs.
 class Admin::SearchInsightsController < ApplicationController
-  before_action :authenticate_admin!
+  before_action -> { authenticate_staff_area!(:social) } # admins, and the team's social media person
   layout "admin"
 
   PERIODS = { "7d" => 7.days, "30d" => 30.days, "90d" => 90.days }.freeze

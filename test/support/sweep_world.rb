@@ -151,6 +151,7 @@ module SweepWorld
     in [ "communities", "code" ] then @community.invite_code
     in [ "admin/outreach_invites", "id" ] then @outreach_invite.id
     in [ "admin/friday_nights", "id" ] then @friday_night.id
+    in [ "admin/toons", "id" ] then @post.id
     in [ "statuses" | "admin/statuses", "id" ] then @status.id
     in [ "reels", "id" ] | [ "reel_comments", "reel_id" ] then @reel.id
     in [ "admin/ambassador_applications", "id" ]

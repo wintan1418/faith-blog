@@ -1,0 +1,73 @@
+<%# Admin → Work space: a team member's welcome, then a card for each part of
+    the console they look after, with what it's for and how to do it well. %>
+<% content_for(:page_title) { "Work space" } %>
+<% me = current_user %>
+<% cards = [] %>
+<% cards << { key: "moderation", icon: "shieldcheck", title: "Moderation", path: admin_moderation_reviews_path, count: @queue, count_label: "waiting",
+              what: "Breaths, comments and photos our safety check wasn't sure about.",
+              how: [ "Approve what's fine. Remove only what breaks the community guidelines.",
+                     "Unsure? Leave it and ask Juwon. A wrong removal hurts more than a short wait." ] } %>
+<% cards << { key: "reports", icon: "shield", title: "Reports", path: admin_reports_path, count: @reports, count_label: "open",
+              what: "What members flagged for us to look at.",
+              how: [ "Read the whole thing in context before deciding.",
+                     "Resolve it with a note, so the next person knows what was done." ] } %>
+<% cards << { key: "testimonials", icon: "quote", title: "Testimonials", path: admin_testimonials_path, count: @testimonials, count_label: "to review",
+              what: "Stories members wrote about Brethreign, for the wall on the home page.",
+              how: [ "Approve the warm, specific ones. Feature the best.",
+                     "Hide anything with private details about someone else." ] } %>
+<% if me.staff_area?(:social) %>
+  <% cards << { key: "social", icon: "film", title: "Social media", path: admin_trailer_path,
+                what: "Everything for our socials, and the moments members see on the site.",
+                how: [ "Brethreign today: pick the day's best cards and make the short vertical video for socials.",
+                       "Celebrations and Golden breaths: banners for special days, and the breaths we feature.",
+                       "Friday Night Live and Announcements: plan the Friday nights and post site news.",
+                       "Site search and Feedback: what members look for, and the surveys we run." ],
+                links: [ [ "Brethreign today", admin_trailer_path ], [ "Celebrations", admin_celebrations_path ],
+                         [ "Golden breaths", admin_golden_breaths_path ], [ "Friday Night Live", admin_friday_nights_path ],
+                         [ "Announcements", admin_announcements_path ], [ "Site search", admin_search_insights_path ],
+                         [ "Feedback", admin_feedback_campaigns_path ] ] } %>
+<% end %>
+<% if me.staff_area?(:toons) %>
+  <% cards << { key: "toons", icon: "compose", title: "Toons studio", path: admin_toons_path, count: @upcoming_toons, count_label: "scheduled",
+                what: "Write and schedule Brethreign Toons episodes. They go out as @#{ToonEpisode::ACCOUNT}.",
+                how: [ "Pick the series. The next episode number fills itself in.",
+                       "Upload the tall phone strip, then write the intro, the question and the verses.",
+                       "Episodes go out at 6pm Lagos. Clear the time to publish straight away. You can cancel anything that hasn't gone out." ] } %>
+<% end %>
+
+<section class="team-hello" data-testid="team-hello">
+  <p class="team-hello-kicker">Brethreign Team</p>
+  <h1 class="team-hello-title">Welcome, <%= me.display_name %></h1>
+  <p class="team-hello-text">
+    This is your work space. Everything you look after is here, and nothing else, so you can't break anything by exploring.
+    Be kind, be fair, and when in doubt, ask.
+  </p>
+</section>
+
+<ol class="team-cards" data-testid="team-cards">
+  <% cards.each_with_index do |card, i| %>
+    <li class="team-card" data-testid="team-card-<%= card[:key] %>">
+      <div class="team-card-head">
+        <span class="team-card-step" aria-hidden="true"><%= i + 1 %></span>
+        <span class="team-card-icon" aria-hidden="true"><%= render_icon(card[:icon], classes: "h-5 w-5") %></span>
+        <h2 class="team-card-title"><%= card[:title] %></h2>
+        <% if card[:count].to_i.positive? %>
+          <span class="team-card-count"><%= card[:count] %> <%= card[:count_label] %></span>
+        <% end %>
+      </div>
+      <p class="team-card-what"><%= card[:what] %></p>
+      <ul class="team-card-how">
+        <% card[:how].each do |line| %>
+          <li><%= line %></li>
+        <% end %>
+      </ul>
+      <div class="team-card-links">
+        <% (card[:links] || [ [ "Open #{card[:title]}", card[:path] ] ]).each_with_index do |(label, path), j| %>
+          <%= link_to label, path, class: "fc-btn#{' fc-btn-primary' if j.zero?}" %>
+        <% end %>
+      </div>
+    </li>
+  <% end %>
+</ol>
+
+<p class="team-foot">Reels are posted by Juwon for now. Questions or ideas? Message <%= link_to "@wintan", user_path("wintan") %>.</p>

@@ -1,0 +1,82 @@
+/* Admin → Work space (admin/team): a team member's welcome and their areas. */
+.team-hello {
+  margin-bottom: 20px;
+  padding: 22px 20px;
+  border: 1px solid var(--fc-line);
+  border-radius: 18px;
+  background: color-mix(in srgb, #25c97f 10%, var(--fc-surface));
+}
+.team-hello-kicker {
+  margin: 0;
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--fc-accent);
+}
+.team-hello-title {
+  margin: 4px 0 8px;
+  font-family: var(--fc-display);
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: var(--fc-ink);
+  text-wrap: balance;
+}
+.team-hello-text { max-width: 62ch; margin: 0; font-size: 0.92rem; line-height: 1.55; color: var(--fc-muted); }
+
+.team-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.team-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid var(--fc-line);
+  border-radius: 16px;
+  background: var(--fc-surface);
+}
+.team-card-head { display: flex; align-items: center; gap: 10px; }
+.team-card-step {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--fc-ink);
+  color: var(--fc-bg);
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+.team-card-icon { flex: none; color: var(--fc-accent); }
+.team-card-title { flex: 1; min-width: 0; margin: 0; font-size: 1.05rem; font-weight: 800; color: var(--fc-ink); }
+.team-card-count {
+  flex: none;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: color-mix(in srgb, #f4b740 22%, var(--fc-surface));
+  color: var(--fc-ink);
+  font-size: 0.74rem;
+  font-weight: 750;
+}
+.team-card-what { margin: 0; font-size: 0.9rem; color: var(--fc-ink); }
+.team-card-how {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding-left: 1.1rem;
+  list-style: disc;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: var(--fc-muted);
+}
+.team-card-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 4px; }
+.team-foot { margin: 20px 0 0; font-size: 0.84rem; color: var(--fc-muted); }

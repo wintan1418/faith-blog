@@ -1,0 +1,92 @@
+/* Admin → Toons studio (admin/toons): the episode list and the new-episode form. */
+.toon-studio-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.toon-studio-lead { max-width: 60ch; margin: 0; font-size: 0.9rem; color: var(--fc-muted); }
+.toon-studio-section {
+  margin: 24px 0 10px;
+  font-family: var(--fc-display);
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: var(--fc-ink);
+}
+.toon-studio-empty { margin: 0; font-size: 0.88rem; color: var(--fc-muted); }
+.toon-studio-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.toon-studio-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--fc-line);
+  border-radius: 14px;
+  background: var(--fc-surface);
+}
+.toon-studio-body { flex: 1; min-width: 0; }
+.toon-studio-title {
+  display: block;
+  margin: 0;
+  font-weight: 750;
+  color: var(--fc-ink);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.toon-studio-meta { margin: 2px 0 0; font-size: 0.8rem; color: var(--fc-muted); }
+.toon-studio-cancel { color: #b42318; }
+
+/* The form */
+.toon-studio-card {
+  max-width: 760px;
+  padding: 20px;
+  border: 1px solid var(--fc-line-strong);
+  border-radius: 16px;
+  background: var(--fc-surface);
+}
+.toon-studio-form { display: flex; flex-direction: column; gap: 22px; }
+.toon-studio-form fieldset { display: flex; flex-direction: column; gap: 12px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.toon-studio-form legend {
+  margin-bottom: 8px;
+  font-family: var(--fc-display);
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--fc-ink);
+}
+.toon-studio-form label { display: block; font-size: 0.86rem; font-weight: 700; color: var(--fc-ink); }
+.toon-studio-input {
+  width: 100%;
+  margin-top: 4px;
+  padding: 9px 12px;
+  border: 1px solid var(--fc-line-strong);
+  border-radius: 10px;
+  background: var(--fc-surface-2);
+  color: var(--fc-ink);
+  font: inherit;
+  font-size: 0.92rem;
+}
+.toon-studio-when { max-width: 280px; }
+.toon-studio-file { font-size: 0.88rem; color: var(--fc-ink); }
+.toon-studio-hint { margin: 4px 0 0; font-size: 0.78rem; color: var(--fc-muted); }
+.toon-studio-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.toon-studio-errors {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: color-mix(in srgb, #e5484d 12%, var(--fc-surface));
+  color: #b42318;
+  font-size: 0.88rem;
+}
+.toon-studio-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+@media (max-width: 600px) {
+  .toon-studio-grid { grid-template-columns: minmax(0, 1fr); }
+  .toon-studio-card { padding: 16px; }
+}

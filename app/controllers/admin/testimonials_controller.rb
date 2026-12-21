@@ -3,7 +3,7 @@
 # Admin → Testimonials: approve what members wrote for the homepage wall,
 # feature the best, hide the rest.
 class Admin::TestimonialsController < ApplicationController
-  before_action :authenticate_admin!
+  before_action :authenticate_staff! # the whole Brethreign Team approves testimonials
   layout "admin"
 
   def index

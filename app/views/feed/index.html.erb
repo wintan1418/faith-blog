@@ -109,9 +109,9 @@
               Admin
             <% end %>
           <% elsif current_user.team_member? %>
-            <%= link_to admin_moderation_reviews_path, class: "fc-rail-link eg-shortcut #{'is-active' if request.path.start_with?('/admin')}" do %>
+            <%= link_to admin_team_path, class: "fc-rail-link eg-shortcut #{'is-active' if request.path.start_with?('/admin')}" do %>
               <%= render_icon("shieldcheck", classes: "eg-ico") %>
-              Team tools
+              Work space
             <% end %>
           <% end %>
         </details>

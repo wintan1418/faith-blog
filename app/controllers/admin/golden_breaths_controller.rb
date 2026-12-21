@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 class Admin::GoldenBreathsController < ApplicationController
-  before_action :authenticate_admin!
+  before_action -> { authenticate_staff_area!(:social) } # admins, and the team's social media person
   layout "admin"
   before_action :set_breath, only: [ :edit, :update, :destroy, :toggle ]
 

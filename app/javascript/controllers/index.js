@@ -436,6 +436,9 @@ application.register("status-viewer", StatusViewerController)
 import ThemeController from "./theme_controller"
 application.register("theme", ThemeController)
 
+import ToonStudioController from "./toon_studio_controller"
+application.register("toon-studio", ToonStudioController)
+
 import ThreadOpenController from "./thread_open_controller"
 application.register("thread-open", ThreadOpenController)
 

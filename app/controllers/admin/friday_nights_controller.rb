@@ -3,7 +3,7 @@
 # Admin → Friday Night Live: the next four Fridays. Pick the activity or skip
 # a week. The alerts and results run on their own (see FridayNightLive).
 class Admin::FridayNightsController < ApplicationController
-  before_action :authenticate_admin!
+  before_action -> { authenticate_staff_area!(:social) } # admins, and the team's social media person
   layout "admin"
 
   def index

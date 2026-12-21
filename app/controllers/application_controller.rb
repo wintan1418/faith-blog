@@ -101,6 +101,11 @@ class ApplicationController < ActionController::Base
     redirect_to root_path, alert: "Access denied." unless current_user&.can_use_staff_tools?
   end
 
+  # Admins, plus team members given this part of the console (User::STAFF_AREAS).
+  def authenticate_staff_area!(area)
+    redirect_to root_path, alert: "Access denied." unless current_user&.staff_area?(area)
+  end
+
   def authenticate_moderator!
     redirect_to root_path, alert: "Access denied." unless current_user&.admin_or_moderator?
   end

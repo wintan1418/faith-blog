@@ -36,8 +36,8 @@ class Reel < ApplicationRecord
     state_ready.moderation_approved.where(removed_at: nil).joins(:user).where(users: { active: true })
   }
 
-  # Preview: admins and Brethreign Team staff post; everyone else watches.
-  def self.can_post?(user) = user.present? && user.can_use_staff_tools?
+  # Preview: only admins post; everyone else (the team included) watches.
+  def self.can_post?(user) = user.present? && (user.admin? || user.super_admin?)
 
   def self.counted_toward_cap = where(removed_at: nil).where.not(state: :failed)
   def self.spaces_left = [ CAP - counted_toward_cap.count, 0 ].max
