@@ -128,7 +128,11 @@
             </td>
             <td class="px-5 py-4">
               <p class="font-bold text-[var(--fc-ink)]">
-                <%= reviewable.class.name %> #<%= reviewable.id %>
+                <% if reviewable %>
+                  <%= reviewable.class.name %> #<%= reviewable.id %>
+                <% else %>
+                  <%= review.reviewable_type %> #<%= review.reviewable_id %> <span class="text-xs font-semibold text-[var(--fc-muted)]">(deleted)</span>
+                <% end %>
               </p>
               <p class="mt-1 line-clamp-2 max-w-md text-sm text-[var(--fc-soft)]">
                 <%= truncate(review.summary.presence || preview_for(reviewable), length: 140) %>

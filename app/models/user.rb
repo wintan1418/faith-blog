@@ -328,6 +328,12 @@ class User < ApplicationRecord
     super_admin? || admin? || moderator?
   end
 
+  # Brethreign Team: the founder's workers. A badge by their name, and the staff
+  # tools in the admin console (moderation queue, reports, posting reels), not
+  # the rest of it. Separate from the role ladder; only a super admin sets it.
+  def team_member? = staff? && active?
+  def can_use_staff_tools? = admin? || super_admin? || team_member?
+
   # Strictly higher role than `other` (and never yourself).
   def outranks?(other)
     other.present? && other != self && self.class.roles.fetch(role) > self.class.roles.fetch(other.role)

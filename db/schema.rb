@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_20_200000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_21_160000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -2114,6 +2114,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_200000) do
     t.boolean "status_replies_allowed", default: true, null: false
     t.string "community_theme", limit: 16, default: "evergreen", null: false
     t.string "community_text_size", limit: 8, default: "standard", null: false
+    t.boolean "staff", default: false, null: false
+    t.string "staff_title", limit: 40
     t.index ["accent_color"], name: "index_users_on_accent_color"
     t.index ["android_app_version"], name: "index_users_on_android_app_version"
     t.index ["confirmation_token"], name: "index_users_on_confirmation_token", unique: true

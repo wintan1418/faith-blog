@@ -40,6 +40,7 @@
           <% if post.user.respond_to?(:verified?) && post.user.verified? %>
             <span class="post-author-check" title="Verified">✓</span>
           <% end %>
+          <%= team_badge(post.user, compact: true) %>
         </p>
         <p class="post-author-handle">
           @<%= post.user.username %>

@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 class Admin::ModerationReviewsController < ApplicationController
-  before_action :authenticate_admin!
+  before_action :authenticate_staff! # Brethreign Team staff work this queue too
   layout "admin"
   before_action :set_review, only: [ :show, :decide, :copilot ]
 
@@ -222,7 +222,7 @@ class Admin::ModerationReviewsController < ApplicationController
     # Staff accounts can never be warned/restricted/suspended through the
     # review queue — a stray click here once locked out the super admin.
     # Acting against an admin must be a deliberate, separate operation.
-    if user.admin_or_moderator?
+    if user.admin_or_moderator? || user.team_member?
       flash[:alert] = "#{user.username} is staff — the content was actioned, but staff accounts can't be #{decision}ed from the review queue."
       return
     end

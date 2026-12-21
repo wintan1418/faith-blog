@@ -47,6 +47,7 @@
                 <% display_name = @user.display_name.presence || @user.username %>
                 <h1 class="profile-title<%= " is-long" if display_name.length > 13 %><%= " is-very-long" if display_name.length > 20 %>"><%= display_name %></h1>
                 <%= link_to seed_rank_chip(@user, extra_class: "seed-rank--profile"), seeds_guide_path, class: "seed-rank-link", aria: { label: "#{@user.seeds_rank.name} rank. How seeds work" } %>
+                <%= team_badge(@user) %>
                 <% if @user.super_admin? || @user.admin? || @user.moderator? %>
                   <span class="profile-role-badge">
                     <%= render_icon("shield", classes: "h-3.5 w-3.5") %>

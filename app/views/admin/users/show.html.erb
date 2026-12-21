@@ -14,6 +14,7 @@
         <% if @profile&.headline.present? %><p class="mt-1 text-sm text-gray-800"><%= @profile.headline %></p><% end %>
         <div class="mt-2 flex flex-wrap gap-2">
           <span class="badge badge-secondary"><%= @user.role.humanize %></span>
+          <% if @user.staff? %><span class="badge badge-success">Team<%= ": #{@user.staff_title}" if @user.staff_title.present? %></span><% end %>
           <span class="badge <%= @user.active? ? 'badge-success' : 'badge-primary' %>"><%= @user.active? ? "Active" : "Suspended" %></span>
           <span class="badge badge-secondary"><%= @user.email_verified? ? "Email verified" : "Email not verified" %></span>
           <% if @user.two_factor_enabled? %><span class="badge badge-success">2FA on</span><% end %>
@@ -28,6 +29,25 @@
     </div>
   </div>
 </div>
+
+<% if current_user.super_admin? && current_user.outranks?(@user) %>
+  <div class="mt-6 rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+    <h2 class="text-lg font-bold text-gray-900">Brethreign Team</h2>
+    <p class="mt-1 text-sm text-gray-600">Team members get a badge by their name, and can work the Moderation queue and Reports and post Reels. Nothing else in the admin console.</p>
+    <% if @user.staff? %>
+      <%= button_to "Remove from the team", staff_admin_user_path(@user), method: :patch, params: { staff: false }, class: "btn btn-secondary btn-sm mt-4" %>
+    <% else %>
+      <%= form_with url: staff_admin_user_path(@user), method: :patch, class: "mt-4 flex flex-wrap items-end gap-3" do |f| %>
+        <%= hidden_field_tag :staff, true %>
+        <label class="text-sm font-semibold text-gray-700">
+          Job title on the badge (optional)
+          <%= text_field_tag :staff_title, nil, maxlength: 40, placeholder: "e.g. Community Manager", class: "form-input mt-1 block w-64" %>
+        </label>
+        <%= f.submit "Add to the team", class: "btn btn-primary btn-sm" %>
+      <% end %>
+    <% end %>
+  </div>
+<% end %>
 
 <dl class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
   <% @stats.each do |label, value| %>

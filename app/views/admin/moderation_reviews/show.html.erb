@@ -9,8 +9,10 @@
 <div class="grid gap-6 lg:grid-cols-3">
   <section class="lg:col-span-2 space-y-4">
     <div class="rounded-xl border border-[var(--fc-line-strong)] bg-[var(--fc-surface)] p-6">
-      <p class="text-xs font-bold uppercase tracking-wider text-[var(--fc-muted)]"><%= reviewable.class.name %> #<%= reviewable.id %></p>
-      <% if reviewable.is_a?(Post) %>
+      <p class="text-xs font-bold uppercase tracking-wider text-[var(--fc-muted)]"><%= @review.reviewable_type %> #<%= @review.reviewable_id %></p>
+      <% if reviewable.nil? %>
+        <p class="mt-2 text-sm text-[var(--fc-muted)]">This was deleted after it was flagged. Dismiss the review to clear it from the queue.</p>
+      <% elsif reviewable.is_a?(Post) %>
         <h2 class="mt-1 text-xl font-extrabold text-[var(--fc-ink)]"><%= reviewable.title %></h2>
         <div class="prose prose-sm mt-3 max-w-none text-[var(--fc-soft)]"><%= reviewable.content %></div>
       <% elsif reviewable.is_a?(Page) %>

@@ -90,11 +90,14 @@
       ["Giving", admin_giving_gifts_path, "handheart", request.path.start_with?("/admin/giving")],
       ["Giving page", give_path, "handheart", false]
     ] %>
+    <% unless current_user.admin? || current_user.super_admin? %>
+      <% admin_nav_items = admin_nav_items.select { |label, *| [ "Moderation", "Reports" ].include?(label) } %>
+    <% end %>
 
     <div class="fc-app fc-admin min-h-full">
       <div class="admin-shell">
         <aside class="admin-sidebar">
-          <%= link_to admin_root_path, class: "admin-brand" do %>
+          <%= link_to (current_user.admin? || current_user.super_admin? ? admin_root_path : admin_moderation_reviews_path), class: "admin-brand" do %>
             <span class="admin-brand-lockup">
               <%= render "shared/logo", css_class: "admin-brand-logo", label: "Brethreign" %>
               <span class="block text-xs font-bold text-[var(--fc-muted)]">Admin console</span>
