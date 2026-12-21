@@ -46,7 +46,7 @@ class AdminJoinsTest < ActionDispatch::IntegrationTest
 
     sign_in @admin
     get admin_joins_path
-    assert_select "tr[data-name=based_in_au] td[data-label=Country]", text: /Australia.*Joined from.*Nigeria/m
+    assert_select "tr[data-name=based_in_au] td[data-label=Country]", text: /\A\s*\S+ Australia\s*\z/
   end
 
   test "admins see countries, channels, platforms and first pages; members can't" do
