@@ -82,6 +82,16 @@ class StatusesSystemTest < ApplicationSystemTestCase
     shot("composer-text.png")
     find("[data-testid=status-card-pray]").click
     find(".st-preview-input").send_keys("my exams on Monday")
+    # Full screen, like WhatsApp: the palette and T buttons step through colours and fonts.
+    assert_selector ".stc .st-preview[data-st-bg=evergreen][data-font=sans]"
+    find("[data-testid=status-palette]").click
+    assert_selector ".st-preview[data-st-bg=mint]"
+    find("[data-testid=status-font]").click
+    assert_selector ".st-preview[data-font=serif]"
+    find("[data-testid=status-font]").click
+    find("[data-testid=status-font]").click
+    assert_selector ".st-preview[data-font=sans]"
+    assert_no_selector "[data-testid=status-card-pray]" # the ideas make way once you type
     press(".st-swatch[title='Sunrise']")
     shot("composer-text-filled.png")
     press "[data-testid=status-submit]"

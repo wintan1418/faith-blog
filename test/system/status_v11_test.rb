@@ -127,8 +127,8 @@ class StatusV11Test < ApplicationSystemTestCase
     visit new_status_path
     button = find("[data-testid=status-emoji]")
     box = rect("[data-testid=status-emoji]")
-    preview = rect(".st-preview")
-    assert_operator box[:bottom], :<=, preview[:top], "the button sits above the card, clear of the phone keyboard"
+    field_box = rect(".st-preview-input")
+    assert_operator box[:bottom], :<=, field_box[:top], "the button sits in the top bar, above the text, clear of the phone keyboard"
     assert button.visible?
     dark!
 
@@ -143,7 +143,7 @@ class StatusV11Test < ApplicationSystemTestCase
     shot("composer-emoji-dark.png")
   end
 
-  test "emoji in a photo caption, and the composer preview shows the caption band" do
+  test "emoji in a photo caption, typed in its own box over the photo" do
     phone
     login_as @author, scope: :user
     visit new_status_path
@@ -156,10 +156,10 @@ class StatusV11Test < ApplicationSystemTestCase
     assert_selector ".st-caption-row + .st-emoji-pop emoji-picker"
     page.execute_script(%(document.querySelector(".st-emoji-pop emoji-picker").dispatchEvent(new CustomEvent("emoji-click", { detail: { unicode: "🍲" } }))))
     assert_equal "Sunday lunch🍲", caption.value
-    assert_selector ".st-photo-caption", text: "Sunday lunch🍲"
-    band = rect(".st-photo-caption")
-    drop = rect(".st-drop")
-    assert_in_delta drop[:bottom], band[:bottom], 3, "the caption band sits at the bottom of the preview"
+    # As on WhatsApp the caption is typed in its own box over the bottom of the photo.
+    caption_box = rect("#status_caption")
+    send = rect("[data-testid=status-submit]")
+    assert_operator caption_box[:bottom], :<=, send[:top], "the caption box sits just above the send row"
     shot("composer-caption-emoji.png")
     press "[data-testid=status-submit]"
     assert_selector "[data-testid=status-caption]", text: "Sunday lunch🍲", wait: 10
