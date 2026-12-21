@@ -285,6 +285,7 @@ Rails.application.routes.draw do
       post :view
       post :react
       post :reply
+      post :reshare
       post :report
       get :viewers
     end

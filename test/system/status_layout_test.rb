@@ -61,7 +61,7 @@ class StatusLayoutTest < ApplicationSystemTestCase
           const w = i.naturalWidth * s, h = i.naturalHeight * s
           image = { top: r.top + (r.height - h) / 2, bottom: r.top + (r.height + h) / 2, left: r.left + (r.width - w) / 2, right: r.left + (r.width + w) / 2 }
         }
-        return { image, caption: box('.st-v-caption'), tile: box('.st-v-yt'), foot: box('.st-v-foot'), head: box('.st-v-who'),
+        return { image, caption: box('.st-v-caption-text'), tile: box('.st-v-yt'), foot: box('.st-v-foot'), head: box('.st-v-who'),
                  text: box('.st-v-text-body'), card: box('.st-shared-card'), shareCaption: box('.st-v-shared-caption') }
       })()
     JS
@@ -88,16 +88,20 @@ class StatusLayoutTest < ApplicationSystemTestCase
     if status.kind_photo?
       covered = page.evaluate_script("(() => { const b = document.querySelector('.st-v-backdrop').getBoundingClientRect(); const f = document.querySelector('.st-v-photo').getBoundingClientRect(); return b.left <= f.left && b.right >= f.right && b.top <= f.top && b.bottom >= f.bottom })()")
       assert covered, "#{label}: the backdrop covers the whole screen (no bare edges)"
-      look = page.evaluate_script("(() => { const b = document.querySelector('.st-v-backdrop'); const s = getComputedStyle(b); return [b.tagName, s.backgroundImage, s.filter] })()")
-      assert_equal "DIV", look[0], "#{label}: the backdrop is a colour, not a copy of the picture"
-      refute_match(/url\(/, look[1], "#{label}: no image in the backdrop, so no text can show through")
-      assert_match(/radial-gradient/, look[1])
+      # WhatsApp's way: a heavily blurred copy of the picture (from its 24px
+      # preview, so nothing in it can be read), the photo itself on top.
+      look = page.evaluate_script("(() => { const b = document.querySelector('.st-v-backdrop'); return [b.tagName, getComputedStyle(b).filter] })()")
+      assert_equal "IMG", look[0], "#{label}: the backdrop is a blurred copy of the picture"
+      assert_match(/blur\(30px\)/, look[1])
     end
+    # The photo fills the screen and the caption and reply bar float over
+    # it, so the photo is checked against the song tile only.
     b = boxes
-    assert_apart("#{label} light", b.slice(:image, :caption, :tile, :foot, :text, :card, :shareCaption))
+    refute overlap?(b[:image], b[:tile]), "#{label}: the song tile and the photo overlap"
+    assert_apart("#{label} light", b.slice(:caption, :tile, :foot, :text, :card, :shareCaption))
     shot("layout-#{label}-light.png")
     page.execute_script("document.documentElement.classList.add('theme-dark'); document.body.classList.add('theme-dark')")
-    assert_apart("#{label} dark", boxes.slice(:image, :caption, :tile, :foot, :text, :card, :shareCaption))
+    assert_apart("#{label} dark", boxes.slice(:caption, :tile, :foot, :text, :card, :shareCaption))
     shot("layout-#{label}-dark.png")
   end
 

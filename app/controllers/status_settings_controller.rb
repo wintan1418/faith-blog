@@ -17,7 +17,8 @@ class StatusSettingsController < ApplicationController
   end
 
   def update
-    current_user.update!(status_replies_allowed: params[:status_replies_allowed] == "1")
+    settings = %i[status_replies_allowed status_reshares_allowed].select { |key| params.key?(key) }
+    current_user.update!(settings.index_with { |key| params[key] == "1" })
     redirect_to status_settings_path, notice: "Saved."
   end
 end

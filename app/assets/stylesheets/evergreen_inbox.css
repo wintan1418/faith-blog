@@ -291,7 +291,7 @@ html body .msg-page .msg-filters .msg-filter-count {
   box-shadow: none;
   color: var(--fc-on-fill);
 }
-.msg-item.is-mine .msg-bubble a:not(.msg-doc):not(.msg-quote):not(.msg-action) { color: inherit; text-decoration: underline; }
+.msg-item.is-mine .msg-bubble a:not(.msg-doc):not(.msg-quote):not(.msg-stq):not(.msg-action) { color: inherit; text-decoration: underline; }
 /* Photos alone, or a verse alone: no bubble around them. */
 .msg-page .msg-bubble.is-plain,
 .msg-page .msg-item.is-mine .msg-bubble.is-plain {

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_21_160000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_21_180000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -1162,6 +1162,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_160000) do
     t.integer "gif_height"
     t.string "gif_title"
     t.bigint "reel_id"
+    t.bigint "status_id"
+    t.jsonb "status_quote"
     t.index ["conversation_id", "created_at"], name: "index_messages_on_conversation_id_and_created_at"
     t.index ["conversation_id"], name: "index_messages_on_conversation_id"
     t.index ["deleted_at"], name: "index_messages_on_deleted_at"
@@ -1169,6 +1171,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_160000) do
     t.index ["reply_to_id"], name: "index_messages_on_reply_to_id"
     t.index ["sender_id", "created_at"], name: "index_messages_on_sender_id_and_created_at"
     t.index ["sender_id"], name: "index_messages_on_sender_id"
+    t.index ["status_id"], name: "index_messages_on_status_id"
   end
 
   create_table "moderation_logs", force: :cascade do |t|
@@ -1928,8 +1931,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_160000) do
     t.bigint "shareable_id"
     t.string "song_youtube_id"
     t.integer "song_start"
+    t.bigint "reshared_from_id"
     t.index ["community_id"], name: "index_statuses_on_community_id"
     t.index ["expires_at"], name: "index_statuses_on_expires_at"
+    t.index ["reshared_from_id"], name: "index_statuses_on_reshared_from_id"
     t.index ["shareable_type", "shareable_id"], name: "index_statuses_on_shareable"
     t.index ["user_id", "expires_at"], name: "index_statuses_on_user_id_and_expires_at"
   end
@@ -2116,6 +2121,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_160000) do
     t.string "community_text_size", limit: 8, default: "standard", null: false
     t.boolean "staff", default: false, null: false
     t.string "staff_title", limit: 40
+    t.boolean "status_reshares_allowed", default: true, null: false
     t.index ["accent_color"], name: "index_users_on_accent_color"
     t.index ["android_app_version"], name: "index_users_on_android_app_version"
     t.index ["confirmation_token"], name: "index_users_on_confirmation_token", unique: true
@@ -2262,6 +2268,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_160000) do
   add_foreign_key "messages", "conversations"
   add_foreign_key "messages", "messages", column: "reply_to_id", on_delete: :nullify
   add_foreign_key "messages", "reels", on_delete: :nullify
+  add_foreign_key "messages", "statuses", on_delete: :nullify
   add_foreign_key "messages", "users", column: "sender_id"
   add_foreign_key "moderation_logs", "ai_moderation_reviews"
   add_foreign_key "moderation_logs", "users", column: "moderator_id"
@@ -2336,6 +2343,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_160000) do
   add_foreign_key "status_views", "users", column: "viewer_id", on_delete: :cascade
   add_foreign_key "statuses", "communities"
   add_foreign_key "statuses", "users"
+  add_foreign_key "statuses", "users", column: "reshared_from_id", on_delete: :nullify
   add_foreign_key "suggestion_dismissals", "users"
   add_foreign_key "suggestion_dismissals", "users", column: "dismissed_user_id"
   add_foreign_key "testimonials", "users"

@@ -1,0 +1,64 @@
+/* A reply to a status inside a chat bubble (conversations/_status_quote),
+   WhatsApp style: an accent bar, "Name · Status", a line of it, and a small
+   picture of the status on the right. */
+.msg-stq {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+  min-width: min(240px, 62vw);
+  margin: -2px -8px 6px;
+  padding: 0 0 0 10px;
+  overflow: hidden;
+  border-left: 4px solid var(--fc-accent);
+  border-radius: 10px;
+  background: var(--fc-bg);
+  color: inherit;
+  text-decoration: none;
+}
+.msg-stq:hover .msg-stq-name { text-decoration: underline; }
+html.theme-dark .msg-stq { background: var(--fc-surface-2); }
+.msg-stq-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  padding: 7px 0;
+}
+.msg-stq-name { color: var(--fc-accent); font-size: 0.78rem; font-weight: 800; }
+.msg-stq-line {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--fc-muted);
+  font-size: 0.82rem;
+  line-height: 1.3;
+}
+.msg-stq-snippet { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.msg-stq-icon { width: 14px; height: 14px; flex: none; }
+.msg-stq-thumb,
+.msg-stq-card {
+  flex: none;
+  width: 48px;
+  min-height: 60px;
+  align-self: stretch;
+  object-fit: cover;
+}
+.msg-stq-thumb.is-blurred { filter: blur(3px); transform: scale(1.15); }
+.msg-stq-card {
+  display: grid;
+  place-items: center;
+  padding: 4px;
+  overflow: hidden;
+  font-size: 0.5rem;
+  font-weight: 800;
+  line-height: 1.15;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.msg-stq.is-gone .msg-stq-thumb { opacity: 0.7; }
+.msg-item.is-mine .msg-stq { border-left-color: var(--fc-on-fill); background: color-mix(in oklch, var(--fc-on-fill) 14%, var(--fc-fill)); }
+.msg-item.is-mine .msg-stq-name,
+.msg-item.is-mine .msg-stq-line { color: var(--fc-on-fill); }
+.msg-item.is-mine .msg-stq-line { opacity: 0.88; }

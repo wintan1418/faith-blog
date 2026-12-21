@@ -43,6 +43,7 @@ class Status < ApplicationRecord
   belongs_to :community, optional: true
   belongs_to :shareable, polymorphic: true, optional: true
   belongs_to :removed_by, class_name: "User", optional: true
+  belongs_to :reshared_from, class_name: "User", optional: true # whose status this reshares
   has_one_attached :image
   has_many :status_views, dependent: :delete_all
   has_many :status_reactions, dependent: :delete_all
@@ -133,6 +134,29 @@ class Status < ApplicationRecord
 
     update_columns(removed_at: Time.current, removed_by_id: by&.id, moderation_status: Status.moderation_statuses[:blocked])
     Notification.create(user: user, notifiable: self, notification_type: :content_removed) if notify
+  end
+
+  # Can `viewer` put this on their own status? Only statuses shared with all
+  # followers (never a close-friends, connections or community one, which
+  # would leak past the circle it was meant for), from people who allow it.
+  def reshare_refusal(viewer)
+    return "That status isn't available any more." unless live? && visible_to?(viewer)
+    return "You can't reshare your own status." if mine?(viewer)
+    return "Only statuses shared with followers can be reshared." unless for_followers?
+    return "#{user.display_name} doesn't allow reshares." unless user.status_reshares_allowed?
+    return "#{reshared_from.display_name} doesn't allow reshares." if reshared_from && !reshared_from.status_reshares_allowed?
+    return "That breath can't be reshared." if kind_shared? && !(shareable && StatusShare.shareable?(viewer, shareable))
+
+    nil
+  end
+
+  def reshareable_by?(viewer) = reshare_refusal(viewer).nil?
+
+  # The quote a status reply carries into the chat, kept even after the
+  # status expires (the photo itself goes; its tiny blurred preview stays).
+  def quote_snapshot
+    { "kind" => kind, "text" => body.to_s.squish.truncate(140), "bg" => background.presence || "evergreen",
+      "placeholder" => placeholder, "author_id" => user_id }
   end
 
   def self.reaction_label(kind) = REACTION_LABELS[kind] || REACTIONS[kind]

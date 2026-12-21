@@ -10,11 +10,12 @@ class StatusesController < ApplicationController
     policy.frame_src :self, "https://www.youtube-nocookie.com"
   end
   before_action :authenticate_user!
-  before_action :set_status, only: %i[view react reply report viewers destroy]
+  before_action :set_status, only: %i[view react reply reshare report viewers destroy]
 
   member_rate_limit to: 10, within: 1.minute, only: :create, name: "status-create"
   member_rate_limit to: 90, within: 1.minute, only: :react, name: "status-react", json: true
   member_rate_limit to: 20, within: 1.minute, only: :reply, name: "status-reply", json: true
+  member_rate_limit to: 10, within: 1.minute, only: :reshare, name: "status-reshare", json: true
   member_rate_limit to: 10, within: 1.hour, only: :report, name: "status-report", json: true
 
   def new
@@ -114,11 +115,32 @@ class StatusesController < ApplicationController
     return render(json: { ok: false, error: error }, status: :unprocessable_entity) if error
 
     conversation = Conversation.find_or_create_between!(current_user, author)
-    message = conversation.messages.build(sender: current_user, body: "#{reply_quote}\n\n#{text}")
+    message = conversation.messages.build(sender: current_user, body: text, status: @status, status_quote: @status.quote_snapshot)
     if message.save
       render json: { ok: true, conversation: conversation_path(conversation) }
     else
       render json: { ok: false, error: message.errors.full_messages.to_sentence }, status: :unprocessable_entity
+    end
+  end
+
+  # Put someone's status on your own (Status#reshare_refusal says when not):
+  # the same text card, photo or breath, marked as shared from them.
+  def reshare
+    error = @status.reshare_refusal(current_user)
+    return render(json: { ok: false, error: error }, status: :unprocessable_entity) if error
+
+    audience = params[:audience].to_s.presence_in(%w[followers connections close_friends]) || "followers"
+    copy = current_user.statuses.build(kind: @status.kind, body: @status.body, background: @status.background, font: @status.font,
+                                       card: @status.card, audience: audience, shareable: @status.shareable,
+                                       soundtrack_key: @status.soundtrack_key, soundtrack_start: @status.soundtrack_start,
+                                       song_url: @status.song_url, song_title: @status.song_title, song_artist: @status.song_artist,
+                                       song_youtube_id: @status.song_youtube_id, song_start: @status.song_start,
+                                       reshared_from: @status.reshared_from || @status.user)
+    copy_photo(copy) if @status.kind_photo?
+    if copy.save
+      render json: { ok: true, url: status_viewer_path(current_user.username, status: copy.id) }
+    else
+      render json: { ok: false, error: copy.errors.full_messages.to_sentence }, status: :unprocessable_entity
     end
   end
 
@@ -178,9 +200,11 @@ class StatusesController < ApplicationController
     @status.errors.add(:image, e.message.sub(/\A[A-Z]/, &:downcase).then { |m| m.start_with?("choose") ? "is needed for a photo status" : "— #{m}" })
   end
 
-  def reply_quote
-    snippet = @status.kind_photo? ? "📷 #{@status.body.presence || 'Photo'}" : @status.body.to_s
-    "↩️ Replied to your status: “#{snippet.squish.truncate(90)}”"
+  # Its own copy of the photo, so deleting either status never takes the other's picture.
+  def copy_photo(copy)
+    blob = @status.image.blob
+    copy.image.attach(io: StringIO.new(blob.download), filename: blob.filename.to_s, content_type: blob.content_type)
+    copy.assign_attributes(image_width: @status.image_width, image_height: @status.image_height, placeholder: @status.placeholder)
   end
 
   # One alert per status for its author, refreshed as reactions come in.
@@ -237,6 +261,7 @@ class StatusesController < ApplicationController
         person_json(author.user).merge(
           mine: mine,
           canReply: !mine && author.user.status_replies_allowed? && connection_ids.include?(author.user.id),
+          canReshare: !mine && author.user.status_reshares_allowed?,
           statuses: author.statuses.map do |s|
             {
               id: s.id, kind: s.kind, body: s.body, background: s.background_css, color: s.text_color,
@@ -245,6 +270,8 @@ class StatusesController < ApplicationController
               seen: mine || feed.seen_ids.include?(s.id), myReaction: (my_reactions[s.id] unless mine),
               audience: (s.audience_label if mine), views: (s.views_count if mine),
               reactionsCount: (s.reactions_count if mine),
+              reshareable: !mine && s.for_followers? && (s.reshared_from.nil? || s.reshared_from.status_reshares_allowed?),
+              resharedFrom: s.reshared_from&.display_name,
               track: s.soundtrack&.as_json, trackStart: s.soundtrack_start.to_i,
               shared: (StatusShare.card(s.shareable, viewer: current_user, helpers: helpers, url_helpers: self) if s.kind_shared? && s.shareable),
               song: (s.song_url.present? ? { url: s.song_url, title: s.song_title, artist: s.song_artist, service: SongLink::LABELS[s.song_service],

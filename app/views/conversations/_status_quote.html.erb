@@ -1,0 +1,27 @@
+<%# A reply to a status, WhatsApp style: who and "Status", a line of it, and a
+    small picture of it on the right. Opens the status while it's still up.
+    locals: message, viewer_id %>
+<% quote = message.status_quote %>
+<% status = message.status %>
+<% author_id = quote["author_id"] %>
+<% author = status&.user || (User.find_by(id: author_id) if author_id) %>
+<% who = author_id == viewer_id ? "You" : (author&.display_name || "Someone") %>
+<% live = status&.live? && author %>
+<% photo = quote["kind"] == "photo" %>
+<% line = photo ? (quote["text"].presence || "Photo") : (quote["kind"] == "shared" ? (quote["text"].presence || "Shared a breath") : quote["text"]) %>
+<% thumb = (photo_src(status.image, width: 160) if live && photo && status.image.attached?) %>
+<%= tag.send(live ? :a : :div, class: "msg-stq#{' is-gone' unless live}", href: (status_viewer_path(author.username, status: status.id) if live),
+             data: ({ turbo_frame: "_top" } if live), aria: { label: "#{who} · Status: #{line}" }) do %>
+  <span class="msg-stq-text">
+    <span class="msg-stq-name"><%= who %> · Status</span>
+    <span class="msg-stq-line">
+      <% if photo %><%= render_icon("camera", classes: "msg-stq-icon") %><% end %>
+      <span class="msg-stq-snippet"><%= line.to_s.truncate(90) %></span>
+    </span>
+  </span>
+  <% if photo && (thumb || quote["placeholder"].present?) %>
+    <%= image_tag (thumb || quote["placeholder"]), class: "msg-stq-thumb#{' is-blurred' unless thumb}", alt: "", loading: "lazy", decoding: "async" %>
+  <% elsif !photo %>
+    <span class="msg-stq-card" data-st-bg="<%= quote["bg"].presence || "evergreen" %>" aria-hidden="true"><%= quote["text"].to_s.truncate(24) %></span>
+  <% end %>
+<% end %>

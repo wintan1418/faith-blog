@@ -1,32 +1,39 @@
-<%# Feed: the status strip (StatusFeed). Your own first, then unseen, then seen. locals: feed %>
+<%# Inbox: the status row (StatusFeed), as cards like WhatsApp's Updates tab:
+    each shows the person's latest status, their photo in a ring (mint while
+    there's something unseen) and their name. Yours comes first. locals: feed %>
 <% mine = feed.mine %>
 <section class="st-strip" aria-labelledby="st-strip-title" data-testid="status-strip" data-controller="status-strip">
-  <h2 class="st-strip-title" id="st-strip-title">Status</h2>
+  <div class="st-strip-head">
+    <h2 class="st-strip-title" id="st-strip-title">Status</h2>
+    <%= link_to "Privacy", status_settings_path, class: "st-strip-link" %>
+  </div>
   <div class="st-strip-row">
-    <div class="st-item st-item-me">
-      <% if mine %>
-        <%= link_to status_viewer_path(current_user.username), class: "st-ring is-mine is-unseen", aria: { label: "Your status" },
-                    data: { status_strip_target: "mine", status_ids: mine.statuses.map(&:id).join(" ") } do %>
-          <%= render "statuses/avatar", user: current_user, size: 56 %>
+    <div class="st-card is-me">
+      <%= link_to (mine ? status_viewer_path(current_user.username) : new_status_path), class: "st-card-link",
+                  aria: { label: mine ? "Your status" : "Add a status" } do %>
+        <%= render "statuses/card_preview", status: mine&.statuses&.last, user: current_user %>
+        <span class="st-card-shade" aria-hidden="true"></span>
+        <% if mine %>
+          <span class="st-ring is-mine is-unseen" data-status-strip-target="mine" data-status-ids="<%= mine.statuses.map(&:id).join(" ") %>">
+            <%= render "statuses/avatar", user: current_user, size: 34 %>
+          </span>
         <% end %>
-      <% else %>
-        <%= link_to new_status_path, class: "st-ring is-empty", aria: { label: "Add a status" } do %>
-          <%= render "statuses/avatar", user: current_user, size: 56 %>
-        <% end %>
+        <span class="st-card-name"><%= mine ? "My status" : "Add status" %></span>
       <% end %>
       <%= link_to new_status_path, class: "st-add", aria: { label: "Add a status" }, data: { testid: "status-add" } do %>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round"/></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg>
       <% end %>
-      <span class="st-name"><%= mine ? "Your status" : "Add status" %></span>
     </div>
     <% feed.others.each do |author| %>
-      <%= link_to status_viewer_path(author.username), class: "st-item",
+      <%= link_to status_viewer_path(author.username), class: "st-card st-card-link",
                   data: { testid: "status-author", unseen: author.unseen, status_strip_target: "author",
                           status_ids: author.statuses.map(&:id).join(" "), latest: author.latest_at.to_f } do %>
+        <%= render "statuses/card_preview", status: author.statuses.last, user: author.user %>
+        <span class="st-card-shade" aria-hidden="true"></span>
         <span class="st-ring <%= author.unseen ? 'is-unseen' : 'is-seen' %>">
-          <%= render "statuses/avatar", user: author.user, size: 56 %>
+          <%= render "statuses/avatar", user: author.user, size: 34 %>
         </span>
-        <span class="st-name"><%= author.user.display_name %></span>
+        <span class="st-card-name"><%= author.user.display_name %></span>
       <% end %>
     <% end %>
     <% if feed.others.empty? %>

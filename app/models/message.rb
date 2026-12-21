@@ -20,6 +20,7 @@ class Message < ApplicationRecord
 
   has_many_attached :images
   has_one_attached  :voice_note
+  belongs_to :status, optional: true # a reply to someone's status (the quote card)
   belongs_to :reel, optional: true # a reel sent from /reels (ReelShares)
   has_many_attached :documents
 
@@ -81,6 +82,7 @@ class Message < ApplicationRecord
     return "📄 #{documents.first.filename}".truncate(length) if has_documents?
     return "📖 #{scripture_ref}" if has_scripture?
     return "🎬 Reel" if has_reel?
+    return "Replied to a status" if status_reply? && body.blank?
 
     "Message"
   end
@@ -88,6 +90,8 @@ class Message < ApplicationRecord
   def has_scripture?
     scripture_ref.present?
   end
+
+  def status_reply? = status_quote.present?
 
   def has_reel?
     reel_id.present?

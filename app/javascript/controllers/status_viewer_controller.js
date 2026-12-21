@@ -1,12 +1,13 @@
 import { Controller } from "@hotwired/stimulus"
 import { markSeen } from "../status_seen"
 import { loadYouTube, soundWanted, rememberSound } from "../status_youtube"
-import { averageColour, backdropFor } from "../status_colour"
 
 // Full-screen status viewer. Tap right/left for next/previous, hold to pause,
 // swipe sideways to change person, swipe down to close; arrow keys and Escape
 // on a computer. Views are recorded as each status is shown. Your own
 // statuses show who saw them, a share-to-WhatsApp-Status button and delete.
+// Others' statuses get a WhatsApp-style bar: a Reply pill (focusing it opens
+// the reactions above it), a heart, and reshare to your own status.
 const PHOTO_MS = 7000
 const SONG_MS = 30000 // a song status plays about 30 seconds of its clip
 const YT_ERRORS = [ 2, 5, 100, 101, 150 ] // bad id, HTML5 error, removed, embedding not allowed
@@ -103,7 +104,8 @@ export default class extends Controller {
       avatar(author, 36),
       el("div", { class: "st-v-who" }, [
         el("strong", { text: author.mine ? "You" : author.name }),
-        el("span", { text: [ status.ago, status.audience ].filter(Boolean).join(" · ") })
+        el("span", { text: [ status.ago, status.audience ].filter(Boolean).join(" · ") }),
+        status.resharedFrom ? el("span", { class: "st-v-from", "data-testid": "status-reshared-from", text: `Shared from ${status.resharedFrom}` }) : null
       ]),
       status.track ? this.soundButton() : null,
       el("button", { type: "button", class: "st-v-btn", "aria-label": "More", "data-testid": "status-more", onclick: () => this.openMenu() }, [ icon("more") ]),
@@ -122,7 +124,11 @@ export default class extends Controller {
     }
     this.bindGestures(this.media)
 
-    frame.append(bars, head, this.media, author.mine ? this.mineFoot(status) : this.othersFoot(author, status))
+    const shadeTop = el("div", { class: "st-v-shade is-top", "aria-hidden": "true" })
+    const shadeBottom = el("div", { class: "st-v-shade is-bottom", "aria-hidden": "true" })
+    this.scrim = el("div", { class: "st-v-scrim", "aria-hidden": "true", onclick: () => this.closeReply() })
+    this.frameEl = frame
+    frame.append(this.media, shadeTop, shadeBottom, bars, head, this.scrim, author.mine ? this.mineFoot(status) : this.othersFoot(author, status))
     this.sheet = el("div", { class: "st-v-sheet", hidden: true, role: "dialog", "aria-modal": "true" })
     frame.append(this.sheet)
     this.toast = el("div", { class: "st-v-toast", role: "status", "aria-live": "polite" })
@@ -264,26 +270,33 @@ export default class extends Controller {
     this.reelVideo = null
   }
 
-  // WhatsApp-style: the whole photo (never cropped) on a blurred copy of
-  // itself, and the caption in a band at the bottom, above the reply bar.
+  // WhatsApp-style: the photo uses the whole screen. A photo shaped about
+  // like the screen fills it edge to edge; any other shape shows whole, on a
+  // soft blurred copy of itself. The caption sits over the bottom, above the
+  // reply bar, on a shade.
   photo(status) {
-    // A column: (song tile) · the photo, whole, in the space left · the caption.
-    // Nothing is ever drawn on top of the picture.
     const box = el("div", { class: "st-v-photo" })
-    // Behind the photo: a glow in its main colour (never the picture itself).
-    const backdrop = el("div", { class: "st-v-backdrop", "aria-hidden": "true", "data-testid": "status-backdrop" })
-    box.append(backdrop)
-    averageColour(status.placeholder).then(colour => { if (colour) backdrop.style.background = backdropFor(colour) })
-    const frame = el("div", { class: "st-v-photo-frame" })
-    if (status.placeholder) frame.append(el("img", { class: "st-v-blur", alt: "", src: status.placeholder, "aria-hidden": "true" }))
+    if (status.placeholder) box.append(el("img", { class: "st-v-backdrop", alt: "", src: status.placeholder, "aria-hidden": "true", "data-testid": "status-backdrop" }))
+    else box.append(el("div", { class: "st-v-backdrop is-plain", "aria-hidden": "true", "data-testid": "status-backdrop" }))
     // crossorigin: the same copy can then be drawn for "Share to WhatsApp Status".
     this.img = el("img", { class: "st-v-img", alt: status.body ? `Photo: ${status.body}` : "Photo", decoding: "async", crossorigin: "anonymous" })
     if (status.width && status.height) { this.img.width = status.width; this.img.height = status.height }
     this.img.src = status.image
-    frame.append(this.img)
-    box.append(frame)
+    box.append(this.img)
+    requestAnimationFrame(() => this.fitPhoto(box, status))
     if (status.body) box.append(this.caption(status.body))
     return box
+  }
+
+  // Fill the screen when cropping would lose little: a phone-shaped photo
+  // (9:16, 3:4 on a tablet) loses a sliver at the sides, as on Instagram.
+  // Anything else (landscape, panoramas, squares) shows whole.
+  fitPhoto(box, status) {
+    const w = status.width || this.img.naturalWidth
+    const h = status.height || this.img.naturalHeight
+    if (!w || !h || !box.clientWidth || !box.clientHeight) return
+    const ratio = (w / h) / (box.clientWidth / box.clientHeight)
+    box.classList.toggle("is-fill", ratio > 0.85 && ratio < 1.25)
   }
 
   caption(text) {
@@ -321,40 +334,117 @@ export default class extends Controller {
 
   othersFoot(author, status) {
     const foot = el("footer", { class: "st-v-foot" })
-    const row = el("div", { class: "st-v-reacts", role: "group", "aria-label": "React" })
+    // The reactions tray: slides up over a dimmed status while you reply.
+    const tray = el("div", { class: "st-v-tray", role: "group", "aria-label": "React" })
     this.payload.reactions.forEach(r => {
       const on = status.myReaction === r.kind
-      row.append(el("button", {
-        type: "button", class: `st-v-react${on ? " is-on" : ""}${r.label ? " has-label" : ""}`,
+      tray.append(el("button", {
+        type: "button", class: `st-v-react${on ? " is-on" : ""}`,
         "aria-pressed": String(on), "aria-label": r.label || `React ${r.mark}`, "data-kind": r.kind,
-        "data-testid": `status-react-${r.kind}`, onclick: (e) => this.react(r, e.currentTarget)
-      }, r.label ? [ el("span", { text: r.mark }), el("small", { text: r.label }) ] : [ el("span", { text: r.mark }) ]))
+        "data-testid": `status-react-${r.kind}`, onclick: (e) => { this.react(r, e.currentTarget); this.closeReply() }
+      }, [ el("span", { class: "st-v-react-mark", text: r.mark }), r.label ? el("small", { text: r.label }) : null ]))
     })
-    foot.append(row)
+    foot.append(tray)
+
+    const bar = el("div", { class: "st-v-bar-row" })
     if (author.canReply) {
-      const input = el("input", { type: "text", class: "st-v-reply-input", placeholder: `Reply to ${author.name}…`, maxlength: "1000",
-                                  "aria-label": "Reply", "data-testid": "status-reply-input",
-                                  onfocus: () => this.pause("typing"), onblur: () => this.resume("typing") })
-      const form = el("form", { class: "st-v-reply", onsubmit: (e) => { e.preventDefault(); this.reply(input) } }, [
-        input, el("button", { type: "submit", class: "st-v-send", "aria-label": "Send reply", "data-testid": "status-reply-send" }, [ icon("send") ])
-      ])
-      foot.append(form)
+      const input = el("input", { type: "text", class: "st-v-reply-input", placeholder: "Reply…", maxlength: "1000", enterkeyhint: "send",
+                                  "aria-label": `Reply to ${author.name}`, "data-testid": "status-reply-input",
+                                  onfocus: () => this.openReply(), oninput: () => this.syncSend(input) })
+      this.sendBtn = el("button", { type: "submit", class: "st-v-send", "aria-label": "Send reply", "data-testid": "status-reply-send", hidden: true }, [ icon("send") ])
+      bar.append(el("form", { class: "st-v-reply", onsubmit: (e) => { e.preventDefault(); this.reply(input) } }, [
+        el("button", { type: "button", class: "st-v-emoji", "aria-label": "Reactions", "data-testid": "status-open-reactions",
+                       onclick: () => this.frameEl.classList.contains("is-replying") ? this.closeReply() : this.openReply() }, [ icon("smile") ]),
+        input, this.sendBtn
+      ]))
     } else {
-      foot.append(el("p", { class: "st-v-note", text: "Reactions only. Connect to reply." }))
+      bar.append(el("button", { type: "button", class: "st-v-reply is-react-only", "data-testid": "status-open-reactions",
+                                onclick: () => this.openReply() }, [ icon("smile"), el("span", { text: "Reactions only. Connect to reply." }) ]))
     }
+    this.heartBtn = el("button", { type: "button", class: "st-v-icon-btn st-v-heart", "data-testid": "status-heart",
+                                   onclick: (e) => this.react(this.payload.reactions.find(r => r.kind === "heart"), e.currentTarget) })
+    bar.append(this.heartBtn)
+    if (author.canReshare && status.reshareable) {
+      bar.append(el("button", { type: "button", class: "st-v-icon-btn", "aria-label": "Reshare to your status", "data-testid": "status-reshare",
+                                onclick: () => this.openReshare() }, [ icon("reshare") ]))
+    }
+    foot.append(bar)
+    this.paintHeart(status)
     return foot
+  }
+
+  openReply() {
+    if (!this.frameEl || this.frameEl.classList.contains("is-replying")) return
+    this.frameEl.classList.add("is-replying")
+    this.pause("typing")
+  }
+
+  closeReply() {
+    if (!this.frameEl?.classList.contains("is-replying")) return
+    this.frameEl.classList.remove("is-replying")
+    const input = this.frameEl.querySelector(".st-v-reply-input")
+    if (input && document.activeElement === input) input.blur()
+    this.resume("typing")
+  }
+
+  syncSend(input) {
+    const has = input.value.trim().length > 0
+    if (this.sendBtn) this.sendBtn.hidden = !has
+    if (this.heartBtn) this.heartBtn.hidden = has
+  }
+
+  // The heart shows your reaction when you've made one (any of them).
+  paintHeart(status) {
+    if (!this.heartBtn) return
+    const mine = this.payload.reactions.find(r => r.kind === status.myReaction)
+    this.heartBtn.classList.toggle("is-on", !!mine)
+    this.heartBtn.setAttribute("aria-pressed", String(status.myReaction === "heart"))
+    this.heartBtn.setAttribute("aria-label", mine ? `Your reaction: ${mine.label || mine.mark}` : "Love this status")
+    this.heartBtn.replaceChildren(mine ? el("span", { class: "st-v-heart-mark", text: mine.mark }) : icon("heart"))
   }
 
   mineFoot(status) {
     return el("footer", { class: "st-v-foot is-mine" }, [
-      el("button", { type: "button", class: "st-v-pill", "data-testid": "status-seen-by", onclick: () => this.openViewers() }, [
-        icon("eye"), el("span", { text: `Seen by ${status.views || 0}` }),
-        status.reactionsCount ? el("span", { class: "st-v-dim", text: ` · ${status.reactionsCount} reactions` }) : null
+      el("button", { type: "button", class: "st-v-seen", "data-testid": "status-seen-by", "aria-label": `Seen by ${status.views || 0}`,
+                     onclick: () => this.openViewers() }, [
+        icon("up"),
+        el("span", { class: "st-v-seen-line" }, [
+          icon("eye"), el("span", { text: String(status.views || 0) }),
+          status.reactionsCount ? el("span", { class: "st-v-seen-reacts", text: `· ${status.reactionsCount} ${status.reactionsCount === 1 ? "reaction" : "reactions"}` }) : null
+        ])
       ]),
-      el("button", { type: "button", class: "st-v-pill is-wa", "data-testid": "status-share-wa", onclick: () => this.shareToWhatsApp() }, [
-        icon("share"), el("span", { text: "Share to WhatsApp Status" })
-      ])
+      el("button", { type: "button", class: "st-v-icon-btn st-v-wa", "aria-label": "Share to WhatsApp Status", "data-testid": "status-share-wa",
+                     onclick: () => this.shareToWhatsApp() }, [ icon("share") ])
     ])
+  }
+
+  // ── Reshare to your own status ─────────────────────────────────────
+
+  openReshare() {
+    const status = this.status
+    const pick = (audience, label, hint) => el("button", { type: "button", class: "st-v-item", "data-testid": `status-reshare-${audience}`,
+                                                          onclick: () => this.reshare(status, audience) }, [
+      icon("reshare"), el("span", { class: "st-v-item-text" }, [ el("span", { text: label }), el("small", { text: hint }) ])
+    ])
+    this.openSheet("Reshare to your status", [
+      el("p", { class: "st-v-sheet-text", text: `It goes on your status for 24 hours, marked “Shared from ${status.resharedFrom || this.author.name}”.` }),
+      pick("followers", "Followers and connections", "Everyone who sees your statuses"),
+      pick("connections", "Connections only", "People you're connected with"),
+      pick("close_friends", "Close friends", "Your Close friends list")
+    ])
+  }
+
+  async reshare(status, audience) {
+    try {
+      const res = await this.post(`/statuses/${status.id}/reshare`, { audience })
+      const json = await res.json()
+      if (!res.ok || !json.ok) throw new Error(json.error || "Couldn't reshare")
+      this.closeSheet()
+      this.say("Added to your status ✓")
+    } catch (error) {
+      this.closeSheet()
+      this.say(error.message || "Couldn't reshare. Try again.")
+    }
   }
 
   // ── Timing ─────────────────────────────────────────────────────────
@@ -636,7 +726,12 @@ export default class extends Controller {
     if (e.target.closest?.("input, textarea")) return
     if (e.key === "ArrowRight") { e.preventDefault(); this.next() }
     else if (e.key === "ArrowLeft") { e.preventDefault(); this.prev() }
-    else if (e.key === "Escape") { e.preventDefault(); this.sheet && !this.sheet.hidden ? this.closeSheet() : this.close() }
+    else if (e.key === "Escape") {
+      e.preventDefault()
+      if (this.sheet && !this.sheet.hidden) this.closeSheet()
+      else if (this.frameEl?.classList.contains("is-replying")) this.closeReply()
+      else this.close()
+    }
     else if (e.key === " ") { e.preventDefault(); this.reasons.has("key") ? this.resume("key") : this.pause("key") }
   }
 
@@ -688,6 +783,7 @@ export default class extends Controller {
       b.classList.toggle("is-on", on)
       b.setAttribute("aria-pressed", String(on))
     })
+    this.paintHeart(status)
   }
 
   burst(mark, button) {
@@ -709,8 +805,9 @@ export default class extends Controller {
       const json = await res.json()
       if (!res.ok || !json.ok) throw new Error(json.error || "Couldn't send")
       input.value = ""
-      input.blur()
-      this.say("Reply sent to their inbox ✓")
+      this.syncSend(input)
+      this.closeReply()
+      this.say("Reply sent ✓")
     } catch (error) {
       this.say(error.message || "Couldn't send. Try again.")
     } finally {
@@ -938,7 +1035,11 @@ const PATHS = {
   user: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-7 9a7 7 0 0 1 14 0",
   plus: "M12 5v14M5 12h14",
   soundOn: "M4 9v6h4l5 4V5L8 9H4zm12.5-1.5a6 6 0 0 1 0 9M19 5a9.5 9.5 0 0 1 0 14",
-  soundOff: "M4 9v6h4l5 4V5L8 9H4zm12 0l5 6m0-6l-5 6"
+  soundOff: "M4 9v6h4l5 4V5L8 9H4zm12 0l5 6m0-6l-5 6",
+  heart: "M12 20s-7.5-4.6-9.2-9.4C1.6 7.2 3.8 4 7.1 4c2 0 3.6 1.1 4.9 2.9C13.3 5.1 14.9 4 16.9 4c3.3 0 5.5 3.2 4.3 6.6C19.5 15.4 12 20 12 20z",
+  smile: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8.5 14.5s1.3 2 3.5 2 3.5-2 3.5-2M9 9.5h.01M15 9.5h.01",
+  reshare: "M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3",
+  up: "M6 15l6-6 6 6"
 }
 
 function icon(name) {
