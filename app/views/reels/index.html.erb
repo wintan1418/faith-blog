@@ -134,7 +134,7 @@
         <h2>Reels are coming</h2>
         <p>Short videos from the community, up to 90 seconds. The first ones are on their way.</p>
       <% end %>
-      <%= link_to "Back to the feed", root_path, class: "rl-empty-btn" %>
+      <%= link_to "Back to the feed", root_path, class: "rl-empty-btn#{' is-quiet' if @tab == 'following'}" %>
     </div>
   <% end %>
 </div>

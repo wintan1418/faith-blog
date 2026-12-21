@@ -217,6 +217,15 @@
   font-weight: 700;
   text-decoration: none;
 }
+/* The light theme paints every link green, which vanished on the mint button. */
+.rl .rl-empty-btn { color: #05140e !important; }
+/* A second, lesser way out: an outline, so the main button leads. */
+.rl .rl-empty-btn.is-quiet {
+  margin-top: 0;
+  border: 1.5px solid rgba(255, 255, 255, 0.5);
+  background: none;
+  color: var(--rl-ink) !important;
+}
 
 /* Posting page (/reels/new): an ordinary page in the site's theme */
 .rl-new {

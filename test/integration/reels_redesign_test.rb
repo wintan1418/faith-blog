@@ -38,6 +38,9 @@ class ReelsRedesignTest < ActionDispatch::IntegrationTest
     sign_in @member
     get reels_path(tab: "following")
     assert_select "[data-testid=reels-empty]", text: /Tap Follow on a reel/
+    # Watch For you leads; Back to the feed is the quieter outline button.
+    assert_select "[data-testid=reels-empty] a.rl-empty-btn:not(.is-quiet)", text: "Watch For you"
+    assert_select "[data-testid=reels-empty] a.rl-empty-btn.is-quiet", text: "Back to the feed"
   end
 
   test "guests asking for Following get For you" do
