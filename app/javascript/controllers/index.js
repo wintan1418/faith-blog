@@ -421,6 +421,9 @@ application.register("stale-frame", StaleFrameController)
 import StatusComposerController from "./status_composer_controller"
 application.register("status-composer", StatusComposerController)
 
+import StatusPrayController from "./status_pray_controller"
+application.register("status-pray", StatusPrayController)
+
 import StatusShareFormController from "./status_share_form_controller"
 application.register("status-share-form", StatusShareFormController)
 

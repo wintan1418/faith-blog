@@ -32,7 +32,15 @@
     </span>
     <span class="msg-row-bottom">
       <span class="msg-row-snippet">
-        <% if preview_icon %><%= render_icon(preview_icon, classes: "msg-row-preview-icon") %><% end %>
+        <% if latest_message.try(:status_reply?) && !latest_message.try(:removed?) %>
+          <%# A reply to a status: a tiny copy of that status, as on WhatsApp. %>
+          <% quote = latest_message.status_quote %>
+          <% if quote["placeholder"].present? %>
+            <img class="msg-row-stq" src="<%= quote["placeholder"] %>" alt="" aria-hidden="true" width="16" height="22">
+          <% else %>
+            <span class="msg-row-stq" data-st-bg="<%= quote["bg"].presence || "evergreen" %>" aria-hidden="true"></span>
+          <% end %>
+        <% elsif preview_icon %><%= render_icon(preview_icon, classes: "msg-row-preview-icon") %><% end %>
         <span class="msg-row-preview"><%= conversation_preview(latest_message, viewer) %></span>
       </span>
       <span class="msg-row-typing" aria-hidden="true">typing…</span>

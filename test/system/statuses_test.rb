@@ -160,6 +160,7 @@ class StatusesSystemTest < ApplicationSystemTestCase
     assert_selector ".st-v-text", text: "Hello from Ada"
     swipe([ 80, 420 ], [ 320, 425 ]) # swipe right: previous person
     assert_selector ".st-v-text", text: /thought/
+    assert_no_selector ".is-turn-prev" # the turn to them has finished
 
     swipe([ 200, 300 ], [ 205, 560 ]) # swipe down: close
     assert_current_path conversations_path
@@ -201,7 +202,7 @@ class StatusesSystemTest < ApplicationSystemTestCase
     phone
     login_as @author, scope: :user
     visit status_viewer_path(@author.username)
-    assert_selector "[data-testid=status-seen-by][aria-label='Seen by 1']", text: "1"
+    assert_selector "[data-testid=status-seen-by][aria-label^='Seen by 1.']", text: "1"
     find("[data-testid=status-seen-by]").click
     assert_selector ".st-v-person", text: "stsys_friend"
     shot("viewer-seen-by.png")
