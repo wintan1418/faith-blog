@@ -2,26 +2,35 @@
    The nav stays a see-through strip along the bottom of the screen, the
    same size as before, so everything that measures it (guest join bar,
    comment dock, search panel) keeps working. Inside it floats a frosted
-   glass capsule with a "lens" that slides to the open tab.
+   glass capsule with a "lens" that slides to the open tab; Breathe sits
+   over a gap in the middle of it. Scrolling down splits it in two (the open
+   tab as a circle on the left, Breathe on the right), like X. Above it a
+   row grows out of the bar for what's happening now (.lg-acc).
    Markup: shared/_navbar.html.erb. Motion: glass_bar_controller.js.
    Loaded after evergreen_feed.css, whose solid-bar rules use !important,
    so the overrides below need it too. */
 
 .lg-dock {
   --lg-spring: linear(0, .36 12%, .79 26%, 1.02 40%, 1.06 50%, 1.01 66%, 1);
-  --lg-glass: rgba(250, 246, 237, 0.72);
-  --lg-glass-thin: rgba(250, 246, 237, 0.42);
-  --lg-edge: rgba(255, 255, 255, 0.85);
+  --lg-bounce: linear(0, .2 6%, .58 15%, .9 25%, 1.06 35%, 1.08 42%, 1.03 55%, .995 70%, 1);
+  --lg-w: min(calc(100vw - 24px), 420px);
+  --lg-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  --lg-glass: rgba(250, 246, 237, 0.4);
+  --lg-glass-thin: rgba(250, 246, 237, 0.3);
+  --lg-edge: rgba(255, 255, 255, 0.8);
   --lg-shade: rgba(11, 42, 32, 0.18);
   --lg-lens: rgba(13, 106, 75, 0.12);
   --lg-light: rgba(255, 255, 255, 0.55);
   --lg-lens-shine: rgba(255, 255, 255, 0.7);
   --lg-lens-deep: rgba(13, 106, 75, 0.25);
   --lg-lens-rim: rgba(255, 255, 255, 0.45);
+  --lg-lens-up: rgba(255, 255, 255, 0.2);
+  --lg-ink: var(--fc-ink, #14211b);
+  --lg-ink-soft: var(--fc-muted, #5d6b64);
 }
 html.theme-dark .lg-dock {
-  --lg-glass: rgba(14, 26, 21, 0.68);
-  --lg-glass-thin: rgba(14, 26, 21, 0.48);
+  --lg-glass: rgba(14, 26, 21, 0.42);
+  --lg-glass-thin: rgba(14, 26, 21, 0.34);
   --lg-edge: rgba(255, 255, 255, 0.14);
   --lg-shade: rgba(0, 0, 0, 0.5);
   --lg-lens: rgba(110, 231, 183, 0.16);
@@ -29,6 +38,7 @@ html.theme-dark .lg-dock {
   --lg-lens-shine: rgba(255, 255, 255, 0.16);
   --lg-lens-deep: rgba(0, 0, 0, 0.35);
   --lg-lens-rim: rgba(255, 255, 255, 0.1);
+  --lg-lens-up: rgba(255, 255, 255, 0.07);
 }
 
 /* The refraction filter's holder: takes no space. */
@@ -38,6 +48,11 @@ html.theme-dark .lg-dock {
   height: 0;
   overflow: hidden;
 }
+
+/* Only on phones: elsewhere the bar is hidden and these stay out of the way. */
+.lg-home,
+.lg-acc,
+.lg-dock .lg-mag { display: none; }
 
 @media (max-width: 760px) {
   /* Chromium: the page behind the bar bends at its rounded edge, like
@@ -50,10 +65,10 @@ html.theme-dark .lg-dock {
     backdrop-filter: url(#lg-refract) blur(3px) saturate(1.9) brightness(1.04);
   }
 
-  /* The strip: transparent, and only the capsule takes taps. */
+  /* The strip: transparent, and only the glass takes taps. */
   html body nav.fc-bottom-nav.eg-bottom.lg-dock {
     height: calc(76px + env(safe-area-inset-bottom, 0px));
-    padding: 0 12px calc(10px + env(safe-area-inset-bottom, 0px));
+    padding: 0 12px var(--lg-bottom);
     display: flex;
     align-items: flex-end;
     justify-content: center;
@@ -66,35 +81,41 @@ html.theme-dark .lg-dock {
   }
   body:not(.hotwire-native) { padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
 
+  /* The glass itself: clear enough for the page to glow through. */
+  .lg-bar,
+  .lg-home,
+  .lg-acc {
+    background: var(--lg-glass);
+    -webkit-backdrop-filter: blur(16px) saturate(1.9);
+    backdrop-filter: blur(16px) saturate(1.9);
+    box-shadow:
+      inset 0 1px 0 var(--lg-edge),
+      inset 0 0 0 1px var(--fc-line),
+      0 10px 30px -10px var(--lg-shade);
+  }
+
   /* The capsule */
   .lg-bar {
     position: relative;
     display: flex;
     align-items: center;
-    width: min(100%, 420px);
+    width: var(--lg-w);
     height: 58px;
     padding: 0 6px;
     border-radius: 999px;
     pointer-events: auto;
     touch-action: none;
-    background: var(--lg-glass);
-    -webkit-backdrop-filter: blur(16px) saturate(1.8);
-    backdrop-filter: blur(16px) saturate(1.8);
-    box-shadow:
-      inset 0 1px 0 var(--lg-edge),
-      inset 0 0 0 1px var(--fc-line),
-      0 10px 30px -10px var(--lg-shade);
+    transform-origin: 29px 50%;
     transition:
-      width 0.55s var(--lg-spring),
-      height 0.45s ease,
-      transform 0.5s var(--lg-spring);
+      transform 0.5s var(--lg-spring),
+      opacity 0.3s ease;
   }
   /* A soft light that follows the finger across the glass */
   .lg-bar::after {
     content: "";
     position: absolute;
     inset: 0;
-    z-index: 3;
+    z-index: 5;
     border-radius: inherit;
     pointer-events: none;
     opacity: 0;
@@ -113,6 +134,7 @@ html.theme-dark .lg-dock {
     left: 0;
     width: 0;
     height: 50px;
+    overflow: hidden;
     border-radius: 999px;
     background:
       radial-gradient(120% 80% at 50% 0%, var(--lg-lens-shine), transparent 60%),
@@ -125,19 +147,55 @@ html.theme-dark .lg-dock {
     opacity: 0;
     pointer-events: none;
     will-change: transform, width, height;
-    transition: opacity 0.2s, box-shadow 0.25s;
+    transition: opacity 0.2s, background 0.25s;
   }
   .lg-lens.is-placed { opacity: 1; }
-  .lg-lens.is-held {
-    background:
-      radial-gradient(120% 80% at 50% 0%, var(--lg-lens-shine), transparent 60%),
-      rgba(255, 255, 255, 0.08);
-    box-shadow:
-      inset 0 1px 1px var(--lg-edge),
-      inset 0 -3px 8px -4px var(--lg-lens-deep),
-      inset 0 0 0 1px var(--lg-lens-rim),
-      0 10px 22px -8px var(--lg-shade);
+
+  /* Lifted (held, dragged or travelling): clear glass above the icons,
+     taller than the bar, magnifying what's under it with a thin rainbow rim. */
+  .lg-lens.is-up {
+    z-index: 4;
+    background: var(--lg-lens-up);
+    -webkit-backdrop-filter: blur(2px) saturate(1.6) brightness(1.1);
+    backdrop-filter: blur(2px) saturate(1.6) brightness(1.1);
+    box-shadow: 0 10px 24px -8px var(--lg-shade);
   }
+  .lg-lens::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: var(--lg-lift, 0);
+    box-shadow:
+      inset 5px 0 9px -5px rgba(255, 80, 170, 0.4),
+      inset -5px 0 9px -5px rgba(40, 210, 255, 0.4),
+      inset 0 1px 1px rgba(255, 255, 255, 0.85),
+      inset 0 0 0 1px var(--lg-lens-rim);
+  }
+  .lg-dock .lg-mag {
+    display: block;
+    position: absolute;
+    top: 0;
+    left: 0;
+    transform-origin: 0 0;
+    opacity: var(--lg-lift, 0);
+    color: var(--lg-ink);
+    filter:
+      drop-shadow(1.2px 0 0 rgba(255, 80, 170, 0.35))
+      drop-shadow(-1.2px 0 0 rgba(40, 210, 255, 0.35));
+  }
+  .lg-mag-tab {
+    position: absolute;
+    display: grid;
+    place-items: center;
+  }
+  .lg-mag-tab svg {
+    width: 26px;
+    height: 26px;
+  }
+  .lg-mag-tab.is-active { color: var(--fc-accent); }
+  .lg-mag-tab.is-active .lg-fill { fill-opacity: 0.2; }
 
   /* Tabs */
   html .lg-dock .lg-bar .fc-bottom-nav-item {
@@ -155,10 +213,10 @@ html.theme-dark .lg-dock {
     gap: 2px;
     border-radius: 999px;
     font-size: 10.5px;
-    transition: color 0.25s, font-size 0.3s ease, gap 0.3s ease;
+    transition: color 0.25s;
   }
   /* Icons only: the words stay for screen readers. */
-  html .lg-dock .lg-bar .fc-bottom-nav-item > span:not(.fc-count-badge):not(.eg-bottom-bubble) {
+  html .lg-dock .fc-bottom-nav-item > span:not(.fc-count-badge):not(.eg-bottom-bubble) {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -169,57 +227,296 @@ html.theme-dark .lg-dock {
   html .lg-dock .lg-bar .fc-bottom-nav-item svg.eg-bottom-ico {
     width: 26px;
     height: 26px;
-    transform: scale(var(--lg-mag, 1));
-    transition: transform 0.18s ease-out;
   }
   html .lg-dock .fc-bottom-nav-item > .fc-count-badge.eg-badge {
     top: 0;
     right: calc(50% - 22px);
   }
 
-  /* Breathe: the round green button in the middle, now inside the glass */
-  html .lg-dock .lg-bar .fc-bottom-nav-compose {
+  /* The space in the middle of the glass that Breathe sits over */
+  .lg-gap {
     flex: none;
     width: 58px;
   }
-  html .lg-dock .lg-bar .fc-bottom-nav-compose .eg-bottom-bubble {
+
+  /* Breathe: the round green button, over the gap; its own button on the
+     right when the bar collapses. */
+  html .lg-dock .lg-breathe {
+    position: absolute;
+    z-index: 6;
+    left: calc(50% - 29px);
+    bottom: var(--lg-bottom);
+    width: 58px;
+    height: 58px;
+    padding: 0;
+    display: grid;
+    place-items: center;
+    pointer-events: auto;
+    transition: transform 0.6s var(--lg-bounce);
+  }
+  html .lg-dock .lg-breathe .eg-bottom-bubble {
+    position: relative;
     width: 48px;
     height: 48px;
     margin-top: 0;
+    display: grid;
+    place-items: center;
     box-shadow: 0 6px 16px -4px rgba(13, 106, 75, 0.55);
-    transition: width 0.45s ease, height 0.45s ease, transform 0.3s var(--lg-spring);
+    transition: transform 0.3s var(--lg-spring);
   }
-  html .lg-dock .lg-bar .fc-bottom-nav-compose:active .eg-bottom-bubble { transform: scale(0.92); }
-
-  /* Scrolling down: like X and iOS, the bar collapses to just the open tab and
-     Breathe; scrolling up, or tapping the open tab, brings it all back. */
-  .lg-dock.is-compact .lg-bar {
-    width: 132px;
-    height: 52px;
+  html .lg-dock .lg-breathe:active .eg-bottom-bubble { transform: scale(0.92); }
+  .lg-breathe .eg-bottom-bubble > * {
+    grid-area: 1 / 1;
+    transition: opacity 0.25s ease, transform 0.35s var(--lg-spring);
   }
-  html .lg-dock .lg-bar .fc-bottom-nav-item:not(.fc-bottom-nav-compose) {
-    transition: color 0.25s, flex-basis 0.45s var(--lg-spring), opacity 0.25s ease;
-  }
-  html .lg-dock.is-compact .lg-bar .fc-bottom-nav-item:not(.fc-bottom-nav-compose):not(.is-active) {
-    flex: 0 0 0;
+  .lg-breathe .lg-spin,
+  .lg-breathe .lg-tick {
     opacity: 0;
-    overflow: hidden;
+    transform: scale(0.5);
+  }
+  .lg-breathe .lg-spin {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 2.5px solid rgba(255, 255, 255, 0.3);
+    border-top-color: #fff;
+    animation: lg-spin 0.8s linear infinite;
+  }
+  .lg-breathe .lg-tick {
+    width: 22px;
+    height: 22px;
+    color: #fff;
+  }
+  .lg-breathe.is-sending .eg-bottom-bubble-ico,
+  .lg-breathe.is-done .eg-bottom-bubble-ico {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  .lg-breathe.is-sending .lg-spin,
+  .lg-breathe.is-done .lg-tick {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* Collapsed: the open tab as a circle on the left, Breathe on the right.
+     Scrolling up, or tapping the circle, brings the bar back. */
+  .lg-home {
+    position: absolute;
+    left: calc(50% - var(--lg-w) / 2);
+    bottom: calc(var(--lg-bottom) + 1px);
+    width: 56px;
+    height: 56px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    color: var(--lg-ink);
+    opacity: 0;
+    transform: scale(0.6);
+    pointer-events: none;
+    transition: opacity 0.25s ease, transform 0.5s var(--lg-bounce);
+  }
+  .lg-home.is-active { color: var(--fc-accent); }
+  .lg-home.is-active .lg-fill { fill-opacity: 0.2; }
+  .lg-home .lg-home-ico {
+    width: 26px;
+    height: 26px;
+  }
+  .lg-dock.is-compact .lg-bar {
+    transform: scale(0.2, 0.9);
+    opacity: 0;
     pointer-events: none;
   }
-  html .lg-dock.is-compact .lg-bar .fc-bottom-nav-item.is-active { flex: 0 0 56px; }
-  html .lg-dock.is-compact .lg-bar .fc-bottom-nav-compose .eg-bottom-bubble {
-    width: 42px;
-    height: 42px;
+  .lg-dock.is-compact .lg-home {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
   }
+  html .lg-dock.is-compact .lg-breathe {
+    transform: translateX(calc(var(--lg-w) / 2 - 29px));
+  }
+
+  /* ── The row above the bar ──────────────────────────────────────────
+     Grows out of the bar; when the bar collapses it sits between the two
+     circles. Filled by glass_bar_controller.js (renderAccessory). */
+  .lg-acc {
+    position: absolute;
+    z-index: 5;
+    left: calc(50% - var(--lg-w) / 2);
+    bottom: calc(var(--lg-bottom) + 68px);
+    width: var(--lg-w);
+    min-height: 52px;
+    padding: 6px 8px 6px 8px;
+    border-radius: 26px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    overflow: hidden;
+    pointer-events: auto;
+    transform-origin: 50% 150%;
+    transition:
+      transform 0.6s var(--lg-bounce),
+      opacity 0.25s ease,
+      left 0.5s var(--lg-spring),
+      width 0.5s var(--lg-spring),
+      bottom 0.5s var(--lg-spring),
+      min-height 0.4s ease;
+  }
+  .lg-acc.is-gone {
+    transform: translateY(44px) scale(0.55, 0.2);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .lg-dock.is-compact .lg-acc {
+    left: calc(50% - var(--lg-w) / 2 + 64px);
+    width: calc(var(--lg-w) - 128px);
+    bottom: calc(var(--lg-bottom) + 1px);
+    min-height: 56px;
+    border-radius: 28px;
+  }
+  .lg-acc-main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 2px 4px;
+    border: 0;
+    background: none;
+    color: var(--lg-ink);
+    text-align: left;
+    text-decoration: none;
+    font: inherit;
+    cursor: pointer;
+  }
+  .lg-acc-main:disabled { cursor: default; }
+  .lg-acc-text {
+    min-width: 0;
+    display: grid;
+    line-height: 1.25;
+  }
+  .lg-acc-text b,
+  .lg-acc-text small {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .lg-acc-text b {
+    font-size: 13.5px;
+    font-weight: 700;
+  }
+  .lg-acc-text small {
+    font-size: 11.5px;
+    color: var(--lg-ink-soft);
+  }
+  .lg-acc-lead {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 30px;
+    height: 30px;
+    color: var(--fc-accent);
+  }
+  .lg-acc-lead .fc-pill-faces { display: flex; }
+  .lg-acc-lead .fc-pill-face {
+    width: 24px;
+    height: 24px;
+    margin-left: -8px;
+    border-radius: 50%;
+    border: 2px solid var(--fc-surface, #fff);
+    object-fit: cover;
+    display: grid;
+    place-items: center;
+    font-size: 11px;
+    font-weight: 700;
+    color: #fff;
+  }
+  .lg-acc-lead .fc-pill-face:first-child { margin-left: 0; }
+  .lg-acc-lead.is-faces:empty::before { content: "\2191"; font-weight: 800; }
+  .lg-acc-lead.is-pulse::before {
+    content: "";
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #e5484d;
+    box-shadow: 0 0 0 0 rgba(229, 72, 77, 0.5);
+    animation: lg-pulse 1.6s ease-out infinite;
+  }
+  .lg-acc-lead.is-pencil::before { content: "\270E"; font-size: 17px; }
+  .lg-acc-lead.is-posting::before {
+    content: "";
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--fc-accent);
+  }
+  .lg-acc-close {
+    flex: none;
+    width: 34px;
+    height: 34px;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(127, 127, 127, 0.14);
+    color: var(--lg-ink);
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .lg-dock.is-compact .lg-acc-close { display: none; }
+  .lg-acc-progress {
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    bottom: 5px;
+    height: 3px;
+    border-radius: 3px;
+    background: rgba(127, 127, 127, 0.18);
+    overflow: hidden;
+  }
+  .lg-acc-progress i {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: var(--fc-accent);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+  }
+  /* Most of the way while it sends; the rest when it lands. */
+  .lg-acc.is-going .lg-acc-progress i {
+    transform: scaleX(0.85);
+    transition: transform 4s cubic-bezier(0.1, 0.7, 0.2, 1);
+  }
+  .lg-acc.is-finished .lg-acc-progress i {
+    transform: scaleX(1);
+    transition-duration: 0.3s;
+  }
+
+  /* The feed's "new breaths" news shows in the row above the bar on phones,
+     so the pill at the top stays hidden there (not in the apps, which keep
+     their own bar and the pill). */
+  body:not(.hotwire-native) .fc-new-posts-pill { display: none !important; }
+}
+
+@keyframes lg-spin {
+  to { transform: rotate(1turn); }
+}
+@keyframes lg-pulse {
+  70% { box-shadow: 0 0 0 8px rgba(229, 72, 77, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(229, 72, 77, 0); }
 }
 
 /* Browsers without backdrop blur, and people who ask for less transparency
-   or motion, get a plain solid capsule that doesn't move. */
+   or motion, get a plain solid glass that doesn't move. */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .lg-dock .lg-bar { background: var(--fc-surface); }
+  .lg-dock .lg-bar,
+  .lg-dock .lg-home,
+  .lg-dock .lg-acc { background: var(--fc-surface); }
 }
 @media (prefers-reduced-transparency: reduce) {
-  .lg-dock .lg-bar {
+  .lg-dock .lg-bar,
+  .lg-dock .lg-home,
+  .lg-dock .lg-acc {
     background: var(--fc-surface);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
@@ -228,10 +525,15 @@ html.theme-dark .lg-dock {
 @media (prefers-reduced-motion: reduce) {
   .lg-dock .lg-bar,
   .lg-dock .lg-lens,
+  .lg-dock .lg-home,
+  .lg-dock .lg-acc,
+  .lg-dock .lg-breathe,
   .lg-dock .fc-bottom-nav-item,
   .lg-dock .fc-bottom-nav-item svg,
-  .lg-dock .eg-bottom-bubble { transition: none !important; }
+  .lg-dock .eg-bottom-bubble,
+  .lg-dock .eg-bottom-bubble > * { transition: none !important; }
   .lg-dock .lg-bar::after { display: none; }
+  .lg-dock .lg-spin { animation-duration: 2s; }
 }
 
 /* Top bar on phones: Inbox moved to the bottom bar, so the Bible takes its place. */
