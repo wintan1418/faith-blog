@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_21_230000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_22_200000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -160,6 +160,22 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_230000) do
     t.index ["kind"], name: "index_announcements_on_kind"
     t.index ["published_at"], name: "index_announcements_on_published_at"
     t.index ["user_id"], name: "index_announcements_on_user_id"
+  end
+
+  create_table "api_tokens", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "page_id"
+    t.string "name", null: false
+    t.string "token_digest", null: false
+    t.string "token_hint", null: false
+    t.string "scopes", default: "posts:write", null: false
+    t.datetime "last_used_at"
+    t.datetime "revoked_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["page_id"], name: "index_api_tokens_on_page_id"
+    t.index ["token_digest"], name: "index_api_tokens_on_token_digest", unique: true
+    t.index ["user_id"], name: "index_api_tokens_on_user_id"
   end
 
   create_table "app_releases", force: :cascade do |t|
@@ -2202,6 +2218,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_230000) do
   add_foreign_key "ai_moderation_reviews", "users"
   add_foreign_key "ambassador_applications", "users", on_delete: :nullify
   add_foreign_key "announcements", "users"
+  add_foreign_key "api_tokens", "pages", on_delete: :nullify
+  add_foreign_key "api_tokens", "users", on_delete: :cascade
   add_foreign_key "bible_habits", "users", on_delete: :cascade
   add_foreign_key "bible_reading_days", "users", on_delete: :cascade
   add_foreign_key "bookmarks", "posts"

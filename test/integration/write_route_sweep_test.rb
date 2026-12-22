@@ -85,6 +85,7 @@ class WriteRouteSweepTest < ActionDispatch::IntegrationTest
     in [ "whats_new", "id" ] then 0
     in [ "settings/languages", "id" ] then 0
     in [ "settings/devices", "id" ] then 0
+    in [ "settings/api_tokens", "id" ] then 0
     in [ "admin/office/conversations", "conversation_id" ] then @office_conversation.id
     in [ "giving", _ ] then "x"
     in [ "admin/bots", "id" ] then 0

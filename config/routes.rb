@@ -493,7 +493,18 @@ Rails.application.routes.draw do
     resource :dark_mode, only: [ :update ]
     resource :accent,    only: [ :edit, :update ]
     resource :background_rain, only: [ :update ]
+    # Personal API tokens for posting from other tools (/developers explains).
+    resources :api_tokens, only: [ :index, :create, :destroy ], path: "api"
   end
+
+  # The posting API: token auth, JSON, no sessions (docs at /developers).
+  namespace :api, defaults: { format: :json } do
+    namespace :v1 do
+      get "me", to: "me#show"
+      resources :posts, only: :create
+    end
+  end
+  get "developers", to: "developers#show", as: :developers
 
   # Brethren Card & Connection Requests
   resources :brethren_cards, only: [ :show ], param: :username

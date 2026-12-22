@@ -50,6 +50,7 @@ class User < ApplicationRecord
                             .includes(logo_attachment: :blob).order(:name).to_a
   end
   has_many :series, dependent: :destroy
+  has_many :api_tokens, dependent: :delete_all # posting from other tools (Settings, API)
   has_many :series_follows, dependent: :delete_all
   has_many :announcements, dependent: :destroy
 

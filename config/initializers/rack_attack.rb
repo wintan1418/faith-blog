@@ -42,12 +42,39 @@ class Rack::Attack
     real_ip(req) unless QUIET_PATHS.match?(req.path)
   end
 
+  # Posting API: counted per token (a digest, never the token itself), so one
+  # busy CRM can't flood the feed. 30 posts an hour, at most 5 in a minute.
+  def self.api_token_key(req)
+    header = req.get_header("HTTP_AUTHORIZATION").to_s
+    token = header.start_with?("Bearer ") ? header.delete_prefix("Bearer ").strip : req.get_header("HTTP_X_BRETHREIGN_TOKEN").to_s
+    token.present? ? OpenSSL::Digest::SHA256.hexdigest(token) : "ip:#{real_ip(req)}"
+  end
+
+  def self.api_post?(req) = req.post? && req.path.start_with?("/api/v1/posts")
+
+  throttle("api posts per token per hour", limit: 30, period: 1.hour) do |req|
+    api_token_key(req) if api_post?(req)
+  end
+
+  throttle("api posts per token per minute", limit: 5, period: 1.minute) do |req|
+    api_token_key(req) if api_post?(req)
+  end
+
+  # Anything else on the API (token checks), per IP.
+  throttle("api calls per ip", limit: 120, period: 5.minutes) do |req|
+    real_ip(req) if req.path.start_with?("/api/")
+  end
+
   self.blocklisted_responder = lambda do |_req|
     [ 403, { "content-type" => "text/plain" }, [ "Automated access is not allowed.\n" ] ]
   end
 
   self.throttled_responder = lambda do |req|
     retry_after = (req.env["rack.attack.match_data"] || {})[:period].to_i
+    if req.path.start_with?("/api/")
+      body = { error: "Too many requests. Try again in a little while.", retry_after: retry_after }.to_json
+      next [ 429, { "content-type" => "application/json", "retry-after" => retry_after.to_s }, [ body ] ]
+    end
     [ 429, { "content-type" => "text/plain", "retry-after" => retry_after.to_s }, [ "Too many requests. Please slow down.\n" ] ]
   end
 end
