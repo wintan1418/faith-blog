@@ -36,7 +36,7 @@ class EvergreenComposerTest < ActionDispatch::IntegrationTest
       assert_select "button[data-action~='click->composer-assistant#checkGentleness']", text: /Check tone/
       assert_select "button[data-action~='click->bible-drawer#open']"
       assert_select "button[data-action~='click->emoji-picker#toggle']"
-      assert_select "button[type=submit][value=draft]", text: "Save draft"
+      assert_select "button[type=submit][value=draft]", text: "Save as draft"
       assert_select "button[type=submit][value=published][data-composer-mode-target~=submit]", text: /Breathe/
     end
   end

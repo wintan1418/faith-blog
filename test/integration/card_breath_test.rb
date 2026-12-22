@@ -22,7 +22,7 @@ class CardBreathTest < ActionDispatch::IntegrationTest
     get new_post_path
 
     assert_select ".eg-cmp-length-opt", 3
-    assert_select ".eg-cmp-length-opt[data-card=true] b", text: "Card breath"
+    assert_select ".eg-cmp-length-opt[data-card=true][title='A short thought on a card']", text: "Card"
     assert_select "input[name='post[card]'][value=false]"
   end
 
