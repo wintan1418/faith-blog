@@ -75,7 +75,13 @@
           <% end %>
         </div>
 
-        <%= link_to conversations_path, class: "eg-round fc-nav-inbox", title: "Messages",
+        <%# Phones: Inbox lives in the bottom bar, so the Bible takes its place up here.
+            No data-native-action: the apps hide this bar and use the pill's hook. %>
+        <button type="button" class="eg-round eg-phone-bible" title="Bible" aria-label="Bible" data-tour-anchor="bible"
+                data-action="click->bible-drawer#open" data-testid="top-bible">
+          <%= render_icon("bookopen", classes: "eg-round-ico") %>
+        </button>
+        <%= link_to conversations_path, class: "eg-round fc-nav-inbox eg-top-inbox", title: "Messages",
               aria: { label: (n_inbox.positive? ? "Messages, #{n_inbox} unread" : "Messages") } do %>
           <%= render_icon("chat", classes: "eg-round-ico") %>
           <% if n_inbox.positive? %>
@@ -275,16 +281,23 @@
   </div>
 </nav>
 
-<%# ── Phone bottom navigation (the apps hide it: they have a native tab bar) ── %>
-<nav class="fc-bottom-nav eg-bottom" aria-label="Mobile navigation">
+<%# ── Phone bottom navigation (the apps hide it: they have a native tab bar) ──
+    A floating glass capsule (liquid_glass.css, glass_bar_controller): a lens
+    slides to the open tab, the bar slims while you scroll down, and the same
+    five tabs as the apps: Feed, Rooms, Breathe, Inbox, Profile. %>
+<nav class="fc-bottom-nav eg-bottom lg-dock" aria-label="Mobile navigation" data-controller="glass-bar">
+  <div class="lg-bar" data-glass-bar-target="bar"
+       data-action="pointerdown->glass-bar#press pointermove->glass-bar#move pointerup->glass-bar#release pointercancel->glass-bar#release pointerleave->glass-bar#leave">
+    <span class="lg-lens" data-glass-bar-target="lens" aria-hidden="true"></span>
   <% if user_signed_in? %>
+    <% n_inbox_bar = current_user.unread_conversations_count.to_i %>
     <% on_feed = request.path.start_with?("/feed") %>
-    <%= link_to feed_path, class: "fc-bottom-nav-item #{'is-active' if on_feed}", aria: { current: (on_feed ? "page" : nil) } do %>
+    <%= link_to feed_path, class: "fc-bottom-nav-item #{'is-active' if on_feed}", aria: { current: (on_feed ? "page" : nil) }, data: { glass_bar_target: "tab" } do %>
       <%= render_icon("feed", classes: "eg-bottom-ico") %>
       <span>Feed</span>
     <% end %>
     <% on_rooms = request.path.start_with?("/rooms") %>
-    <%= link_to rooms_path, class: "fc-bottom-nav-item #{'is-active' if on_rooms}", aria: { current: (on_rooms ? "page" : nil) }, data: { tour_anchor: "rooms" } do %>
+    <%= link_to rooms_path, class: "fc-bottom-nav-item #{'is-active' if on_rooms}", aria: { current: (on_rooms ? "page" : nil) }, data: { tour_anchor: "rooms", glass_bar_target: "tab" } do %>
       <%= render_icon("users", classes: "eg-bottom-ico") %>
       <span>Rooms</span>
     <% end %>
@@ -294,38 +307,40 @@
       </span>
       <span>Breathe</span>
     </button>
-    <button type="button"
-            class="fc-bottom-nav-item"
-            data-tour-anchor="bible"
-            data-action="click->bible-drawer#open">
-      <%= render_icon("bookopen", classes: "eg-bottom-ico") %>
-      <span>Bible</span>
-    </button>
+    <%# Same class as the top bar's Messages button, so live_badges keeps its count fresh. %>
+    <% on_inbox = request.path.start_with?("/inbox", "/conversations") %>
+    <%= link_to conversations_path, class: "fc-bottom-nav-item fc-nav-inbox #{'is-active' if on_inbox}", data: { glass_bar_target: "tab", testid: "bottom-inbox" },
+          aria: { current: (on_inbox ? "page" : nil), label: (n_inbox_bar.positive? ? "Messages, #{n_inbox_bar} unread" : "Messages") } do %>
+      <%= render_icon("chat", classes: "eg-bottom-ico") %>
+      <span>Inbox</span>
+      <% if n_inbox_bar.positive? %><span class="fc-count-badge eg-badge" aria-hidden="true"><%= n_inbox_bar > 99 ? "99+" : n_inbox_bar %></span><% end %>
+    <% end %>
     <% on_me = request.path == user_path(current_user.username) %>
-    <%= link_to user_path(current_user.username), class: "fc-bottom-nav-item #{'is-active' if on_me}", aria: { current: (on_me ? "page" : nil) } do %>
+    <%= link_to user_path(current_user.username), class: "fc-bottom-nav-item #{'is-active' if on_me}", aria: { current: (on_me ? "page" : nil) }, data: { glass_bar_target: "tab" } do %>
       <%= render_icon("user", classes: "eg-bottom-ico") %>
       <span>Profile</span>
     <% end %>
   <% else %>
-    <%= link_to guest_feed_path, class: "fc-bottom-nav-item #{'is-active' if current_page?(root_path)}" do %>
+    <%= link_to guest_feed_path, class: "fc-bottom-nav-item #{'is-active' if current_page?(root_path)}", data: { glass_bar_target: "tab" } do %>
       <%= render_icon("feed", classes: "eg-bottom-ico") %>
       <span>Feed</span>
     <% end %>
-    <%= link_to rooms_path, class: "fc-bottom-nav-item #{'is-active' if request.path.start_with?('/rooms')}" do %>
+    <%= link_to rooms_path, class: "fc-bottom-nav-item #{'is-active' if request.path.start_with?('/rooms')}", data: { glass_bar_target: "tab" } do %>
       <%= render_icon("users", classes: "eg-bottom-ico") %>
       <span>Rooms</span>
     <% end %>
-    <%= link_to resources_root_path, class: "fc-bottom-nav-item #{'is-active' if request.path.start_with?('/resources')}" do %>
+    <%= link_to resources_root_path, class: "fc-bottom-nav-item #{'is-active' if request.path.start_with?('/resources')}", data: { glass_bar_target: "tab" } do %>
       <%= render_icon("library", classes: "eg-bottom-ico") %>
       <span>Library</span>
     <% end %>
-    <%= link_to search_path, class: "fc-bottom-nav-item #{'is-active' if request.path.start_with?('/search')}" do %>
+    <%= link_to search_path, class: "fc-bottom-nav-item #{'is-active' if request.path.start_with?('/search')}", data: { glass_bar_target: "tab" } do %>
       <%= render_icon("search", classes: "eg-bottom-ico") %>
       <span>Search</span>
     <% end %>
-    <%= link_to new_user_session_path, class: "fc-bottom-nav-item" do %>
+    <%= link_to new_user_session_path, class: "fc-bottom-nav-item", data: { glass_bar_target: "tab" } do %>
       <%= render_icon("user", classes: "eg-bottom-ico") %>
       <span>Sign In</span>
     <% end %>
   <% end %>
+  </div>
 </nav>

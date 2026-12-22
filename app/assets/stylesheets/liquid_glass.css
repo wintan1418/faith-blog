@@ -1,0 +1,199 @@
+/* ── Liquid glass bottom bar (phones, website only) ──────────────────────
+   The nav stays a see-through strip along the bottom of the screen, the
+   same size as before, so everything that measures it (guest join bar,
+   comment dock, search panel) keeps working. Inside it floats a frosted
+   glass capsule with a "lens" that slides to the open tab.
+   Markup: shared/_navbar.html.erb. Motion: glass_bar_controller.js.
+   Loaded after evergreen_feed.css, whose solid-bar rules use !important,
+   so the overrides below need it too. */
+
+.lg-dock {
+  --lg-spring: linear(0, .36 12%, .79 26%, 1.02 40%, 1.06 50%, 1.01 66%, 1);
+  --lg-glass: rgba(250, 246, 237, 0.72);
+  --lg-edge: rgba(255, 255, 255, 0.85);
+  --lg-shade: rgba(11, 42, 32, 0.18);
+  --lg-lens: rgba(13, 106, 75, 0.12);
+  --lg-light: rgba(255, 255, 255, 0.55);
+}
+html.theme-dark .lg-dock {
+  --lg-glass: rgba(14, 26, 21, 0.68);
+  --lg-edge: rgba(255, 255, 255, 0.14);
+  --lg-shade: rgba(0, 0, 0, 0.5);
+  --lg-lens: rgba(110, 231, 183, 0.16);
+  --lg-light: rgba(255, 255, 255, 0.22);
+}
+
+@media (max-width: 760px) {
+  /* The strip: transparent, and only the capsule takes taps. */
+  html body nav.fc-bottom-nav.eg-bottom.lg-dock {
+    height: calc(76px + env(safe-area-inset-bottom, 0px));
+    padding: 0 12px calc(10px + env(safe-area-inset-bottom, 0px));
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    pointer-events: none;
+  }
+  body:not(.hotwire-native) { padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
+
+  /* The capsule */
+  .lg-bar {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: min(100%, 420px);
+    height: 62px;
+    padding: 0 6px;
+    border-radius: 999px;
+    pointer-events: auto;
+    touch-action: none;
+    background: var(--lg-glass);
+    -webkit-backdrop-filter: blur(16px) saturate(1.8);
+    backdrop-filter: blur(16px) saturate(1.8);
+    box-shadow:
+      inset 0 1px 0 var(--lg-edge),
+      inset 0 0 0 1px var(--fc-line),
+      0 10px 30px -10px var(--lg-shade);
+    transition:
+      width 0.55s var(--lg-spring),
+      height 0.45s ease,
+      transform 0.5s var(--lg-spring);
+  }
+  /* A soft light that follows the finger across the glass */
+  .lg-bar::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(90px 60px at var(--lg-x, 50%) var(--lg-y, 0%), var(--lg-light), transparent 70%);
+    transition: opacity 0.3s;
+  }
+  .lg-bar.is-lit::after { opacity: 1; }
+  .lg-bar.is-pressed { transform: scale(0.975); }
+
+  /* The lens: a drop of glass under the open tab */
+  .lg-lens {
+    position: absolute;
+    z-index: 1;
+    top: 6px;
+    left: 0;
+    width: 0;
+    height: 50px;
+    border-radius: 999px;
+    background: var(--lg-lens);
+    box-shadow: inset 0 1px 0 var(--lg-edge), 0 4px 14px -6px var(--lg-shade);
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      left 0.5s var(--lg-spring),
+      width 0.5s var(--lg-spring),
+      opacity 0.2s,
+      top 0.45s ease,
+      height 0.45s ease;
+  }
+  .lg-lens.is-placed { opacity: 1; }
+  .lg-lens.is-dragging { transition: opacity 0.2s; }
+  .lg-lens.is-instant { transition: none; }
+
+  /* Tabs */
+  html .lg-dock .lg-bar .fc-bottom-nav-item {
+    position: relative;
+    z-index: 2;
+    flex: 1;
+    min-width: 0;
+    height: 50px;
+    min-height: 44px;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    transition: color 0.25s, font-size 0.3s ease, gap 0.3s ease;
+  }
+  html .lg-dock .lg-bar .fc-bottom-nav-item svg.eg-bottom-ico {
+    width: 24px;
+    height: 24px;
+    transform: scale(var(--lg-mag, 1));
+    transition: transform 0.18s ease-out;
+  }
+  html .lg-dock .fc-bottom-nav-item > .fc-count-badge.eg-badge {
+    top: 2px;
+    right: calc(50% - 22px);
+  }
+
+  /* Breathe: the round green button in the middle, now inside the glass */
+  html .lg-dock .lg-bar .fc-bottom-nav-compose {
+    flex: none;
+    width: 58px;
+  }
+  html .lg-dock .lg-bar .fc-bottom-nav-compose > span:last-child {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  html .lg-dock .lg-bar .fc-bottom-nav-compose .eg-bottom-bubble {
+    width: 48px;
+    height: 48px;
+    margin-top: 0;
+    box-shadow: 0 6px 16px -4px rgba(13, 106, 75, 0.55);
+    transition: width 0.45s ease, height 0.45s ease, transform 0.3s var(--lg-spring);
+  }
+  html .lg-dock .lg-bar .fc-bottom-nav-compose:active .eg-bottom-bubble { transform: scale(0.92); }
+
+  /* Scrolling down: the capsule slims to icons only; scrolling up brings it back. */
+  .lg-dock.is-compact .lg-bar {
+    width: min(100%, 300px);
+    height: 50px;
+  }
+  .lg-dock.is-compact .lg-lens { top: 5px; height: 40px; }
+  html .lg-dock.is-compact .lg-bar .fc-bottom-nav-item {
+    height: 40px;
+    gap: 0;
+    font-size: 0;
+  }
+  html .lg-dock.is-compact .lg-bar .fc-bottom-nav-compose .eg-bottom-bubble {
+    width: 40px;
+    height: 40px;
+  }
+}
+
+/* Browsers without backdrop blur, and people who ask for less transparency
+   or motion, get a plain solid capsule that doesn't move. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .lg-dock .lg-bar { background: var(--fc-surface); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .lg-dock .lg-bar {
+    background: var(--fc-surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lg-dock .lg-bar,
+  .lg-dock .lg-lens,
+  .lg-dock .fc-bottom-nav-item,
+  .lg-dock .fc-bottom-nav-item svg,
+  .lg-dock .eg-bottom-bubble { transition: none !important; }
+  .lg-dock .lg-bar::after { display: none; }
+}
+
+/* Top bar on phones: Inbox moved to the bottom bar, so the Bible takes its place. */
+.eg-phone-bible { display: none; }
+@media (max-width: 760px) {
+  html .eg-actions-bar .eg-phone-bible { display: inline-flex; }
+  html .eg-actions-bar .eg-top-inbox { display: none; }
+}
