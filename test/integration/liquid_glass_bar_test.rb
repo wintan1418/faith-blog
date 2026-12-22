@@ -39,4 +39,22 @@ class LiquidGlassBarTest < ActionDispatch::IntegrationTest
       assert_select "a.fc-bottom-nav-item", text: /Sign In/
     end
   end
+
+  test "a Live Moment that is on now floats a live pill above the bar, except on its own page" do
+    event = LiveEvent.create!(title: "Friday Night Live", slug: "lg-fnl", starts_at: 5.minutes.ago, ends_at: 2.hours.from_now)
+    sign_in @member
+
+    get rooms_path
+    assert_select "nav.lg-dock a.lg-acc[data-testid=glass-live-pill][href=?]", live_event_path(event), text: /Friday Night Live/
+
+    get live_event_path(event)
+    assert_select ".lg-acc", count: 0
+  end
+
+  test "no live pill before a Live Moment starts" do
+    LiveEvent.create!(title: "Friday Night Live", slug: "lg-soon", starts_at: 2.hours.from_now, ends_at: 6.hours.from_now)
+    sign_in @member
+    get rooms_path
+    assert_select ".lg-acc", count: 0
+  end
 end

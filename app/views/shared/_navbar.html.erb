@@ -286,6 +286,19 @@
     slides to the open tab, the bar slims while you scroll down, and the same
     five tabs as the apps: Feed, Rooms, Breathe, Inbox, Profile. %>
 <nav class="fc-bottom-nav eg-bottom lg-dock" aria-label="Mobile navigation" data-controller="glass-bar">
+  <%# What's happening right now, floating above the bar like X's: Friday Night
+      Live (or any Live Moment) while it's on, except on its own page. %>
+  <% live_now = LiveEvent.current %>
+  <% if live_now&.live? && request.path != live_event_path(live_now) %>
+    <%= link_to live_event_path(live_now), class: "lg-acc", data: { testid: "glass-live-pill", turbo_frame: "_top" } do %>
+      <span class="lg-acc-live" aria-hidden="true"><span class="lv-dot"></span>LIVE</span>
+      <span class="lg-acc-text">
+        <strong><%= live_now.title %></strong>
+        <span>Happening now. Tap to join in.</span>
+      </span>
+      <span class="lg-acc-go" aria-hidden="true">&rarr;</span>
+    <% end %>
+  <% end %>
   <div class="lg-bar" data-glass-bar-target="bar"
        data-action="pointerdown->glass-bar#press pointermove->glass-bar#move pointerup->glass-bar#release pointercancel->glass-bar#release pointerleave->glass-bar#leave">
     <span class="lg-lens" data-glass-bar-target="lens" aria-hidden="true"></span>

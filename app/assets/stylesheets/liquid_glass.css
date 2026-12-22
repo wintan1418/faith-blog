@@ -7,7 +7,7 @@
    Loaded after evergreen_feed.css, whose solid-bar rules use !important,
    so the overrides below need it too. */
 
-.lg-dock {
+:root {
   --lg-spring: linear(0, .36 12%, .79 26%, 1.02 40%, 1.06 50%, 1.01 66%, 1);
   --lg-glass: rgba(250, 246, 237, 0.72);
   --lg-edge: rgba(255, 255, 255, 0.85);
@@ -15,7 +15,7 @@
   --lg-lens: rgba(13, 106, 75, 0.12);
   --lg-light: rgba(255, 255, 255, 0.55);
 }
-html.theme-dark .lg-dock {
+html.theme-dark {
   --lg-glass: rgba(14, 26, 21, 0.68);
   --lg-edge: rgba(255, 255, 255, 0.14);
   --lg-shade: rgba(0, 0, 0, 0.5);
@@ -38,7 +38,113 @@ html.theme-dark .lg-dock {
     backdrop-filter: none !important;
     pointer-events: none;
   }
+  html body nav.fc-bottom-nav.eg-bottom.lg-dock {
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+  }
   body:not(.hotwire-native) { padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
+  body:not(.hotwire-native):has(.lg-acc) { padding-bottom: calc(138px + env(safe-area-inset-bottom, 0px)); }
+  html body nav.fc-bottom-nav.eg-bottom.lg-dock:has(.lg-acc) {
+    height: calc(138px + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* The live pill: a second drop of glass above the bar. It wells up out of
+     the bar when the page opens, and slims with it on scroll. */
+  .lg-acc {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: min(100%, 420px);
+    min-height: 54px;
+    padding: 7px 8px 7px 10px;
+    border-radius: 999px;
+    color: var(--fc-ink);
+    text-decoration: none;
+    pointer-events: auto;
+    background: var(--lg-glass);
+    -webkit-backdrop-filter: blur(16px) saturate(1.8);
+    backdrop-filter: blur(16px) saturate(1.8);
+    box-shadow:
+      inset 0 1px 0 var(--lg-edge),
+      inset 0 0 0 1px var(--fc-line),
+      0 10px 30px -10px var(--lg-shade);
+    transform-origin: 50% 140%;
+    animation: lg-drip 0.75s var(--lg-spring) both;
+    transition: width 0.55s var(--lg-spring), min-height 0.45s ease;
+  }
+  .lg-acc-live {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 9px;
+    border-radius: 999px;
+    background: #d93636;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+  }
+  .lg-acc-live .lv-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #fff;
+    animation: lg-pulse 1.4s infinite;
+  }
+  .lg-acc-text {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    line-height: 1.25;
+  }
+  .lg-acc-text strong,
+  .lg-acc-text span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .lg-acc-text strong { font-size: 14px; }
+  .lg-acc-text span { font-size: 12px; color: var(--fc-soft); }
+  .lg-acc-go {
+    flex: none;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--fc-fill);
+    color: var(--fc-on-fill);
+    font-weight: 800;
+  }
+  .lg-dock.is-compact .lg-acc { width: min(100%, 300px); min-height: 46px; }
+  .lg-dock.is-compact .lg-acc-text span { display: none; }
+  .lg-dock.is-compact .lg-acc-go { width: 32px; height: 32px; }
+
+  /* The feed's "3 new from John, Sarah and Ada" pill comes down from the top
+     to float above the bar, in the same glass. (The apps keep it at the top:
+     they have no web bar.) */
+  html body:not(.hotwire-native) .fc-new-posts-pill {
+    top: auto;
+    bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+    background: var(--lg-glass);
+    color: var(--fc-ink);
+    -webkit-backdrop-filter: blur(16px) saturate(1.8);
+    backdrop-filter: blur(16px) saturate(1.8);
+    box-shadow:
+      inset 0 1px 0 var(--lg-edge),
+      inset 0 0 0 1px var(--fc-line),
+      0 10px 30px -10px var(--lg-shade);
+    transform-origin: 50% 140%;
+    animation: lg-drip-centered 0.75s var(--lg-spring) both;
+  }
+  html body:not(.hotwire-native):has(.lg-acc) .fc-new-posts-pill {
+    bottom: calc(146px + env(safe-area-inset-bottom, 0px));
+  }
+  html body:not(.hotwire-native) .fc-new-posts-pill .fc-pill-arrow { color: var(--fc-accent); }
 
   /* The capsule */
   .lg-bar {
@@ -170,13 +276,24 @@ html.theme-dark .lg-dock {
   }
 }
 
+@keyframes lg-drip {
+  from { opacity: 0; transform: translateY(48px) scale(0.25, 0.45); border-radius: 50%; }
+  to { opacity: 1; transform: none; }
+}
+@keyframes lg-drip-centered {
+  from { opacity: 0; transform: translate(-50%, 48px) scale(0.25, 0.45); }
+  to { opacity: 1; transform: translateX(-50%); }
+}
+@keyframes lg-pulse { 50% { opacity: 0.3; } }
+
 /* Browsers without backdrop blur, and people who ask for less transparency
    or motion, get a plain solid capsule that doesn't move. */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .lg-dock .lg-bar { background: var(--fc-surface); }
+  .lg-dock .lg-bar, .lg-dock .lg-acc { background: var(--fc-surface); }
 }
 @media (prefers-reduced-transparency: reduce) {
-  .lg-dock .lg-bar {
+  .lg-dock .lg-bar,
+  .lg-dock .lg-acc {
     background: var(--fc-surface);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
@@ -187,7 +304,9 @@ html.theme-dark .lg-dock {
   .lg-dock .lg-lens,
   .lg-dock .fc-bottom-nav-item,
   .lg-dock .fc-bottom-nav-item svg,
-  .lg-dock .eg-bottom-bubble { transition: none !important; }
+  .lg-dock .eg-bottom-bubble,
+  .lg-dock .lg-acc,
+  body .fc-new-posts-pill { transition: none !important; animation: none !important; }
   .lg-dock .lg-bar::after { display: none; }
 }
 
