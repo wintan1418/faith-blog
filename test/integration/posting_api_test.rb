@@ -197,6 +197,38 @@ class PostingApiTest < ActionDispatch::IntegrationTest
     post api_v1_posts_path, params: "{not json", headers: auth.merge("Content-Type" => "application/json")
     assert_response :bad_request
   end
+  test "the same post sent twice (a webhook retry) is made once" do
+    Rails.stub(:cache, ActiveSupport::Cache::MemoryStore.new) do
+      assert_difference -> { @member.posts.count }, 1 do
+        post_json({ content: "Sunday service at 10am" })
+        assert_response :created
+        first = json["id"]
+
+        post_json({ content: "Sunday service at 10am" })
+        assert_response :ok
+        assert_equal first, json["id"]
+        assert json["duplicate"]
+      end
+
+      assert_difference -> { @member.posts.count }, 1 do
+        post_json({ content: "Midweek study on Wednesday" })
+        assert_response :created
+      end
+    end
+  end
+
+  test "an Idempotency-Key makes a retry return the first post" do
+    Rails.stub(:cache, ActiveSupport::Cache::MemoryStore.new) do
+      headers = auth.merge("Idempotency-Key" => "ghl-run-123")
+      post_json({ content: "First try" }, headers: headers)
+      first = json["id"]
+      assert_no_difference -> { @member.posts.count } do
+        post_json({ content: "First try" }, headers: headers)
+      end
+      assert_equal first, json["id"]
+      assert json["duplicate"]
+    end
+  end
 end
 
 # Rack::Attack is off in tests; switched on here to check the API limits.

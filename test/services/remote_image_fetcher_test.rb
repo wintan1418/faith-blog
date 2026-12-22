@@ -149,4 +149,14 @@ class RemoteImageFetcherTest < ActiveSupport::TestCase
       assert_match(/404/, assert_raises(RemoteImageFetcher::Error) { fetcher.fetch("https://cdn.test/a.png") }.message)
     end
   end
+
+  test "a download that runs past the overall time limit is stopped" do
+    fetcher = RemoteImageFetcher.new
+    with_dns("cdn.example.com" => "93.184.216.34") do
+      fetcher.stub(:past_deadline?, true) do
+        error = assert_raises(RemoteImageFetcher::Error) { fetcher.fetch("https://cdn.example.com/a.png") }
+        assert_match(/too long/, error.message)
+      end
+    end
+  end
 end
