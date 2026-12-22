@@ -1,0 +1,108 @@
+/* ── Composer walkthrough (posts/_composer_tour, composer_tour_controller) ──
+   A dimmed screen with one lit "hole" around the spot being explained, and
+   a speech bubble pointing at it. Shown once after the Dec 2026 redesign. */
+.ct {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  animation: ct-fade 0.25s ease;
+}
+.ct[hidden] { display: none; }
+.ct.is-leaving { opacity: 0; transition: opacity 0.2s ease; }
+
+/* The lit spot: its huge shadow is the dimmed screen around it. */
+.ct-hole {
+  position: absolute;
+  border-radius: 18px;
+  box-shadow: 0 0 0 200vmax rgba(8, 20, 15, 0.62);
+  outline: 2px solid var(--fc-accent);
+  outline-offset: 2px;
+  pointer-events: none;
+  transition: left 0.35s cubic-bezier(0.2, 1, 0.3, 1), top 0.35s cubic-bezier(0.2, 1, 0.3, 1),
+    width 0.35s cubic-bezier(0.2, 1, 0.3, 1), height 0.35s cubic-bezier(0.2, 1, 0.3, 1);
+}
+.ct-hole::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 22px;
+  border: 2px solid var(--fc-accent);
+  animation: ct-pulse 1.6s ease-out infinite;
+}
+
+.ct-bubble {
+  position: absolute;
+  padding: 16px 16px 12px;
+  border-radius: 20px;
+  background: var(--fc-surface);
+  color: var(--fc-ink);
+  box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.45);
+  opacity: 0;
+  transform: translateY(6px) scale(0.98);
+  transition: opacity 0.2s ease, transform 0.25s cubic-bezier(0.2, 1.2, 0.4, 1);
+}
+.ct-bubble.is-in { opacity: 1; transform: none; }
+/* The little arrow, pointing at the lit spot. */
+.ct-bubble::after {
+  content: "";
+  position: absolute;
+  left: calc(var(--ct-arrow, 50%) - 8px);
+  width: 16px;
+  height: 16px;
+  background: inherit;
+  transform: rotate(45deg);
+}
+.ct-bubble[data-side="above"]::after { bottom: -7px; }
+.ct-bubble[data-side="below"]::after { top: -7px; }
+.ct-bubble[data-side="none"]::after { display: none; }
+
+.ct-step {
+  margin: 0 0 4px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--fc-accent);
+}
+.ct-title {
+  margin: 0 0 4px;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+.ct-text {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--fc-muted);
+}
+.ct-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 12px;
+}
+html .ct-skip,
+html .ct-next {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+html .ct-skip { background: transparent; color: var(--fc-muted); padding-left: 4px; }
+html .ct-next { background: var(--fc-accent); color: var(--fc-on-accent, #fffdf7); }
+html.theme-dark .ct-next { color: #06140e; }
+.ct-next:focus-visible,
+.ct-skip:focus-visible { outline: 2px solid var(--fc-accent); outline-offset: 2px; }
+
+@keyframes ct-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ct-pulse {
+  from { opacity: 0.9; transform: scale(1); }
+  to { opacity: 0; transform: scale(1.08); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ct, .ct-hole, .ct-bubble { animation: none; transition: none; }
+  .ct-hole::after { animation: none; }
+}

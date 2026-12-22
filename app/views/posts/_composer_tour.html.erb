@@ -1,0 +1,29 @@
+<%# A short walkthrough of the redesigned composer, shown once to members who
+    knew the old one (ComposerTourHelper). It starts when the composer is
+    first on screen, dims everything but the spot it's talking about, and
+    opens the ✨ and More trays so people see what's inside. %>
+<div class="ct" data-controller="composer-tour" data-composer-tour-key-value="<%= ComposerTourHelper::COMPOSER_TOUR_KEY %>" hidden>
+  <div class="ct-hole" data-composer-tour-target="hole"></div>
+  <div class="ct-bubble" role="dialog" aria-live="polite" aria-label="What moved in the composer" data-composer-tour-target="bubble">
+    <p class="ct-step" data-composer-tour-target="count"></p>
+    <h3 class="ct-title" data-composer-tour-target="title"></h3>
+    <p class="ct-text" data-composer-tour-target="text"></p>
+    <div class="ct-actions">
+      <button type="button" class="ct-skip" data-action="composer-tour#finish">Skip</button>
+      <button type="button" class="ct-next" data-action="composer-tour#next" data-composer-tour-target="nextBtn">Next</button>
+    </div>
+  </div>
+  <%# Steps: what to light up, and what to say. %>
+  <template data-composer-tour-target="steps">
+    <i data-target=".eg-cmp-write" data-title="A cleaner composer"
+       data-text="Your words get the whole screen now. Everything else moved to the bar at the bottom, right under your thumb."></i>
+    <i data-target=".eg-dock-chips" data-title="Breath, Prayer, Verse or Thread"
+       data-text="Pick what you're sharing here. Short, Card and Long sit right beside them."></i>
+    <i data-target="[data-tray=write][data-composer-dock-target=toggle]" data-tray="write" data-title="Writing help"
+       data-text="Brotherly, Suggest scripture, Check tone and text formatting are behind the sparkle."></i>
+    <i data-target="[data-tray=more][data-composer-dock-target=toggle]" data-tray="more" data-title="More options"
+       data-text="Post anonymously, Schedule, Series, Celebrate good news and Save as draft are behind the sliders."></i>
+    <i data-target=".eg-cmp-breathe" data-title="Then breathe"
+       data-text="Same button, same place. That's everything."></i>
+  </template>
+</div>
