@@ -31,13 +31,12 @@ class QaBoardFixesNov4Test < ActionDispatch::IntegrationTest
 
   # ── Game share: Back reopened the composer; Cancel did nothing ──
 
-  test "the New breath page publishes in place and both Cancels leave the page" do
+  test "the New breath page publishes in place and its Cancel leaves the page" do
     sign_in @ada
     get new_post_path(share_game: "quiz", score: 5, total: 5)
     assert_response :success
     assert_select "form.fc-composer-form[data-turbo-action='replace']"
     assert_select ".fc-composer-bar a[data-action~='click->composer-modal#close']", text: "Cancel"
-    assert_select ".fc-composer-footer button[data-action~='click->composer-modal#close']", text: "Cancel"
   end
 
   test "the pop-up composer on the feed keeps normal history" do

@@ -1,0 +1,209 @@
+/* ── Composer, take two: words first, everything else in the dock ───────
+   Markup: posts/_composer.html.erb. Trays: composer_dock_controller.js.
+   Loaded after evergreen_composer.css and overrides its layout:
+   - the top is only who you are, where it goes, and the words;
+   - the dock at the bottom holds a slim row of chips (kind and length),
+     the tools, the ✨ (writing help) and More trays, and Breathe. */
+
+/* Words first */
+.eg-cmp-body { gap: 14px; }
+html .eg-cmp trix-editor.eg-cmp-text,
+html .eg-cmp trix-editor.eg-cmp-text:focus {
+  min-height: 180px;
+  font-size: 19px;
+  line-height: 1.5;
+}
+/* A title only when it's asked for (Long breath, thread) or already written. */
+.eg-cmp:not(.is-long):not(.is-thread) .eg-cmp-title:placeholder-shown { display: none; }
+html .eg-cmp.is-long input.fc-composer-title.eg-cmp-title { font-size: 21px; }
+
+/* The dock */
+html .fc-composer-footer.eg-cmp-footer.eg-dock,
+html dialog.fc-composer-dialog .fc-composer-footer.eg-cmp-footer.eg-dock {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px 10px;
+  padding: 10px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--fc-line);
+  background: color-mix(in srgb, var(--fc-surface) 88%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(1.6);
+  backdrop-filter: blur(18px) saturate(1.6);
+}
+.eg-dock > .eg-cmp-count,
+.eg-dock > .eg-dock-tray,
+.eg-dock > .eg-dock-chips { grid-column: 1 / -1; }
+html .eg-dock .eg-cmp-tools {
+  flex: none;
+  max-width: none;
+  justify-content: flex-start;
+  gap: 2px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+html .eg-dock .eg-cmp-tools::-webkit-scrollbar { display: none; }
+html .eg-dock .eg-cmp-actions { flex: none; margin: 0; }
+html .eg-dock .eg-cmp-tool { width: 36px; height: 40px; flex: none; }
+.eg-dock .eg-cmp-tool[aria-expanded="true"] {
+  background: color-mix(in srgb, var(--fc-accent) 14%, transparent);
+  color: var(--fc-accent);
+}
+
+/* Chips: Breath · Prayer · Verse · Thread, then Short · Card · Long */
+.eg-dock-chips {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin: 0 -16px;
+  padding: 0 16px 2px;
+}
+.eg-dock-chips::-webkit-scrollbar { display: none; }
+html .eg-dock .eg-cmp-kinds,
+html .eg-dock .eg-cmp-length {
+  display: flex;
+  flex: none;
+  gap: 4px;
+  padding: 0;
+  background: none;
+  border-radius: 0;
+}
+html .eg-cmp:not([data-mode="breath"]) .eg-dock .eg-cmp-length { display: none; }
+html .eg-dock .eg-cmp-length {
+  padding-left: 5px;
+  margin-left: 1px;
+  border-left: 1px solid var(--fc-line);
+}
+html .eg-dock .eg-cmp-kind,
+html .eg-dock .eg-cmp-length-opt {
+  flex-direction: row;
+  min-height: 34px;
+  height: 34px;
+  padding: 0 12px;
+  gap: 6px;
+  border: 1px solid var(--fc-line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--fc-muted);
+  font-size: 13.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: none;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+}
+html .eg-dock .eg-cmp-kind-icon { width: 16px; height: 16px; }
+/* Only the chosen kind shows its name; the others are round icon chips
+   (their names stay for screen readers), so the whole row fits a phone. */
+html .eg-dock .eg-cmp-kind:not([aria-checked="true"]) {
+  width: 30px;
+  padding: 0;
+  justify-content: center;
+}
+.eg-dock .eg-cmp-kind:not([aria-checked="true"]) .eg-cmp-kind-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+html .eg-dock .eg-cmp-length-opt {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 8px;
+  font-size: 12.5px;
+}
+html .eg-dock .eg-cmp-kind[aria-checked="true"] { padding: 0 11px 0 9px; font-size: 13px; }
+html .eg-dock .eg-cmp-kind:active,
+html .eg-dock .eg-cmp-length-opt:active { transform: scale(0.95); }
+html .eg-dock .eg-cmp-kind[aria-checked="true"],
+html .eg-dock .eg-cmp-length-opt[aria-checked="true"] {
+  border-color: transparent;
+  background: var(--fc-accent);
+  color: var(--fc-on-accent, #fffdf7);
+}
+html .eg-dock .eg-cmp-kind.is-prayer[aria-checked="true"],
+html .eg-dock .eg-cmp-kind.is-verse[aria-checked="true"] {
+  background: var(--fc-gold);
+  color: #1f1600;
+}
+html.theme-dark .eg-dock .eg-cmp-kind[aria-checked="true"],
+html.theme-dark .eg-dock .eg-cmp-length-opt[aria-checked="true"] { color: #06140e; }
+
+/* Trays: slide up above the chips, one at a time */
+.eg-dock-tray {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 46vh;
+  overflow-y: auto;
+  padding: 14px;
+  border: 1px solid var(--fc-line);
+  border-radius: 20px;
+  background: var(--fc-surface);
+  box-shadow: 0 12px 30px -16px rgba(11, 42, 32, 0.35);
+  animation: eg-dock-tray-in 0.28s cubic-bezier(0.2, 1.2, 0.4, 1);
+}
+.eg-dock-tray[hidden] { display: none; }
+.eg-dock-tray-title {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--fc-muted);
+}
+.eg-dock-tray .eg-cmp-options { gap: 0; margin: 0; }
+.eg-dock-tray .eg-cmp-option { min-height: 52px; }
+.eg-dock-tray-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 4px;
+  border-top: 1px solid var(--fc-line);
+}
+html .eg-dock-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--fc-line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--fc-ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+html .eg-dock-link:hover { background: var(--fc-surface-2); }
+html .eg-dock-link[aria-pressed="true"] {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--fc-accent) 14%, transparent);
+  color: var(--fc-accent);
+}
+
+@keyframes eg-dock-tray-in {
+  from { opacity: 0; transform: translateY(10px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+
+
+@media (max-width: 640px) {
+  .eg-cmp-body { padding: 16px 18px 18px; }
+  html .eg-dock .eg-cmp-breathe { min-height: 44px; padding: 0 16px 0 12px; gap: 6px; }
+  html .eg-dock .eg-cmp-breathe-icon { width: 20px; height: 20px; }
+  .eg-dock-chips { gap: 3px; margin: 0 -14px; padding: 0 8px 2px; }
+  html .eg-dock .eg-cmp-kinds,
+  html .eg-dock .eg-cmp-length { gap: 3px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eg-dock-tray { animation: none; }
+}

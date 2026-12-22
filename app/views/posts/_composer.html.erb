@@ -1,12 +1,17 @@
 <%# The "New breath" composer, used inside the pop-up AND on /posts/new.
-    Locals: post, rooms. Evergreen layout: who/where, a four-way kind
-    switch (Breath / Prayer / Verse / Thread), a large quiet text area,
-    the writing helpers, option rows with switches, then a footer with the
-    attach tools and Save draft / Breathe. %>
+    Locals: post, rooms.
+    Writing comes first: who you are and where it goes, then a large quiet
+    text area (and whatever you attach). Everything else lives in the dock
+    at the bottom, in thumb reach: a slim row of chips for the kind (Breath /
+    Prayer / Verse / Thread) and length (Short / Card / Long), the tools, and
+    Breathe. The writing helpers and the extra options (anonymous, schedule,
+    series, Save draft) open as trays from the dock (composer-dock). %>
 <% prayer_on = post.prayer_status_prayer_answered? ? "prayer_answered" : "prayer_pending" %>
 <% mode = local_assigns.fetch(:mode, nil).presence ||
           (post.kind_thread? ? "thread" : (post.prayer? ? "prayer" : "breath")) %>
 <% mode = mode.to_s %>
+<% long_init = post.long_form? || (post.persisted? && post.title.present?) %>
+<% card_init = post.card? && !long_init %>
 <% placeholders = {
      "breath" => "What's on your heart? Breathe it out…",
      "prayer" => "Share what you'd like the brethren to pray for…",
@@ -25,7 +30,7 @@
 <%= form_with model: post,
     html: { class: "fc-composer-form eg-cmp", multipart: true, data: {
       turbo_action: ("replace" if local_assigns[:page]),
-      controller: "post-form composer-mode composer-assistant paste-images caret-clear series-picker post-as breath-length draft-keeper",
+      controller: "composer-dock post-form composer-mode composer-assistant paste-images caret-clear series-picker post-as breath-length draft-keeper",
       breath_length_limit_value: Post::SHORT_BREATH_LIMIT,
       draft_keeper_key_value: (post.persisted? ? "post-#{post.id}" : "new-breath"),
       action: "composer-mode:changed->breath-length#modeChanged",
@@ -100,46 +105,13 @@
           <%= render_icon("users", classes: "eg-cmp-room-icon") %>
           <%= f.select :room_id,
               rooms.map { |r| [r.name, r.id] },
-              { include_blank: "Everyone — no room" },
+              { include_blank: "Everyone" },
               class: "fc-composer-pill-select eg-cmp-room-select" %>
           <%= render_icon("chevrondown", classes: "eg-cmp-room-chev") %>
         </label>
       </div>
     </div>
 
-    <%# What kind of post: Breath / Prayer / Verse / Thread %>
-    <div class="eg-cmp-kinds" role="radiogroup" aria-label="What are you posting?"
-         data-action="keydown->composer-mode#arrow">
-      <% kinds.each do |key, label, icon| %>
-        <button type="button"
-                class="eg-cmp-kind is-<%= key %><%= " is-active" if key == mode %>"
-                role="radio"
-                aria-checked="<%= key == mode %>"
-                tabindex="<%= key == mode ? 0 : -1 %>"
-                data-mode="<%= key %>"
-                data-action="click->composer-mode#switch"
-                data-composer-mode-target="tab">
-          <%= render_icon(icon, classes: "eg-cmp-kind-icon") %>
-          <span><%= label %></span>
-        </button>
-      <% end %>
-    </div>
-
-    <%# Breaths only: a Short breath (a quick thought) or a Long breath (a
-        titled, longer piece). Hidden for prayers, verses and threads. %>
-    <% long_init = post.long_form? || (post.persisted? && post.title.present?) %>
-    <div class="eg-cmp-length" role="radiogroup" aria-label="Short or long breath">
-      <% card_init = post.card? && !long_init %>
-      <% [ [ false, false, "Short breath", "A quick thought" ], [ false, true, "Card breath", "A short thought on a card" ],
-           [ true, false, "Long breath", "A titled, longer piece" ] ].each do |long, card, label, hint| %>
-        <% on = long_init == long && card_init == card %>
-        <button type="button" role="radio" class="eg-cmp-length-opt<%= " is-active" if on %>"
-                aria-checked="<%= on %>" data-long="<%= long %>" data-card="<%= card %>"
-                data-action="click->breath-length#choose" data-breath-length-target="option">
-          <b><%= label %></b><span><%= hint %></span>
-        </button>
-      <% end %>
-    </div>
     <%= f.hidden_field :long_form, value: long_init, data: { breath_length_target: "field" } %>
     <%= f.hidden_field :card, value: card_init, data: { breath_length_target: "cardField" } %>
 
@@ -190,33 +162,6 @@
          data-composer-assistant-target="panel"
          aria-live="polite">
       <div data-composer-assistant-target="panelContent"></div>
-    </div>
-
-    <div class="eg-cmp-helpers">
-      <button type="button"
-              class="eg-cmp-helper eg-brotherly-btn"
-              data-composer-assistant-target="brotherlyBtn"
-              data-action="click->composer-assistant#openBrotherly"
-              title="Brotherly: fix mistakes, polish or rewrite your words">
-        <svg class="eg-cmp-helper-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/><path d="m15 5 3 3"/></svg>
-        <span data-label>Brotherly</span>
-      </button>
-      <button type="button"
-              class="eg-cmp-helper"
-              data-composer-assistant-target="scriptureBtn"
-              data-action="click->composer-assistant#suggestScripture"
-              title="Suggest a fitting scripture">
-        <%= render_icon("sparkles", classes: "eg-cmp-helper-icon") %>
-        <span data-label>Suggest scripture</span>
-      </button>
-      <button type="button"
-              class="eg-cmp-helper"
-              data-composer-assistant-target="gentlenessBtn"
-              data-action="click->composer-assistant#checkGentleness"
-              title="Run a quick tone check">
-        <%= render_icon("tone", classes: "eg-cmp-helper-icon") %>
-        <span data-label>Check tone</span>
-      </button>
     </div>
 
     <div id="image-previews" class="fc-composer-previews eg-cmp-previews hidden" data-post-form-target="previews"></div>
@@ -281,39 +226,47 @@
       </div>
     <% end %>
 
-    <%# Options: each a row with a switch and a one-line hint. %>
-    <div class="eg-cmp-options">
-      <label class="eg-cmp-option" data-post-as-target="anonymousRow" <%= "hidden" if as_page %>>
-        <%= render_icon("eyeoff", classes: "eg-cmp-option-icon") %>
-        <span class="eg-cmp-option-text">
-          <span class="eg-cmp-option-label">Post anonymously</span>
-          <span class="eg-cmp-option-hint">Your name is hidden from the brethren</span>
-        </span>
-        <%= f.check_box :anonymous, class: "eg-cmp-switch", role: "switch", data: { post_as_target: "anonymous" } %>
-      </label>
+  </div>
 
-      <%# The picker shows the phone's own time; the hidden field sends it with its time zone. %>
-      <div class="eg-cmp-schedule" data-controller="schedule-field" data-schedule-field-utc-value="<%= post.scheduled_for&.utc&.iso8601 %>">
-        <label class="eg-cmp-option">
-          <%= render_icon("clock", classes: "eg-cmp-option-icon") %>
-          <span class="eg-cmp-option-text">
-            <span class="eg-cmp-option-label">Schedule</span>
-            <span class="eg-cmp-option-hint">Publish later at a time you pick</span>
-          </span>
-          <input type="checkbox" class="eg-cmp-switch" role="switch"
-                 data-schedule-field-target="toggle" data-action="change->schedule-field#toggle">
-        </label>
-        <div class="eg-cmp-schedule-picker hidden" data-schedule-field-target="picker">
-          <label class="fc-composer-pill eg-cmp-when" title="Pick a future date/time to auto-publish this breath">
-            <span class="eg-cmp-when-label">Publish on</span>
-            <input type="datetime-local" class="fc-composer-pill-select eg-cmp-when-input" aria-label="Schedule for"
-                   data-schedule-field-target="local" data-action="change->schedule-field#sync input->schedule-field#sync">
-            <%= f.hidden_field :scheduled_for, value: post.scheduled_for&.utc&.iso8601, data: { schedule_field_target: "utc" } %>
-            <button type="button" class="eg-cmp-chip-remove hidden" aria-label="Clear schedule"
-                    data-schedule-field-target="clear" data-action="schedule-field#clear"><%= render_icon("x", classes: "h-4 w-4") %></button>
-          </label>
-          <p class="eg-cmp-schedule-note hidden" data-schedule-field-target="note" aria-live="polite"></p>
-        </div>
+  <div class="fc-composer-footer eg-cmp-footer eg-dock" data-caret-clear-target="bar">
+    <%# Short breath count; over the limit it says why Breathe is held back. %>
+    <p class="eg-cmp-count" data-breath-length-target="count" aria-live="polite" hidden></p>
+
+    <%# Trays: open one at a time from the dock's ✨ and More buttons. %>
+    <div class="eg-dock-tray" id="cmp-tray-write" data-composer-dock-target="tray" data-tray="write" hidden>
+      <p class="eg-dock-tray-title">Writing help</p>
+      <button type="button"
+              class="eg-dock-link is-format"
+              aria-pressed="false"
+              data-composer-mode-target="formatBtn"
+              data-action="click->composer-mode#toggleFormatting">
+        <%= render_icon("type", classes: "h-4 w-4") %> Text formatting
+      </button>
+      <div class="eg-cmp-helpers">
+        <button type="button"
+                class="eg-cmp-helper eg-brotherly-btn"
+                data-composer-assistant-target="brotherlyBtn"
+                data-action="click->composer-assistant#openBrotherly"
+                title="Brotherly: fix mistakes, polish or rewrite your words">
+          <svg class="eg-cmp-helper-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/><path d="m15 5 3 3"/></svg>
+          <span data-label>Brotherly</span>
+        </button>
+        <button type="button"
+                class="eg-cmp-helper"
+                data-composer-assistant-target="scriptureBtn"
+                data-action="click->composer-assistant#suggestScripture"
+                title="Suggest a fitting scripture">
+          <%= render_icon("sparkles", classes: "eg-cmp-helper-icon") %>
+          <span data-label>Suggest scripture</span>
+        </button>
+        <button type="button"
+                class="eg-cmp-helper"
+                data-composer-assistant-target="gentlenessBtn"
+                data-action="click->composer-assistant#checkGentleness"
+                title="Run a quick tone check">
+          <%= render_icon("tone", classes: "eg-cmp-helper-icon") %>
+          <span data-label>Check tone</span>
+        </button>
       </div>
 
       <label class="eg-cmp-option">
@@ -326,14 +279,90 @@
                data-composer-assistant-target="scriptureAutoBtn"
                data-action="change->composer-assistant#toggleAutoScripture">
       </label>
-
-      <%= render "posts/series_field", post: post %>
     </div>
-  </div>
 
-  <div class="fc-composer-footer eg-cmp-footer" data-caret-clear-target="bar">
-    <%# Short breath count; over the limit it says why Breathe is held back. %>
-    <p class="eg-cmp-count" data-breath-length-target="count" aria-live="polite" hidden></p>
+    <div class="eg-dock-tray" id="cmp-tray-more" data-composer-dock-target="tray" data-tray="more" hidden>
+      <p class="eg-dock-tray-title">More options</p>
+      <div class="eg-cmp-options">
+      <div class="eg-cmp-options">
+        <label class="eg-cmp-option" data-post-as-target="anonymousRow" <%= "hidden" if as_page %>>
+          <%= render_icon("eyeoff", classes: "eg-cmp-option-icon") %>
+          <span class="eg-cmp-option-text">
+            <span class="eg-cmp-option-label">Post anonymously</span>
+            <span class="eg-cmp-option-hint">Your name is hidden from the brethren</span>
+          </span>
+          <%= f.check_box :anonymous, class: "eg-cmp-switch", role: "switch", data: { post_as_target: "anonymous" } %>
+        </label>
+
+        <%# The picker shows the phone's own time; the hidden field sends it with its time zone. %>
+        <div class="eg-cmp-schedule" data-controller="schedule-field" data-schedule-field-utc-value="<%= post.scheduled_for&.utc&.iso8601 %>">
+          <label class="eg-cmp-option">
+            <%= render_icon("clock", classes: "eg-cmp-option-icon") %>
+            <span class="eg-cmp-option-text">
+              <span class="eg-cmp-option-label">Schedule</span>
+              <span class="eg-cmp-option-hint">Publish later at a time you pick</span>
+            </span>
+            <input type="checkbox" class="eg-cmp-switch" role="switch"
+                   data-schedule-field-target="toggle" data-action="change->schedule-field#toggle">
+          </label>
+          <div class="eg-cmp-schedule-picker hidden" data-schedule-field-target="picker">
+            <label class="fc-composer-pill eg-cmp-when" title="Pick a future date/time to auto-publish this breath">
+              <span class="eg-cmp-when-label">Publish on</span>
+              <input type="datetime-local" class="fc-composer-pill-select eg-cmp-when-input" aria-label="Schedule for"
+                     data-schedule-field-target="local" data-action="change->schedule-field#sync input->schedule-field#sync">
+              <%= f.hidden_field :scheduled_for, value: post.scheduled_for&.utc&.iso8601, data: { schedule_field_target: "utc" } %>
+              <button type="button" class="eg-cmp-chip-remove hidden" aria-label="Clear schedule"
+                      data-schedule-field-target="clear" data-action="schedule-field#clear"><%= render_icon("x", classes: "h-4 w-4") %></button>
+            </label>
+            <p class="eg-cmp-schedule-note hidden" data-schedule-field-target="note" aria-live="polite"></p>
+          </div>
+        </div>
+
+
+        <%= render "posts/series_field", post: post %>
+      </div>
+      </div>
+      <div class="eg-dock-tray-links">
+        <%= link_to new_milestone_path, class: "eg-dock-link mile-open", data: { testid: "celebrate-link" } do %><%= render_icon("award", classes: "h-4 w-4") %> Celebrate good news<% end %>
+        <% unless post.persisted? && !post.draft? %>
+          <button type="submit" name="post[status]" value="draft" class="eg-dock-link eg-cmp-draft">Save as draft</button>
+        <% end %>
+      </div>
+    </div>
+
+    <div class="eg-dock-chips">
+        <%# What kind of post: Breath / Prayer / Verse / Thread %>
+      <div class="eg-cmp-kinds" role="radiogroup" aria-label="What are you posting?"
+           data-action="keydown->composer-mode#arrow">
+        <% kinds.each do |key, label, icon| %>
+          <button type="button"
+                  class="eg-cmp-kind is-<%= key %><%= " is-active" if key == mode %>"
+                  role="radio"
+                  aria-checked="<%= key == mode %>"
+                  tabindex="<%= key == mode ? 0 : -1 %>"
+                  data-mode="<%= key %>"
+                  data-action="click->composer-mode#switch"
+                  data-composer-mode-target="tab">
+            <%= render_icon(icon, classes: "eg-cmp-kind-icon") %>
+            <span class="eg-cmp-kind-label"><%= label %></span>
+          </button>
+        <% end %>
+      </div>
+
+      <%# Breaths only: Short (a quick thought), Card (on a designed card) or
+          Long (a titled, longer piece). Hidden for prayers, verses and threads. %>
+      <div class="eg-cmp-length" role="radiogroup" aria-label="Short or long breath">
+        <% [ [ false, false, "Short breath", "A quick thought" ], [ false, true, "Card breath", "A short thought on a card" ],
+             [ true, false, "Long breath", "A titled, longer piece" ] ].each do |long, card, label, hint| %>
+          <% on = long_init == long && card_init == card %>
+          <button type="button" role="radio" class="eg-cmp-length-opt<%= " is-active" if on %>"
+                  aria-checked="<%= on %>" title="<%= hint %>" data-long="<%= long %>" data-card="<%= card %>"
+                  data-action="click->breath-length#choose" data-breath-length-target="option">
+            <%= label.delete_suffix(" breath") %>
+          </button>
+        <% end %>
+      </div>
+    </div>
     <div class="eg-cmp-tools">
       <label class="eg-cmp-tool is-photo" title="Add photos">
         <span class="sr-only">Add photos</span>
@@ -376,25 +405,24 @@
         </div>
       </div>
 
-      <button type="button"
-              class="eg-cmp-tool is-format"
-              title="Text formatting"
-              aria-label="Text formatting"
-              aria-pressed="false"
-              data-composer-mode-target="formatBtn"
-              data-action="click->composer-mode#toggleFormatting">
-        <%= render_icon("type", classes: "eg-cmp-tool-icon") %>
+
+      <button type="button" class="eg-cmp-tool is-assist" title="Writing help" aria-label="Writing help"
+              aria-expanded="false" aria-controls="cmp-tray-write"
+              data-composer-dock-target="toggle" data-tray="write" data-action="composer-dock#toggle">
+        <%= render_icon("sparkles", classes: "eg-cmp-tool-icon") %>
+      </button>
+
+      <button type="button" class="eg-cmp-tool is-more" title="More options" aria-label="More options"
+              aria-expanded="false" aria-controls="cmp-tray-more"
+              data-composer-dock-target="toggle" data-tray="more" data-action="composer-dock#toggle">
+        <%= render_icon("sliders", classes: "eg-cmp-tool-icon") %>
       </button>
     </div>
 
     <div class="eg-cmp-actions">
-      <button type="button" class="eg-cmp-text-btn eg-cmp-cancel" data-action="click->composer-modal#close">Cancel</button>
-      <%# A draft is still unpublished: it keeps "Save draft" and its main button
-          publishes it. (It used to say "Update" and quietly stay a draft.) %>
+      <%# A draft is still unpublished: Save as draft is in the More tray and
+          the main button publishes it. %>
       <% editing_live = post.persisted? && !post.draft? %>
-      <% unless editing_live %>
-        <button type="submit" name="post[status]" value="draft" class="eg-cmp-text-btn eg-cmp-draft">Save draft</button>
-      <% end %>
       <% breathe_label = editing_live ? "Update" : "Breathe" %>
       <% thread_label = editing_live ? "Update thread" : "Open the thread" %>
       <button type="submit"

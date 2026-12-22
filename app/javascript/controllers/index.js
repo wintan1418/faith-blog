@@ -116,7 +116,9 @@ import ComposerModalController from "./composer_modal_controller"
 application.register("composer-modal", ComposerModalController)
 
 import ComposerModeController from "./composer_mode_controller"
+import ComposerDockController from "./composer_dock_controller"
 application.register("composer-mode", ComposerModeController)
+application.register("composer-dock", ComposerDockController)
 
 import CopyTextController from "./copy_text_controller"
 application.register("copy-text", CopyTextController)
