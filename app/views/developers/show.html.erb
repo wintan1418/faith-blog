@@ -67,6 +67,10 @@
       <li><strong>422</strong>: something in the post can't be used (empty text, a picture that couldn't be downloaded, a page you don't run). Nothing is posted.</li>
       <li><strong>429</strong>: too many posts too quickly. Wait a little and try again.</li>
     </ul>
+
+    <h3 class="dev-h3">Sent twice? Posted once</h3>
+    <p>Tools like GoHighLevel and Zapier send a webhook again if the first answer is slow. If the same token sends the same post within 10 minutes, you get the first post back with <code>200</code> and <code>"duplicate": true</code>, and nothing new is posted.</p>
+    <p>To be exact about it, send an <code>Idempotency-Key</code> header with an id that's unique to the post (a contact or run id works). Any request with the same key in the next 24 hours gets the first post back.</p>
   </section>
 
   <section class="dev-section" id="check" aria-labelledby="dev-me-title">
