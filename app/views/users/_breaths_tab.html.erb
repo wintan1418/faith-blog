@@ -12,7 +12,7 @@
     </div>
   <% elsif @items.any? %>
     <%= render "users/series_row", series_list: @profile_series, counts: @series_part_counts %>
-    <div class="space-y-5">
+    <div class="space-y-5 lf-list" data-controller="liquid-feed" data-liquid-feed-pull-value="false">
       <% @items.each do |item| %>
         <%= render "posts/card", post: item.post, reshared_by: item.reshared_by %>
       <% end %>
