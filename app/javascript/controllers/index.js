@@ -118,9 +118,11 @@ application.register("composer-modal", ComposerModalController)
 import ComposerModeController from "./composer_mode_controller"
 import ComposerDockController from "./composer_dock_controller"
 import ComposerTourController from "./composer_tour_controller"
+import LiquidFeedController from "./liquid_feed_controller"
 application.register("composer-mode", ComposerModeController)
 application.register("composer-dock", ComposerDockController)
 application.register("composer-tour", ComposerTourController)
+application.register("liquid-feed", LiquidFeedController)
 
 import CopyTextController from "./copy_text_controller"
 application.register("copy-text", CopyTextController)
