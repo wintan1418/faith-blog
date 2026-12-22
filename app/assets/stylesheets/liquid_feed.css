@@ -1,0 +1,83 @@
+/* ── Liquid feed (liquid_feed_controller.js) ─────────────────────────────
+   The pieces the feed's motion draws: the touch light inside a card, the
+   like bubbles and double-tap heart (fixed, over everything), the pull to
+   refresh drop, and the photo depth room. Off under reduced motion (the
+   controller doesn't run there). */
+
+/* Double-tap likes a breath, so the browser shouldn't zoom on it. */
+.eg-main .eg-stream > .eg-post { touch-action: manipulation; }
+
+/* Touch light: a layer the size of the card, clipped to its corners. */
+.eg-stream > .eg-post { position: relative; }
+.lf-light {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.lf-ring {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  margin: -10px 0 0 -10px;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--fc-accent) 22%, transparent), transparent 70%);
+}
+
+/* Like bubbles */
+.lf-bubble {
+  position: fixed;
+  z-index: 70;
+  width: var(--s);
+  height: var(--s);
+  margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2);
+  border-radius: 50%;
+  border: 1.5px solid color-mix(in srgb, var(--fc-accent) 70%, #fff);
+  background:
+    radial-gradient(circle at 32% 30%, rgba(255, 255, 255, 0.8) 0 14%, transparent 36%),
+    color-mix(in srgb, var(--fc-accent) 22%, transparent);
+  pointer-events: none;
+}
+
+/* Double-tap heart */
+.lf-heart {
+  position: fixed;
+  z-index: 70;
+  width: 86px;
+  height: 86px;
+  margin: -43px 0 0 -43px;
+  filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.25));
+  pointer-events: none;
+}
+.lf-heart svg { width: 100%; height: 100%; }
+
+/* Photo depth: a single photo is drawn a touch larger so it can drift
+   inside its rounded frame without showing an edge. */
+.eg-stream .fc-breath-media-grid.is-1:not(.is-strip) .fc-breath-media-image { will-change: transform; }
+
+/* Pull to refresh drop */
+.lf-drop {
+  position: fixed;
+  left: 50%;
+  z-index: 40;
+  width: 34px;
+  height: 34px;
+  margin-left: -17px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.6) 0 18%, transparent 42%),
+    radial-gradient(circle at 50% 60%, color-mix(in srgb, var(--fc-accent) 85%, #fff), var(--fc-accent));
+  box-shadow: 0 6px 16px -6px var(--fc-accent), inset 0 -4px 8px rgba(0, 0, 0, 0.18);
+  transform-origin: 50% 0;
+  scale: 0;
+  pointer-events: none;
+}
+.lf-drop.is-going { animation: lf-drop-go 0.9s cubic-bezier(0.3, 0.7, 0.4, 1) forwards; }
+@keyframes lf-drop-go {
+  0% { scale: 1; }
+  30% { scale: 1.15 0.85; }
+  60% { scale: 0.9 1.1; }
+  100% { scale: 1; rotate: 360deg; }
+}
