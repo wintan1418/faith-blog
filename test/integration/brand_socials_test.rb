@@ -5,8 +5,9 @@ require "test_helper"
 # "Follow Brethreign": one list of accounts (config/socials.yml), shown around the site.
 class BrandSocialsTest < ActionDispatch::IntegrationTest
   URLS = {
+    "facebook" => "https://www.facebook.com/profile.php?id=61597028829680",
+    "instagram" => "https://www.instagram.com/brethreign_hq/",
     "x" => "https://x.com/_Brethreign_",
-    "instagram" => "https://www.instagram.com/breth_reign/",
     "linkedin" => "https://www.linkedin.com/company/brethreign/",
     "substack" => "https://breathreigns.substack.com"
   }.freeze
@@ -51,7 +52,7 @@ class BrandSocialsTest < ActionDispatch::IntegrationTest
                  status: :published, moderation_status: :approved)
     get feed_path
     assert_select ".sx-feed-card[data-socials-card-key-value=?]", FeedController::SOCIALS_CARD_KEY do
-      assert_select "a.sx-link", 4
+      assert_select "a.sx-link", URLS.size
     end
 
     member.dismiss_card!(FeedController::SOCIALS_CARD_KEY)
@@ -80,7 +81,7 @@ class BrandSocialsTest < ActionDispatch::IntegrationTest
     sign_in member
     get feed_path
     assert_select "dialog.wn details.wn-socials summary", text: "Follow Brethreign"
-    assert_select "dialog.wn .wn-socials-sheet a.sx-link", 4
+    assert_select "dialog.wn .wn-socials-sheet a.sx-link", URLS.size
   end
 
   test "emails end with the follow links" do

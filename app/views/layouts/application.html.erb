@@ -228,9 +228,13 @@
         <%= render "shared/whats_new", release: unseen_release %>
         <%# The occasion's one-time pop-up, never on top of "What's new". %>
         <%= render "celebrations/popup", celebration: current_celebration if celebration_popup?(current_celebration, release_showing: unseen_release.present?) %>
-        <%= render "shared/photo_nudge" if photo_nudge?(release_showing: unseen_release.present?) %>
-        <%= render "shared/share_news" if share_news_popup?(release_showing: unseen_release.present?) %>
-        <%= render "shared/story_ask" if story_ask_popup?(release_showing: unseen_release.present?) %>
+        <%# "Follow us" goes first; the other nudges wait while it's showing. %>
+        <% follow_socials = follow_socials_popup?(release_showing: unseen_release.present?) %>
+        <%= render "shared/follow_socials" if follow_socials %>
+        <% popup_busy = unseen_release.present? || follow_socials %>
+        <%= render "shared/photo_nudge" if photo_nudge?(release_showing: popup_busy) %>
+        <%= render "shared/share_news" if share_news_popup?(release_showing: popup_busy) %>
+        <%= render "shared/story_ask" if story_ask_popup?(release_showing: popup_busy) %>
       <% end %>
 
       <%# Counts the breaths people actually see (see impressions_controller.js). %>
