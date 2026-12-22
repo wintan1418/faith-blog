@@ -4,14 +4,18 @@
 # Organization "sameAs" for search engines. Handles and links only.
 # public/404.html is a static file: update its links by hand too
 # (test/models/brand_socials_test.rb checks they match).
+facebook:
+  label: Facebook
+  handle: Brethreign
+  url: https://www.facebook.com/profile.php?id=61597028829680
+instagram:
+  label: Instagram
+  handle: "@brethreign_hq"
+  url: https://www.instagram.com/brethreign_hq/
 x:
   label: X
   handle: "@_Brethreign_"
   url: https://x.com/_Brethreign_
-instagram:
-  label: Instagram
-  handle: "@breth_reign"
-  url: https://www.instagram.com/breth_reign/
 linkedin:
   label: LinkedIn
   handle: Brethreign

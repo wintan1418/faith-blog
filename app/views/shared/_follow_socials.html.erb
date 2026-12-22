@@ -1,0 +1,28 @@
+<%# "Follow us": once, asks members who joined before our Facebook and
+    Instagram launch to follow Brethreign there. Remembered as soon as it
+    shows (photo_nudge_controller does the opening and remembering). %>
+<% facebook = BrandSocials.find(:facebook) %>
+<% instagram = BrandSocials.find(:instagram) %>
+<dialog class="pn-popup" aria-labelledby="fs-title" data-turbo-temporary data-testid="follow-socials"
+        data-controller="photo-nudge" data-photo-nudge-key-value="<%= CelebrationsHelper::FOLLOW_SOCIALS_KEY unless params[:preview] == "follow" %>">
+  <div class="pn-card">
+    <button type="button" class="pn-close" data-action="photo-nudge#close" aria-label="Close"><%= render_icon("x", classes: "h-4 w-4") %></button>
+    <div class="pn-art" aria-hidden="true">
+      <span class="pn-face fs-face"><%= social_icon(:instagram, classes: "h-10 w-10") %></span>
+      <span class="pn-emoji pn-e1">💚</span>
+      <span class="pn-emoji pn-e2">📣</span>
+      <span class="pn-emoji pn-e3">🙌</span>
+    </div>
+    <h2 class="pn-title" id="fs-title">We're on Facebook and Instagram now! 🙌</h2>
+    <p class="pn-text">Hi <%= current_user.display_name.to_s.split.first.presence || "there" %>, Brethreign has new pages. Follow us there for updates, stories from the community and what's coming next.</p>
+    <div class="pn-actions">
+      <%= link_to facebook.url, **social_link_options(facebook, classes: "pn-btn is-main fs-btn"), data: { testid: "follow-facebook" } do %>
+        <%= social_icon(:facebook, classes: "h-5 w-5") %> Follow on Facebook
+      <% end %>
+      <%= link_to instagram.url, **social_link_options(instagram, classes: "pn-btn is-main fs-btn"), data: { testid: "follow-instagram" } do %>
+        <%= social_icon(:instagram, classes: "h-5 w-5") %> Follow <%= instagram.handle %>
+      <% end %>
+      <button type="button" class="pn-btn is-ghost" data-action="photo-nudge#close">Maybe later</button>
+    </div>
+  </div>
+</dialog>

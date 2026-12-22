@@ -75,6 +75,23 @@ module CelebrationsHelper
     !current_user.card_dismissed?(SHARE_NEWS_KEY)
   end
 
+  FOLLOW_SOCIALS_KEY = "follow-socials-2026-12"
+  # Members who joined before this see the "Follow us" pop-up once. People who
+  # join later don't: their first days already have enough to do.
+  FOLLOW_SOCIALS_BEFORE = Time.utc(2026, 12, 22, 12)
+
+  # Once, asks existing members to follow Brethreign on Facebook and Instagram.
+  # Comes after What's new and an occasion's pop-up, before the other nudges.
+  def follow_socials_popup?(release_showing:)
+    return false unless user_signed_in? && controller_path == "feed" && action_name == "index"
+    return true if params[:preview] == "follow" && (current_user.admin? || current_user.super_admin?)
+    return false if release_showing || hotwire_native_modal?
+    return false unless current_user.created_at < FOLLOW_SOCIALS_BEFORE
+    return false if celebration_popup?(current_celebration, release_showing: release_showing)
+
+    !current_user.card_dismissed?(FOLLOW_SOCIALS_KEY)
+  end
+
   STORY_ASK_KEY = "story-ask-2026-12"
 
   # Once, asks a settled-in member to share what Brethreign means to them.
