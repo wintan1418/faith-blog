@@ -1,0 +1,202 @@
+/* Posting API: Settings > API (tokens) and the public /developers docs.
+   Light surfaces stay light; dark mode swaps through the --fc-* tokens. */
+
+/* ---------- Settings > API ---------- */
+
+.api-new { border: 1px solid color-mix(in oklch, var(--fc-accent, #059669) 45%, transparent); }
+
+.api-token-value {
+  display: block;
+  margin-top: 1rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: 12px;
+  border: 1px dashed color-mix(in oklch, var(--fc-accent, #059669) 50%, transparent);
+  background: color-mix(in oklch, var(--fc-accent, #059669) 8%, transparent);
+  color: var(--fc-ink, #0f172a);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.88rem;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.api-hint {
+  margin-left: 0.35rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--fc-muted, #64748b);
+}
+
+.api-error {
+  margin: 0;
+  padding: 0.6rem 0.8rem;
+  border-radius: 10px;
+  font-size: 0.88rem;
+  color: #991b1b;
+  background: rgba(239, 68, 68, 0.1);
+}
+.theme-dark .api-error { color: #fca5a5; background: rgba(239, 68, 68, 0.14); }
+
+/* ---------- /developers ---------- */
+
+.dev-page {
+  max-width: 52rem;
+  margin: 0 auto;
+  padding: 2rem 1.1rem 4rem;
+  color: var(--fc-ink, #0f172a);
+}
+
+.dev-hero { margin-bottom: 2rem; }
+.dev-kicker {
+  display: inline-block;
+  padding: 0.2rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--fc-accent, #059669);
+  background: color-mix(in oklch, var(--fc-accent, #059669) 12%, transparent);
+}
+.dev-title {
+  margin: 0.9rem 0 0;
+  font-size: clamp(1.9rem, 6vw, 2.8rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+.dev-lede { margin: 0.9rem 0 0; font-size: 1.05rem; line-height: 1.6; color: var(--fc-muted, #64748b); }
+.dev-hero-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.25rem; }
+
+.dev-steps {
+  list-style: none;
+  margin: 0 0 2rem;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+@media (min-width: 720px) { .dev-steps { grid-template-columns: repeat(3, 1fr); } }
+.dev-step {
+  padding: 1rem 1.1rem;
+  border-radius: 16px;
+  border: 1px solid var(--fc-line, rgba(15, 23, 42, 0.1));
+  background: var(--fc-surface, #fff);
+}
+.dev-step p { margin: 0.35rem 0 0; font-size: 0.9rem; line-height: 1.55; color: var(--fc-muted, #64748b); }
+.dev-step-no {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: #fff;
+  background: var(--fc-accent, #059669);
+}
+.dev-step-title { margin: 0.6rem 0 0; font-size: 1rem; font-weight: 800; }
+
+.dev-section {
+  margin-top: 1.25rem;
+  padding: 1.25rem;
+  border-radius: 18px;
+  border: 1px solid var(--fc-line, rgba(15, 23, 42, 0.1));
+  background: var(--fc-surface, #fff);
+  scroll-margin-top: 5rem;
+}
+@media (min-width: 640px) { .dev-section { padding: 1.6rem; } }
+.dev-section p { margin: 0.75rem 0 0; line-height: 1.6; }
+.dev-h2 { margin: 0; font-size: 1.35rem; font-weight: 800; letter-spacing: -0.01em; }
+.dev-h3 { margin: 1.4rem 0 0; font-size: 1rem; font-weight: 800; }
+
+.dev-section code,
+.dev-table code {
+  padding: 0.08rem 0.35rem;
+  border-radius: 6px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.86em;
+  overflow-wrap: anywhere;
+  background: var(--fc-surface-2, rgba(15, 23, 42, 0.06));
+}
+
+.dev-endpoint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.dev-endpoint code { min-width: 0; }
+.dev-method {
+  padding: 0.15rem 0.55rem;
+  border-radius: 8px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #0d6a4b;
+  background: rgba(16, 185, 129, 0.16);
+}
+.dev-method.is-get { color: #1e40af; background: rgba(59, 130, 246, 0.14); }
+.theme-dark .dev-method { color: #6ee7b7; background: rgba(16, 185, 129, 0.18); }
+.theme-dark .dev-method.is-get { color: #93c5fd; background: rgba(59, 130, 246, 0.18); }
+
+/* Code samples: a tinted light block in light mode, not a dark slab. */
+.dev-code {
+  margin: 0.75rem 0 0;
+  padding: 0.9rem 1rem;
+  border-radius: 12px;
+  border: 1px solid var(--fc-line, rgba(15, 23, 42, 0.1));
+  background: color-mix(in oklch, var(--fc-accent, #059669) 6%, var(--fc-surface, #fff));
+  color: var(--fc-ink, #0f172a);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.82rem;
+  line-height: 1.55;
+  overflow-x: auto;
+  white-space: pre;
+}
+.dev-code code { padding: 0; background: none; font-size: inherit; overflow-wrap: normal; }
+
+.dev-table-wrap { margin-top: 1rem; overflow-x: auto; }
+.dev-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+.dev-table th,
+.dev-table td {
+  padding: 0.6rem 0.5rem;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--fc-line, rgba(15, 23, 42, 0.1));
+}
+.dev-table th { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--fc-muted, #64748b); }
+.dev-table td:first-child { white-space: nowrap; }
+
+.dev-list {
+  margin: 0.75rem 0 0;
+  padding-left: 1.2rem;
+  display: grid;
+  gap: 0.4rem;
+  line-height: 1.55;
+  list-style: disc;
+}
+.dev-list > li::marker { color: var(--fc-accent, #059669); }
+
+.dev-recipe {
+  margin: 1rem 0 0;
+  padding-left: 1.3rem;
+  display: grid;
+  gap: 0.85rem;
+  line-height: 1.6;
+  list-style: decimal;
+}
+/* Grid items keep their content's width unless told otherwise: let code
+   samples scroll inside their box instead of widening the page. */
+.dev-recipe > li,
+.dev-section { min-width: 0; }
+.dev-recipe > li::marker { font-weight: 800; color: var(--fc-accent, #059669); }
+
+.dev-note {
+  padding: 0.7rem 0.9rem;
+  border-radius: 12px;
+  font-size: 0.9rem;
+  color: #92400e;
+  background: rgba(245, 158, 11, 0.12);
+}
+.theme-dark .dev-note { color: #fcd34d; background: rgba(245, 158, 11, 0.14); }
+
+.dev-section a:not(.btn) { color: var(--fc-accent, #059669); font-weight: 700; }

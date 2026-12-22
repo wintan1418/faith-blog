@@ -1,0 +1,95 @@
+<% content_for(:title) { "API tokens - Brethreign" } %>
+
+<div class="mystic-shell py-8">
+  <div class="mystic-container max-w-3xl">
+    <div class="mb-8">
+      <span class="mystic-kicker">Settings</span>
+      <h1 class="mystic-title mt-3 text-4xl sm:text-5xl">API</h1>
+      <p class="mystic-copy mt-2">Post to Brethreign from the tools you already use, like GoHighLevel, Zapier or Make, so one post goes out everywhere at once.</p>
+    </div>
+
+    <%= render "settings/tabs", active: :api %>
+
+    <% if @new_token %>
+      <%# Shown once: only a digest of the token is kept. %>
+      <section class="mystic-panel-strong sec-panel api-new" data-controller="copy-text" data-copy-text-text-value="<%= @new_token.plain_token %>" data-testid="new-api-token" aria-labelledby="api-new-title">
+        <div class="sec-panel-head">
+          <%= render_icon("check", classes: "sec-panel-icon") %>
+          <div>
+            <h2 id="api-new-title" class="sec-panel-title">"<%= @new_token.name %>" is ready</h2>
+            <p class="sec-panel-copy">Copy it now. For your safety we won't show it again.</p>
+          </div>
+        </div>
+        <code class="api-token-value"><%= @new_token.plain_token %></code>
+        <div class="sec-actions">
+          <button type="button" class="btn btn-primary" data-copy-text-target="button" data-action="copy-text#copy">Copy token</button>
+          <%= link_to "How to use it", developers_path, class: "btn btn-secondary" %>
+        </div>
+        <p class="sec-panel-foot">Keep it like a password. Anyone who has it can post as <%= @new_token.page ? @new_token.page.name : "you" %>.</p>
+      </section>
+    <% end %>
+
+    <section class="mystic-panel-strong sec-panel" aria-labelledby="api-make-title">
+      <div class="sec-panel-head">
+        <%= render_icon("plus", classes: "sec-panel-icon") %>
+        <div>
+          <h2 id="api-make-title" class="sec-panel-title">Make a token</h2>
+          <p class="sec-panel-copy">One for each tool, so you can switch one off without touching the others.</p>
+        </div>
+      </div>
+
+      <%= form_with model: @api_token, url: settings_api_tokens_path, method: :post, data: { turbo: false }, class: "sec-forms" do |f| %>
+        <% if @api_token.errors.any? %>
+          <p class="api-error" role="alert"><%= @api_token.errors.full_messages.to_sentence %></p>
+        <% end %>
+        <div class="sec-form">
+          <%= f.label :name, "What it's for", class: "sec-form-title" %>
+          <%= f.text_field :name, class: "input", placeholder: "GoHighLevel", maxlength: 60, required: true %>
+        </div>
+        <% pages = current_user.postable_pages %>
+        <% if pages.any? %>
+          <div class="sec-form">
+            <%= f.label :page_id, "Post as", class: "sec-form-title" %>
+            <%= f.select :page_id, options_for_select([ [ "Me (@#{current_user.username})", "" ] ] + pages.map { |p| [ "#{p.name} (@#{p.handle})", p.id ] }, @api_token.page_id), {}, class: "input" %>
+            <p class="sec-form-copy">A page you help run, or yourself. A request can still pick another of your pages.</p>
+          </div>
+        <% end %>
+        <div class="sec-actions">
+          <%= f.submit "Make token", class: "btn btn-primary" %>
+        </div>
+      <% end %>
+    </section>
+
+    <section class="mystic-panel-strong sec-panel" aria-labelledby="api-list-title">
+      <div class="sec-panel-head">
+        <%= render_icon("lock", classes: "sec-panel-icon") %>
+        <div>
+          <h2 id="api-list-title" class="sec-panel-title">Your tokens</h2>
+          <p class="sec-panel-copy">Revoke a token and it stops working straight away.</p>
+        </div>
+      </div>
+
+      <% if @tokens.any? %>
+        <ul class="sec-devices" data-testid="api-token-list">
+          <% @tokens.each do |token| %>
+            <li class="sec-device">
+              <div class="sec-device-main">
+                <p class="sec-device-name"><%= token.name %> <span class="api-hint">brk_...<%= token.token_hint %></span></p>
+                <p class="sec-device-meta">
+                  Posts as <%= token.page ? "@#{token.page.handle}" : "you" %> ·
+                  <%= token.last_used_at ? "used #{time_ago_in_words(token.last_used_at)} ago" : "not used yet" %> ·
+                  made <%= token.created_at.strftime("%-d %b %Y") %>
+                </p>
+              </div>
+              <%= button_to "Revoke", settings_api_token_path(token), method: :delete, class: "btn btn-secondary btn-sm",
+                            form: { data: { turbo_confirm: "Revoke \"#{token.name}\"? Anything using it will stop posting." } } %>
+            </li>
+          <% end %>
+        </ul>
+      <% else %>
+        <p class="sec-panel-body">No tokens yet.</p>
+      <% end %>
+      <p class="sec-panel-foot">New to this? <%= link_to "Read how it works", developers_path %>, with a step-by-step for GoHighLevel.</p>
+    </section>
+  </div>
+</div>
