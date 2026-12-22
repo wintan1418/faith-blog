@@ -1,15 +1,14 @@
 # frozen_string_literal: true
 
 # Live updates (Turbo broadcasts from jobs and model callbacks) are drawn
-# outside any request, so Rails falls back to http://example.org for full URLs.
-# Profile photos and other uploads use full URLs, so a chat row redrawn when a
-# message arrived showed a broken picture until the page was refreshed.
-# Draw them on the real site instead.
+# outside any request, so Rails fell back to http://example.org for full URLs:
+# a chat row redrawn when a message arrived showed a broken profile photo
+# until the page was refreshed. The renderer takes its host from the routes'
+# default_url_options, so give it the real site. (Requests still use their
+# own host; mailers have their own setting.)
 if Rails.env.production?
-  Rails.application.config.to_prepare do
-    ApplicationController.renderer = ApplicationController.renderer.new(
-      http_host: ENV.fetch("RAILS_HOST", "brethreign.com"),
-      https: true
-    )
-  end
+  Rails.application.routes.default_url_options = {
+    host: ENV.fetch("RAILS_HOST", "brethreign.com"),
+    protocol: "https"
+  }
 end
