@@ -1,8 +1,10 @@
 import { Controller } from "@hotwired/stimulus"
 
 // Makes the feed feel liquid (feed/index, on <main>):
-//  - Rise: each card springs up into place the first time it scrolls into
-//    view (a little overshoot, then it settles), like a bubble surfacing.
+//  - Rise: a card arriving from below springs up into place (a little
+//    overshoot, then it settles), like a bubble surfacing. Only cards that
+//    haven't been seen yet: cards already on screen (at load, or redrawn by
+//    a live update) are never hidden and re-shown, so nothing flashes.
 //  - Stretch: on phones, while you scroll, cards further from your finger
 //    trail slightly behind and spring back when you stop, so the list moves
 //    like one elastic sheet (the iMessage feel). A few pixels at most.
@@ -32,16 +34,20 @@ export default class extends Controller {
     this.lag = new Map() // card -> { y, v }
     this.touchY = null
     this.lastScroll = window.scrollY
-    this.firstPaint = true
+    this.reported = new WeakSet()
 
-    this.watch = new IntersectionObserver((entries) => this.onIntersect(entries), { rootMargin: "0px 0px -6% 0px" })
+    // Fires a little before a card reaches the bottom edge, so its rise
+    // starts while it is still off screen.
+    this.watch = new IntersectionObserver((entries) => this.onIntersect(entries), { rootMargin: "0px 0px 80px 0px" })
     this.track = new IntersectionObserver((entries) => {
       entries.forEach(e => e.isIntersecting ? this.visible.add(e.target) : this.forget(e.target))
     }, { rootMargin: "120px 0px" })
     this.observeAll()
-    this.mutations = new MutationObserver(() => this.observeAll())
+    // New cards (infinite scroll, live updates): look once per frame at most.
+    this.mutations = new MutationObserver(() => {
+      if (!this.mutationFrame) this.mutationFrame = requestAnimationFrame(() => { this.mutationFrame = null; this.observeAll() })
+    })
     this.mutations.observe(this.element, { childList: true, subtree: true })
-    requestAnimationFrame(() => { this.firstPaint = false })
 
     this.elastic = window.matchMedia("(pointer: coarse)").matches
     this.onScroll = () => this.scrolled()
@@ -63,7 +69,6 @@ export default class extends Controller {
     this.onTapUp = (e) => this.doubleTap(e)
     this.element.addEventListener("pointerup", this.onTapUp, { passive: true })
     this.onDepth = () => { if (!this.depthFrame) this.depthFrame = requestAnimationFrame(() => this.depth()) }
-    window.addEventListener("scroll", this.onDepth, { passive: true })
 
     this.canPull = this.elastic && !document.body.classList.contains("hotwire-native")
     if (this.canPull) {
@@ -81,6 +86,7 @@ export default class extends Controller {
     this.watch?.disconnect()
     this.track?.disconnect()
     this.mutations?.disconnect()
+    cancelAnimationFrame(this.mutationFrame)
     cancelAnimationFrame(this.frame)
     clearTimeout(this.pressTimer)
     window.removeEventListener("scroll", this.onScroll)
@@ -93,7 +99,6 @@ export default class extends Controller {
     this.element.removeEventListener("click", this.onClick, true)
     this.lag?.forEach((_, card) => card.style.removeProperty("translate"))
     this.element.removeEventListener("pointerup", this.onTapUp)
-    window.removeEventListener("scroll", this.onDepth)
     cancelAnimationFrame(this.depthFrame)
     if (this.canPull) {
       window.removeEventListener("touchstart", this.onPullStart)
@@ -116,26 +121,35 @@ export default class extends Controller {
 
   // ── Rise ────────────────────────────────────────────────────────────
   onIntersect(entries) {
-    let stagger = 0
-    entries.filter(e => e.isIntersecting).forEach((entry) => {
+    entries.forEach((entry) => {
       const card = entry.target
+      // The first report on a card says where it was when we started
+      // watching it. On screen already (at load, or redrawn by a live
+      // update) means it has been painted: never hide it to replay a rise.
+      const first = !this.reported.has(card)
+      this.reported.add(card)
+      if (!entry.isIntersecting) return
       this.watch.unobserve(card)
-      if (this.seen.has(card)) return
+      if (first || this.seen.has(card)) return
       this.seen.add(card)
-      // Cards already on screen at load rise in a quick cascade; later ones
-      // rise as they arrive from below. Cards arriving from above (scrolling
-      // up past ones we never saw) just appear.
-      if (!this.firstPaint && entry.boundingClientRect.top < 0) return
-      const delay = this.firstPaint ? Math.min(stagger++ * 45, 240) : 0
-      card.animate([
-        { transform: "translateY(26px) scale(0.965)", opacity: 0.001 },
-        { transform: "none", opacity: 1 }
-      ], { duration: 720, delay, easing: SPRING, fill: "backwards" })
+
+      const height = entry.rootBounds?.height || window.innerHeight
+      const top = entry.boundingClientRect.top
+      // Already well on screen (a live update redrew it, or a fast fling
+      // carried it in before this ran): leave it be.
+      if (top < height * 0.7) return
+      // Still below the edge: it can fade in too. Partly in view already:
+      // move only, never hide something that's been seen.
+      const frames = top >= height
+        ? [{ transform: "translateY(26px) scale(0.965)", opacity: 0 }, { transform: "none", opacity: 1 }]
+        : [{ transform: "translateY(18px) scale(0.98)" }, { transform: "none" }]
+      card.animate(frames, { duration: 720, easing: SPRING })
     })
   }
 
   // ── Stretch ─────────────────────────────────────────────────────────
   scrolled() {
+    this.onDepth()
     const y = window.scrollY
     const delta = y - this.lastScroll
     this.lastScroll = y
