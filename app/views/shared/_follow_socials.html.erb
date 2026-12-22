@@ -3,6 +3,8 @@
     shows (photo_nudge_controller does the opening and remembering). %>
 <% facebook = BrandSocials.find(:facebook) %>
 <% instagram = BrandSocials.find(:instagram) %>
+<% x = BrandSocials.find(:x) %>
+<% linkedin = BrandSocials.find(:linkedin) %>
 <dialog class="pn-popup" aria-labelledby="fs-title" data-turbo-temporary data-testid="follow-socials"
         data-controller="photo-nudge" data-photo-nudge-key-value="<%= CelebrationsHelper::FOLLOW_SOCIALS_KEY unless params[:preview] == "follow" %>">
   <div class="pn-card">
@@ -14,7 +16,7 @@
       <span class="pn-emoji pn-e3">🙌</span>
     </div>
     <h2 class="pn-title" id="fs-title">We're on Facebook and Instagram now! 🙌</h2>
-    <p class="pn-text">Hi <%= current_user.display_name.to_s.split.first.presence || "there" %>, Brethreign has new pages. Follow us there for updates, stories from the community and what's coming next.</p>
+    <p class="pn-text">Hi <%= current_user.display_name.to_s.split.first.presence || "there" %>, Brethreign has new pages on Facebook and Instagram, and we're on X and LinkedIn too. Follow us for updates, stories from the community and what's coming next.</p>
     <div class="pn-actions">
       <%= link_to facebook.url, **social_link_options(facebook, classes: "pn-btn is-main fs-btn"), data: { testid: "follow-facebook" } do %>
         <%= social_icon(:facebook, classes: "h-5 w-5") %> Follow on Facebook
@@ -22,6 +24,14 @@
       <%= link_to instagram.url, **social_link_options(instagram, classes: "pn-btn is-main fs-btn"), data: { testid: "follow-instagram" } do %>
         <%= social_icon(:instagram, classes: "h-5 w-5") %> Follow <%= instagram.handle %>
       <% end %>
+      <div class="fs-more">
+        <%= link_to x.url, **social_link_options(x, classes: "pn-btn fs-btn fs-alt"), data: { testid: "follow-x" } do %>
+          <%= social_icon(:x, classes: "h-4 w-4") %> <%= x.handle %>
+        <% end %>
+        <%= link_to linkedin.url, **social_link_options(linkedin, classes: "pn-btn fs-btn fs-alt"), data: { testid: "follow-linkedin" } do %>
+          <%= social_icon(:linkedin, classes: "h-4 w-4") %> LinkedIn
+        <% end %>
+      </div>
       <button type="button" class="pn-btn is-ghost" data-action="photo-nudge#close">Maybe later</button>
     </div>
   </div>

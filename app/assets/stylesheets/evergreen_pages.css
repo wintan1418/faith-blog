@@ -665,6 +665,19 @@ html body a.sa-save { font-weight: 800; color: var(--fc-accent); text-decoration
 }
 html body .pn-btn.fs-btn { gap: 8px; }
 
+.fs-more {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+html body .pn-btn.fs-alt {
+  background: transparent;
+  color: var(--fc-ink);
+  border: 1.5px solid var(--fc-line-strong);
+  font-size: 14px;
+}
+
 html body .sa-make { display: inline-flex; align-items: center; gap: 8px; min-height: 50px; padding: 0 22px; border-radius: 14px; border: 0; background: #0d6a4b; color: #fffdf7; font-weight: 800; font-size: 16px; cursor: pointer; }
 .sa-make-note { margin: 6px 0 0; font-size: 13px; color: var(--fc-muted); }
 

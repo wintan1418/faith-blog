@@ -19,6 +19,8 @@ class FollowSocialsPopupTest < ActionDispatch::IntegrationTest
     assert_select "[data-testid=follow-socials]" do
       assert_select "a[data-testid=follow-facebook][href=?][target=_blank]", "https://www.facebook.com/profile.php?id=61597028829680"
       assert_select "a[data-testid=follow-instagram][href=?]", "https://www.instagram.com/brethreign_hq/", text: /@brethreign_hq/
+      assert_select "a[data-testid=follow-x][href=?]", "https://x.com/_Brethreign_"
+      assert_select "a[data-testid=follow-linkedin][href=?]", "https://www.linkedin.com/company/brethreign/"
     end
 
     user.dismiss_card!(CelebrationsHelper::FOLLOW_SOCIALS_KEY)
