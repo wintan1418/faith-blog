@@ -483,3 +483,6 @@ application.register("whats-new", WhatsNewController)
 
 import WordHuntController from "./word_hunt_controller"
 application.register("word-hunt", WordHuntController)
+
+import GlassBarController from "./glass_bar_controller"
+application.register("glass-bar", GlassBarController)
