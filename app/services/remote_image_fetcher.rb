@@ -12,7 +12,8 @@ require "resolv"
 # - at most 3 redirects, each checked the same way;
 # - 10 MB at most, read in pieces and cut off past the limit;
 # - only JPEG, PNG, WebP and GIF, by both the server's word and the bytes;
-# - short timeouts.
+# - short timeouts, and 20 seconds for the whole download, so a server that
+#   drips bytes can't hold the request open.
 class RemoteImageFetcher
   class Error < StandardError; end
 
@@ -20,6 +21,7 @@ class RemoteImageFetcher
   MAX_REDIRECTS = 3
   OPEN_TIMEOUT = 5
   READ_TIMEOUT = 10
+  TOTAL_TIMEOUT = 20 # seconds for the whole download, redirects included
   TYPES = {
     "image/jpeg" => "jpg", "image/png" => "png", "image/webp" => "webp", "image/gif" => "gif"
   }.freeze
@@ -37,6 +39,7 @@ class RemoteImageFetcher
   def self.fetch(url) = new.fetch(url)
 
   def fetch(url)
+    @deadline = Process.clock_gettime(Process::CLOCK_MONOTONIC) + TOTAL_TIMEOUT
     uri = parse(url)
     (MAX_REDIRECTS + 1).times do
       response, body = get(uri)
@@ -81,7 +84,13 @@ class RemoteImageFetcher
     BLOCKED_RANGES.any? { |range| range.family == ip.family && range.include?(ip) }
   end
 
+  def past_deadline?
+    @deadline && Process.clock_gettime(Process::CLOCK_MONOTONIC) > @deadline
+  end
+
   def get(uri)
+    raise Error, "took too long to download" if past_deadline?
+
     http = Net::HTTP.new(uri.host, uri.port)
     http.ipaddr = safe_address(uri.host)
     http.use_ssl = true
@@ -105,6 +114,7 @@ class RemoteImageFetcher
         end
 
         res.read_body do |chunk|
+          raise Error, "took too long to download" if past_deadline?
           body << chunk
           raise Error, "is larger than #{MAX_BYTES / 1.megabyte} MB" if body.bytesize > MAX_BYTES
         end

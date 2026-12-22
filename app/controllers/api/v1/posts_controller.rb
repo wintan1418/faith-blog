@@ -13,6 +13,11 @@
 #              comma-separated). Downloaded safely by RemoteImageFetcher.
 #   link       optional; added on its own line at the end.
 #   page       optional page handle to post as (overrides the token's page).
+#
+# Sent twice? Tools like GoHighLevel and Zapier resend a webhook when the
+# answer is slow. The same post from the same token within 10 minutes (or
+# the same Idempotency-Key header within a day) gets the first post back
+# (200, "duplicate": true) instead of a second copy.
 class Api::V1::PostsController < Api::V1::BaseController
   before_action -> { require_scope!("posts:write") }
 
@@ -33,6 +38,11 @@ class Api::V1::PostsController < Api::V1::BaseController
       return render_error(:unprocessable_entity, "image_urls can have at most #{Post::MAX_IMAGES} links")
     end
 
+    replay_key = replay_key_for(text, link, urls, page)
+    if (existing = replayed_post(user, replay_key))
+      return render json: post_json(existing, page, user).merge(duplicate: true), status: :ok
+    end
+
     post = user.posts.build(title: params[:title].to_s.strip.presence, content: html_for(text, link),
                             kind: :breath, status: :published, page: page, anonymous: false,
                             moderation_status: :approved)
@@ -42,14 +52,33 @@ class Api::V1::PostsController < Api::V1::BaseController
 
     if post.save
       SeriesAutoGroup.call(post) if post.series_id.nil?
-      render json: { id: post.id, url: post_url(post), status: post.status, posts_as: page&.handle || user.username },
-             status: :created
+      Rails.cache.write(replay_key, post.id, expires_in: replay_window)
+      render json: post_json(post, page, user), status: :created
     else
       render_error(:unprocessable_entity, post.errors.full_messages.to_sentence, details: post.errors.full_messages)
     end
   end
 
   private
+
+  def post_json(post, page, user)
+    { id: post.id, url: post_url(post), status: post.status, posts_as: page&.handle || user.username }
+  end
+
+  def idempotency_key = request.headers["Idempotency-Key"].to_s.strip.first(200).presence
+
+  def replay_window = idempotency_key ? 24.hours : 10.minutes
+
+  # What makes two requests "the same post" for this token.
+  def replay_key_for(text, link, urls, page)
+    basis = idempotency_key ? [ "key", idempotency_key ] : [ "same", params[:title].to_s.strip, text, link, urls, page&.id ]
+    "api-post:#{api_token.id}:#{OpenSSL::Digest::SHA256.hexdigest(basis.to_json)}"
+  end
+
+  def replayed_post(user, key)
+    id = Rails.cache.read(key)
+    id && user.posts.find_by(id: id)
+  end
 
   # The page this breath speaks as: `page` in the request, else the token's.
   # Either way it must be a page the member helps run.
