@@ -528,9 +528,10 @@ export default class extends Controller {
       this.breatheTarget.classList.toggle("is-sending", posting.state === "sending")
       this.breatheTarget.classList.toggle("is-done", posting.state === "done")
     }
+    const slot = [...slots.values()].sort((a, b) => b.priority - a.priority)[0]
+    tellNative(slot)
     if (!this.hasAccTarget) return
     const acc = this.accTarget
-    const slot = [...slots.values()].sort((a, b) => b.priority - a.priority)[0]
     const shownKey = slot ? `${slot.kind}|${slot.title}|${slot.sub || ""}` : null
     if (shownKey === this.shownKey) return
     this.shownKey = shownKey
@@ -605,6 +606,42 @@ export default class extends Controller {
       parts.push(progress)
     }
     return parts
+  }
+}
+
+// Inside the apps this bar is hidden and the native bar shows the same row:
+// the row's contents go to the app, and the app taps or hides it by clicking
+// this page's own row (.lg-acc-main / .lg-acc-close), so both behave alike.
+// While a dialog is open (the composer, a photo, the Bible), the row steps aside
+// so it never covers the dialog's own buttons; a breath posting still shows.
+const nativeBar = () => window.webkit?.messageHandlers?.brethreignBar || window.BrethreignBar
+let toldNative = null
+let lastSlot = null
+let watchingDialogs = false
+
+function tellNative(slot) {
+  const bridge = nativeBar()
+  if (!bridge) return
+  lastSlot = slot
+  document.documentElement.classList.add("has-native-row")
+  if (!watchingDialogs) {
+    watchingDialogs = true
+    new MutationObserver(() => tellNative(lastSlot))
+      .observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ["open"] })
+  }
+  const overlay = Boolean(document.querySelector("dialog[open]"))
+  const message = slot
+    ? { kind: slot.kind, title: slot.title || "", sub: slot.sub || "", tappable: Boolean(slot.href || slot.onTap),
+        dismissable: Boolean(slot.dismissKey), posting: posting.state || "", overlay }
+    : { kind: "", title: "", sub: "", tappable: false, dismissable: false, posting: posting.state || "", overlay }
+  const json = JSON.stringify(message)
+  if (json === toldNative) return
+  toldNative = json
+  try {
+    if (window.webkit?.messageHandlers?.brethreignBar) window.webkit.messageHandlers.brethreignBar.postMessage(message)
+    else window.BrethreignBar.post(json)
+  } catch (_) {
+    // An app without the row: nothing to tell.
   }
 }
 

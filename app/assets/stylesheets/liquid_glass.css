@@ -493,9 +493,11 @@ html.theme-dark .lg-dock {
   }
 
   /* The feed's "new breaths" news shows in the row above the bar on phones,
-     so the pill at the top stays hidden there (not in the apps, which keep
-     their own bar and the pill). */
-  body:not(.hotwire-native) .fc-new-posts-pill { display: none !important; }
+     so the pill at the top stays hidden there. Apps whose native bar shows
+     the row (has-native-row, set by glass_bar_controller.js) hide it too;
+     older apps keep the pill. */
+  body:not(.hotwire-native) .fc-new-posts-pill,
+  html.has-native-row .fc-new-posts-pill { display: none !important; }
 }
 
 @keyframes lg-spin {
