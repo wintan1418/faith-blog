@@ -283,9 +283,14 @@
 
 <%# ── Phone bottom navigation (the apps hide it: they have a native tab bar) ──
     A floating glass capsule (liquid_glass.css, glass_bar_controller): a lens
-    slides to the open tab, the bar collapses while you scroll down, and the same
-    five tabs as the apps: Feed, Rooms, Breathe, Inbox, Profile. %>
-<nav class="fc-bottom-nav eg-bottom lg-dock" aria-label="Mobile navigation" data-controller="glass-bar">
+    slides to the open tab, and the same five tabs as the apps: Feed, Rooms,
+    Breathe, Inbox, Profile. Scrolling down splits it into the open tab (a
+    circle on the left) and Breathe (on the right). Above it, a row grows out
+    of the bar for what's happening now (new breaths, a live moment, an
+    unfinished breath, a breath posting). %>
+<% live_now = user_signed_in? ? glass_bar_live_event : nil %>
+<nav class="fc-bottom-nav eg-bottom lg-dock" aria-label="Mobile navigation" data-controller="glass-bar"
+     <%= tag.attributes(data: { glass_bar_live_value: live_now&.to_json }) %>>
   <%# The glass's edge refraction: a displacement map drawn to the bar's size
       by glass_bar_controller.js (Chromium only; others keep the frosted glass). %>
   <svg class="lg-defs" aria-hidden="true" focusable="false">
@@ -294,9 +299,16 @@
       <feDisplacementMap in="SourceGraphic" in2="map" scale="30" xChannelSelector="R" yChannelSelector="G"/>
     </filter>
   </svg>
+  <% if user_signed_in? %>
+    <div class="lg-acc is-gone" data-glass-bar-target="acc" role="status" aria-live="polite"></div>
+  <% end %>
+  <button type="button" class="lg-home" data-glass-bar-target="home" data-action="glass-bar#expand"
+          aria-label="Show all tabs" aria-hidden="true" tabindex="-1"></button>
   <div class="lg-bar" data-glass-bar-target="bar"
        data-action="pointerdown->glass-bar#press pointermove->glass-bar#move pointerup->glass-bar#release pointercancel->glass-bar#release pointerleave->glass-bar#leave">
-    <span class="lg-lens" data-glass-bar-target="lens" aria-hidden="true"></span>
+    <%# The lens holds a magnified copy of the icons (drawn by the controller)
+        for when it lifts above the bar. %>
+    <span class="lg-lens" data-glass-bar-target="lens" aria-hidden="true"><span class="lg-mag" data-glass-bar-target="mag"></span></span>
   <% if user_signed_in? %>
     <% n_inbox_bar = current_user.unread_conversations_count.to_i %>
     <% on_feed = request.path.start_with?("/feed") %>
@@ -309,12 +321,8 @@
       <%= render("shared/glass_tab_icon", name: "rooms") %>
       <span>Rooms</span>
     <% end %>
-    <button type="button" class="fc-bottom-nav-item fc-bottom-nav-compose" data-action="click->composer-modal#open">
-      <span class="eg-bottom-bubble">
-        <%= render_icon("breathe", classes: "eg-bottom-bubble-ico") %>
-      </span>
-      <span>Breathe</span>
-    </button>
+    <%# Breathe sits outside the glass (below) so it can move on its own. %>
+    <span class="lg-gap" aria-hidden="true"></span>
     <%# Same class as the top bar's Messages button, so live_badges keeps its count fresh. %>
     <% on_inbox = request.path.start_with?("/inbox", "/conversations") %>
     <%= link_to conversations_path, class: "fc-bottom-nav-item fc-nav-inbox #{'is-active' if on_inbox}", data: { glass_bar_target: "tab", testid: "bottom-inbox" },
@@ -351,4 +359,18 @@
     <% end %>
   <% end %>
   </div>
+  <% if user_signed_in? %>
+    <%# Over the gap in the bar; on its own at the right when the bar collapses.
+        While a breath posts it shows a spinner, then a tick. %>
+    <button type="button" class="fc-bottom-nav-item fc-bottom-nav-compose lg-breathe" data-glass-bar-target="breathe"
+            data-action="click->composer-modal#open">
+      <span class="eg-bottom-bubble">
+        <%= render_icon("breathe", classes: "eg-bottom-bubble-ico") %>
+        <span class="lg-spin" aria-hidden="true"></span>
+        <svg class="lg-tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+      </span>
+      <span>Breathe</span>
+    </button>
+  <% end %>
 </nav>

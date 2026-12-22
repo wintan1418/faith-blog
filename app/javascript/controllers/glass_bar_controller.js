@@ -8,18 +8,52 @@ import { Controller } from "@hotwired/stimulus"
 // Its height gives a little as it stretches (and swells as it squeezes back),
 // so it always stays a rounded drop and never a squashed oval.
 //
+// Held, dragged or travelling, the drop lifts: it grows taller than the bar
+// and magnifies the icons under it (a 1.4x copy of the icon row inside the
+// lens), with a thin rainbow rim, then settles back to a flat pill.
+//
 // The drop's position and speed live outside the controller, so when Turbo
 // swaps in the next page mid-move it carries on from exactly where it was.
 // Drag along the bar and the drop follows the finger; let go and it opens the
-// nearest tab. Scrolling down slims the bar to icons; scrolling up restores it.
+// nearest tab. Scrolling down splits the bar into the open tab (a circle on
+// the left) and Breathe (on the right); scrolling up brings it all back.
+//
+// Above the bar, a row grows out of it for what's happening now. Anything can
+// fill it with a "glass-bar:accessory" event on document:
+//   detail: { kind, priority, title, sub, lead (node), href, onTap, dismissKey }
+//   detail: { kind, clear: true }
+// The highest priority shows. Built in: a breath posting (posting), the
+// feed's new breaths (new_posts_pill_controller), a Live Moment happening now
+// (data-glass-bar-live-value), and an unfinished breath (draft_keeper's copy).
 
 const LEAD = { stiffness: 620, damping: 24 }   // the edge in front: quick, a touch springy
 const TRAIL = { stiffness: 300, damping: 22 }  // the edge behind: slower, so the drop stretches
 const HOLD = { stiffness: 900, damping: 40 }   // following a finger
+const LIFT = { stiffness: 420, damping: 26 }   // lifting above the bar and settling back
 const DROP_MAX = 54                            // resting drop: a round bead around the icon
+const LIFT_HEIGHT = 70                         // lifted: taller than the 58px bar
+const LIFT_WIDEN = 9                           // and a little wider each side
+const MAGNIFY = 1.4
+
+const DRAFT_KEY = "brethreign:draft:new-breath"
+const DRAFT_MAX_AGE = 2 * 24 * 60 * 60 * 1000
+const PRIORITY = { posting: 40, "new-posts": 30, live: 20, draft: 10 }
 
 // Shared across page loads: where the drop is and how fast it's going.
-const drop = { left: null, right: null, vLeft: 0, vRight: 0 }
+const drop = { left: null, right: null, vLeft: 0, vRight: 0, lift: 0, vLift: 0 }
+
+// Shared across page loads: what the row above the bar could show.
+const slots = new Map()
+const posting = { state: null, at: 0 }
+const bars = new Set()
+
+document.addEventListener("glass-bar:accessory", event => {
+  const detail = event.detail || {}
+  if (!detail.kind) return
+  if (detail.clear) slots.delete(detail.kind)
+  else slots.set(detail.kind, { priority: PRIORITY[detail.kind] ?? 0, ...detail })
+  bars.forEach(bar => bar.renderAccessory())
+})
 
 // The incoming page's drop is drawn where this one is before the page shows,
 // so the swap never flashes an empty bar.
@@ -31,13 +65,49 @@ document.addEventListener("turbo:before-render", event => {
   lens.classList.add("is-placed")
 })
 
+// A new breath leaving the composer: the Breathe button and the row show it.
+const isNewBreath = form => form?.matches?.(".fc-composer-form") && !form.querySelector("input[name='_method']")
+document.addEventListener("turbo:submit-start", event => {
+  const form = event.target
+  const submitter = event.detail?.formSubmission?.submitter
+  if (!isNewBreath(form) || submitter?.value === "draft") return
+  setPosting("sending")
+})
+document.addEventListener("turbo:submit-end", event => {
+  if (!isNewBreath(event.target) || posting.state !== "sending") return
+  if (event.detail?.success) {
+    setPosting("done")
+    setTimeout(() => { if (posting.state === "done") setPosting(null) }, 2200)
+  } else {
+    setPosting(null)
+  }
+})
+function setPosting(state) {
+  posting.state = state
+  posting.at = Date.now()
+  if (state === "done") slots.delete("draft")
+  if (state) {
+    slots.set("posting", { kind: "posting", priority: PRIORITY.posting,
+      title: state === "sending" ? "Posting your breath…" : "Breath posted" })
+  } else {
+    slots.delete("posting")
+  }
+  bars.forEach(bar => bar.renderAccessory())
+}
+
+const forgotten = key => { try { return localStorage.getItem(`lg-acc-hide:${key}`) === "1" } catch (_) { return false } }
+const forget = key => { try { localStorage.setItem(`lg-acc-hide:${key}`, "1") } catch (_) { /* nothing to keep */ } }
+
 export default class extends Controller {
-  static targets = ["bar", "lens", "tab", "map"]
+  static targets = ["bar", "lens", "tab", "map", "mag", "home", "breathe", "acc"]
+  static values = { live: Object }
 
   connect() {
     this.calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches
     this.dragging = false
     this.moved = false
+    this.held = false
+    this.travelling = false
     this.suppressClick = false
     this.lastY = window.scrollY
     this.frame = null
@@ -48,17 +118,22 @@ export default class extends Controller {
     window.addEventListener("scroll", this.onScroll, { passive: true })
     this.barTarget.addEventListener("click", this.onClickCapture, true)
 
-    // The bar changes size when it collapses: keep the drop on its tab and
-    // redraw the refraction map to the new size.
     this.refract = this.canRefract()
     document.documentElement.classList.toggle("lg-refract", this.refract)
     this.resize = new ResizeObserver(() => {
       if (!this.dragging) this.aim(this.activeTab(), { instant: !this.running })
+      this.buildMagnifier()
       this.drawMap()
     })
     this.resize.observe(this.barTarget)
 
+    this.fillHome()
     this.arrive()
+
+    bars.add(this)
+    this.watchLive()
+    this.watchDraft()
+    this.renderAccessory()
   }
 
   disconnect() {
@@ -66,6 +141,8 @@ export default class extends Controller {
     window.removeEventListener("scroll", this.onScroll)
     this.barTarget.removeEventListener("click", this.onClickCapture, true)
     this.resize?.disconnect()
+    bars.delete(this)
+    document.removeEventListener("visibilitychange", this.onVisible)
   }
 
   // ── The drop ──────────────────────────────────────────────────────────
@@ -81,6 +158,9 @@ export default class extends Controller {
     }
     this.lensTarget.classList.add("is-placed")
     const fresh = drop.left === null || this.calm
+    if (fresh) Object.assign(drop, { lift: 0, vLift: 0 })
+    // Arriving mid-move from the last page: keep lifted until it lands.
+    if (!fresh && drop.lift > 0.05) this.travelling = true
     this.aim(tab, { instant: fresh })
   }
 
@@ -102,6 +182,10 @@ export default class extends Controller {
       return
     }
     this.start()
+  }
+
+  lifted() {
+    return !this.calm && (this.held || (this.dragging && this.moved) || this.travelling)
   }
 
   start() {
@@ -129,12 +213,20 @@ export default class extends Controller {
       drop.left = middle - this.restWidth * 0.3
       drop.right = middle + this.restWidth * 0.3
     }
+
+    const landed = Math.abs(drop.vLeft) + Math.abs(drop.vRight) < 6 &&
+      Math.abs(drop.left - left) + Math.abs(drop.right - right) < 0.6
+    // Travelling to a tab: it settles back into the bar once it has landed.
+    if (landed && this.travelling && !this.dragging) this.travelling = false
+
+    const liftTo = this.lifted() ? 1 : 0
+    drop.vLift += (LIFT.stiffness * (liftTo - drop.lift) - LIFT.damping * drop.vLift) * dt
+    drop.lift += drop.vLift * dt
     this.draw()
 
-    const settled = Math.abs(drop.vLeft) + Math.abs(drop.vRight) < 6 &&
-      Math.abs(drop.left - left) + Math.abs(drop.right - right) < 0.6
-    if (settled && !this.dragging) {
-      Object.assign(drop, { left, right, vLeft: 0, vRight: 0 })
+    const liftDone = Math.abs(drop.lift - liftTo) < 0.01 && Math.abs(drop.vLift) < 0.05
+    if (landed && liftDone && !this.dragging && !this.held) {
+      Object.assign(drop, { left, right, vLeft: 0, vRight: 0, lift: liftTo, vLift: 0 })
       this.draw()
       this.running = false
       this.pop(this.landingTab)
@@ -144,20 +236,60 @@ export default class extends Controller {
   }
 
   // Width from the edges; height trades off against width like a real drop.
+  // Lifted, it rises past the bar and shows the magnified icons.
   draw() {
     const lens = this.lensTarget
     const barHeight = this.barTarget.clientHeight
     const fullHeight = barHeight - 10
+    const lift = Math.max(0, Math.min(1.2, drop.lift || 0))
+    const widen = LIFT_WIDEN * lift
     // Drawn inside the capsule even when the drop overshoots its edge.
-    const left = Math.max(4, drop.left)
-    const width = Math.min(this.barTarget.clientWidth - 4, drop.right) - left
+    const left = Math.max(4, drop.left) - widen
+    const width = Math.min(this.barTarget.clientWidth - 4, drop.right) + widen - left
     const rest = this.restWidth || width
-    const give = Math.min(1.12, Math.max(0.78, Math.pow(rest / width, 0.45)))
-    const height = fullHeight * give
+    const give = Math.min(1.12, Math.max(0.78, Math.pow(rest / Math.max(1, width - 2 * widen), 0.45)))
+    const speed = Math.abs(drop.vLeft) + Math.abs(drop.vRight)
+    const liftedHeight = LIFT_HEIGHT - Math.min(10, speed / 180)
+    const height = fullHeight * give + (liftedHeight - fullHeight * give) * lift
+    const top = (barHeight - height) / 2
     lens.style.width = `${width}px`
     lens.style.height = `${height}px`
-    lens.style.transform = `translate3d(${left}px, ${(barHeight - height) / 2}px, 0)`
+    lens.style.transform = `translate3d(${left}px, ${top}px, 0)`
+    lens.style.setProperty("--lg-lift", lift.toFixed(3))
+    lens.classList.toggle("is-up", lift > 0.02)
+
+    // The magnified copy: scaled about the lens's centre, so the icon under
+    // the middle of the lens lines up with the real one.
+    if (lift > 0.02 && this.hasMagTarget) {
+      const cx = left + width / 2
+      const cy = barHeight / 2
+      this.magTarget.style.transform =
+        `translate3d(${-left + cx - MAGNIFY * cx}px, ${-top + cy - MAGNIFY * cy}px, 0) scale(${MAGNIFY})`
+    }
     lastStyle = lens.style.cssText
+  }
+
+  // The copy of the icon row the lens magnifies: each icon at its tab's place.
+  buildMagnifier() {
+    if (!this.hasMagTarget) return
+    const bar = this.barTarget
+    this.magTarget.style.width = `${bar.clientWidth}px`
+    this.magTarget.style.height = `${bar.clientHeight}px`
+    this.magTarget.replaceChildren(...this.tabTargets.map(tab => {
+      const icon = tab.querySelector("svg")
+      const holder = document.createElement("span")
+      holder.className = `lg-mag-tab${tab.classList.contains("is-active") ? " is-active" : ""}`
+      holder.style.left = `${tab.offsetLeft}px`
+      holder.style.top = `${tab.offsetTop}px`
+      holder.style.width = `${tab.offsetWidth}px`
+      holder.style.height = `${tab.offsetHeight}px`
+      if (icon) {
+        const copy = icon.cloneNode(true)
+        copy.removeAttribute("id")
+        holder.append(copy)
+      }
+      return holder
+    }))
   }
 
   // The icon plays its own small moment as the drop lands under it
@@ -227,19 +359,16 @@ export default class extends Controller {
   press(event) {
     this.barTarget.classList.add("is-pressed", "is-lit")
     this.light(event)
-    if (event.target.closest(".fc-bottom-nav-compose")) return
     this.dragging = true
     this.moved = false
     this.startX = event.clientX
     if (!this.calm && this.activeTab()?.contains(event.target)) this.swell(true)
   }
 
-  // Pressed, the drop swells and turns to clear glass, like iOS's controls.
+  // Pressed, the drop lifts and turns to clear glass, like iOS's controls.
   swell(on) {
-    this.lensTarget.classList.toggle("is-held", on)
+    this.held = on
     if (!this.target) return
-    const grow = on ? 4 : -4
-    this.target = { left: this.target.left - grow, right: this.target.right + grow }
     this.start()
   }
 
@@ -247,10 +376,7 @@ export default class extends Controller {
     this.light(event)
     if (!this.dragging) return
     if (!this.moved && Math.abs(event.clientX - this.startX) < 8) return
-    if (!this.moved) {
-      this.moved = true
-      this.lensTarget.classList.add("is-held")
-    }
+    this.moved = true
     this.follow(event)
   }
 
@@ -260,17 +386,19 @@ export default class extends Controller {
     if (!this.dragging) return
     this.dragging = false
     if (!this.moved) {
-      if (this.lensTarget.classList.contains("is-held")) this.aim(this.activeTab())
-      this.lensTarget.classList.remove("is-held")
+      if (this.held) {
+        this.held = false
+        this.aim(this.activeTab())
+      }
       return
     }
 
-    this.lensTarget.classList.remove("is-held")
-    this.tabTargets.forEach(tab => tab.style.removeProperty("--lg-mag"))
-
-    // A drag opens the tab it ends on, not the one it started on.
+    this.held = false
+    // A drag opens the tab it ends on, not the one it started on. It stays
+    // lifted while it slides there.
     const tab = this.nearest(event.clientX)
     this.popped = null
+    this.travelling = !tab?.classList.contains("is-active")
     this.aim(tab)
     this.suppressClick = true
     setTimeout(() => {
@@ -290,22 +418,17 @@ export default class extends Controller {
       event.stopPropagation()
       return
     }
+    // A plain tap: the drop lifts and sets off right away; the next page
+    // picks it up mid-move and sets it down.
     const tab = this.tabTargets.find(t => t.contains(event.target))
-    // Collapsed: tapping the open tab opens the bar back up.
-    if (tab && this.element.classList.contains("is-compact") && tab.classList.contains("is-active")) {
-      event.preventDefault()
-      event.stopPropagation()
-      this.element.classList.remove("is-compact")
-      return
-    }
-    // A plain tap: the drop sets off right away; the next page picks it up mid-move.
-    if (tab && !this.calm) {
+    if (tab && !this.calm && !tab.classList.contains("is-active")) {
       this.popped = null
+      this.travelling = true
       this.aim(tab)
     }
   }
 
-  // While held, the drop swells a little and follows the finger.
+  // While held, the drop follows the finger.
   follow(event) {
     const bar = this.barTarget.getBoundingClientRect()
     const width = (this.restWidth || 60) * 1.18
@@ -317,11 +440,6 @@ export default class extends Controller {
     } else {
       this.start()
     }
-
-    this.tabTargets.forEach(tab => {
-      const distance = Math.abs(tab.offsetLeft + tab.offsetWidth / 2 - middle)
-      tab.style.setProperty("--lg-mag", (1 + 0.25 * Math.max(0, 1 - distance / 70)).toFixed(3))
-    })
   }
 
   nearest(clientX) {
@@ -341,12 +459,158 @@ export default class extends Controller {
     this.barTarget.style.setProperty("--lg-y", `${event.clientY - bar.top}px`)
   }
 
-  // ── Scroll ────────────────────────────────────────────────────────────
+  // ── Collapse ──────────────────────────────────────────────────────────
+  // The circle on the left shows the open tab (or Feed on other pages).
+  fillHome() {
+    if (!this.hasHomeTarget) return
+    const tab = this.activeTab() || this.tabTargets[0]
+    const icon = tab?.querySelector("svg")
+    if (!icon) return
+    const copy = icon.cloneNode(true)
+    copy.classList.add("lg-home-ico")
+    this.homeTarget.classList.toggle("is-active", !!this.activeTab())
+    this.homeTarget.replaceChildren(copy)
+  }
+
   onScroll() {
     const y = window.scrollY
     const delta = y - this.lastY
     if (Math.abs(delta) < 6) return
-    this.element.classList.toggle("is-compact", delta > 0 && y > 120)
+    this.setCompact(delta > 0 && y > 120)
     this.lastY = y
   }
+
+  setCompact(on) {
+    if (this.element.classList.contains("is-compact") === on) return
+    this.element.classList.toggle("is-compact", on)
+    if (this.hasHomeTarget) {
+      this.homeTarget.setAttribute("aria-hidden", on ? "false" : "true")
+      this.homeTarget.tabIndex = on ? 0 : -1
+    }
+  }
+
+  expand() {
+    this.setCompact(false)
+  }
+
+  // ── The row above the bar ─────────────────────────────────────────────
+  watchLive() {
+    const live = this.liveValue
+    if (!live?.title || !live?.url) return
+    const key = `live:${live.slug}`
+    if (forgotten(key)) return
+    slots.set("live", { kind: "live", priority: PRIORITY.live, title: live.title, sub: "Live now",
+      href: live.url, dismissKey: key, lead: "pulse" })
+  }
+
+  watchDraft() {
+    const check = () => {
+      let saved = null
+      try { saved = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null") } catch (_) { saved = null }
+      const text = saved ? textOf(saved.html) || saved.title || "" : ""
+      const fresh = saved && Date.now() - (saved.at || 0) < DRAFT_MAX_AGE
+      const key = `draft:${saved?.at}`
+      if (fresh && text && !forgotten(key)) {
+        slots.set("draft", { kind: "draft", priority: PRIORITY.draft, title: "Finish your breath",
+          sub: text.length > 60 ? `${text.slice(0, 60)}…` : text, dismissKey: key, lead: "pencil",
+          onTap: () => this.hasBreatheTarget && this.breatheTarget.click() })
+      } else {
+        slots.delete("draft")
+      }
+    }
+    check()
+    this.onVisible = () => { if (document.visibilityState === "visible") { check(); this.renderAccessory() } }
+    document.addEventListener("visibilitychange", this.onVisible)
+  }
+
+  renderAccessory() {
+    if (this.hasBreatheTarget) {
+      this.breatheTarget.classList.toggle("is-sending", posting.state === "sending")
+      this.breatheTarget.classList.toggle("is-done", posting.state === "done")
+    }
+    if (!this.hasAccTarget) return
+    const acc = this.accTarget
+    const slot = [...slots.values()].sort((a, b) => b.priority - a.priority)[0]
+    const shownKey = slot ? `${slot.kind}|${slot.title}|${slot.sub || ""}` : null
+    if (shownKey === this.shownKey) return
+    this.shownKey = shownKey
+
+    if (!slot) {
+      acc.classList.add("is-gone")
+      return
+    }
+    const fill = () => {
+      acc.replaceChildren(...this.accessoryParts(slot))
+      acc.dataset.kind = slot.kind
+      acc.classList.remove("is-gone")
+      if (slot.kind === "posting" && posting.state === "sending") {
+        requestAnimationFrame(() => acc.classList.add("is-going"))
+      } else if (slot.kind === "posting") {
+        acc.classList.add("is-going", "is-finished")
+      }
+    }
+    // Swapping one thing for another: sink back into the bar, then rise again.
+    if (!acc.classList.contains("is-gone") && acc.dataset.kind && acc.dataset.kind !== slot.kind) {
+      acc.classList.add("is-gone")
+      clearTimeout(this.swapTimer)
+      this.swapTimer = setTimeout(fill, 220)
+    } else {
+      acc.classList.remove("is-going", "is-finished")
+      fill()
+    }
+  }
+
+  accessoryParts(slot) {
+    const main = document.createElement(slot.href ? "a" : "button")
+    main.className = "lg-acc-main"
+    if (slot.href) main.href = slot.href
+    else main.type = "button"
+    if (slot.onTap) main.addEventListener("click", event => { event.preventDefault(); slot.onTap() })
+    if (!slot.href && !slot.onTap) main.disabled = true
+
+    const lead = document.createElement("span")
+    lead.className = `lg-acc-lead is-${slot.lead || slot.kind}`
+    lead.setAttribute("aria-hidden", "true")
+    if (slot.leadNode) lead.append(slot.leadNode.cloneNode(true))
+    const text = document.createElement("span")
+    text.className = "lg-acc-text"
+    const title = document.createElement("b")
+    title.textContent = slot.title
+    text.append(title)
+    if (slot.sub) {
+      const sub = document.createElement("small")
+      sub.textContent = slot.sub
+      text.append(sub)
+    }
+    main.append(lead, text)
+    const parts = [main]
+
+    if (slot.dismissKey) {
+      const close = document.createElement("button")
+      close.type = "button"
+      close.className = "lg-acc-close"
+      close.setAttribute("aria-label", "Hide")
+      close.textContent = "✕"
+      close.addEventListener("click", () => {
+        forget(slot.dismissKey)
+        slots.delete(slot.kind)
+        bars.forEach(bar => bar.renderAccessory())
+      })
+      parts.push(close)
+    }
+    if (slot.kind === "posting") {
+      const progress = document.createElement("span")
+      progress.className = "lg-acc-progress"
+      progress.append(document.createElement("i"))
+      parts.push(progress)
+    }
+    return parts
+  }
+}
+
+// Plain text of a saved draft's HTML, without putting it in the page.
+function textOf(html) {
+  if (!html) return ""
+  const doc = new DOMParser().parseFromString(html, "text/html")
+  return (doc.body.textContent || "").replace(/\s+/g, " ").trim()
 }

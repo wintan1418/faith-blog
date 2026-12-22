@@ -16,6 +16,10 @@ import { Controller } from "@hotwired/stimulus"
 //
 // Tapping the pill scrolls to the top and reloads just the feed frame: the
 // unseen posts come first with a small "New" dot, and the pill goes away.
+//
+// On phone browsers the same news shows in the row above the bottom glass bar
+// (glass_bar_controller.js, "glass-bar:accessory"), and the pill at the top
+// stays hidden there (liquid_glass.css).
 export default class extends Controller {
   static targets = ["bucket", "pill"]
   static values = { url: String, since: Number, feedUrl: String }
@@ -32,6 +36,7 @@ export default class extends Controller {
 
   disconnect() {
     if (this.observer) this.observer.disconnect()
+    this.announce(0)
     document.removeEventListener("visibilitychange", this.onVisible)
     clearTimeout(this.timer)
   }
@@ -56,14 +61,35 @@ export default class extends Controller {
       const count = inner ? parseInt(inner.dataset.newPostsCount, 10) || 0 : 0
       this.pillTarget.classList.toggle("hidden", count === 0)
       this.pillTarget.setAttribute("aria-label", count ? `Show ${count} new post${count === 1 ? "" : "s"}` : "")
+      this.announce(count)
     } catch (_) {
       // Offline or the request failed: leave the pill as it is.
     }
   }
 
+  // Tell the bottom glass bar, which shows it above the bar on phones.
+  announce(count) {
+    if (!count || !this.hasPillTarget) {
+      document.dispatchEvent(new CustomEvent("glass-bar:accessory", { detail: { kind: "new-posts", clear: true } }))
+      return
+    }
+    const label = this.pillTarget.querySelector(".fc-pill-label")?.textContent.replace(/\s+/g, " ").trim()
+    document.dispatchEvent(new CustomEvent("glass-bar:accessory", {
+      detail: {
+        kind: "new-posts",
+        title: label || `${count} new`,
+        sub: "Tap to see them",
+        leadNode: this.pillTarget.querySelector(".fc-pill-faces"),
+        lead: "faces",
+        onTap: () => this.pillTarget.click()
+      }
+    }))
+  }
+
   flush(event) {
     event.preventDefault()
     this.pillTarget.classList.add("hidden")
+    this.announce(0)
     window.scrollTo({ top: 0, behavior: "smooth" })
     const url = this.feedUrlValue || "/feed"
     const frame = document.getElementById("feed_stream")
