@@ -32,7 +32,7 @@ document.addEventListener("turbo:before-render", event => {
 })
 
 export default class extends Controller {
-  static targets = ["bar", "lens", "tab"]
+  static targets = ["bar", "lens", "tab", "map"]
 
   connect() {
     this.calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -48,8 +48,14 @@ export default class extends Controller {
     window.addEventListener("scroll", this.onScroll, { passive: true })
     this.barTarget.addEventListener("click", this.onClickCapture, true)
 
-    // The bar changes size when it slims: keep the drop on its tab.
-    this.resize = new ResizeObserver(() => { if (!this.dragging) this.aim(this.activeTab(), { instant: !this.running }) })
+    // The bar changes size when it collapses: keep the drop on its tab and
+    // redraw the refraction map to the new size.
+    this.refract = this.canRefract()
+    document.documentElement.classList.toggle("lg-refract", this.refract)
+    this.resize = new ResizeObserver(() => {
+      if (!this.dragging) this.aim(this.activeTab(), { instant: !this.running })
+      this.drawMap()
+    })
     this.resize.observe(this.barTarget)
 
     this.arrive()
@@ -166,6 +172,57 @@ export default class extends Controller {
     this.popTimer = setTimeout(() => tab.classList.remove("lg-play"), 1200)
   }
 
+  // ── Refraction ──────────────────────────────────────────────────────
+  // Backdrop SVG filters only work in Chromium (Chrome, Edge, Android's web
+  // views). Safari and Firefox keep the plain frosted glass.
+  canRefract() {
+    if (this.calm || !this.hasMapTarget) return false
+    if (window.matchMedia("(prefers-reduced-transparency: reduce)").matches) return false
+    // Chrome on iPhone is Safari underneath (its agent says CriOS, not Chrome/).
+    return /Chrome\//.test(navigator.userAgent) && !/iPhone|iPad/.test(navigator.userAgent)
+  }
+
+  // A displacement map for the capsule: flat in the middle, and within a
+  // bezel along the rounded edge it pulls the page inward, more strongly the
+  // nearer the edge (red = sideways, green = up and down, 128 = no shift).
+  drawMap() {
+    if (!this.refract) return
+    const width = Math.round(this.barTarget.clientWidth)
+    const height = Math.round(this.barTarget.clientHeight)
+    if (!width || !height || (width === this.mapW && height === this.mapH)) return
+    this.mapW = width
+    this.mapH = height
+
+    const canvas = document.createElement("canvas")
+    canvas.width = width
+    canvas.height = height
+    const context = canvas.getContext("2d")
+    const image = context.createImageData(width, height)
+    const radius = height / 2
+    const bezel = Math.min(16, radius)
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        // Nearest point on the capsule's spine, then the way out to the edge.
+        const spineX = Math.min(width - radius, Math.max(radius, x + 0.5))
+        const dx = x + 0.5 - spineX
+        const dy = y + 0.5 - radius
+        const length = Math.hypot(dx, dy) || 1
+        const fromEdge = radius - length
+        let push = 0
+        if (fromEdge < bezel) push = Math.pow(1 - Math.max(0, fromEdge) / bezel, 2)
+        const i = (y * width + x) * 4
+        image.data[i] = 128 - Math.round((dx / length) * push * 127)
+        image.data[i + 1] = 128 - Math.round((dy / length) * push * 127)
+        image.data[i + 2] = 128
+        image.data[i + 3] = 255
+      }
+    }
+    context.putImageData(image, 0, 0)
+    this.mapTarget.setAttribute("width", width)
+    this.mapTarget.setAttribute("height", height)
+    this.mapTarget.setAttribute("href", canvas.toDataURL())
+  }
+
   // ── Touch ─────────────────────────────────────────────────────────────
   press(event) {
     this.barTarget.classList.add("is-pressed", "is-lit")
@@ -174,6 +231,16 @@ export default class extends Controller {
     this.dragging = true
     this.moved = false
     this.startX = event.clientX
+    if (!this.calm && this.activeTab()?.contains(event.target)) this.swell(true)
+  }
+
+  // Pressed, the drop swells and turns to clear glass, like iOS's controls.
+  swell(on) {
+    this.lensTarget.classList.toggle("is-held", on)
+    if (!this.target) return
+    const grow = on ? 4 : -4
+    this.target = { left: this.target.left - grow, right: this.target.right + grow }
+    this.start()
   }
 
   move(event) {
@@ -192,7 +259,11 @@ export default class extends Controller {
     if (event.pointerType !== "mouse") this.barTarget.classList.remove("is-lit")
     if (!this.dragging) return
     this.dragging = false
-    if (!this.moved) return
+    if (!this.moved) {
+      if (this.lensTarget.classList.contains("is-held")) this.aim(this.activeTab())
+      this.lensTarget.classList.remove("is-held")
+      return
+    }
 
     this.lensTarget.classList.remove("is-held")
     this.tabTargets.forEach(tab => tab.style.removeProperty("--lg-mag"))
@@ -219,8 +290,15 @@ export default class extends Controller {
       event.stopPropagation()
       return
     }
-    // A plain tap: the drop sets off right away; the next page picks it up mid-move.
     const tab = this.tabTargets.find(t => t.contains(event.target))
+    // Collapsed: tapping the open tab opens the bar back up.
+    if (tab && this.element.classList.contains("is-compact") && tab.classList.contains("is-active")) {
+      event.preventDefault()
+      event.stopPropagation()
+      this.element.classList.remove("is-compact")
+      return
+    }
+    // A plain tap: the drop sets off right away; the next page picks it up mid-move.
     if (tab && !this.calm) {
       this.popped = null
       this.aim(tab)

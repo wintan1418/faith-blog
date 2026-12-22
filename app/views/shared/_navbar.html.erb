@@ -283,9 +283,17 @@
 
 <%# ── Phone bottom navigation (the apps hide it: they have a native tab bar) ──
     A floating glass capsule (liquid_glass.css, glass_bar_controller): a lens
-    slides to the open tab, the bar slims while you scroll down, and the same
+    slides to the open tab, the bar collapses while you scroll down, and the same
     five tabs as the apps: Feed, Rooms, Breathe, Inbox, Profile. %>
 <nav class="fc-bottom-nav eg-bottom lg-dock" aria-label="Mobile navigation" data-controller="glass-bar">
+  <%# The glass's edge refraction: a displacement map drawn to the bar's size
+      by glass_bar_controller.js (Chromium only; others keep the frosted glass). %>
+  <svg class="lg-defs" aria-hidden="true" focusable="false">
+    <filter id="lg-refract" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feImage data-glass-bar-target="map" x="0" y="0" result="map" preserveAspectRatio="none"/>
+      <feDisplacementMap in="SourceGraphic" in2="map" scale="30" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </svg>
   <div class="lg-bar" data-glass-bar-target="bar"
        data-action="pointerdown->glass-bar#press pointermove->glass-bar#move pointerup->glass-bar#release pointercancel->glass-bar#release pointerleave->glass-bar#leave">
     <span class="lg-lens" data-glass-bar-target="lens" aria-hidden="true"></span>

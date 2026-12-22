@@ -10,6 +10,7 @@
 .lg-dock {
   --lg-spring: linear(0, .36 12%, .79 26%, 1.02 40%, 1.06 50%, 1.01 66%, 1);
   --lg-glass: rgba(250, 246, 237, 0.72);
+  --lg-glass-thin: rgba(250, 246, 237, 0.42);
   --lg-edge: rgba(255, 255, 255, 0.85);
   --lg-shade: rgba(11, 42, 32, 0.18);
   --lg-lens: rgba(13, 106, 75, 0.12);
@@ -20,6 +21,7 @@
 }
 html.theme-dark .lg-dock {
   --lg-glass: rgba(14, 26, 21, 0.68);
+  --lg-glass-thin: rgba(14, 26, 21, 0.48);
   --lg-edge: rgba(255, 255, 255, 0.14);
   --lg-shade: rgba(0, 0, 0, 0.5);
   --lg-lens: rgba(110, 231, 183, 0.16);
@@ -29,7 +31,25 @@ html.theme-dark .lg-dock {
   --lg-lens-rim: rgba(255, 255, 255, 0.1);
 }
 
+/* The refraction filter's holder: takes no space. */
+.lg-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
 @media (max-width: 760px) {
+  /* Chromium: the page behind the bar bends at its rounded edge, like
+     looking through the rim of a lens (Liquid Glass's "lensing"). The map is
+     drawn to the bar's size by glass_bar_controller.js, which adds
+     .lg-refract only where backdrop SVG filters work. */
+  html.lg-refract .lg-dock .lg-bar {
+    background: var(--lg-glass-thin);
+    -webkit-backdrop-filter: url(#lg-refract) blur(3px) saturate(1.9) brightness(1.04);
+    backdrop-filter: url(#lg-refract) blur(3px) saturate(1.9) brightness(1.04);
+  }
+
   /* The strip: transparent, and only the capsule takes taps. */
   html body nav.fc-bottom-nav.eg-bottom.lg-dock {
     height: calc(76px + env(safe-area-inset-bottom, 0px));
@@ -109,6 +129,9 @@ html.theme-dark .lg-dock {
   }
   .lg-lens.is-placed { opacity: 1; }
   .lg-lens.is-held {
+    background:
+      radial-gradient(120% 80% at 50% 0%, var(--lg-lens-shine), transparent 60%),
+      rgba(255, 255, 255, 0.08);
     box-shadow:
       inset 0 1px 1px var(--lg-edge),
       inset 0 -3px 8px -4px var(--lg-lens-deep),
@@ -168,17 +191,25 @@ html.theme-dark .lg-dock {
   }
   html .lg-dock .lg-bar .fc-bottom-nav-compose:active .eg-bottom-bubble { transform: scale(0.92); }
 
-  /* Scrolling down: the capsule slims to icons only; scrolling up brings it back. */
+  /* Scrolling down: like X and iOS, the bar collapses to just the open tab and
+     Breathe; scrolling up, or tapping the open tab, brings it all back. */
   .lg-dock.is-compact .lg-bar {
-    width: min(100%, 300px);
-    height: 48px;
+    width: 132px;
+    height: 52px;
   }
-  html .lg-dock.is-compact .lg-bar .fc-bottom-nav-item {
-    height: 40px;
+  html .lg-dock .lg-bar .fc-bottom-nav-item:not(.fc-bottom-nav-compose) {
+    transition: color 0.25s, flex-basis 0.45s var(--lg-spring), opacity 0.25s ease;
   }
+  html .lg-dock.is-compact .lg-bar .fc-bottom-nav-item:not(.fc-bottom-nav-compose):not(.is-active) {
+    flex: 0 0 0;
+    opacity: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  html .lg-dock.is-compact .lg-bar .fc-bottom-nav-item.is-active { flex: 0 0 56px; }
   html .lg-dock.is-compact .lg-bar .fc-bottom-nav-compose .eg-bottom-bubble {
-    width: 40px;
-    height: 40px;
+    width: 42px;
+    height: 42px;
   }
 }
 
