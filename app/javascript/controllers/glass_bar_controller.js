@@ -1,17 +1,38 @@
 import { Controller } from "@hotwired/stimulus"
 
-// The phone bottom bar's liquid glass (liquid_glass.css):
-// - a lens slides to the open tab, stretching on the way and squashing as it
-//   lands, and slides on from where it was on the last page;
-// - drag along the bar and the lens follows the finger, swelling the icons it
-//   passes; let go and it opens the nearest tab;
-// - scrolling down slims the bar to icons, scrolling up brings it back.
+// The phone bottom bar's liquid glass (liquid_glass.css).
+//
+// The lens is a drop of liquid, not a sliding box: its two edges are separate
+// springs. Moving to a tab, the leading edge shoots ahead and the trailing
+// edge catches up, so the drop stretches between tabs and wobbles as it lands.
+// Its height gives a little as it stretches (and swells as it squeezes back),
+// so it always stays a rounded drop and never a squashed oval.
+//
+// The drop's position and speed live outside the controller, so when Turbo
+// swaps in the next page mid-move it carries on from exactly where it was.
+// Drag along the bar and the drop follows the finger; let go and it opens the
+// nearest tab. Scrolling down slims the bar to icons; scrolling up restores it.
 
-// Kept between Turbo page loads, so the lens slides from the last tab.
-let lastLens = null
+const LEAD = { stiffness: 620, damping: 24 }   // the edge in front: quick, a touch springy
+const TRAIL = { stiffness: 300, damping: 22 }  // the edge behind: slower, so the drop stretches
+const HOLD = { stiffness: 900, damping: 40 }   // following a finger
+const DROP_MAX = 54                            // resting drop: a round bead around the icon
+
+// Shared across page loads: where the drop is and how fast it's going.
+const drop = { left: null, right: null, vLeft: 0, vRight: 0 }
+
+// The incoming page's drop is drawn where this one is before the page shows,
+// so the swap never flashes an empty bar.
+let lastStyle = null
+document.addEventListener("turbo:before-render", event => {
+  const lens = event.detail.newBody?.querySelector(".lg-lens")
+  if (!lens || !lastStyle) return
+  lens.style.cssText = lastStyle
+  lens.classList.add("is-placed")
+})
 
 export default class extends Controller {
-  static targets = ["bar", "lens", "tab"]
+  static targets = ["bar", "lens", "tab", "map"]
 
   connect() {
     this.calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -19,73 +40,187 @@ export default class extends Controller {
     this.moved = false
     this.suppressClick = false
     this.lastY = window.scrollY
+    this.frame = null
 
     this.onScroll = this.onScroll.bind(this)
     this.onClickCapture = this.onClickCapture.bind(this)
+    this.tick = this.tick.bind(this)
     window.addEventListener("scroll", this.onScroll, { passive: true })
     this.barTarget.addEventListener("click", this.onClickCapture, true)
 
-    // The bar changes width when it slims; keep the lens on its tab.
-    this.resize = new ResizeObserver(() => { if (!this.dragging) this.place(this.activeTab(), false) })
+    // The bar changes size when it collapses: keep the drop on its tab and
+    // redraw the refraction map to the new size.
+    this.refract = this.canRefract()
+    document.documentElement.classList.toggle("lg-refract", this.refract)
+    this.resize = new ResizeObserver(() => {
+      if (!this.dragging) this.aim(this.activeTab(), { instant: !this.running })
+      this.drawMap()
+    })
     this.resize.observe(this.barTarget)
 
     this.arrive()
   }
 
   disconnect() {
+    cancelAnimationFrame(this.frame)
     window.removeEventListener("scroll", this.onScroll)
     this.barTarget.removeEventListener("click", this.onClickCapture, true)
     this.resize?.disconnect()
   }
 
-  // ── Lens ──────────────────────────────────────────────────────────────
+  // ── The drop ──────────────────────────────────────────────────────────
   activeTab() {
     return this.tabTargets.find(tab => tab.classList.contains("is-active")) || null
   }
 
   arrive() {
     const tab = this.activeTab()
-    if (!tab) return
-    if (lastLens && !this.calm) {
-      this.setLens(lastLens.left, lastLens.width, true)
-      requestAnimationFrame(() => requestAnimationFrame(() => this.place(tab, true)))
-    } else {
-      this.place(tab, false, true)
-    }
-  }
-
-  place(tab, stretch, instant = false) {
-    const lens = this.lensTarget
     if (!tab) {
-      lens.classList.remove("is-placed")
+      this.lensTarget.classList.remove("is-placed")
       return
     }
-    const left = tab.offsetLeft
-    const width = tab.offsetWidth
-    if (stretch && !this.calm) this.wobble(parseFloat(lens.style.left) || left, left)
-    this.setLens(left, width, instant)
-    lastLens = { left, width }
+    this.lensTarget.classList.add("is-placed")
+    const fresh = drop.left === null || this.calm
+    this.aim(tab, { instant: fresh })
   }
 
-  setLens(left, width, instant) {
+  // Where the drop should rest on a tab: centred, no wider than DROP_MAX.
+  restFor(tab) {
+    const width = Math.min(tab.offsetWidth - 4, DROP_MAX)
+    const left = tab.offsetLeft + (tab.offsetWidth - width) / 2
+    return { left, right: left + width }
+  }
+
+  aim(tab, { instant = false } = {}) {
+    if (!tab) return
+    this.target = this.restFor(tab)
+    this.restWidth = this.target.right - this.target.left
+    this.landingTab = tab
+    if (instant) {
+      Object.assign(drop, { left: this.target.left, right: this.target.right, vLeft: 0, vRight: 0 })
+      this.draw()
+      return
+    }
+    this.start()
+  }
+
+  start() {
+    if (this.running) return
+    this.running = true
+    this.lastT = performance.now()
+    this.frame = requestAnimationFrame(this.tick)
+  }
+
+  tick(now) {
+    const dt = Math.min(0.032, (now - this.lastT) / 1000)
+    this.lastT = now
+    const { left, right } = this.target
+    const goingRight = (left + right) / 2 > (drop.left + drop.right) / 2
+    const leftSpring = this.dragging ? HOLD : (goingRight ? TRAIL : LEAD)
+    const rightSpring = this.dragging ? HOLD : (goingRight ? LEAD : TRAIL)
+
+    drop.vLeft += (leftSpring.stiffness * (left - drop.left) - leftSpring.damping * drop.vLeft) * dt
+    drop.vRight += (rightSpring.stiffness * (right - drop.right) - rightSpring.damping * drop.vRight) * dt
+    drop.left += drop.vLeft * dt
+    drop.right += drop.vRight * dt
+    // A drop can't turn itself inside out.
+    if (drop.right - drop.left < this.restWidth * 0.6) {
+      const middle = (drop.left + drop.right) / 2
+      drop.left = middle - this.restWidth * 0.3
+      drop.right = middle + this.restWidth * 0.3
+    }
+    this.draw()
+
+    const settled = Math.abs(drop.vLeft) + Math.abs(drop.vRight) < 6 &&
+      Math.abs(drop.left - left) + Math.abs(drop.right - right) < 0.6
+    if (settled && !this.dragging) {
+      Object.assign(drop, { left, right, vLeft: 0, vRight: 0 })
+      this.draw()
+      this.running = false
+      this.pop(this.landingTab)
+      return
+    }
+    this.frame = requestAnimationFrame(this.tick)
+  }
+
+  // Width from the edges; height trades off against width like a real drop.
+  draw() {
     const lens = this.lensTarget
-    lens.classList.toggle("is-instant", instant)
-    lens.style.left = `${left}px`
+    const barHeight = this.barTarget.clientHeight
+    const fullHeight = barHeight - 10
+    // Drawn inside the capsule even when the drop overshoots its edge.
+    const left = Math.max(4, drop.left)
+    const width = Math.min(this.barTarget.clientWidth - 4, drop.right) - left
+    const rest = this.restWidth || width
+    const give = Math.min(1.12, Math.max(0.78, Math.pow(rest / width, 0.45)))
+    const height = fullHeight * give
     lens.style.width = `${width}px`
-    lens.classList.add("is-placed")
-    if (instant) requestAnimationFrame(() => lens.classList.remove("is-instant"))
+    lens.style.height = `${height}px`
+    lens.style.transform = `translate3d(${left}px, ${(barHeight - height) / 2}px, 0)`
+    lastStyle = lens.style.cssText
   }
 
-  // Stretch toward where it's going, then squash as it lands.
-  wobble(from, to) {
-    const pull = Math.min(0.5, Math.abs(to - from) / 320)
-    if (pull < 0.03 || !this.lensTarget.animate) return
-    this.lensTarget.animate([
-      { transform: "scale(1, 1)" },
-      { transform: `scale(${1 + pull}, ${1 - pull * 0.35})`, offset: 0.35 },
-      { transform: `scale(${1 - pull * 0.18}, ${1 + pull * 0.12})`, offset: 0.75 },
-      { transform: "scale(1, 1)" }
-    ], { duration: 560, easing: "ease-out" })
+  // The icon plays its own small moment as the drop lands under it
+  // (liquid_glass.css, "Icon moments").
+  pop(tab) {
+    if (!tab || this.calm || this.popped === tab) return
+    this.popped = tab
+    tab.classList.remove("lg-play")
+    void tab.offsetWidth
+    tab.classList.add("lg-play")
+    clearTimeout(this.popTimer)
+    this.popTimer = setTimeout(() => tab.classList.remove("lg-play"), 1200)
+  }
+
+  // ── Refraction ──────────────────────────────────────────────────────
+  // Backdrop SVG filters only work in Chromium (Chrome, Edge, Android's web
+  // views). Safari and Firefox keep the plain frosted glass.
+  canRefract() {
+    if (this.calm || !this.hasMapTarget) return false
+    if (window.matchMedia("(prefers-reduced-transparency: reduce)").matches) return false
+    // Chrome on iPhone is Safari underneath (its agent says CriOS, not Chrome/).
+    return /Chrome\//.test(navigator.userAgent) && !/iPhone|iPad/.test(navigator.userAgent)
+  }
+
+  // A displacement map for the capsule: flat in the middle, and within a
+  // bezel along the rounded edge it pulls the page inward, more strongly the
+  // nearer the edge (red = sideways, green = up and down, 128 = no shift).
+  drawMap() {
+    if (!this.refract) return
+    const width = Math.round(this.barTarget.clientWidth)
+    const height = Math.round(this.barTarget.clientHeight)
+    if (!width || !height || (width === this.mapW && height === this.mapH)) return
+    this.mapW = width
+    this.mapH = height
+
+    const canvas = document.createElement("canvas")
+    canvas.width = width
+    canvas.height = height
+    const context = canvas.getContext("2d")
+    const image = context.createImageData(width, height)
+    const radius = height / 2
+    const bezel = Math.min(16, radius)
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        // Nearest point on the capsule's spine, then the way out to the edge.
+        const spineX = Math.min(width - radius, Math.max(radius, x + 0.5))
+        const dx = x + 0.5 - spineX
+        const dy = y + 0.5 - radius
+        const length = Math.hypot(dx, dy) || 1
+        const fromEdge = radius - length
+        let push = 0
+        if (fromEdge < bezel) push = Math.pow(1 - Math.max(0, fromEdge) / bezel, 2)
+        const i = (y * width + x) * 4
+        image.data[i] = 128 - Math.round((dx / length) * push * 127)
+        image.data[i + 1] = 128 - Math.round((dy / length) * push * 127)
+        image.data[i + 2] = 128
+        image.data[i + 3] = 255
+      }
+    }
+    context.putImageData(image, 0, 0)
+    this.mapTarget.setAttribute("width", width)
+    this.mapTarget.setAttribute("height", height)
+    this.mapTarget.setAttribute("href", canvas.toDataURL())
   }
 
   // ── Touch ─────────────────────────────────────────────────────────────
@@ -96,8 +231,16 @@ export default class extends Controller {
     this.dragging = true
     this.moved = false
     this.startX = event.clientX
-    this.lastX = event.clientX
-    this.lastT = event.timeStamp
+    if (!this.calm && this.activeTab()?.contains(event.target)) this.swell(true)
+  }
+
+  // Pressed, the drop swells and turns to clear glass, like iOS's controls.
+  swell(on) {
+    this.lensTarget.classList.toggle("is-held", on)
+    if (!this.target) return
+    const grow = on ? 4 : -4
+    this.target = { left: this.target.left - grow, right: this.target.right + grow }
+    this.start()
   }
 
   move(event) {
@@ -106,7 +249,7 @@ export default class extends Controller {
     if (!this.moved && Math.abs(event.clientX - this.startX) < 8) return
     if (!this.moved) {
       this.moved = true
-      this.lensTarget.classList.add("is-dragging")
+      this.lensTarget.classList.add("is-held")
     }
     this.follow(event)
   }
@@ -116,15 +259,19 @@ export default class extends Controller {
     if (event.pointerType !== "mouse") this.barTarget.classList.remove("is-lit")
     if (!this.dragging) return
     this.dragging = false
-    if (!this.moved) return
+    if (!this.moved) {
+      if (this.lensTarget.classList.contains("is-held")) this.aim(this.activeTab())
+      this.lensTarget.classList.remove("is-held")
+      return
+    }
 
-    this.lensTarget.classList.remove("is-dragging")
-    this.lensTarget.style.transform = ""
+    this.lensTarget.classList.remove("is-held")
     this.tabTargets.forEach(tab => tab.style.removeProperty("--lg-mag"))
 
     // A drag opens the tab it ends on, not the one it started on.
     const tab = this.nearest(event.clientX)
-    this.place(tab, true)
+    this.popped = null
+    this.aim(tab)
     this.suppressClick = true
     setTimeout(() => {
       this.suppressClick = false
@@ -143,28 +290,37 @@ export default class extends Controller {
       event.stopPropagation()
       return
     }
-    // A plain tap: slide the lens there right away, before the page loads.
     const tab = this.tabTargets.find(t => t.contains(event.target))
-    if (tab) this.place(tab, true)
+    // Collapsed: tapping the open tab opens the bar back up.
+    if (tab && this.element.classList.contains("is-compact") && tab.classList.contains("is-active")) {
+      event.preventDefault()
+      event.stopPropagation()
+      this.element.classList.remove("is-compact")
+      return
+    }
+    // A plain tap: the drop sets off right away; the next page picks it up mid-move.
+    if (tab && !this.calm) {
+      this.popped = null
+      this.aim(tab)
+    }
   }
 
+  // While held, the drop swells a little and follows the finger.
   follow(event) {
     const bar = this.barTarget.getBoundingClientRect()
-    const width = this.lensTarget.offsetWidth || 60
-    const x = Math.min(bar.width - width - 6, Math.max(6, event.clientX - bar.left - width / 2))
-    this.lensTarget.style.left = `${x}px`
-    if (this.calm) return
+    const width = (this.restWidth || 60) * 1.18
+    const middle = Math.min(bar.width - width / 2 - 4, Math.max(width / 2 + 4, event.clientX - bar.left))
+    this.target = { left: middle - width / 2, right: middle + width / 2 }
+    if (this.calm) {
+      Object.assign(drop, this.target)
+      this.draw()
+    } else {
+      this.start()
+    }
 
-    const speed = Math.min(1, Math.abs(event.clientX - this.lastX) / Math.max(8, event.timeStamp - this.lastT))
-    this.lastX = event.clientX
-    this.lastT = event.timeStamp
-    this.lensTarget.style.transform = `scale(${1.18 + speed * 0.3}, ${1.12 - speed * 0.12})`
-
-    const middle = bar.left + x + width / 2
     this.tabTargets.forEach(tab => {
-      const box = tab.getBoundingClientRect()
-      const distance = Math.abs(box.left + box.width / 2 - middle)
-      tab.style.setProperty("--lg-mag", (1 + 0.3 * Math.max(0, 1 - distance / 70)).toFixed(3))
+      const distance = Math.abs(tab.offsetLeft + tab.offsetWidth / 2 - middle)
+      tab.style.setProperty("--lg-mag", (1 + 0.25 * Math.max(0, 1 - distance / 70)).toFixed(3))
     })
   }
 

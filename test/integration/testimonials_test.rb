@@ -107,6 +107,7 @@ class TestimonialsTest < ActionDispatch::IntegrationTest
   test "settled-in members are asked once on the feed, and staff can preview it" do
     # One pop-up at a time: clear the ones that come first.
     @member.dismiss_card!(CelebrationsHelper::SHARE_NEWS_KEY)
+    @member.dismiss_card!(CelebrationsHelper::FOLLOW_SOCIALS_KEY)
     @member.dismiss_card!("photo-nudge-#{Time.current.strftime('%Y-%m')}")
     Celebration.find_each { |c| @member.dismiss_card!(c.popup_key) }
     sign_in @member

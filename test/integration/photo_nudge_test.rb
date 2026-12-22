@@ -10,6 +10,8 @@ class PhotoNudgeTest < ActionDispatch::IntegrationTest
   setup do
     @me = create_member("faceless_friend", welcomed_at: Time.current, tour_completed_at: Time.current)
     @me.update_columns(created_at: 3.days.ago, seen_release_id: Announcement.maximum(:id).to_i)
+    # One pop-up at a time: "Follow us" comes first for members who joined before it.
+    @me.dismiss_card!(CelebrationsHelper::FOLLOW_SOCIALS_KEY)
   end
 
   test "a member without a photo sees it on the feed" do

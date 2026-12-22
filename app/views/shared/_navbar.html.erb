@@ -283,9 +283,17 @@
 
 <%# ── Phone bottom navigation (the apps hide it: they have a native tab bar) ──
     A floating glass capsule (liquid_glass.css, glass_bar_controller): a lens
-    slides to the open tab, the bar slims while you scroll down, and the same
+    slides to the open tab, the bar collapses while you scroll down, and the same
     five tabs as the apps: Feed, Rooms, Breathe, Inbox, Profile. %>
 <nav class="fc-bottom-nav eg-bottom lg-dock" aria-label="Mobile navigation" data-controller="glass-bar">
+  <%# The glass's edge refraction: a displacement map drawn to the bar's size
+      by glass_bar_controller.js (Chromium only; others keep the frosted glass). %>
+  <svg class="lg-defs" aria-hidden="true" focusable="false">
+    <filter id="lg-refract" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feImage data-glass-bar-target="map" x="0" y="0" result="map" preserveAspectRatio="none"/>
+      <feDisplacementMap in="SourceGraphic" in2="map" scale="30" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </svg>
   <div class="lg-bar" data-glass-bar-target="bar"
        data-action="pointerdown->glass-bar#press pointermove->glass-bar#move pointerup->glass-bar#release pointercancel->glass-bar#release pointerleave->glass-bar#leave">
     <span class="lg-lens" data-glass-bar-target="lens" aria-hidden="true"></span>
@@ -293,12 +301,12 @@
     <% n_inbox_bar = current_user.unread_conversations_count.to_i %>
     <% on_feed = request.path.start_with?("/feed") %>
     <%= link_to feed_path, class: "fc-bottom-nav-item #{'is-active' if on_feed}", aria: { current: (on_feed ? "page" : nil) }, data: { glass_bar_target: "tab" } do %>
-      <%= render_icon("feed", classes: "eg-bottom-ico") %>
+      <%= render("shared/glass_tab_icon", name: "feed") %>
       <span>Feed</span>
     <% end %>
     <% on_rooms = request.path.start_with?("/rooms") %>
     <%= link_to rooms_path, class: "fc-bottom-nav-item #{'is-active' if on_rooms}", aria: { current: (on_rooms ? "page" : nil) }, data: { tour_anchor: "rooms", glass_bar_target: "tab" } do %>
-      <%= render_icon("users", classes: "eg-bottom-ico") %>
+      <%= render("shared/glass_tab_icon", name: "rooms") %>
       <span>Rooms</span>
     <% end %>
     <button type="button" class="fc-bottom-nav-item fc-bottom-nav-compose" data-action="click->composer-modal#open">
@@ -311,13 +319,13 @@
     <% on_inbox = request.path.start_with?("/inbox", "/conversations") %>
     <%= link_to conversations_path, class: "fc-bottom-nav-item fc-nav-inbox #{'is-active' if on_inbox}", data: { glass_bar_target: "tab", testid: "bottom-inbox" },
           aria: { current: (on_inbox ? "page" : nil), label: (n_inbox_bar.positive? ? "Messages, #{n_inbox_bar} unread" : "Messages") } do %>
-      <%= render_icon("chat", classes: "eg-bottom-ico") %>
+      <%= render("shared/glass_tab_icon", name: "inbox") %>
       <span>Inbox</span>
       <% if n_inbox_bar.positive? %><span class="fc-count-badge eg-badge" aria-hidden="true"><%= n_inbox_bar > 99 ? "99+" : n_inbox_bar %></span><% end %>
     <% end %>
     <% on_me = request.path == user_path(current_user.username) %>
     <%= link_to user_path(current_user.username), class: "fc-bottom-nav-item #{'is-active' if on_me}", aria: { current: (on_me ? "page" : nil) }, data: { glass_bar_target: "tab" } do %>
-      <%= render_icon("user", classes: "eg-bottom-ico") %>
+      <%= render("shared/glass_tab_icon", name: "profile") %>
       <span>Profile</span>
     <% end %>
   <% else %>
