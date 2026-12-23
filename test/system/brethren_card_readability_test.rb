@@ -67,7 +67,7 @@ class BrethrenCardReadabilityTest < ApplicationSystemTestCase
 
     find(".bc-swatch[aria-label='Deep ocean']").click
     assert_selector ".bc-stage.bc--ocean"
-    find(".bc-layout", text: "Glass badge").click
+    find(".bc-lopt", text: "Glass badge").click
     assert_selector ".bc-stage--badge .bc-face--front.bc-badge"
     assert_equal %w[ocean badge], @me.profile.reload.then { |p| [ p.card_style, p.card_layout ] }
 

@@ -21,7 +21,7 @@
     <%# The card itself: front and back; tap "Turn over" to see the QR side. %>
     <% layout = profile&.card_layout.presence || "film" %>
     <% palette = profile&.card_palette || CardPalette.find(nil) %>
-    <div class="bc-stage bc--<%= palette.id %> bc-stage--<%= layout %>" data-controller="brethren-card" aria-label="<%= name %>'s card" role="group">
+    <div class="bc-stage bc--<%= palette.id %> bc-stage--<%= layout %>" data-controller="brethren-card" data-guest-gate-allow aria-label="<%= name %>'s card" role="group">
       <div class="bc-flip" data-brethren-card-target="flip" data-action="pointermove->brethren-card#tilt pointerleave->brethren-card#rest">
         <%= render "cards/face", member: m, layout: layout, side: :front, qr_svg: @qr_svg %>
         <%= render "cards/face", member: m, layout: layout, side: :back, qr_svg: @qr_svg %>
@@ -46,7 +46,7 @@
       </dialog>
     </div>
 
-    <div class="card-actions" data-controller="card-share" data-card-share-url-value="<%= @card_url %>" data-card-share-title-value="<%= "#{name} on Brethreign" %>">
+    <div class="card-actions" data-guest-gate-allow data-controller="card-share" data-card-share-url-value="<%= @card_url %>" data-card-share-title-value="<%= "#{name} on Brethreign" %>">
       <button type="button" class="card-act card-act--primary" data-action="card-share#share"><span aria-hidden="true"><%= render_icon("send", classes: "h-5 w-5") %></span>Share</button>
       <%= link_to card_path(m.username, format: :vcf), class: "card-act", data: { turbo: false } do %><span aria-hidden="true"><%= render_icon("userplus", classes: "h-5 w-5") %></span>Save contact<% end %>
       <%= link_to "https://wa.me/?text=#{ERB::Util.url_encode("#{name} on Brethreign: #{@card_url}")}", class: "card-act", target: "_blank", rel: "noopener" do %><span aria-hidden="true"><%= render_icon("chat", classes: "h-5 w-5") %></span>WhatsApp<% end %>
@@ -87,8 +87,8 @@
         <p class="bc-editor-label">Layout</p>
         <div class="bc-layouts">
           <% Profile::CARD_LAYOUTS.each do |key, label| %>
-            <%= button_to card_style_path(m.username, card_layout: key), method: :patch, class: "bc-layout bc-layout--#{key}#{' is-on' if layout == key}",
-                          form: { class: "bc-pick-form" }, aria: { pressed: layout == key } do %><span class="bc-layout-shape" aria-hidden="true"></span><span><%= label %></span><% end %>
+            <%= button_to card_style_path(m.username, card_layout: key), method: :patch, class: "bc-lopt bc-lopt--#{key}#{' is-on' if layout == key}",
+                          form: { class: "bc-pick-form" }, aria: { pressed: layout == key } do %><span class="bc-lopt-shape" aria-hidden="true"></span><span><%= label %></span><% end %>
           <% end %>
         </div>
         <p class="bc-editor-label">Colour <span class="bc-editor-now"><%= palette.name %></span></p>

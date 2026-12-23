@@ -37,8 +37,8 @@ class BrethrenCardV2Test < ActionDispatch::IntegrationTest
   test "the owner picks layout, palette and whether church shows; bad values are ignored" do
     sign_in @ada
     get card_path(@ada.username)
-    assert_select ".bc-layouts .bc-layout", count: 4
-    assert_select ".bc-layout.is-on", text: "Film still"
+    assert_select ".bc-layouts .bc-lopt", count: 4
+    assert_select ".bc-lopt.is-on", text: "Film still"
 
     patch card_style_path(@ada.username, card_layout: "cover")
     assert_redirected_to card_path(@ada.username)

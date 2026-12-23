@@ -507,7 +507,7 @@ html body .bc-editor .bc-editor-label { margin: 0.3rem 0 0; display: flex; justi
 .bc-pick-form { margin: 0; }
 .bc-layouts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.5rem; }
 
-.bc-layout {
+.bc-lopt {
   width: 100%;
   min-height: 86px;
   display: grid;
@@ -525,12 +525,12 @@ html body .bc-editor .bc-editor-label { margin: 0.3rem 0 0; display: flex; justi
   cursor: pointer;
 }
 
-.bc-layout.is-on { border-color: var(--fc-accent); box-shadow: inset 0 0 0 1px var(--fc-accent); }
-.bc-layout-shape { display: block; border-radius: 5px; background: linear-gradient(140deg, var(--fc-line), var(--fc-muted)); }
-.bc-layout--film .bc-layout-shape { width: 44px; height: 26px; }
-.bc-layout--badge .bc-layout-shape { width: 24px; height: 38px; border-radius: 7px; }
-.bc-layout--pass .bc-layout-shape { width: 24px; height: 40px; }
-.bc-layout--cover .bc-layout-shape { width: 30px; height: 38px; border-radius: 3px; }
+.bc-lopt.is-on { border-color: var(--fc-accent); box-shadow: inset 0 0 0 1px var(--fc-accent); }
+.bc-lopt-shape { display: block; border-radius: 5px; background: linear-gradient(140deg, var(--fc-line), var(--fc-muted)); }
+.bc-lopt--film .bc-lopt-shape { width: 44px; height: 26px; }
+.bc-lopt--badge .bc-lopt-shape { width: 24px; height: 38px; border-radius: 7px; }
+.bc-lopt--pass .bc-lopt-shape { width: 24px; height: 40px; }
+.bc-lopt--cover .bc-lopt-shape { width: 30px; height: 38px; border-radius: 3px; }
 .bc-swatches { display: flex; flex-wrap: wrap; gap: 0.55rem; }
 
 .bc-swatch {
@@ -567,6 +567,26 @@ html body .bc-editor .bc-editor-label { margin: 0.3rem 0 0; display: flex; justi
 .bc-toggle-dot::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: left 0.2s; }
 .bc-toggle[aria-pressed="true"] .bc-toggle-dot { background: var(--fc-accent); }
 .bc-toggle[aria-pressed="true"] .bc-toggle-dot::after { left: 19px; }
+
+/* Phones: the tall shapes would fill the whole screen and leave dead space,
+   so they get shorter proportions; the film card gets room for its text. */
+@media (max-width: 520px) {
+  .bc-stage--badge .bc-flip,
+  .bc-stage--pass .bc-flip,
+  .bc-stage--cover .bc-flip {
+    width: min(300px, 100%);
+  }
+
+  .bc-film { aspect-ratio: 1.5; }
+  html body .bc-film .bc-name { font-size: 8.4cqw; max-width: 56%; }
+  html body .bc-film .bc-head { font-size: 3.7cqw; max-width: 52%; }
+  .bc-film .bc-top { font-size: 3.6cqw; }
+
+  .bc-badge { aspect-ratio: 0.74; }
+  .bc-pass { aspect-ratio: 0.7; }
+  .bc-pass-strip { height: 22%; }
+  .bc-cover { aspect-ratio: 0.84; }
+}
 
 @media (max-width: 380px) {
   .bc-layouts { grid-template-columns: repeat(2, minmax(0, 1fr)); }

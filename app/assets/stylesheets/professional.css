@@ -480,6 +480,6 @@ html.theme-dark a.card-act { color: var(--fc-ink); }
 .card-cta { margin-top: 0.6rem; width: 100%; }
 .card-qr-box, .card-qr-box svg { width: 190px; height: 190px; display: block; }
 .card-qr-box { position: relative; }
-.card-act { font-size: 0.76rem; white-space: nowrap; }
+.card-act { min-width: 0; font-size: 0.76rem; line-height: 1.2; text-align: center; }
 .profile-support-btn { gap: 0.4rem; }
 .profile-support-btn svg { color: var(--fc-accent); flex: none; }
