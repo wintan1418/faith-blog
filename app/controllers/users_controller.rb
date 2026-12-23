@@ -13,8 +13,18 @@ class UsersController < ApplicationController
       users = users.member_search(@query)
     end
 
+    load_country_filter
+    users = users.where(id: Profile.listed_in_country(@country).select(:user_id)) if @country
+
     users = users.where.not(id: current_user.id) if user_signed_in?
     users = without_blocked(users)
+    load_fellow_countrymen if @country.nil? && @query.blank?
+    # Shown once: the fellow countrymen row, then everyone else.
+    if @countrymen.present?
+      shown = @countrymen.map(&:id)
+      users = users.where.not(id: shown)
+      @suggestions = @suggestions.reject { |s| shown.include?(s.user.id) }
+    end
     @pagy, @users = pagy(users, items: 24)
   end
 
@@ -24,6 +34,7 @@ class UsersController < ApplicationController
     @suggestions = BrethrenSuggestions.for(current_user, limit: 48, tab: (@tab unless @tab == "for-you"))
   end
 
+  COUNTRY_CHIPS = 4 # country chips after the viewer's own
   PROFILE_TABS = %w[breaths reels professional portfolio about].freeze
 
   def show
@@ -139,6 +150,29 @@ class UsersController < ApplicationController
   end
 
   private
+
+  # People by country: the chips (the viewer's own country first, then the
+  # biggest groups, by order only) and the country picked, if any.
+  def load_country_filter
+    code = params[:country].to_s.upcase
+    @country = code if CountryNames.valid?(code)
+    @own_country = current_user&.profile&.country_code if user_signed_in?
+    biggest = Rails.cache.fetch("people/country_chips/v1", expires_in: 1.hour) do
+      Profile.where.not(country_code: nil).city_shown_to_everyone.adults_or_unknown
+             .group(:country_code).order(Arel.sql("COUNT(*) DESC")).limit(COUNTRY_CHIPS + 1).pluck(:country_code)
+    end
+    @country_chips = ([ @own_country ] + biggest).compact.uniq.first(COUNTRY_CHIPS + 1)
+    @country_chips << @country if @country && !@country_chips.include?(@country)
+  end
+
+  # "People from 🇺🇸 United States": a few fellow countrymen on /people.
+  def load_fellow_countrymen
+    return unless @own_country
+
+    people = User.active.where(id: Profile.listed_in_country(@own_country).select(:user_id))
+                 .where.not(id: current_user.id).includes(:profile).order(created_at: :desc)
+    @countrymen = without_blocked(people).limit(6).to_a
+  end
 
   def set_user
     # Usernames keep their capitals ("Victoria"), but links and @mentions often arrive lower-case.

@@ -1,0 +1,31 @@
+<%# "People from 🇺🇸 the United States": fellow countrymen on People, with
+    Connect and Follow. Locals: people, country. %>
+<section class="pc-mates" aria-labelledby="pc-mates-title">
+  <header class="pc-mates-head">
+    <h2 id="pc-mates-title" class="pc-mates-title"><span aria-hidden="true"><%= CountryNames.flag(country) %></span> People from <%= CountryNames.in_sentence(country) %></h2>
+    <%= link_to "See all", people_path(country: country), class: "pc-mates-all" %>
+  </header>
+  <ul class="pc-mates-rail">
+    <% people.each do |person| %>
+      <li class="pc-mate">
+        <%= link_to user_path(person.username), class: "pc-mate-who" do %>
+          <span class="pc-mate-avatar">
+            <% if person.profile&.avatar&.attached? %>
+              <%= image_tag avatar_src(person.profile, 160), alt: "" %>
+            <% else %>
+              <span><%= person.username.first.upcase %></span>
+            <% end %>
+          </span>
+          <span class="pc-mate-name"><%= person.display_name %></span>
+          <% if (place = visible_location(person.profile)) %>
+            <span class="pc-mate-place"><%= place.split(",").first %></span>
+          <% end %>
+        <% end %>
+        <div class="pc-mate-actions">
+          <%= render "users/connect_button", user: person %>
+          <%= render "users/follow_actions", user: person, follow_class: "fc-btn fc-btn-primary", following_class: "fc-btn" %>
+        </div>
+      </li>
+    <% end %>
+  </ul>
+</section>

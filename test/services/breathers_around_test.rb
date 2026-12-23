@@ -24,7 +24,9 @@ class BreathersAroundServiceTest < ActiveSupport::TestCase
     picks = BrethrenSuggestions.for(me).to_h { |s| [ s.user.username, s ] }
     assert_equal "Near you, in Owo", picks["near_owo"].reason
     assert_equal :nearby, picks["near_owo"].kind
-    refute picks.key?("shy_owo")
+    # Not opted in: never "near you"; still a fellow countryman, as they show their city to everyone.
+    assert_equal :country, picks["shy_owo"].kind
+    assert_equal "Also from Nigeria", picks["shy_owo"].reason
     refute picks.key?("private_owo")
   end
 

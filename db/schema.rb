@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_24_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_24_130000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -1590,10 +1590,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_120000) do
     t.boolean "browse_privately", default: false, null: false
     t.string "card_layout", limit: 20, default: "film", null: false
     t.boolean "card_show_assembly", default: true, null: false
+    t.string "country_code", limit: 2
+    t.datetime "country_prompt_hidden_until"
     t.index ["assembly_key"], name: "index_profiles_on_assembly_key"
     t.index ["birth_month", "birth_day"], name: "index_profiles_on_birth_month_and_birth_day"
     t.index ["city_id"], name: "index_profiles_on_city_id"
     t.index ["city_key"], name: "index_profiles_on_city_key"
+    t.index ["country_code"], name: "index_profiles_on_country_code"
     t.index ["industry"], name: "index_profiles_on_industry"
     t.index ["show_in_nearby"], name: "index_profiles_on_show_in_nearby", where: "show_in_nearby"
     t.index ["skills"], name: "index_profiles_on_skills", using: :gin

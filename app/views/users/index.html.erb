@@ -17,6 +17,7 @@
                  value="<%= @query %>"
                  class="input pl-10"
                  placeholder="Search username, bio, location, faith background...">
+          <%= hidden_field_tag :country, @country if @country %>
         </div>
         <button type="submit" class="fc-btn fc-btn-primary justify-center">Search People</button>
         <% if @query.present? %>
@@ -25,7 +26,15 @@
       </div>
     <% end %>
 
-    <%= render "shared/brethren_suggestions", suggestions: @suggestions if @suggestions.present? %>
+    <%= render "users/country_chips", country: @country, chips: @country_chips, own: @own_country, query: @query %>
+
+    <% if @country %>
+      <h2 class="pc-heading"><span aria-hidden="true"><%= CountryNames.flag(@country) %></span> People from <%= CountryNames.in_sentence(@country) %></h2>
+    <% end %>
+
+    <%= render "users/countrymen", people: @countrymen, country: @own_country if @countrymen.present? %>
+
+    <%= render "shared/brethren_suggestions", suggestions: @suggestions if @suggestions.present? && @country.nil? %>
 
     <% if @users.any? %>
       <ul class="fc-people-list">
@@ -76,6 +85,13 @@
           <%== pagy_nav(@pagy) %>
         </div>
       <% end %>
+    <% elsif @country %>
+      <div class="mystic-panel pc-empty">
+        <p class="pc-empty-flag" aria-hidden="true"><%= CountryNames.flag(@country) %></p>
+        <h2 class="pc-empty-title">Be one of the first here</h2>
+        <p class="mystic-copy">Know someone in <%= CountryNames.in_sentence(@country) %>? Invite them and connect here.</p>
+        <%= link_to "Invite someone", invite_friends_path, class: "fc-btn fc-btn-primary" %>
+      </div>
     <% else %>
       <div class="mystic-panel p-10 text-center">
         <h2 class="text-xl font-black text-[var(--fc-ink)]">No people found</h2>

@@ -28,6 +28,7 @@ class FeedController < ApplicationController
     offer_interests
     unless next_page? || @category
       load_while_away
+      load_country_prompt
       load_suggestions
       load_around_card
       load_invite_card
@@ -528,6 +529,23 @@ class FeedController < ApplicationController
   # "Say hello to everyone": for members who haven't posted yet, until they
   # post or close it. A one-tap way into the composer with an easy prompt.
   FIRST_BREATH_CARD_KEY = "first-breath"
+
+  # "Are you in 🇺🇸 the United States?": for members who haven't said where
+  # they live, guessed from where they usually sign in. Only a question.
+  def load_country_prompt
+    profile = current_user.profile
+    return if profile && !profile.ask_country?
+
+    code = Ahoy::Visit.where(user_id: current_user.id).where.not(country: [ nil, "" ])
+                      .order(started_at: :desc).limit(20).pluck(:country).tally.max_by(&:last)&.first
+    code = CountryNames.all.key(code) || code if code.to_s.length > 2 # stored as a name
+    code ||= request.headers["CF-IPCountry"].to_s
+    code = code.to_s.upcase
+    @country_guess = code if CountryNames.valid?(code)
+  rescue StandardError => e
+    Rails.logger.warn("[country prompt] #{e.class}: #{e.message}")
+    @country_guess = nil
+  end
 
   # "While you were away": once, on the first feed after a day or more away,
   # the real things that happened since (WinBack's personal list).

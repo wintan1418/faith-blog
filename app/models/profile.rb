@@ -13,6 +13,7 @@ class Profile < ApplicationRecord
   # Validations
   validates :bio, length: { maximum: 500 }
   validates :location, length: { maximum: 100 }
+  validates :country_code, inclusion: { in: ->(_) { CountryNames.all.keys } }, allow_nil: true
   validates :faith_background, length: { maximum: 200 }
   validates :website, length: { maximum: 255 }
   validate  :avatar_content_type_and_size
@@ -177,13 +178,28 @@ class Profile < ApplicationRecord
     errors.add(:base, "Pick your city first so breathers near you can find you.")
   end
 
-  # The country the member says they live in: their city's, or a country they
-  # typed on its own ("Australia"). Nil when they haven't said.
-  def country_code
-    return city.country_code if city
-    return if location.blank?
+  # May this viewer see the member's country? Same rule as the city: the
+  # member's "Who can see my city and country" setting. Only a country the
+  # member set (their city, a country they typed, or one they confirmed).
+  def country_visible_to?(viewer)
+    return false if country_code.blank?
+    return true if viewer && viewer.id == user_id
+    return true if city_shown_to_everyone?
+    return false unless city_shown_to_connections? && viewer
 
-    City.country_code_for(City.normalize(location.split(",").last))
+    viewer.connected_with?(user)
+  end
+
+  def country_name = CountryNames.name(country_code)
+
+  # Members anyone can find in a country list: shown to everyone, 18 or over.
+  def self.listed_in_country(code)
+    where(country_code: code.to_s.upcase).city_shown_to_everyone.adults_or_unknown
+  end
+
+  # The feed card asks "Are you in ...?" until they answer or say not now.
+  def ask_country?(now = Time.current)
+    country_code.blank? && (country_prompt_hidden_until.nil? || country_prompt_hidden_until <= now)
   end
 
   # The city and the location text stay in step: picking a city writes
@@ -196,6 +212,19 @@ class Profile < ApplicationRecord
       self.city = found
       self.location = found.label if found
     end
+    sync_country
+  end
+
+  # The country follows the city, or a country typed on its own ("Australia").
+  def sync_country
+    if city
+      self.country_code = city.country_code
+    elsif will_save_change_to_location? && location.present?
+      last = location.split(",").last
+      typed = CountryNames.code_for(last) || City.country_code_for(City.normalize(last))
+      self.country_code = typed if typed
+    end
+    self.country_code = country_code.to_s.upcase.presence
   end
 
   # A member may change their city CityChange::CHANGES_ALLOWED times in

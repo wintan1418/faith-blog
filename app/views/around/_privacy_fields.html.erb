@@ -26,7 +26,7 @@
   <% end %>
 
   <fieldset class="ba-radio-card" id="ba-visibility">
-    <legend>Who can see my city</legend>
+    <legend>Who can see my city and country</legend>
     <% AroundHelper::CITY_VISIBILITY_CHOICES.each do |value, title| %>
       <label class="ba-radio">
         <input type="radio" name="<%= scope %>[city_visibility]" value="<%= value %>" <%= "checked" if profile.city_visibility == value %>>

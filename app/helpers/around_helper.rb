@@ -11,11 +11,16 @@ module AroundHelper
   ].freeze
 
   # The member's location text, if this viewer may see it (their city visibility).
+  # Where the member lives, with their flag, for this viewer: "🇺🇸 Atlanta,
+  # Georgia, United States", or just "🇺🇸 United States" without a city.
   def visible_location(profile)
-    return unless profile&.location.present?
+    return unless profile
 
     viewer = current_user if user_signed_in?
-    profile.location if profile.city_visible_to?(viewer)
+    return unless profile.city_visible_to?(viewer) || profile.country_visible_to?(viewer)
+
+    place = profile.location.presence || profile.country_name
+    [ CountryNames.flag(profile.country_code), place ].compact.join(" ").presence
   end
 
   # "Houston, Texas · United States"
