@@ -1,0 +1,23 @@
+<%# "While you were away": the first feed after a day or more away (FeedController#load_while_away). %>
+<% icons = { "message" => "comment" } %>
+<% actions = { "/inbox" => "Read", "/my-connections" => "See", "/feed/following" => "Read" } %>
+<section class="wa-card" aria-label="While you were away" data-controller="auto-dismiss" data-auto-dismiss-after-ms-value="600000" data-auto-dismiss-remember-timeout-value="false" data-testid="while-away">
+  <header class="wa-head">
+    <div>
+      <h2 class="wa-title">While you were away</h2>
+      <p class="wa-since">Since <%= since.to_date == Date.yesterday ? "yesterday" : since.strftime("%A") %></p>
+    </div>
+    <button type="button" class="wa-x" aria-label="Close" data-action="auto-dismiss#dismiss"><%= render_icon("x", classes: "h-4 w-4") %></button>
+  </header>
+  <ul class="wa-list">
+    <% items.each do |item| %>
+      <li>
+        <%= link_to item["path"], class: "wa-row" do %>
+          <span class="wa-ico"><%= render_icon(icons.fetch(item["icon"].to_s, item["icon"].presence || "sparkles"), classes: "h-4 w-4") %></span>
+          <span class="wa-text"><%= item["text"] %></span>
+          <span class="wa-go"><%= actions.fetch(item["path"], item["path"].to_s.start_with?("/live/") ? "Join" : "See") %></span>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+</section>

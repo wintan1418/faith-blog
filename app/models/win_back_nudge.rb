@@ -8,10 +8,28 @@ class WinBackNudge < ApplicationRecord
 
   validates :sent_on, presence: true
 
-  # The alert line: the first thing they missed, else a gentle hello.
+  def catch_up? = tier == "catch_up"
+
+  # The alert line. A day away: the two most personal things, plainly.
+  # Longer: "We missed you" with the first thing they missed.
   def message
-    first = Array(items).first
+    list = Array(items)
+    first = list.first
+    if catch_up? && first
+      second = list.second
+      line = second ? "#{first['text']}, and #{second['text']}" : first["text"]
+      return "Since you were last on: #{line}. Come see"
+    end
     first ? "We missed you 💚 #{first['text']}" : "We missed you on Brethreign 💚 Come see what's new."
+  end
+
+  # The email subject: what happened, else the hello.
+  def subject_for(user)
+    if catch_up? && (first = Array(items).first)
+      "#{first['text'].upcase_first} on Brethreign"
+    else
+      "We missed you on Brethreign, #{user.display_name} 💚"
+    end
   end
 
   def path = Array(items).first&.dig("path").presence || "/feed"
