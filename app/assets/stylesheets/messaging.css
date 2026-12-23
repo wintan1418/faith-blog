@@ -494,7 +494,7 @@
   .msg-page--index .msg-thread { display: none; }
   .msg-page--thread .msg-list { display: none; }
   .msg-page--thread .msg-thread { position: fixed; inset: 0; z-index: 70; }
-  .msg-thread-back { display: inline-grid; }
+  .msg-thread-back { display: inline-grid; margin-left: 0; }
   .msg-messages { padding: 0 0.75rem 0.5rem; }
 
   .msg-new { border: 0; border-radius: 0; min-height: 100dvh; }
