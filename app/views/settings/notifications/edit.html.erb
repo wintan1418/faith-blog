@@ -115,8 +115,8 @@
 
           <label class="mystic-panel flex items-center justify-between gap-4 p-4">
             <span>
-              <span class="block font-bold text-faith-dark">“We missed you” notes</span>
-              <span class="text-sm text-faith-muted">When you've been away a few days, at most once a week: what you missed.</span>
+              <span class="block font-bold text-faith-dark">Catch-up alerts when I've been away</span>
+              <span class="text-sm text-faith-muted">After a day or more away, at most once a day and only when something happened: what you missed, by alert and email.</span>
             </span>
             <%= hidden_field_tag "we_missed_you", "0", id: nil %>
             <%= check_box_tag "we_missed_you", "1", !current_user.card_dismissed?(WinBack::OPT_OUT_KEY), class: "h-4 w-4 rounded border-faith-green/20 text-faith-green focus:ring-faith-green" %>
@@ -139,6 +139,26 @@
               </span>
               <%= hidden_field_tag "browse_privately", "0", id: nil %>
               <%= check_box_tag "browse_privately", "1", current_user.profile.browse_privately?, class: "h-4 w-4 rounded border-faith-green/20 text-faith-green focus:ring-faith-green" %>
+            </label>
+          <% end %>
+
+          <label class="mystic-panel flex items-center justify-between gap-4 p-4">
+            <span>
+              <span class="block font-bold text-faith-dark">Tell me about people near me</span>
+              <span class="text-sm text-faith-muted">When someone in your city joins. At most one a day, plus a Sunday roundup, never more than three a week.</span>
+            </span>
+            <%= hidden_field_tag "people_near_you", "0", id: nil %>
+            <%= check_box_tag "people_near_you", "1", !current_user.card_dismissed?(PeopleNearYou::OPT_OUT_KEY), class: "h-4 w-4 rounded border-faith-green/20 text-faith-green focus:ring-faith-green" %>
+          </label>
+
+          <% if current_user.profile && !current_user.profile.minor? %>
+            <label class="mystic-panel flex items-center justify-between gap-4 p-4">
+              <span>
+                <span class="block font-bold text-faith-dark">Suggest me to people near me</span>
+                <span class="text-sm text-faith-muted">Shows your city only, never where you are. The same switch as Breathers around you.</span>
+              </span>
+              <%= hidden_field_tag "show_in_nearby", "0", id: nil %>
+              <%= check_box_tag "show_in_nearby", "1", current_user.profile.show_in_nearby?, class: "h-4 w-4 rounded border-faith-green/20 text-faith-green focus:ring-faith-green" %>
             </label>
           <% end %>
 

@@ -20,7 +20,8 @@ class UsersController < ApplicationController
 
   # "See all" from Brethren you may know: every suggestion, as cards with Connect.
   def suggested
-    @suggestions = BrethrenSuggestions.for(current_user, limit: 48)
+    @tab = BrethrenSuggestions::TABS.key?(params[:tab]) ? params[:tab] : "for-you"
+    @suggestions = BrethrenSuggestions.for(current_user, limit: 48, tab: (@tab unless @tab == "for-you"))
   end
 
   PROFILE_TABS = %w[breaths reels professional portfolio about].freeze

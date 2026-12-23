@@ -166,6 +166,8 @@ class ApplicationController < ActionController::Base
     last = current_user.last_seen_at
     return if last.present? && last > 1.minute.ago
 
+    # Back after a day or more: the feed shows "While you were away" once.
+    session[:away_since] = last.to_i if last.present? && last < WinBack::AWAY_MIN.ago
     current_user.update_column(:last_seen_at, Time.current)
   end
 

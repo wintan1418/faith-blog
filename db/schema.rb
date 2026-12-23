@@ -1207,6 +1207,22 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_110000) do
     t.index ["target_type", "target_id"], name: "index_moderation_logs_on_target"
   end
 
+  create_table "nearby_alerts", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "subject_id"
+    t.string "kind", default: "joined", null: false
+    t.integer "people_count", default: 1, null: false
+    t.string "city_name"
+    t.string "field"
+    t.integer "mutuals_count", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["subject_id"], name: "index_nearby_alerts_on_subject_id"
+    t.index ["user_id", "created_at"], name: "index_nearby_alerts_on_user_id_and_created_at"
+    t.index ["user_id", "subject_id"], name: "index_nearby_alerts_on_user_id_and_subject_id", unique: true, where: "(subject_id IS NOT NULL)"
+    t.index ["user_id"], name: "index_nearby_alerts_on_user_id"
+  end
+
   create_table "notifications", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.bigint "actor_id"
@@ -2227,6 +2243,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_110000) do
     t.jsonb "items", default: [], null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "tier", default: "missed", null: false
     t.index ["user_id", "sent_on"], name: "index_win_back_nudges_on_user_id_and_sent_on", unique: true
     t.index ["user_id"], name: "index_win_back_nudges_on_user_id"
   end
@@ -2357,6 +2374,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_110000) do
   add_foreign_key "messages", "users", column: "sender_id"
   add_foreign_key "moderation_logs", "ai_moderation_reviews"
   add_foreign_key "moderation_logs", "users", column: "moderator_id"
+  add_foreign_key "nearby_alerts", "users"
+  add_foreign_key "nearby_alerts", "users", column: "subject_id", on_delete: :cascade
   add_foreign_key "notifications", "users"
   add_foreign_key "notifications", "users", column: "actor_id"
   add_foreign_key "office_briefings", "users", column: "updated_by_id", on_delete: :nullify

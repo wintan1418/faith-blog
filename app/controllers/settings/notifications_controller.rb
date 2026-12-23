@@ -19,6 +19,10 @@ module Settings
       end
       update_feedback_surveys if params.key?(:feedback_surveys)
       toggle_card(WinBack::OPT_OUT_KEY, params[:we_missed_you]) if params.key?(:we_missed_you)
+      toggle_card(PeopleNearYou::OPT_OUT_KEY, params[:people_near_you]) if params.key?(:people_near_you)
+      if params.key?(:show_in_nearby) && current_user.profile && !current_user.profile.minor?
+        current_user.profile.update(show_in_nearby: params[:show_in_nearby] == "1")
+      end
       toggle_card(ProfileViews::OPT_OUT_KEY, params[:profile_view_alerts]) if params.key?(:profile_view_alerts)
       current_user.profile&.update(browse_privately: params[:browse_privately] == "1") if params.key?(:browse_privately)
       toggle_card(FridayNightLive::OPT_OUT_KEY, params[:friday_night_live]) if params.key?(:friday_night_live)

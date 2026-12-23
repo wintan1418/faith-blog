@@ -4,7 +4,8 @@
 #   30 Nov – 19 Dec :hat        a Santa hat on the B (from the eve of December)
 #   20–24 December  :suit       hat plus the suit: red B, black belt, gold buckle, fur trim
 #   25 December     :christmas  the whole logo in Christmas red, hat and suit on
-#   26 Dec – 6 Jan  :hat        back to the hat until Epiphany
+#   26 December     :hat        back to the hat for Boxing Day
+#   from 27 December nothing: the season is put away before the New Year
 # Dates are Lagos dates. Admins can preview a stage with ?xmas=hat|suit|christmas|off.
 module ChristmasHelper
   STAGES = %i[hat suit christmas].freeze
@@ -15,7 +16,6 @@ module ChristmasHelper
   MARK_SCALE = 3.077
 
   def self.stage_on(date)
-    return :hat if date.month == 1 && date.day <= 6
     return :hat if date.month == 11 && date.day == 30 # Santa came early
     return unless date.month == 12
 
@@ -23,7 +23,7 @@ module ChristmasHelper
     when 1..19 then :hat
     when 20..24 then :suit
     when 25 then :christmas
-    else :hat
+    when 26 then :hat
     end
   end
 
@@ -43,7 +43,6 @@ module ChristmasHelper
   def christmas_splash_words
     date = Time.current.in_time_zone("Africa/Lagos").to_date
     if christmas_stage == :christmas then %w[Merry Christmas family]
-    elsif date.month == 1 then %w[Happy New Year]
     elsif date.month == 12 && date.day > 25 then [ "Joy", "to the", "world" ]
     else [ "Santa", "came", "early" ]
     end

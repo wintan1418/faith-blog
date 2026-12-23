@@ -27,6 +27,7 @@ class FeedController < ApplicationController
     load_feed_filter
     offer_interests
     unless next_page? || @category
+      load_while_away
       load_suggestions
       load_around_card
       load_invite_card
@@ -527,6 +528,20 @@ class FeedController < ApplicationController
   # "Say hello to everyone": for members who haven't posted yet, until they
   # post or close it. A one-tap way into the composer with an easy prompt.
   FIRST_BREATH_CARD_KEY = "first-breath"
+
+  # "While you were away": once, on the first feed after a day or more away,
+  # the real things that happened since (WinBack's personal list).
+  def load_while_away
+    stamp = session.delete(:away_since)
+    return unless stamp
+
+    @away_since = Time.zone.at(stamp.to_i)
+    @while_away = WinBack.items_for(current_user, Time.current, since: @away_since, personal_only: true)
+    @while_away = nil if @while_away.empty?
+  rescue StandardError => e
+    Rails.logger.warn("[while away] #{e.class}: #{e.message}")
+    @while_away = nil
+  end
 
   def load_first_breath_card
     @first_breath_card = !current_user.card_dismissed?(FIRST_BREATH_CARD_KEY) &&
