@@ -3,7 +3,7 @@
 require "test_helper"
 
 # The logo dresses for Christmas: a hat from 1 December, the Santa suit from
-# the 20th, all red on Christmas Day, the hat again until Epiphany.
+# the 20th, all red on Christmas Day, the hat on Boxing Day, then put away.
 class ChristmasLogoTest < ActionDispatch::IntegrationTest
   include Devise::Test::IntegrationHelpers
 
@@ -17,8 +17,10 @@ class ChristmasLogoTest < ActionDispatch::IntegrationTest
     assert_equal :suit, stage.(12, 24)
     assert_equal :christmas, stage.(12, 25)
     assert_equal :hat, stage.(12, 26)
-    assert_equal :hat, stage.(1, 6)
-    assert_nil stage.(1, 7)
+    assert_nil stage.(12, 27)
+    assert_nil stage.(12, 31)
+    assert_nil stage.(1, 1)
+    assert_nil stage.(1, 6)
   end
 
   test "pages show the hat in December, the suit from the 20th, and nothing in November" do
