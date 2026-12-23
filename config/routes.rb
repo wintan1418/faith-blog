@@ -443,6 +443,9 @@ Rails.application.routes.draw do
 
   get "people", to: "users#index", as: :people
   # "Breathers around you": members nearby who chose to be found (city level only).
+  # Who viewed your profile (owner only).
+  get "me/profile-views", to: "profile_views#index", as: :profile_views
+
   get "around", to: "around#show", as: :around
   patch "around", to: "around#update"
   get "around/city", to: "around#city", as: :city_around

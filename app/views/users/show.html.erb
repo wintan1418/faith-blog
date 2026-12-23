@@ -200,6 +200,7 @@
   </section>
 
   <div class="mystic-container max-w-5xl pb-10 pt-2">
+    <%= render "users/profile_views_widget", summary: @profile_views if @profile_views %>
     <%= turbo_frame_tag "profile_tab", target: "_top" do %>
       <nav class="profile-tabs" aria-label="Profile sections">
         <% tabs = { "breaths" => "Breaths", "reels" => "Reels", "professional" => "Professional", "portfolio" => "Portfolio", "about" => "About" } %>

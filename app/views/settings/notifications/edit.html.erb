@@ -122,6 +122,26 @@
             <%= check_box_tag "we_missed_you", "1", !current_user.card_dismissed?(WinBack::OPT_OUT_KEY), class: "h-4 w-4 rounded border-faith-green/20 text-faith-green focus:ring-faith-green" %>
           </label>
 
+          <label class="mystic-panel flex items-center justify-between gap-4 p-4" id="profile-views">
+            <span>
+              <span class="block font-bold text-faith-dark">Profile view alerts</span>
+              <span class="text-sm text-faith-muted">A Monday count when 3 or more people viewed your profile, and a note when someone in your field or hiring does (one a day at most).</span>
+            </span>
+            <%= hidden_field_tag "profile_view_alerts", "0", id: nil %>
+            <%= check_box_tag "profile_view_alerts", "1", !current_user.card_dismissed?(ProfileViews::OPT_OUT_KEY), class: "h-4 w-4 rounded border-faith-green/20 text-faith-green focus:ring-faith-green" %>
+          </label>
+
+          <% if current_user.profile %>
+            <label class="mystic-panel flex items-center justify-between gap-4 p-4">
+              <span>
+                <span class="block font-bold text-faith-dark">Browse privately</span>
+                <span class="text-sm text-faith-muted">When you view someone's profile, they see "Someone at your company" or "Someone in your field" instead of your name.</span>
+              </span>
+              <%= hidden_field_tag "browse_privately", "0", id: nil %>
+              <%= check_box_tag "browse_privately", "1", current_user.profile.browse_privately?, class: "h-4 w-4 rounded border-faith-green/20 text-faith-green focus:ring-faith-green" %>
+            </label>
+          <% end %>
+
           <label class="mystic-panel flex items-center justify-between gap-4 p-4">
             <span>
               <span class="block font-bold text-faith-dark">Tell me about people near me</span>

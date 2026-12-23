@@ -121,6 +121,10 @@ module WinBack
     replies = Comment.joins(:post).where(posts: { user_id: user.id }).where.not(user_id: user.id).where(created_at: since..).count
     items << { text: "#{replies} #{replies == 1 ? 'reply' : 'replies'} on your breaths", path: "/notifications", icon: "message" } if replies.positive?
 
+    if (viewed = ProfileViews.highlight_for(user, since))
+      items << viewed.symbolize_keys.except(:icon)
+    end
+
     unread = user.unread_conversations_count.to_i
     items << { text: "#{unread} unread #{unread == 1 ? 'conversation' : 'conversations'} in your inbox", path: "/inbox", icon: "inbox" } if unread.positive?
 
