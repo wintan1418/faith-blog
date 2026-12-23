@@ -12,6 +12,7 @@ class WinBackMailer < ApplicationMailer
     @items = Array(@nudge.items)
     @open_url = "https://#{@host}#{@nudge.path}"
     @settings_url = "https://#{@host}/settings/notifications/edit"
-    mail to: @user.email, subject: "We missed you on Brethreign, #{@user.display_name} 💚"
+    headers["List-Unsubscribe"] = "<#{@settings_url}>"
+    mail to: @user.email, subject: @nudge.subject_for(@user)
   end
 end

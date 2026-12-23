@@ -1,4 +1,4 @@
-We missed you, <%= @user.display_name %>!
+<%= @nudge.catch_up? ? "Here's what happened since you were last on, #{@user.display_name}." : "We missed you, #{@user.display_name}!" %>
 
 <% if @items.any? %>Here's what happened while you were away:
 <% @items.each do |item| %>- <%= item["text"] %>
@@ -6,4 +6,4 @@ We missed you, <%= @user.display_name %>!
 <% end %>
 Come and see: <%= @open_url %>
 
-You get this at most once a week when you've been away for a few days. Turn it off: <%= @settings_url %>
+You get this at most once a day, only when you've been away and something happened. Turn it off: <%= @settings_url %>
