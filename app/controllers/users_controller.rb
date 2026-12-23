@@ -31,6 +31,8 @@ class UsersController < ApplicationController
     @blocked = user_signed_in? && current_user.blocked_user_ids.include?(@user.id)
     @profile_private ||= @blocked
     @tab = PROFILE_TABS.include?(params[:tab]) ? params[:tab] : "breaths"
+    record_profile_view
+    @profile_views = ProfileViews.week_summary(@user) if user_signed_in? && current_user == @user
     @strength = ProfessionalStrength.new(@user) if @tab == "professional" && @user == current_user
     @reels = @user.reels.published.includes(poster_attachment: :blob).order(created_at: :desc).limit(60) if @tab == "reels"
 
@@ -221,6 +223,14 @@ class UsersController < ApplicationController
     @series_part_counts = parts.where(series_id: @user.series.select(:id)).group(:series_id).count
     @profile_series = @user.series.where(id: @series_part_counts.keys).order(updated_at: :desc).to_a
   end
+
+    # Who viewed your profile: real people only, once a day (ProfileViews).
+    def record_profile_view
+      return if impression_bot? || request.format.turbo_stream? || params[:page].present?
+
+      ProfileViews.record!(viewed: @user, viewer: current_user, referer: request.referer, via: params[:via],
+                           guest_key: (impression_viewer_key unless user_signed_in?))
+    end
 
     def profile_visible_to_viewer?(user)
     return true if user.profile&.public_profile? != false

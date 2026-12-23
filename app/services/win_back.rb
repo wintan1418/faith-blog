@@ -88,6 +88,10 @@ module WinBack
     requests = ConnectionRequest.pending.where(receiver_id: user.id, created_at: since..).count
     items << { text: "#{requests} #{requests == 1 ? 'person wants' : 'people want'} to connect with you", path: "/my-connections" } if requests.positive?
 
+    if (viewed = ProfileViews.highlight_for(user, since))
+      items << viewed.symbolize_keys.except(:icon)
+    end
+
     unread = user.unread_conversations_count.to_i
     items << { text: "#{unread} unread #{unread == 1 ? 'conversation' : 'conversations'} in your inbox", path: "/inbox" } if unread.positive?
 

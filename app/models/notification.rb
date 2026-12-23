@@ -58,7 +58,10 @@ class Notification < ApplicationRecord
     community_must_read:    52, # a leader marked a message as one not to miss
     community_pulse:        53, # the leader's weekly summary of their community
     community_join_request: 54, # someone asked to join from the public page
-    community_join_accepted: 55 # your request to join was accepted
+    community_join_accepted: 55, # your request to join was accepted
+    # 56 is people_near_you (its own PR)
+    profile_viewed:         57, # someone in your field, or hiring, viewed your profile
+    profile_views_weekly:   58  # Monday: how many viewed your profile last week
   }
 
   # Associations
@@ -79,7 +82,7 @@ class Notification < ApplicationRecord
     prayer_answered thread_new_voice community_breath community_prayer community_prayer_answered birthday skill_endorsed
     series_new_part page_invite page_mentioned contact_shared community_joined first_breath status_reaction
     community_reply community_mention community_event community_event_reminder
-    community_must_read community_join_request community_join_accepted
+    community_must_read community_join_request community_join_accepted profile_viewed
   ].freeze
 
   before_create :conceal_anonymous_author
@@ -136,7 +139,8 @@ class Notification < ApplicationRecord
     community_reply: "comment", community_mention: "megaphone",
     community_event: "calendar", community_event_reminder: "bell",
     community_must_read: "megaphone", community_pulse: "target",
-    community_join_request: "userplus", community_join_accepted: "checkcircle"
+    community_join_request: "userplus", community_join_accepted: "checkcircle",
+    profile_viewed: "views", profile_views_weekly: "views"
   }.freeze
 
   def web_icon
@@ -237,6 +241,12 @@ class Notification < ApplicationRecord
       "#{actor&.display_name || 'Someone'} asked to join #{community_name_suffix}"
     when :community_join_accepted
       "You're in: “#{notifiable.try(:name)}” accepted your request"
+    when :profile_viewed
+      who = notifiable.try(:label) || "Someone"
+      where = notifiable.try(:viewer_field).present? ? " in #{notifiable.viewer_field.downcase}" : ""
+      who.start_with?("Someone") ? "#{who} viewed your profile" : "#{who}#{where} viewed your profile"
+    when :profile_views_weekly
+      notifiable.try(:message) || "People viewed your profile this week"
     when :first_breath
       "#{actor&.display_name || 'Someone'} just posted for the first time. Say welcome#{e.(" 👋")}"
     when :status_reaction
@@ -349,6 +359,8 @@ class Notification < ApplicationRecord
       community ? Rails.application.routes.url_helpers.community_path(community, tab: "members") : Rails.application.routes.url_helpers.communities_path
     when :community_join_accepted
       Rails.application.routes.url_helpers.community_path(notifiable)
+    when :profile_viewed, :profile_views_weekly
+      Rails.application.routes.url_helpers.profile_views_path
     when :community_event, :community_event_reminder
       community = notifiable.try(:community)
       community ? Rails.application.routes.url_helpers.community_path(community, tab: "events") : Rails.application.routes.url_helpers.communities_path
@@ -499,7 +511,7 @@ class Notification < ApplicationRecord
     return unless user.email_notifications_enabled?
     return if direct_message? && !user.email_messages_enabled? # chat emails switched off on their own
     return if page_welcomed? # the founder's inbox note that goes with it is emailed
-    return if birthday? || skill_endorsed? || app_update? || rank_up? || bible_reminder? || page_new_follower? || page_mentioned? || feedback_request? || contact_shared? || live_event? || we_missed_you? || friday_night_live? || first_breath? || status_reaction? || christmas_countdown? || community_pulse? # a push and the alert are enough; no emails for these
+    return if birthday? || skill_endorsed? || app_update? || rank_up? || bible_reminder? || page_new_follower? || page_mentioned? || feedback_request? || contact_shared? || live_event? || we_missed_you? || profile_viewed? || profile_views_weekly? || friday_night_live? || first_breath? || status_reaction? || christmas_countdown? || community_pulse? # a push and the alert are enough; no emails for these
     return if notifiable.is_a?(Message) && notifiable.quiet? # e.g. the welcome note, which has its own email
 
     NotificationMailer.with(notification: self).community_notification.deliver_later

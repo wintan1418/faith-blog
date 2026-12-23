@@ -1,0 +1,101 @@
+<% content_for :title, "Who viewed your profile" %>
+<% peak = [ @stats[:chart].map(&:last).max.to_i, 1 ].max %>
+
+<div class="pv-page" data-testid="profile-views">
+  <%= link_to "← Your profile", user_path(current_user.username), class: "pv-back" %>
+  <h1 class="pv-title">Who viewed your profile</h1>
+  <p class="pv-lede">Only you can see this page.</p>
+
+  <nav class="pv-ranges" aria-label="Time range">
+    <% ProfileViewsController::RANGES.each do |d| %>
+      <%= link_to "#{d} days", profile_views_path(days: d), class: "pv-range#{' is-on' if d == @days}", aria: { current: (d == @days ? "page" : nil) } %>
+    <% end %>
+  </nav>
+
+  <section class="pv-card pv-totals">
+    <div class="pv-stat">
+      <span class="pv-stat-num"><%= number_with_delimiter(@stats[:total]) %></span>
+      <span class="pv-stat-label">profile <%= @stats[:total] == 1 ? "view" : "views" %></span>
+      <% delta = @stats[:total] - @stats[:previous] %>
+      <span class="pv-delta<%= ' is-up' if delta.positive? %>">
+        <%= delta.zero? ? "Same as the #{@days} days before" : "#{delta.positive? ? 'Up' : 'Down'} #{delta.abs} on the #{@days} days before" %>
+      </span>
+    </div>
+    <div class="pv-stat">
+      <span class="pv-stat-num"><%= number_with_delimiter(@stats[:breath_views]) %></span>
+      <span class="pv-stat-label">views on your breaths, all time</span>
+    </div>
+  </section>
+
+  <section class="pv-card">
+    <h2 class="pv-h2">Day by day</h2>
+    <div class="pv-chart" role="img" aria-label="<%= @stats[:total] %> profile views over <%= @days %> days">
+      <% @stats[:chart].each do |day, n| %>
+        <span class="pv-bar pv-bar--h<%= ((n * 10.0) / peak).ceil %>" title="<%= l(day, format: :short) %>: <%= n %>"></span>
+      <% end %>
+    </div>
+    <div class="pv-chart-axis">
+      <span><%= l(@stats[:chart].first.first, format: :short) %></span>
+      <span>Today</span>
+    </div>
+  </section>
+
+  <% groups = { "Where they are" => @stats[:cities], "Their field" => @stats[:fields], "How they found you" => @stats[:sources] }.select { |_k, v| v.any? } %>
+  <% if groups.any? %>
+    <section class="pv-groups">
+      <% groups.each do |heading, rows| %>
+        <div class="pv-card">
+          <h2 class="pv-h2"><%= heading %></h2>
+          <ul class="pv-share-list">
+            <% rows.each do |name, pct| %>
+              <li class="pv-share">
+                <span class="pv-share-name"><%= name %></span>
+                <span class="pv-share-pct"><%= pct %>%</span>
+                <span class="pv-share-track"><span class="pv-share-fill pv-share-fill--w<%= (pct / 10.0).ceil %>"></span></span>
+              </li>
+            <% end %>
+          </ul>
+        </div>
+      <% end %>
+    </section>
+  <% end %>
+
+  <section class="pv-card">
+    <h2 class="pv-h2">Who looked</h2>
+    <% if @viewers.any? %>
+      <ul class="pv-viewers">
+        <% @viewers.each do |view| %>
+          <li class="pv-viewer">
+            <% if view.anonymous? %>
+              <span class="pv-anon" aria-hidden="true">?</span>
+              <span class="pv-viewer-body">
+                <span class="pv-viewer-name"><%= view.label %></span>
+                <span class="pv-viewer-meta"><%= [ view.viewer_city, view.source_label ].compact.join(" · ") %></span>
+              </span>
+            <% else %>
+              <%= link_to user_path(view.viewer.username), class: "pv-viewer-link" do %>
+                <span class="pv-avatar"><%= avatar_for(view.viewer) %></span>
+                <span class="pv-viewer-body">
+                  <span class="pv-viewer-name"><%= view.label %></span>
+                  <span class="pv-viewer-meta"><%= [ view.viewer.professional_headline&.truncate(50), view.viewer_city ].compact.join(" · ") %></span>
+                </span>
+              <% end %>
+            <% end %>
+            <span class="pv-when"><%= view.viewed_on == Date.current ? "Today" : l(view.viewed_on, format: :short) %></span>
+          </li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p class="pv-empty">No one yet in the last <%= @days %> days. A clear photo, a headline and a few breaths help people find you.</p>
+    <% end %>
+    <% if @guests.positive? %>
+      <p class="pv-guests">Plus <%= pluralize(@guests, "visitor") %> who weren't signed in.</p>
+    <% end %>
+  </section>
+
+  <p class="pv-foot">
+    Want to look around without your name showing?
+    <%= link_to "Browse privately", edit_settings_notifications_path(anchor: "profile-views") %>.
+    Names are kept for 90 days, then only the totals.
+  </p>
+</div>

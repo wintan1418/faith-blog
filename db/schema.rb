@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_22_200000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_23_110000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -1491,6 +1491,45 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_22_200000) do
     t.index ["user_id"], name: "index_prayer_intercessions_on_user_id"
   end
 
+  create_table "profile_view_totals", force: :cascade do |t|
+    t.bigint "viewed_id", null: false
+    t.date "viewed_on", null: false
+    t.integer "views_count", default: 0, null: false
+    t.index ["viewed_id", "viewed_on"], name: "index_profile_view_totals_on_viewed_id_and_viewed_on", unique: true
+    t.index ["viewed_id"], name: "index_profile_view_totals_on_viewed_id"
+  end
+
+  create_table "profile_view_weeks", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.date "week_start", null: false
+    t.integer "views_count", default: 0, null: false
+    t.string "top_city", limit: 120
+    t.integer "top_city_count", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id", "week_start"], name: "index_profile_view_weeks_on_user_id_and_week_start", unique: true
+    t.index ["user_id"], name: "index_profile_view_weeks_on_user_id"
+  end
+
+  create_table "profile_views", force: :cascade do |t|
+    t.bigint "viewed_id", null: false
+    t.bigint "viewer_id"
+    t.string "guest_key", limit: 64
+    t.date "viewed_on", null: false
+    t.string "source", limit: 20, default: "other", null: false
+    t.boolean "anonymous", default: false, null: false
+    t.string "viewer_city", limit: 120
+    t.string "viewer_field", limit: 120
+    t.string "viewer_company", limit: 160
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["viewed_id", "guest_key", "viewed_on"], name: "index_profile_views_guest_once_a_day", unique: true, where: "(guest_key IS NOT NULL)"
+    t.index ["viewed_id", "viewed_on"], name: "index_profile_views_on_viewed_id_and_viewed_on"
+    t.index ["viewed_id", "viewer_id", "viewed_on"], name: "index_profile_views_once_a_day", unique: true, where: "(viewer_id IS NOT NULL)"
+    t.index ["viewed_id"], name: "index_profile_views_on_viewed_id"
+    t.index ["viewer_id"], name: "index_profile_views_on_viewer_id"
+  end
+
   create_table "profiles", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.text "bio"
@@ -1517,6 +1556,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_22_200000) do
     t.bigint "city_id"
     t.boolean "show_in_nearby", default: false, null: false
     t.integer "city_visibility", default: 0, null: false
+    t.boolean "browse_privately", default: false, null: false
     t.index ["assembly_key"], name: "index_profiles_on_assembly_key"
     t.index ["birth_month", "birth_day"], name: "index_profiles_on_birth_month_and_birth_day"
     t.index ["city_id"], name: "index_profiles_on_city_id"
@@ -2349,6 +2389,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_22_200000) do
   add_foreign_key "posts", "users"
   add_foreign_key "prayer_intercessions", "posts"
   add_foreign_key "prayer_intercessions", "users"
+  add_foreign_key "profile_view_totals", "users", column: "viewed_id", on_delete: :cascade
+  add_foreign_key "profile_view_weeks", "users", on_delete: :cascade
+  add_foreign_key "profile_views", "users", column: "viewed_id", on_delete: :cascade
+  add_foreign_key "profile_views", "users", column: "viewer_id", on_delete: :nullify
   add_foreign_key "profiles", "cities", on_delete: :nullify
   add_foreign_key "profiles", "users"
   add_foreign_key "push_subscriptions", "users"

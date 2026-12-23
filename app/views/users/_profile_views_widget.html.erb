@@ -1,0 +1,18 @@
+<%# Owner only: this week's profile views, linking to the full page. %>
+<% delta = summary[:this_week] - summary[:last_week] %>
+<%= link_to profile_views_path, class: "pv-widget", data: { testid: "profile-views-widget" } do %>
+  <span class="pv-widget-icon" aria-hidden="true">👁</span>
+  <span class="pv-widget-body">
+    <span class="pv-widget-num"><%= pluralize(summary[:this_week], "profile view") %> this week</span>
+    <span class="pv-widget-meta">
+      <% if summary[:this_week].zero? && summary[:last_week].zero? %>
+        See who finds you, and how
+      <% elsif delta.zero? %>
+        Same as last week · Only you see this
+      <% else %>
+        <%= delta.positive? ? "Up #{delta}" : "Down #{-delta}" %> on last week · Only you see this
+      <% end %>
+    </span>
+  </span>
+  <span class="pv-widget-go" aria-hidden="true">›</span>
+<% end %>

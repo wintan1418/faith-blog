@@ -21,6 +21,15 @@ production:
     class: WinBackJob
     schedule: "0 17 * * * UTC"
 
+  # Who viewed your profile: the Monday alert at 10am in each member's own
+  # time zone, and old views folded into daily totals. See ProfileViews.
+  profile_views_weekly:
+    class: ProfileViewsWeeklyJob
+    schedule: "25 * * * * UTC"
+  profile_views_prune:
+    class: ProfileViewsPruneJob
+    schedule: "40 3 * * * UTC"
+
   # Today's leaders post: 6pm UTC (7pm Lagos · 6pm London), not on Fridays.
   daily_board:
     class: DailyBoardJob
