@@ -82,7 +82,7 @@ export default class extends Controller {
   // A tool was pressed while typing: keep the focus (and the keyboard) on the
   // words. Without this the empty box folds to one line on Android before the
   // tap lands, so the tool never runs. Clicks still go through.
-  keep(event) {
+  holdFocus(event) {
     if (document.activeElement === this.inputTarget) event.preventDefault()
   }
 

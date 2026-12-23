@@ -44,6 +44,8 @@ class EvergreenComposerSystemTest < ApplicationSystemTestCase
     open_composer
     within "dialog.fc-composer-dialog" do
       assert_no_selector "input[type=datetime-local]"
+      # Schedule lives in the More tray since the dock redesign (#524).
+      find("[data-composer-dock-target=toggle][data-tray=more]").click
       find(".eg-cmp-schedule [role=switch]").click
       assert_selector "input[type=datetime-local]"
       page.execute_script(<<~JS)

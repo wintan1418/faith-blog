@@ -78,13 +78,22 @@ export default class extends Controller {
     event.preventDefault()
     event.stopPropagation()
     if (!this.hasQuickTarget) return
+    // On a computer the pointer opens the pill on its way to React; the click
+    // that follows mustn't close it again.
+    if (!this.quickTarget.hidden && this.hoverOpenedAt && performance.now() - this.hoverOpenedAt < 1000) {
+      this.hoverOpenedAt = null
+      return
+    }
     // A keyboard press (detail 0) moves focus into the pill; taps and clicks don't.
     this.quickTarget.hidden ? this.showQuick(event.currentTarget, event.detail === 0) : this.hideQuick()
   }
 
   hoverQuick(event) {
     if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return
-    if (this.hasQuickTarget && this.quickTarget.hidden) this.showQuick(event.currentTarget)
+    if (this.hasQuickTarget && this.quickTarget.hidden) {
+      this.showQuick(event.currentTarget)
+      this.hoverOpenedAt = performance.now()
+    }
   }
 
   showQuick(button, focus = false) {

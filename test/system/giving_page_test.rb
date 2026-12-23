@@ -11,7 +11,7 @@ class GivingPageTest < ApplicationSystemTestCase
 
   test "a visitor finds Give in the header, switches currency and copies the details" do
     visit root_path
-    assert_selector ".lp-nav a.eg-give"
+    assert_selector "header a.hp-give[href=\"#{donation_path}\"]"
     visit root_path(browse: 1)
     find("a.eg-give", match: :first).click
     assert_current_path donation_path

@@ -17,14 +17,14 @@ class ComposerShortLongTest < ApplicationSystemTestCase
   test "a short breath holds back past 500 characters; switching to long posts it with a title" do
     open_composer
     within "dialog.fc-composer-dialog" do
-      assert_selector ".eg-cmp-length-opt[aria-checked=true]", text: "Short breath"
+      assert_selector ".eg-cmp-length-opt[aria-checked=true][aria-label='Short breath']"
       assert_no_selector "input[name='post[title]']" # no title on a short breath
 
       type_in_editor("Grace " * 100)
       assert_selector ".eg-cmp-count", text: /too long for a short breath/
       assert find("button[type=submit][value=published]").disabled?
 
-      click_button "Long breath"
+      find(".eg-cmp-length-opt[aria-label='Long breath']").click
       assert_no_selector ".eg-cmp-count", text: /too long/
       find("input[name='post[title]']").fill_in(with: "On waiting well")
       assert_equal "true", find("input[name='post[long_form]']", visible: :all).value

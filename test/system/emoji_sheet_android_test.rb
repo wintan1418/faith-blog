@@ -37,7 +37,7 @@ class EmojiSheetAndroidTest < ApplicationSystemTestCase
   test "the emoji sheet in a feed thread sits at the bottom of the screen, below the reply box" do
     visit feed_path
     assert_selector "body.hotwire-native"
-    find("##{ActionView::RecordIdentifier.dom_id(@post)} [data-controller='thread-toggle']").click
+    find("##{ActionView::RecordIdentifier.dom_id(@post)} [data-controller='thread-toggle']", match: :first).click
     textarea = find("##{ActionView::RecordIdentifier.dom_id(@post, :inline_form)} textarea", visible: true)
 
     # What a stuck :hover did to the card before the fix.

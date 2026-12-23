@@ -37,14 +37,23 @@ export default class extends Controller {
     if (!list) return
 
     this.observer = new MutationObserver((mutations) => {
+      // A message replaced in place (a reaction, an edit) isn't a new arrival.
+      const replaced = new Set(mutations.flatMap((m) => Array.from(m.removedNodes)).map((n) => n.id).filter(Boolean))
       for (const mutation of mutations) {
         for (const node of mutation.addedNodes) {
           // Only the newest message at the bottom, never history loaded above.
           if (!(node instanceof HTMLElement) || !node.classList.contains("msg-item")) continue
-          if (node !== list.lastElementChild) continue
+          if (node !== list.lastElementChild || replaced.has(node.id)) continue
 
           node.classList.add("is-arriving")
-          node.addEventListener("animationend", () => node.classList.remove("is-arriving"), { once: true })
+          // Its own animation only: animationend bubbles up from the bubble's glow
+          // and the menu's fade, which would cut the arrival short.
+          const done = (e) => {
+            if (e.target !== node) return
+            node.classList.remove("is-arriving")
+            node.removeEventListener("animationend", done)
+          }
+          node.addEventListener("animationend", done)
         }
       }
     })

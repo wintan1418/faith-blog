@@ -38,12 +38,12 @@ class ChristmasLogoTest < ActionDispatch::IntegrationTest
     travel_to Time.zone.local(2026, 12, 21, 12) do
       get root_path
       assert_select "svg.br-logo clipPath"
-      assert_select "svg.br-logo .br-logo-mark[style*='#c8102e']"
-      assert_select "svg.br-logo .br-logo-word[style]", count: 0
+      assert_select "svg.br-logo .br-logo-mark[fill='#c8102e']"
+      assert_select "svg.br-logo .br-logo-word[fill='currentColor']"
     end
     travel_to Time.zone.local(2026, 12, 25, 12) do
       get root_path
-      assert_select "svg.br-logo .br-logo-word[style*='#c8102e']"
+      assert_select "svg.br-logo .br-logo-word[fill='#c8102e']"
     end
   end
 

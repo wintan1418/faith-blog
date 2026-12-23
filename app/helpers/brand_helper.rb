@@ -23,6 +23,6 @@ module BrandHelper
     paths << christmas_logo_dress(scale: ChristmasHelper::MARK_SCALE) if dressed
     tag.svg(safe_join(paths), class: classes, viewBox: MARK_VIEWBOX, xmlns: "http://www.w3.org/2000/svg",
             fill: color.presence || "currentColor", "aria-hidden": "true", focusable: "false",
-            style: ("overflow: visible" if dressed))
+            overflow: ("visible" if dressed))
   end
 end

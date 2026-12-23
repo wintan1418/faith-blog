@@ -31,7 +31,7 @@ class CommunityPageWidthTest < ApplicationSystemTestCase
     login_as owner, scope: :user
     [ communities_path, community_path(community), community_path(community, tab: "prayers"), community_path(community, tab: "members") ].each_with_index do |path, i|
       visit path
-      assert_selector ".cm"
+      assert_selector ".cm, .csl" # a community itself uses the channel layout (.csl) since #464
       assert_operator overflow, :<=, 0, "#{path} scrolls sideways by #{overflow}px"
       snap.("community-#{i}.png")
     end
