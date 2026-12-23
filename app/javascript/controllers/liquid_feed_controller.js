@@ -22,11 +22,16 @@ import { Controller } from "@hotwired/stimulus"
 // prefers-reduced-motion.
 const SPRING = springEasing(0.52, 30)
 const SOFT = springEasing(0.7, 22)
-const ITEMS = ".eg-stream > *"
+// The feed's stream, and any other list of breaths marked .lf-list
+// (profile, Room, Page, saved).
+const ITEMS = ".eg-stream > *, .lf-list > *"
 const MAX_LAG = 16
 const PRESS_DELAY = 90
 
 export default class extends Controller {
+  // Pull to refresh belongs to the feed; other lists keep the rest.
+  static values = { pull: { type: Boolean, default: true } }
+
   connect() {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
     this.seen = new WeakSet()
@@ -70,7 +75,7 @@ export default class extends Controller {
     this.element.addEventListener("pointerup", this.onTapUp, { passive: true })
     this.onDepth = () => { if (!this.depthFrame) this.depthFrame = requestAnimationFrame(() => this.depth()) }
 
-    this.canPull = this.elastic && !document.body.classList.contains("hotwire-native")
+    this.canPull = this.pullValue && this.elastic && !document.body.classList.contains("hotwire-native")
     if (this.canPull) {
       this.onPullStart = (e) => this.pullStart(e)
       this.onPullMove = (e) => this.pullMove(e)

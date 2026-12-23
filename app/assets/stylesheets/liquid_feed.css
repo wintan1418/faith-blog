@@ -5,10 +5,12 @@
    controller doesn't run there). */
 
 /* Double-tap likes a breath, so the browser shouldn't zoom on it. */
-.eg-main .eg-stream > .eg-post { touch-action: manipulation; }
+.eg-main .eg-stream > .eg-post,
+.lf-list > .eg-post { touch-action: manipulation; }
 
 /* Touch light: a layer the size of the card, clipped to its corners. */
-.eg-stream > .eg-post { position: relative; }
+.eg-stream > .eg-post,
+.lf-list > .eg-post { position: relative; }
 .lf-light {
   position: absolute;
   inset: 0;

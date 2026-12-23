@@ -14,7 +14,7 @@
 
   <div class="mystic-container max-w-4xl py-8">
     <% if @posts.any? %>
-      <div class="space-y-5">
+      <div class="space-y-5 lf-list" data-controller="liquid-feed" data-liquid-feed-pull-value="false">
         <% @posts.each do |post| %>
           <%= render "posts/card", post: post %>
         <% end %>
