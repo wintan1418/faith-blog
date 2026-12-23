@@ -2,10 +2,13 @@
 
 require "rqrcode"
 
-# The digital business card: brethreign.com/in/username. A shareable card
-# with a QR code, "Save contact" (a vCard) and a short public summary. The
-# member's email and WhatsApp number appear on it, and in the vCard, only for
-# viewers their contact privacy settings allow (BrethrenCard#contact_visible_to?).
+# The digital business card: brethreign.com/in/username. A shareable card in
+# one of four layouts and eleven film palettes, with a QR code (on the back
+# and full screen), "Save contact" (a vCard), a 1080x1350 share image and a
+# short public summary. The member's email and WhatsApp number appear on it,
+# and in the vCard, only for viewers their contact privacy settings allow
+# (BrethrenCard#contact_visible_to?). Opens, saves and QR scans are counted
+# for the owner (CardStats).
 class CardsController < ApplicationController
   skip_before_action :authenticate_user!, raise: false
   before_action :set_member
@@ -17,19 +20,42 @@ class CardsController < ApplicationController
     @card_url = card_url(@member.username)
     @contact = @member.brethren_card&.visible_contact_for(user_signed_in? ? current_user : nil) || {}
     respond_to do |format|
-      format.html { @qr_svg = qr_svg(@card_url) }
+      format.html do
+        @qr_svg = qr_svg(card_url(@member.username, src: "qr"))
+        @stats = CardStats.totals(@member) if @owner
+        count(:view)
+        count(:scan) if params[:src] == "qr"
+      end
       format.vcf do
+        count(:save)
         send_data vcard, filename: "#{@member.username}.vcf", type: "text/vcard", disposition: "attachment"
       end
     end
   end
 
+  # The owner picks the palette, the layout and whether church shows.
   def style
     head :forbidden and return unless user_signed_in? && current_user == @member
 
+    profile = @member.profile
     style = params[:card_style].to_s
-    @member.profile.update(card_style: style) if Profile::CARD_STYLES.include?(style)
+    layout = params[:card_layout].to_s
+    changes = {}
+    changes[:card_style] = style if Profile::CARD_STYLES.include?(style)
+    changes[:card_layout] = layout if Profile::CARD_LAYOUTS.key?(layout)
+    changes[:card_show_assembly] = params[:card_show_assembly] == "1" if params.key?(:card_show_assembly)
+    profile.update(changes) if changes.any?
     redirect_to card_path(@member.username), status: :see_other
+  end
+
+  # /in/username/share.png: the card as a 1080x1350 picture for stories and
+  # status. Same privacy as the card page; no contact details on it.
+  def share_image
+    raise ActiveRecord::RecordNotFound unless visible?
+
+    data = CardShareImage.new(@member, url: card_url(@member.username, src: "qr")).png
+    expires_in 10.minutes, public: false
+    send_data data, type: "image/png", disposition: "inline", filename: "#{@member.username}-brethren-card.png"
   end
 
   private
@@ -44,6 +70,13 @@ class CardsController < ApplicationController
     return false unless user_signed_in?
 
     current_user.admin_or_moderator? || current_user.connection_with(@member)&.accepted?
+  end
+
+  def count(kind)
+    return if @owner || impression_bot?
+
+    CardStats.record!(owner: @member, kind: kind, viewer: (current_user if user_signed_in?),
+                      guest_key: (impression_viewer_key unless user_signed_in?))
   end
 
   def qr_svg(url)
@@ -62,6 +95,9 @@ class CardsController < ApplicationController
     lines << "EMAIL;TYPE=INTERNET:#{esc.call(@contact[:email])}" if @contact[:email]
     lines << "TEL;TYPE=CELL:#{esc.call(@contact[:whatsapp])}" if @contact[:whatsapp]
     lines << "URL:#{@card_url}"
+    if (site = helpers.https_href(@member.profile&.website))
+      lines << "URL;TYPE=WORK:#{esc.call(site)}"
+    end
     lines << "END:VCARD"
     lines.join("\r\n") + "\r\n"
   end

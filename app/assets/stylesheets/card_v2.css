@@ -1,0 +1,581 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   BRETHREN CARD v2 (/in/username)
+   Four layouts (film still, glass badge, wallet pass, the cover), eleven
+   film palettes and a silk fold that drifts. Each palette's text colours
+   (--k, --km on the light end; --l, --lm, --lbl on the dark fold) come from
+   a contrast check in CardPalette; test/models/card_palette_test.rb keeps
+   these values and the Ruby ones in step and checks every ratio.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* ── Palettes ──────────────────────────────────────────────────────────── */
+.bc--evergreen {
+  --c0: #EEF6F1;
+  --c1: #6FCFA6;
+  --c2: #1D5A43;
+  --c3: #0A1512;
+  --paper: #A8E1C8;
+  --deep: #112D23;
+  --k: #0A1512;
+  --km: #133428;
+  --l: #EEF6F1;
+  --lm: #B5E4CF;
+  --lbl: #A2DFC4;
+}
+.bc--dawn {
+  --c0: #F8F2EC;
+  --c1: #D6A4A8;
+  --c2: #5E758E;
+  --c3: #171C24;
+  --paper: #E5C7C7;
+  --deep: #303B49;
+  --k: #171C24;
+  --km: #374454;
+  --l: #F8F2EC;
+  --lm: #E9CFCD;
+  --lbl: #E4C3C3;
+}
+.bc--frost {
+  --c0: #EFF4F6;
+  --c1: #9CB8C6;
+  --c2: #33585E;
+  --c3: #0D171C;
+  --paper: #C1D3DC;
+  --deep: #1A2E33;
+  --k: #0D171C;
+  --km: #1E343A;
+  --l: #EFF4F6;
+  --lm: #CAD9E0;
+  --lbl: #BDD0D9;
+}
+.bc--night {
+  --c0: #F4E6D2;
+  --c1: #E59654;
+  --c2: #1F6E6A;
+  --c3: #0A1114;
+  --paper: #ECBA8D;
+  --deep: #113232;
+  --k: #0A1114;
+  --km: #133B3B;
+  --l: #F4E6D2;
+  --lm: #EDC299;
+  --lbl: #EBB686;
+}
+.bc--haze {
+  --c0: #FCE3C4;
+  --c1: #E08266;
+  --c2: #6A587B;
+  --c3: #181722;
+  --paper: #EDAE90;
+  --deep: #352E41;
+  --k: #181722;
+  --km: #3D344A;
+  --l: #FCE3C4;
+  --lm: #EFB79A;
+  --lbl: #EBA98C;
+}
+.bc--harbour {
+  --c0: #F7DFC2;
+  --c1: #B23532;
+  --c2: #265952;
+  --c3: #120A0A;
+  --paper: #D18273;
+  --deep: #192623;
+  --k: #120A0A;
+  --km: #1B2E2A;
+  --l: #F7DFC2;
+  --lm: #D89381;
+  --lbl: #CE796C;
+}
+.bc--desert {
+  --c0: #FAF0DC;
+  --c1: #E2AF6F;
+  --c2: #9E5B34;
+  --c3: #1A130F;
+  --paper: #EDCCA0;
+  --deep: #482C1C;
+  --k: #1A130F;
+  --km: #553320;
+  --l: #FAF0DC;
+  --lm: #EFD3AB;
+  --lbl: #ECC99B;
+}
+.bc--ocean {
+  --c0: #EAF3F5;
+  --c1: #78B0BE;
+  --c2: #244A73;
+  --c3: #07111F;
+  --paper: #ABCED7;
+  --deep: #11253C;
+  --k: #07111F;
+  --km: #142B45;
+  --l: #EAF3F5;
+  --lm: #B7D5DC;
+  --lbl: #A6CBD4;
+}
+.bc--silver {
+  --c0: #F4F3EE;
+  --c1: #BAB8B1;
+  --c2: #545558;
+  --c3: #0D0E10;
+  --paper: #D4D3CC;
+  --deep: #262729;
+  --k: #0D0E10;
+  --km: #2D2E30;
+  --l: #F4F3EE;
+  --lm: #DAD8D3;
+  --lbl: #D1D0C9;
+}
+.bc--terracotta {
+  --c0: #FAF1E1;
+  --c1: #D97B54;
+  --c2: #5E6B47;
+  --c3: #1C1612;
+  --paper: #E8B093;
+  --deep: #333425;
+  --k: #1C1612;
+  --km: #3A3C2A;
+  --l: #FAF1E1;
+  --lm: #EBBCA2;
+  --lbl: #E6AA8C;
+}
+.bc--glow {
+  --c0: #F2EDF6;
+  --c1: #D4789E;
+  --c2: #3A589C;
+  --c3: #0C1020;
+  --paper: #E2ADC6;
+  --deep: #1C294B;
+  --k: #0C1020;
+  --km: #213058;
+  --l: #F2EDF6;
+  --lm: #E5B8CE;
+  --lbl: #E0A7C1;
+}
+
+/* ── The stage: front and back stacked, turned over with a flip ───────── */
+.bc-stage {
+  display: grid;
+  justify-items: center;
+  gap: 0.85rem;
+}
+
+.bc-flip {
+  position: relative;
+  display: grid;
+  width: 100%;
+  perspective: 1200px;
+  transform: rotateX(var(--bc-ry, 0deg)) rotateY(var(--bc-rx, 0deg));
+  transition: transform 0.25s ease-out;
+}
+
+.bc-stage--badge .bc-flip,
+.bc-stage--pass .bc-flip,
+.bc-stage--cover .bc-flip {
+  width: min(330px, 100%);
+}
+
+.bc-face {
+  grid-area: 1 / 1;
+  backface-visibility: hidden;
+  transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.bc-face--back { transform: rotateY(180deg); }
+.bc-flip.is-flipped .bc-face--front { transform: rotateY(-180deg); }
+.bc-flip.is-flipped .bc-face--back { transform: rotateY(0deg); }
+
+.bc-stage-btns {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.bc-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 40px;
+  padding: 0 1rem;
+  border-radius: 999px;
+  border: 1px solid var(--fc-line);
+  background: var(--fc-surface);
+  color: var(--fc-ink);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.bc-btn:focus-visible { outline: 3px solid var(--fc-accent); outline-offset: 2px; }
+
+/* ── The card ──────────────────────────────────────────────────────────── */
+.bc {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  container-type: inline-size;
+  color: var(--k);
+  border-radius: 4.5% / 7.9%;
+  box-shadow: 0 30px 60px -28px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(255, 255, 255, 0.28);
+}
+
+/* A light sweep that follows the mouse (tilt), resting off to one side. */
+.bc::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  border-radius: inherit;
+  background: linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, 0.3) 50%, transparent 62%);
+  background-size: 260% 100%;
+  background-position: var(--bc-sx, 120%) 0;
+  transition: background-position 0.35s ease-out;
+}
+
+.bc-silk {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+}
+
+.bc-s0 { stop-color: var(--c0); }
+.bc-s1 { stop-color: var(--c1); }
+.bc-s2 { stop-color: var(--c2); }
+.bc-s3 { stop-color: var(--c3); }
+.bc-s-deep { stop-color: var(--deep); }
+.bc-sheen-0 { stop-color: #fff; stop-opacity: 0; }
+.bc-sheen-1 { stop-color: #fff; stop-opacity: 0.26; }
+.bc-fill-night { fill: var(--c3); }
+.bc-edge { stroke: #fff; stroke-opacity: 0.45; stroke-width: 2; }
+
+.bc-drift { animation: bc-drift 16s ease-in-out infinite alternate; }
+.bc-curtain { animation: bc-breathe 11s ease-in-out infinite alternate; transform-box: fill-box; }
+.bc-curtain--right { transform-origin: right; }
+.bc-curtain--bottom { transform-origin: bottom; }
+
+@keyframes bc-drift {
+  from { transform: translateX(-2.5%); }
+  to { transform: translateX(2.5%); }
+}
+
+@keyframes bc-breathe {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(1.05); }
+}
+
+.bc-mark { display: inline-block; height: 1em; width: 0.66em; flex: none; vertical-align: -0.12em; }
+
+.bc-ava {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 50%;
+  font-family: var(--fc-serif);
+  font-weight: 600;
+}
+
+.bc-ava img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+.bc-qr {
+  display: grid;
+  flex: none;
+  padding: 2.2cqw;
+  border-radius: 3cqw;
+  background: #fff;
+}
+
+.bc-qr svg { display: block; width: 100%; height: auto; }
+
+/* The theme layers repaint every h1 and p with !important; the card keeps
+   its palette's contrast-checked ink on every element. */
+html body .bc .bc-name {
+  margin: 0;
+  color: var(--k) !important;
+  font-family: var(--fc-serif) !important;
+  font-weight: 400 !important;
+  letter-spacing: -0.01em !important;
+  overflow-wrap: anywhere;
+}
+
+html body .bc .bc-name em { font-style: italic; }
+html body .bc .bc-head { margin: 0; color: var(--km) !important; font-weight: 600; line-height: 1.3; }
+html body .bc .bc-back-title { margin: 0; color: var(--l) !important; font-family: var(--fc-serif); line-height: 1.05; }
+html body .bc .bc-back-title em { font-style: italic; }
+html body .bc .bc-back-line { margin: 0; color: var(--lm) !important; font-weight: 600; overflow-wrap: anywhere; }
+
+/* ── 1. Film still (wide) ──────────────────────────────────────────────── */
+.bc-film { aspect-ratio: 1.75; width: 100%; }
+
+.bc-film .bc-in {
+  position: absolute;
+  inset: 0;
+  padding: 6.2cqw 7cqw;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.bc-film .bc-top { display: flex; align-items: center; gap: 1.6cqw; font-size: 3cqw; font-weight: 700; color: var(--km); }
+html body .bc-film .bc-name { font-size: 7.6cqw; line-height: 1.02; max-width: 54%; }
+html body .bc-film .bc-head { font-size: 3cqw; max-width: 48%; margin-top: 1.6cqw; }
+.bc-film .bc-bot { display: flex; align-items: center; gap: 2cqw; font-size: 2.7cqw; font-weight: 700; color: var(--km); }
+.bc-pill { padding: 0.9cqw 2.2cqw; border-radius: 99px; background: color-mix(in srgb, var(--k) 9%, transparent); color: var(--k); }
+
+.bc-film .bc-side {
+  position: absolute;
+  right: 6.5cqw;
+  top: 6.2cqw;
+  bottom: 6.2cqw;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: space-between;
+  color: var(--l);
+}
+
+.bc-film .bc-ava { width: 15cqw; height: 15cqw; font-size: 6.4cqw; background: var(--c0); color: var(--c3); box-shadow: 0 0 0 0.8cqw color-mix(in srgb, var(--c0) 30%, transparent); }
+.bc-film .bc-handle { font-size: 2.8cqw; font-weight: 700; color: var(--l); }
+
+.bc-film .bc-in--row { flex-direction: row; align-items: center; justify-content: flex-start; gap: 6cqw; color: var(--l); }
+.bc-film .bc-in--row .bc-qr { width: 34cqw; }
+html body .bc-film .bc-back-title { font-size: 5.6cqw; }
+html body .bc-film .bc-back-line { font-size: 2.8cqw; margin-top: 1.4cqw; }
+.bc-dots { display: flex; gap: 1.6cqw; margin-top: 3.4cqw; }
+.bc-dots b { width: 3.6cqw; height: 3.6cqw; border-radius: 50%; box-shadow: 0 0 0 0.35cqw rgba(255, 255, 255, 0.35); }
+.bc-dot-0 { background: var(--c0); }
+.bc-dot-1 { background: var(--c1); }
+.bc-dot-2 { background: var(--c2); }
+.bc-dot-3 { background: var(--c3); }
+
+/* ── 2. Glass badge (portrait, lanyard slot) ───────────────────────────── */
+.bc-badge { aspect-ratio: 0.64; border-radius: 9% / 5.8%; }
+
+.bc-slot {
+  position: absolute;
+  top: 5cqw;
+  left: 50%;
+  z-index: 2;
+  width: 22cqw;
+  height: 5cqw;
+  translate: -50% 0;
+  border-radius: 9cqw;
+  background: var(--fc-bg);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+
+.bc-in--center {
+  position: absolute;
+  inset: 0;
+  padding: 15cqw 8cqw 8cqw;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.bc-badge .bc-ava { width: 30cqw; height: 30cqw; font-size: 13cqw; background: var(--c3); color: var(--c0); box-shadow: 0 0 0 1.6cqw color-mix(in srgb, var(--c3) 14%, transparent); }
+html body .bc-badge .bc-name { font-size: 11cqw; line-height: 1.02; margin-top: 5cqw; }
+html body .bc-badge .bc-head { font-size: 4.6cqw; margin-top: 2.4cqw; }
+.bc-low { margin-top: auto; width: 100%; display: flex; justify-content: space-between; align-items: flex-end; gap: 3cqw; text-align: left; color: var(--l); }
+.bc-low > span { display: grid; gap: 0.6cqw; min-width: 0; }
+.bc-low b { font-size: 5cqw; }
+.bc-low span span { font-size: 4cqw; font-weight: 600; color: var(--lm); overflow-wrap: anywhere; }
+.bc-low .bc-mark { font-size: 9cqw; color: var(--l); }
+.bc-in--night { background: var(--c3); justify-content: center; gap: 4cqw; padding-top: 18cqw; }
+.bc-in--night .bc-qr { width: 62cqw; }
+html body .bc-badge .bc-back-title { font-size: 8cqw; }
+html body .bc-badge .bc-back-line { font-size: 4.4cqw; }
+
+/* ── 3. Wallet pass ────────────────────────────────────────────────────── */
+.bc-pass { aspect-ratio: 0.6; border-radius: 5% / 3.6%; background: var(--c3); color: var(--l); }
+.bc-pass-hd { display: flex; justify-content: space-between; align-items: center; gap: 3cqw; padding: 5.5cqw 6cqw 4cqw; font-weight: 800; font-size: 5cqw; }
+.bc-pass-brand { display: flex; align-items: center; gap: 1.6cqw; }
+.bc-pass-open { display: grid; text-align: right; font-size: 4.4cqw; }
+.bc-pass-open small, .bc-label { display: block; font-size: 3.2cqw; font-weight: 700; color: var(--lbl); }
+.bc-pass-strip { position: relative; height: 30%; overflow: hidden; isolation: isolate; }
+.bc-pass-f { padding: 4.5cqw 6cqw 0; }
+html body .bc-pass .bc-name { font-size: 9cqw; line-height: 1.05; color: var(--l) !important; }
+.bc-pass-row { display: grid; grid-template-columns: 1fr 1fr; gap: 4cqw; padding: 3.5cqw 6cqw 0; font-size: 4.2cqw; font-weight: 700; }
+.bc-pass-row > div { min-width: 0; overflow-wrap: anywhere; }
+.bc-pass-code { position: absolute; left: 50%; bottom: 5cqw; translate: -50% 0; width: 30cqw; text-align: center; }
+.bc-pass-code .bc-qr { border-radius: 2.4cqw; padding: 2cqw; }
+.bc-pass-code > span { display: block; margin-top: 1cqw; font-size: 2.9cqw; font-weight: 700; color: var(--l); overflow-wrap: anywhere; }
+.bc-pass.bc-face--back { background: var(--fc-surface); color: var(--fc-ink); box-shadow: 0 30px 60px -28px rgba(0, 0, 0, 0.6), inset 0 0 0 1px var(--fc-line); }
+.bc-pass-list { position: absolute; inset: 0; margin: 0; padding: 6cqw; display: grid; align-content: start; gap: 3.6cqw; font-size: 4cqw; }
+.bc-pass-list div { padding-bottom: 3cqw; border-bottom: 1px solid var(--fc-line); }
+.bc-pass-list dt { font-size: 3.3cqw; font-weight: 700; color: var(--fc-muted); }
+.bc-pass-list dd { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
+
+/* ── 4. The cover (editorial) ──────────────────────────────────────────── */
+.bc-cover { aspect-ratio: 0.8; border-radius: 4% / 3.2%; }
+.bc-cover .bc-in { position: absolute; inset: 0; padding: 7cqw; display: flex; flex-direction: column; }
+.bc-mast { display: flex; justify-content: space-between; align-items: center; gap: 3cqw; font-size: 4cqw; font-weight: 800; color: var(--k); }
+.bc-mast > span:first-child { display: flex; align-items: center; gap: 1.4cqw; }
+.bc-mast > span:last-child { font-weight: 700; color: var(--km); overflow-wrap: anywhere; }
+html body .bc-cover .bc-name { font-size: 15cqw; line-height: 0.92; margin-top: 6cqw; }
+html body .bc-cover .bc-name em { display: block; }
+html body .bc-cover .bc-head { font-size: 4.6cqw; margin-top: 3.4cqw; max-width: 80%; }
+.bc-lines { margin-top: auto; display: grid; gap: 2.2cqw; max-width: 62%; color: var(--l); }
+.bc-lines b { font-family: var(--fc-serif); font-weight: 400; font-size: 6.4cqw; line-height: 1.05; color: var(--l); }
+.bc-lines span { font-size: 4cqw; font-weight: 600; color: var(--lm); }
+.bc-cover > .bc-ava { position: absolute; right: 7cqw; bottom: 7cqw; width: 22cqw; height: 22cqw; font-size: 10cqw; background: var(--c0); color: var(--c3); }
+.bc-in--paper { background: var(--c0); gap: 3.2cqw; }
+html body .bc-cover .bc-back-title { font-size: 9cqw; line-height: 1; color: var(--k) !important; }
+.bc-toc { margin: 0; display: grid; gap: 2.6cqw; font-size: 4.2cqw; }
+.bc-toc div { display: flex; justify-content: space-between; gap: 3cqw; padding-bottom: 2cqw; border-bottom: 1px solid color-mix(in srgb, var(--k) 18%, transparent); color: var(--k); }
+.bc-toc dt { font-weight: 800; }
+.bc-toc dd { margin: 0; color: var(--km); font-weight: 600; text-align: right; overflow-wrap: anywhere; }
+.bc-qr-row { margin-top: auto; display: flex; gap: 4cqw; align-items: center; font-size: 4cqw; font-weight: 700; color: var(--k); }
+.bc-qr-row .bc-qr { width: 26cqw; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08); }
+
+/* ── Show my QR: full screen on a white plate ──────────────────────────── */
+.bc-qr-sheet {
+  width: min(420px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  padding: 1.25rem;
+  border: 0;
+  border-radius: 28px;
+  background: #fff;
+  color: #0b1110;
+  box-shadow: 0 40px 90px -30px rgba(0, 0, 0, 0.7);
+}
+
+.bc-qr-sheet::backdrop { background: rgba(5, 8, 7, 0.72); }
+.bc-qr-sheet[open] { display: grid; gap: 1rem; }
+.bc-qr-plate { display: grid; justify-items: center; gap: 0.4rem; text-align: center; }
+.bc-qr-plate .card-qr-box, .bc-qr-plate .card-qr-box svg { width: min(300px, 70vw); height: min(300px, 70vw); }
+html body .bc-qr-sheet p { margin: 0; color: #0b1110 !important; }
+html body .bc-qr-sheet .bc-qr-name { margin-top: 0.6rem; font-family: var(--fc-serif); font-size: 1.4rem; }
+html body .bc-qr-sheet .bc-qr-url { font-weight: 700; overflow-wrap: anywhere; }
+html body .bc-qr-sheet .bc-qr-tip { font-size: 0.82rem; color: #4a5650 !important; }
+
+.bc-qr-close {
+  min-height: 48px;
+  border: 0;
+  border-radius: 999px;
+  background: #0b1110;
+  color: #fff;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.bc-share-image {
+  justify-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--fc-accent);
+  text-decoration: none;
+}
+
+/* ── Owner: stats and the design picker ────────────────────────────────── */
+.bc-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+  padding: 0.9rem 1rem;
+  border-radius: 18px;
+  border: 1px solid var(--fc-line);
+  background: var(--fc-surface);
+  text-align: center;
+}
+
+.bc-stats b { display: block; font-family: var(--fc-serif); font-size: 1.6rem; color: var(--fc-ink); }
+.bc-stats span { font-size: 0.78rem; font-weight: 700; color: var(--fc-muted); }
+html body .bc-stats p { grid-column: 1 / -1; margin: 0.2rem 0 0; font-size: 0.78rem; color: var(--fc-muted) !important; }
+.bc-stats a { color: var(--fc-accent); font-weight: 700; }
+
+.bc-editor {
+  display: grid;
+  gap: 0.6rem;
+  padding: 1rem;
+  border-radius: 18px;
+  border: 1px solid var(--fc-line);
+  background: var(--fc-surface);
+}
+
+html body .bc-editor .bc-editor-title { margin: 0; font-size: 1.05rem; color: var(--fc-ink) !important; }
+html body .bc-editor .bc-editor-label { margin: 0.3rem 0 0; display: flex; justify-content: space-between; gap: 1rem; font-size: 0.8rem; font-weight: 800; color: var(--fc-muted) !important; }
+.bc-editor-now { font-weight: 700; color: var(--fc-ink); }
+.bc-pick-form { margin: 0; }
+.bc-layouts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.5rem; }
+
+.bc-layout {
+  width: 100%;
+  min-height: 86px;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0.25rem;
+  border-radius: 14px;
+  border: 1px solid var(--fc-line);
+  background: var(--fc-surface-2, var(--fc-surface));
+  color: var(--fc-ink);
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.bc-layout.is-on { border-color: var(--fc-accent); box-shadow: inset 0 0 0 1px var(--fc-accent); }
+.bc-layout-shape { display: block; border-radius: 5px; background: linear-gradient(140deg, var(--fc-line), var(--fc-muted)); }
+.bc-layout--film .bc-layout-shape { width: 44px; height: 26px; }
+.bc-layout--badge .bc-layout-shape { width: 24px; height: 38px; border-radius: 7px; }
+.bc-layout--pass .bc-layout-shape { width: 24px; height: 40px; }
+.bc-layout--cover .bc-layout-shape { width: 30px; height: 38px; border-radius: 3px; }
+.bc-swatches { display: flex; flex-wrap: wrap; gap: 0.55rem; }
+
+.bc-swatch {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 0;
+  cursor: pointer;
+  background: linear-gradient(135deg, var(--c0) 0 30%, var(--c1) 55%, var(--c2) 78%, var(--c3));
+  box-shadow: 0 0 0 2px var(--fc-surface), 0 0 0 3px var(--fc-line);
+}
+
+.bc-swatch.is-on { box-shadow: 0 0 0 2px var(--fc-surface), 0 0 0 4px var(--fc-accent); }
+
+.bc-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 0.3rem;
+  padding: 0 0.2rem;
+  border: 0;
+  background: none;
+  color: var(--fc-ink);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.bc-toggle-dot { flex: none; width: 38px; height: 22px; border-radius: 99px; background: var(--fc-line); position: relative; }
+.bc-toggle-dot::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: left 0.2s; }
+.bc-toggle[aria-pressed="true"] .bc-toggle-dot { background: var(--fc-accent); }
+.bc-toggle[aria-pressed="true"] .bc-toggle-dot::after { left: 19px; }
+
+@media (max-width: 380px) {
+  .bc-layouts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bc-drift, .bc-curtain { animation: none; }
+  .bc-flip, .bc-face, .bc::after, .bc-toggle-dot::after { transition: none; }
+}
+
+/* The theme colours links; the card's action labels stay ink. */
+html body a.card-act { color: var(--fc-ink); }

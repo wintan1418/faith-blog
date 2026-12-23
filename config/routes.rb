@@ -320,6 +320,7 @@ Rails.application.routes.draw do
   get "invite", to: "invitations#index", as: :invite_friends
   get "in/:username", to: "cards#show", as: :card, constraints: { username: %r{[^/.]+} }
   patch "in/:username/style", to: "cards#style", as: :card_style, constraints: { username: %r{[^/.]+} }
+  get "in/:username/share.png", to: "cards#share_image", as: :card_share_image, constraints: { username: %r{[^/.]+} }, defaults: { format: :png }
 
   # A piece of work on someone's Portfolio tab.
   get "u/:username/work/:id", to: "portfolio_items#show", as: :portfolio_work

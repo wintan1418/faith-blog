@@ -102,22 +102,23 @@ class ProStep3Test < ActionDispatch::IntegrationTest
   test "the card shows a QR code and a summary to anyone, and the owner can change its colour" do
     get card_path(@ada.username)
     assert_response :success
-    assert_select ".bcard .bcard-name", text: @ada.display_name
-    assert_select ".card-qr-box svg path"
+    assert_select ".bc-face--front .bc-name", text: @ada.display_name
+    assert_select ".bc-face--back .bc-qr svg path"
+    assert_select ".bc-qr-sheet .card-qr-box svg path"
     assert_select "meta[name=robots][content=noindex]"
     assert_select ".card-summary", text: /Product Designer/
-    assert_select ".card-styles", count: 0
+    assert_select ".bc-editor", count: 0
 
     sign_in @ada
     get card_path(@ada.username)
-    assert_select ".card-styles .card-swatch", count: 4
-    patch card_style_path(@ada.username, card_style: "gold")
-    assert_equal "gold", @ada.profile.reload.card_style
+    assert_select ".bc-editor .bc-swatch", count: 11
+    patch card_style_path(@ada.username, card_style: "desert")
+    assert_equal "desert", @ada.profile.reload.card_style
     patch card_style_path(@ada.username, card_style: "neon")
-    assert_equal "gold", @ada.profile.reload.card_style
+    assert_equal "desert", @ada.profile.reload.card_style
 
     sign_in @ben
-    patch card_style_path(@ada.username, card_style: "light")
+    patch card_style_path(@ada.username, card_style: "silver")
     assert_response :forbidden
   end
 

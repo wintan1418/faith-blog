@@ -23,6 +23,16 @@
     </div>
   </section>
 
+  <section class="pv-card pv-card-stats" data-testid="pv-card-stats">
+    <h2 class="pv-h2">Your Brethren Card</h2>
+    <div class="pv-card-stats-row">
+      <div><span class="pv-stat-num"><%= @card[:view] %></span><span class="pv-stat-label"><%= @card[:view] == 1 ? "person opened it" : "people opened it" %></span></div>
+      <div><span class="pv-stat-num"><%= @card[:save] %></span><span class="pv-stat-label"><%= @card[:save] == 1 ? "contact save" : "contact saves" %></span></div>
+      <div><span class="pv-stat-num"><%= @card[:scan] %></span><span class="pv-stat-label"><%= @card[:scan] == 1 ? "QR scan" : "QR scans" %></span></div>
+    </div>
+    <%= link_to "Open my card", card_path(current_user.username), class: "pv-card-link" %>
+  </section>
+
   <section class="pv-card">
     <h2 class="pv-h2">Day by day</h2>
     <div class="pv-chart" role="img" aria-label="<%= @stats[:total] %> profile views over <%= @days %> days">
