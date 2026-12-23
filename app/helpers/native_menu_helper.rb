@@ -36,6 +36,7 @@ module NativeMenuHelper
       [
         [ "Settings", "settings", edit_settings_profile_path ],
         [ "Accent color", "palette", edit_settings_accent_path ],
+        [ "Posting API", "link", developers_path ],
         ([ "Admin Dashboard", "dashboard", admin_root_path ] if current_user_admin?),
         ([ "Team tools", "shieldcheck", admin_moderation_reviews_path ] if !current_user_admin? && current_user.team_member?)
       ].compact

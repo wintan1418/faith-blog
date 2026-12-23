@@ -508,6 +508,7 @@ Rails.application.routes.draw do
     end
   end
   get "developers", to: "developers#show", as: :developers
+  get "api", to: redirect("/developers") # people guess /api for the docs
 
   # Brethren Card & Connection Requests
   resources :brethren_cards, only: [ :show ], param: :username

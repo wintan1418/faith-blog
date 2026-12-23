@@ -19,6 +19,7 @@ class NativeMenuTest < ActionDispatch::IntegrationTest
     assert_includes rows.map { |r| r["title"] }, "Bookmarks"
     assert_equal "/remote-work", rows.find { |r| r["title"] == "Remote AI work" }["path"]
     assert_equal "bible", rows.find { |r| r["title"] == "Open Bible" }["action"]
+    assert_equal "/developers", rows.find { |r| r["title"] == "Posting API" }["path"]
   end
 
   test "the website itself and signed-out app pages do not carry it" do

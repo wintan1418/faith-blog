@@ -127,6 +127,9 @@ application.register("liquid-feed", LiquidFeedController)
 import CopyTextController from "./copy_text_controller"
 application.register("copy-text", CopyTextController)
 
+import DevCodeController from "./dev_code_controller"
+application.register("dev-code", DevCodeController)
+
 import DailyBibleController from "./daily_bible_controller"
 application.register("daily-bible", DailyBibleController)
 

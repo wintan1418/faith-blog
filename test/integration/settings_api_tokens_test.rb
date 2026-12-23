@@ -90,7 +90,7 @@ class SettingsApiTokensTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "h1", /Post to Brethreign/
-    assert_select "#gohighlevel li", minimum: 6
+    assert_select ".dev-recipe li", minimum: 6
     assert_includes response.body, "/api/v1/posts"
     assert_includes response.body, "Custom Webhook"
     assert_not_includes css_select(".dev-page").text, "—" # no em dashes in the copy
