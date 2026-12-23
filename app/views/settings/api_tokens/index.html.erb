@@ -61,6 +61,10 @@
           <%= f.label :name, "What it's for", class: "sec-form-title" %>
           <%= f.text_field :name, class: "input", placeholder: "GoHighLevel", maxlength: 60, required: true %>
         </div>
+        <div class="sec-form">
+          <%= label_tag "api_token_access", "What it can do", class: "sec-form-title" %>
+          <%= select_tag "api_token[access]", options_for_select([ [ "Post and manage (post, list, edit, delete)", "manage" ], [ "Read only (list and read posts)", "read" ] ], params.dig(:api_token, :access) || "manage"), id: "api_token_access", class: "input" %>
+        </div>
         <% pages = current_user.postable_pages %>
         <% if pages.any? %>
           <div class="sec-form">
@@ -91,7 +95,7 @@
               <div class="sec-device-main">
                 <p class="sec-device-name"><%= token.name %> <span class="api-hint">brk_...<%= token.token_hint %></span></p>
                 <p class="sec-device-meta">
-                  Posts as <%= token.page ? "@#{token.page.handle}" : "you" %> ·
+                  <%= token.read_only? ? "Reads" : "Posts" %> as <%= token.page ? "@#{token.page.handle}" : "you" %> ·
                   <%= token.last_used_at ? "used #{time_ago_in_words(token.last_used_at)} ago" : "not used yet" %> ·
                   made <%= token.created_at.strftime("%-d %b %Y") %>
                 </p>

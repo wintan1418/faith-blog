@@ -504,8 +504,10 @@ Rails.application.routes.draw do
   namespace :api, defaults: { format: :json } do
     namespace :v1 do
       get "me", to: "me#show"
-      resources :posts, only: :create
+      resources :posts, only: [ :index, :show, :create, :update, :destroy ]
     end
+    # Anything else under /api answers in JSON too.
+    match "*path", to: "v1/errors#not_found", via: :all, format: false
   end
   get "developers", to: "developers#show", as: :developers
   get "api", to: redirect("/developers") # people guess /api for the docs

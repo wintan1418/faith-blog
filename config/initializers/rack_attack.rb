@@ -60,6 +60,19 @@ class Rack::Attack
     api_token_key(req) if api_post?(req)
   end
 
+  # Reading and managing posts: their own limits, so the posting limits above
+  # stay as they are.
+  def self.api_read?(req) = req.get? && req.path.start_with?("/api/v1/posts")
+  def self.api_change?(req) = (req.patch? || req.put? || req.delete?) && req.path.start_with?("/api/v1/posts")
+
+  throttle("api reads per token", limit: 120, period: 5.minutes) do |req|
+    api_token_key(req) if api_read?(req)
+  end
+
+  throttle("api edits and deletes per token per hour", limit: 60, period: 1.hour) do |req|
+    api_token_key(req) if api_change?(req)
+  end
+
   # Anything else on the API (token checks), per IP.
   throttle("api calls per ip", limit: 120, period: 5.minutes) do |req|
     real_ip(req) if req.path.start_with?("/api/")
@@ -72,7 +85,7 @@ class Rack::Attack
   self.throttled_responder = lambda do |req|
     retry_after = (req.env["rack.attack.match_data"] || {})[:period].to_i
     if req.path.start_with?("/api/")
-      body = { error: "Too many requests. Try again in a little while.", retry_after: retry_after }.to_json
+      body = { error: "Too many requests. Try again in a little while.", code: "too_many_requests", retry_after: retry_after }.to_json
       next [ 429, { "content-type" => "application/json", "retry-after" => retry_after.to_s }, [ body ] ]
     end
     [ 429, { "content-type" => "text/plain", "retry-after" => retry_after.to_s }, [ "Too many requests. Please slow down.\n" ] ]

@@ -46,16 +46,27 @@ class DevelopersPageTest < ActionDispatch::IntegrationTest
   test "documents every field the posts endpoint reads, and the fields it answers with" do
     get developers_path
     fields = css_select("[data-testid=dev-fields] tr").map { |row| row.css("td").first&.text }.compact
-    fields_text = css_select("[data-testid=dev-fields]").text
+    fields_text = css_select("[data-testid=dev-fields], #manage-posts, #schedule").text
 
     source = Rails.root.join("app/controllers/api/v1/posts_controller.rb").read
     read = source.scan(/params\[:(\w+)\]/).flatten.uniq
     assert read.any?
     read.each { |name| assert_includes fields_text, name, "the docs don't explain `#{name}`" }
-    assert_equal %w[content title image_urls link page], fields
+    assert_equal %w[content title image_urls link page publish_at], fields
 
     body = response.body
-    %w[id url status posts_as duplicate username handle].each { |key| assert_includes body, key }
+    %w[id url status posts_as duplicate username handle next_cursor held_for_review deleted].each { |key| assert_includes body, key }
+  end
+
+  test "the works-with strip names the tools, says it isn't only GoHighLevel, and disclaims affiliation" do
+    get developers_path
+
+    chips = css_select("[data-testid=dev-works-with] li").map { |li| li.text.squish }
+    assert_equal [ "GoHighLevel", "Zapier", "Make", "n8n", "{ } Your own app or script" ], chips
+    css_select("[data-testid=dev-works-with] img").each { |img| assert img["alt"].present? }
+    assert_includes response.body, "isn't affiliated with these companies"
+    assert_includes response.body, "any tool that can send a web request"
+    assert_includes response.body, "Is it only for GoHighLevel?"
   end
 
   test "each code sample has a Copy button" do

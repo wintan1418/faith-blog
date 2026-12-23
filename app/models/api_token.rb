@@ -7,6 +7,11 @@
 class ApiToken < ApplicationRecord
   PREFIX = "brk_"
   MAX_PER_USER = 10
+  # What a token may do, picked when it's made (Settings > API).
+  ACCESS = {
+    "manage" => "posts:write posts:read", # post, list, edit and delete its posts
+    "read" => "posts:read"                # list and read its posts only
+  }.freeze
 
   belongs_to :user
   belongs_to :page, optional: true
@@ -25,9 +30,10 @@ class ApiToken < ApplicationRecord
   def self.digest(token) = OpenSSL::Digest::SHA256.hexdigest(token.to_s)
 
   # Makes a token for `user`; the returned record carries #plain_token once.
-  def self.issue!(user:, name:, page: nil)
+  def self.issue!(user:, name:, page: nil, access: "manage")
     token = "#{PREFIX}#{SecureRandom.base58(40)}"
-    create!(user: user, name: name, page: page, token_digest: digest(token), token_hint: token.last(4)).tap do |record|
+    scopes = ACCESS.fetch(access.to_s, ACCESS["manage"])
+    create!(user: user, name: name, page: page, scopes: scopes, token_digest: digest(token), token_hint: token.last(4)).tap do |record|
       record.instance_variable_set(:@plain_token, token)
     end
   end
@@ -46,6 +52,7 @@ class ApiToken < ApplicationRecord
   def revoked? = revoked_at.present?
 
   def can?(scope) = scopes.to_s.split.include?(scope)
+  def read_only? = !can?("posts:write")
 
   # Recorded at most once a minute, so a busy token doesn't write on every call.
   def touch_used!
