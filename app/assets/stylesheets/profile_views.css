@@ -222,3 +222,23 @@
 .pv-guests { margin: 10px 0 0; }
 
 .pv-foot a { color: var(--fc-accent); font-weight: 600; }
+
+/* Brethren Card stats (opens, contact saves, QR scans) beside profile views. */
+.pv-card-stats-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.pv-card-stats-row > div { display: grid; gap: 2px; min-width: 0; }
+.pv-card-stats-row .pv-stat-num { font-size: 1.5rem; }
+
+.pv-card-link {
+  display: inline-block;
+  margin-top: 10px;
+  color: var(--fc-accent);
+  font-weight: 700;
+  font-size: 0.9rem;
+  text-decoration: none;
+}

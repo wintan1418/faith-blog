@@ -70,8 +70,18 @@ class Profile < ApplicationRecord
   end
 
   # The digital business card's colour.
-  CARD_STYLES = %w[mint midnight gold light].freeze
+  # The Brethren Card (/in/username): a film palette and one of four layouts.
+  CARD_STYLES = CardPalette::IDS
+  CARD_LAYOUTS = {
+    "film" => "Film still",
+    "badge" => "Glass badge",
+    "pass" => "Wallet pass",
+    "cover" => "The cover"
+  }.freeze
   validates :card_style, inclusion: { in: CARD_STYLES }
+  validates :card_layout, inclusion: { in: CARD_LAYOUTS.keys }
+
+  def card_palette = CardPalette.find(card_style)
 
   def skills_are_short
     errors.add(:skills, "can have at most #{MAX_SKILLS}") if skills.size > MAX_SKILLS

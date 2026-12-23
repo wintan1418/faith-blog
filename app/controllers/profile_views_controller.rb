@@ -11,5 +11,6 @@ class ProfileViewsController < ApplicationController
     @stats = ProfileViews.stats(current_user, days: @days)
     @viewers = ProfileViews.viewers(current_user, since: @days.days.ago)
     @guests = ProfileView.where(viewed: current_user, viewer_id: nil).since(@days.days.ago).count
+    @card = CardStats.totals(current_user, days: @days)
   end
 end

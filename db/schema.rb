@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_24_090000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_24_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -359,6 +359,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_090000) do
     t.datetime "updated_at", null: false
     t.index ["user_id", "day"], name: "index_brotherly_uses_on_user_id_and_day", unique: true
     t.index ["user_id"], name: "index_brotherly_uses_on_user_id"
+  end
+
+  create_table "card_events", force: :cascade do |t|
+    t.bigint "owner_id", null: false
+    t.bigint "viewer_id"
+    t.string "guest_key", limit: 64
+    t.integer "kind", null: false
+    t.date "happened_on", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["owner_id", "happened_on"], name: "index_card_events_on_owner_id_and_happened_on"
+    t.index ["owner_id", "kind", "guest_key", "happened_on"], name: "index_card_events_guest_once_a_day", unique: true, where: "(guest_key IS NOT NULL)"
+    t.index ["owner_id", "kind", "viewer_id", "happened_on"], name: "index_card_events_member_once_a_day", unique: true, where: "(viewer_id IS NOT NULL)"
+    t.index ["owner_id"], name: "index_card_events_on_owner_id"
+    t.index ["viewer_id"], name: "index_card_events_on_viewer_id"
   end
 
   create_table "celebrations", force: :cascade do |t|
@@ -1568,11 +1583,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_090000) do
     t.string "industry", limit: 80
     t.string "open_to", default: [], null: false, array: true
     t.integer "open_to_visibility", default: 0, null: false
-    t.string "card_style", limit: 20, default: "mint", null: false
+    t.string "card_style", limit: 20, default: "evergreen", null: false
     t.bigint "city_id"
     t.boolean "show_in_nearby", default: false, null: false
     t.integer "city_visibility", default: 0, null: false
     t.boolean "browse_privately", default: false, null: false
+    t.string "card_layout", limit: 20, default: "film", null: false
+    t.boolean "card_show_assembly", default: true, null: false
     t.index ["assembly_key"], name: "index_profiles_on_assembly_key"
     t.index ["birth_month", "birth_day"], name: "index_profiles_on_birth_month_and_birth_day"
     t.index ["city_id"], name: "index_profiles_on_city_id"
@@ -2285,6 +2302,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_090000) do
   add_foreign_key "brethren_cards", "users"
   add_foreign_key "broadcasts", "users", column: "sender_id"
   add_foreign_key "brotherly_uses", "users", on_delete: :cascade
+  add_foreign_key "card_events", "users", column: "owner_id", on_delete: :cascade
+  add_foreign_key "card_events", "users", column: "viewer_id", on_delete: :nullify
   add_foreign_key "celebrations", "posts", on_delete: :nullify
   add_foreign_key "certifications", "users"
   add_foreign_key "chapter_notes", "users", on_delete: :cascade

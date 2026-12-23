@@ -1,0 +1,123 @@
+<%# One side of the Brethren Card. locals: member, layout, side (:front/:back), qr_svg %>
+<% m = member %>
+<% profile = m.profile %>
+<% name = m.display_name.presence || m.username %>
+<% headline = m.professional_headline %>
+<% open_to = visible_open_to(m) %>
+<% open_label = (Profile::OPEN_TO[open_to.first][:badge] if open_to.any?) %>
+<% city = visible_location(profile).to_s.split(",").first.presence %>
+<% assembly = card_assembly(profile) %>
+<% role = m.experiences.find(&:current?) %>
+<% handle = "/in/#{m.username}" %>
+<% avatar = capture do %>
+  <span class="bc-ava" aria-hidden="true">
+    <% if profile&.avatar&.attached? %><%= image_tag avatar_src(profile, 200), alt: "" %><% else %><%= m.username.first.upcase %><% end %>
+  </span>
+<% end %>
+<% qr = capture do %>
+  <span class="bc-qr"><%= sanitize qr_svg, tags: %w[svg path rect g], attributes: %w[viewBox xmlns width height fill d shape-rendering version x y transform class] %></span>
+<% end %>
+<% mark = brand_mark_svg("bc-mark") %>
+
+<div class="bc bc-<%= layout %> bc-face bc-face--<%= side %>" <%= 'aria-hidden="true"'.html_safe if side == :back %>>
+  <% case [ layout, side ] %>
+  <% when [ "film", :front ] %>
+    <%= card_silk(:wide) %>
+    <div class="bc-in">
+      <div class="bc-top"><%= mark %><span>Brethren card</span></div>
+      <div>
+        <h1 class="bc-name"><%= card_name_html(name) %></h1>
+        <% if headline.present? %><p class="bc-head"><%= headline %></p><% end %>
+      </div>
+      <div class="bc-bot">
+        <% if open_label %><span class="bc-pill"><%= open_label %></span><% end %>
+        <% if city %><span><%= city %></span><% end %>
+      </div>
+    </div>
+    <div class="bc-side"><%= avatar %><span class="bc-handle"><%= handle %></span></div>
+  <% when [ "film", :back ] %>
+    <%= card_silk(:deep) %>
+    <div class="bc-in bc-in--row">
+      <%= qr %>
+      <div class="bc-back-words">
+        <p class="bc-back-title">Scan to <em>connect</em></p>
+        <p class="bc-back-line">brethreign.com<%= handle %></p>
+        <% if assembly %><p class="bc-back-line"><%= assembly %></p><% end %>
+        <span class="bc-dots" aria-hidden="true"><b class="bc-dot-0"></b><b class="bc-dot-1"></b><b class="bc-dot-2"></b><b class="bc-dot-3"></b></span>
+      </div>
+    </div>
+  <% when [ "badge", :front ] %>
+    <%= card_silk(:tall) %>
+    <span class="bc-slot" aria-hidden="true"></span>
+    <div class="bc-in bc-in--center">
+      <%= avatar %>
+      <h1 class="bc-name"><%= card_name_html(name) %></h1>
+      <% if headline.present? %><p class="bc-head"><%= headline %></p><% end %>
+      <div class="bc-low">
+        <span><b><%= open_label || "Brethreign" %></b><span><%= [ city, handle ].compact.join(" · ") %></span></span>
+        <%= mark %>
+      </div>
+    </div>
+  <% when [ "badge", :back ] %>
+    <span class="bc-slot" aria-hidden="true"></span>
+    <div class="bc-in bc-in--center bc-in--night">
+      <%= qr %>
+      <p class="bc-back-title">Scan to <em>connect</em></p>
+      <p class="bc-back-line"><%= handle %></p>
+      <% if assembly %><p class="bc-back-line"><%= assembly %></p><% end %>
+    </div>
+  <% when [ "pass", :front ] %>
+    <div class="bc-pass-hd">
+      <span class="bc-pass-brand"><%= mark %>Brethreign</span>
+      <% if open_label %><span class="bc-pass-open"><small>Open to</small><span><%= open_label.sub(/\AOpen to /i, "") %></span></span><% end %>
+    </div>
+    <div class="bc-pass-strip"><%= card_silk(:wide) %></div>
+    <div class="bc-pass-f">
+      <span class="bc-label">Name</span>
+      <h1 class="bc-name"><%= card_name_html(name) %></h1>
+    </div>
+    <div class="bc-pass-row">
+      <div><span class="bc-label">Role</span><span><%= role&.title.presence || headline.to_s.split(/[,·]/).first.presence || "Member" %></span></div>
+      <% if city %>
+        <div><span class="bc-label">City</span><span><%= city %></span></div>
+      <% else %>
+        <div><span class="bc-label">Member since</span><span><%= m.created_at.year %></span></div>
+      <% end %>
+    </div>
+    <div class="bc-pass-code"><%= qr %><span><%= handle %></span></div>
+  <% when [ "pass", :back ] %>
+    <dl class="bc-pass-list">
+      <% if headline.present? %><div><dt>Headline</dt><dd><%= headline %></dd></div><% end %>
+      <% if role %><div><dt>Now</dt><dd><%= role.title %> · <%= role.organization %></dd></div><% end %>
+      <% if (site = https_href(profile&.website)) %><div><dt>Website</dt><dd><%= site.sub(%r{\Ahttps://}, "").delete_suffix("/") %></dd></div><% end %>
+      <% if assembly %><div><dt>Church</dt><dd><%= assembly %></dd></div><% end %>
+      <div><dt>Card</dt><dd>brethreign.com<%= handle %></dd></div>
+      <div><dt>Contact</dt><dd>Shown to people <%= m.username %>'s privacy settings allow</dd></div>
+    </dl>
+  <% when [ "cover", :front ] %>
+    <%= card_silk(:tall) %>
+    <div class="bc-in">
+      <div class="bc-mast"><span><%= mark %>Brethreign</span><span><%= handle %></span></div>
+      <h1 class="bc-name"><%= card_name_html(name) %></h1>
+      <% if headline.present? %><p class="bc-head"><%= headline %></p><% end %>
+      <div class="bc-lines">
+        <% if open_label %><b><%= open_label %></b><% end %>
+        <% if city %><span>Based in <%= city %></span><% end %>
+        <% if role %><span><%= role.organization %></span><% end %>
+      </div>
+    </div>
+    <%= avatar %>
+  <% when [ "cover", :back ] %>
+    <div class="bc-in bc-in--paper">
+      <div class="bc-mast"><span>Inside</span><span><%= handle %></span></div>
+      <p class="bc-back-title">In this <em>card</em></p>
+      <dl class="bc-toc">
+        <% m.experiences.first(2).each_with_index do |r, i| %><div><dt><%= i.zero? && r.current? ? "Now" : "Before" %></dt><dd><%= r.title %>, <%= r.organization %></dd></div><% end %>
+        <% if profile&.skills.present? %><div><dt>Skills</dt><dd><%= profile.skills.first(3).join(" · ") %></dd></div><% end %>
+        <% if open_to.any? %><div><dt>Open to</dt><dd><%= open_to.map { |k| Profile::OPEN_TO[k][:label].downcase }.to_sentence %></dd></div><% end %>
+        <% if assembly %><div><dt>Church</dt><dd><%= assembly %></dd></div><% end %>
+      </dl>
+      <div class="bc-qr-row"><%= qr %><span>Scan to open the full profile</span></div>
+    </div>
+  <% end %>
+</div>

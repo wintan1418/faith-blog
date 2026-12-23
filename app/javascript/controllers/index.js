@@ -43,6 +43,9 @@ application.register("breath-length", BreathLengthController)
 import BuildCreditController from "./build_credit_controller"
 application.register("build-credit", BuildCreditController)
 
+import BrethrenCardController from "./brethren_card_controller"
+application.register("brethren-card", BrethrenCardController)
+
 import CardShareController from "./card_share_controller"
 application.register("card-share", CardShareController)
 
