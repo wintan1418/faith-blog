@@ -137,6 +137,10 @@
 .dev-method.is-get { color: #1e40af; background: rgba(59, 130, 246, 0.14); }
 .theme-dark .dev-method { color: #6ee7b7; background: rgba(16, 185, 129, 0.18); }
 .theme-dark .dev-method.is-get { color: #93c5fd; background: rgba(59, 130, 246, 0.18); }
+.dev-method.is-patch { color: #92400e; background: rgba(245, 158, 11, 0.16); }
+.dev-method.is-delete { color: #b91c1c; background: rgba(239, 68, 68, 0.14); }
+.theme-dark .dev-method.is-patch { color: #fcd34d; background: rgba(245, 158, 11, 0.18); }
+.theme-dark .dev-method.is-delete { color: #fca5a5; background: rgba(239, 68, 68, 0.18); }
 
 /* Code samples: a tinted light block in light mode, not a dark slab. */
 .dev-code {
@@ -218,6 +222,79 @@
   color: var(--fc-ink, #0f172a);
   border: 1px solid var(--fc-line, rgba(15, 23, 42, 0.1));
   background: var(--fc-surface, #fff);
+}
+
+/* Works with: the tools people connect, each logo on a light tile so the
+   vendors' own colours read the same in light and dark mode. */
+.dev-works {
+  margin-top: 1.5rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--fc-line, rgba(15, 23, 42, 0.1));
+}
+.dev-works-title {
+  margin: 0 0 0.6rem;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--fc-muted, #64748b);
+}
+.dev-works-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.dev-works-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.35rem 0.85rem 0.35rem 0.4rem;
+  border-radius: 999px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--fc-ink, #0f172a);
+  text-decoration: none;
+  border: 1px solid var(--fc-line, rgba(15, 23, 42, 0.1));
+  background: var(--fc-surface, #fff);
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+.dev-works-chip:hover { border-color: var(--fc-accent, #059669); transform: translateY(-1px); }
+.dev-works-chip:focus-visible { outline: 2px solid var(--fc-accent, #059669); outline-offset: 2px; }
+.dev-works-logo {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.08);
+}
+.dev-works-logo img { width: 100%; height: 100%; object-fit: cover; }
+.dev-works-logo--code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #0d6a4b;
+  background: rgba(16, 185, 129, 0.14);
+}
+.theme-dark .dev-works-logo--code { color: #6ee7b7; background: rgba(16, 185, 129, 0.18); }
+.dev-works-note {
+  margin: 0.65rem 0 0;
+  font-size: 0.75rem;
+  color: var(--fc-muted, #64748b);
+}
+
+.dev-tool-head { display: flex; align-items: center; gap: 0.55rem; flex-wrap: wrap; }
+.dev-tool-logos { display: inline-flex; gap: 0.3rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  .dev-works-chip { transition: none; }
+  .dev-works-chip:hover { transform: none; }
 }
 
 /* Page layout: contents on the side from laptop width, a fold-out on phones. */

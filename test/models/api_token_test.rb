@@ -15,7 +15,7 @@ class ApiTokenTest < ActiveSupport::TestCase
     assert_equal token.plain_token.last(4), token.token_hint
     assert_not_includes ApiToken.find(token.id).attributes.values.map(&:to_s), token.plain_token
     assert_nil ApiToken.find(token.id).plain_token
-    assert_equal "posts:write", token.scopes
+    assert_equal "posts:write posts:read", token.scopes
   end
 
   test "authenticate finds a live token and refuses revoked, unknown and malformed ones" do

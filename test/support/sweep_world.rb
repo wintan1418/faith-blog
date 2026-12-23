@@ -184,7 +184,7 @@ module SweepWorld
     in [ "admin/live_events", "update_id" ] then @live_update.id
     in [ "rooms/posts", "room_id" ] then @room.to_param
     in [ "rooms", "id" ] then @room.to_param
-    in [ "posts", "id" ] then @post.to_param
+    in [ "posts", "id" ] | [ "api/v1/posts", "id" ] then @post.to_param
     in [ "series", "slug" ] | [ "series_parts" | "series_follows", "series_slug" ] then @series.slug
     in [ "series_parts", "id" ] then @post.to_param
     in [ "share_cards" | "share_trailers" | "post_og_images", "id" ] then @post.to_param

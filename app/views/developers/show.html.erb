@@ -1,11 +1,16 @@
 <% content_for(:title) { "Brethreign API: post from your own tools" } %>
-<% content_for(:meta_description) { "The Brethreign API lets you post breaths with text, pictures and a link from GoHighLevel, Zapier, Make, n8n or your own code. Get a token, send one request, and it's live." } %>
+<% content_for(:meta_description) { "The Brethreign API lets you post, schedule, list, edit and delete breaths from any tool that can send a web request: GoHighLevel, Zapier, Make, n8n or your own code." } %>
 <% base = request.base_url %>
 <% api_url = "#{base}/api/v1/posts" %>
 <% me_url = "#{base}/api/v1/me" %>
+<% tools = [
+     [ "gohighlevel", "GoHighLevel", "tools/gohighlevel.png" ], [ "zapier", "Zapier", "tools/zapier.png" ],
+     [ "zapier", "Make", "tools/make.png" ], [ "zapier", "n8n", "tools/n8n.png" ]
+   ] %>
 <% token_path = settings_api_tokens_path %>
 <% toc = [
      [ "quickstart", "Quickstart" ], [ "auth", "Authentication" ], [ "create-post", "Create a post" ],
+     [ "manage-posts", "List, edit, delete" ], [ "schedule", "Schedule" ],
      [ "check-token", "Check a token" ], [ "errors", "Errors" ], [ "duplicates", "Sent twice? Posted once" ],
      [ "images", "Pictures" ], [ "limits", "Limits" ], [ "tools", "Tool guides" ], [ "safety", "Keeping tokens safe" ],
      [ "faq", "Questions" ], [ "changelog", "Changelog" ]
@@ -13,9 +18,9 @@
 
 <div class="dev-page">
   <header class="dev-hero">
-    <span class="dev-kicker">Brethreign API · v1</span>
+    <span class="dev-kicker">Brethreign API · v1.1</span>
     <h1 class="dev-title">Post to Brethreign from your own tools</h1>
-    <p class="dev-lede">Send a breath with text, pictures and a link from GoHighLevel, Zapier, Make, n8n or your own code. One token, one request, and it's live on Brethreign, as you or as a page you run.</p>
+    <p class="dev-lede">Post a breath with text, pictures and a link, now or at a time you pick, from any tool that can send a web request. GoHighLevel is one of them, not the only one: Zapier, Make, n8n and your own code work the same way. List, edit and delete what you posted, as you or as a page you run.</p>
     <div class="dev-hero-actions">
       <%= link_to "Get your token", token_path, class: "btn btn-primary", data: { testid: "dev-get-token" } %>
       <a href="#quickstart" class="btn btn-secondary">Read the quickstart</a>
@@ -26,6 +31,27 @@
       <li>Businesses and Pages</li>
       <li>Schedulers and developers</li>
     </ul>
+
+    <div class="dev-works" aria-labelledby="dev-works-title">
+      <p id="dev-works-title" class="dev-works-title">Works with any tool that can send a web request</p>
+      <ul class="dev-works-list" data-testid="dev-works-with">
+        <% tools.each do |anchor, name, logo| %>
+          <li>
+            <a href="#<%= anchor %>" class="dev-works-chip">
+              <span class="dev-works-logo"><%= image_tag logo, alt: "#{name} logo", width: 24, height: 24, loading: "lazy" %></span>
+              <span><%= name %></span>
+            </a>
+          </li>
+        <% end %>
+        <li>
+          <a href="#create-post" class="dev-works-chip">
+            <span class="dev-works-logo dev-works-logo--code" aria-hidden="true">{ }</span>
+            <span>Your own app or script</span>
+          </a>
+        </li>
+      </ul>
+      <p class="dev-works-note">Brethreign isn't affiliated with these companies; names and logos belong to their owners.</p>
+    </div>
   </header>
 
   <details class="dev-toc dev-toc--phone">
@@ -101,6 +127,7 @@
               <tr><td><code>image_urls</code></td><td>array of strings, or one string with commas</td><td>Optional. Up to <%= @max_images %> public https links to pictures. See <a href="#images">Pictures</a>.</td></tr>
               <tr><td><code>link</code></td><td>string</td><td>Optional. A web address starting with <code>http://</code> or <code>https://</code>, added on its own line at the end.</td></tr>
               <tr><td><code>page</code></td><td>string</td><td>Optional. The handle of a page you help run (with or without <code>@</code>), to post as that page. Leave it out to use the token's setting.</td></tr>
+              <tr><td><code>publish_at</code></td><td>string (ISO 8601 time)</td><td>Optional. A time in the future, up to a year ahead, like <code>2027-01-03T09:00:00Z</code>. The breath is scheduled and goes live then. See <a href="#schedule">Schedule</a>.</td></tr>
             </tbody>
           </table>
         </div>
@@ -160,7 +187,18 @@
             "id": 1234,
             "url": "#{base}/posts/this-sunday",
             "status": "published",
-            "posts_as": "yourname"
+            "posts_as": "yourname",
+            "title": "This Sunday",
+            "content": "Service starts at 10am.\n\nCome as you are.\n\nhttps://example.com/events",
+            "image_urls": ["#{base}/rails/active_storage/blobs/..."],
+            "publish_at": null,
+            "published_at": "2027-01-03T09:00:00Z",
+            "created_at": "2027-01-03T09:00:00Z",
+            "updated_at": "2027-01-03T09:00:00Z",
+            "likes": 0,
+            "comments": 0,
+            "views": 0,
+            "held_for_review": false
           }
         CODE
         %>
@@ -170,12 +208,83 @@
             <tbody>
               <tr><td><code>id</code></td><td>The breath's id.</td></tr>
               <tr><td><code>url</code></td><td>Its public link.</td></tr>
-              <tr><td><code>status</code></td><td>Always <code>published</code>: API posts go live at once.</td></tr>
+              <tr><td><code>status</code></td><td><code>published</code> (live), <code>scheduled</code> (goes live at <code>publish_at</code>) or <code>draft</code>.</td></tr>
               <tr><td><code>posts_as</code></td><td>Your username, or the page handle it was posted as.</td></tr>
+              <tr><td><code>content</code></td><td>The text as plain text, with the link at the end if you sent one.</td></tr>
+              <tr><td><code>image_urls</code></td><td>Links to the pictures as stored on Brethreign.</td></tr>
+              <tr><td><code>publish_at</code></td><td>When a scheduled breath goes live, otherwise <code>null</code>.</td></tr>
+              <tr><td><code>likes</code>, <code>comments</code>, <code>views</code></td><td>Counts so far.</td></tr>
+              <tr><td><code>held_for_review</code></td><td><code>true</code> if moderation has taken the breath out of the feed while it's checked.</td></tr>
               <tr><td><code>duplicate</code></td><td>Only on a repeat: <code>true</code>, with status <code>200</code>. See <a href="#duplicates">Sent twice?</a></td></tr>
             </tbody>
           </table>
         </div>
+      </section>
+
+      <section class="dev-section" id="manage-posts" aria-labelledby="dev-manage-title">
+        <h2 id="dev-manage-title" class="dev-h2">List, edit and delete posts</h2>
+        <p>A token works with the breaths it speaks for. A token set to a page sees that page's breaths. A personal token sees yours, and those you posted as a page you still help run. Anonymous breaths never show. Any other id answers <code>404</code>.</p>
+
+        <h3 class="dev-h3">List</h3>
+        <p class="dev-endpoint"><span class="dev-method is-get">GET</span> <code><%= api_url %></code></p>
+        <div class="dev-table-wrap">
+          <table class="dev-table" data-testid="dev-list-params">
+            <thead><tr><th scope="col">Query</th><th scope="col">What it does</th></tr></thead>
+            <tbody>
+              <tr><td><code>limit</code></td><td>How many to return, 1 to 50. Default 20.</td></tr>
+              <tr><td><code>status</code></td><td>Only <code>published</code>, <code>scheduled</code> or <code>draft</code> breaths.</td></tr>
+              <tr><td><code>cursor</code></td><td>The <code>next_cursor</code> from the last page, to get the next one.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <%= render "developers/code", label: "curl", code: <<~CODE
+          curl "#{api_url}?limit=20" -H "Authorization: Bearer brk_your_token"
+        CODE
+        %>
+        <%= render "developers/code", label: "JSON", code: <<~CODE
+          {
+            "posts": [ { "id": 1234, "status": "published", "content": "...", "...": "same fields as above" } ],
+            "next_cursor": "1201"
+          }
+        CODE
+        %>
+        <p>Newest first. <code>next_cursor</code> is <code>null</code> on the last page.</p>
+
+        <h3 class="dev-h3">Read one</h3>
+        <p class="dev-endpoint"><span class="dev-method is-get">GET</span> <code><%= api_url %>/:id</code></p>
+        <p>Returns one breath with the same fields as above.</p>
+
+        <h3 class="dev-h3">Edit</h3>
+        <p class="dev-endpoint"><span class="dev-method is-patch">PATCH</span> <code><%= api_url %>/:id</code></p>
+        <p>Send only what changes. <code>content</code> (with <code>link</code> if you want one) rewrites the whole text. <code>title</code> changes the title; send <code>null</code> to remove it. <code>image_urls</code> replaces the pictures; send <code>[]</code> to remove them all. A breath can't move to another page. Edited breaths are checked by moderation again.</p>
+        <%= render "developers/code", label: "curl", code: <<~CODE
+          curl -X PATCH #{api_url}/1234 \
+            -H "Authorization: Bearer brk_your_token" \
+            -H "Content-Type: application/json" \
+            -d '{ "content": "Service now starts at 10:30am." }'
+        CODE
+        %>
+
+        <h3 class="dev-h3">Delete</h3>
+        <p class="dev-endpoint"><span class="dev-method is-delete">DELETE</span> <code><%= api_url %>/:id</code></p>
+        <p>Deletes the breath for good, as deleting it in the app does. Answers <code>{ "id": 1234, "deleted": true }</code>.</p>
+        <%= render "developers/code", label: "curl", code: <<~CODE
+          curl -X DELETE #{api_url}/1234 -H "Authorization: Bearer brk_your_token"
+        CODE
+        %>
+      </section>
+
+      <section class="dev-section" id="schedule" aria-labelledby="dev-schedule-title">
+        <h2 id="dev-schedule-title" class="dev-h2">Schedule a post</h2>
+        <p>Add <code>publish_at</code> when you create a post. It must be in the future and at most a year ahead, written as an ISO 8601 time with a time zone (<code>Z</code> for UTC, or an offset like <code>+01:00</code>). The answer has <code>"status": "scheduled"</code>, and the breath goes live at that time, within about 5 minutes. Until then only you see it, under Drafts in the app.</p>
+        <%= render "developers/code", label: "curl", code: <<~CODE
+          curl -X POST #{api_url} \
+            -H "Authorization: Bearer brk_your_token" \
+            -H "Content-Type: application/json" \
+            -d '{ "content": "Happy new year!", "publish_at": "2027-01-01T00:00:00+01:00" }'
+        CODE
+        %>
+        <p>To change the time, send <code>PATCH</code> with a new <code>publish_at</code>. To put it out now, send <code>{ "status": "published" }</code>. To take it off the schedule and keep it as a draft, send <code>{ "status": "draft" }</code>. To cancel it, delete it. A breath that's already live can't be scheduled again.</p>
       </section>
 
       <section class="dev-section" id="check-token" aria-labelledby="dev-me-title">
@@ -188,36 +297,42 @@
         %>
         <%= render "developers/code", label: "JSON", code: <<~CODE
           {
-            "user": { "username": "yourname", "name": "Your Name", "url": "#{base}/u/yourname" },
-            "token": { "name": "GoHighLevel", "posts_as": null },
+            "user": { "username": "yourname", "name": "yourname", "headline": "Worship leader", "url": "#{base}/u/yourname" },
+            "token": { "name": "GoHighLevel", "posts_as": null, "access": "manage", "scopes": ["posts:write", "posts:read"] },
             "pages": [ { "handle": "yourpage", "name": "Your Page" } ]
           }
         CODE
         %>
-        <p><code>token.posts_as</code> is the page handle the token is set to post as, or <code>null</code> when it posts as you.</p>
+        <p><code>token.posts_as</code> is the page handle the token is set to post as, or <code>null</code> when it posts as you. <code>token.access</code> is <code>manage</code> (post, list, edit, delete) or <code>read</code> (list and read only). <code>name</code> is your username, since Brethreign profiles don't have a separate display name; <code>headline</code> is your profile line, or <code>null</code>.</p>
       </section>
 
       <section class="dev-section" id="errors" aria-labelledby="dev-errors-title">
         <h2 id="dev-errors-title" class="dev-h2">Errors</h2>
-        <p>Every error is JSON with an <code>error</code> message you can show to a person, and sometimes a <code>details</code> list. When an error comes back, nothing was posted.</p>
+        <p>Every error, on every <code>/api</code> address, is JSON: an <code>error</code> message you can show to a person, a <code>code</code> your code can check, and sometimes a <code>details</code> list. When an error comes back, nothing was posted or changed.</p>
         <%= render "developers/code", label: "JSON", code: <<~CODE
-          { "error": "Some images couldn't be used.", "details": ["Image 1 must be an https:// link."] }
+          {
+            "error": "Some images couldn't be used.",
+            "code": "unprocessable_entity",
+            "details": ["Image 1 must be an https:// link."]
+          }
         CODE
         %>
         <div class="dev-table-wrap">
           <table class="dev-table" data-testid="dev-errors">
-            <thead><tr><th scope="col">Status</th><th scope="col">When</th><th scope="col">Example <code>error</code></th></tr></thead>
+            <thead><tr><th scope="col">Status and <code>code</code></th><th scope="col">When</th><th scope="col">Example <code>error</code></th></tr></thead>
             <tbody>
-              <tr><td><code>400</code></td><td>The body isn't valid JSON or form data.</td><td>The request body couldn't be read: ...</td></tr>
-              <tr><td><code>401</code></td><td>The token is missing, wrong, revoked, or its account is no longer active.</td><td>Missing or invalid API token. Make one in Settings &gt; API.</td></tr>
-              <tr><td><code>403</code></td><td>The token isn't allowed to post.</td><td>This token can't do that (it needs posts:write).</td></tr>
-              <tr><td><code>422</code></td><td>Nothing to post: no <code>content</code> and no <code>link</code>.</td><td>content can't be blank</td></tr>
+              <tr><td><code>400</code> <code>bad_request</code></td><td>The body isn't valid JSON, or a query value isn't allowed.</td><td>The body isn't valid JSON. Check the quotes and commas.</td></tr>
+              <tr><td><code>401</code> <code>unauthorized</code></td><td>The token is missing, wrong, revoked, or its account is no longer active.</td><td>Missing or invalid API token. Make one in Settings &gt; API.</td></tr>
+              <tr><td><code>403</code> <code>forbidden</code></td><td>A read-only token tried to post, edit or delete (or an older token tried to read).</td><td>This token can't post, edit or delete. Make a token with that access in Settings &gt; API.</td></tr>
+              <tr><td><code>404</code> <code>not_found</code></td><td>No post with that id for this token, or no such API address.</td><td>No post with that id.</td></tr>
+              <tr><td><code>422</code> <code>unprocessable_entity</code></td><td>Nothing to post: no <code>content</code> and no <code>link</code>.</td><td>content can't be empty. Send some text, a link, or both.</td></tr>
+              <tr><td><code>422</code></td><td><code>publish_at</code> is in the past, more than a year ahead, or not a time.</td><td>publish_at must be in the future.</td></tr>
               <tr><td><code>422</code></td><td><code>link</code> doesn't start with http:// or https://.</td><td>link must start with http:// or https://</td></tr>
               <tr><td><code>422</code></td><td>More than <%= @max_images %> picture links.</td><td>image_urls can have at most <%= @max_images %> links</td></tr>
               <tr><td><code>422</code></td><td>A picture couldn't be downloaded or used (<code>details</code> says which).</td><td>Some images couldn't be used.</td></tr>
               <tr><td><code>422</code></td><td><code>page</code> isn't a page you help run, or the token's page no longer is.</td><td>You can't post as @handle. Pick a page you help run.</td></tr>
-              <tr><td><code>422</code></td><td>The post breaks a rule, like a title over 200 characters.</td><td>Title is too long (maximum is 200 characters)</td></tr>
-              <tr><td><code>429</code></td><td>Too many requests. Wait <code>retry_after</code> seconds (also in the <code>Retry-After</code> header).</td><td>Too many requests. Try again in a little while.</td></tr>
+              <tr><td><code>422</code></td><td>The post breaks a rule, like a title over 200 characters.</td><td>Title is too long, 200 characters at most</td></tr>
+              <tr><td><code>429</code> <code>too_many_requests</code></td><td>Too many requests. Wait <code>retry_after</code> seconds (also in the <code>Retry-After</code> header).</td><td>Too many requests. Try again in a little while.</td></tr>
               <tr><td><code>429</code></td><td>A brand-new account that's being watched for spam posts more than 3 times in an hour.</td><td>New accounts can post 3 times an hour. Try again in a bit.</td></tr>
             </tbody>
           </table>
@@ -253,6 +368,8 @@
             <thead><tr><th scope="col">What</th><th scope="col">Limit</th></tr></thead>
             <tbody>
               <tr><td>Posts per token</td><td>30 an hour, and 5 a minute</td></tr>
+              <tr><td>Edits and deletes per token</td><td>60 an hour</td></tr>
+              <tr><td>Reads (list and read one) per token</td><td>120 every 5 minutes</td></tr>
               <tr><td>All API calls from one address</td><td>120 every 5 minutes</td></tr>
               <tr><td>Brand-new accounts being watched for spam</td><td>3 posts an hour for their first day</td></tr>
               <tr><td>Tokens per member</td><td>10</td></tr>
@@ -266,7 +383,7 @@
         <h2 id="dev-tools-title" class="dev-h2">Tool guides</h2>
         <p>Every guide uses the same three things: the URL <code><%= api_url %></code>, your token in a header, and a JSON body. Menu names can differ a little between versions of each tool.</p>
 
-        <h3 class="dev-h3" id="gohighlevel">GoHighLevel</h3>
+        <h3 class="dev-h3 dev-tool-head" id="gohighlevel"><span class="dev-works-logo"><%= image_tag "tools/gohighlevel.png", alt: "GoHighLevel logo", width: 24, height: 24, loading: "lazy" %></span> GoHighLevel</h3>
         <ol class="dev-recipe">
           <li>In Brethreign, open <%= link_to "Settings > API", token_path %>, make a token called "GoHighLevel" and copy it.</li>
           <li>In GoHighLevel, open <strong>Automation &gt; Workflows</strong> and create a workflow, or open the one that should post. Pick the trigger you want (a form, a tag, a date).</li>
@@ -286,7 +403,14 @@
         %>
         <p class="dev-note">Picture links must be public https links. GoHighLevel media library links work; private or expiring links can't be downloaded.</p>
 
-        <h3 class="dev-h3" id="zapier">Zapier, Make and n8n (generic web request)</h3>
+        <h3 class="dev-h3 dev-tool-head" id="zapier">
+          <span class="dev-tool-logos">
+            <% [ %w[zapier Zapier], %w[make Make], %w[n8n n8n] ].each do |file, name| %>
+              <span class="dev-works-logo"><%= image_tag "tools/#{file}.png", alt: "#{name} logo", width: 24, height: 24, loading: "lazy" %></span>
+            <% end %>
+          </span>
+          Zapier, Make and n8n (generic web request)
+        </h3>
         <p>These tools each have a general "send a web request" step. Set it up with the same values:</p>
         <div class="dev-table-wrap">
           <table class="dev-table">
@@ -304,6 +428,7 @@
           <li><strong>Headers:</strong> <code>Authorization: Bearer brk_your_token</code> and <code>Content-Type: application/json</code></li>
           <li><strong>Body:</strong> the JSON from <a href="#create-post">Create a post</a>, with your tool's fields mapped in.</li>
         </ul>
+        <p>Any other tool with a plain web request (or "HTTP" / "webhook") step works the same way: method, URL, two headers and a JSON body.</p>
       </section>
 
       <section class="dev-section" id="safety" aria-labelledby="dev-safety-title">
@@ -312,6 +437,7 @@
           <li>A token is shown once, when you make it. Brethreign keeps only a scrambled copy, so we can't show it again. Lost one? Make a new one.</li>
           <li>Treat it like a password: anyone who has it can post as you, or as the page it's set to.</li>
           <li>Make one token per tool, so you can switch one off without breaking the others.</li>
+          <li>A tool that only needs to read (a dashboard, a report) should get a <strong>Read only</strong> token. It can't post, edit or delete.</li>
           <li><%= link_to "Settings > API", token_path %> shows when each token was last used. Revoke one and it stops working straight away.</li>
         </ul>
       </section>
@@ -323,10 +449,12 @@
           <dd>No. The API is free for every member.</dd>
           <dt>Can I post as my church's or business's page?</dt>
           <dd>Yes, if you help run the page. Set the token to post as the page in Settings &gt; API, or send <code>"page": "handle"</code> with a request.</dd>
+          <dt>Is it only for GoHighLevel?</dt>
+          <dd>No. It works with any tool or code that can send a web request. GoHighLevel, Zapier, Make and n8n have guides above; anything else uses the same request.</dd>
           <dt>Can I schedule posts?</dt>
-          <dd>Posts go live when the request arrives, so schedule them in your tool (a GoHighLevel, Zapier or Make schedule) and it sends at the right time.</dd>
-          <dt>Can I read posts, comments or followers?</dt>
-          <dd>Not yet. Version 1 is for posting. Tell us what you'd use and we'll take it into account.</dd>
+          <dd>Yes. Send <code>publish_at</code>. See <a href="#schedule">Schedule a post</a>.</dd>
+          <dt>Can I read comments or followers?</dt>
+          <dd>Not yet. You can read your own posts and their like, comment and view counts. Tell us what else you'd use.</dd>
           <dt>Can I post videos?</dt>
           <dd>Not through the API yet. Pictures and links only.</dd>
           <dt>Something isn't working.</dt>
@@ -337,6 +465,7 @@
       <section class="dev-section" id="changelog" aria-labelledby="dev-log-title">
         <h2 id="dev-log-title" class="dev-h2">Changelog</h2>
         <ul class="dev-list">
+          <li><strong>v1.1, December 2026:</strong> list, read, edit and delete posts; schedule with <code>publish_at</code>; Read only tokens; every error is JSON with a <code>code</code>; <code>/me</code> shows the token's access. Existing tokens keep working and can now read too.</li>
           <li><strong>v1, December 2026:</strong> create a post with text, title, up to <%= @max_images %> pictures and a link, as you or a page; check a token; duplicate protection and <code>Idempotency-Key</code>.</li>
         </ul>
         <p>Changes that could break an integration will come as a new version (<code>/api/v2</code>). Version 1 keeps working.</p>

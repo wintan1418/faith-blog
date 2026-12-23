@@ -63,6 +63,21 @@ class SettingsApiTokensTest < ActionDispatch::IntegrationTest
     assert_select ".api-error", /Name can't be blank/
   end
 
+  test "a token can be made read only, and the list says so" do
+    sign_in @member
+    get settings_api_tokens_path
+    assert_select "select#api_token_access option[value=manage][selected]"
+
+    post settings_api_tokens_path, params: { api_token: { name: "Dashboard", access: "read" } }
+    token = @member.api_tokens.find_by!(name: "Dashboard")
+    assert_equal "posts:read", token.scopes
+    assert token.read_only?
+    assert_match(/Reads as you/, response.body)
+
+    post settings_api_tokens_path, params: { api_token: { name: "Zapier", access: "everything" } }
+    assert_equal "posts:write posts:read", @member.api_tokens.find_by!(name: "Zapier").scopes
+  end
+
   test "revoking a token stops it working and removes it from the list" do
     token = ApiToken.issue!(user: @member, name: "Zapier")
     sign_in @member

@@ -155,7 +155,7 @@ class PostingApiTest < ActionDispatch::IntegrationTest
   test "empty posts, bad links and too many images are refused with readable errors" do
     post_json({ content: "   " })
     assert_response :unprocessable_entity
-    assert_match(/content can't be blank/, json["error"])
+    assert_match(/content can't be empty/, json["error"])
 
     post_json({ content: "Hi", link: "javascript:alert(1)" })
     assert_response :unprocessable_entity

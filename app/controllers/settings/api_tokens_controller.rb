@@ -13,7 +13,8 @@ class Settings::ApiTokensController < ApplicationController
 
   def create
     page = current_user.postable_pages.find { |p| p.id == params.dig(:api_token, :page_id).to_i }
-    @new_token = ApiToken.issue!(user: current_user, name: params.dig(:api_token, :name).to_s.strip, page: page)
+    @new_token = ApiToken.issue!(user: current_user, name: params.dig(:api_token, :name).to_s.strip, page: page,
+                                 access: params.dig(:api_token, :access))
     load_tokens
     @api_token = ApiToken.new
     render :index, status: :created
