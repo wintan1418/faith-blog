@@ -27,8 +27,7 @@ class ProfileViewsPageTest < ActionDispatch::IntegrationTest
     get profile_views_path(days: 7)
     assert_response :success
     assert_select ".pv-viewer-name", fan.display_name
-    assert_select ".pv-share-name", "Lagos"
-    assert_select ".pv-share-name", "Search"
+    assert_select ".pv-groups-soon", message: "one viewer is too few to group"
     assert_select ".pv-range.is-on", "7 days"
   end
 

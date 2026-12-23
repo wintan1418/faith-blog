@@ -21,10 +21,6 @@
         <%= delta.zero? ? "Same as the #{@days} days before" : "#{delta.positive? ? 'Up' : 'Down'} #{delta.abs} on the #{@days} days before" %>
       </span>
     </div>
-    <div class="pv-stat">
-      <span class="pv-stat-num"><%= number_with_delimiter(@stats[:breath_views]) %></span>
-      <span class="pv-stat-label">views on your breaths, all time</span>
-    </div>
   </section>
 
   <section class="pv-card">
@@ -40,17 +36,19 @@
     </div>
   </section>
 
-  <% groups = { "Where they are" => @stats[:cities], "Their field" => @stats[:fields], "How they found you" => @stats[:sources] }.select { |_k, v| v.any? } %>
-  <% if groups.any? %>
+  <% groups = { "Where your viewers are" => @stats[:cities], "Your viewers' fields" => @stats[:fields], "How they found your profile" => @stats[:sources] }.select { |_k, v| v.any? } %>
+  <% if @stats[:total] < ProfileViews::GROUPS_FROM %>
+    <p class="pv-card pv-groups-soon">Where your viewers are, their fields and how they found you show here once <%= ProfileViews::GROUPS_FROM %> people have viewed your profile.</p>
+  <% elsif groups.any? %>
     <section class="pv-groups">
       <% groups.each do |heading, rows| %>
         <div class="pv-card">
           <h2 class="pv-h2"><%= heading %></h2>
           <ul class="pv-share-list">
-            <% rows.each do |name, pct| %>
+            <% rows.each do |name, people, pct| %>
               <li class="pv-share">
                 <span class="pv-share-name"><%= name %></span>
-                <span class="pv-share-pct"><%= pct %>%</span>
+                <span class="pv-share-pct"><%= pluralize(people, "person", plural: "people") %></span>
                 <span class="pv-share-track"><span class="pv-share-fill pv-share-fill--w<%= (pct / 10.0).ceil %>"></span></span>
               </li>
             <% end %>

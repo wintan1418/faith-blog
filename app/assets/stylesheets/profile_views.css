@@ -81,7 +81,7 @@
 
 .pv-h2 { margin: 0 0 12px; font-size: 1rem; font-weight: 800; }
 
-.pv-totals { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.pv-totals { display: grid; gap: 14px; }
 
 .pv-stat { display: flex; flex-direction: column; gap: 2px; }
 
@@ -215,6 +215,7 @@
 .pv-when { flex: none; color: var(--fc-muted); font-size: 0.78rem; }
 
 .pv-empty,
+.pv-groups-soon,
 .pv-guests,
 .pv-foot { color: var(--fc-muted); font-size: 0.86rem; }
 
