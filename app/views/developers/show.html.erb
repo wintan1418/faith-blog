@@ -1,116 +1,352 @@
-<% content_for(:title) { "Post to Brethreign from your tools - Brethreign API" } %>
-<% content_for(:meta_description) { "Post to Brethreign from GoHighLevel, Zapier, Make or your own scripts with a personal API token." } %>
-<% api_url = "#{request.base_url}/api/v1/posts" %>
+<% content_for(:title) { "Brethreign API: post from your own tools" } %>
+<% content_for(:meta_description) { "The Brethreign API lets you post breaths with text, pictures and a link from GoHighLevel, Zapier, Make, n8n or your own code. Get a token, send one request, and it's live." } %>
+<% base = request.base_url %>
+<% api_url = "#{base}/api/v1/posts" %>
+<% me_url = "#{base}/api/v1/me" %>
+<% token_path = settings_api_tokens_path %>
+<% toc = [
+     [ "quickstart", "Quickstart" ], [ "auth", "Authentication" ], [ "create-post", "Create a post" ],
+     [ "check-token", "Check a token" ], [ "errors", "Errors" ], [ "duplicates", "Sent twice? Posted once" ],
+     [ "images", "Pictures" ], [ "limits", "Limits" ], [ "tools", "Tool guides" ], [ "safety", "Keeping tokens safe" ],
+     [ "faq", "Questions" ], [ "changelog", "Changelog" ]
+   ] %>
 
 <div class="dev-page">
   <header class="dev-hero">
-    <span class="dev-kicker">Brethreign API</span>
-    <h1 class="dev-title">Post to Brethreign from the tools you already use</h1>
-    <p class="dev-lede">Write once in GoHighLevel, Zapier, Make or your own script, and it goes out to Brethreign along with your other channels. Text, pictures and a link, as you or as a page you run.</p>
+    <span class="dev-kicker">Brethreign API · v1</span>
+    <h1 class="dev-title">Post to Brethreign from your own tools</h1>
+    <p class="dev-lede">Send a breath with text, pictures and a link from GoHighLevel, Zapier, Make, n8n or your own code. One token, one request, and it's live on Brethreign, as you or as a page you run.</p>
     <div class="dev-hero-actions">
-      <%= link_to "Make a token", user_signed_in? ? settings_api_tokens_path : new_user_session_path, class: "btn btn-primary" %>
-      <a href="#gohighlevel" class="btn btn-secondary">GoHighLevel guide</a>
+      <%= link_to "Get your token", token_path, class: "btn btn-primary", data: { testid: "dev-get-token" } %>
+      <a href="#quickstart" class="btn btn-secondary">Read the quickstart</a>
     </div>
+    <ul class="dev-audience" aria-label="Who it's for">
+      <li>Creators posting in several places</li>
+      <li>Churches and ministries</li>
+      <li>Businesses and Pages</li>
+      <li>Schedulers and developers</li>
+    </ul>
   </header>
 
-  <ol class="dev-steps" aria-label="How it works">
-    <li class="dev-step">
-      <span class="dev-step-no">1</span>
-      <h2 class="dev-step-title">Make a token</h2>
-      <p>In <strong>Settings &gt; API</strong>, name it after the tool (for example "GoHighLevel") and choose whether it posts as you or as one of your pages. Copy it: it's shown once.</p>
-    </li>
-    <li class="dev-step">
-      <span class="dev-step-no">2</span>
-      <h2 class="dev-step-title">Send a post</h2>
-      <p>Your tool sends the text and picture links to Brethreign with the token in a header.</p>
-    </li>
-    <li class="dev-step">
-      <span class="dev-step-no">3</span>
-      <h2 class="dev-step-title">It's live</h2>
-      <p>The post appears on Brethreign straight away, under the same community rules as anything posted in the app.</p>
-    </li>
-  </ol>
+  <details class="dev-toc dev-toc--phone">
+    <summary>On this page</summary>
+    <nav aria-label="On this page (phone)">
+      <ol><% toc.each do |id, label| %><li><a href="#<%= id %>"><%= label %></a></li><% end %></ol>
+    </nav>
+  </details>
 
-  <section class="dev-section" id="post" aria-labelledby="dev-post-title">
-    <h2 id="dev-post-title" class="dev-h2">Make a post</h2>
-    <p class="dev-endpoint"><span class="dev-method">POST</span> <code><%= api_url %></code></p>
-    <p>Send JSON with a <code>Content-Type: application/json</code> header and your token in <code>Authorization: Bearer brk_...</code>. If your tool can't send an Authorization header, put the token in <code>X-Brethreign-Token</code> instead.</p>
+  <div class="dev-layout">
+    <aside class="dev-toc dev-toc--side">
+      <nav aria-label="On this page">
+        <p class="dev-toc-title">On this page</p>
+        <ol><% toc.each do |id, label| %><li><a href="#<%= id %>"><%= label %></a></li><% end %></ol>
+      </nav>
+    </aside>
 
-    <div class="dev-table-wrap">
-      <table class="dev-table">
-        <thead><tr><th scope="col">Field</th><th scope="col">What it is</th></tr></thead>
-        <tbody>
-          <tr><td><code>content</code></td><td>The text of the post. Required (unless you only send a <code>link</code>). Plain text: a blank line starts a new paragraph. <code>text</code> works too.</td></tr>
-          <tr><td><code>image_urls</code></td><td>Optional. Up to <%= @max_images %> https links to JPEG, PNG, WebP or GIF images, 10 MB each at most. A list, or one string with commas between links.</td></tr>
-          <tr><td><code>title</code></td><td>Optional. Up to 200 characters.</td></tr>
-          <tr><td><code>link</code></td><td>Optional. A web address added on its own line at the end.</td></tr>
-          <tr><td><code>page</code></td><td>Optional. The handle of a page you help run, to post as that page. Leave it out to use the token's choice.</td></tr>
-        </tbody>
-      </table>
+    <div class="dev-main">
+      <section class="dev-section" id="quickstart" aria-labelledby="dev-quick-title">
+        <h2 id="dev-quick-title" class="dev-h2">Quickstart</h2>
+        <ol class="dev-steps">
+          <li class="dev-step">
+            <span class="dev-step-no">1</span>
+            <h3 class="dev-step-title">Get a token</h3>
+            <p>In <%= link_to "Settings > API", token_path %>, name a token after the tool that will use it and choose whether it posts as you or as one of your pages. Copy it: it's shown once.</p>
+          </li>
+          <li class="dev-step">
+            <span class="dev-step-no">2</span>
+            <h3 class="dev-step-title">Send a request</h3>
+            <p>POST the text, and any picture links, to the posts endpoint with the token in a header.</p>
+          </li>
+          <li class="dev-step">
+            <span class="dev-step-no">3</span>
+            <h3 class="dev-step-title">See it live</h3>
+            <p>The answer includes the breath's link. It's on your profile, or your page, straight away.</p>
+          </li>
+        </ol>
+        <%= render "developers/code", label: "curl", code: <<~CODE
+          curl -X POST #{api_url} \\
+            -H "Authorization: Bearer brk_your_token" \\
+            -H "Content-Type: application/json" \\
+            -d '{"content": "Sunday service starts at 10am. Come as you are."}'
+        CODE
+        %>
+      </section>
+
+      <section class="dev-section" id="auth" aria-labelledby="dev-auth-title">
+        <h2 id="dev-auth-title" class="dev-h2">Authentication</h2>
+        <p>Every request carries a personal token that starts with <code>brk_</code>. Send it in either header:</p>
+        <div class="dev-table-wrap">
+          <table class="dev-table">
+            <thead><tr><th scope="col">Header</th><th scope="col">Value</th></tr></thead>
+            <tbody>
+              <tr><td><code>Authorization</code></td><td><code>Bearer brk_your_token</code>. Use this when your tool lets you.</td></tr>
+              <tr><td><code>X-Brethreign-Token</code></td><td><code>brk_your_token</code> on its own, for tools that can't set Authorization.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>There are no cookies or sessions: the token is the whole login. A missing, wrong or revoked token gets <code>401</code>. All requests go over HTTPS to <code><%= base %></code>.</p>
+      </section>
+
+      <section class="dev-section" id="create-post" aria-labelledby="dev-post-title">
+        <h2 id="dev-post-title" class="dev-h2">Create a post</h2>
+        <p class="dev-endpoint"><span class="dev-method">POST</span> <code><%= api_url %></code></p>
+        <p>Send JSON with <code>Content-Type: application/json</code>. Form fields (<code>application/x-www-form-urlencoded</code>) work too.</p>
+
+        <div class="dev-table-wrap">
+          <table class="dev-table" data-testid="dev-fields">
+            <thead><tr><th scope="col">Field</th><th scope="col">Type</th><th scope="col">What it is</th></tr></thead>
+            <tbody>
+              <tr><td><code>content</code></td><td>string</td><td><strong>Required</strong> unless you send a <code>link</code>. Plain text: a blank line starts a new paragraph and single line breaks are kept. HTML is shown as text, not run. <code>text</code> is accepted as another name for it.</td></tr>
+              <tr><td><code>title</code></td><td>string</td><td>Optional. Up to 200 characters.</td></tr>
+              <tr><td><code>image_urls</code></td><td>array of strings, or one string with commas</td><td>Optional. Up to <%= @max_images %> public https links to pictures. See <a href="#images">Pictures</a>.</td></tr>
+              <tr><td><code>link</code></td><td>string</td><td>Optional. A web address starting with <code>http://</code> or <code>https://</code>, added on its own line at the end.</td></tr>
+              <tr><td><code>page</code></td><td>string</td><td>Optional. The handle of a page you help run (with or without <code>@</code>), to post as that page. Leave it out to use the token's setting.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 class="dev-h3">Examples</h3>
+        <%= render "developers/code", label: "curl", code: <<~CODE
+          curl -X POST #{api_url} \\
+            -H "Authorization: Bearer brk_your_token" \\
+            -H "Content-Type: application/json" \\
+            -H "Idempotency-Key: event-2027-01-03" \\
+            -d '{
+              "title": "This Sunday",
+              "content": "Service starts at 10am.\\n\\nCome as you are.",
+              "image_urls": ["https://example.com/flyer.jpg"],
+              "link": "https://example.com/events"
+            }'
+        CODE
+        %>
+        <%= render "developers/code", label: "JavaScript (Node 18+)", code: <<~CODE
+          const response = await fetch("#{api_url}", {
+            method: "POST",
+            headers: {
+              "Authorization": `Bearer ${process.env.BRETHREIGN_TOKEN}`,
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              content: "Service starts at 10am. Come as you are.",
+              image_urls: ["https://example.com/flyer.jpg"],
+            }),
+          });
+          const data = await response.json();
+          console.log(response.status, data.url ?? data.error);
+        CODE
+        %>
+        <%= render "developers/code", label: "Python (requests)", code: <<~CODE
+          import os
+          import requests
+
+          response = requests.post(
+              "#{api_url}",
+              headers={"Authorization": f"Bearer {os.environ['BRETHREIGN_TOKEN']}"},
+              json={
+                  "content": "Service starts at 10am. Come as you are.",
+                  "image_urls": ["https://example.com/flyer.jpg"],
+              },
+              timeout=60,
+          )
+          print(response.status_code, response.json())
+        CODE
+        %>
+        <p class="dev-note">Run these on a server or inside your automation tool. Don't put a token in a web page or app other people can open: anyone who sees it can post as you.</p>
+
+        <h3 class="dev-h3">Response</h3>
+        <p><strong><code>201 Created</code></strong> when the breath is posted:</p>
+        <%= render "developers/code", label: "JSON", code: <<~CODE
+          {
+            "id": 1234,
+            "url": "#{base}/posts/this-sunday",
+            "status": "published",
+            "posts_as": "yourname"
+          }
+        CODE
+        %>
+        <div class="dev-table-wrap">
+          <table class="dev-table">
+            <thead><tr><th scope="col">Field</th><th scope="col">Meaning</th></tr></thead>
+            <tbody>
+              <tr><td><code>id</code></td><td>The breath's id.</td></tr>
+              <tr><td><code>url</code></td><td>Its public link.</td></tr>
+              <tr><td><code>status</code></td><td>Always <code>published</code>: API posts go live at once.</td></tr>
+              <tr><td><code>posts_as</code></td><td>Your username, or the page handle it was posted as.</td></tr>
+              <tr><td><code>duplicate</code></td><td>Only on a repeat: <code>true</code>, with status <code>200</code>. See <a href="#duplicates">Sent twice?</a></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="dev-section" id="check-token" aria-labelledby="dev-me-title">
+        <h2 id="dev-me-title" class="dev-h2">Check a token</h2>
+        <p class="dev-endpoint"><span class="dev-method is-get">GET</span> <code><%= me_url %></code></p>
+        <p>Who the token belongs to, what it posts as, and the pages you can post as. A quick way to test a connection before posting.</p>
+        <%= render "developers/code", label: "curl", code: <<~CODE
+          curl #{me_url} -H "Authorization: Bearer brk_your_token"
+        CODE
+        %>
+        <%= render "developers/code", label: "JSON", code: <<~CODE
+          {
+            "user": { "username": "yourname", "name": "Your Name", "url": "#{base}/u/yourname" },
+            "token": { "name": "GoHighLevel", "posts_as": null },
+            "pages": [ { "handle": "yourpage", "name": "Your Page" } ]
+          }
+        CODE
+        %>
+        <p><code>token.posts_as</code> is the page handle the token is set to post as, or <code>null</code> when it posts as you.</p>
+      </section>
+
+      <section class="dev-section" id="errors" aria-labelledby="dev-errors-title">
+        <h2 id="dev-errors-title" class="dev-h2">Errors</h2>
+        <p>Every error is JSON with an <code>error</code> message you can show to a person, and sometimes a <code>details</code> list. When an error comes back, nothing was posted.</p>
+        <%= render "developers/code", label: "JSON", code: <<~CODE
+          { "error": "Some images couldn't be used.", "details": ["Image 1 must be an https:// link."] }
+        CODE
+        %>
+        <div class="dev-table-wrap">
+          <table class="dev-table" data-testid="dev-errors">
+            <thead><tr><th scope="col">Status</th><th scope="col">When</th><th scope="col">Example <code>error</code></th></tr></thead>
+            <tbody>
+              <tr><td><code>400</code></td><td>The body isn't valid JSON or form data.</td><td>The request body couldn't be read: ...</td></tr>
+              <tr><td><code>401</code></td><td>The token is missing, wrong, revoked, or its account is no longer active.</td><td>Missing or invalid API token. Make one in Settings &gt; API.</td></tr>
+              <tr><td><code>403</code></td><td>The token isn't allowed to post.</td><td>This token can't do that (it needs posts:write).</td></tr>
+              <tr><td><code>422</code></td><td>Nothing to post: no <code>content</code> and no <code>link</code>.</td><td>content can't be blank</td></tr>
+              <tr><td><code>422</code></td><td><code>link</code> doesn't start with http:// or https://.</td><td>link must start with http:// or https://</td></tr>
+              <tr><td><code>422</code></td><td>More than <%= @max_images %> picture links.</td><td>image_urls can have at most <%= @max_images %> links</td></tr>
+              <tr><td><code>422</code></td><td>A picture couldn't be downloaded or used (<code>details</code> says which).</td><td>Some images couldn't be used.</td></tr>
+              <tr><td><code>422</code></td><td><code>page</code> isn't a page you help run, or the token's page no longer is.</td><td>You can't post as @handle. Pick a page you help run.</td></tr>
+              <tr><td><code>422</code></td><td>The post breaks a rule, like a title over 200 characters.</td><td>Title is too long (maximum is 200 characters)</td></tr>
+              <tr><td><code>429</code></td><td>Too many requests. Wait <code>retry_after</code> seconds (also in the <code>Retry-After</code> header).</td><td>Too many requests. Try again in a little while.</td></tr>
+              <tr><td><code>429</code></td><td>A brand-new account that's being watched for spam posts more than 3 times in an hour.</td><td>New accounts can post 3 times an hour. Try again in a bit.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="dev-section" id="duplicates" aria-labelledby="dev-dup-title">
+        <h2 id="dev-dup-title" class="dev-h2">Sent twice? Posted once</h2>
+        <p>Automation tools resend a request when the first answer is slow. Brethreign catches that:</p>
+        <ul class="dev-list">
+          <li>The same post (same title, text, link, pictures and page) from the same token within <strong>10 minutes</strong> returns the first breath with <code>200</code> and <code>"duplicate": true</code>. Nothing new is posted.</li>
+          <li>For full control, send an <code>Idempotency-Key</code> header with an id unique to the post, like a contact, run or event id (up to 200 characters). Any request with the same key from the same token in the next <strong>24 hours</strong> returns the first breath, even if the text changed.</li>
+        </ul>
+      </section>
+
+      <section class="dev-section" id="images" aria-labelledby="dev-img-title">
+        <h2 id="dev-img-title" class="dev-h2">Pictures</h2>
+        <p>Send links, not files. Brethreign downloads each picture and attaches it to the breath.</p>
+        <ul class="dev-list">
+          <li>Up to <strong><%= @max_images %></strong> per post.</li>
+          <li><strong>https://</strong> links only, with no username or password in the link.</li>
+          <li>JPEG, PNG, WebP or GIF, up to <strong>10 MB</strong> each.</li>
+          <li>Public links only. Links that need a login, have expired, or point to a private network can't be downloaded. Up to 3 redirects are followed.</li>
+          <li>Each download must finish within 20 seconds.</li>
+        </ul>
+        <p>If any picture fails, nothing is posted and <code>details</code> says which one and why, for example <code>Image 2 is larger than 10 MB.</code></p>
+      </section>
+
+      <section class="dev-section" id="limits" aria-labelledby="dev-limits-title">
+        <h2 id="dev-limits-title" class="dev-h2">Limits</h2>
+        <div class="dev-table-wrap">
+          <table class="dev-table" data-testid="dev-limits">
+            <thead><tr><th scope="col">What</th><th scope="col">Limit</th></tr></thead>
+            <tbody>
+              <tr><td>Posts per token</td><td>30 an hour, and 5 a minute</td></tr>
+              <tr><td>All API calls from one address</td><td>120 every 5 minutes</td></tr>
+              <tr><td>Brand-new accounts being watched for spam</td><td>3 posts an hour for their first day</td></tr>
+              <tr><td>Tokens per member</td><td>10</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Posts from the API follow the same <%= link_to "community guidelines", guidelines_path %> and checks as the app: the same rules, the clean-language check, page permissions and moderation. They go live at once, and a breath that breaks the guidelines can be taken down later, as with any post.</p>
+      </section>
+
+      <section class="dev-section" id="tools" aria-labelledby="dev-tools-title">
+        <h2 id="dev-tools-title" class="dev-h2">Tool guides</h2>
+        <p>Every guide uses the same three things: the URL <code><%= api_url %></code>, your token in a header, and a JSON body. Menu names can differ a little between versions of each tool.</p>
+
+        <h3 class="dev-h3" id="gohighlevel">GoHighLevel</h3>
+        <ol class="dev-recipe">
+          <li>In Brethreign, open <%= link_to "Settings > API", token_path %>, make a token called "GoHighLevel" and copy it.</li>
+          <li>In GoHighLevel, open <strong>Automation &gt; Workflows</strong> and create a workflow, or open the one that should post. Pick the trigger you want (a form, a tag, a date).</li>
+          <li>Add the action <strong>Custom Webhook</strong>.</li>
+          <li>Set <strong>Method</strong> to <code>POST</code> and <strong>URL</strong> to <code><%= api_url %></code>.</li>
+          <li>Under <strong>Authorization</strong>, choose <strong>Bearer Token</strong> and paste your token. Or add a header <code>Authorization</code> with <code>Bearer brk_your_token</code>, or <code>X-Brethreign-Token</code> with just the token.</li>
+          <li>Add the header <code>Content-Type</code> with the value <code>application/json</code>.</li>
+          <li>Set the body to raw JSON (pick the custom or raw option if you only see key and value pairs) and paste the body below, swapping the curly-bracket parts for GoHighLevel's own fields from its field picker.</li>
+          <li>Save, then use <strong>Test</strong> or run the workflow once. A <strong>201</strong> answer means the breath is on Brethreign.</li>
+        </ol>
+        <%= render "developers/code", label: "Body", code: <<~CODE
+          {
+            "content": "{{your text field}}",
+            "image_urls": ["{{your image link field}}"]
+          }
+        CODE
+        %>
+        <p class="dev-note">Picture links must be public https links. GoHighLevel media library links work; private or expiring links can't be downloaded.</p>
+
+        <h3 class="dev-h3" id="zapier">Zapier, Make and n8n (generic web request)</h3>
+        <p>These tools each have a general "send a web request" step. Set it up with the same values:</p>
+        <div class="dev-table-wrap">
+          <table class="dev-table">
+            <thead><tr><th scope="col">Tool</th><th scope="col">Step to use</th></tr></thead>
+            <tbody>
+              <tr><td>Zapier</td><td><strong>Webhooks by Zapier</strong>, event <strong>Custom Request</strong> (Webhooks needs a paid Zapier plan).</td></tr>
+              <tr><td>Make</td><td>The <strong>HTTP</strong> app, module <strong>Make a request</strong>, body type <strong>Raw</strong>, content type JSON.</td></tr>
+              <tr><td>n8n</td><td>The <strong>HTTP Request</strong> node, with <strong>Send Body</strong> on and body content type JSON.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <ul class="dev-list">
+          <li><strong>Method:</strong> <code>POST</code></li>
+          <li><strong>URL:</strong> <code><%= api_url %></code></li>
+          <li><strong>Headers:</strong> <code>Authorization: Bearer brk_your_token</code> and <code>Content-Type: application/json</code></li>
+          <li><strong>Body:</strong> the JSON from <a href="#create-post">Create a post</a>, with your tool's fields mapped in.</li>
+        </ul>
+      </section>
+
+      <section class="dev-section" id="safety" aria-labelledby="dev-safety-title">
+        <h2 id="dev-safety-title" class="dev-h2">Keeping tokens safe</h2>
+        <ul class="dev-list">
+          <li>A token is shown once, when you make it. Brethreign keeps only a scrambled copy, so we can't show it again. Lost one? Make a new one.</li>
+          <li>Treat it like a password: anyone who has it can post as you, or as the page it's set to.</li>
+          <li>Make one token per tool, so you can switch one off without breaking the others.</li>
+          <li><%= link_to "Settings > API", token_path %> shows when each token was last used. Revoke one and it stops working straight away.</li>
+        </ul>
+      </section>
+
+      <section class="dev-section" id="faq" aria-labelledby="dev-faq-title">
+        <h2 id="dev-faq-title" class="dev-h2">Questions</h2>
+        <dl class="dev-faq">
+          <dt>Does it cost anything?</dt>
+          <dd>No. The API is free for every member.</dd>
+          <dt>Can I post as my church's or business's page?</dt>
+          <dd>Yes, if you help run the page. Set the token to post as the page in Settings &gt; API, or send <code>"page": "handle"</code> with a request.</dd>
+          <dt>Can I schedule posts?</dt>
+          <dd>Posts go live when the request arrives, so schedule them in your tool (a GoHighLevel, Zapier or Make schedule) and it sends at the right time.</dd>
+          <dt>Can I read posts, comments or followers?</dt>
+          <dd>Not yet. Version 1 is for posting. Tell us what you'd use and we'll take it into account.</dd>
+          <dt>Can I post videos?</dt>
+          <dd>Not through the API yet. Pictures and links only.</dd>
+          <dt>Something isn't working.</dt>
+          <dd>Check the <code>error</code> message first: it says what to fix. Still stuck? <%= link_to "Contact us", contact_path %> with the time and the response you got, never your token.</dd>
+        </dl>
+      </section>
+
+      <section class="dev-section" id="changelog" aria-labelledby="dev-log-title">
+        <h2 id="dev-log-title" class="dev-h2">Changelog</h2>
+        <ul class="dev-list">
+          <li><strong>v1, December 2026:</strong> create a post with text, title, up to <%= @max_images %> pictures and a link, as you or a page; check a token; duplicate protection and <code>Idempotency-Key</code>.</li>
+        </ul>
+        <p>Changes that could break an integration will come as a new version (<code>/api/v2</code>). Version 1 keeps working.</p>
+      </section>
+
+      <div class="dev-cta">
+        <h2 class="dev-h2">Ready when you are</h2>
+        <p>Make a token, send one request, and your next post goes to Brethreign too.</p>
+        <%= link_to "Get your token", token_path, class: "btn btn-primary" %>
+      </div>
     </div>
-
-    <h3 class="dev-h3">Try it from a terminal</h3>
-<pre class="dev-code"><code>curl -X POST <%= api_url %> \
-  -H "Authorization: Bearer brk_your_token" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "content": "Sunday service starts at 10am. Come as you are.",
-    "image_urls": ["https://example.com/flyer.jpg"]
-  }'</code></pre>
-
-    <h3 class="dev-h3">What you get back</h3>
-    <p><strong>201</strong> when it's posted:</p>
-<pre class="dev-code"><code>{ "id": 1234, "url": "<%= request.base_url %>/posts/...", "status": "published", "posts_as": "yourpage" }</code></pre>
-    <p>Otherwise an <code>error</code> message you can read, and sometimes <code>details</code>:</p>
-    <ul class="dev-list">
-      <li><strong>401</strong>: the token is missing, wrong or revoked.</li>
-      <li><strong>422</strong>: something in the post can't be used (empty text, a picture that couldn't be downloaded, a page you don't run). Nothing is posted.</li>
-      <li><strong>429</strong>: too many posts too quickly. Wait a little and try again.</li>
-    </ul>
-
-    <h3 class="dev-h3">Sent twice? Posted once</h3>
-    <p>Tools like GoHighLevel and Zapier send a webhook again if the first answer is slow. If the same token sends the same post within 10 minutes, you get the first post back with <code>200</code> and <code>"duplicate": true</code>, and nothing new is posted.</p>
-    <p>To be exact about it, send an <code>Idempotency-Key</code> header with an id that's unique to the post (a contact or run id works). Any request with the same key in the next 24 hours gets the first post back.</p>
-  </section>
-
-  <section class="dev-section" id="check" aria-labelledby="dev-me-title">
-    <h2 id="dev-me-title" class="dev-h2">Check a token</h2>
-    <p class="dev-endpoint"><span class="dev-method is-get">GET</span> <code><%= request.base_url %>/api/v1/me</code></p>
-    <p>Returns who the token posts as and the handles of the pages you can post as. Handy for testing a connection.</p>
-  </section>
-
-  <section class="dev-section" id="gohighlevel" aria-labelledby="dev-ghl-title">
-    <h2 id="dev-ghl-title" class="dev-h2">GoHighLevel, step by step</h2>
-    <p>Use a workflow with the <strong>Custom Webhook</strong> action. Menu names can differ a little between GoHighLevel versions.</p>
-    <ol class="dev-recipe">
-      <li>In Brethreign, go to <strong>Settings &gt; API</strong>, make a token called "GoHighLevel" and copy it.</li>
-      <li>In GoHighLevel, open <strong>Automation &gt; Workflows</strong> and create a workflow, or open the one that should post. Pick the trigger you want (for example a form, a tag, or a date).</li>
-      <li>Add the action <strong>Custom Webhook</strong>.</li>
-      <li>Set <strong>Method</strong> to <code>POST</code> and <strong>URL</strong> to <code><%= api_url %></code>.</li>
-      <li>Under <strong>Authorization</strong>, choose <strong>Bearer Token</strong> and paste your token. If you'd rather use headers, add <code>Authorization</code> with the value <code>Bearer brk_your_token</code>, or <code>X-Brethreign-Token</code> with just the token.</li>
-      <li>Add the header <code>Content-Type</code> with the value <code>application/json</code>.</li>
-      <li>Set the body to raw JSON (choose the custom or raw option if you only see key and value pairs) and paste:
-<pre class="dev-code"><code>{
-  "content": "{{your text field}}",
-  "image_urls": ["{{your image link field}}"]
-}</code></pre>
-        Replace the parts in curly brackets with GoHighLevel's own fields, using its field picker.</li>
-      <li>Save, then use <strong>Test</strong> (or run the workflow once). A <strong>201</strong> answer means the post is on Brethreign.</li>
-    </ol>
-    <p class="dev-note">Picture links must be public https links (GoHighLevel's media library links work). Private or expiring links can't be downloaded.</p>
-  </section>
-
-  <section class="dev-section" id="others" aria-labelledby="dev-others-title">
-    <h2 id="dev-others-title" class="dev-h2">Zapier, Make and other tools</h2>
-    <p>Any tool that can send a web request works: in Zapier, use a webhook action set to POST with JSON; in Make, use the HTTP "Make a request" module. Use the same URL, headers and body as above.</p>
-  </section>
-
-  <section class="dev-section" id="limits" aria-labelledby="dev-limits-title">
-    <h2 id="dev-limits-title" class="dev-h2">Limits and rules</h2>
-    <ul class="dev-list">
-      <li>Up to 30 posts an hour per token, and 5 a minute.</li>
-      <li>Posts follow the same <%= link_to "community guidelines", "/guidelines" %> as the app and go through the same moderation.</li>
-      <li>Keep tokens secret, like a password. If one leaks, revoke it in Settings &gt; API and make a new one.</li>
-    </ul>
-  </section>
+  </div>
 </div>

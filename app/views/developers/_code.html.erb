@@ -1,0 +1,8 @@
+<%# A code sample with a label and a Copy button (dev_code_controller.js). %>
+<figure class="dev-code-block" data-controller="dev-code">
+  <figcaption class="dev-code-head">
+    <span class="dev-code-label"><%= label %></span>
+    <button type="button" class="dev-copy" data-dev-code-target="button" data-action="dev-code#copy">Copy</button>
+  </figcaption>
+  <pre class="dev-code"><code data-dev-code-target="source"><%= code.chomp %></code></pre>
+</figure>

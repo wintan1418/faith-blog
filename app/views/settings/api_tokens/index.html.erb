@@ -10,6 +10,21 @@
 
     <%= render "settings/tabs", active: :api %>
 
+    <% if @tokens.none? && @new_token.nil? %>
+      <section class="mystic-panel-strong sec-panel api-intro" data-testid="api-intro" aria-labelledby="api-intro-title">
+        <div class="sec-panel-head">
+          <%= render_icon("link", classes: "sec-panel-icon") %>
+          <div>
+            <h2 id="api-intro-title" class="sec-panel-title">New to the API?</h2>
+            <p class="sec-panel-copy">Make a token below, paste it into your tool, and your posts go to Brethreign too. The guide has copy-paste steps for GoHighLevel, Zapier, Make, n8n and code.</p>
+          </div>
+        </div>
+        <div class="sec-actions">
+          <%= link_to "Read the API guide", developers_path, class: "btn btn-secondary" %>
+        </div>
+      </section>
+    <% end %>
+
     <% if @new_token %>
       <%# Shown once: only a digest of the token is kept. %>
       <section class="mystic-panel-strong sec-panel api-new" data-controller="copy-text" data-copy-text-text-value="<%= @new_token.plain_token %>" data-testid="new-api-token" aria-labelledby="api-new-title">

@@ -235,6 +235,9 @@
             <%= link_to edit_settings_accent_path, class: "fc-dropdown-item eg-menu-item" do %>
               <%= render_icon("palette", classes: "eg-menu-ico") %> Accent color
             <% end %>
+            <%= link_to developers_path, class: "fc-dropdown-item eg-menu-item", data: { testid: "menu-api" } do %>
+              <%= render_icon("link", classes: "eg-menu-ico") %> Posting API
+            <% end %>
             <% if current_user_admin? %>
               <%= link_to admin_root_path, class: "fc-dropdown-item eg-menu-item" do %>
                 <%= render_icon("dashboard", classes: "eg-menu-ico") %> Admin Dashboard
