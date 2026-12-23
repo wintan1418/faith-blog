@@ -80,17 +80,19 @@ module ProfileViews
       chart: range.map { |d| [ d, by_day[d].to_i ] },
       cities: share(current.where.not(viewer_city: nil).group(:viewer_city).count),
       fields: share(current.where.not(viewer_field: nil).group(:viewer_field).count),
-      sources: share(current.group(:source).count.transform_keys { |k| ProfileView::SOURCE_LABELS.fetch(k, k) }),
-      breath_views: user.posts.published.sum(:views_count)
+      sources: share(current.group(:source).count.transform_keys { |k| ProfileView::SOURCE_LABELS.fetch(k, k) })
     }
   end
 
-  # Top groups as [name, percent], biggest first.
+  # The groupings only mean something once a few people have looked.
+  GROUPS_FROM = 3
+
+  # Top groups as [name, people, percent], biggest first.
   def share(counts, top: 4)
     total = counts.values.sum
     return [] if total.zero?
 
-    counts.sort_by { |_k, v| -v }.first(top).map { |k, v| [ k, ((v * 100.0) / total).round ] }
+    counts.sort_by { |_k, v| -v }.first(top).map { |k, v| [ k, v, ((v * 100.0) / total).round ] }
   end
 
   # Who looked, newest first (blocked people never listed).
