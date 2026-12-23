@@ -129,7 +129,10 @@ export default class extends Controller {
     note.setAttribute("role", "alert")
     note.textContent = "Your post didn't send. Check your connection and tap the button again. " +
       "If you added a photo, remove it and choose it again. Your words are still here."
-    const actions = form.querySelector("[type=submit]")?.parentElement
+    // Next to the main send button: the first submit can be Save as draft,
+    // tucked in a closed tray where the note would never be seen.
+    const send = form.querySelector("[type=submit][value=published]") || form.querySelector("[type=submit]")
+    const actions = send?.parentElement
     actions ? actions.before(note) : form.prepend(note)
   }
 

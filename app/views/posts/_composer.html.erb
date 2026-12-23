@@ -356,7 +356,7 @@
              [ true, false, "Long breath", "A titled, longer piece" ] ].each do |long, card, label, hint| %>
           <% on = long_init == long && card_init == card %>
           <button type="button" role="radio" class="eg-cmp-length-opt<%= " is-active" if on %>"
-                  aria-checked="<%= on %>" title="<%= hint %>" data-long="<%= long %>" data-card="<%= card %>"
+                  aria-checked="<%= on %>" aria-label="<%= label %>" title="<%= hint %>" data-long="<%= long %>" data-card="<%= card %>"
                   data-action="click->breath-length#choose" data-breath-length-target="option">
             <%= label.delete_suffix(" breath") %>
           </button>

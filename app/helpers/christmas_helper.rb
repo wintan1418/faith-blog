@@ -49,8 +49,9 @@ module ChristmasHelper
   end
 
   # Red for the B from the 20th, and for the word too on Christmas Day.
-  def christmas_mark_style = (%(style="color: #{RED}").html_safe if %i[suit christmas].include?(christmas_stage))
-  def christmas_word_style = (%(style="color: #{RED}").html_safe if christmas_stage == :christmas)
+  # A fill, not an inline style, so the page stays free of style attributes.
+  def christmas_mark_fill = (%i[suit christmas].include?(christmas_stage) ? RED : "currentColor")
+  def christmas_word_fill = (christmas_stage == :christmas ? RED : "currentColor")
 
   # The hat (and from the 20th the suit), drawn in the logo's units. scale: MARK_SCALE for the logomark.
   def christmas_logo_dress(scale: 1)

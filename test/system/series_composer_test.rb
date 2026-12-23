@@ -28,11 +28,12 @@ class SeriesComposerSystemTest < ApplicationSystemTestCase
   test "the next part's title offers the series, and the room picker still works" do
     open_composer
     within "dialog.fc-composer-dialog" do
-      click_button "Long breath" # titles belong to Long breaths
+      find(".eg-cmp-length-opt[aria-label='Long breath']").click # titles belong to Long breaths
       find("input[name='post[title]']").fill_in(with: "THE INHERITANCE (#3)")
       assert_selector ".eg-cmp-series-hint", text: "Looks like part 3 of “THE INHERITANCE”", wait: 5
       click_on "Add"
       assert_no_selector ".eg-cmp-series-hint"
+      open_more # the series field lives in the More tray since the dock redesign (#524)
       assert_equal "new", find("select[name='post[series_id]']").value
       assert_equal "THE INHERITANCE", find("input[name='post[new_series_title]']").value
 
@@ -54,6 +55,7 @@ class SeriesComposerSystemTest < ApplicationSystemTestCase
   test "picking New series reveals the name field" do
     open_composer
     within "dialog.fc-composer-dialog" do
+      open_more
       assert_no_selector "input[name='post[new_series_title]']"
       find("select[name='post[series_id]']").select("New series…")
       assert_selector "input[name='post[new_series_title]']"
@@ -61,6 +63,11 @@ class SeriesComposerSystemTest < ApplicationSystemTestCase
   end
 
   private
+
+  def open_more
+    find("[data-composer-dock-target=toggle][data-tray=more]").click unless has_selector?("#cmp-tray-more:not([hidden])", wait: 0)
+    assert_selector "#cmp-tray-more:not([hidden])"
+  end
 
   def open_composer
     visit feed_path

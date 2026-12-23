@@ -30,7 +30,7 @@ class ConnectionRequestBackTest < ApplicationSystemTestCase
     end
 
     click_on "Accept Request"
-    assert_text "You're now connected"
+    assert_text "You and #{@sender.display_name} are connected"
 
     page.go_back
     assert_current_path connection_requests_path

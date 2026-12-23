@@ -18,7 +18,8 @@ class CommunityStarterKitWidthTest < ApplicationSystemTestCase
 
   test "the community page with the starter kit and the poster fit a phone" do
     page.driver.browser.execute_cdp("Emulation.setDeviceMetricsOverride", width: 390, height: 844, deviceScaleFactor: 2, mobile: true)
-    visit community_path(@community)
+    # The kit lives on the About and invite tab since the Communities layout (#464).
+    visit community_path(@community, tab: "about")
     assert_selector "[data-testid=community-checklist]"
     find("[data-testid=community-invite-kit] summary").click
     assert_selector ".cm-template-text", count: 3

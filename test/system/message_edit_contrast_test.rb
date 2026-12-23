@@ -36,7 +36,7 @@ class MessageEditContrastTest < ApplicationSystemTestCase
       assert_equal "I will definitely do it this week", input.value
       color, bg = page.evaluate_script("(() => { const s = getComputedStyle(document.querySelector('.message-edit-input')); return [s.color, s.backgroundColor] })()")
       assert_operator contrast(color, bg), :>=, 7, "#{dark ? 'dark' : 'light'}: #{color} on #{bg}"
-      cancel_color, cancel_bg = page.evaluate_script("(() => { const b = document.querySelector('.message-edit-cancel'); const s = getComputedStyle(b); return [s.color, getComputedStyle(b.closest('.msg-bubble')).backgroundColor] })()")
+      cancel_color, cancel_bg = page.evaluate_script("(() => { const b = document.querySelector('.message-edit-cancel'); const s = getComputedStyle(b); const bs = getComputedStyle(b.closest('.msg-bubble')); const bg = bs.backgroundColor; return [s.color, (/rgba\\([^)]*,\\s*0\\)$/.test(bg) && (bs.backgroundImage.match(/rgba?\\([^)]*\\)/) || [])[0]) || bg] })()") # own bubbles are a gradient (inbox_signature.css)
       assert_operator contrast(cancel_color, cancel_bg), :>=, 3, "Cancel in #{dark ? 'dark' : 'light'}: #{cancel_color} on #{cancel_bg}"
     end
   end

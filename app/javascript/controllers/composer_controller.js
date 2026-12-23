@@ -15,7 +15,12 @@ export default class extends Controller {
       const box = shown ? nav.getBoundingClientRect() : null
       // The round Breathe button stands up above the menu; the bar's words
       // sit above it too.
-      const top = shown ? Math.min(box.top, ...Array.from(nav.querySelectorAll("*")).map((el) => el.getBoundingClientRect().top)) : 0
+      // Only what is drawn and stands just above the bar counts: the glass bar
+      // keeps hidden sheets and pop-ups inside it, far above (#519).
+      const MAX_RISE = 48
+      const tops = shown ? Array.from(nav.querySelectorAll("*")).filter((el) => el.checkVisibility?.({ visibilityProperty: true, opacityProperty: true }) ?? true)
+        .map((el) => el.getBoundingClientRect()).filter((r) => r.width && r.height && r.top >= box.top - MAX_RISE).map((r) => r.top) : []
+      const top = shown ? Math.min(box.top, ...tops) : 0
       this.element.style.setProperty("--cd-nav", Math.round(shown ? box.height : 0) + "px")
       this.element.style.setProperty("--cd-lift", Math.round(shown ? Math.max(0, box.top - top) : 0) + "px")
     }

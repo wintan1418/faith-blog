@@ -43,15 +43,15 @@ class GuestGateSystemTest < ApplicationSystemTestCase
     # test checks only that the guest gate leaves the legal links open.
     page.execute_script("localStorage.setItem('lp:prompt-snooze-until', String(Date.now() + 86400000))")
     visit root_path
-    within(".lp-footer") { click_link "Privacy" }
+    within(".hp-foot") { click_link "Privacy" }
     assert_current_path privacy_path
   end
 
   test "the store badges on the welcome page work without the gate" do
     visit root_path
-    page.execute_script("document.querySelector('.lp-final').scrollIntoView()") # it fades in when seen
-    within(".lp-final") { assert_selector "a.sb-badge", minimum: 2 }
-    find(".lp-final a.sb-badge", match: :first).hover rescue nil
+    page.execute_script("document.querySelector('.hp-final').scrollIntoView()") # it fades in when seen
+    within(".hp-final") { assert_selector "a.sb-badge", minimum: 2 }
+    find(".hp-final a.sb-badge", match: :first).hover rescue nil
     assert_no_selector "dialog.guest-gate[open]"
   end
 

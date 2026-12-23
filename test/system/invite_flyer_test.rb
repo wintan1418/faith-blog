@@ -10,7 +10,9 @@ class InviteFlyerTest < ApplicationSystemTestCase
 
   setup do
     @me = create_member("flyer_maker", welcomed_at: Time.current, tour_completed_at: Time.current, onboarding_dismissed_at: Time.current)
-    @me.update_columns(created_at: 3.days.ago, seen_release_id: Announcement.maximum(:id).to_i)
+    # Already past the one-time "Follow us" pop-up, which comes before this one.
+    @me.update_columns(created_at: 3.days.ago, seen_release_id: Announcement.maximum(:id).to_i,
+                       dismissed_cards: [ CelebrationsHelper::FOLLOW_SOCIALS_KEY ])
     @me.profile.avatar.attach(io: StringIO.new(Vips::Image.black(8, 8, bands: 3).pngsave_buffer), filename: "a.png", content_type: "image/png")
     login_as @me, scope: :user
   end

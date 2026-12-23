@@ -67,7 +67,8 @@ class FirstBreathEngagementWidthTest < ApplicationSystemTestCase
     visit feed_path
 
     strip = find(".eng-wait")
-    assert_text "Be the first to reply"
+    # The reader has never replied, so the strip invites a first reply (#450).
+    assert_selector ".eng-wait-title", text: "Say hello to someone"
     row = find(".eng-wait-row")
     items = all(".eng-wait-item")
     assert_equal names.size, items.size

@@ -78,9 +78,11 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
   # The Brethreign splash covers the page for at least 400ms after each full
   # load; a press made under it lands on the splash, not the page. Wait until
   # it lets taps through (it gets .is-leaving and pointer-events: none).
+  # The Christmas splash stays 1.4s, and a busy CI machine runs its timers
+  # late: allow 10s, it is a readiness wait, not a speed check.
   def visit(...)
     super
-    assert_no_selector "#fc-splash:not(.is-leaving)", visible: :all, wait: 5
+    assert_no_selector "#fc-splash:not(.is-leaving)", visible: :all, wait: 10
   end
 
   # Hover can land before the page is ready on a slow CI machine: move away

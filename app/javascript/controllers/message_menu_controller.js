@@ -149,6 +149,9 @@ export default class extends Controller {
       el.classList.remove("is-open")
       el.style.cssText = ""
     })
+    // A message still sliding in has a transform, which would carry the
+    // fixed menu off with it: let it land first.
+    this.element.closest(".msg-item")?.classList.remove("is-arriving")
     this.actionsTarget.classList.add("is-open")
     this.element.classList.add("has-open-menu")
     this.place()

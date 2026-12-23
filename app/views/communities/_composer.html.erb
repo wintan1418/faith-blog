@@ -25,9 +25,9 @@
     <% end %>
   </fieldset>
   <div class="cw-editor-bar">
-    <%# mousedown->keep: tapping a tool must not take focus from the words, or the
+    <%# mousedown->holdFocus: tapping a tool must not take focus from the words, or the
         empty box folds shut (it rests as one line) before the tap lands. %>
-    <div class="cw-tools" role="toolbar" aria-label="Message tools" data-action="mousedown->community-editor#keep">
+    <div class="cw-tools" role="toolbar" aria-label="Message tools" data-action="mousedown->community-editor#holdFocus">
       <button type="button" class="cw-tool" data-action="community-editor#bold" title="Bold" aria-label="Bold"><b>B</b></button>
       <button type="button" class="cw-tool" data-action="community-editor#italic" title="Italic" aria-label="Italic"><i>I</i></button>
       <button type="button" class="cw-tool csl-wide-only" data-action="community-editor#list" title="List" aria-label="List"><span aria-hidden="true">≡</span></button>
