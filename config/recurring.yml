@@ -22,6 +22,12 @@ production:
     class: WinBackJob
     schedule: "5 * * * * UTC"
 
+  # People near you: "just joined" and the Sunday roundup, at noon in each
+  # member's own time zone. See PeopleNearYou.
+  people_near_you:
+    class: PeopleNearYouJob
+    schedule: "15 * * * * UTC"
+
   # Today's leaders post: 6pm UTC (7pm Lagos · 6pm London), not on Fridays.
   daily_board:
     class: DailyBoardJob

@@ -58,7 +58,8 @@ class Notification < ApplicationRecord
     community_must_read:    52, # a leader marked a message as one not to miss
     community_pulse:        53, # the leader's weekly summary of their community
     community_join_request: 54, # someone asked to join from the public page
-    community_join_accepted: 55 # your request to join was accepted
+    community_join_accepted: 55, # your request to join was accepted
+    people_near_you:        56 # someone in your city just joined, or the Sunday roundup
   }
 
   # Associations
@@ -136,7 +137,8 @@ class Notification < ApplicationRecord
     community_reply: "comment", community_mention: "megaphone",
     community_event: "calendar", community_event_reminder: "bell",
     community_must_read: "megaphone", community_pulse: "target",
-    community_join_request: "userplus", community_join_accepted: "checkcircle"
+    community_join_request: "userplus", community_join_accepted: "checkcircle",
+    people_near_you: "mappin"
   }.freeze
 
   def web_icon
@@ -257,6 +259,8 @@ class Notification < ApplicationRecord
       "#{actor&.display_name || 'Someone'} endorsed you for #{notifiable.try(:skill) || 'a skill'}#{e.(" 👍")}"
     when :we_missed_you
       notifiable.try(:message).presence || "We missed you on Brethreign#{e.(" 💚")}"
+    when :people_near_you
+      notifiable.try(:message).presence || "Someone near you joined Brethreign"
     when :friday_night_live
       notifiable.try(:alert_text, emoji: emoji, at: created_at).presence || "Friday Night Live is on Brethreign"
     when :christmas_countdown
@@ -375,6 +379,8 @@ class Notification < ApplicationRecord
       Rails.application.routes.url_helpers.live_event_path(notifiable)
     when :we_missed_you
       notifiable.try(:path).presence || Rails.application.routes.url_helpers.feed_path
+    when :people_near_you
+      notifiable.try(:path).presence || Rails.application.routes.url_helpers.suggested_people_path
     when :status_reaction
       Rails.application.routes.url_helpers.status_viewer_path(user.username, status: notifiable_id)
     when :friday_night_live
@@ -499,7 +505,7 @@ class Notification < ApplicationRecord
     return unless user.email_notifications_enabled?
     return if direct_message? && !user.email_messages_enabled? # chat emails switched off on their own
     return if page_welcomed? # the founder's inbox note that goes with it is emailed
-    return if birthday? || skill_endorsed? || app_update? || rank_up? || bible_reminder? || page_new_follower? || page_mentioned? || feedback_request? || contact_shared? || live_event? || we_missed_you? || friday_night_live? || first_breath? || status_reaction? || christmas_countdown? || community_pulse? # a push and the alert are enough; no emails for these
+    return if birthday? || skill_endorsed? || app_update? || rank_up? || bible_reminder? || page_new_follower? || page_mentioned? || feedback_request? || contact_shared? || live_event? || we_missed_you? || people_near_you? || friday_night_live? || first_breath? || status_reaction? || christmas_countdown? || community_pulse? # a push and the alert are enough; no emails for these
     return if notifiable.is_a?(Message) && notifiable.quiet? # e.g. the welcome note, which has its own email
 
     NotificationMailer.with(notification: self).community_notification.deliver_later

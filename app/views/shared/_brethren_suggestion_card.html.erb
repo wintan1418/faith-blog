@@ -33,6 +33,14 @@
       <span class="bys-reason-text" title="<%= s.reason %>"><%= s.mutuals.present? ? "#{s.reason[/\A\d+/]} mutual" : s.reason %></span>
     </p>
   <% end %>
+  <%# On "People you may know", the other reasons as chips (location reasons are re-checked on read). %>
+  <% if local_assigns[:chips] && (more = Array(s.reasons).drop(1)).any? %>
+    <p class="bys-chips">
+      <% more.each do |text, kind| %>
+        <span class="bys-chip<%= ' is-place' if %i[city nearby].include?(kind) %>"><%= text %></span>
+      <% end %>
+    </p>
+  <% end %>
   <div class="bys-action" id="<%= dom_id(person, :suggestion_action) %>">
     <% if current_user.brethren_card&.complete? %>
       <%= button_to "+ Connect", connection_requests_path(receiver_id: person.id), method: :post, class: "bys-connect" %>

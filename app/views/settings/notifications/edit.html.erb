@@ -124,6 +124,26 @@
 
           <label class="mystic-panel flex items-center justify-between gap-4 p-4">
             <span>
+              <span class="block font-bold text-faith-dark">Tell me about people near me</span>
+              <span class="text-sm text-faith-muted">When someone in your city joins. At most one a day, plus a Sunday roundup, never more than three a week.</span>
+            </span>
+            <%= hidden_field_tag "people_near_you", "0", id: nil %>
+            <%= check_box_tag "people_near_you", "1", !current_user.card_dismissed?(PeopleNearYou::OPT_OUT_KEY), class: "h-4 w-4 rounded border-faith-green/20 text-faith-green focus:ring-faith-green" %>
+          </label>
+
+          <% if current_user.profile && !current_user.profile.minor? %>
+            <label class="mystic-panel flex items-center justify-between gap-4 p-4">
+              <span>
+                <span class="block font-bold text-faith-dark">Suggest me to people near me</span>
+                <span class="text-sm text-faith-muted">Shows your city only, never where you are. The same switch as Breathers around you.</span>
+              </span>
+              <%= hidden_field_tag "show_in_nearby", "0", id: nil %>
+              <%= check_box_tag "show_in_nearby", "1", current_user.profile.show_in_nearby?, class: "h-4 w-4 rounded border-faith-green/20 text-faith-green focus:ring-faith-green" %>
+            </label>
+          <% end %>
+
+          <label class="mystic-panel flex items-center justify-between gap-4 p-4">
+            <span>
               <span class="block font-bold text-faith-dark">Friday Night Live alerts</span>
               <span class="text-sm text-faith-muted">A reminder and a “we're live” alert on Fridays, 8pm Lagos · 7pm London.</span>
             </span>
