@@ -193,8 +193,12 @@ class Profile < ApplicationRecord
   def country_name = CountryNames.name(country_code)
 
   # Members anyone can find in a country list: shown to everyone, 18 or over.
+  # Members who haven't set a country are listed under the one they sign in
+  # from; their flag still shows only once they set or confirm it.
   def self.listed_in_country(code)
-    where(country_code: code.to_s.upcase).city_shown_to_everyone.adults_or_unknown
+    code = code.to_s.upcase
+    where(country_code: code).or(where(country_code: nil, signin_country: code))
+                             .city_shown_to_everyone.adults_or_unknown
   end
 
   # The feed card asks "Are you in ...?" until they answer or say not now.
