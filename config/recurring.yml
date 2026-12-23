@@ -16,10 +16,11 @@ production:
     class: StatusPurgeJob
     schedule: "30 3 * * * UTC"
 
-  # "We missed you" nudges: 5pm UTC (6pm Lagos · 5pm London). See WinBack.
+  # Catch-up and "We missed you" nudges: every hour, each member at their
+  # usual hour in their own time zone (8am to 9pm). See WinBack.
   win_back:
     class: WinBackJob
-    schedule: "0 17 * * * UTC"
+    schedule: "5 * * * * UTC"
 
   # People near you: "just joined" and the Sunday roundup, at noon in each
   # member's own time zone. See PeopleNearYou.

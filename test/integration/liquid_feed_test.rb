@@ -15,4 +15,14 @@ class LiquidFeedTest < ActionDispatch::IntegrationTest
     assert_select "main.eg-main[data-controller~=liquid-feed] .eg-stream"
     assert_select "link[href*='liquid_feed']"
   end
+
+  test "a profile's breaths get the same motion, without pull to refresh" do
+    reader = create_member("lf_profile_reader")
+    author = create_member("lf_profile_author")
+    author.posts.create!(title: "A quiet morning", content: "<div>Grateful for a quiet morning.</div>", status: :published, published_at: Time.current)
+    sign_in reader
+    get user_path(author.username)
+    assert_response :success
+    assert_select ".lf-list[data-controller~=liquid-feed][data-liquid-feed-pull-value=false] > article.eg-post"
+  end
 end

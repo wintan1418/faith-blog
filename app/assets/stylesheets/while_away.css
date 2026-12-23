@@ -1,0 +1,87 @@
+/* ── While you were away (feed/_while_away) ───────────────────────────
+   The first feed after a day or more away: what happened, one row each. */
+.wa-card {
+  margin: 0 0 14px;
+  padding: 14px 14px 8px;
+  border-radius: 20px;
+  background: var(--fc-card);
+  border: 1px solid var(--fc-line-strong);
+  box-shadow: 0 6px 18px -12px rgba(11, 42, 32, 0.35);
+}
+
+.wa-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+
+.wa-title {
+  margin: 0;
+  font-family: var(--fc-sans);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--fc-ink);
+}
+
+.wa-since {
+  margin: 2px 0 0;
+  font-size: 0.8rem;
+  color: var(--fc-muted);
+}
+
+.wa-x {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(127, 127, 127, 0.12);
+  color: var(--fc-muted);
+  cursor: pointer;
+}
+
+.wa-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wa-card .wa-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 2px;
+  border-top: 1px solid var(--fc-line);
+  color: var(--fc-ink);
+  text-decoration: none;
+}
+
+.wa-card .wa-list li:first-child .wa-row { border-top: 0; }
+
+.wa-ico {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--fc-accent-soft);
+  color: var(--fc-accent);
+}
+
+.wa-text {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.9rem;
+  line-height: 1.35;
+}
+
+.wa-go {
+  flex: none;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--fc-accent);
+}

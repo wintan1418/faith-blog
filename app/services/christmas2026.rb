@@ -98,6 +98,10 @@ module Christmas2026
 
   def live?(date = today) = date.between?(FIRST, LAST_SHOWN)
 
+  # Today's card can go on a Status while the season is live; after Boxing
+  # Day the page stays up as an archive without the button.
+  def sharing?(date = today) = live?(date)
+
   def days_to_christmas(date = today) = (CHRISTMAS - date).to_i
 
   def seen_key(date = today) = "#{SEEN_PREFIX}#{date.strftime('%Y%m%d')}"

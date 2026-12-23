@@ -25,6 +25,7 @@ class ChristmasController < ApplicationController
   def share_status
     day = Christmas2026.current
     return share_refused("The Christmas countdown starts on 9 December.") unless day
+    return share_refused("Christmas has been put away for this year. Thanks for sharing the season with us.") unless Christmas2026.sharing?
 
     previous = Christmas2026.todays_statuses(current_user, day).to_a
     status = Christmas2026.build_status(current_user, day, image: card_image)

@@ -227,4 +227,26 @@ class ChristmasPageTest < ActionDispatch::IntegrationTest
     patch settings_notifications_path, params: { christmas_countdown: "1", email_notifications_enabled: "1" }
     assert_not @member.reload.card_dismissed?(Christmas2026::OPT_OUT_KEY)
   end
+
+  test "from 27 December Christmas is put away: no hat, no chip, no Status card" do
+    sign_in @member
+    [ Time.utc(2026, 12, 27, 9), Time.utc(2027, 1, 1, 9) ].each do |now|
+      travel_to(now) do
+        get feed_path
+        assert_select "html[data-xmas]", false
+        assert_select ".br-logo-hat", false
+        assert_select ".fc-splash-season", false
+        assert_select "[data-testid=happening-christmas]", false
+        get christmas_path
+        assert_response :success
+        assert_select "[data-testid=christmas-share-status]", false
+        assert_no_difference("Status.count") { post christmas_status_path }
+      end
+    end
+    sign_out @member
+    travel_to(Time.utc(2026, 12, 27, 9)) do
+      get christmas_path
+      assert_select "a.xm-btn.is-status", false
+    end
+  end
 end

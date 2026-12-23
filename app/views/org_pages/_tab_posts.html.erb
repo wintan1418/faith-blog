@@ -10,7 +10,7 @@
     <% end %>
   </div>
 <% else %>
-  <div class="pg-posts" id="page_posts">
+  <div class="pg-posts lf-list" id="page_posts" data-controller="liquid-feed" data-liquid-feed-pull-value="false">
     <% @posts.each do |post| %>
       <%= render "posts/card", post: post %>
     <% end %>
