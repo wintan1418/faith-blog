@@ -1,0 +1,54 @@
+/* ── People you may know (users/suggested) ────────────────────────────
+   The four tabs, and the extra reasons as chips on each card. */
+.pys-tabs {
+  display: flex;
+  gap: 8px;
+  margin: 0 0 18px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.pys-tabs::-webkit-scrollbar { display: none; }
+
+.pys-tab {
+  flex: none;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--fc-line-strong);
+  background: var(--fc-card);
+  color: var(--fc-ink);
+  font-size: 0.86rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.pys-tab.is-on {
+  background: var(--fc-accent);
+  border-color: var(--fc-accent);
+  color: var(--fc-on-accent, #ffffff);
+}
+
+.bys-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+  margin: 0 0 6px;
+}
+
+.bys-chip {
+  max-width: 100%;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--fc-accent-soft);
+  color: var(--fc-accent);
+  font-size: 0.68rem;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bys-chip.is-place::before { content: "📍 "; }

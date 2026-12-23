@@ -8,7 +8,15 @@
 #   shared skills · same city · nearby (Breathers around you) · same rooms
 # Only public information is used (the private Brethren Card is never read).
 class BrethrenSuggestions
-  Suggestion = Struct.new(:user, :score, :reason, :kind, :mutuals, keyword_init: true)
+  # reasons: up to three [text, kind], strongest first (reason/kind: the first).
+  Suggestion = Struct.new(:user, :score, :reason, :kind, :mutuals, :reasons, keyword_init: true)
+
+  # The tabs on "People you may know": which reasons each one keeps.
+  TABS = {
+    "near" => %i[city nearby],
+    "field" => %i[organization profession skill],
+    "church" => %i[assembly]
+  }.freeze
 
   WEIGHTS = { assembly: 40, organization: 25, profession: 15, mutual: 10, city: 8, nearby: 5, room: 3, skill: 4 }.freeze
   CAPS = { mutual: 50, room: 12, skill: 12 }.freeze
@@ -24,9 +32,9 @@ class BrethrenSuggestions
   # Locations that say nothing about where someone is.
   VAGUE_CITIES = %w[online remote worldwide everywhere global earth].freeze
 
-  def self.for(user, limit: 10) = new(user).call(limit)
+  def self.for(user, limit: 10, tab: nil) = new(user).call(limit, kinds: TABS[tab.to_s])
 
-  def self.cache_key(user_id) = "brethren_suggestions/v1/#{user_id}"
+  def self.cache_key(user_id) = "brethren_suggestions/v2/#{user_id}"
 
   def self.expire(*user_ids)
     user_ids.flatten.compact.uniq.each { |id| Rails.cache.delete(cache_key(id)) }
@@ -39,12 +47,13 @@ class BrethrenSuggestions
     @mutual_ids = {} # suggested id => ids of my connections they know
   end
 
-  def call(limit)
+  def call(limit, kinds: nil)
     return [] unless @user
 
     ranked = Rails.cache.fetch(self.class.cache_key(@user.id), expires_in: CACHE_TTL) { rank }
     excluded = excluded_ids.to_set
     ranked = ranked.reject { |c| excluded.include?(c[:id]) }
+    ranked = ranked.select { |c| Array(c[:reasons]).any? { |(_text, kind)| kinds.include?(kind.to_sym) } } if kinds
     picks = still_placed(ranked.first(limit * 2)).first(limit)
     ids = picks.map { |c| c[:id] }
 
@@ -55,7 +64,8 @@ class BrethrenSuggestions
       next unless users[c[:id]]
 
       mutuals = c[:mutual_ids].filter_map { |mid| faces[mid] }
-      Suggestion.new(user: users[c[:id]], score: c[:score], reason: c[:reason], kind: c[:kind], mutuals: mutuals)
+      Suggestion.new(user: users[c[:id]], score: c[:score], reason: c[:reason], kind: c[:kind], mutuals: mutuals,
+                     reasons: Array(c[:reasons]).map { |(text, kind)| [ text, kind.to_sym ] })
     end
   end
 
@@ -73,8 +83,10 @@ class BrethrenSuggestions
 
     ids = (@scores.keys - excluded_ids).sort_by { |id| -@scores[id] }.first(CACHED_CANDIDATES)
     ids.map do |id|
-      _points, reason, kind = @reasons[id].max_by(&:first)
-      { id: id, score: @scores[id], reason: reason, kind: kind, mutual_ids: @mutual_ids[id].to_a.first(3) }
+      top = @reasons[id].sort_by { |points, _text, _kind| -points }.uniq { |_p, _t, kind| kind }.first(3)
+      _points, reason, kind = top.first
+      { id: id, score: @scores[id], reason: reason, kind: kind, mutual_ids: @mutual_ids[id].to_a.first(3),
+        reasons: top.map { |_p, text, k| [ text, k ] } }
     end
   end
 
@@ -168,21 +180,28 @@ class BrethrenSuggestions
   end
 
   # Cached reasons about where someone lives are re-checked on every read, so a
-  # member who hides their city or turns Breathers around you off drops out at once.
+  # member who hides their city or turns Breathers around you off drops out at
+  # once: their place reasons go, and so do they if nothing else is left.
+  PLACE_KINDS = %i[city nearby].freeze
+
   def still_placed(picks)
-    placed = picks.select { |c| %i[city nearby].include?(c[:kind]) }.map { |c| c[:id] }
+    placed = picks.select { |c| place_kinds(c).any? }.map { |c| c[:id] }
     return picks if placed.empty?
 
     ok = Profile.where(user_id: placed, city_visibility: :everyone)
     nearby_ok = ok.where(show_in_nearby: true).pluck(:user_id).to_set
     ok = ok.pluck(:user_id).to_set
-    picks.select do |c|
-      case c[:kind]
-      when :city then ok.include?(c[:id])
-      when :nearby then nearby_ok.include?(c[:id])
-      else true
-      end
+    picks.filter_map do |c|
+      allowed = ->(kind) { kind.to_sym == :city ? ok.include?(c[:id]) : nearby_ok.include?(c[:id]) }
+      reasons = Array(c[:reasons]).select { |(_t, kind)| !PLACE_KINDS.include?(kind.to_sym) || allowed.call(kind) }
+      next if PLACE_KINDS.include?(c[:kind].to_sym) && !allowed.call(c[:kind])
+
+      c.merge(reasons: reasons)
     end
+  end
+
+  def place_kinds(candidate)
+    ([ candidate[:kind] ] + Array(candidate[:reasons]).map(&:last)).map(&:to_sym) & PLACE_KINDS
   end
 
   def add_rooms
