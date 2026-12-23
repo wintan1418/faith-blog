@@ -157,9 +157,11 @@ class UsersController < ApplicationController
     code = params[:country].to_s.upcase
     @country = code if CountryNames.valid?(code)
     @own_country = current_user&.profile&.country_code if user_signed_in?
-    biggest = Rails.cache.fetch("people/country_chips/v1", expires_in: 1.hour) do
-      Profile.where.not(country_code: nil).city_shown_to_everyone.adults_or_unknown
-             .group(:country_code).order(Arel.sql("COUNT(*) DESC")).limit(COUNTRY_CHIPS + 1).pluck(:country_code)
+    biggest = Rails.cache.fetch("people/country_chips/v2", expires_in: 1.hour) do
+      listed = Arel.sql("COALESCE(profiles.country_code, profiles.signin_country)")
+      Profile.where.not(country_code: nil).or(Profile.where.not(signin_country: nil))
+             .city_shown_to_everyone.adults_or_unknown
+             .group(listed).order(Arel.sql("COUNT(*) DESC")).limit(COUNTRY_CHIPS + 1).pluck(listed)
     end
     @country_chips = ([ @own_country ] + biggest).compact.uniq.first(COUNTRY_CHIPS + 1)
     @country_chips << @country if @country && !@country_chips.include?(@country)

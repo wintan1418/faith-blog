@@ -63,6 +63,32 @@ class PeopleCountryTest < ActiveSupport::TestCase
     assert_not_includes listed, @cy.id
   end
 
+  test "members without a country are listed under the one they sign in from" do
+    @ben.profile.update_column(:signin_country, "US")
+    @cy.profile.update_columns(signin_country: "US", city_visibility: Profile.city_visibilities[:only_me])
+    listed = Profile.listed_in_country("US").pluck(:user_id)
+
+    assert_includes listed, @ben.id
+    assert_not_includes listed, @cy.id, "only me stays out of every list"
+    assert_not @ben.profile.country_visible_to?(@cy), "no flag until they set or confirm it"
+  end
+
+  test "a country they set wins over where they sign in from" do
+    @ada.profile.update_column(:signin_country, "NG")
+
+    assert_includes Profile.listed_in_country("US").pluck(:user_id), @ada.id
+    assert_not_includes Profile.listed_in_country("NG").pluck(:user_id), @ada.id
+  end
+
+  test "sign-in country comes from recent visits" do
+    3.times { Ahoy::Visit.create!(user: @ben, country: "US", started_at: Time.current, visit_token: SecureRandom.hex, visitor_token: SecureRandom.hex) }
+    Ahoy::Visit.create!(user: @ben, country: "Nigeria", started_at: Time.current, visit_token: SecureRandom.hex, visitor_token: SecureRandom.hex)
+
+    assert_equal "US", SigninCountry.guess(@ben)
+    assert SigninCountry.refresh!(@ben)
+    assert_equal "US", @ben.profile.reload.signin_country
+  end
+
   test "a country typed as the location sets the country" do
     @ben.profile.update!(location: "Australia")
 

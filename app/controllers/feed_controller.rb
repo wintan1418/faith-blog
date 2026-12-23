@@ -536,12 +536,9 @@ class FeedController < ApplicationController
     profile = current_user.profile
     return if profile && !profile.ask_country?
 
-    code = Ahoy::Visit.where(user_id: current_user.id).where.not(country: [ nil, "" ])
-                      .order(started_at: :desc).limit(20).pluck(:country).tally.max_by(&:last)&.first
-    code = CountryNames.all.key(code) || code if code.to_s.length > 2 # stored as a name
-    code ||= request.headers["CF-IPCountry"].to_s
-    code = code.to_s.upcase
-    @country_guess = code if CountryNames.valid?(code)
+    code = SigninCountry.guess(current_user) || SigninCountry.normalize(request.headers["CF-IPCountry"])
+    SigninCountry.refresh!(current_user, code)
+    @country_guess = code
   rescue StandardError => e
     Rails.logger.warn("[country prompt] #{e.class}: #{e.message}")
     @country_guess = nil
