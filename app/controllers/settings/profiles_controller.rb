@@ -34,8 +34,12 @@ class Settings::ProfilesController < ApplicationController
   def profile_params
     params.expect(profile: [ :bio, :location, :faith_background, :website, :public_profile, :avatar,
                              :birth_month, :birth_day, :birth_year, :show_birthday,
-                             :city_id, :show_in_nearby, :city_visibility ]).tap do |p|
+                             :city_id, :show_in_nearby, :city_visibility, :country_code ]).tap do |p|
       p.delete(:city_visibility) unless Profile.city_visibilities.key?(p[:city_visibility].to_s)
+      if p.key?(:country_code)
+        code = p[:country_code].to_s.upcase
+        CountryNames.valid?(code) || code.blank? ? p[:country_code] = code.presence : p.delete(:country_code)
+      end
     end
   end
 end

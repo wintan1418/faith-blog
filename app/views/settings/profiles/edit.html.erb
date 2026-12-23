@@ -54,6 +54,16 @@
           <%# City: a real place (for Breathers around you), kept in step with the location text. %>
           <div class="ba-settings-block">
             <%= render "around/city_picker", profile: @profile, field_id: "profile_location", label: "Where do you live?" %>
+            <div class="pc-settings-country">
+              <%= f.label :country_code, "Country", class: "label" %>
+              <% if @profile.city_id %>
+                <p class="pc-settings-from-city"><span aria-hidden="true"><%= CountryNames.flag(@profile.country_code) %></span> <%= @profile.country_name %>, from your city</p>
+              <% else %>
+                <%= f.select :country_code, CountryNames.all.map { |code, name| [ "#{CountryNames.flag(code)} #{name}", code ] },
+                             { include_blank: "Choose your country" }, class: "input" %>
+                <p class="mt-1 text-xs text-faith-muted">People from home can find you on People. Who sees it follows the setting below.</p>
+              <% end %>
+            </div>
             <%= render "around/privacy_fields", profile: @profile, scope: "profile" %>
           </div>
 

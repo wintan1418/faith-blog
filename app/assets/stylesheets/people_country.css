@@ -1,0 +1,368 @@
+/* ── People by country ───────────────────────────────────────────────
+   The country chips and "More" sheet on People, the fellow countrymen row,
+   and the feed card "Are you in ...?". Theme colours come from the --fc tokens,
+   so light and dark both follow. */
+
+.pc-flag {
+  font-size: 1.05em;
+  line-height: 1;
+}
+
+/* Chips: one swipeable row on phones, wrapping on wider screens. */
+.pc-chips {
+  display: flex;
+  gap: 8px;
+  margin: 0 0 18px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.pc-chips::-webkit-scrollbar { display: none; }
+
+@media (min-width: 720px) {
+  .pc-chips { flex-wrap: wrap; overflow: visible; }
+}
+
+html body .pc-chip {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 0 14px;
+  border: 1px solid var(--fc-line);
+  border-radius: 999px;
+  background: var(--fc-card);
+  color: var(--fc-ink);
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+html body .pc-chip:hover { border-color: var(--fc-line-strong); }
+
+html body .pc-chip.is-on {
+  border-color: var(--fc-accent);
+  background: var(--fc-accent-soft);
+  color: var(--fc-ink);
+}
+
+.pc-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 14px;
+  color: var(--fc-ink);
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+
+/* The "More" sheet: every country with a search box. */
+.pc-sheet {
+  width: min(440px, calc(100vw - 24px));
+  max-height: min(640px, calc(100dvh - 48px));
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--fc-line);
+  border-radius: 20px;
+  background: var(--fc-card);
+  color: var(--fc-ink);
+}
+
+.pc-sheet::backdrop { background: rgba(0, 0, 0, 0.45); }
+
+.pc-sheet-body {
+  display: flex;
+  flex-direction: column;
+  max-height: inherit;
+  padding: 16px 16px 8px;
+}
+
+.pc-sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+html body .pc-sheet-title {
+  margin: 0;
+  color: var(--fc-ink);
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+.pc-sheet-x {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--fc-muted);
+  cursor: pointer;
+}
+
+.pc-sheet-search { margin-bottom: 8px; }
+
+.pc-sheet-list {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+html body .pc-sheet-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--fc-ink);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+html body .pc-sheet-row:hover { background: var(--fc-surface); }
+
+.pc-sheet-none {
+  margin: 12px 0;
+  color: var(--fc-muted);
+  text-align: center;
+}
+
+/* "People from the United States": a row of cards with Connect and Follow. */
+.pc-mates {
+  margin: 0 0 22px;
+  padding: 14px 0 4px;
+  border: 1px solid var(--fc-line);
+  border-radius: 20px;
+  background: var(--fc-card);
+}
+
+.pc-mates-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 16px 10px;
+}
+
+html body .pc-mates-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--fc-ink);
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+html body .pc-mates-all {
+  flex: none;
+  color: var(--fc-accent);
+  font-size: 0.88rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.pc-mates-rail {
+  display: flex;
+  gap: 10px;
+  margin: 0;
+  padding: 0 16px 12px;
+  overflow-x: auto;
+  list-style: none;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+
+.pc-mates-rail::-webkit-scrollbar { display: none; }
+
+.pc-mate {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: 168px;
+  padding: 14px 12px;
+  border: 1px solid var(--fc-line);
+  border-radius: 16px;
+  background: var(--fc-surface);
+  scroll-snap-align: start;
+}
+
+html body .pc-mate-who {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  min-width: 0;
+  width: 100%;
+  color: var(--fc-ink);
+  text-align: center;
+  text-decoration: none;
+}
+
+.pc-mate-avatar {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--fc-accent-soft);
+  color: var(--fc-ink);
+  font-weight: 800;
+}
+
+.pc-mate-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.pc-mate-name,
+.pc-mate-place {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pc-mate-name { font-weight: 800; }
+
+.pc-mate-place {
+  color: var(--fc-muted);
+  font-size: 0.82rem;
+}
+
+.pc-mate-actions {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+}
+
+.pc-mate-actions form,
+.pc-mate-actions .fc-connect-slot,
+.pc-mate-actions [data-follow-actions],
+.pc-mate-actions .fc-btn {
+  width: 100%;
+}
+
+.pc-mate-actions .fc-btn { justify-content: center; }
+
+/* A country with nobody listed yet. */
+.pc-empty {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 36px 20px;
+  text-align: center;
+}
+
+.pc-empty-flag {
+  margin: 0;
+  font-size: 2.4rem;
+  line-height: 1;
+}
+
+html body .pc-empty-title {
+  margin: 0;
+  color: var(--fc-ink);
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+
+/* The feed card: "Are you in the United States?" */
+.pc-ask {
+  margin: 0 0 14px;
+  padding: 16px;
+  border: 1px solid var(--fc-line);
+  border-radius: 18px;
+  background: var(--fc-card);
+  color: var(--fc-ink);
+}
+
+html body .pc-ask-q {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  color: var(--fc-ink);
+  font-size: 1.02rem;
+  font-weight: 800;
+}
+
+.pc-ask-flag {
+  flex: none;
+  font-size: 1.6rem;
+  line-height: 1;
+}
+
+html body .pc-ask-note {
+  margin: 6px 0 12px;
+  color: var(--fc-muted);
+  font-size: 0.9rem;
+}
+
+.pc-ask-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+html body .pc-ask-later {
+  border-color: transparent;
+  background: transparent;
+}
+
+html body .pc-ask-done {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
+  color: var(--fc-ink);
+  font-weight: 600;
+}
+
+html body .pc-ask-done a { color: var(--fc-accent); font-weight: 700; }
+
+html body .pc-ask-done.is-quiet { color: var(--fc-muted); font-weight: 500; }
+
+html body .pc-ask-undo {
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--fc-line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--fc-ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Settings: the country picker beside the city. */
+.pc-settings-country { margin-top: 14px; }
+
+html body .pc-settings-from-city {
+  margin: 4px 0 0;
+  color: var(--fc-ink);
+  font-weight: 600;
+}

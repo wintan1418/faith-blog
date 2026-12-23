@@ -45,6 +45,8 @@ application.register("build-credit", BuildCreditController)
 
 import BrethrenCardController from "./brethren_card_controller"
 application.register("brethren-card", BrethrenCardController)
+import CountrySheetController from "./country_sheet_controller"
+application.register("country-sheet", CountrySheetController)
 
 import CardShareController from "./card_share_controller"
 application.register("card-share", CardShareController)

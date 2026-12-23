@@ -1,0 +1,30 @@
+<%# Every country, with a search box (country-sheet controller). Each row links
+    to People in that country, or, with choose: true, sets the member's own country.
+    Locals: title, query (optional), choose (optional). %>
+<% choose = local_assigns.fetch(:choose, false) %>
+<dialog class="pc-sheet" data-country-sheet-target="dialog" aria-label="<%= title %>" data-action="click->country-sheet#backdrop">
+  <div class="pc-sheet-body">
+    <div class="pc-sheet-head">
+      <h2 class="pc-sheet-title"><%= title %></h2>
+      <button type="button" class="pc-sheet-x" data-action="country-sheet#close" aria-label="Close"><%= render_icon("x", classes: "h-5 w-5") %></button>
+    </div>
+    <input type="search" class="input pc-sheet-search" placeholder="Search countries" aria-label="Search countries"
+           data-country-sheet-target="search" data-action="input->country-sheet#filter" autocomplete="off">
+    <ul class="pc-sheet-list">
+      <% CountryNames.all.each do |code, name| %>
+        <li data-country-sheet-target="item" data-name="<%= I18n.transliterate(name).downcase %>">
+          <% if choose %>
+            <%= link_to my_country_path(country: code), class: "pc-sheet-row", data: { turbo_method: :patch, turbo_stream: true, action: "country-sheet#close" } do %>
+              <span class="pc-flag" aria-hidden="true"><%= CountryNames.flag(code) %></span><span><%= name %></span>
+            <% end %>
+          <% else %>
+            <%= link_to people_path(country: code, q: local_assigns[:query].presence), class: "pc-sheet-row" do %>
+              <span class="pc-flag" aria-hidden="true"><%= CountryNames.flag(code) %></span><span><%= name %></span>
+            <% end %>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+    <p class="pc-sheet-none" data-country-sheet-target="none" hidden>No country by that name.</p>
+  </div>
+</dialog>

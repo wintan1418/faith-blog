@@ -1,0 +1,28 @@
+<%# "Are you in 🇺🇸 the United States?" (FeedController#load_country_prompt,
+    MyCountriesController). Locals: state (:asking, :confirmed, :later), guess, profile. %>
+<% state = local_assigns.fetch(:state, :asking) %>
+<section id="country-prompt" class="pc-ask" aria-label="Your country" data-testid="country-prompt" data-controller="country-sheet">
+  <% case state %>
+  <% when :confirmed %>
+    <p class="pc-ask-done">
+      <span class="pc-ask-flag" aria-hidden="true"><%= CountryNames.flag(profile.country_code) %></span>
+      <span>Thanks. Your profile now shows <%= CountryNames.name(profile.country_code) %>.
+        <%= link_to "Meet people from #{CountryNames.in_sentence(profile.country_code)}", people_path(country: profile.country_code) %>
+        · <%= link_to "Who sees it", edit_settings_profile_path(anchor: "ba-visibility") %></span>
+    </p>
+  <% when :later %>
+    <p class="pc-ask-done is-quiet">
+      <span>We'll ask again in 30 days.</span>
+      <%= button_to "Undo", undo_later_my_country_path(guess: guess), method: :delete, class: "pc-ask-undo", form: { data: { turbo_stream: true } } %>
+    </p>
+  <% else %>
+    <p class="pc-ask-q"><span class="pc-ask-flag" aria-hidden="true"><%= CountryNames.flag(guess) %></span><span>Are you in <%= CountryNames.in_sentence(guess) %>?</span></p>
+    <p class="pc-ask-note">Confirm your country so people from home can find you and connect. You choose who sees it in Settings.</p>
+    <div class="pc-ask-acts">
+      <%= button_to "Yes", my_country_path(country: guess), method: :patch, class: "fc-btn fc-btn-primary", form: { data: { turbo_stream: true } } %>
+      <button type="button" class="fc-btn" data-action="country-sheet#open" aria-haspopup="dialog">Change</button>
+      <%= button_to "Not now", later_my_country_path(guess: guess), method: :post, class: "fc-btn pc-ask-later", form: { data: { turbo_stream: true } } %>
+    </div>
+    <%= render "users/country_sheet", title: "Where do you live?", choose: true %>
+  <% end %>
+</section>

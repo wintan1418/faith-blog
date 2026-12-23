@@ -192,6 +192,7 @@
           feed, so it comes first, above everything, on phones and computers. %>
       <%= render "feed/happening" %>
       <%= render "feed/while_away", items: @while_away, since: @away_since if @while_away %>
+      <%= render "feed/country_prompt", guess: @country_guess if @country_guess %>
       <%# Statuses and who is online now live in the inbox, where you act on them. %>
 
       <%# Phones: the verse and a live night swipe

@@ -13,12 +13,12 @@ class BrethrenSuggestions
 
   # The tabs on "People you may know": which reasons each one keeps.
   TABS = {
-    "near" => %i[city nearby],
+    "near" => %i[city nearby country],
     "field" => %i[organization profession skill],
     "church" => %i[assembly]
   }.freeze
 
-  WEIGHTS = { assembly: 40, organization: 25, profession: 15, mutual: 10, city: 8, nearby: 5, room: 3, skill: 4 }.freeze
+  WEIGHTS = { assembly: 40, organization: 25, profession: 15, mutual: 10, city: 8, nearby: 5, room: 3, skill: 4, country: 2 }.freeze
   CAPS = { mutual: 50, room: 12, skill: 12 }.freeze
   # Each source (same assembly, city, skills, work, rooms, mutuals) reads at
   # most this many candidates, newest members first, so a big church or city
@@ -78,6 +78,7 @@ class BrethrenSuggestions
     add_work
     add_skills
     add_city
+    add_country
     add_nearby
     add_rooms
 
@@ -166,6 +167,16 @@ class BrethrenSuggestions
     bump(ids.index_with(1), :city) { "Also in #{city}" }
   end
 
+  # Fellow countrymen: members from the same country who show it to everyone.
+  # A light reason, so a shared city, work or church still comes first.
+  def add_country
+    code = profile&.country_code
+    return if code.blank?
+
+    ids = capped(Profile.listed_in_country(code)).pluck(:user_id)
+    bump(ids.index_with(1), :country) { "Also from #{CountryNames.in_sentence(code)}" }
+  end
+
   # Brethren within 50 km (another city) who turned on Breathers around you.
   def add_nearby
     return unless profile&.city && !profile.minor?
@@ -182,7 +193,7 @@ class BrethrenSuggestions
   # Cached reasons about where someone lives are re-checked on every read, so a
   # member who hides their city or turns Breathers around you off drops out at
   # once: their place reasons go, and so do they if nothing else is left.
-  PLACE_KINDS = %i[city nearby].freeze
+  PLACE_KINDS = %i[city nearby country].freeze
 
   def still_placed(picks)
     placed = picks.select { |c| place_kinds(c).any? }.map { |c| c[:id] }
@@ -192,7 +203,7 @@ class BrethrenSuggestions
     nearby_ok = ok.where(show_in_nearby: true).pluck(:user_id).to_set
     ok = ok.pluck(:user_id).to_set
     picks.filter_map do |c|
-      allowed = ->(kind) { kind.to_sym == :city ? ok.include?(c[:id]) : nearby_ok.include?(c[:id]) }
+      allowed = ->(kind) { kind.to_sym == :nearby ? nearby_ok.include?(c[:id]) : ok.include?(c[:id]) }
       reasons = Array(c[:reasons]).select { |(_t, kind)| !PLACE_KINDS.include?(kind.to_sym) || allowed.call(kind) }
       next if PLACE_KINDS.include?(c[:kind].to_sym) && !allowed.call(c[:kind])
 

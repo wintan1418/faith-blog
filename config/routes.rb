@@ -446,6 +446,10 @@ Rails.application.routes.draw do
   # "Breathers around you": members nearby who chose to be found (city level only).
   # Who viewed your profile (owner only).
   get "me/profile-views", to: "profile_views#index", as: :profile_views
+  # People by country: confirm or change "Are you in ...?", or "Not now" for 30 days.
+  patch "me/country", to: "my_countries#update", as: :my_country
+  post "me/country/later", to: "my_countries#later", as: :later_my_country
+  delete "me/country/later", to: "my_countries#undo_later", as: :undo_later_my_country
 
   get "around", to: "around#show", as: :around
   patch "around", to: "around#update"

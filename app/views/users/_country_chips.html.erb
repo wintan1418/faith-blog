@@ -1,0 +1,18 @@
+<%# People by country: All, the viewer's own country, the biggest groups (by order
+    only, never numbers), Near me, and More for every country. Locals: country, chips, own, query. %>
+<nav class="pc-chips" aria-label="People by country" data-controller="country-sheet">
+  <%= link_to "All", people_path(q: query.presence), class: "pc-chip#{' is-on' unless country}", aria: { current: (country ? nil : "page") } %>
+  <% chips.each do |code| %>
+    <%= link_to people_path(country: code, q: query.presence), class: "pc-chip#{' is-on' if country == code}", aria: { current: (country == code ? "page" : nil) } do %>
+      <span class="pc-flag" aria-hidden="true"><%= CountryNames.flag(code) %></span><span><%= code == own ? "Your country" : CountryNames.name(code) %></span>
+    <% end %>
+  <% end %>
+  <%= link_to around_path, class: "pc-chip" do %>
+    <%= render_icon("mappin", classes: "h-4 w-4") %><span>Near me</span>
+  <% end %>
+  <button type="button" class="pc-chip" data-action="country-sheet#open" aria-haspopup="dialog">
+    <%= render_icon("globe", classes: "h-4 w-4") %><span>More</span>
+  </button>
+
+  <%= render "users/country_sheet", title: "People from…", query: query %>
+</nav>
