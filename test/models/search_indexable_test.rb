@@ -19,8 +19,9 @@ class SearchIndexableTest < ActiveSupport::TestCase
 
   teardown { ENV.delete("AI_MODERATION_STUB") }
 
+  # A counter, not random hex: hex like "a55" reads as a word moderation refuses.
   def breath(**attrs)
-    Post.create!({ user: @author, room: @room, title: "Grace #{SecureRandom.hex(3)}", content: "Grace and peace.",
+    Post.create!({ user: @author, room: @room, title: "Grace note #{@seq = @seq.to_i + 1}", content: "Grace and peace.",
                    status: :published, moderation_status: :approved }.merge(attrs))
   end
 

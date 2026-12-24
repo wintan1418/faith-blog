@@ -8,7 +8,7 @@ require "application_system_test_case"
 class InboxSplitTest < ApplicationSystemTestCase
   include Warden::Test::Helpers
 
-  driven_by :selenium, using: :headless_chrome, screen_size: [ 1280, 820 ]
+  driven_by :selenium, using: :headless_chrome, screen_size: [ 1280, 820 ], options: { name: :inbox_split_chrome }
 
   setup do
     seen = { welcomed_at: Time.current, seen_release_id: Announcement.maximum(:id).to_i,

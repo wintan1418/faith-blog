@@ -9,7 +9,7 @@ require "application_system_test_case"
 class InboxLongListTest < ApplicationSystemTestCase
   include Warden::Test::Helpers
 
-  driven_by :selenium, using: :headless_chrome, screen_size: [ 1440, 900 ]
+  driven_by :selenium, using: :headless_chrome, screen_size: [ 1440, 900 ], options: { name: :inbox_long_list_chrome }
 
   setup do
     seen = { welcomed_at: Time.current, seen_release_id: Announcement.maximum(:id).to_i,

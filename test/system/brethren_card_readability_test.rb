@@ -37,8 +37,10 @@ class BrethrenCardReadabilityTest < ApplicationSystemTestCase
     Profile::CARD_LAYOUTS.each_key do |layout|
       %w[evergreen ocean silver desert].each do |palette|
         @me.profile.update!(card_layout: layout, card_style: palette)
+        # The theme is a class on the page, so one visit covers both
+        # (32 page loads made this test slow enough to time out on CI).
+        visit card_path(@me.username)
         [ false, true ].each do |dark|
-          visit card_path(@me.username)
           theme!(dark)
           ink = inks
           where = "#{layout}/#{palette}/#{dark ? 'dark' : 'light'}"
@@ -93,8 +95,10 @@ class BrethrenCardReadabilityTest < ApplicationSystemTestCase
       page.driver.browser.execute_cdp("Emulation.setDeviceMetricsOverride", width: w, height: h, deviceScaleFactor: 1, mobile: mobile)
       Profile::CARD_LAYOUTS.each_key.with_index do |layout, i|
         @me.profile.update!(card_layout: layout, card_style: CardPalette::IDS[i * 3 % 11])
+        # The theme is a class on the page, so one visit covers both
+        # (32 page loads made this test slow enough to time out on CI).
+        visit card_path(@me.username)
         [ false, true ].each do |dark|
-          visit card_path(@me.username)
           theme!(dark)
           sleep 0.3
           page.save_screenshot(dir.join("#{device}-#{layout}-#{dark ? 'dark' : 'light'}-front.png"))

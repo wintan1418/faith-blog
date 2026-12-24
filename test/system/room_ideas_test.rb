@@ -7,7 +7,7 @@ require "application_system_test_case"
 class RoomIdeasSystemTest < ApplicationSystemTestCase
   include Warden::Test::Helpers
 
-  driven_by :selenium, using: :headless_chrome, screen_size: [ 390, 844 ]
+  driven_by :selenium, using: :headless_chrome, screen_size: [ 390, 844 ], options: { name: :room_ideas_chrome }
 
   setup do
     ENV["AI_MODERATION_STUB"] = "1"

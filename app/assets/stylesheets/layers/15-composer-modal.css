@@ -419,6 +419,15 @@ html.theme-dark .fc-held-banner {
   .fc-repost-menu.opens-down { bottom: auto; top: calc(100% + 8px); }
 }
 
+/* An open menu that drops below its card has to paint over what follows:
+   the card is its own stacking layer (its entry animation leaves a
+   transform), so lift the whole card while a menu is open. Without this the
+   replies under a post covered the lower half of the Share menu. */
+:is(.post-card, .fc-card):has(.fc-share-menu:not(.hidden), .fc-repost-menu:not(.hidden)) {
+  position: relative;
+  z-index: 30;
+}
+
 .fc-repost-menu-form { margin: 0; }
 .fc-repost-menu-form > button.fc-repost-option { width: 100%; }
 
