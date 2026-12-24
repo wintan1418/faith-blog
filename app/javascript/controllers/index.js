@@ -519,3 +519,9 @@ application.register("local-clock", LocalClockController)
 
 import LocalTimeSettingsController from "./local_time_settings_controller"
 application.register("local-time-settings", LocalTimeSettingsController)
+
+import SendLaterController from "./send_later_controller"
+application.register("send-later", SendLaterController)
+
+import SendLaterTimeController from "./send_later_time_controller"
+application.register("send-later-time", SendLaterTimeController)

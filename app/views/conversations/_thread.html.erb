@@ -90,6 +90,7 @@
   </div>
 
   <%= render "conversations/read_receipt", conversation: conversation, viewer_id: current_user.id %>
+  <%= render "scheduled_messages/thread_list", conversation: conversation %>
 
   <%# Their avatar beside a bubble of bouncing dots; the text is for screen readers. %>
   <div class="typing-indicator msg-typing hidden" data-typing-target="indicator" role="status" aria-live="polite">

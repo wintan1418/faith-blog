@@ -1,0 +1,6 @@
+<%# A message waiting to go out, at the end of the sender's thread. locals: scheduled %>
+<%= tag.div id: dom_id(scheduled), class: "sl-bubble" do %>
+  <p class="sl-bubble-body"><%= scheduled.body %></p>
+  <p class="sl-bubble-when"><%= render_icon("clock", classes: "sl-clock") %> Sends <%= scheduled_when(scheduled) %></p>
+  <%= render "scheduled_messages/actions", scheduled: scheduled %>
+<% end %>

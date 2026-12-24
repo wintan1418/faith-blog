@@ -1,0 +1,8 @@
+<%# After edit, send now or cancel: redraw the inbox list and, if this chat is open, its waiting bubbles. %>
+<%= turbo_stream.replace "scheduled_inbox" do %>
+  <%= render "scheduled_messages/inbox_list" %>
+<% end %>
+<%= turbo_stream.replace "scheduled_thread_#{@conversation.id}" do %>
+  <%= render "scheduled_messages/thread_list", conversation: @conversation %>
+<% end %>
+<%= turbo_stream.update_all ".sl-error", flash[:alert].to_s %>

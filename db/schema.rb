@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_24_193000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_24_194500) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -1863,6 +1863,24 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_193000) do
     t.index ["slug"], name: "index_rooms_on_slug", unique: true
   end
 
+  create_table "scheduled_messages", force: :cascade do |t|
+    t.bigint "conversation_id", null: false
+    t.bigint "sender_id", null: false
+    t.text "body", null: false
+    t.datetime "send_at", null: false
+    t.integer "status", default: 0, null: false
+    t.bigint "message_id"
+    t.string "failure_reason"
+    t.datetime "sent_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["conversation_id"], name: "index_scheduled_messages_on_conversation_id"
+    t.index ["message_id"], name: "index_scheduled_messages_on_message_id"
+    t.index ["send_at"], name: "index_scheduled_messages_due", where: "(status = 0)"
+    t.index ["sender_id", "status"], name: "index_scheduled_messages_on_sender_id_and_status"
+    t.index ["sender_id"], name: "index_scheduled_messages_on_sender_id"
+  end
+
   create_table "scripture_citations", force: :cascade do |t|
     t.bigint "post_id", null: false
     t.integer "book", limit: 2, null: false
@@ -2542,6 +2560,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_193000) do
   add_foreign_key "room_ideas", "users", column: "decided_by_id", on_delete: :nullify
   add_foreign_key "room_memberships", "rooms"
   add_foreign_key "room_memberships", "users"
+  add_foreign_key "scheduled_messages", "conversations"
+  add_foreign_key "scheduled_messages", "messages", on_delete: :nullify
+  add_foreign_key "scheduled_messages", "users", column: "sender_id"
   add_foreign_key "scripture_citations", "posts", on_delete: :cascade
   add_foreign_key "security_codes", "users", on_delete: :cascade
   add_foreign_key "security_events", "users", column: "actor_id", on_delete: :nullify

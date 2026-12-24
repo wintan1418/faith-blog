@@ -562,6 +562,8 @@ Rails.application.routes.draw do
       get :earlier
       get :newer
     end
+    # Send later: write now, deliver at a chosen time.
+    resources :scheduled_messages, path: "later", only: [ :create ]
     resources :messages, only: [ :create, :update, :destroy ] do
       member do
         get :forward, action: :pick_forward # choose chats to forward to
@@ -571,6 +573,9 @@ Rails.application.routes.draw do
       # The name in the URL is only for the phone's download list; the id decides.
       get "files/:id/:filename", to: "message_files#show", as: :file, format: false, constraints: { filename: %r{[^/]+} }
     end
+  end
+  resources :scheduled_messages, path: "inbox/later", only: [ :update, :destroy ] do
+    post :send_now, on: :member
   end
   resources :message_blocks, only: [ :create, :destroy ], param: :user_id
 

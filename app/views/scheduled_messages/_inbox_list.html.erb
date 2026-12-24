@@ -1,0 +1,22 @@
+<%# Top of the inbox: every message you've scheduled, soonest first. %>
+<% waiting = current_user.scheduled_messages.upcoming.includes(conversation: { conversation_participants: { user: :profile } }).to_a %>
+<section id="scheduled_inbox" class="sl-inbox<%= ' is-empty' if waiting.empty? %>" aria-labelledby="scheduled_inbox_title">
+  <p class="sl-error" role="alert"></p>
+  <% if waiting.any? %>
+    <h2 class="sl-inbox-title" id="scheduled_inbox_title"><%= render_icon("clock", classes: "sl-clock") %> Scheduled</h2>
+    <% waiting.each do |scheduled| %>
+      <% recipient = scheduled.recipient %>
+      <%= tag.div id: dom_id(scheduled, :inbox), class: "sl-inbox-row" do %>
+        <%= link_to conversation_path(scheduled.conversation), class: "sl-inbox-who", data: { turbo_frame: "_top" } do %>
+          <% if recipient %><%= render "conversations/avatar", user: recipient, size: "h-9 w-9" %><% end %>
+          <span class="sl-inbox-text">
+            <span class="sl-inbox-name"><%= recipient&.display_name || "Deleted account" %></span>
+            <span class="sl-inbox-when"><%= scheduled_when(scheduled) %></span>
+            <span class="sl-inbox-snippet"><%= truncate(scheduled.body, length: 80) %></span>
+          </span>
+        <% end %>
+        <%= render "scheduled_messages/actions", scheduled: scheduled %>
+      <% end %>
+    <% end %>
+  <% end %>
+</section>

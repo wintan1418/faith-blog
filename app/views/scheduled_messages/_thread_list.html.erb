@@ -1,0 +1,7 @@
+<%# Your messages waiting to go out in this chat (only you see them). locals: conversation %>
+<% waiting = conversation.scheduled_messages.upcoming.where(sender: current_user).to_a %>
+<div id="scheduled_thread_<%= conversation.id %>" class="sl-thread<%= ' is-empty' if waiting.empty? %>" aria-label="Scheduled messages">
+  <% waiting.each do |scheduled| %>
+    <%= render "scheduled_messages/bubble", scheduled: scheduled %>
+  <% end %>
+</div>

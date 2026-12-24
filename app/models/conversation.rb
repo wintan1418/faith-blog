@@ -3,6 +3,7 @@
 class Conversation < ApplicationRecord
   has_many :conversation_participants, dependent: :destroy
   has_many :participants, through: :conversation_participants, source: :user
+  has_many :scheduled_messages, dependent: :delete_all
   has_many :messages, dependent: :destroy
 
   scope :recent, -> { order(Arel.sql("COALESCE(last_message_at, conversations.created_at) DESC")) }

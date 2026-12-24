@@ -1,0 +1,296 @@
+/* Send later: the night note and time picker in the chat composer, waiting
+   bubbles at the end of the thread, and the Scheduled list at the top of
+   the inbox. Night colours come from local_time.css. */
+
+.sl-error:empty {
+  display: none;
+}
+
+.sl-error {
+  margin: 0 0 8px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--fc-danger-soft, #fde8e8);
+  color: var(--fc-danger, #b42318);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+/* Buttons shared by the note, the picker and the lists. */
+.sl-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 6px 14px;
+  border: 1px solid var(--fc-line);
+  border-radius: 999px;
+  background: var(--fc-surface);
+  color: var(--fc-ink);
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+}
+
+.sl-btn::-webkit-details-marker {
+  display: none;
+}
+
+.sl-btn--primary {
+  border-color: transparent;
+  background: var(--fc-fill, var(--fc-accent));
+  color: #fff;
+}
+
+.sl-btn--quiet {
+  border-color: transparent;
+  background: transparent;
+  color: var(--fc-muted);
+}
+
+.sl-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--fc-accent);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.sl-inline-form {
+  display: inline;
+}
+
+/* The night note, above the composer row. */
+.sl-nudge {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 8px;
+  padding: 12px 14px;
+  border: 1px solid color-mix(in srgb, var(--ltime-night) 30%, transparent);
+  border-radius: 16px;
+  background: var(--ltime-night-soft);
+  color: var(--fc-ink);
+}
+
+.sl-nudge[hidden],
+.sl-picker[hidden] {
+  display: none;
+}
+
+.sl-nudge-text {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.sl-nudge-moon {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  margin-inline-end: 4px;
+  vertical-align: -3px;
+  color: var(--ltime-night);
+}
+
+.sl-nudge-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sl-nudge-mine {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  margin: 0;
+  color: var(--fc-muted);
+  font-size: 0.8rem;
+}
+
+/* The time picker ("Send later" in the + menu, or "Pick another time"). */
+.sl-picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
+  margin: 0 0 8px;
+  padding: 12px 14px;
+  border: 1px solid var(--fc-line);
+  border-radius: 16px;
+  background: var(--fc-surface-2, var(--fc-surface));
+}
+
+.sl-picker-label,
+.sl-edit-label {
+  display: grid;
+  gap: 4px;
+  color: var(--fc-muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.sl-time-input {
+  min-height: 38px;
+  padding: 6px 10px;
+  border: 1px solid var(--fc-line);
+  border-radius: 10px;
+  background: var(--fc-surface);
+  color: var(--fc-ink);
+  font-size: 0.9rem;
+  color-scheme: light dark;
+}
+
+/* Waiting bubbles at the end of the sender's thread. */
+.sl-thread {
+  display: grid;
+  gap: 8px;
+  max-height: 40vh;
+  overflow-y: auto;
+  padding: 4px 16px 8px;
+}
+
+.sl-thread.is-empty {
+  display: none;
+}
+
+.sl-bubble {
+  justify-self: end;
+  max-width: min(80%, 32rem);
+  padding: 10px 14px;
+  border: 1px dashed var(--fc-line);
+  border-radius: 18px 18px 4px 18px;
+  background: var(--fc-surface);
+  color: var(--fc-ink);
+}
+
+.sl-bubble-body {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 0.95rem;
+}
+
+.sl-bubble-when {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 6px 0 0;
+  color: var(--fc-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.sl-clock {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+
+.sl-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.sl-actions .sl-btn {
+  min-height: 30px;
+  padding: 4px 12px;
+  font-size: 0.8rem;
+}
+
+.sl-edit[open] {
+  flex-basis: 100%;
+}
+
+.sl-edit-form {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.sl-edit-body {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--fc-line);
+  border-radius: 10px;
+  background: var(--fc-surface);
+  color: var(--fc-ink);
+  font-size: 0.9rem;
+  resize: vertical;
+}
+
+/* Scheduled, at the top of the inbox. */
+.sl-inbox {
+  display: grid;
+  gap: 8px;
+  margin: 0 12px 12px;
+  padding: 12px;
+  border: 1px solid var(--fc-line);
+  border-radius: 16px;
+  background: var(--fc-surface-2, var(--fc-surface));
+}
+
+.sl-inbox.is-empty:not(:has(.sl-error:not(:empty))) {
+  display: none;
+}
+
+.sl-inbox-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--fc-ink);
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+
+.sl-inbox-row {
+  display: grid;
+  gap: 4px;
+  padding-top: 8px;
+  border-top: 1px solid var(--fc-line);
+}
+
+.sl-inbox-title + .sl-inbox-row {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.sl-inbox-who {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.sl-inbox-text {
+  display: grid;
+  min-width: 0;
+}
+
+.sl-inbox-name {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--fc-ink);
+}
+
+.sl-inbox-when {
+  color: var(--fc-accent);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.sl-inbox-snippet {
+  overflow: hidden;
+  color: var(--fc-muted);
+  font-size: 0.8rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
