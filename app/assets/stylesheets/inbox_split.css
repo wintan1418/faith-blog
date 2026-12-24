@@ -46,8 +46,10 @@
   .isp-keys kbd:last-of-type { margin-right: 4px; }
 }
 
-/* Touch screens and the apps have no arrow keys to hint at. */
-@media (hover: none) {
+/* Touch screens and the apps have no arrow keys to hint at. (Coarse pointer,
+   not just "no hover": a desktop browser without a mouse reports no hover
+   but still has a keyboard.) */
+@media (hover: none) and (pointer: coarse) {
   .isp-keys { display: none; }
 }
 body.hotwire-native .isp-keys { display: none; }

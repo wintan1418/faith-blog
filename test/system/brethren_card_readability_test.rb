@@ -42,7 +42,8 @@ class BrethrenCardReadabilityTest < ApplicationSystemTestCase
           theme!(dark)
           ink = inks
           where = "#{layout}/#{palette}/#{dark ? 'dark' : 'light'}"
-          assert_equal(layout == "pass" ? ink["l"] : ink["k"], ink["name"], "#{where}: name")
+          # Every layout, the wallet pass included, puts the name on the light end.
+          assert_equal ink["k"], ink["name"], "#{where}: name"
           assert_equal ink["km"], ink["head"], "#{where}: headline" unless layout == "pass"
         end
       end
