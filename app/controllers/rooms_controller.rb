@@ -8,6 +8,7 @@ class RoomsController < ApplicationController
     @rooms = Room.public_rooms.ordered
     @ideas = RoomIdea.open.ranked.includes(:user).limit(8).to_a
     @my_idea_votes = current_user ? current_user.room_idea_votes.where(room_idea_id: @ideas.map(&:id)).pluck(:room_idea_id) : []
+    @live_rooms = RoomLiveSession.by_room
   end
 
   def show
@@ -18,6 +19,9 @@ class RoomsController < ApplicationController
     @is_member = current_user&.room_memberships&.exists?(room: @room)
     @champions = @room.current_champions.to_a
     @champion_ids = @champions.map(&:user_id)
+    @live = @room.live_session
+    @live&.joined_by!(current_user)
+    @live_rooms = RoomLiveSession.by_room
   end
 
   def join

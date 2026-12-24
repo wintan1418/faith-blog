@@ -1,0 +1,190 @@
+/* Live Rooms (lvr-): a slow mint glow on a Room that's live, a LIVE flair,
+   and a glass "Join live" pill. Views: rooms/index, rooms/show,
+   rooms/_live_banner, rooms/_live_pill, feed/index. */
+
+:root {
+  --lvr-mint: #3fd8a0;
+  --lvr-mint-soft: rgba(63, 216, 160, 0.28);
+  --lvr-red: #e5484d;
+  --lvr-glass: rgba(255, 255, 255, 0.72);
+}
+html.theme-dark {
+  --lvr-mint-soft: rgba(63, 216, 160, 0.22);
+  --lvr-glass: rgba(20, 30, 26, 0.7);
+}
+
+/* ── The glow ──────────────────────────────────────────────────────── */
+.lvr-glow {
+  border-color: var(--lvr-mint) !important;
+  animation: lvr-breathe 4s ease-in-out infinite;
+}
+@keyframes lvr-breathe {
+  0%, 100% { box-shadow: 0 0 0 1px var(--lvr-mint-soft), 0 0 14px 0 var(--lvr-mint-soft); }
+  50%      { box-shadow: 0 0 0 3px var(--lvr-mint-soft), 0 0 32px 4px var(--lvr-mint-soft); }
+}
+/* Rows in side lists: a softer edge, no card border to colour. */
+.lvr-row {
+  border: 1px solid var(--lvr-mint);
+  background: color-mix(in srgb, var(--lvr-mint) 8%, transparent);
+}
+
+.lvr-flair {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: none;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--lvr-red);
+  color: #fff;
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+.lvr-flair::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: lvr-blink 1.6s ease-in-out infinite;
+}
+.eg-room-link .lvr-flair { margin-left: auto; }
+@keyframes lvr-blink { 50% { opacity: 0.35; } }
+
+.lvr-dot {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--lvr-mint);
+  box-shadow: 0 0 0 0 var(--lvr-mint-soft);
+  animation: lvr-ping 1.8s ease-out infinite;
+}
+@keyframes lvr-ping {
+  0%   { box-shadow: 0 0 0 0 var(--lvr-mint-soft); }
+  80%, 100% { box-shadow: 0 0 0 9px transparent; }
+}
+
+/* ── On a Room card ────────────────────────────────────────────────── */
+.lvr-now {
+  margin: 10px 0 0;
+  color: var(--fc-muted);
+  font-size: 0.82rem;
+}
+.lvr-now b { color: var(--fc-ink); }
+
+/* ── The glass pill ────────────────────────────────────────────────── */
+.lvr-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--lvr-mint);
+  border-radius: 999px;
+  background: var(--lvr-glass);
+  -webkit-backdrop-filter: blur(12px) saturate(1.4);
+  backdrop-filter: blur(12px) saturate(1.4);
+  color: var(--fc-accent);
+  font-weight: 800;
+  text-decoration: none;
+}
+.lvr-pill.is-card {
+  margin-top: 12px;
+  padding: 6px 14px;
+  font-size: 0.82rem;
+}
+.lvr-pill.is-feed {
+  position: sticky;
+  z-index: 20;
+  top: 84px;
+  display: none; /* computers only, see below */
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto 12px;
+  padding: 8px 12px 8px 16px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+}
+.lvr-pill-text { display: grid; min-width: 0; line-height: 1.25; }
+.lvr-pill-text b { overflow: hidden; font-size: 0.9rem; text-overflow: ellipsis; white-space: nowrap; }
+.lvr-pill-text small { overflow: hidden; color: var(--fc-muted); font-size: 0.75rem; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.lvr-pill-go { flex: none; width: 18px; height: 18px; }
+.lvr-pill:hover { background: color-mix(in srgb, var(--lvr-mint) 14%, var(--lvr-glass)); }
+
+/* Phones and the apps show this in the glass bar's row instead. */
+@media (min-width: 900px) {
+  body:not(.hotwire-native) .lvr-pill.is-feed { display: flex; }
+}
+
+/* ── On the Room page ──────────────────────────────────────────────── */
+.lvr-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--lvr-mint);
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--lvr-mint) 10%, var(--fc-surface));
+  animation: lvr-breathe 4s ease-in-out infinite;
+}
+.lvr-banner-text { flex: 1; min-width: 180px; }
+.lvr-banner-title { margin: 0; color: var(--fc-ink); font-weight: 800; }
+.lvr-banner-sub { margin: 2px 0 0; color: var(--fc-muted); font-size: 0.82rem; }
+.lvr-banner-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.lvr-form { display: contents; }
+.lvr-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 38px;
+  padding: 0 16px;
+  border: 1px solid var(--fc-line);
+  border-radius: 999px;
+  background: var(--fc-surface);
+  color: var(--fc-ink);
+  font-size: 0.85rem;
+  font-weight: 800;
+  text-decoration: none;
+  cursor: pointer;
+}
+.lvr-btn.is-primary { border-color: var(--fc-fill); background: var(--fc-fill); color: var(--fc-on-fill); }
+
+.lvr-start {
+  padding: 12px 16px;
+  border: 1px dashed var(--fc-line);
+  border-radius: 20px;
+  background: var(--fc-surface);
+}
+.lvr-start-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--fc-accent);
+  font-weight: 800;
+  cursor: pointer;
+  list-style: none;
+}
+.lvr-start-btn::-webkit-details-marker { display: none; }
+.lvr-start-btn .lvr-dot { animation: none; }
+.lvr-start-form { display: grid; gap: 6px; max-width: 460px; margin-top: 12px; }
+.lvr-label { color: var(--fc-ink); font-size: 0.82rem; font-weight: 700; }
+.lvr-label small { color: var(--fc-muted); font-weight: 600; }
+.lvr-input {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid var(--fc-line);
+  border-radius: 12px;
+  background: var(--fc-surface);
+  color: var(--fc-ink);
+  font: inherit;
+  font-size: 0.9rem;
+}
+.lvr-start-form .lvr-btn { justify-self: start; margin-top: 4px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .lvr-glow,
+  .lvr-banner { animation: none; box-shadow: 0 0 0 2px var(--lvr-mint-soft), 0 0 20px 2px var(--lvr-mint-soft); }
+  .lvr-flair::before,
+  .lvr-dot { animation: none; }
+}

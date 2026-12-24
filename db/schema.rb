@@ -1830,6 +1830,30 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_194500) do
     t.index ["user_id"], name: "index_room_ideas_on_user_id"
   end
 
+  create_table "room_live_joins", force: :cascade do |t|
+    t.bigint "room_live_session_id", null: false
+    t.bigint "user_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["room_live_session_id", "user_id"], name: "index_room_live_joins_on_room_live_session_id_and_user_id", unique: true
+    t.index ["room_live_session_id"], name: "index_room_live_joins_on_room_live_session_id"
+    t.index ["user_id"], name: "index_room_live_joins_on_user_id"
+  end
+
+  create_table "room_live_sessions", force: :cascade do |t|
+    t.bigint "room_id", null: false
+    t.bigint "started_by_id"
+    t.string "title", limit: 80, null: false
+    t.string "link", limit: 500
+    t.datetime "ends_at", null: false
+    t.integer "joins_count", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["ends_at"], name: "index_room_live_sessions_on_ends_at"
+    t.index ["room_id"], name: "index_room_live_sessions_on_room_id"
+    t.index ["started_by_id"], name: "index_room_live_sessions_on_started_by_id"
+  end
+
   create_table "room_memberships", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.bigint "room_id", null: false
@@ -2558,6 +2582,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_194500) do
   add_foreign_key "room_ideas", "rooms", on_delete: :nullify
   add_foreign_key "room_ideas", "users"
   add_foreign_key "room_ideas", "users", column: "decided_by_id", on_delete: :nullify
+  add_foreign_key "room_live_joins", "room_live_sessions"
+  add_foreign_key "room_live_joins", "users"
+  add_foreign_key "room_live_sessions", "rooms"
+  add_foreign_key "room_live_sessions", "users", column: "started_by_id", on_delete: :nullify
   add_foreign_key "room_memberships", "rooms"
   add_foreign_key "room_memberships", "users"
   add_foreign_key "scheduled_messages", "conversations"

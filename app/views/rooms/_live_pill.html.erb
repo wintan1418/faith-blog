@@ -1,0 +1,15 @@
+<%# A glass "Join live" pill for a Room that's live now (RoomLiveSession::Now).
+    On the Rooms page it sits on the Room's card; above the feed on computers
+    it floats (phones get the same through the glass bar's row). %>
+<% variant = local_assigns.fetch(:variant, :card) %>
+<% if variant == :card %>
+  <span class="lvr-pill is-card" aria-hidden="true">
+    <span class="lvr-dot"></span><span class="lvr-pill-text">Join live</span>
+  </span>
+<% else %>
+  <%= link_to room_path(live.room_slug), class: "lvr-pill is-#{variant}", data: { testid: "join-live-pill" } do %>
+    <span class="lvr-dot" aria-hidden="true"></span>
+    <span class="lvr-pill-text"><b>Join live: <%= live.room_name %></b><small><%= live.title %><% if live.joins_count > 1 %> · <%= live.joins_count %> joined<% end %></small></span>
+    <%= render_icon("chevronright", classes: "lvr-pill-go") %>
+  <% end %>
+<% end %>

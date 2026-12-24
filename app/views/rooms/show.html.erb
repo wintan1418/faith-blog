@@ -47,6 +47,7 @@
   <div class="mystic-container py-8">
     <div class="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
       <main class="min-w-0 space-y-5 lf-list" data-controller="liquid-feed" data-liquid-feed-pull-value="false">
+        <%= render "rooms/live_banner", room: @room, live: @live %>
         <% if @posts.any? %>
           <% @posts.each do |post| %>
             <%= render "posts/card", post: post, champion_ids: @champion_ids %>
@@ -91,14 +92,16 @@
           </div>
           <div class="space-y-2">
             <% Room.public_rooms.where.not(id: @room.id).ordered.limit(5).each do |room| %>
-              <%= link_to room_path(room), class: "flex items-center gap-3 rounded-2xl p-2 transition hover:bg-white/70" do %>
+              <% live = @live_rooms[room.id] %>
+              <%= link_to room_path(room), class: "flex items-center gap-3 rounded-2xl p-2 transition hover:bg-white/70#{' lvr-glow lvr-row' if live}" do %>
                 <span class="grid h-10 w-10 place-items-center rounded-xl bg-white/80 text-faith-green">
                   <%= render_icon(room_icon_name(room), classes: "w-5 h-5") %>
                 </span>
                 <span class="min-w-0 flex-1">
                   <span class="block truncate text-sm font-bold text-faith-dark"><%= room.name %></span>
-                  <span class="text-xs font-semibold text-faith-muted"><%= pluralize(room.posts_count, "post") %></span>
+                  <span class="text-xs font-semibold text-faith-muted"><%= live ? live.title : pluralize(room.posts_count, "post") %></span>
                 </span>
+                <% if live %><span class="lvr-flair">Live</span><% end %>
               <% end %>
             <% end %>
           </div>

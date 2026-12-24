@@ -122,7 +122,10 @@
           <h2 class="eg-card-title" id="eg-rooms-title">Rooms</h2>
           <%= link_to "See all", rooms_path, class: "eg-card-link" %>
         </div>
-        <% Room.public_rooms.ordered.limit(5).each do |room| %>
+        <% live_rooms = RoomLiveSession.by_room %>
+        <%# Live Rooms first, so they're never cut off by the five. %>
+        <% rail_rooms = live_rooms.any? ? Room.public_rooms.where(id: live_rooms.keys).ordered.to_a : [] %>
+        <% (rail_rooms + Room.public_rooms.ordered.limit(5).to_a).uniq.first(5).each do |room| %>
           <%
             tint = case room.slug.to_s
                    when /prayer/  then "prayer"
@@ -134,11 +137,12 @@
                    else "prayer"
                    end
           %>
-          <%= link_to room_path(room), class: "fc-rail-link eg-shortcut eg-room-link" do %>
+          <%= link_to room_path(room), class: "fc-rail-link eg-shortcut eg-room-link#{' lvr-glow lvr-row' if live_rooms[room.id]}" do %>
             <span class="eg-room-tile room-tint-<%= tint %>">
               <%= render_icon(room_icon_name(room), classes: "h-4 w-4") %>
             </span>
             <span class="eg-room-name"><%= room.name %></span>
+            <% if live_rooms[room.id] %><span class="lvr-flair">Live</span><% end %>
           <% end %>
         <% end %>
       </section>
@@ -191,6 +195,11 @@
       <%# Happening now (Advent, #31DaysOfGrateful…) is the most-used part of the
           feed, so it comes first, above everything, on phones and computers. %>
       <%= render "feed/happening" %>
+      <%# A Room is live: a glass pill to join it (computers; phones and the
+          apps show the same in the glass bar's row). %>
+      <% if (live_room = RoomLiveSession.now.first) %>
+        <%= render "rooms/live_pill", live: live_room, variant: :feed %>
+      <% end %>
       <%= render "feed/while_away", items: @while_away, since: @away_since if @while_away %>
       <%= render "feed/country_prompt", guess: @country_guess if @country_guess %>
       <%# Statuses and who is online now live in the inbox, where you act on them. %>

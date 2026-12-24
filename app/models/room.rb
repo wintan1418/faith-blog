@@ -13,6 +13,7 @@ class Room < ApplicationRecord
   has_many :room_memberships, dependent: :destroy
   has_many :members, through: :room_memberships, source: :user
   has_many :room_champions, dependent: :delete_all
+  has_many :live_sessions, class_name: "RoomLiveSession", dependent: :destroy
 
   # Validations
   validates :name, presence: true, uniqueness: true, length: { maximum: 100 }
@@ -73,6 +74,18 @@ class Room < ApplicationRecord
     scores = replies.transform_values { |n| n * 2 }.merge(breaths) { |_, a, b| a + b }
     ids = scores.sort_by { |_, score| -score }.first(limit).map(&:first)
     User.where(id: ids).includes(profile: { avatar_attachment: :blob }).index_by(&:id).values_at(*ids).compact
+  end
+
+  # Hosts run the Room: its moderators, and staff everywhere.
+  def host?(user)
+    return false unless user
+
+    user.admin_or_moderator? || user_is_moderator?(user)
+  end
+
+  # The live session running now, if any.
+  def live_session
+    live_sessions.live.order(created_at: :desc).first
   end
 
   def search_indexable?
