@@ -505,3 +505,12 @@ application.register("word-hunt", WordHuntController)
 
 import GlassBarController from "./glass_bar_controller"
 application.register("glass-bar", GlassBarController)
+
+import TimeZoneCaptureController from "./time_zone_capture_controller"
+application.register("time-zone-capture", TimeZoneCaptureController)
+
+import LocalClockController from "./local_clock_controller"
+application.register("local-clock", LocalClockController)
+
+import LocalTimeSettingsController from "./local_time_settings_controller"
+application.register("local-time-settings", LocalTimeSettingsController)

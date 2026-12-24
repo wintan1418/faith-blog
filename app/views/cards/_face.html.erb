@@ -43,6 +43,7 @@
         <p class="bc-back-title">Scan to <em>connect</em></p>
         <p class="bc-back-line">brethreign.com<%= handle %></p>
         <% if assembly %><p class="bc-back-line"><%= assembly %></p><% end %>
+        <%= member_clock(m, :card) %>
         <span class="bc-dots" aria-hidden="true"><b class="bc-dot-0"></b><b class="bc-dot-1"></b><b class="bc-dot-2"></b><b class="bc-dot-3"></b></span>
       </div>
     </div>
@@ -65,6 +66,7 @@
       <p class="bc-back-title">Scan to <em>connect</em></p>
       <p class="bc-back-line"><%= handle %></p>
       <% if assembly %><p class="bc-back-line"><%= assembly %></p><% end %>
+      <%= member_clock(m, :card) %>
     </div>
   <% when [ "pass", :front ] %>
     <div class="bc-pass-hd">
@@ -91,6 +93,7 @@
       <% if role %><div><dt>Now</dt><dd><%= role.title %> · <%= role.organization %></dd></div><% end %>
       <% if (site = https_href(profile&.website)) %><div><dt>Website</dt><dd><%= site.sub(%r{\Ahttps://}, "").delete_suffix("/") %></dd></div><% end %>
       <% if assembly %><div><dt>Church</dt><dd><%= assembly %></dd></div><% end %>
+      <%= member_clock(m, :card_entry) %>
       <div><dt>Card</dt><dd>brethreign.com<%= handle %></dd></div>
       <div><dt>Contact</dt><dd>Shown to people <%= m.username %>'s privacy settings allow</dd></div>
     </dl>
@@ -116,6 +119,7 @@
         <% if profile&.skills.present? %><div><dt>Skills</dt><dd><%= profile.skills.first(3).join(" · ") %></dd></div><% end %>
         <% if open_to.any? %><div><dt>Open to</dt><dd><%= open_to.map { |k| Profile::OPEN_TO[k][:label].downcase }.to_sentence %></dd></div><% end %>
         <% if assembly %><div><dt>Church</dt><dd><%= assembly %></dd></div><% end %>
+        <%= member_clock(m, :card_entry) %>
       </dl>
       <div class="bc-qr-row"><%= qr %><span>Scan to open the full profile</span></div>
     </div>

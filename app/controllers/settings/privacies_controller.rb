@@ -17,6 +17,8 @@ module Settings
         current_user.update_column(:show_online_status, ActiveModel::Type::Boolean.new.cast(user_privacy_params[:show_online_status]) == true)
       end
 
+      save_local_time
+
       if params.dig(:bible, :show_streak).present?
         BibleHabit.for(current_user).update!(show_streak: ActiveModel::Type::Boolean.new.cast(params.dig(:bible, :show_streak)) == true)
       end
@@ -58,9 +60,22 @@ module Settings
       optional_params(:brethren_card).permit(:email_visibility, :whatsapp_visibility)
     end
 
+    # Who sees my local time, and my time zone (set by hand when automatic is off).
+    def save_local_time
+      choices = user_privacy_params.slice(:local_time_visibility, :time_zone_auto, :time_zone)
+      return if choices.empty?
+
+      changes = {}
+      changes[:local_time_visibility] = choices[:local_time_visibility] if User.local_time_visibilities.key?(choices[:local_time_visibility].to_s)
+      changes[:time_zone_auto] = ActiveModel::Type::Boolean.new.cast(choices[:time_zone_auto]) != false if choices.key?(:time_zone_auto)
+      changes[:time_zone] = choices[:time_zone] if changes[:time_zone_auto] == false && LocalZone.valid?(choices[:time_zone])
+      # Checked above; update_columns so unrelated account validations never block it.
+      current_user.update_columns(changes) if changes.any?
+    end
+
     # "Show when I'm online" lives on the user, not the profile.
     def user_privacy_params
-      @user_privacy_params ||= optional_params(:user).permit(:show_online_status)
+      @user_privacy_params ||= optional_params(:user).permit(:show_online_status, :local_time_visibility, :time_zone_auto, :time_zone)
     end
   end
 end

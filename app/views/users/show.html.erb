@@ -106,6 +106,7 @@
                 <%= shown_location %>
               </span>
             <% end %>
+            <%= member_clock(@user, :profile) %>
             <% if @user.profile.faith_background.present? %>
               <span class="profile-meta">
                 <%= render_icon("cross", classes: "w-4 h-4") %>

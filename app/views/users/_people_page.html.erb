@@ -50,6 +50,10 @@
                   <span class="fc-people-dot">·</span>
                   <span><%= shown_location %></span>
                 <% end %>
+                <% if (shown_time = member_clock(person, :row)) %>
+                  <span class="fc-people-dot">·</span>
+                  <%= shown_time %>
+                <% end %>
               </div>
             </div>
 

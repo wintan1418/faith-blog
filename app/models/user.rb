@@ -2,6 +2,7 @@
 
 class User < ApplicationRecord
   include AccountSecurity
+  include LocalTimekeeping
 
   # Devise modules
   devise :database_authenticatable, :registerable,
@@ -308,6 +309,7 @@ class User < ApplicationRecord
   def reload(*)
     @postable_pages = nil
     @blocking_ids = @blocked_user_ids = nil
+    remove_instance_variable(:@local_zone) if defined?(@local_zone)
     super
   end
 
