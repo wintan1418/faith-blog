@@ -27,6 +27,7 @@
   <span class="msg-row-main">
     <span class="msg-row-top">
       <span class="msg-row-name<%= ' is-deleted' unless other_user %>"><%= other_user&.display_name || "Deleted account" %></span>
+      <%= member_clock(other_user, :inbox, viewer: viewer) if other_user %>
       <% shown_at = latest_message&.created_at || conversation.created_at %>
       <span class="msg-row-time"><%= local_time_tag(shown_at, "inbox", inbox_time(shown_at)) %></span>
     </span>

@@ -1,0 +1,104 @@
+# frozen_string_literal: true
+
+# Works out a member's time zone, or nil when we can't be sure.
+#
+# 1. The zone their device reported (browser Intl, also inside the apps).
+# 2. Their city, for countries with more than one zone, when the state or
+#    province sits wholly in one zone (or the city is well clear of the line).
+# 3. Their country (confirmed, then sign-in country) when it has one zone.
+#
+# Countries such as Brazil, Mexico, Russia and Indonesia show nothing rather
+# than guess wrong.
+module LocalZone
+  # GeoNames admin1 codes. Only states and provinces wholly in one zone.
+  REGION_ZONES = {
+    "US" => {
+      "AL" => "America/Chicago", "AR" => "America/Chicago", "AZ" => "America/Phoenix",
+      "CA" => "America/Los_Angeles", "CO" => "America/Denver", "CT" => "America/New_York",
+      "DC" => "America/New_York", "DE" => "America/New_York", "GA" => "America/New_York",
+      "HI" => "Pacific/Honolulu", "IA" => "America/Chicago", "IL" => "America/Chicago",
+      "LA" => "America/Chicago", "MA" => "America/New_York", "MD" => "America/New_York",
+      "ME" => "America/New_York", "MN" => "America/Chicago", "MO" => "America/Chicago",
+      "MS" => "America/Chicago", "MT" => "America/Denver", "NC" => "America/New_York",
+      "NH" => "America/New_York", "NJ" => "America/New_York", "NM" => "America/Denver",
+      "NY" => "America/New_York", "OH" => "America/New_York", "OK" => "America/Chicago",
+      "PA" => "America/New_York", "RI" => "America/New_York", "SC" => "America/New_York",
+      "UT" => "America/Denver", "VA" => "America/New_York", "VT" => "America/New_York",
+      "WA" => "America/Los_Angeles", "WI" => "America/Chicago", "WV" => "America/New_York",
+      "WY" => "America/Denver", "AK" => "America/Anchorage"
+    },
+    "CA" => {
+      "01" => "America/Edmonton", "02" => "America/Vancouver", "03" => "America/Winnipeg",
+      "04" => "America/Moncton", "05" => "America/St_Johns", "07" => "America/Halifax",
+      "09" => "America/Halifax", "11" => "America/Regina", "12" => "America/Whitehorse"
+    },
+    "AU" => {
+      "01" => "Australia/Sydney", "02" => "Australia/Sydney", "03" => "Australia/Darwin",
+      "04" => "Australia/Brisbane", "05" => "Australia/Adelaide", "06" => "Australia/Hobart",
+      "07" => "Australia/Melbourne", "08" => "Australia/Perth"
+    }
+  }.freeze
+
+  # States split by a north-south line: [longitude of the line, zone west, zone east].
+  # A city within MARGIN degrees of the line shows nothing.
+  SPLIT_REGIONS = {
+    "US" => {
+      "TX" => [ -104.9, "America/Denver", "America/Chicago" ],
+      "FL" => [ -85.0, "America/Chicago", "America/New_York" ],
+      "TN" => [ -85.3, "America/Chicago", "America/New_York" ],
+      "KY" => [ -86.0, "America/Chicago", "America/New_York" ],
+      "KS" => [ -101.5, "America/Denver", "America/Chicago" ],
+      "NE" => [ -101.0, "America/Denver", "America/Chicago" ],
+      "OR" => [ -117.3, "America/Boise", "America/Los_Angeles" ]
+    }
+  }.freeze
+  MARGIN = 0.6
+
+  NAMES = TZInfo::Timezone.all_identifiers.to_set.freeze
+
+  module_function
+
+  # The zone for this member, as an ActiveSupport::TimeZone, or nil.
+  def for(user)
+    return unless user
+
+    name = user.time_zone.presence || from_city(user.profile&.city) || from_country(user.profile)
+    find(name)
+  end
+
+  def find(name)
+    ActiveSupport::TimeZone[name.to_s] if valid?(name)
+  end
+
+  def valid?(name) = name.present? && NAMES.include?(name.to_s)
+
+  def from_city(city)
+    return unless city
+
+    REGION_ZONES.dig(city.country_code, city.admin1_code) || split_zone(city)
+  end
+
+  def split_zone(city)
+    line, west, east = SPLIT_REGIONS.dig(city.country_code, city.admin1_code)
+    return unless line
+    return if (city.lng - line).abs < MARGIN
+
+    city.lng < line ? west : east
+  end
+
+  def from_country(profile)
+    return unless profile
+
+    code = profile.country_code.presence || profile.signin_country.presence
+    single_zone(code)
+  end
+
+  def single_zone(code)
+    return if code.blank?
+
+    zones = TZInfo::Country.get(code.to_s.upcase).zone_identifiers
+    zones.first if zones.size == 1
+  rescue TZInfo::InvalidCountryCode
+    nil
+  end
+end

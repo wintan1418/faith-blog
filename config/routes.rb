@@ -458,6 +458,8 @@ Rails.application.routes.draw do
   # "Breathers around you": members nearby who chose to be found (city level only).
   # Who viewed your profile (owner only).
   get "me/profile-views", to: "profile_views#index", as: :profile_views
+  # Local time: the device reports its time zone.
+  patch "me/time_zone", to: "my_time_zones#update", as: :my_time_zone
   # People by country: confirm or change "Are you in ...?", or "Not now" for 30 days.
   patch "me/country", to: "my_countries#update", as: :my_country
   post "me/country/later", to: "my_countries#later", as: :later_my_country

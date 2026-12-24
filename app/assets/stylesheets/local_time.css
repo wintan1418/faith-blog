@@ -1,0 +1,114 @@
+/* Local time: "10:42 pm for Ada" in the chat header, a chip on the profile,
+   a line on the Brethren Card back, a short time in people rows and a moon
+   on inbox rows. Between 10 pm and 7 am their time it turns night blue with
+   a moon (local_clock_controller toggles .is-night every minute). */
+
+:root {
+  --ltime-night: #3f4fa8;
+  --ltime-night-soft: #e9ecfb;
+}
+
+html.theme-dark {
+  --ltime-night: #aab6ff;
+  --ltime-night-soft: #1f2547;
+}
+
+.ltime {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.ltime-moon {
+  display: none;
+  line-height: 0;
+}
+
+.ltime-moon-icon {
+  width: 13px;
+  height: 13px;
+}
+
+.ltime.is-night {
+  color: var(--ltime-night);
+}
+
+.ltime.is-night .ltime-moon {
+  display: inline-flex;
+  color: var(--ltime-night);
+}
+
+.ltime.is-night .ltime-day {
+  display: none;
+}
+
+/* Chat header: a small line under the name and status. */
+.ltime--chat {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--fc-muted);
+}
+
+.msg-thread.is-typing .ltime--chat {
+  display: none;
+}
+
+/* Profile chip, beside the location line. */
+.ltime--profile.is-night {
+  background: var(--ltime-night-soft);
+}
+
+/* People rows: the time after the flag. */
+.ltime--row {
+  color: inherit;
+}
+
+/* Inbox rows: only a moon, and only at night for them. */
+.ltime--inbox {
+  flex: none;
+  margin-inline-end: auto;
+  color: var(--ltime-night);
+}
+
+.ltime--inbox:not(.is-night) {
+  display: none;
+}
+
+/* Brethren Card back. */
+.ltime--card .ltime-moon-icon {
+  width: 11px;
+  height: 11px;
+}
+
+.ltime--card.is-night {
+  color: inherit;
+}
+
+/* Privacy settings: the time zone picker (when automatic is off). */
+.ltime-zone-pick {
+  display: grid;
+  gap: 6px;
+}
+
+.ltime-zone-pick[hidden] {
+  display: none;
+}
+
+.ltime-zone-label {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--fc-ink);
+}
+
+.ltime-zone-select {
+  width: 100%;
+  max-width: 28rem;
+  padding: 10px 12px;
+  border: 1px solid var(--fc-line);
+  border-radius: 12px;
+  background: var(--fc-surface);
+  color: var(--fc-ink);
+  font-size: 0.95rem;
+}

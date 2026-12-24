@@ -29,6 +29,7 @@
         <% if (presence = other_user.presence_label) %>
           <span class="msg-thread-status<%= ' is-online' if other_user.visible_online? %>"><%= presence %></span>
         <% end %>
+        <%= member_clock(other_user, :chat) %>
         <%# Shown instead of the status while they type (typing controller sets .is-typing). %>
         <span class="msg-thread-typing" aria-hidden="true">typing…</span>
       </span>

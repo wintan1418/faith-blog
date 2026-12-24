@@ -1,0 +1,57 @@
+<%# Privacy settings: who sees my local time, and my time zone. Posts as user[...]. %>
+<% user = local_assigns.fetch(:user) %>
+<% zone = user.local_zone %>
+<section class="ctp-section" id="local-time" aria-labelledby="local-time-title" data-controller="local-time-settings">
+  <h2 class="ctp-title" id="local-time-title">Local time</h2>
+  <p class="ctp-copy">
+    Brethren see what time it is for you, so they don't message you at 3 am. We show the time only, never your city.
+  </p>
+
+  <div class="ctp-field" role="radiogroup" aria-labelledby="local_time_visibility_title">
+    <div class="ctp-legend">
+      <span class="ctp-legend-title" id="local_time_visibility_title"><%= render_icon("clock", classes: "h-4 w-4") %> Who can see my local time?</span>
+      <% if zone %>
+        <span class="ctp-legend-value"><%= local_clock_text(Time.current.in_time_zone(zone)) %> for you now</span>
+      <% end %>
+    </div>
+    <div class="ctp-options">
+      <% LocalTimekeeping::VISIBILITY_OPTIONS.each do |level, opt| %>
+        <label class="ctp-option">
+          <%= radio_button_tag "user[local_time_visibility]", level, user.local_time_visibility == level,
+                               id: "user_local_time_visibility_#{level}", class: "ctp-radio" %>
+          <span class="ctp-option-text">
+            <span class="ctp-option-label"><%= opt[:label] %><%= " (default)" if level == "people_i_know" %></span>
+            <span class="ctp-option-hint"><%= opt[:hint] %></span>
+          </span>
+        </label>
+      <% end %>
+    </div>
+  </div>
+
+  <label class="mystic-panel flex items-start gap-3 p-5">
+    <%= hidden_field_tag "user[time_zone_auto]", "0", id: nil %>
+    <%= check_box_tag "user[time_zone_auto]", "1", user.time_zone_auto?,
+          id: "user_time_zone_auto",
+          data: { local_time_settings_target: "auto", action: "local-time-settings#toggle" },
+          class: "mt-1 h-4 w-4 rounded border-faith-green/20 text-faith-green focus:ring-faith-green" %>
+    <span>
+      <span class="block font-bold text-faith-dark">Set my time zone automatically</span>
+      <span class="mt-1 block text-sm text-faith-muted">
+        <% if zone && user.time_zone.present? %>
+          Time zone: <%= local_zone_label(zone) %>, picked up from this device.
+        <% elsif zone %>
+          Time zone: <%= local_zone_label(zone) %>, from your country. Open Brethreign on your phone or computer and we'll pick up the exact one.
+        <% else %>
+          We'll pick it up from this device next time you visit.
+        <% end %>
+        Turn this off to fix one, for example while you travel.
+      </span>
+    </span>
+  </label>
+
+  <div class="ltime-zone-pick" data-local-time-settings-target="pick" <%= "hidden" if user.time_zone_auto? %>>
+    <label class="ltime-zone-label" for="user_time_zone">My time zone</label>
+    <%= select_tag "user[time_zone]", options_for_select(local_zone_options(user), zone&.tzinfo&.identifier),
+                   id: "user_time_zone", class: "ltime-zone-select", include_blank: "Choose a time zone" %>
+  </div>
+</section>

@@ -1,0 +1,33 @@
+<%# A member's local time. locals: user, zone (ActiveSupport::TimeZone), place, viewer, now %>
+<% night = user.local_night?(now) %>
+<% first = user.display_name %>
+<% clock = { controller: "local-clock", local_clock_zone_value: zone.tzinfo.identifier } %>
+<% time = tag.span(local_clock_text(now), class: "ltime-time", data: { local_clock_target: "time" }) %>
+<% moon = tag.span(render_icon("moon", classes: "ltime-moon-icon"), class: "ltime-moon", aria: { hidden: true }) %>
+<% case place %>
+<% when :chat %>
+  <%= tag.span class: [ "ltime", "ltime--chat", ("is-night" if night) ], data: clock do %>
+    <%= moon %><%= time %> for <%= first %>
+  <% end %>
+<% when :profile %>
+  <%= tag.span class: [ "profile-meta", "ltime", "ltime--profile", ("is-night" if night) ], data: clock do %>
+    <span class="ltime-day" aria-hidden="true"><%= render_icon("clock", classes: "w-4 h-4") %></span><%= moon %>
+    <span><%= time %> local time<% if (diff = local_time_difference(user, viewer)) %>, <%= diff %><% end %></span>
+  <% end %>
+<% when :card %>
+  <%= tag.p class: [ "bc-back-line", "ltime", "ltime--card", ("is-night" if night) ], data: clock do %>
+    <%= moon %><%= time %> local time
+  <% end %>
+<% when :card_entry %>
+  <%= tag.div class: [ "ltime", "ltime--card", ("is-night" if night) ], data: clock do %>
+    <dt>Local time</dt><dd><%= moon %><%= time %></dd>
+  <% end %>
+<% when :row %>
+  <%= tag.span class: [ "ltime", "ltime--row", ("is-night" if night) ], data: clock, title: "Local time for #{first}" do %>
+    <%= moon %><%= time %>
+  <% end %>
+<% when :inbox %>
+  <%= tag.span class: [ "ltime", "ltime--inbox", ("is-night" if night) ], data: clock, aria: { hidden: true } do %>
+    <%= moon %>
+  <% end %>
+<% end %>
