@@ -161,6 +161,15 @@ class Profile < ApplicationRecord
     birthday.advance(years: ADULT_AGE) > today
   end
 
+  # Every country with at least one member listed under it on People
+  # (the same rule as listed_in_country). Codes only, never how many.
+  def self.listed_country_codes
+    listed = Arel.sql("COALESCE(profiles.country_code, profiles.signin_country)")
+    where.not(country_code: nil).or(where.not(signin_country: nil))
+         .city_shown_to_everyone.adults_or_unknown
+         .where(user_id: User.active.select(:id)).distinct.pluck(listed).compact.sort
+  end
+
   # SQL twin of minor? (profiles.birth_year etc.), for leaving under-18s out of lists.
   def self.adults_or_unknown
     where("profiles.birth_year IS NULL OR (CASE WHEN profiles.birth_month IS NULL OR profiles.birth_day IS NULL " \

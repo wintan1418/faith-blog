@@ -1,0 +1,42 @@
+<%# The People globe: a dot wherever members are, with no numbers. Tap a dot
+    for People from that country. It turns slowly and can be dragged
+    (people_globe_controller.js); dots on the far side are hidden.
+    Locals: codes (country codes with members), facing (country to face first, optional). %>
+<% facing_lon = (facing && CountryNames.point(facing)&.last) || 10.0 %>
+<% points = globe_points(codes, facing_lon: facing_lon) %>
+<section class="pgl" aria-labelledby="pgl-title">
+  <div class="pgl-stage"
+       data-controller="people-globe"
+       data-people-globe-facing-value="<%= facing_lon %>"
+       data-people-globe-tilt-value="<%= PeopleGlobeHelper::GLOBE_TILT %>"
+       data-action="pointerdown->people-globe#grab pointermove->people-globe#drag pointerup->people-globe#release pointercancel->people-globe#release pointerenter->people-globe#pause pointerleave->people-globe#resume focusin->people-globe#pause focusout->people-globe#resume">
+    <svg class="pgl-svg" viewBox="-1.15 -1.15 2.3 2.3" role="group" aria-label="Countries where Brethreign members are">
+      <defs>
+        <radialGradient id="pgl-sea" cx="35%" cy="30%" r="75%">
+          <stop offset="0%" class="pgl-sea-1"/>
+          <stop offset="55%" class="pgl-sea-2"/>
+          <stop offset="100%" class="pgl-sea-3"/>
+        </radialGradient>
+      </defs>
+      <circle class="pgl-sphere" r="1"/>
+      <g class="pgl-grid" data-people-globe-target="grid"></g>
+      <% points.each do |point| %>
+        <a href="<%= people_path(country: point[:code]) %>" class="pgl-pin"
+           data-people-globe-target="pin" data-lat="<%= point[:lat] %>" data-lon="<%= point[:lon] %>"
+           transform="translate(<%= point[:x] %> <%= point[:y] %>)"
+           aria-label="People from <%= CountryNames.in_sentence(point[:code]) %>"
+           <%= point[:front] ? "" : 'visibility="hidden" tabindex="-1"'.html_safe %>>
+          <title><%= CountryNames.flag(point[:code]) %> <%= point[:name] %></title>
+          <circle class="pgl-hit" r="0.11"/>
+          <circle class="pgl-halo" r="0.065"/>
+          <circle class="pgl-dot" r="0.034"/>
+        </a>
+      <% end %>
+      <circle class="pgl-rim" r="1"/>
+    </svg>
+  </div>
+  <div class="pgl-text">
+    <h2 id="pgl-title" class="pgl-title">Brethren around the world</h2>
+    <p class="pgl-copy">Every dot is a country where members are. Tap one to meet people there, or spin the globe.</p>
+  </div>
+</section>

@@ -19,6 +19,9 @@ class UsersController < ApplicationController
     users = users.where.not(id: current_user.id) if user_signed_in?
     users = without_blocked(users)
     load_fellow_countrymen if @country.nil? && @query.blank?
+    if @country.nil? && @query.blank?
+      @globe_countries = Rails.cache.fetch("people/globe_countries/v1", expires_in: 1.hour) { Profile.listed_country_codes }
+    end
     # Shown once: the fellow countrymen row, then everyone else.
     if @countrymen.present?
       shown = @countrymen.map(&:id)

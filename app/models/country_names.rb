@@ -27,6 +27,18 @@ module CountryNames
   def in_sentence(code) = (WITH_THE.include?(code.to_s.upcase) ? "the #{name(code)}" : name(code))
   def valid?(code) = all.key?(code.to_s.upcase)
 
+  # Roughly where a country is on a map, [latitude, longitude], for the People
+  # globe: the middle of its time zone cities (TZInfo), so no extra data file.
+  def point(code)
+    zones = TZInfo::Country.get(code.to_s.upcase).zone_info
+    return nil if zones.empty?
+
+    middle = zones.size / 2
+    [ zones.map { |z| z.latitude.to_f }.sort[middle].round(2), zones.map { |z| z.longitude.to_f }.sort[middle].round(2) ]
+  rescue TZInfo::InvalidCountryCode
+    nil
+  end
+
   # "Australia", "united states", "UK" -> the code (nil when it isn't a country).
   def code_for(text)
     key = I18n.transliterate(text.to_s).strip.downcase
