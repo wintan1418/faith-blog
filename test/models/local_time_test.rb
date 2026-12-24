@@ -37,6 +37,22 @@ class LocalTimeTest < ActiveSupport::TestCase
     assert_equal "Europe/London", @ben.reload.local_zone.tzinfo.identifier
   end
 
+  test "a country where nearly everyone keeps one clock gives that clock" do
+    { "DE" => "Europe/Berlin", "ES" => "Europe/Madrid", "PT" => "Europe/Lisbon", "EC" => "America/Guayaquil" }.each do |code, zone|
+      @ada.profile.update_columns(country_code: code, city_id: nil)
+      assert_equal zone, @ada.reload.local_zone.tzinfo.identifier, code
+    end
+  end
+
+  test "with no country on the profile, the country the member signed in from" do
+    @ada.profile.update_columns(country_code: nil, signin_country: nil, city_id: nil)
+    UserDevice.create!(user: @ada, device_digest: "lt1", name: "Chrome on Android", platform: "web", location: "Nigeria")
+    assert_equal "Africa/Lagos", @ada.reload.local_zone.tzinfo.identifier
+
+    UserDevice.create!(user: @ben, device_digest: "lt2", name: "Safari on iPhone", platform: "web", location: "United States")
+    assert_nil @ben.reload.local_zone, "the US has several zones"
+  end
+
   test "a country with several zones gives nothing without a city" do
     %w[US CA BR MX RU ID AU].each do |code|
       @ada.profile.update_columns(country_code: code, city_id: nil)

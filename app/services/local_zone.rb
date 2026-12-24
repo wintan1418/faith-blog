@@ -66,6 +66,16 @@ module LocalZone
     }
   }.freeze
 
+  # Countries with a few small outlying zones where nearly everyone keeps one
+  # clock: we use that clock (Canary Islands, Azores, Galapagos aside).
+  MAIN_ZONES = {
+    "DE" => "Europe/Berlin", "ES" => "Europe/Madrid", "PT" => "Europe/Lisbon",
+    "EC" => "America/Guayaquil", "NZ" => "Pacific/Auckland", "CL" => "America/Santiago",
+    "UA" => "Europe/Kyiv", "MY" => "Asia/Kuala_Lumpur", "CN" => "Asia/Shanghai",
+    "AR" => "America/Argentina/Buenos_Aires", "DK" => "Europe/Copenhagen", "FR" => "Europe/Paris",
+    "NL" => "Europe/Amsterdam", "UZ" => "Asia/Tashkent", "KZ" => "Asia/Almaty"
+  }.freeze
+
   NAMES = TZInfo::Timezone.all_identifiers.to_set.freeze
 
   module_function
@@ -74,7 +84,8 @@ module LocalZone
   def for(user)
     return unless user
 
-    name = user.time_zone.presence || from_city(user.profile&.city) || from_country(user.profile)
+    name = user.time_zone.presence || from_city(user.profile&.city) || from_country(user.profile) ||
+           from_sign_in(user)
     find(name)
   end
 
@@ -112,10 +123,22 @@ module LocalZone
     single_zone(code)
   end
 
+  # The country of the member's latest sign-in ("Nigeria"), when the profile
+  # has none: the security log keeps where each device signed in from.
+  def from_sign_in(user)
+    return unless user.respond_to?(:user_devices)
+
+    place = user.user_devices.where.not(location: [ nil, "" ]).order(updated_at: :desc).pick(:location)
+    single_zone(CountryNames.code_for(place.to_s.split(",").last.to_s.strip))
+  end
+
   def single_zone(code)
     return if code.blank?
 
-    zones = TZInfo::Country.get(code.to_s.upcase).zone_identifiers
+    code = code.to_s.upcase
+    return MAIN_ZONES[code] if MAIN_ZONES.key?(code)
+
+    zones = TZInfo::Country.get(code).zone_identifiers
     zones.first if zones.size == 1
   rescue TZInfo::InvalidCountryCode
     nil
