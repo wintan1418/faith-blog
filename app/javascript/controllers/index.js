@@ -180,6 +180,9 @@ application.register("feed-tabs", FeedTabsController)
 import EdgeFadeController from "./edge_fade_controller"
 application.register("edge-fade", EdgeFadeController)
 
+import PeopleGlobeController from "./people_globe_controller"
+application.register("people-globe", PeopleGlobeController)
+
 import StarterPromptsController from "./starter_prompts_controller"
 application.register("starter-prompts", StarterPromptsController)
 

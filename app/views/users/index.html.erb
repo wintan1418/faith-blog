@@ -26,6 +26,8 @@
       </div>
     <% end %>
 
+    <%= render "users/globe", codes: @globe_countries, facing: @own_country if @globe_countries.present? %>
+
     <%= render "users/country_chips", country: @country, chips: @country_chips, own: @own_country, query: @query %>
 
     <% if @country %>
