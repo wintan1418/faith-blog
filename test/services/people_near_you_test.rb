@@ -9,11 +9,13 @@ class PeopleNearYouTest < ActiveSupport::TestCase
   setup do
     ENV["AI_MODERATION_STUB"] = "1"
     @now = Time.utc(2026, 12, 23, 11) # noon in Lagos, a Wednesday
-    @me = placed("lagos_local", cities(:lagos), created_at: 60.days.ago)
+    @me = placed("lagos_local", cities(:lagos), created_at: @now - 60.days)
   end
   teardown { ENV.delete("AI_MODERATION_STUB") }
 
-  def placed(name, city, created_at: 1.day.ago, findable: true)
+  # Times count back from @now, not the real clock: "joined a day ago" must
+  # stay before @now whatever day the suite runs.
+  def placed(name, city, created_at: @now - 1.day, findable: true)
     create_member(name).tap do |user|
       user.update_columns(created_at: created_at)
       user.profile.update!(city: city, show_in_nearby: findable)
@@ -77,8 +79,8 @@ class PeopleNearYouTest < ActiveSupport::TestCase
   test "the Sunday roundup counts the week's joiners you weren't told about" do
     sunday = Time.utc(2026, 12, 27, 11)
     @me.profile.update!(industry: "Technology")
-    a = placed("week_one", cities(:lagos), created_at: 4.days.ago)
-    b = placed("week_two", cities(:lagos), created_at: 5.days.ago)
+    a = placed("week_one", cities(:lagos), created_at: @now - 4.days)
+    b = placed("week_two", cities(:lagos), created_at: @now - 5.days)
     a.profile.update!(industry: "Technology")
     [ a, b ].each { |u| u.update_columns(created_at: sunday - 4.days) }
     travel_to(sunday) do
@@ -90,7 +92,7 @@ class PeopleNearYouTest < ActiveSupport::TestCase
   end
 
   test "the best match leads: mutual brethren first" do
-    friend = placed("old_friend", cities(:lagos), created_at: 90.days.ago)
+    friend = placed("old_friend", cities(:lagos), created_at: @now - 90.days)
     ConnectionRequest.new(sender: @me, receiver: friend, status: :accepted).save!(validate: false)
     plain = placed("plain_paul", cities(:lagos))
     knows = placed("knows_kemi", cities(:lagos))
