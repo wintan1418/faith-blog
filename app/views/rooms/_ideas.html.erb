@@ -1,0 +1,35 @@
+<%# "Suggest a Room": members propose a Room, others vote, the team opens the top ones. %>
+<section class="rmi" id="room-ideas" aria-labelledby="room_ideas_title">
+  <header class="rmi-head">
+    <div>
+      <h2 class="rmi-title" id="room_ideas_title">Suggest a Room</h2>
+      <p class="rmi-sub">Missing a Room you'd join? Suggest it. Vote for the ones you want, and the team opens the most wanted.</p>
+    </div>
+  </header>
+
+  <% if ideas.any? %>
+    <ol class="rmi-list">
+      <% top = ideas.map(&:votes_count).max %>
+      <% ideas.each do |idea| %>
+        <%= render "rooms/idea", idea: idea, top: top, voted: my_votes.include?(idea.id) %>
+      <% end %>
+    </ol>
+  <% else %>
+    <p class="rmi-empty">No ideas yet. Be the first to suggest one.</p>
+  <% end %>
+
+  <% if user_signed_in? %>
+    <details class="rmi-new">
+      <summary class="rmi-new-btn"><%= render_icon("plus", classes: "h-4 w-4") %> Suggest a Room</summary>
+      <%= form_with model: RoomIdea.new, url: room_ideas_path, class: "rmi-form" do |f| %>
+        <label class="rmi-label" for="room_idea_name">Room name</label>
+        <%= f.text_field :name, maxlength: 60, required: true, class: "rmi-input", placeholder: "Remote jobs, Parents who code, Marriage…" %>
+        <label class="rmi-label" for="room_idea_description">What would people talk about? <small>(optional)</small></label>
+        <%= f.text_area :description, maxlength: 240, rows: 2, class: "rmi-input" %>
+        <%= f.submit "Suggest it", class: "rmi-submit" %>
+      <% end %>
+    </details>
+  <% else %>
+    <%= link_to "Sign in to suggest a Room", new_user_session_path, class: "rmi-new-btn" %>
+  <% end %>
+</section>

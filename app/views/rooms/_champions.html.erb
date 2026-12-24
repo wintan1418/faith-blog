@@ -1,0 +1,60 @@
+<%# This month's champions: members the Room's hosts picked for showing up for
+    people. Hosts (the Room's moderators) and staff choose them here. %>
+<% host = RoomChampion.can_choose?(current_user, room) %>
+<% if champions.any? || host %>
+  <section class="mystic-panel rmc" aria-labelledby="room_champions_title">
+    <h3 class="rmc-title" id="room_champions_title">
+      <%= render_icon("star", classes: "rmc-title-ico") %> Champions this month
+    </h3>
+
+    <% if champions.any? %>
+      <ul class="rmc-list">
+        <% champions.each do |champion| %>
+          <li class="rmc-person">
+            <%= link_to user_path(champion.user.username), class: "rmc-who" do %>
+              <%= render "conversations/avatar", user: champion.user, size: "h-10 w-10" %>
+              <span class="rmc-who-text">
+                <span class="rmc-name"><%= champion.user.display_name %> <span class="rmc-flair">★ Champion</span></span>
+                <% if champion.note %><span class="rmc-note"><%= champion.note %></span><% end %>
+              </span>
+            <% end %>
+            <% if host %>
+              <%= button_to room_champion_path(room, champion), method: :delete, class: "rmc-remove", form_class: "rmc-remove-form",
+                    aria: { label: "Remove #{champion.user.display_name} as champion" } do %>
+                <%= render_icon("x", classes: "h-4 w-4") %>
+              <% end %>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p class="rmc-empty">No champions yet this month.</p>
+    <% end %>
+
+    <% if host && champions.size < RoomChampion::PER_ROOM %>
+      <% picked = champions.map(&:user_id) %>
+      <% suggestions = room.helpful_members.reject { |u| picked.include?(u.id) } %>
+      <details class="rmc-choose">
+        <summary class="rmc-choose-btn">Choose a champion</summary>
+        <% if suggestions.any? %>
+          <p class="rmc-hint">Most active here in the last 30 days</p>
+          <ul class="rmc-suggest">
+            <% suggestions.each do |person| %>
+              <li>
+                <%= button_to room_champions_path(room), params: { user_id: person.id }, class: "rmc-suggest-btn", form_class: "rmc-suggest-form" do %>
+                  <span><%= person.display_name %></span><span class="rmc-suggest-add">Choose</span>
+                <% end %>
+              </li>
+            <% end %>
+          </ul>
+        <% end %>
+        <%= form_with url: room_champions_path(room), class: "rmc-form" do %>
+          <label class="rmc-hint" for="champion_username">Or a member's username</label>
+          <input id="champion_username" name="username" class="rmc-input" placeholder="@username" required>
+          <input name="note" class="rmc-input" maxlength="80" placeholder="Why, in a few words (optional)" aria-label="Why, in a few words (optional)">
+          <button type="submit" class="rmc-submit">Make champion</button>
+        <% end %>
+      </details>
+    <% end %>
+  </section>
+<% end %>

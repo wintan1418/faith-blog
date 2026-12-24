@@ -121,8 +121,15 @@
           </div>
 
           <% badges = @user.user_badges.order(:awarded_at).sort_by { |b| b.slug == AmbassadorApplication::BADGE ? 0 : 1 } %>
-          <% if badges.any? %>
+          <% championships = @user.room_champions.current.joins(:room).merge(Room.public_rooms).includes(:room).to_a %>
+          <% if badges.any? || championships.any? %>
             <div class="profile-badges" aria-label="Milestones">
+              <% championships.each do |champion| %>
+                <%= link_to room_path(champion.room), class: "profile-badge rmc-badge", title: "A champion in #{champion.room.name} this month" do %>
+                  <span class="profile-badge-emoji"><%= render_icon("star", classes: "h-3.5 w-3.5") %></span>
+                  <span class="profile-badge-name">Champion · <%= champion.room.name %></span>
+                <% end %>
+              <% end %>
               <% badges.each do |badge| %>
                 <% info = badge.info %>
                 <span class="profile-badge<%= ' is-ambassador' if badge.slug == AmbassadorApplication::BADGE %>" title="<%= info[:name] %> — <%= info[:blurb] %>">
