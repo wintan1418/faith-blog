@@ -7,7 +7,7 @@
 <button type="button" class="fu-reply" data-testid="top-reply"
         data-controller="thread-toggle"
         data-thread-toggle-url-value="<%= inline_thread_post_path(post) %>"
-        data-thread-toggle-frame-value="<%= dom_id(post, :thread) %>"
+        data-thread-toggle-frame-value="<%= local_assigns[:thread_frame] || dom_id(post, :thread) %>"
         data-action="click->thread-toggle#toggle">
   <span class="fu-reply-face">
     <% if masked %>

@@ -6,6 +6,6 @@
                   .order(created_at: :desc)
                   .limit(3)
 %>
-<%= turbo_stream.replace dom_id(@post, :thread) do %>
-  <%= render "posts/inline_thread", post: @post, comments: comments, new_comment: @comment %>
+<%= turbo_stream.replace thread_frame_id(@post) do %>
+  <%= render "posts/inline_thread", frame_id: thread_frame_id(@post), post: @post, comments: comments, new_comment: @comment %>
 <% end %>

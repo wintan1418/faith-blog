@@ -60,7 +60,7 @@
         <% edit_plain = comment.content.to_plain_text %>
         <%= form_with model: [ post, comment ], method: :patch, local: true,
                       class: "fc-inline-comment-editform hidden",
-                      data: { comment_edit_target: "form", turbo_frame: dom_id(post, :thread) } do |f| %>
+                      data: { comment_edit_target: "form", turbo_frame: (local_assigns[:frame_id] || dom_id(post, :thread)) } do |f| %>
           <%= f.text_area :content,
               value: edit_plain,
               class: "fc-inline-reply-input",
@@ -108,7 +108,7 @@
                     method: :delete,
                     form_class: "fc-inline-comment-overflow-form",
                     class: "fc-inline-comment-overflow-item fc-inline-comment-overflow-danger",
-                    data: { turbo_confirm: "Delete this reply?", turbo_frame: dom_id(post, :thread) } do %>
+                    data: { turbo_confirm: "Delete this reply?", turbo_frame: (local_assigns[:frame_id] || dom_id(post, :thread)) } do %>
                   <%= render_icon("trash", classes: "h-3.5 w-3.5") %>
                   Delete
                 <% end %>
@@ -123,7 +123,7 @@
           <%= form_with url: reply_post_comment_path(post, comment),
               scope: :comment,
               class: "fc-inline-reply is-nested",
-              data: brotherly_comment_data.merge(turbo_frame: dom_id(post, :thread)) do |f| %>
+              data: brotherly_comment_data.merge(turbo_frame: (local_assigns[:frame_id] || dom_id(post, :thread))) do |f| %>
             <% if current_user.profile&.avatar&.attached? %>
               <%= image_tag avatar_src(current_user.profile), class: "fc-avatar object-cover", loading: "lazy", decoding: "async" %>
             <% else %>
@@ -186,7 +186,7 @@
     <% if replies.any? %>
       <ul class="fc-inline-comment-replies convo-rail convo-rail--inline">
         <% replies.each_with_index do |reply, index| %>
-          <%= render "posts/inline_comment", comment: reply, post: post, rail_hidden: index >= shown %>
+          <%= render "posts/inline_comment", comment: reply, post: post, rail_hidden: index >= shown, frame_id: local_assigns[:frame_id] %>
         <% end %>
         <% if beyond > 0 %>
           <li class="fc-inline-comment-more<%= ' hidden' if replies.size > shown %>"<%= ' data-cm-thread-target="older"'.html_safe if replies.size > shown %>>
