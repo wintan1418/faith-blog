@@ -1,0 +1,29 @@
+<%# "Add your city" (FeedController#load_city_prompt, MyCitiesController).
+    Locals: profile, state (:asking, :saved, :later), error. %>
+<% state = local_assigns.fetch(:state, :asking) %>
+<section id="city-prompt" class="pc-ask cyp" aria-label="Your city" data-testid="city-prompt">
+  <% case state %>
+  <% when :saved %>
+    <p class="pc-ask-done">
+      <span class="pc-ask-flag" aria-hidden="true"><%= CountryNames.flag(profile.country_code) %></span>
+      <span>Thanks. Your card now shows <%= profile.city.name %>, <%= profile.country_name %>, and people can see what time it is for you.
+        <%= link_to "Who sees it", edit_settings_profile_path(anchor: "ba-visibility") %></span>
+    </p>
+  <% when :later %>
+    <p class="pc-ask-done is-quiet">
+      <span>We'll ask again in 30 days.</span>
+      <%= button_to "Undo", undo_later_my_city_path, method: :delete, class: "pc-ask-undo", form: { data: { turbo_stream: true } } %>
+    </p>
+  <% else %>
+    <p class="pc-ask-q"><span class="cyp-ico" aria-hidden="true"><%= render_icon("mappin", classes: "h-5 w-5") %></span><span>Add your city</span></p>
+    <p class="pc-ask-note">So people know what time it is for you before they message, and your card shows where you're based. You choose who sees it in Settings.</p>
+    <%= form_with url: my_city_path, method: :patch, class: "cyp-form", data: { turbo_stream: true } do %>
+      <%= render "around/city_picker", profile: profile, field_id: "city_prompt_input", label: "Your city" %>
+      <% if local_assigns[:error] %><p class="cyp-error" role="alert"><%= error %></p><% end %>
+      <div class="pc-ask-acts">
+        <button type="submit" class="fc-btn fc-btn-primary">Save</button>
+        <button type="submit" class="fc-btn pc-ask-later" formaction="<%= later_my_city_path %>" formnovalidate>Not now</button>
+      </div>
+    <% end %>
+  <% end %>
+</section>

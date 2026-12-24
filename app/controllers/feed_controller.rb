@@ -29,6 +29,7 @@ class FeedController < ApplicationController
     unless next_page? || @category || @flair
       load_while_away
       load_country_prompt
+      load_city_prompt
       load_suggestions
       load_around_card
       load_invite_card
@@ -561,6 +562,13 @@ class FeedController < ApplicationController
   rescue StandardError => e
     Rails.logger.warn("[country prompt] #{e.class}: #{e.message}")
     @country_guess = nil
+  end
+
+  # "Add your city": one ask at a time, so not beside the country card or in
+  # a new member's first-day path.
+  def load_city_prompt
+    profile = current_user.profile
+    @city_prompt = profile if profile && @country_guess.nil? && @first_day.nil? && profile.ask_city?
   end
 
   # "While you were away": once, on the first feed after a day or more away,
