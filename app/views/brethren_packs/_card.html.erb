@@ -1,0 +1,7 @@
+<%# A pack in a list (People, /packs). Locals: pack. %>
+<% preview = pack.people_for(current_user).first(5) %>
+<%= link_to pack_path(pack), class: "bpk-card" do %>
+  <span class="bpk-card-title"><%= pack.title %></span>
+  <span class="bpk-card-by">A pack by <%= pack.user.display_name %> · <%= pluralize(pack.members_count, "person", plural: "people") %></span>
+  <%= render "brethren_packs/faces", people: preview if preview.any? %>
+<% end %>

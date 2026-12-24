@@ -1,0 +1,42 @@
+<% content_for(:title) { "Brethren Packs - Brethreign" } %>
+
+<div class="mystic-shell py-8">
+  <div class="mystic-container max-w-3xl">
+    <%= link_to "← People", people_path, class: "bpk-back" %>
+    <h1 class="bpk-title">Brethren Packs</h1>
+    <p class="bpk-lead">Lists of people members put together, like "Founders in the US" or "Designers in Lagos". Open one and follow everyone in it with one tap.</p>
+
+    <%= link_to new_pack_path, class: "bpk-make", data: { guest_gate_allow: true } do %>
+      <span aria-hidden="true">+</span> Make a pack
+    <% end %>
+
+    <% if @mine.present? %>
+      <h2 class="bpk-section">Your packs</h2>
+      <div class="bpk-grid">
+        <% @mine.each do |pack| %>
+          <%= render "brethren_packs/card", pack: pack %>
+        <% end %>
+      </div>
+    <% end %>
+
+    <% if @in.present? %>
+      <h2 class="bpk-section">Packs you're in</h2>
+      <div class="bpk-grid">
+        <% @in.each do |pack| %>
+          <%= render "brethren_packs/card", pack: pack %>
+        <% end %>
+      </div>
+    <% end %>
+
+    <h2 class="bpk-section">Featured packs</h2>
+    <% if @featured.any? %>
+      <div class="bpk-grid">
+        <% @featured.each do |pack| %>
+          <%= render "brethren_packs/card", pack: pack %>
+        <% end %>
+      </div>
+    <% else %>
+      <p class="bpk-empty">No featured packs yet. Make the first one and share it.</p>
+    <% end %>
+  </div>
+</div>

@@ -1,0 +1,392 @@
+/* ── Brethren Packs ──────────────────────────────────────────────────
+   Lists of people to share and follow in one tap (BrethrenPack): the strip
+   on People, /packs, a pack's page and its edit page. Colours come from the
+   --fc tokens, so light and dark both follow. */
+
+.bpk-back {
+  display: inline-block;
+  margin-bottom: 14px;
+  color: var(--fc-muted);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.bpk-back:hover { color: var(--fc-ink); }
+
+.bpk-title {
+  margin: 0 0 8px;
+  color: var(--fc-ink);
+  font-size: clamp(1.8rem, 5vw, 2.4rem);
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.bpk-lead {
+  max-width: 40rem;
+  margin: 0 0 18px;
+  color: var(--fc-muted);
+  line-height: 1.5;
+}
+
+.bpk-section {
+  margin: 26px 0 12px;
+  color: var(--fc-ink);
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+
+.bpk-panel .bpk-section:first-child { margin-top: 0; }
+
+.bpk-panel {
+  margin-bottom: 18px;
+  padding: 18px;
+  border: 1px solid var(--fc-line);
+  border-radius: 18px;
+  background: var(--fc-card);
+}
+
+.bpk-hint,
+.bpk-empty {
+  margin: 0 0 12px;
+  color: var(--fc-muted);
+  font-size: 0.9rem;
+}
+
+.bpk-empty a { color: var(--fc-accent); font-weight: 700; }
+
+/* "+ Make a pack" */
+html body .bpk-make {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px dashed var(--fc-accent);
+  border-radius: 999px;
+  color: var(--fc-accent);
+  font-weight: 800;
+  text-decoration: none;
+}
+
+html body .bpk-make:hover { background: var(--fc-accent-soft); }
+
+/* ── Overlapping faces ─────────────────────────────────────────────── */
+
+.bpk-faces {
+  display: flex;
+  padding-left: 8px;
+}
+
+.bpk-face {
+  display: grid;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  margin-left: -8px;
+  place-items: center;
+  overflow: hidden;
+  border: 2px solid var(--fc-card);
+  border-radius: 50%;
+  background: var(--fc-avatar-bg, var(--fc-accent-soft));
+  color: var(--fc-avatar-fg, var(--fc-ink));
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.bpk-face img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ── Pack cards (People strip, /packs) ─────────────────────────────── */
+
+.bpk-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+html body .bpk-card {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  padding: 16px;
+  border: 1px solid var(--fc-line);
+  border-radius: 18px;
+  background: var(--fc-card);
+  color: var(--fc-ink);
+  text-decoration: none;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+html body .bpk-card:hover {
+  border-color: var(--fc-accent);
+  transform: translateY(-2px);
+}
+
+.bpk-card-title {
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.bpk-card-by {
+  color: var(--fc-muted);
+  font-size: 0.82rem;
+}
+
+.bpk-card .bpk-faces { margin-top: 6px; }
+
+/* The strip on People: one swipeable row on phones. */
+.bpk-strip {
+  margin: 0 0 22px;
+}
+
+.bpk-strip-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.bpk-strip-title {
+  margin: 0;
+  color: var(--fc-ink);
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+
+.bpk-strip-copy {
+  margin: 2px 0 0;
+  color: var(--fc-muted);
+  font-size: 0.88rem;
+}
+
+.bpk-strip-all {
+  flex: none;
+  color: var(--fc-accent);
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.bpk-strip-rail {
+  display: grid;
+  grid-auto-columns: minmax(230px, 1fr);
+  grid-auto-flow: column;
+  gap: 12px;
+  margin-bottom: 12px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.bpk-strip-rail::-webkit-scrollbar { display: none; }
+
+.bpk-strip-rail > * { scroll-snap-align: start; }
+
+/* ── A pack's page ─────────────────────────────────────────────────── */
+
+.bpk-hero {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 18px;
+  padding: 22px;
+  border: 1px solid color-mix(in srgb, var(--fc-accent) 30%, var(--fc-line));
+  border-radius: 22px;
+  background:
+    radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--fc-accent) 22%, transparent), transparent 60%),
+    var(--fc-card);
+}
+
+.bpk-kicker {
+  margin: 0;
+  color: var(--fc-accent);
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.bpk-hero-title {
+  margin: 0;
+  color: var(--fc-ink);
+  font-size: clamp(1.6rem, 5vw, 2.2rem);
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.bpk-hero-by {
+  margin: 0;
+  color: var(--fc-muted);
+  font-size: 0.9rem;
+}
+
+.bpk-hero-by a {
+  color: var(--fc-ink);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.bpk-hero-copy {
+  margin: 4px 0 0;
+  color: var(--fc-ink);
+  line-height: 1.5;
+}
+
+.bpk-hero .bpk-faces { margin: 6px 0 4px; }
+
+.bpk-hero .bpk-face {
+  width: 42px;
+  height: 42px;
+}
+
+.bpk-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.bpk-inline-form { display: inline-flex; }
+
+.bpk-share .fc-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.bpk-done {
+  color: var(--fc-accent);
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+
+/* People in a pack */
+.bpk-people {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bpk-person {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--fc-line);
+  border-radius: 16px;
+  background: var(--fc-card);
+}
+
+.bpk-people--compact .bpk-person {
+  padding: 8px 0;
+  border: 0;
+  border-bottom: 1px solid var(--fc-line);
+  border-radius: 0;
+  background: none;
+}
+
+.bpk-people--compact .bpk-person:last-child { border-bottom: 0; }
+
+.bpk-person-who {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 12px;
+  color: var(--fc-ink);
+  text-decoration: none;
+}
+
+.bpk-person-avatar {
+  display: grid;
+  flex: none;
+  width: 46px;
+  height: 46px;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--fc-avatar-bg, var(--fc-accent-soft));
+  color: var(--fc-avatar-fg, var(--fc-ink));
+  font-weight: 800;
+}
+
+.bpk-person-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.bpk-person-text {
+  display: grid;
+  min-width: 0;
+}
+
+.bpk-person-name {
+  overflow: hidden;
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bpk-person-line {
+  overflow: hidden;
+  color: var(--fc-muted);
+  font-size: 0.85rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bpk-person-action { flex: none; }
+
+/* ── Make / edit ───────────────────────────────────────────────────── */
+
+.bpk-form {
+  display: grid;
+  gap: 14px;
+}
+
+.bpk-errors {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: color-mix(in srgb, #dc2626 12%, transparent);
+  color: var(--fc-ink);
+  font-size: 0.9rem;
+}
+
+.bpk-errors p { margin: 0; }
+
+.bpk-form-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.bpk-search {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.bpk-search .input { flex: 1; min-width: 0; }
+
+html body .bpk-delete {
+  margin-top: 8px;
+  padding: 8px 0;
+  border: 0;
+  background: none;
+  color: #dc2626;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html body .bpk-card { transition: none; }
+  html body .bpk-card:hover { transform: none; }
+}

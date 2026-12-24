@@ -1,0 +1,53 @@
+<% content_for(:title) { "Edit #{@pack.title} - Brethreign" } %>
+
+<div class="mystic-shell py-8">
+  <div class="mystic-container max-w-2xl">
+    <%= link_to "← Back to the pack", pack_path(@pack), class: "bpk-back" %>
+    <h1 class="bpk-title">Edit pack</h1>
+
+    <div class="bpk-panel">
+      <%= render "brethren_packs/form", pack: @pack %>
+    </div>
+
+    <section class="bpk-panel" aria-labelledby="bpk-add-title">
+      <h2 id="bpk-add-title" class="bpk-section">Add people</h2>
+      <p class="bpk-hint">Only members with a public profile can be added. A pack holds up to <%= BrethrenPack::MAX_MEMBERS %> people.</p>
+      <%= form_with url: edit_pack_path(@pack), method: :get, class: "bpk-search" do %>
+        <input type="search" name="q" value="<%= @query %>" class="input" placeholder="Search by name or username" aria-label="Search people to add">
+        <button type="submit" class="fc-btn">Search</button>
+      <% end %>
+      <p class="bpk-hint"><%= @query.present? ? "Results for \"#{@query}\"" : "People you follow" %></p>
+      <% if @to_add.any? %>
+        <ul class="bpk-people bpk-people--compact">
+          <% @to_add.each do |person| %>
+            <%= render "brethren_packs/person_line", person: person do %>
+              <%= button_to "Add", add_member_pack_path(@pack, user_id: person.id, q: @query.presence),
+                            class: "fc-btn fc-btn-primary", form_class: "bpk-inline-form", disabled: @pack.full? %>
+            <% end %>
+          <% end %>
+        </ul>
+      <% else %>
+        <p class="bpk-empty"><%= @query.present? ? "No one found to add." : "Follow a few people, or search above." %></p>
+      <% end %>
+    </section>
+
+    <section class="bpk-panel" aria-labelledby="bpk-in-title">
+      <h2 id="bpk-in-title" class="bpk-section">In this pack</h2>
+      <% if @in_pack.any? %>
+        <ul class="bpk-people bpk-people--compact">
+          <% @in_pack.each do |person| %>
+            <%= render "brethren_packs/person_line", person: person do %>
+              <%= button_to "Remove", remove_member_pack_path(@pack, user_id: person.id), method: :delete,
+                            class: "fc-btn", form_class: "bpk-inline-form" %>
+            <% end %>
+          <% end %>
+        </ul>
+      <% else %>
+        <p class="bpk-empty">No one yet. Add people above.</p>
+      <% end %>
+    </section>
+
+    <%= button_to "Delete this pack", pack_path(@pack), method: :delete, class: "bpk-delete",
+                  form: { data: { turbo_confirm: "Delete this pack? People in it stay as they are." } } %>
+  </div>
+</div>

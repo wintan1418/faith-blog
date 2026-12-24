@@ -141,6 +141,8 @@ class User < ApplicationRecord
   has_many :room_champions, dependent: :delete_all
   has_many :room_ideas, dependent: :destroy
   has_many :room_idea_votes, dependent: :destroy
+  has_many :brethren_packs, dependent: :destroy
+  has_many :brethren_pack_memberships, class_name: "BrethrenPackMember", dependent: :delete_all
   has_many :rooms, through: :room_memberships
 
   # Brethren Card & Connection Requests

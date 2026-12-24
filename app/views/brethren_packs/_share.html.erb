@@ -1,0 +1,23 @@
+<%# Share a pack's link: the same share menu as a breath (share_controller.js).
+    A signed-in member's link carries ?ref= so a friend who joins from it is
+    counted as their invite. Locals: pack. %>
+<% ref = current_user&.username if user_signed_in? && current_user.can_invite_by_link? %>
+<div class="fc-share bpk-share" data-controller="share"
+     data-share-url-value="<%= pack_url(pack, ref: ref.presence) %>"
+     data-share-title-value="<%= pack.title %> · a Brethren Pack"
+     data-share-author-value="<%= pack.user.username %>"
+     data-share-snippet-value="<%= pack.description %>"
+     data-share-image-value="">
+  <button type="button" class="fc-btn" data-action="click->share#toggle" aria-haspopup="menu">
+    <%= render_icon("send", classes: "h-4 w-4") %>
+    <span>Share</span>
+  </button>
+  <div data-share-target="menu" class="fc-share-menu hidden" role="menu">
+    <button type="button" data-action="click->share#nativeShare" role="menuitem" class="hidden" data-share-target="nativeItem">Share to WhatsApp, X, more…</button>
+    <button type="button" data-action="click->share#copyLink" role="menuitem">Copy link</button>
+    <button type="button" data-action="click->share#whatsapp" role="menuitem" data-share-target="webItem">Send to WhatsApp</button>
+    <button type="button" data-action="click->share#twitter" role="menuitem" data-share-target="webItem">Share on X</button>
+    <button type="button" data-action="click->share#email" role="menuitem" data-share-target="webItem">Email</button>
+  </div>
+  <div data-share-target="toast" class="fc-share-toast hidden"></div>
+</div>
