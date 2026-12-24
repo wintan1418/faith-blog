@@ -230,6 +230,13 @@ class Profile < ApplicationRecord
     country_code.blank? && (country_prompt_hidden_until.nil? || country_prompt_hidden_until <= now)
   end
 
+  # The feed card "Add your city": members 18 and over with no city, unless
+  # they said "Not now" lately. A city gives their local time and the place on
+  # their Brethren Card.
+  def ask_city?(now = Time.current)
+    city_id.nil? && !minor? && (city_prompt_hidden_until.nil? || city_prompt_hidden_until <= now)
+  end
+
   # The city and the location text stay in step: picking a city writes
   # "Akure, Ondo, Nigeria"; typing a location looks for the city it names.
   def sync_city_and_location

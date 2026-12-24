@@ -466,6 +466,10 @@ Rails.application.routes.draw do
   patch "me/country", to: "my_countries#update", as: :my_country
   post "me/country/later", to: "my_countries#later", as: :later_my_country
   delete "me/country/later", to: "my_countries#undo_later", as: :undo_later_my_country
+  patch "me/city", to: "my_cities#update", as: :my_city
+  # Not now is a second button in the city form, so it can arrive as PATCH.
+  match "me/city/later", to: "my_cities#later", as: :later_my_city, via: %i[post patch]
+  delete "me/city/later", to: "my_cities#undo_later", as: :undo_later_my_city
 
   get "around", to: "around#show", as: :around
   patch "around", to: "around#update"

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_24_210000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_24_223000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -1623,6 +1623,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_210000) do
     t.datetime "country_prompt_hidden_until"
     t.string "signin_country", limit: 2
     t.string "avatar_shape"
+    t.datetime "city_prompt_hidden_until"
     t.index ["assembly_key"], name: "index_profiles_on_assembly_key"
     t.index ["birth_month", "birth_day"], name: "index_profiles_on_birth_month_and_birth_day"
     t.index ["city_id"], name: "index_profiles_on_city_id"

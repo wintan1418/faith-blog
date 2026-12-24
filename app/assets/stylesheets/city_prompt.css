@@ -1,0 +1,41 @@
+/* The feed card "Add your city" (feed/_city_prompt). It shares the country
+   card's look (.pc-ask, people_country.css); these are its own parts. */
+
+.cyp-ico {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--fc-accent) 14%, transparent);
+  color: var(--fc-accent);
+}
+
+.cyp-form {
+  display: grid;
+  gap: 10px;
+}
+
+/* The picker's own label repeats the card title, so it is for screen readers only. */
+.cyp-form .cp > .ba-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+html body .cyp-error {
+  margin: 0;
+  color: var(--eg-rose, var(--fc-danger));
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+/* "Thanks. Your card now shows…": the flag beside the words, not above them. */
+html body .cyp .pc-ask-done {
+  flex-wrap: nowrap;
+  align-items: flex-start;
+}
