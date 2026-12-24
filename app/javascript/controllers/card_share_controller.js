@@ -16,6 +16,20 @@ export default class extends Controller {
     this.copy(event)
   }
 
+  // "Save contact". A browser downloads the .vcf from the link. The apps
+  // can't open a download from the web view, so the phone takes the file:
+  // straight into Contacts on builds with saveContact, the share sheet
+  // ("Contacts", "Save to Files", any app) on builds with shareFile.
+  saveContact(event) {
+    const native = window.BrethreignNative
+    const url = event.currentTarget.href
+    const name = new URL(url).pathname.split("/").pop()
+    try {
+      if (typeof native?.saveContact === "function") { event.preventDefault(); return native.saveContact(url) }
+      if (typeof native?.shareFile === "function") { event.preventDefault(); return native.shareFile(url, name, "text/x-vcard", "") }
+    } catch (_) { /* the link still downloads it */ }
+  }
+
   async copy(event) {
     event?.preventDefault()
     try {

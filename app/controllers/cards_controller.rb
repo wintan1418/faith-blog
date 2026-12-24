@@ -14,13 +14,14 @@ class CardsController < ApplicationController
   before_action :set_member
 
   def show
-    @owner = user_signed_in? && current_user == @member
+    @owner = viewer.present? && viewer == @member
     raise ActiveRecord::RecordNotFound unless visible?
 
     @card_url = card_url(@member.username)
-    @contact = @member.brethren_card&.visible_contact_for(user_signed_in? ? current_user : nil) || {}
+    @contact = @member.brethren_card&.visible_contact_for(viewer) || {}
     respond_to do |format|
       format.html do
+        @vcf_url = vcf_url_for_app
         @qr_svg = qr_svg(card_url(@member.username, src: "qr"))
         @stats = CardStats.totals(@member) if @owner
         count(:view)
@@ -67,16 +68,40 @@ class CardsController < ApplicationController
   # Private profiles: only the member, their connections and moderators.
   def visible?
     return true if @member.profile&.public_profile? != false || @owner
-    return false unless user_signed_in?
+    return false unless viewer
 
-    current_user.admin_or_moderator? || current_user.connection_with(@member)&.accepted?
+    viewer.admin_or_moderator? || viewer.connection_with(@member)&.accepted?
+  end
+
+  # Who is looking: the signed-in member, or, for "Save contact" in the
+  # apps, the member a short-lived key names. The apps fetch the vCard
+  # outside the web view, without the session cookie, so the key carries
+  # who asked and they get the same details they see on the page.
+  def viewer
+    return @viewer if defined?(@viewer)
+
+    @viewer = if user_signed_in?
+      current_user
+    elsif request.format.vcf? && params[:k].present?
+      id = Rails.application.message_verifier(:card_vcf).verified(params[:k].to_s, purpose: "card-#{@member.id}")
+      User.active.find_by(id: id) if id
+    end
+  end
+
+  # The apps' "Save contact" link. In a browser the plain link downloads the
+  # file; the apps hand it to the phone (BrethreignNative), keyed to this viewer.
+  def vcf_url_for_app
+    return card_url(@member.username, format: :vcf) unless hotwire_native_app? && user_signed_in?
+
+    key = Rails.application.message_verifier(:card_vcf).generate(current_user.id, purpose: "card-#{@member.id}", expires_in: 15.minutes)
+    card_url(@member.username, format: :vcf, k: key)
   end
 
   def count(kind)
     return if @owner || impression_bot?
 
-    CardStats.record!(owner: @member, kind: kind, viewer: (current_user if user_signed_in?),
-                      guest_key: (impression_viewer_key unless user_signed_in?))
+    CardStats.record!(owner: @member, kind: kind, viewer: viewer,
+                      guest_key: (impression_viewer_key unless viewer))
   end
 
   def qr_svg(url)

@@ -390,25 +390,198 @@ html body .bc-badge .bc-head { font-size: 4.6cqw; margin-top: 2.4cqw; }
 html body .bc-badge .bc-back-title { font-size: 8cqw; }
 html body .bc-badge .bc-back-line { font-size: 4.4cqw; }
 
-/* ── 3. Wallet pass ────────────────────────────────────────────────────── */
-.bc-pass { aspect-ratio: 0.6; border-radius: 5% / 3.6%; background: var(--c3); color: var(--l); }
-.bc-pass-hd { display: flex; justify-content: space-between; align-items: center; gap: 3cqw; padding: 5.5cqw 6cqw 4cqw; font-weight: 800; font-size: 5cqw; }
-.bc-pass-brand { display: flex; align-items: center; gap: 1.6cqw; }
-.bc-pass-open { display: grid; text-align: right; font-size: 4.4cqw; }
-.bc-pass-open small, .bc-label { display: block; font-size: 3.2cqw; font-weight: 700; color: var(--lbl); }
-.bc-pass-strip { position: relative; height: 30%; overflow: hidden; isolation: isolate; }
-.bc-pass-f { padding: 4.5cqw 6cqw 0; }
-html body .bc-pass .bc-name { font-size: 9cqw; line-height: 1.05; color: var(--l) !important; }
-.bc-pass-row { display: grid; grid-template-columns: 1fr 1fr; gap: 4cqw; padding: 3.5cqw 6cqw 0; font-size: 4.2cqw; font-weight: 700; }
+/* ── 3. Wallet pass ──────────────────────────────────────────────────────
+   Laid out like a phone wallet pass: a header row (brand, one status
+   field), a strip with the primary field (the name) on its light end,
+   secondary and auxiliary field rows, then the barcode on white. */
+.bc-pass {
+  aspect-ratio: 0.66;
+  display: flex;
+  flex-direction: column;
+  border-radius: 5% / 3.2%;
+  background: var(--c3);
+  color: var(--l);
+}
+
+.bc-pass-hd {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 3cqw;
+  padding: 5cqw 6cqw 4cqw;
+}
+
+.bc-pass-brand {
+  display: flex;
+  align-items: center;
+  gap: 1.8cqw;
+  font-size: 4.6cqw;
+  font-weight: 800;
+}
+
+.bc-pass-brand .bc-mark { font-size: 6cqw; }
+
+.bc-pass-open {
+  display: grid;
+  gap: 0.4cqw;
+  text-align: right;
+  font-size: 4.2cqw;
+  font-weight: 800;
+}
+
+.bc-pass-open small,
+.bc-label {
+  display: block;
+  font-size: 2.9cqw;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--lbl);
+}
+
+.bc-pass-strip {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 3cqw;
+  min-height: 36cqw;
+  padding: 5cqw 6cqw;
+}
+
+.bc-pass-f { max-width: 62%; min-width: 0; }
+
+.bc-pass-lbl {
+  display: block;
+  font-size: 2.9cqw;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--km);
+}
+
+html body .bc-pass .bc-name {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  margin-top: 1cqw;
+  font-size: 8.4cqw;
+  line-height: 1.04;
+  color: var(--k) !important;
+  overflow-wrap: anywhere;
+}
+
+.bc-pass-strip .bc-ava {
+  width: 20cqw;
+  height: 20cqw;
+  font-size: 9cqw;
+  background: var(--c0);
+  color: var(--c3);
+  box-shadow: 0 0 0 1cqw color-mix(in srgb, var(--c0) 35%, transparent);
+}
+
+.bc-pass-fields {
+  display: grid;
+  gap: 4cqw;
+  padding: 5cqw 6cqw 0;
+}
+
+.bc-pass-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4cqw;
+  font-size: 4.2cqw;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
 .bc-pass-row > div { min-width: 0; overflow-wrap: anywhere; }
-.bc-pass-code { position: absolute; left: 50%; bottom: 5cqw; translate: -50% 0; width: 30cqw; text-align: center; }
-.bc-pass-code .bc-qr { border-radius: 2.4cqw; padding: 2cqw; }
-.bc-pass-code > span { display: block; margin-top: 1cqw; font-size: 2.9cqw; font-weight: 700; color: var(--l); overflow-wrap: anywhere; }
-.bc-pass.bc-face--back { background: var(--fc-surface); color: var(--fc-ink); box-shadow: 0 30px 60px -28px rgba(0, 0, 0, 0.6), inset 0 0 0 1px var(--fc-line); }
-.bc-pass-list { position: absolute; inset: 0; margin: 0; padding: 6cqw; display: grid; align-content: start; gap: 3.6cqw; font-size: 4cqw; }
-.bc-pass-list div { padding-bottom: 3cqw; border-bottom: 1px solid var(--fc-line); }
-.bc-pass-list dt { font-size: 3.3cqw; font-weight: 700; color: var(--fc-muted); }
-.bc-pass-list dd { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
+.bc-pass-row .bc-label { margin-bottom: 0.8cqw; }
+.bc-pass-row--aux { font-size: 3.7cqw; color: var(--lm); }
+
+.bc-pass-code {
+  display: grid;
+  justify-items: center;
+  gap: 1.6cqw;
+  margin: auto 6cqw 6cqw;
+  padding: 3.4cqw 3.4cqw 2.6cqw;
+  border-radius: 3.4cqw;
+  background: #fff;
+}
+
+.bc-pass-code .bc-qr { width: 30cqw; padding: 0; border-radius: 0; }
+
+.bc-pass-code > span {
+  font-size: 3cqw;
+  font-weight: 700;
+  color: #0b1110;
+  overflow-wrap: anywhere;
+}
+
+/* The back: the same header, then the pass details as a list. */
+.bc-pass.bc-face--back {
+  background: var(--fc-surface);
+  color: var(--fc-ink);
+  box-shadow: 0 30px 60px -28px rgba(0, 0, 0, 0.6), inset 0 0 0 1px var(--fc-line);
+}
+
+.bc-pass-hd--back { border-bottom: 1px solid var(--fc-line); }
+.bc-pass-hd--back .bc-pass-brand { color: var(--fc-ink); }
+
+.bc-pass-handle {
+  font-size: 3.6cqw;
+  font-weight: 700;
+  color: var(--fc-muted);
+}
+
+.bc-pass-list {
+  flex: 1;
+  margin: 0;
+  padding: 2cqw 6cqw;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  font-size: 3.9cqw;
+}
+
+.bc-pass-list div {
+  padding: 2.6cqw 0;
+  border-bottom: 1px solid var(--fc-line);
+}
+
+.bc-pass-list div:last-child { border-bottom: 0; }
+
+.bc-pass-list dt {
+  font-size: 2.9cqw;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--fc-muted);
+}
+
+.bc-pass-list dd {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  margin: 0.8cqw 0 0;
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.bc-pass-foot {
+  margin: 0;
+  padding: 4cqw 6cqw 5cqw;
+  border-top: 1px solid var(--fc-line);
+  font-size: 3.4cqw;
+  font-weight: 700;
+  color: var(--fc-muted);
+  text-align: center;
+}
 
 /* ── 4. The cover (editorial) ──────────────────────────────────────────── */
 .bc-cover { aspect-ratio: 0.8; border-radius: 4% / 3.2%; }
@@ -583,8 +756,6 @@ html body .bc-editor .bc-editor-label { margin: 0.3rem 0 0; display: flex; justi
   .bc-film .bc-top { font-size: 3.6cqw; }
 
   .bc-badge { aspect-ratio: 0.74; }
-  .bc-pass { aspect-ratio: 0.7; }
-  .bc-pass-strip { height: 22%; }
   .bc-cover { aspect-ratio: 0.84; }
 }
 
