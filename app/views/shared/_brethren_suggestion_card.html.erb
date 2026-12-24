@@ -6,9 +6,9 @@
                 form: { class: "bys-dismiss-form" }, aria: { label: "Not interested in #{person.display_name}" } do %><%= render_icon("x", classes: "h-4 w-4") %><% end %>
   <%= link_to user_path(person.username), class: "bys-who" do %>
     <% if person.profile&.avatar&.attached? %>
-      <%= image_tag avatar_src(person.profile, 160), class: "bys-avatar #{open_to_ring_class(person)}", alt: "" %>
+      <%= image_tag avatar_src(person.profile, 160), class: "bys-avatar #{open_to_ring_class(person)} #{avatar_shape_class(person)}", alt: "" %>
     <% else %>
-      <span class="bys-avatar bys-avatar--initial <%= open_to_ring_class(person) %>" style="<%= avatar_tint_style(person.username) %>"><%= person.username.first.upcase %></span>
+      <span class="bys-avatar bys-avatar--initial <%= open_to_ring_class(person) %> <%= avatar_shape_class(person) %>" style="<%= avatar_tint_style(person.username) %>"><%= person.username.first.upcase %></span>
     <% end %>
     <%= open_to_badge(person, extra_class: "ot-badge--card") %>
     <span class="bys-name"><%= person.display_name %></span>

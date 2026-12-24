@@ -2,7 +2,7 @@
 <% size = local_assigns.fetch(:size, "h-10 w-10") %>
 <% online = local_assigns.fetch(:online, false) %>
 
-<span class="msg-avatar<%= ' is-online' if online %>">
+<span class="msg-avatar<%= ' is-online' if online %> <%= avatar_shape_class(user) %>">
   <% if user.profile&.avatar&.attached? %>
     <%= image_tag avatar_src(user.profile), class: "#{size} rounded-full object-cover", alt: "", loading: "lazy", decoding: "async" %>
   <% else %>

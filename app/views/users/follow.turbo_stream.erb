@@ -1,4 +1,4 @@
 <%# Every copy of this person's Follow button on the page (profile bar and hero, lists). %>
 <%= turbo_stream.replace_all "[data-follow-actions='#{@user.id}']",
                              partial: "users/follow_actions",
-                             locals: { user: @user } %>
+                             locals: { user: @user, morph: true } %>

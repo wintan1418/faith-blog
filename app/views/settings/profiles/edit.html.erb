@@ -32,9 +32,9 @@
             <label class="label">Profile Photo</label>
             <div class="flex flex-wrap items-center gap-4">
               <% if @profile.avatar.attached? %>
-                <%= image_tag avatar_src(@profile, 200), class: "mystic-avatar h-20 w-20 object-cover" %>
+                <%= image_tag avatar_src(@profile, 200), class: "mystic-avatar avs-current h-20 w-20 object-cover" %>
               <% else %>
-                <span class="mystic-avatar mystic-avatar-fallback grid h-20 w-20 place-items-center text-2xl font-bold">
+                <span class="mystic-avatar mystic-avatar-fallback avs-current grid h-20 w-20 place-items-center text-2xl font-bold">
                   <%= current_user.username.first.upcase %>
                 </span>
               <% end %>
@@ -43,6 +43,26 @@
                 <p class="mt-1 text-xs text-faith-muted">JPG or PNG up to 5MB.</p>
               </div>
             </div>
+
+            <%# The frame for the photo, shown everywhere the member's face appears. %>
+            <fieldset class="avs-picker">
+              <legend class="avs-legend">Photo frame</legend>
+              <div class="avs-options">
+                <% Profile::AVATAR_SHAPES.each do |key, name| %>
+                  <label class="avs-option">
+                    <%= f.radio_button :avatar_shape, key, checked: @profile.avatar_shape_key == key %>
+                    <span class="avs-face <%= "ava-shape ava-shape-#{key}" unless key == "circle" %>" aria-hidden="true">
+                      <% if @profile.avatar.attached? %>
+                        <%= image_tag avatar_src(@profile, 120), alt: "" %>
+                      <% else %>
+                        <%= current_user.username.first.upcase %>
+                      <% end %>
+                    </span>
+                    <span class="avs-name"><%= name %></span>
+                  </label>
+                <% end %>
+              </div>
+            </fieldset>
           </div>
 
           <div>

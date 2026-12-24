@@ -6,7 +6,7 @@
 <% headline = user.professional_headline.presence || user.profile&.industry.presence %>
 <article class="ba-person" id="<%= dom_id(user, :around) %>">
   <div class="ba-person-main">
-    <%= link_to user_path(user.username), class: "ba-ava-wrap", tabindex: -1, aria: { hidden: true } do %>
+    <%= link_to user_path(user.username), class: "ba-ava-wrap #{avatar_shape_class(user)}", tabindex: -1, aria: { hidden: true } do %>
       <% if user.profile&.avatar&.attached? %>
         <%= image_tag avatar_src(user.profile, 120), class: "ba-ava", alt: "", loading: "lazy" %>
       <% else %>

@@ -26,11 +26,11 @@
       </div>
     <% else %>
       <% if post.user.profile&.avatar&.attached? %>
-        <%= link_to user_path(post.user.username), class: "post-author-avatar" do %>
+        <%= link_to user_path(post.user.username), class: "post-author-avatar #{avatar_shape_class(post.user)}" do %>
           <%= image_tag avatar_src(post.user.profile), class: "object-cover", alt: post.user.username %>
         <% end %>
       <% else %>
-        <%= link_to user_path(post.user.username), class: "post-author-avatar" do %>
+        <%= link_to user_path(post.user.username), class: "post-author-avatar #{avatar_shape_class(post.user)}" do %>
           <%= post.user.username.first.upcase %>
         <% end %>
       <% end %>

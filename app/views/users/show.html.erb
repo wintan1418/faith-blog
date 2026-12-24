@@ -10,9 +10,9 @@
   <div class="profile-minibar" data-profile-hero-target="minibar" style="<%= AccentPalette.css_vars(@user.accent_color) %>">
     <div class="profile-minibar-inner">
       <% if @user.profile&.avatar&.attached? %>
-        <%= image_tag avatar_src(@user.profile), class: "profile-minibar-avatar object-cover", alt: @user.display_name %>
+        <%= image_tag avatar_src(@user.profile), class: "profile-minibar-avatar object-cover #{avatar_shape_class(@user)}", alt: @user.display_name %>
       <% else %>
-        <span class="profile-minibar-avatar" style="<%= avatar_tint_style(@user.username) %>"><%= @user.username.first.upcase %></span>
+        <span class="profile-minibar-avatar <%= avatar_shape_class(@user) %>" style="<%= avatar_tint_style(@user.username) %>"><%= @user.username.first.upcase %></span>
       <% end %>
       <span class="profile-minibar-name"><%= @user.display_name.presence || @user.username %></span>
       <% if user_signed_in? && @user != current_user %>
@@ -29,7 +29,7 @@
           the cover, avatar ring, and badges tint to their chosen colour. %>
       <div class="profile-hero-panel" style="<%= AccentPalette.css_vars(@user.accent_color) %>">
         <div class="profile-cover" aria-hidden="true"></div>
-        <div class="profile-avatar-wrap <%= open_to_ring_class(@user) %>">
+        <div class="profile-avatar-wrap <%= open_to_ring_class(@user) %> <%= avatar_shape_class(@user) %>">
           <% if @user.profile&.avatar&.attached? %>
             <%= image_tag avatar_src(@user.profile, 400), class: "profile-avatar object-cover", alt: @user.display_name %>
           <% else %>
