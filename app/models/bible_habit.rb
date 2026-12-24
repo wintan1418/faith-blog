@@ -21,6 +21,8 @@ class BibleHabit < ApplicationRecord
   validates :time_zone, inclusion: { in: ->(_) { BibleHabit.zone_names } }
   validates :reminder_minute, numericality: { only_integer: true, in: 0...(24 * 60) }
 
+  # A new habit starts in the member's own zone (Local time), not Lagos.
+  before_validation :start_in_members_zone, on: :create
   before_save :schedule_reminder, if: -> { new_record? || will_save_change_to_reminder_minute? || will_save_change_to_time_zone? || will_save_change_to_reminder_enabled? }
 
   # What one read did, for the response: whether it was the day's first
@@ -33,6 +35,13 @@ class BibleHabit < ApplicationRecord
     habit || user.create_bible_habit!
   rescue ActiveRecord::RecordNotUnique
     user.reload.bible_habit
+  end
+
+  # Follow the member's zone when it changes (device report or Privacy settings).
+  def self.follow_zone!(user)
+    zone = user.local_zone&.tzinfo&.identifier
+    habit = user.bible_habit
+    habit.update!(time_zone: zone) if zone && habit && habit.time_zone != zone
   end
 
   def self.zone_names = @zone_names ||= TZInfo::Timezone.all_identifiers.to_set
@@ -178,6 +187,11 @@ class BibleHabit < ApplicationRecord
   end
 
   private
+
+  def start_in_members_zone
+    zone = user&.local_zone&.tzinfo&.identifier
+    self.time_zone = zone if zone && time_zone.in?([ nil, "", DEFAULT_ZONE ])
+  end
 
   def advances?(current, chapter, source)
     return source == "card" if chapter.nil?

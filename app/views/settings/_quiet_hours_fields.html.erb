@@ -1,0 +1,32 @@
+<%# Notification settings: quiet hours. Posts as quiet_hours[...] inside the notifications form. %>
+<% user = local_assigns.fetch(:user) %>
+<% hours = QuietHours::HOURS.map { |h| [ Time.utc(2000, 1, 1, h).strftime("%-l:%M %P"), h ] } %>
+<section class="qh-section mystic-panel p-4" id="quiet-hours" aria-labelledby="quiet-hours-title">
+  <label class="qh-toggle">
+    <span>
+      <span class="block font-bold text-faith-dark" id="quiet-hours-title">Hold notifications during quiet hours</span>
+      <span class="text-sm text-faith-muted">
+        Pushes and emails that arrive overnight wait, then come together as one gentle summary when your quiet hours end.
+        Messages still reach your inbox straight away; only the buzz waits.
+      </span>
+    </span>
+    <%= hidden_field_tag "quiet_hours[enabled]", "0", id: nil %>
+    <%= check_box_tag "quiet_hours[enabled]", "1", user.quiet_hours_enabled?, id: "quiet_hours_enabled",
+                      class: "h-4 w-4 rounded border-faith-green/20 text-faith-green focus:ring-faith-green" %>
+  </label>
+
+  <div class="qh-window">
+    <label class="qh-field">
+      <span>From</span>
+      <%= select_tag "quiet_hours[start]", options_for_select(hours, user.quiet_hours_start), id: "quiet_hours_start", class: "qh-select" %>
+    </label>
+    <label class="qh-field">
+      <span>To</span>
+      <%= select_tag "quiet_hours[end]", options_for_select(hours, user.quiet_hours_end), id: "quiet_hours_end", class: "qh-select" %>
+    </label>
+  </div>
+  <p class="qh-note">
+    In your time zone, <%= local_zone_label(user.quiet_zone) %>.
+    <%= link_to "Change it in Privacy settings", edit_settings_privacy_path(anchor: "local-time"), class: "qh-link" %>.
+  </p>
+</section>

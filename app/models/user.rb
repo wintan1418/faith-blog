@@ -3,6 +3,7 @@
 class User < ApplicationRecord
   include AccountSecurity
   include LocalTimekeeping
+  include QuietHours
 
   # Devise modules
   devise :database_authenticatable, :registerable,

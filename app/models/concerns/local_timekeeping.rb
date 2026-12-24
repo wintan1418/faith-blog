@@ -42,8 +42,14 @@ module LocalTimekeeping
     return false unless time_zone_auto? && LocalZone.valid?(name) && name != time_zone
 
     update_column(:time_zone, name)
-    remove_instance_variable(:@local_zone) if defined?(@local_zone)
+    time_zone_changed!
     true
+  end
+
+  # After the zone changes: forget the cached one and move the Bible reminder.
+  def time_zone_changed!
+    remove_instance_variable(:@local_zone) if defined?(@local_zone)
+    BibleHabit.follow_zone!(self)
   end
 
   # Whether this viewer may see this member's local time. `audience` is an

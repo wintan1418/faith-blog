@@ -69,8 +69,11 @@ module Settings
       changes[:local_time_visibility] = choices[:local_time_visibility] if User.local_time_visibilities.key?(choices[:local_time_visibility].to_s)
       changes[:time_zone_auto] = ActiveModel::Type::Boolean.new.cast(choices[:time_zone_auto]) != false if choices.key?(:time_zone_auto)
       changes[:time_zone] = choices[:time_zone] if changes[:time_zone_auto] == false && LocalZone.valid?(choices[:time_zone])
+      return if changes.empty?
+
       # Checked above; update_columns so unrelated account validations never block it.
-      current_user.update_columns(changes) if changes.any?
+      current_user.update_columns(changes)
+      current_user.time_zone_changed! if changes.key?(:time_zone)
     end
 
     # "Show when I'm online" lives on the user, not the profile.

@@ -59,16 +59,24 @@ class Celebration < ApplicationRecord
   validate :ends_after_start, :countries_chosen, :post_link_found, :known_time_zone
   validate { validate_image_attachment(:artwork, max_bytes: ARTWORK_MAX_BYTES) }
 
+  # The widest gap between two zones' clocks (UTC-12 to UTC+14), plus slack.
+  CLOCK_SPREAD = 27.hours
   scope :running_at, ->(time) { where("celebrations.starts_at <= ? AND celebrations.ends_at > ?", time, time) }
   scope :upcoming_first, -> { order(:starts_at) }
 
   # The live occasion this member should see now, or nil: not one they have
   # closed. One aimed at their country comes before one for everyone (so on
   # US Thanksgiving an American member sees Thanksgiving first).
+  #
+  # Whole-day occasions follow the member's own clock: Christmas Day starts at
+  # midnight where they are, not at midnight in the occasion's zone (Lagos for
+  # most presets). Without a known zone, the occasion's own zone decides.
   def self.current_for(user, country: nil, at: Time.current)
     country = country.to_s.upcase.presence
-    live.running_at(at).includes(:post, artwork_attachment: :blob).to_a
-        .select { |c| c.for_country?(country) && !user&.card_dismissed?(c.dismissal_key) }
+    zone = user&.local_zone
+    live.where("celebrations.starts_at <= ? AND celebrations.ends_at > ?", at + CLOCK_SPREAD, at - CLOCK_SPREAD)
+        .includes(:post, artwork_attachment: :blob).to_a
+        .select { |c| c.running_for?(zone, at) && c.for_country?(country) && !user&.card_dismissed?(c.dismissal_key) }
         .min_by { |c| [ c.for_countries? ? 0 : 1, c.ends_at, c.id ] }
   end
 
@@ -79,6 +87,15 @@ class Celebration < ApplicationRecord
   end
 
   def running?(at = Time.current) = starts_at.present? && ends_at.present? && starts_at <= at && ends_at > at
+
+  # Running on this member's clock: for a whole-day occasion (starting at
+  # midnight in its zone), the same wall-clock start and end read in their
+  # zone. One set for an exact moment stays at that moment for everyone.
+  def running_for?(member_zone, at = Time.current)
+    return running?(at) unless member_zone && whole_day?
+
+    on_member_clock(local_starts_at, member_zone) <= at && on_member_clock(local_ends_at, member_zone) > at
+  end
   def showing? = live? && running?
   def preset? = preset_key.present?
 
@@ -124,6 +141,12 @@ class Celebration < ApplicationRecord
   end
 
   private
+
+  def whole_day? = starts_at.present? && ends_at.present? && local_starts_at.seconds_since_midnight.zero?
+
+  def on_member_clock(local, member_zone)
+    member_zone.local(local.year, local.month, local.day, local.hour, local.min)
+  end
 
   def apply_local_times
     self.starts_at = zone.parse(attributes["starts_local"]) if attributes["starts_local"].present?
