@@ -473,6 +473,15 @@ Rails.application.routes.draw do
   get "cities", to: "cities#index", as: :cities, defaults: { format: :json }
   post "cities/nearest", to: "cities#nearest", as: :nearest_city, defaults: { format: :json }
   get "people/suggested", to: "users#suggested", as: :suggested_people
+  # Brethren Packs: lists of people to share and follow in one tap.
+  resources :packs, controller: "brethren_packs", param: :slug do
+    member do
+      post :follow_all
+      post :add_member
+      delete :remove_member
+      patch :feature
+    end
+  end
 
   # Settings
   namespace :settings do

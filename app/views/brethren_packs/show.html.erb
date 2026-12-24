@@ -1,0 +1,83 @@
+<% content_for(:title) { "#{@pack.title} - a Brethren Pack" } %>
+<% content_for(:head) do %>
+  <meta name="description" content="<%= @pack.description.presence || "A Brethren Pack by #{@pack.user.display_name}. Follow everyone in it in one tap." %>">
+<% end %>
+
+<div class="mystic-shell py-8">
+  <div class="mystic-container max-w-3xl">
+    <%= link_to "← Brethren Packs", packs_path, class: "bpk-back" %>
+
+    <section class="bpk-hero" aria-labelledby="bpk-hero-title">
+      <p class="bpk-kicker">Brethren Pack</p>
+      <h1 id="bpk-hero-title" class="bpk-hero-title"><%= @pack.title %></h1>
+      <p class="bpk-hero-by">
+        A pack by <%= link_to @pack.user.display_name, user_path(@pack.user.username) %>
+        · <%= pluralize(@people.size, "person", plural: "people") %>
+      </p>
+      <% if @pack.description.present? %>
+        <p class="bpk-hero-copy"><%= @pack.description %></p>
+      <% end %>
+      <%= render "brethren_packs/faces", people: @people if @people.any? %>
+
+      <div class="bpk-hero-actions" data-guest-gate-allow>
+        <% if !user_signed_in? %>
+          <%= link_to "Join to follow all", new_user_registration_path, class: "fc-btn fc-btn-primary bpk-follow-all" %>
+        <% elsif @to_follow.positive? %>
+          <%= button_to follow_all_pack_path(@pack), class: "fc-btn fc-btn-primary bpk-follow-all", form_class: "bpk-inline-form" do %>
+            Follow all <%= @to_follow %>
+          <% end %>
+        <% elsif @people.any? %>
+          <span class="bpk-done" role="status">✓ You follow everyone here</span>
+        <% end %>
+
+        <%= render "brethren_packs/share", pack: @pack %>
+
+        <% if @pack.owned_by?(current_user) %>
+          <%= link_to "Edit pack", edit_pack_path(@pack), class: "fc-btn" %>
+        <% end %>
+        <% if user_signed_in? && current_user.admin_or_moderator? %>
+          <%= button_to (@pack.featured? ? "Unfeature" : "Feature on People"), feature_pack_path(@pack), method: :patch,
+                        class: "fc-btn", form_class: "bpk-inline-form" %>
+        <% end %>
+      </div>
+    </section>
+
+    <% if @people.any? %>
+      <ul class="bpk-people">
+        <% @people.each do |person| %>
+          <li class="bpk-person">
+            <%= link_to user_path(person.username), class: "bpk-person-who" do %>
+              <span class="bpk-person-avatar" style="<%= avatar_tint_style(person.username) %>">
+                <% if person.profile&.avatar&.attached? %>
+                  <%= image_tag avatar_src(person.profile, 120), alt: "", loading: "lazy", decoding: "async" %>
+                <% else %>
+                  <%= person.username.first.upcase %>
+                <% end %>
+              </span>
+              <span class="bpk-person-text">
+                <span class="bpk-person-name"><%= person.display_name %></span>
+                <% line = person.profile&.headline.presence || visible_location(person.profile) %>
+                <% if line %>
+                  <span class="bpk-person-line"><%= line %></span>
+                <% end %>
+              </span>
+            <% end %>
+            <% if user_signed_in? && person != current_user %>
+              <div class="bpk-person-action">
+                <%= render "users/follow_actions", user: person %>
+              </div>
+            <% elsif user_signed_in? && person == current_user && !@pack.owned_by?(current_user) %>
+              <%= button_to "Leave this pack", remove_member_pack_path(@pack, user_id: person.id), method: :delete,
+                            class: "fc-btn", form_class: "bpk-inline-form" %>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p class="bpk-empty">
+        No one in this pack yet.
+        <% if @pack.owned_by?(current_user) %><%= link_to "Add people", edit_pack_path(@pack) %><% end %>
+      </p>
+    <% end %>
+  </div>
+</div>

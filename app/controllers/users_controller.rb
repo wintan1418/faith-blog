@@ -25,6 +25,7 @@ class UsersController < ApplicationController
       users = users.where.not(id: shown)
       @suggestions = @suggestions.reject { |s| shown.include?(s.user.id) }
     end
+    @packs = BrethrenPack.for_people_page if @query.blank? && @country.nil?
     @pagy, @users = pagy(users, items: 24)
   end
 

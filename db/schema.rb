@@ -338,6 +338,31 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_193000) do
     t.index ["user_id"], name: "index_brethren_cards_on_user_id", unique: true
   end
 
+  create_table "brethren_pack_members", force: :cascade do |t|
+    t.bigint "brethren_pack_id", null: false
+    t.bigint "user_id", null: false
+    t.integer "position", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["brethren_pack_id", "user_id"], name: "index_brethren_pack_members_on_brethren_pack_id_and_user_id", unique: true
+    t.index ["brethren_pack_id"], name: "index_brethren_pack_members_on_brethren_pack_id"
+    t.index ["user_id"], name: "index_brethren_pack_members_on_user_id"
+  end
+
+  create_table "brethren_packs", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "title", null: false
+    t.text "description"
+    t.string "slug", null: false
+    t.datetime "featured_at"
+    t.integer "members_count", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["featured_at"], name: "index_brethren_packs_on_featured_at"
+    t.index ["slug"], name: "index_brethren_packs_on_slug", unique: true
+    t.index ["user_id"], name: "index_brethren_packs_on_user_id"
+  end
+
   create_table "broadcasts", force: :cascade do |t|
     t.string "subject", limit: 200, null: false
     t.string "preheader", limit: 200
@@ -2350,6 +2375,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_193000) do
   add_foreign_key "bookmarks", "users"
   add_foreign_key "bot_items", "bot_sources"
   add_foreign_key "brethren_cards", "users"
+  add_foreign_key "brethren_pack_members", "brethren_packs"
+  add_foreign_key "brethren_pack_members", "users"
+  add_foreign_key "brethren_packs", "users"
   add_foreign_key "broadcasts", "users", column: "sender_id"
   add_foreign_key "brotherly_uses", "users", on_delete: :cascade
   add_foreign_key "card_events", "users", column: "owner_id", on_delete: :cascade

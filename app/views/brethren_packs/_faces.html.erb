@@ -1,0 +1,12 @@
+<%# Overlapping photos of the first few people in a pack. Locals: people, size (optional). %>
+<span class="bpk-faces" aria-hidden="true">
+  <% people.first(5).each do |person| %>
+    <span class="bpk-face" style="<%= avatar_tint_style(person.username) %>">
+      <% if person.profile&.avatar&.attached? %>
+        <%= image_tag avatar_src(person.profile, 80), alt: "", loading: "lazy", decoding: "async" %>
+      <% else %>
+        <%= person.username.first.upcase %>
+      <% end %>
+    </span>
+  <% end %>
+</span>

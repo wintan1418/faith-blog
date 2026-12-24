@@ -36,6 +36,8 @@
 
     <%= render "shared/brethren_suggestions", suggestions: @suggestions if @suggestions.present? && @country.nil? %>
 
+    <%= render "brethren_packs/people_strip", packs: @packs unless @packs.nil? %>
+
     <% if @users.any? %>
       <ul class="fc-people-list">
         <% @users.each do |user| %>

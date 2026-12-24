@@ -1,0 +1,22 @@
+<%# Title and description of a pack. Locals: pack. %>
+<%= form_with model: pack, url: (pack.persisted? ? pack_path(pack) : packs_path), class: "bpk-form" do |f| %>
+  <% if pack.errors.any? %>
+    <div class="bpk-errors" role="alert">
+      <% pack.errors.full_messages.each do |message| %>
+        <p><%= message %></p>
+      <% end %>
+    </div>
+  <% end %>
+  <div class="bpk-field">
+    <%= f.label :title, "Name your pack", class: "label" %>
+    <%= f.text_field :title, class: "input", maxlength: 60, required: true, placeholder: "Founders in the US, Designers in Lagos..." %>
+  </div>
+  <div class="bpk-field">
+    <%= f.label :description, "What's it about? (optional)", class: "label" %>
+    <%= f.text_area :description, class: "input", rows: 3, maxlength: 280, placeholder: "Who's in it and why you'd follow them." %>
+  </div>
+  <div class="bpk-form-actions">
+    <%= f.submit pack.persisted? ? "Save" : "Make the pack", class: "fc-btn fc-btn-primary" %>
+    <%= link_to "Cancel", pack.persisted? ? pack_path(pack) : packs_path, class: "fc-btn" %>
+  </div>
+<% end %>

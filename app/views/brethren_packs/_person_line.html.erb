@@ -1,0 +1,17 @@
+<%# A person on the pack edit page: photo, name and one action. Locals: person, &block (the action). %>
+<li class="bpk-person">
+  <span class="bpk-person-who">
+    <span class="bpk-person-avatar" style="<%= avatar_tint_style(person.username) %>">
+      <% if person.profile&.avatar&.attached? %>
+        <%= image_tag avatar_src(person.profile, 120), alt: "", loading: "lazy", decoding: "async" %>
+      <% else %>
+        <%= person.username.first.upcase %>
+      <% end %>
+    </span>
+    <span class="bpk-person-text">
+      <span class="bpk-person-name"><%= person.display_name %></span>
+      <span class="bpk-person-line">@<%= person.username %></span>
+    </span>
+  </span>
+  <div class="bpk-person-action"><%= yield %></div>
+</li>

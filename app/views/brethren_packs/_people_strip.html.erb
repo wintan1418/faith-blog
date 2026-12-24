@@ -1,0 +1,21 @@
+<%# Brethren Packs on People: a few packs to follow in one tap, and a way to
+    make your own. Locals: packs. %>
+<section class="bpk-strip" aria-labelledby="bpk-strip-title">
+  <header class="bpk-strip-head">
+    <div>
+      <h2 id="bpk-strip-title" class="bpk-strip-title">Brethren Packs</h2>
+      <p class="bpk-strip-copy">Lists of people members put together. Follow a whole pack in one tap.</p>
+    </div>
+    <%= link_to "See all", packs_path, class: "bpk-strip-all" %>
+  </header>
+  <% if packs.any? %>
+    <div class="bpk-strip-rail">
+      <% packs.each do |pack| %>
+        <%= render "brethren_packs/card", pack: pack %>
+      <% end %>
+    </div>
+  <% end %>
+  <%= link_to new_pack_path, class: "bpk-make", data: { guest_gate_allow: true } do %>
+    <span aria-hidden="true">+</span> Make a pack
+  <% end %>
+</section>

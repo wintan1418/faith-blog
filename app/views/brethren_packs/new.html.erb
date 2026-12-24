@@ -1,0 +1,12 @@
+<% content_for(:title) { "Make a pack - Brethreign" } %>
+
+<div class="mystic-shell py-8">
+  <div class="mystic-container max-w-2xl">
+    <%= link_to "← Brethren Packs", packs_path, class: "bpk-back" %>
+    <h1 class="bpk-title">Make a pack</h1>
+    <p class="bpk-lead">Put together people worth following, then share the link. Anyone who opens it can follow them all in one tap.</p>
+    <div class="bpk-panel">
+      <%= render "brethren_packs/form", pack: @pack %>
+    </div>
+  </div>
+</div>
