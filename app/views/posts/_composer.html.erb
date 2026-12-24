@@ -112,6 +112,24 @@
       </div>
     </div>
 
+    <%# Flair: an optional one-word label, so a win, a question or a role is
+        easy to spot (and filter) in the feed. Tap the chosen one again to clear. %>
+    <fieldset class="bflair-pick" data-controller="flair-picker">
+      <legend class="bflair-pick-legend">Add flair <span>(optional)</span></legend>
+      <%= hidden_field_tag "post[flair]", "", id: nil %>
+      <div class="bflair-pick-opts">
+        <% Post::FLAIRS.each do |flair| %>
+          <label class="bflair-pick-opt" data-action="pointerdown->flair-picker#remember">
+            <%= f.radio_button :flair, flair.key, class: "bflair-pick-input",
+                  data: { action: "click->flair-picker#toggle" } %>
+            <span class="bflair bflair--<%= flair.key.dasherize %>">
+              <%= render_icon(flair.icon, classes: "bflair-icon") %><%= flair.label %>
+            </span>
+          </label>
+        <% end %>
+      </div>
+    </fieldset>
+
     <%= f.hidden_field :long_form, value: long_init, data: { breath_length_target: "field" } %>
     <%= f.hidden_field :card, value: card_init, data: { breath_length_target: "cardField" } %>
 

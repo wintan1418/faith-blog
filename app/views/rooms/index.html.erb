@@ -98,12 +98,13 @@
         <% end %>
       </div>
     <% else %>
-      <div class="fc-empty">
-        <div class="fc-empty-mark" aria-hidden="true">
-          <%= render_icon("users", classes: "h-7 w-7") %>
+      <div class="fc-empty es-empty" data-testid="empty-rooms">
+        <%= empty_state_art(:window) %>
+        <h2 class="fc-empty-title">No rooms open yet</h2>
+        <p class="fc-empty-text">Rooms are smaller spaces for a shared interest. They show up here as soon as one opens.</p>
+        <div class="fc-empty-actions">
+          <%= link_to "Back to the feed", feed_path, class: "fc-btn fc-btn-primary" %>
         </div>
-        <h2 class="fc-empty-title">No rooms yet.</h2>
-        <p class="fc-empty-text">Rooms will appear here once they're created.</p>
       </div>
     <% end %>
   </section>

@@ -99,9 +99,11 @@
         <%= link_to "Invite someone", invite_friends_path, class: "fc-btn fc-btn-primary" %>
       </div>
     <% else %>
-      <div class="mystic-panel p-10 text-center">
-        <h2 class="text-xl font-black text-[var(--fc-ink)]">No people found</h2>
-        <p class="mystic-copy mx-auto mt-2 max-w-md">Try a username, location, ministry background, or a broader keyword.</p>
+      <div class="mystic-panel es-empty es-empty--panel" data-testid="empty-people">
+        <%= empty_state_art(:search) %>
+        <h2 class="es-title">No one by that name yet</h2>
+        <p class="es-text">Try a username, a city, a line of work or a broader word.</p>
+        <%= link_to "See everyone", people_path, class: "fc-btn fc-btn-primary" %>
       </div>
     <% end %>
   </div>

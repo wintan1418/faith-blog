@@ -1,0 +1,134 @@
+/*
+  Illustrated empty states (EmptyStateHelper#empty_state_art).
+
+  The pictures are inline SVG; every colour comes from the custom properties
+  below, so they follow light and dark mode. .es-empty sits on the page's own
+  empty box (fc-empty, msg-empty, mystic-panel) and only adds the picture's
+  spacing; .es-empty--panel also lays out a panel that had no empty styles.
+*/
+
+:root {
+  --es-a: #3fd8a0;
+  --es-b: #0d6a4b;
+  --es-shade: #0f5c41;
+  --es-deep: #0a3f2d;
+  --es-disc: color-mix(in srgb, #0d6a4b 8%, transparent);
+  --es-shadow: rgba(13, 106, 75, 0.18);
+  --es-hi: rgba(255, 255, 255, 0.55);
+  --es-spark: #e0a526;
+  --es-warm: #ffd77a;
+  --es-halo: rgba(255, 196, 77, 0.22);
+  --es-soft: #bfdccf;
+  --es-lens: rgba(255, 255, 255, 0.6);
+  --es-trail: rgba(13, 106, 75, 0.35);
+}
+
+html.theme-dark {
+  --es-a: #3cdb9d;
+  --es-b: #13714f;
+  --es-shade: #0e5139;
+  --es-deep: #08301f;
+  --es-disc: rgba(60, 219, 157, 0.08);
+  --es-shadow: rgba(0, 0, 0, 0.45);
+  --es-hi: rgba(255, 255, 255, 0.35);
+  --es-spark: #f4c45a;
+  --es-warm: #ffd77a;
+  --es-halo: rgba(255, 196, 77, 0.16);
+  --es-soft: #2a4a3d;
+  --es-lens: rgba(255, 255, 255, 0.1);
+  --es-trail: rgba(60, 219, 157, 0.4);
+}
+
+/* ---------- The picture ---------- */
+
+.es-art {
+  display: block;
+  width: 148px;
+  height: auto;
+  max-width: 60%;
+  margin: 0 auto 6px;
+  overflow: visible;
+}
+
+.es-stop-a { stop-color: var(--es-a); }
+.es-stop-b { stop-color: var(--es-b); }
+
+.es-disc { fill: var(--es-disc); }
+.es-shadow { fill: var(--es-shadow); }
+.es-shade { fill: var(--es-shade); }
+.es-deep { fill: var(--es-deep); }
+.es-hi { fill: var(--es-hi); }
+.es-spark { fill: var(--es-spark); }
+.es-warm { fill: var(--es-warm); }
+.es-halo { fill: var(--es-halo); }
+.es-soft { fill: var(--es-soft); }
+.es-lens { fill: var(--es-lens); }
+
+.es-hi-line {
+  fill: none;
+  stroke: var(--es-hi);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.es-trail {
+  fill: none;
+  stroke: var(--es-trail);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-dasharray: 2 7;
+}
+
+.es-handle {
+  fill: none;
+  stroke: var(--es-shade);
+  stroke-width: 11;
+  stroke-linecap: round;
+}
+
+/* A slow float, like the picture is breathing. */
+.es-float {
+  animation: es-float 6s ease-in-out infinite;
+}
+@keyframes es-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .es-float {
+    animation: none;
+  }
+}
+
+/* ---------- Around the picture ---------- */
+
+.es-empty {
+  text-align: center;
+}
+
+.es-empty--panel {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 36px 22px 32px;
+}
+
+.es-title {
+  margin: 4px 0 0;
+  font-family: var(--fc-display, inherit);
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: var(--fc-ink);
+}
+
+.es-text {
+  max-width: 26rem;
+  margin: 0 0 8px;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--fc-soft, var(--fc-muted));
+}
+
+.msg-empty.es-empty .es-art {
+  width: 124px;
+}

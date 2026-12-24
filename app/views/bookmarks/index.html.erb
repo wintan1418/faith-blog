@@ -26,13 +26,11 @@
         </div>
       <% end %>
     <% else %>
-      <div class="mystic-panel p-12 text-center">
-        <div class="mx-auto mb-4 grid h-16 w-16 place-items-center rounded-2xl bg-white/75 text-faith-green">
-          <%= render_icon("bookmark", classes: "w-8 h-8") %>
-        </div>
-        <h2 class="text-xl font-bold text-faith-dark">No bookmarks yet</h2>
-        <p class="mystic-copy mx-auto mt-2 max-w-md">Save posts you want to revisit by using the save action on a post.</p>
-        <%= link_to "Explore Posts", feed_path, class: "btn btn-primary mt-6" %>
+      <div class="mystic-panel es-empty es-empty--panel" data-testid="empty-saved">
+        <%= empty_state_art(:bookmark) %>
+        <h2 class="es-title">Nothing saved yet</h2>
+        <p class="es-text">Tap the bookmark on any breath to keep it here for later.</p>
+        <%= link_to "Explore breaths", feed_path, class: "fc-btn fc-btn-primary" %>
       </div>
     <% end %>
   </div>

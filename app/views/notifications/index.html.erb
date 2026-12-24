@@ -91,12 +91,13 @@
         </div>
       <% end %>
     <% else %>
-      <div class="fc-empty">
-        <div class="fc-empty-mark" aria-hidden="true">
-          <%= render_icon("bell", classes: "h-7 w-7") %>
+      <div class="fc-empty es-empty" data-testid="empty-notifications">
+        <%= empty_state_art(:bell) %>
+        <h2 class="fc-empty-title">All quiet for now</h2>
+        <p class="fc-empty-text">When someone reacts, replies, follows you or prays with you, it lands here.</p>
+        <div class="fc-empty-actions">
+          <%= link_to "Find people to follow", people_path, class: "fc-btn fc-btn-primary" %>
         </div>
-        <h2 class="fc-empty-title">Nothing here yet.</h2>
-        <p class="fc-empty-text">When someone reacts, comments, follows, or prays with you, it lands here.</p>
       </div>
     <% end %>
   </div>

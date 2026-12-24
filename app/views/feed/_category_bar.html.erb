@@ -11,7 +11,10 @@
     </button>
     <%# Phones: the chips are folded into the sheet, so the row says what is showing. %>
     <span class="fcat-now">
-      <% if @category %>
+      <% if @flair %>
+        <%= link_to "#{flair_filter_label(@flair)} ✕", feed_path, class: "fcat-now-clear", aria: { label: "Showing #{flair_filter_label(@flair)} breaths. Back to your feed" },
+              data: { turbo_frame: "feed_stream", turbo_action: "advance" } %>
+      <% elsif @category %>
         <%= link_to "#{@category.short} ✕", feed_path, class: "fcat-now-clear", aria: { label: "Showing #{@category.name}. Back to your feed" },
               data: { turbo_frame: "feed_stream", turbo_action: "advance" } %>
       <% else %>
@@ -39,7 +42,7 @@
     <% end %>
     <div class="fcat-chips" role="navigation" aria-label="Categories" data-feed-picker-target="chips">
       <%= link_to (mixed ? "My mix" : "All"), feed_path,
-            class: "fcat-chip#{' is-active' unless @category}", aria: { current: (@category ? nil : "true") },
+            class: "fcat-chip#{' is-active' unless @category || @flair}", aria: { current: (@category || @flair ? nil : "true") },
             data: { turbo_frame: "feed_stream", turbo_action: "advance" } %>
       <% FeedCategories::ALL.each do |category| %>
         <%= link_to category.short, feed_path(c: category.key),
@@ -48,6 +51,20 @@
       <% end %>
     </div>
   </div>
+
+  <%# Flair: shown once a flair chip on a breath was tapped. %>
+  <% if @flair %>
+    <div class="bflair-filter" role="navigation" aria-label="Flair">
+      <%= link_to "All", feed_path, class: "bflair-filter-opt", data: { turbo_frame: "feed_stream", turbo_action: "advance" } %>
+      <% Post::FLAIR_FILTERS.each do |key| %>
+        <% active = key == @flair %>
+        <%= link_to feed_path(flair: key), class: "bflair-filter-opt#{' is-active' if active}", aria: { current: (active ? "true" : nil) },
+              data: { turbo_frame: "feed_stream", turbo_action: "advance" } do %>
+          <%= render_icon(flair_filter_icon(key), classes: "bflair-icon") %><%= flair_filter_label(key) %>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
 
   <% if @category&.key == "news" %>
     <div class="fcat-subs" role="navigation" aria-label="News topics">

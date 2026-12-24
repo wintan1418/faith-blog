@@ -1490,8 +1490,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_193000) do
     t.boolean "first_breath", default: false, null: false
     t.boolean "card", default: false, null: false
     t.jsonb "milestone"
+    t.integer "flair"
     t.index "\"left\"(search_title, 512)", name: "index_posts_search_title_exact", where: "((status = 1) AND (moderation_status = 0))"
     t.index ["featured"], name: "index_posts_on_featured"
+    t.index ["flair"], name: "index_posts_on_flair", where: "(flair IS NOT NULL)"
     t.index ["kind"], name: "index_posts_on_kind"
     t.index ["moderation_status"], name: "index_posts_on_moderation_status"
     t.index ["page_id", "published_at"], name: "index_posts_on_page_id_and_published_at", where: "(page_id IS NOT NULL)"
