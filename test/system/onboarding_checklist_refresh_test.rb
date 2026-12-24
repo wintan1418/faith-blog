@@ -17,6 +17,10 @@ class OnboardingChecklistRefreshTest < ApplicationSystemTestCase
     ENV["AI_MODERATION_STUB"] = "1"
     @member = create_member("checklist_member", welcomed_at: Time.current, seen_release_id: Announcement.maximum(:id).to_i,
                                                 tour_completed_at: Time.current, created_at: 8.days.ago)
+    # A member this old also qualifies for the once-only pop-ups, which open
+    # over the feed; they've seen them, so the list is what's on screen.
+    [ CelebrationsHelper::FOLLOW_SOCIALS_KEY, CelebrationsHelper::SHARE_NEWS_KEY,
+      CelebrationsHelper::STORY_ASK_KEY, "photo-nudge-#{Time.current.strftime('%Y-%m')}" ].each { |key| @member.dismiss_card!(key) }
     login_as @member, scope: :user
   end
 
@@ -68,6 +72,8 @@ class OnboardingChecklistRefreshTest < ApplicationSystemTestCase
 
   # Getting started is folded to one line; open it to see the steps.
   def open_checklist
+    # An occasion's pop-up (Christmas, New Year) can still open on the day; close it like a member would.
+    all("dialog[open] .pn-close", wait: 0).each(&:click)
     find("[data-testid=checklist-fold] > summary").click unless page.has_css?("[data-testid=checklist-fold][open]", wait: 0)
   end
 end
