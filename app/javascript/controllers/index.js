@@ -251,6 +251,8 @@ application.register("impressions", ImpressionsController)
 
 import InboxRefreshController from "./inbox_refresh_controller"
 application.register("inbox-refresh", InboxRefreshController)
+import InboxSplitController from "./inbox_split_controller"
+application.register("inbox-split", InboxSplitController)
 
 import InboxSignatureController from "./inbox_signature_controller"
 application.register("inbox-signature", InboxSignatureController)

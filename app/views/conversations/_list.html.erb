@@ -67,7 +67,8 @@
 
   <%# New messages move their chat to the top of this list live (Message#broadcast_inbox_rows). %>
   <%= turbo_stream_from current_user, :inbox %>
-  <div class="msg-rows" id="msg_rows" data-controller="inbox-refresh" data-action="click->inbox-refresh#opened">
+  <div class="msg-rows" id="msg_rows" data-controller="inbox-refresh" data-inbox-split-target="rows"
+       data-action="click->inbox-refresh#opened click->inbox-split#pick">
     <% if conversations.any? %>
       <% conversations.each do |conversation| %>
         <% if defined?(@latest_by_conversation) && @latest_by_conversation %>
@@ -92,4 +93,6 @@
       </div>
     <% end %>
   </div>
+  <%# Computers only: the arrow keys move between chats (inbox-split). %>
+  <p class="isp-keys" aria-hidden="true"><kbd>↑</kbd><kbd>↓</kbd> switch chats</p>
 </aside>
