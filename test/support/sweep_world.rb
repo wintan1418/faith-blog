@@ -162,6 +162,7 @@ module SweepWorld
     in [ "close_friends" | "status_mutes", "user_id" ] then @other.id
     in [ "outreach_starts" | "outreach_opt_outs", "token" ] then @outreach_invite.token
     in [ "communities", "slug" ] then @community.slug
+    in [ "brethren_packs", "slug" ] then (BrethrenPack.first || BrethrenPack.create!(user: @other, title: "Sweep pack")).slug
     in [ "communities", "user_id" ] then @other.id
     in [ "community_breaths", "community_slug" ] then @community.slug
     in [ "community_breaths", "id" ] then @community_breath.id
