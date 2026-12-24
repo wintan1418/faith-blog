@@ -46,7 +46,8 @@ class LocalTimeFlowTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "Ada doesn't see Ben's time: he never messaged or followed her" do
+  test "Ada doesn't see Ben's time when he keeps it to people he knows" do
+    @ben.update_columns(local_time_visibility: User.local_time_visibilities[:people_i_know])
     sign_in @ada
     get conversation_path(@conversation)
     assert_response :success
@@ -69,9 +70,13 @@ class LocalTimeFlowTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "strangers and guests never see it" do
+  test "signed-in strangers see it by default; guests never do" do
     stranger = create_member("ltf_stranger")
     sign_in stranger
+    get user_path(@ada.username)
+    assert_select ".ltime--profile", count: 1
+
+    @ada.update_columns(local_time_visibility: User.local_time_visibilities[:people_i_know])
     get user_path(@ada.username)
     assert_select ".ltime", count: 0
 
@@ -84,7 +89,7 @@ class LocalTimeFlowTest < ActionDispatch::IntegrationTest
   test "privacy settings change who sees it and fix a zone by hand" do
     sign_in @ada
     get edit_settings_privacy_path
-    assert_select "#local-time input[name='user[local_time_visibility]'][value='people_i_know'][checked]"
+    assert_select "#local-time input[name='user[local_time_visibility]'][value='everyone'][checked]"
 
     patch settings_privacy_path, params: { user: { local_time_visibility: "nobody", time_zone_auto: "0", time_zone: "Europe/Paris" } }
     assert_redirected_to edit_settings_privacy_path

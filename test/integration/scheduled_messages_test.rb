@@ -29,7 +29,9 @@ class ScheduledMessagesFlowTest < ActionDispatch::IntegrationTest
       assert_select ".sl-nudge", count: 0
     end
 
-    travel_to Time.utc(2026, 12, 25, 5, 48) do # night in Lagos too, but Ada never messaged Ben
+    # Night in Lagos too, but Ada keeps her time to people she knows and never messaged Ben.
+    @ada.update_columns(local_time_visibility: User.local_time_visibilities[:people_i_know])
+    travel_to Time.utc(2026, 12, 25, 5, 48) do
       sign_in @ben
       get conversation_path(@chat)
       assert_select ".sl-nudge", count: 0

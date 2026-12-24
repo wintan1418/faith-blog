@@ -2,9 +2,10 @@
 
 # A member's local time and who may see it.
 #
-# By default only "people I know" see it: members this person follows, has
-# messaged, or is connected with. They can widen it to every signed-in member
-# or hide it from everyone. A block either way always hides it.
+# By default every signed-in member sees it, so you know the hour before you
+# message someone new. Members can narrow it to "people I know" (members they
+# follow, have messaged, or are connected with) or hide it. Guests never see
+# it, and a block either way always hides it.
 module LocalTimekeeping
   extend ActiveSupport::Concern
 
@@ -12,8 +13,8 @@ module LocalTimekeeping
   NIGHT_ENDS = 7
 
   VISIBILITY_OPTIONS = {
-    "people_i_know" => { label: "People I know", hint: "People I follow, message or am connected with." },
     "everyone" => { label: "Everyone on Brethreign", hint: "Any signed-in member who opens my profile or chat." },
+    "people_i_know" => { label: "People I know", hint: "People I follow, message or am connected with." },
     "nobody" => { label: "Nobody", hint: "Keep my local time to myself." }
   }.freeze
 

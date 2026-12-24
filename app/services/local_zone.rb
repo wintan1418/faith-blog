@@ -4,7 +4,8 @@
 #
 # 1. The zone their device reported (browser Intl, also inside the apps).
 # 2. Their city, for countries with more than one zone, when the state or
-#    province sits wholly in one zone (or the city is well clear of the line).
+#    province sits wholly in one zone (or the city is well clear of the line,
+#    or the state is all one zone apart from a known corner).
 # 3. Their country (confirmed, then sign-in country) when it has one zone.
 #
 # Countries such as Brazil, Mexico, Russia and Indonesia show nothing rather
@@ -54,6 +55,17 @@ module LocalZone
   }.freeze
   MARGIN = 0.6
 
+  # States mostly in one zone with a few far-corner counties in another:
+  # [main zone, other zone, test for the corner (lat, lng)].
+  CORNER_REGIONS = {
+    "US" => {
+      # Gary and the Chicago suburbs (north-west), Evansville (south-west).
+      "IN" => [ "America/Indiana/Indianapolis", "America/Chicago", ->(lat, lng) { lng < -87.0 && (lat > 41.0 || lat < 38.5) } ],
+      # The western Upper Peninsula, next to Wisconsin.
+      "MI" => [ "America/Detroit", "America/Menominee", ->(lat, lng) { lng < -87.6 && lat > 45.0 } ]
+    }
+  }.freeze
+
   NAMES = TZInfo::Timezone.all_identifiers.to_set.freeze
 
   module_function
@@ -75,7 +87,14 @@ module LocalZone
   def from_city(city)
     return unless city
 
-    REGION_ZONES.dig(city.country_code, city.admin1_code) || split_zone(city)
+    REGION_ZONES.dig(city.country_code, city.admin1_code) || split_zone(city) || corner_zone(city)
+  end
+
+  def corner_zone(city)
+    main, other, corner = CORNER_REGIONS.dig(city.country_code, city.admin1_code)
+    return unless main
+
+    corner.call(city.lat.to_f, city.lng.to_f) ? other : main
   end
 
   def split_zone(city)

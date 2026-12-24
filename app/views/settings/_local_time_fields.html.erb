@@ -20,7 +20,7 @@
           <%= radio_button_tag "user[local_time_visibility]", level, user.local_time_visibility == level,
                                id: "user_local_time_visibility_#{level}", class: "ctp-radio" %>
           <span class="ctp-option-text">
-            <span class="ctp-option-label"><%= opt[:label] %><%= " (default)" if level == "people_i_know" %></span>
+            <span class="ctp-option-label"><%= opt[:label] %><%= " (default)" if level == "everyone" %></span>
             <span class="ctp-option-hint"><%= opt[:hint] %></span>
           </span>
         </label>

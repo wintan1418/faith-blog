@@ -9,10 +9,10 @@ class LocalTimeTest < ActiveSupport::TestCase
     @ben = create_member("lt_ben")
   end
 
-  def city(code, admin1, lng, name: "Somewhere")
+  def city(code, admin1, lng, name: "Somewhere", lat: 30.0)
     @city_id = (@city_id || 9_100_000) + 1
     City.create!(geonames_id: @city_id, name: name, country_code: code, country_name: CountryNames.name(code) || code,
-                 admin1_code: admin1, admin1_name: admin1, lat: 30.0, lng: lng, population: 100_000)
+                 admin1_code: admin1, admin1_name: admin1, lat: lat, lng: lng, population: 100_000)
   end
 
   def place(user, city)
@@ -63,10 +63,24 @@ class LocalTimeTest < ActiveSupport::TestCase
     assert_nil @ada.local_zone
   end
 
-  test "a city where we can't be sure gives nothing" do
-    place(@ada, city("US", "IN", -86.2, name: "Indianapolis"))
-    assert_nil @ada.local_zone
+  test "a state that is one zone apart from a corner uses the corner rule" do
+    place(@ada, city("US", "IN", -86.16, name: "Indianapolis", lat: 39.77))
+    assert_equal "America/Indiana/Indianapolis", @ada.local_zone.tzinfo.identifier
 
+    place(@ada, city("US", "IN", -87.41, name: "Terre Haute", lat: 39.47))
+    assert_equal "America/Indiana/Indianapolis", @ada.local_zone.tzinfo.identifier
+
+    place(@ada, city("US", "IN", -87.35, name: "Gary", lat: 41.59))
+    assert_equal "America/Chicago", @ada.local_zone.tzinfo.identifier
+
+    place(@ada, city("US", "IN", -87.57, name: "Evansville", lat: 37.97))
+    assert_equal "America/Chicago", @ada.local_zone.tzinfo.identifier
+
+    place(@ada, city("US", "MI", -83.05, name: "Detroit", lat: 42.33))
+    assert_equal "America/Detroit", @ada.local_zone.tzinfo.identifier
+  end
+
+  test "a city where we can't be sure gives nothing" do
     place(@ada, city("BR", "27", -46.6, name: "Sao Paulo"))
     assert_nil @ada.local_zone
   end
@@ -110,14 +124,21 @@ class LocalTimeTest < ActiveSupport::TestCase
 
   # Who may see it
 
-  test "by default strangers and guests don't see it" do
-    assert @ada.local_time_for_people_i_know?
-    assert_not @ada.local_time_visible_to?(@ben)
+  test "by default every signed-in member sees it, guests don't" do
+    assert @ada.local_time_for_everyone?
+    assert @ada.local_time_visible_to?(@ben)
     assert_not @ada.local_time_visible_to?(nil)
     assert @ada.local_time_visible_to?(@ada)
   end
 
+  test "people I know: strangers don't see it" do
+    @ada.update!(local_time_visibility: :people_i_know)
+    assert_not @ada.local_time_visible_to?(@ben)
+    assert_not @ada.local_time_visible_to?(nil)
+  end
+
   test "people I follow see it, people who follow me don't" do
+    @ada.update!(local_time_visibility: :people_i_know)
     Follow.create!(follower: @ben, following: @ada)
     assert_not @ada.local_time_visible_to?(@ben), "following someone doesn't reveal their time"
 
@@ -126,6 +147,7 @@ class LocalTimeTest < ActiveSupport::TestCase
   end
 
   test "people I have messaged see it, people who only messaged me don't" do
+    @ada.update!(local_time_visibility: :people_i_know)
     conversation = Conversation.find_or_create_between!(@ada, @ben)
     conversation.messages.create!(sender: @ben, body: "Hi Ada")
     assert_not @ada.local_time_visible_to?(@ben)
@@ -135,6 +157,7 @@ class LocalTimeTest < ActiveSupport::TestCase
   end
 
   test "connections see it" do
+    @ada.update!(local_time_visibility: :people_i_know)
     ConnectionRequest.new(sender: @ben, receiver: @ada, status: :accepted).save!(validate: false)
     assert @ada.local_time_visible_to?(@ben)
   end
