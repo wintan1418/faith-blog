@@ -1,4 +1,5 @@
 <% reshared_by = local_assigns[:reshared_by] %>
+<% thread_frame = thread_frame_id(post, reshared_by: reshared_by) %>
 <% if post.held_for_review? && !post.visible_to?(current_user) %>
   <article class="fc-card fc-card-held" id="<%= dom_id(post) %>">
     <div class="fc-held-placeholder">
@@ -255,9 +256,9 @@
     </div>
   <% end %>
 
-  <%= render "posts/first_reply_prompt", post: post %>
+  <%= render "posts/first_reply_prompt", post: post, thread_frame: thread_frame %>
   <% if (best_reply = top_reply_for(post)) %>
-    <%= render "posts/top_reply", post: post, reply: best_reply %>
+    <%= render "posts/top_reply", post: post, reply: best_reply, thread_frame: thread_frame %>
   <% end %>
 
   <%# One quiet line: Like, Comment and Repost with their counts, Share, then
@@ -269,7 +270,7 @@
             class="fc-breath-action<%= ' is-thread' if post.threaded? %>"
             data-controller="thread-toggle"
             data-thread-toggle-url-value="<%= inline_thread_post_path(post) %>"
-            data-thread-toggle-frame-value="<%= dom_id(post, :thread) %>"
+            data-thread-toggle-frame-value="<%= thread_frame %>"
             data-action="click->thread-toggle#toggle"
             aria-label="Comment"
             title="Comment">
@@ -283,6 +284,6 @@
     <%= render "posts/reaction_summary", post: post %>
   </footer>
 
-  <%= turbo_frame_tag dom_id(post, :thread), class: "fc-breath-thread" %>
+  <%= turbo_frame_tag thread_frame, class: "fc-breath-thread" %>
 </article>
 <% end %>

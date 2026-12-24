@@ -4,12 +4,14 @@
     comments     — newest top-level comments to show inline (limit 3)
     new_comment  — fresh Comment.new for the reply form
 %>
-<%= turbo_frame_tag dom_id(post, :thread), class: "fc-breath-thread" do %>
+<% frame_id = local_assigns[:frame_id] || thread_frame_id(post) %>
+<% copy = frame_id.delete_prefix(dom_id(post, :thread)) %>
+<%= turbo_frame_tag frame_id, class: "fc-breath-thread" do %>
   <header class="fc-inline-thread-bar">
     <span>Thread · <%= pluralize(post.comments_count, "voice") %></span>
     <button type="button"
             class="fc-inline-thread-close"
-            data-frame-id="<%= dom_id(post, :thread) %>"
+            data-frame-id="<%= frame_id %>"
             onclick="document.getElementById(this.dataset.frameId)?.classList.add('is-closed')"
             aria-label="Close thread">
       <%= render_icon("x", classes: "h-4 w-4") %>
@@ -18,10 +20,10 @@
 
   <% if user_signed_in? && post.allow_comments? %>
     <%= form_with model: [ post, new_comment ],
-        id: dom_id(post, :inline_form),
+        id: "#{dom_id(post, :inline_form)}#{copy}",
         class: "fc-inline-reply",
         data: {
-          turbo_frame: dom_id(post, :thread),
+          turbo_frame: frame_id,
           controller: "composer-assistant pristine-field",
           composer_assistant_gentleness_url_value: check_gentleness_posts_path,
           composer_assistant_scripture_url_value:  suggest_scripture_posts_path,
@@ -114,9 +116,9 @@
   <% end %>
 
   <% if comments.any? %>
-    <ol class="fc-inline-thread-list" id="<%= dom_id(post, :inline_list) %>">
+    <ol class="fc-inline-thread-list" id="<%= dom_id(post, :inline_list) %><%= copy %>">
       <% comments.each do |comment| %>
-        <%= render "posts/inline_comment", comment: comment, post: post %>
+        <%= render "posts/inline_comment", comment: comment, post: post, frame_id: frame_id %>
       <% end %>
     </ol>
     <% if post.comments_count > comments.size %>

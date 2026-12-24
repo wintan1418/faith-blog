@@ -6,7 +6,7 @@
   <button type="button" class="frp" data-testid="first-reply-prompt"
           data-controller="thread-toggle"
           data-thread-toggle-url-value="<%= inline_thread_post_path(post) %>"
-          data-thread-toggle-frame-value="<%= dom_id(post, :thread) %>"
+          data-thread-toggle-frame-value="<%= local_assigns[:thread_frame] || dom_id(post, :thread) %>"
           data-action="click->thread-toggle#toggle">
     <span class="frp-dot" aria-hidden="true"></span>
     No replies yet. <strong>Be the first.</strong>
