@@ -1,0 +1,35 @@
+<%# The gentle streak (GentleStreak): days in a row you showed up, with a
+    rest day each week built in. Only the member sees it: on the feed and on
+    their own profile. No reminders, no "don't lose it". %>
+<% streak = local_assigns.fetch(:streak) %>
+<% variant = local_assigns.fetch(:variant, :feed) %>
+<% milestone = streak.milestone %>
+<% names = %w[Monday Tuesday Wednesday Thursday Friday Saturday Sunday] %>
+<section class="gst is-<%= variant %><%= ' is-milestone' if milestone %>" aria-labelledby="gst_title_<%= variant %>" data-testid="gentle-streak">
+  <div class="gst-mark" aria-hidden="true"><span class="gst-flame"></span></div>
+  <div class="gst-body">
+    <p class="gst-kicker">Your rhythm <span class="gst-private"><%= render_icon("lock", classes: "gst-lock") %> Only you see this</span></p>
+    <h2 class="gst-title" id="gst_title_<%= variant %>"><%= pluralize(streak.days, "day") %></h2>
+    <p class="gst-sub">
+      <% if milestone %>
+        <%= milestone %> days of showing up for your people. That's a milestone 🎉
+      <% elsif streak.days == 1 %>
+        You showed up for your people. Every day counts.
+      <% else %>
+        You've shown up for your people <%= streak.days %> days in a row.
+      <% end %>
+    </p>
+    <ol class="gst-week" aria-label="This week">
+      <% streak.week.each_with_index do |state, i| %>
+        <% label = { done: "showed up", rest: "rest day", today: "today", later: "still to come", missed: "a day off" }[state] %>
+        <li class="gst-day is-<%= state %>" title="<%= names[i] %>: <%= label %>" style="--gst-i: <%= i %>">
+          <span aria-hidden="true"><%= names[i].first %></span><span class="gst-sr"><%= names[i] %>: <%= label %></span>
+        </li>
+      <% end %>
+    </ol>
+    <p class="gst-note">
+      Breathing, replying and praying for someone all count. One rest day a week never breaks it.
+      <% if (goal = streak.next_milestone) %><span class="gst-next">Next milestone: <%= goal %> days.</span><% end %>
+    </p>
+  </div>
+</section>

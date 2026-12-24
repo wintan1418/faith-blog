@@ -1,0 +1,131 @@
+/* The gentle streak (gst-): streaks/_gentle on the feed and your own profile.
+   Soft, not urgent: no red, no countdown. */
+
+.gst {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 18px 20px;
+  border: 1px solid var(--fc-line);
+  border-radius: 22px;
+  background:
+    radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--fc-accent) 10%, transparent), transparent 60%),
+    var(--fc-surface);
+  color: var(--fc-ink);
+}
+.gst.is-feed { margin-bottom: 16px; }
+.gst.is-profile { margin: 18px 0 4px; text-align: left; }
+
+/* A soft flame, drawn in CSS so it can breathe. */
+.gst-mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 18px;
+  background: color-mix(in srgb, #f2b632 18%, var(--fc-surface));
+}
+.gst-flame {
+  width: 22px;
+  height: 30px;
+  border-radius: 50% 50% 45% 45% / 62% 62% 38% 38%;
+  background: radial-gradient(circle at 50% 72%, #ffe08a 0 22%, #f2b632 45%, #e8862a 100%);
+  transform-origin: 50% 100%;
+  animation: gst-flicker 3.2s ease-in-out infinite;
+}
+@keyframes gst-flicker {
+  0%, 100% { transform: scale(1) rotate(-2deg); }
+  50%      { transform: scale(1.06, 1.1) rotate(2deg); }
+}
+
+.gst-body { flex: 1; min-width: 0; }
+.gst-kicker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin: 0;
+  color: var(--fc-accent);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.gst-private {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--fc-muted);
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.gst-lock { width: 12px; height: 12px; }
+.gst-title {
+  margin: 4px 0 0;
+  font-family: var(--fc-serif);
+  font-size: 1.6rem;
+  line-height: 1.1;
+}
+.gst-sub { margin: 4px 0 0; color: var(--fc-ink); font-size: 0.92rem; opacity: 0.9; }
+
+.gst-week { display: flex; gap: 6px; margin: 12px 0 0; padding: 0; list-style: none; }
+.gst-day {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1.5px solid transparent;
+  border-radius: 50%;
+  background: var(--fc-surface-2);
+  color: var(--fc-muted);
+  font-size: 0.7rem;
+  font-weight: 800;
+}
+.gst-day.is-done {
+  background: #3fd8a0;
+  color: #04261a;
+  animation: gst-pop 420ms ease-out both;
+  animation-delay: calc(var(--gst-i, 0) * 60ms);
+}
+.gst-day.is-rest { border: 1.5px dashed var(--fc-muted); background: transparent; }
+.gst-day.is-today { border-color: #3fd8a0; background: transparent; color: var(--fc-ink); }
+.gst-day.is-later,
+.gst-day.is-missed { opacity: 0.6; }
+@keyframes gst-pop {
+  from { transform: scale(0.6); opacity: 0; }
+  70%  { transform: scale(1.08); }
+}
+.gst-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.gst-note { margin: 10px 0 0; color: var(--fc-muted); font-size: 0.78rem; }
+.gst-next { margin-left: 4px; font-weight: 700; }
+
+/* A milestone (7, 21, 40, 100): a small celebration, once, as the card appears. */
+.gst.is-milestone { border-color: color-mix(in srgb, #f2b632 60%, var(--fc-line)); }
+.gst.is-milestone .gst-mark { animation: gst-cheer 900ms ease-out both; }
+@keyframes gst-cheer {
+  0%   { transform: scale(0.8) rotate(-8deg); }
+  45%  { transform: scale(1.18) rotate(6deg); box-shadow: 0 0 0 10px rgba(242, 182, 50, 0.18); }
+  100% { transform: scale(1) rotate(0); box-shadow: 0 0 0 0 rgba(242, 182, 50, 0); }
+}
+
+@media (max-width: 520px) {
+  .gst { gap: 12px; padding: 14px 16px; }
+  .gst-mark { width: 44px; height: 44px; border-radius: 15px; }
+  .gst-day { width: 26px; height: 26px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gst-flame,
+  .gst-day.is-done,
+  .gst.is-milestone .gst-mark { animation: none; }
+}

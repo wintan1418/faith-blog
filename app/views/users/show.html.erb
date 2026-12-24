@@ -177,6 +177,9 @@
             <% end %>
           </div>
 
+          <% if own_profile && @gentle_streak&.any? %>
+            <%= render "streaks/gentle", streak: @gentle_streak, variant: :profile %>
+          <% end %>
           <% if own_profile %>
             <div class="seed-profile-progress">
               <%= render "seeds/progress", user: @user %>

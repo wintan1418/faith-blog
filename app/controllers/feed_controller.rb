@@ -41,6 +41,7 @@ class FeedController < ApplicationController
       load_grateful_card
       load_welcome_team_invite
       load_reels_shelf
+      load_gentle_streak
     end
     # Pinned breaths (admin-featured) lead the feed — a community noticeboard.
     # A category chip shows only that category, so nothing is pinned above it.
@@ -591,6 +592,18 @@ class FeedController < ApplicationController
   # A row of reel covers near the top of the feed, right under the day's verse:
   # one cover per person (their newest reel), so one busy poster can't fill it.
   # Tapping a cover plays that person's reels, then everyone else's.
+  # Your rhythm: days in a row you showed up, rest days built in. Only you
+  # see it, and only once there's a day to show. Never breaks the feed.
+  def load_gentle_streak
+    return unless current_user
+
+    streak = GentleStreak.for(current_user)
+    @gentle_streak = streak if streak.any?
+  rescue StandardError => e
+    Rails.logger.warn("[gentle-streak] #{e.class}: #{e.message}")
+    @gentle_streak = nil
+  end
+
   def load_reels_shelf
     latest = Reel.published.includes(poster_attachment: :blob, user: { profile: { avatar_attachment: :blob } })
                  .order(created_at: :desc).limit(80).to_a.uniq(&:user_id).first(10)
