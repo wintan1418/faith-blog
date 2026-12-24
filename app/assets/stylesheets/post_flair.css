@@ -1,0 +1,177 @@
+/*
+  Flair on breaths: the author's one-word label (Win, Question, Hiring,
+  Open to work, Resource).
+
+    .bflair          the chip (on a card, in the composer, in the filter)
+    .bflair-row      where the chip sits on a card, above the breath
+    .bflair-filter   the feed's flair row, shown while a flair is picked
+    .bflair-pick     the composer's "Add flair" chips (radio buttons)
+
+  Each flair has its own colour through --bflair-c.
+*/
+
+.bflair {
+  --bflair-c: #0d6a4b;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 26px;
+  padding: 3px 10px 3px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--bflair-c) 11%, transparent);
+  color: var(--bflair-c);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+}
+a.bflair:hover {
+  background: color-mix(in srgb, var(--bflair-c) 18%, transparent);
+}
+a.bflair:focus-visible {
+  outline: 2px solid var(--bflair-c);
+  outline-offset: 2px;
+}
+
+.bflair-icon {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  stroke-width: 2.4;
+}
+
+.bflair--win          { --bflair-c: #a16207; }
+.bflair--question     { --bflair-c: #1d4ed8; }
+.bflair--hiring       { --bflair-c: #0d6a4b; }
+.bflair--open-to-work { --bflair-c: #6d28d9; }
+.bflair--resource     { --bflair-c: #0e7490; }
+
+html.theme-dark .bflair--win          { --bflair-c: #f4c45a; }
+html.theme-dark .bflair--question     { --bflair-c: #8fb2ff; }
+html.theme-dark .bflair--hiring       { --bflair-c: #3cdb9d; }
+html.theme-dark .bflair--open-to-work { --bflair-c: #c4a5ff; }
+html.theme-dark .bflair--resource     { --bflair-c: #6fd6ea; }
+
+/* ---------- On a card ---------- */
+
+.bflair-row {
+  display: flex;
+  margin: 0;
+}
+
+/* ---------- Feed filter row ---------- */
+
+.bflair-filter {
+  display: flex;
+  gap: 6px;
+  margin-top: 0.6rem;
+  padding: 2px 0.2rem 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.bflair-filter::-webkit-scrollbar {
+  display: none;
+}
+
+.bflair-filter-opt {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+  min-height: 34px;
+  padding: 0 13px;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px var(--fc-line-strong, var(--fc-line));
+  color: var(--fc-ink) !important;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none !important;
+}
+.bflair-filter-opt:hover {
+  background: var(--fc-surface-2);
+}
+.bflair-filter-opt.is-active {
+  background: var(--fc-accent);
+  box-shadow: none;
+  color: #fff !important;
+}
+html.theme-dark .bflair-filter-opt.is-active {
+  color: #04140d !important;
+}
+
+/* ---------- Composer picker ---------- */
+
+.bflair-pick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  min-width: 0;
+  margin: 4px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.bflair-pick-legend {
+  float: left;
+  margin: 0;
+  padding: 0;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--fc-ink);
+}
+.bflair-pick-legend span {
+  font-weight: 600;
+  color: var(--fc-soft);
+}
+
+.bflair-pick-opts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.bflair-pick-opt {
+  position: relative;
+  cursor: pointer;
+}
+
+.bflair-pick-input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+.bflair-pick-opt .bflair {
+  min-height: 30px;
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--fc-line-strong, var(--fc-line));
+  color: var(--fc-soft);
+  transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+.bflair-pick-opt:hover .bflair {
+  color: var(--bflair-c);
+}
+.bflair-pick-input:checked + .bflair {
+  background: color-mix(in srgb, var(--bflair-c) 14%, transparent);
+  box-shadow: inset 0 0 0 1.5px var(--bflair-c);
+  color: var(--bflair-c);
+}
+.bflair-pick-input:focus-visible + .bflair {
+  outline: 2px solid var(--bflair-c);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bflair-pick-opt .bflair {
+    transition: none;
+  }
+}
+
+/* On a breath's own page, under the author line. */
+.bflair-row--page {
+  margin: 4px 0 10px;
+}

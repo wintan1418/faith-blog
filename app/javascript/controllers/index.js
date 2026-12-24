@@ -80,6 +80,8 @@ application.register("city-picker", CityPickerController)
 
 import CmThreadController from "./cm_thread_controller"
 application.register("cm-thread", CmThreadController)
+import FlairPickerController from "./flair_picker_controller"
+application.register("flair-picker", FlairPickerController)
 
 import CodeEntryController from "./code_entry_controller"
 application.register("code-entry", CodeEntryController)

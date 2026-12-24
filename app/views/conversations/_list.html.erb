@@ -85,8 +85,8 @@
         <p class="msg-empty-text">No unread messages.</p>
       </div>
     <% else %>
-      <div class="msg-empty" id="msg_rows_empty">
-        <span class="msg-empty-icon"><%= render_icon("chat", classes: "h-7 w-7") %></span>
+      <div class="msg-empty es-empty" id="msg_rows_empty" data-testid="empty-inbox">
+        <%= empty_state_art(:plane) %>
         <p class="msg-empty-title">No messages yet</p>
         <p class="msg-empty-text">Reach out to a brother or sister: encourage them, pray with them, or just say hello.</p>
         <%= link_to "Write a message", new_conversation_path, class: "msg-btn msg-btn-primary" %>

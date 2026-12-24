@@ -491,11 +491,12 @@
               <%= render "feed/caught_up", where: :end %>
             <% end %>
           <% else %>
-            <div class="fc-empty">
-              <div class="fc-empty-mark" aria-hidden="true">
-                <%= render_icon("chat", classes: "h-7 w-7") %>
-              </div>
-              <% if @category %>
+            <div class="fc-empty es-empty" data-testid="empty-feed">
+              <%= empty_state_art(:breath) %>
+              <% if @flair %>
+                <h2 class="fc-empty-title">No <%= flair_filter_label(@flair) %> breaths yet</h2>
+                <p class="fc-empty-text">Add the <%= flair_filter_label(@flair) %> flair when you post, and it shows up here for everyone.</p>
+              <% elsif @category %>
                 <h2 class="fc-empty-title">Nothing in <%= @category.name %> yet.</h2>
                 <p class="fc-empty-text">New posts land here as they come in. Try another category, or see everything.</p>
               <% elsif @feed_mix&.any? %>
@@ -503,7 +504,7 @@
                 <p class="fc-empty-text">Add more categories with the tune button above, or take a breath yourself.</p>
               <% else %>
               <h2 class="fc-empty-title">Quiet here for now.</h2>
-              <p class="fc-empty-text">Be the first to take a breath — share a verse, a prayer, or what's on your heart.</p>
+              <p class="fc-empty-text">Be the first to take a breath. Share a win, a question, a verse or what's on your mind.</p>
               <% end %>
               <div class="fc-empty-actions">
                 <button type="button"

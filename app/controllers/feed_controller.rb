@@ -26,7 +26,7 @@ class FeedController < ApplicationController
   def index
     load_feed_filter
     offer_interests
-    unless next_page? || @category
+    unless next_page? || @category || @flair
       load_while_away
       load_country_prompt
       load_suggestions
@@ -44,14 +44,19 @@ class FeedController < ApplicationController
     end
     # Pinned breaths (admin-featured) lead the feed — a community noticeboard.
     # A category chip shows only that category, so nothing is pinned above it.
-    @pinned_posts = @category ? [] : feed_posts_scope.where(featured: true).recent.limit(2).to_a
+    @pinned_posts = @category || @flair ? [] : feed_posts_scope.where(featured: true).recent.limit(2).to_a
 
     posts    = Post.published.where.not(id: @pinned_posts.map(&:id)).recent
     # #31DaysOfGrateful breaths are gathered into one card (load_grateful_card)
     # and read on /grateful, so a day's thanks doesn't push everything else down.
     posts = posts.where.not(id: GratitudeEntry.post_ids)
     reshares = Reshare.order(created_at: :desc)
-    if @feed_filter.any?
+    if @flair
+      # A flair chip (Hiring, Win, Prayer...): only breaths with that flair,
+      # from anywhere, and no reposts or Updates pieces.
+      posts = posts.with_flair(@flair)
+      reshares = nil
+    elsif @feed_filter.any?
       # Their mix, or the chip they tapped: only posts in those categories,
       # and only reposts of such posts.
       wanted = FeedCategories.posts_scope(@feed_filter)
@@ -63,7 +68,7 @@ class FeedController < ApplicationController
     # its rooms (Faith brings the prayer room), since that is a deliberate look.
     # Prayer requests and Toons are the exceptions (Room.shown_in_feed): they
     # stay, so the family can pray and nobody misses an episode.
-    if self.class.rooms_stay_in_rooms && !@category && !current_user.rooms_in_feed?
+    if self.class.rooms_stay_in_rooms && !@category && !@flair && !current_user.rooms_in_feed?
       feed_rooms = Room.shown_in_feed.select(:id)
       posts = posts.where(room_id: nil).or(posts.where(room_id: feed_rooms))
       @rooms_today = Post.published.where.not(room_id: nil).where.not(room_id: feed_rooms)
@@ -71,7 +76,9 @@ class FeedController < ApplicationController
     end
     # Posts newer than the last visit come first and get a small "New" dot.
     @feed_fresh_after = snapshot? ? param_time(:seen) : current_user.feed_seen_at
-    @items = if @category
+    @items = if @flair
+      paged_feed(posts: posts, fresh_after: @feed_fresh_after)
+    elsif @category
       paged_feed(posts: posts, reshares: reshares, fresh_after: @feed_fresh_after, timeline_bots: category_bot_items)
     else
       paged_feed(posts: posts, reshares: reshares, fresh_after: @feed_fresh_after, bot_items: feed_bot_items)
@@ -297,6 +304,7 @@ class FeedController < ApplicationController
     @feed_mix = current_user.feed_mix
     @category = FeedCategories.find(params[:c])
     @feed_filter = @category ? [ @category.key ] : @feed_mix
+    @flair = params[:flair].to_s.presence_in(Post::FLAIR_FILTERS) unless @category
     if @category&.key == "news" && FeedCategories::NEWS_TOPICS[params[:t].to_s]
       @news_topic_key = params[:t].to_s
       @news_topic = FeedCategories::NEWS_TOPICS[@news_topic_key]
@@ -305,7 +313,7 @@ class FeedController < ApplicationController
 
   # What the chip and its sub-tab add to a link (paging, the chips themselves).
   def feed_filter_params
-    { c: @category&.key, t: @news_topic_key }
+    { c: @category&.key, t: @news_topic_key, flair: @flair }
   end
 
   # A chip's Updates pieces as [id, published_at], newest first. Tapping a chip

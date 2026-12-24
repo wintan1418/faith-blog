@@ -79,6 +79,9 @@
         <article class="post-card" data-controller="toc"
                  data-toc-active-class="is-active">
           <%= render "posts/post_header", post: @post %>
+          <% if @post.flair_info %>
+            <div class="bflair-row bflair-row--page"><%= post_flair_chip(@post) %></div>
+          <% end %>
           <% series_parts, series_index = series_context_for(@post, current_user) %>
           <% if series_parts %>
             <%= link_to series_path(@post.series), class: "sr-topline" do %>

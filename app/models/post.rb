@@ -48,6 +48,34 @@ class Post < ApplicationRecord
   enum :kind,   { breath: 0, thread: 1 }, prefix: :kind, validate: true
   enum :prayer_status, { not_a_prayer: 0, prayer_pending: 1, prayer_answered: 2 }, prefix: :prayer_status, validate: true
   enum :moderation_status, { approved: 0, pending_review: 1, blocked: 2 }, prefix: :moderation
+  # Flair: the author's own label, so a win, a question or a role is easy to
+  # spot and filter. Optional. Prayer requests already have prayer_status, so
+  # "Prayer" is a filter (see FLAIR_FILTERS), not a flair.
+  enum :flair, { win: 1, question: 2, hiring: 3, open_to_work: 4, resource: 5 },
+       prefix: :flair, validate: { allow_nil: true }
+
+  Flair = Data.define(:key, :label, :icon)
+  FLAIRS = [
+    Flair.new(key: "win",          label: "Win",          icon: "trophy"),
+    Flair.new(key: "question",     label: "Question",     icon: "messagecircle"),
+    Flair.new(key: "hiring",       label: "Hiring",       icon: "briefcase"),
+    Flair.new(key: "open_to_work", label: "Open to work", icon: "rocket"),
+    Flair.new(key: "resource",     label: "Resource",     icon: "link")
+  ].freeze
+  FLAIRS_BY_KEY = FLAIRS.index_by(&:key).freeze
+  # The feed's flair filter: every flair, plus Prayer (from prayer_status).
+  FLAIR_FILTERS = (FLAIRS.map(&:key) + [ "prayer" ]).freeze
+
+  def flair_info = FLAIRS_BY_KEY[flair]
+
+  # Breaths with this flair; "prayer" means prayer requests (open or answered).
+  def self.with_flair(key)
+    key = key.to_s
+    return where.not(prayer_status: :not_a_prayer) if key == "prayer"
+    return none unless FLAIRS_BY_KEY.key?(key)
+
+    where(flair: key)
+  end
 
   has_many :prayer_intercessions, dependent: :destroy
   # Statuses that share this breath go when it does.

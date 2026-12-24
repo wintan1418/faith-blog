@@ -132,6 +132,10 @@
     likely_overflow = !card_breath && (plain_text.length > 280 || plain_text.lines.size > 6)
   %>
   <div class="fc-breath-body eg-post-body<%= ' cbreath' if card_breath %>" data-controller="expand-text scripture">
+    <%# Flair: the author's label (Hiring, Win, Question...). Tap to filter. %>
+    <% if post.flair_info %>
+      <div class="bflair-row"><%= post_flair_chip(post) %></div>
+    <% end %>
     <% if card_breath && (series_label = series_part_label(post)) %>
       <%= link_to series_path(post.series), class: "cbreath-series" do %><%= series_label %> · <%= post.series.title %><% end %>
     <% end %>
