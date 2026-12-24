@@ -49,6 +49,7 @@ class UsersController < ApplicationController
     @tab = PROFILE_TABS.include?(params[:tab]) ? params[:tab] : "breaths"
     record_profile_view
     @profile_views = ProfileViews.week_summary(@user) if user_signed_in? && current_user == @user
+    @gentle_streak = GentleStreak.for(@user) if user_signed_in? && current_user == @user # only ever your own
     @strength = ProfessionalStrength.new(@user) if @tab == "professional" && @user == current_user
     @reels = @user.reels.published.includes(poster_attachment: :blob).order(created_at: :desc).limit(60) if @tab == "reels"
 
