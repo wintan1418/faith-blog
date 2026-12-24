@@ -47,7 +47,7 @@
         <% @people.each do |person| %>
           <li class="bpk-person">
             <%= link_to user_path(person.username), class: "bpk-person-who" do %>
-              <span class="bpk-person-avatar" style="<%= avatar_tint_style(person.username) %>">
+              <span class="bpk-person-avatar <%= avatar_shape_class(person) %>" style="<%= avatar_tint_style(person.username) %>">
                 <% if person.profile&.avatar&.attached? %>
                   <%= image_tag avatar_src(person.profile, 120), alt: "", loading: "lazy", decoding: "async" %>
                 <% else %>
