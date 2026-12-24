@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_24_201500) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_24_210000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -2358,7 +2358,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_201500) do
     t.string "staff_areas", default: [], null: false, array: true
     t.string "time_zone", limit: 64
     t.boolean "time_zone_auto", default: true, null: false
-    t.integer "local_time_visibility", default: 0, null: false
+    t.integer "local_time_visibility", default: 1, null: false
     t.boolean "quiet_hours_enabled", default: true, null: false
     t.integer "quiet_hours_start", limit: 2, default: 22, null: false
     t.integer "quiet_hours_end", limit: 2, default: 7, null: false
