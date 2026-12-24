@@ -8,7 +8,9 @@ class FirstBreathEngagementTest < ActionDispatch::IntegrationTest
   include ActiveJob::TestHelper
 
   LONG = "Welcome! So glad you're here with us, say more about yourself"
-  SEEN = { welcomed_at: Time.current, tour_completed_at: Time.current, onboarding_dismissed_at: Time.current }.freeze
+  # Past their first week, so the feed shows these cards and not the first-day path.
+  SEEN = { welcomed_at: Time.current, tour_completed_at: Time.current, onboarding_dismissed_at: Time.current,
+           created_at: 8.days.ago }.freeze
 
   setup do
     ENV["AI_MODERATION_STUB"] = "1"

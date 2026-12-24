@@ -169,6 +169,15 @@ class FeedController < ApplicationController
   # at all once the list is done.
   def load_onboarding_progress
     @show_tour = current_user.tour_completed_at.nil?
+    @first_day = FirstDayPath.for_feed(current_user)
+    if @first_day
+      # Work the steps out (with what's newly done) before remembering them as seen.
+      @first_day.steps
+      @first_day.remember_seen!
+      # The first-day path asks for the same first steps, so the list waits.
+      return
+    end
+
     @onboarding, @onboarding_celebrate = OnboardingChecklist.feed_state(current_user)
   end
 
@@ -559,7 +568,7 @@ class FeedController < ApplicationController
   end
 
   def load_first_breath_card
-    @first_breath_card = !current_user.card_dismissed?(FIRST_BREATH_CARD_KEY) &&
+    @first_breath_card = @first_day.nil? && !current_user.card_dismissed?(FIRST_BREATH_CARD_KEY) &&
                          !current_user.posts.where(status: :published).exists?
   rescue StandardError => e
     Rails.logger.warn("[feed] first breath card failed: #{e.class}: #{e.message}")

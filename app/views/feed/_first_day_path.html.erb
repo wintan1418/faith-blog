@@ -1,0 +1,77 @@
+<%# The first-day path (FirstDayPath): five small first steps for someone who
+    just joined, ticking themselves as they go. A newly done step pops; all
+    five done shows a celebration with their Brethren Card until closed.
+    Locals: path. %>
+<% next_key = path.next_step&.key %>
+<% if path.complete? %>
+  <section class="fdp fdp--done" data-controller="onboarding" data-onboarding-key-value="fc:<%= FirstDayPath::DONE_KEY %>"
+           aria-labelledby="fdp-title" data-testid="first-day-done">
+    <button type="button" class="fdp-hide fdp-hide--corner" data-action="click->onboarding#dismiss" aria-label="Close">
+      <%= render_icon("x", classes: "h-4 w-4") %>
+    </button>
+    <span class="fdp-medal" aria-hidden="true">
+      <span class="fdp-burst">
+        <% 12.times do |i| %><i class="fdp-spark fdp-spark--<%= i %>"></i><% end %>
+      </span>
+      ✓
+    </span>
+    <p class="fdp-kicker">Your first day</p>
+    <h2 class="fdp-title" id="fdp-title">You're all set, <%= current_user.display_name %> 🎉</h2>
+    <p class="fdp-copy">Photo, headline, people, a first breath and a Room. Your Brethren Card is ready to share with people you meet.</p>
+    <div class="fdp-finale-actions">
+      <%= link_to "See your Brethren Card", card_path(current_user.username), class: "fc-btn fc-btn-primary" %>
+      <%= link_to "Find more people", people_path, class: "fc-btn" %>
+    </div>
+  </section>
+<% else %>
+  <section class="fdp" data-controller="onboarding" data-onboarding-key-value="fc:<%= FirstDayPath::HIDE_KEY %>"
+           aria-labelledby="fdp-title" data-testid="first-day-path">
+    <header class="fdp-head">
+      <div>
+        <p class="fdp-kicker">Your first day · <%= path.done_count %> of <%= path.total %> done</p>
+        <h2 class="fdp-title" id="fdp-title">Welcome to Brethreign, <%= current_user.display_name %></h2>
+      </div>
+      <button type="button" class="fdp-hide" data-action="click->onboarding#dismiss" aria-label="Hide your first-day path">
+        <%= render_icon("x", classes: "h-4 w-4") %>
+      </button>
+    </header>
+
+    <div class="fdp-bar" aria-hidden="true">
+      <% path.total.times do |i| %>
+        <span class="fdp-bar-seg<%= " is-done" if i < path.done_count %>"></span>
+      <% end %>
+    </div>
+
+    <ol class="fdp-steps">
+      <% path.steps.each_with_index do |step, i| %>
+        <li class="fdp-step<%= " is-done" if step.done? %><%= " is-fresh" if step.fresh? %><%= " is-next" if step.key == next_key %>" data-step="<%= step.key %>">
+          <span class="fdp-dot" aria-hidden="true"><%= step.done? ? "✓" : i + 1 %></span>
+          <span class="fdp-text">
+            <span class="fdp-step-title"><%= step.title %><span class="sr-only"><%= step.done? ? " (done)" : " (to do)" %></span></span>
+            <% if step.key == next_key %>
+              <span class="fdp-hint">
+                <%= step.hint %>
+                <% if step.key == :follow %>You follow <%= path.follows %> of <%= FirstDayPath::FOLLOWS %>.<% end %>
+              </span>
+            <% end %>
+          </span>
+          <% unless step.done? %>
+            <% case step.key %>
+            <% when :photo %>
+              <%= link_to "Add", edit_settings_profile_path, class: "fdp-go" %>
+            <% when :headline %>
+              <%= link_to "Write", edit_settings_professional_path, class: "fdp-go" %>
+            <% when :follow %>
+              <%= link_to "Find", people_path, class: "fdp-go" %>
+            <% when :breath %>
+              <button type="button" class="fdp-go" data-action="click->composer-modal#openWith"
+                      data-composer-modal-prefill-param="Hi everyone! I'm ___ from ___, and I ___.">Say hello</button>
+            <% when :room %>
+              <%= link_to "Browse", rooms_path, class: "fdp-go" %>
+            <% end %>
+          <% end %>
+        </li>
+      <% end %>
+    </ol>
+  </section>
+<% end %>

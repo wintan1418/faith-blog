@@ -8,6 +8,8 @@ class OnboardingTest < ActionDispatch::IntegrationTest
   setup do
     ENV["AI_MODERATION_STUB"] = "1"
     @user = make_user("onb_member")
+    # In their first week a member sees the first-day path instead (FirstDayPathTest).
+    @user.update_columns(created_at: 8.days.ago)
     @other = make_user("onb_friend")
     @room = Room.create!(name: "Onboarding Room", description: "x")
   end

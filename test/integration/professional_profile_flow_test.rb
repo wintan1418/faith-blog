@@ -18,6 +18,8 @@ class ProfessionalProfileFlowTest < ActionDispatch::IntegrationTest
   setup do
     @user = User.create!(username: "pro_member", email: "pro_member@example.com", password: "password123",
                          password_confirmation: "password123")
+    # Past their first week, so the feed shows the getting-started list (not the first-day path).
+    @user.update_columns(created_at: 8.days.ago)
     sign_in @user
   end
 

@@ -8,7 +8,9 @@ class FirstBreathEngagementWidthTest < ApplicationSystemTestCase
   include Warden::Test::Helpers
 
   SHOTS = ENV["ENGAGE_SHOTS"]
-  SEEN = { welcomed_at: Time.current, tour_completed_at: Time.current, onboarding_dismissed_at: Time.current }.freeze
+  # Past their first week, so the feed shows these cards and not the first-day path.
+  SEEN = { welcomed_at: Time.current, tour_completed_at: Time.current, onboarding_dismissed_at: Time.current,
+           created_at: 8.days.ago }.freeze
 
   setup do
     ENV["AI_MODERATION_STUB"] = "1"
