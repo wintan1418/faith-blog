@@ -16,7 +16,7 @@ class OnboardingChecklistRefreshTest < ApplicationSystemTestCase
   setup do
     ENV["AI_MODERATION_STUB"] = "1"
     @member = create_member("checklist_member", welcomed_at: Time.current, seen_release_id: Announcement.maximum(:id).to_i,
-                                                tour_completed_at: Time.current)
+                                                tour_completed_at: Time.current, created_at: 8.days.ago)
     login_as @member, scope: :user
   end
 

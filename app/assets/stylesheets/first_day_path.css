@@ -1,0 +1,302 @@
+/* ── First-day path ──────────────────────────────────────────────────
+   Five small first steps on the feed for someone who just joined
+   (FirstDayPath, feed/_first_day_path). A newly done step pops with a mint
+   ring; finishing all five bursts into a small celebration. Colours come
+   from the --fc tokens, so light and dark both follow. Reduced motion: no
+   pops or sparks, the ticks just show. */
+
+.fdp {
+  --fdp-mint: #3fd8a0;
+  --fdp-bounce: linear(0, .2 6%, .58 15%, .9 25%, 1.06 35%, 1.08 42%, 1.03 55%, .995 70%, 1);
+  position: relative;
+  margin: 0 0 16px;
+  padding: 18px;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--fc-accent) 30%, var(--fc-line));
+  border-radius: 22px;
+  background:
+    radial-gradient(120% 80% at 100% 0%, color-mix(in srgb, var(--fdp-mint) 18%, transparent), transparent 60%),
+    var(--fc-card);
+}
+
+.fdp-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.fdp-kicker {
+  margin: 0;
+  color: var(--fc-accent);
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.fdp-title {
+  margin: 4px 0 0;
+  color: var(--fc-ink);
+  font-size: 1.15rem;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+html body .fdp-hide {
+  display: grid;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--fc-muted);
+  cursor: pointer;
+}
+
+html body .fdp-hide--corner {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 1;
+}
+
+html body .fdp-hide:hover { background: var(--fc-accent-soft); color: var(--fc-ink); }
+
+/* Five segments filling in as steps are done. */
+.fdp-bar {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+  margin: 14px 0 6px;
+}
+
+.fdp-bar-seg {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--fc-line);
+}
+
+.fdp-bar-seg.is-done { background: var(--fdp-mint); }
+
+/* The steps, joined by a line like a path. */
+.fdp-steps {
+  position: relative;
+  display: grid;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fdp-step {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 0;
+}
+
+.fdp-step:not(:last-child)::before {
+  position: absolute;
+  top: calc(50% + 16px);
+  bottom: calc(-50% + 16px);
+  left: 15px;
+  width: 2px;
+  background: var(--fc-line);
+  content: "";
+}
+
+.fdp-step.is-done:not(:last-child)::before { background: var(--fdp-mint); }
+
+.fdp-dot {
+  position: relative;
+  display: grid;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border: 2px solid var(--fc-line);
+  border-radius: 50%;
+  background: var(--fc-card);
+  color: var(--fc-muted);
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+
+.fdp-step.is-next .fdp-dot {
+  border-color: var(--fc-accent);
+  color: var(--fc-accent);
+}
+
+.fdp-step.is-done .fdp-dot {
+  border-color: var(--fdp-mint);
+  background: var(--fdp-mint);
+  color: #04261a;
+}
+
+.fdp-text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  gap: 2px;
+}
+
+.fdp-step-title {
+  color: var(--fc-ink);
+  font-weight: 700;
+}
+
+.fdp-step.is-done .fdp-step-title {
+  color: var(--fc-muted);
+  font-weight: 600;
+}
+
+.fdp-hint {
+  color: var(--fc-muted);
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+
+html body .fdp-go {
+  flex: none;
+  min-height: 34px;
+  padding: 0 14px;
+  border: 1px solid var(--fc-line);
+  border-radius: 999px;
+  background: var(--fc-card);
+  color: var(--fc-ink);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  line-height: 32px;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+html body .fdp-step.is-next .fdp-go {
+  border-color: var(--fc-accent);
+  background: var(--fc-accent);
+  color: #fff;
+}
+
+/* A step done since they last looked: the tick pops and a mint ring spreads. */
+.fdp-step.is-fresh .fdp-dot {
+  animation: fdp-pop 0.6s var(--fdp-bounce) 0.2s both;
+}
+
+.fdp-step.is-fresh .fdp-dot::after {
+  position: absolute;
+  inset: -2px;
+  border: 2px solid var(--fdp-mint);
+  border-radius: 50%;
+  content: "";
+  animation: fdp-ring 0.9s ease-out 0.3s both;
+}
+
+@keyframes fdp-pop {
+  from { transform: scale(0.3); }
+  to { transform: none; }
+}
+
+@keyframes fdp-ring {
+  from { opacity: 0.9; transform: scale(1); }
+  to { opacity: 0; transform: scale(2.2); }
+}
+
+/* ── All done ──────────────────────────────────────────────────────── */
+
+.fdp--done {
+  padding: 26px 18px 20px;
+  text-align: center;
+}
+
+.fdp--done .fdp-title { font-size: 1.3rem; }
+
+.fdp-copy {
+  max-width: 30rem;
+  margin: 8px auto 14px;
+  color: var(--fc-muted);
+  line-height: 1.5;
+}
+
+.fdp-finale-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.fdp-medal {
+  position: relative;
+  display: grid;
+  width: 60px;
+  height: 60px;
+  margin: 0 auto 12px;
+  place-items: center;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #bff0dc, var(--fdp-mint) 55%, #0d6a4b);
+  box-shadow: 0 10px 26px color-mix(in srgb, var(--fdp-mint) 40%, transparent);
+  color: #04261a;
+  font-size: 1.6rem;
+  font-weight: 900;
+  animation: fdp-pop 0.7s var(--fdp-bounce) both;
+}
+
+.fdp-burst {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.fdp-spark {
+  position: absolute;
+  top: -4px;
+  left: -4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--fdp-mint);
+  opacity: 0;
+  animation: fdp-spark 1.1s cubic-bezier(.2, .8, .3, 1) 0.15s both;
+}
+
+.fdp-spark:nth-child(3n) { background: var(--fc-accent); }
+.fdp-spark:nth-child(4n) { width: 6px; height: 6px; background: #f5c451; }
+
+.fdp-spark--0 { --fdp-a: 0deg; --fdp-d: 48px; }
+.fdp-spark--1 { --fdp-a: 30deg; --fdp-d: 64px; }
+.fdp-spark--2 { --fdp-a: 60deg; --fdp-d: 56px; }
+.fdp-spark--3 { --fdp-a: 90deg; --fdp-d: 48px; }
+.fdp-spark--4 { --fdp-a: 120deg; --fdp-d: 64px; }
+.fdp-spark--5 { --fdp-a: 150deg; --fdp-d: 56px; }
+.fdp-spark--6 { --fdp-a: 180deg; --fdp-d: 48px; }
+.fdp-spark--7 { --fdp-a: 210deg; --fdp-d: 64px; }
+.fdp-spark--8 { --fdp-a: 240deg; --fdp-d: 56px; }
+.fdp-spark--9 { --fdp-a: 270deg; --fdp-d: 48px; }
+.fdp-spark--10 { --fdp-a: 300deg; --fdp-d: 64px; }
+.fdp-spark--11 { --fdp-a: 330deg; --fdp-d: 56px; }
+
+@keyframes fdp-spark {
+  0% { opacity: 1; transform: rotate(var(--fdp-a)) translateY(0) scale(0.4); }
+  70% { opacity: 1; }
+  100% { opacity: 0; transform: rotate(var(--fdp-a)) translateY(calc(var(--fdp-d) * -1)) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fdp-step.is-fresh .fdp-dot,
+  .fdp-step.is-fresh .fdp-dot::after,
+  .fdp-medal,
+  .fdp-spark {
+    animation: none;
+  }
+
+  .fdp-step.is-fresh .fdp-dot::after,
+  .fdp-spark {
+    display: none;
+  }
+}
