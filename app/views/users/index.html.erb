@@ -64,7 +64,7 @@
                 <span><%= pluralize(user.posts.published.personal.named.count, "breath") %></span>
                 <span class="fc-people-dot">·</span>
                 <span><%= pluralize(user.followers_count, "follower") %></span>
-                <% if (shown_location = visible_location(user.profile)) %>
+                <% if (shown_location = visible_place(user.profile)) %>
                   <span class="fc-people-dot">·</span>
                   <span><%= shown_location %></span>
                 <% end %>

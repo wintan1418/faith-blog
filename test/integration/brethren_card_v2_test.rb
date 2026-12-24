@@ -118,4 +118,33 @@ class BrethrenCardV2Test < ActionDispatch::IntegrationTest
     get card_share_image_path(@ada.username)
     assert_response :not_found
   end
+
+  test "the card says where in town and country: Ondo, Nigeria" do
+    @ada.profile.update_columns(location: "Ondo, Ondo, Nigeria", country_code: "NG", city_visibility: Profile.city_visibilities[:everyone])
+    Profile::CARD_LAYOUTS.each_key do |layout|
+      @ada.profile.update_columns(card_layout: layout)
+      get card_path(@ada.username), headers: BROWSER
+      assert_select ".bc-face", text: /Ondo, Nigeria/
+      assert_no_match(/Ondo, Ondo/, css_select(".bc-face").text)
+    end
+  end
+
+  test "the wallet pass has its header, name on the strip, fields and barcode" do
+    @ada.profile.update_columns(card_layout: "pass", location: "Atlanta, Georgia, United States", country_code: "US",
+                                city_visibility: Profile.city_visibilities[:everyone])
+    get card_path(@ada.username), headers: BROWSER
+    assert_select ".bc-face--front .bc-pass-hd .bc-pass-brand", text: /Brethren Card/
+    assert_select ".bc-face--front .bc-pass-strip .bc-name", text: @ada.display_name
+    assert_select ".bc-face--front .bc-pass-row", text: /Designer/
+    assert_select ".bc-face--front .bc-pass-row", text: /Atlanta, United States/
+    assert_select ".bc-face--front .bc-pass-row", text: /Lumen Pay/
+    assert_select ".bc-face--front .bc-pass-code .bc-qr svg"
+    assert_select ".bc-face--back .bc-pass-list dd", text: /ada.example/
+  end
+
+  test "a hidden city stays hidden on the card" do
+    @ada.profile.update_columns(location: "Ondo, Ondo, Nigeria", country_code: "NG", city_visibility: Profile.city_visibilities[:only_me])
+    get card_path(@ada.username), headers: BROWSER
+    assert_select ".bc-face", text: /Ondo/, count: 0
+  end
 end

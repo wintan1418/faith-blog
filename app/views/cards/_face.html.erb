@@ -5,7 +5,7 @@
 <% headline = m.professional_headline %>
 <% open_to = visible_open_to(m) %>
 <% open_label = (Profile::OPEN_TO[open_to.first][:badge] if open_to.any?) %>
-<% city = visible_location(profile).to_s.split(",").first.presence %>
+<% city = visible_place(profile) %>
 <% assembly = card_assembly(profile) %>
 <% role = m.experiences.find(&:current?) %>
 <% handle = "/in/#{m.username}" %>
@@ -70,33 +70,44 @@
     </div>
   <% when [ "pass", :front ] %>
     <div class="bc-pass-hd">
-      <span class="bc-pass-brand"><%= mark %>Brethreign</span>
-      <% if open_label %><span class="bc-pass-open"><small>Open to</small><span><%= open_label.sub(/\AOpen to /i, "") %></span></span><% end %>
+      <span class="bc-pass-brand"><%= mark %>Brethren Card</span>
+      <% if open_label %><span class="bc-pass-open"><small>Status</small><span><%= open_label %></span></span><% end %>
     </div>
-    <div class="bc-pass-strip"><%= card_silk(:wide) %></div>
-    <div class="bc-pass-f">
-      <span class="bc-label">Name</span>
-      <h1 class="bc-name"><%= card_name_html(name) %></h1>
+    <div class="bc-pass-strip">
+      <%= card_silk(:wide) %>
+      <div class="bc-pass-f">
+        <span class="bc-pass-lbl">Name</span>
+        <h1 class="bc-name"><%= name %></h1>
+      </div>
+      <%= avatar %>
     </div>
-    <div class="bc-pass-row">
-      <div><span class="bc-label">Role</span><span><%= role&.title.presence || headline.to_s.split(/[,·]/).first.presence || "Member" %></span></div>
-      <% if city %>
-        <div><span class="bc-label">City</span><span><%= city %></span></div>
-      <% else %>
+    <div class="bc-pass-fields">
+      <div class="bc-pass-row">
+        <div><span class="bc-label">Role</span><span><%= role&.title.presence || headline.to_s.split(/[,·]/).first.presence || "Member" %></span></div>
+        <% if city %><div><span class="bc-label">Based in</span><span><%= city %></span></div><% end %>
+      </div>
+      <div class="bc-pass-row bc-pass-row--aux">
+        <% if role&.organization.present? %><div><span class="bc-label">Company</span><span><%= role.organization %></span></div><% end %>
         <div><span class="bc-label">Member since</span><span><%= m.created_at.year %></span></div>
-      <% end %>
+      </div>
     </div>
-    <div class="bc-pass-code"><%= qr %><span><%= handle %></span></div>
+    <div class="bc-pass-code"><%= qr %><span>brethreign.com<%= handle %></span></div>
   <% when [ "pass", :back ] %>
+    <div class="bc-pass-hd bc-pass-hd--back">
+      <span class="bc-pass-brand"><%= mark %>Brethren Card</span>
+      <span class="bc-pass-handle"><%= handle %></span>
+    </div>
     <dl class="bc-pass-list">
       <% if headline.present? %><div><dt>Headline</dt><dd><%= headline %></dd></div><% end %>
-      <% if role %><div><dt>Now</dt><dd><%= role.title %> · <%= role.organization %></dd></div><% end %>
+      <% if role %><div><dt>Now</dt><dd><%= role.title %>, <%= role.organization %></dd></div><% end %>
+      <% if profile&.skills.present? %><div><dt>Skills</dt><dd><%= profile.skills.first(4).join(" · ") %></dd></div><% end %>
+      <% if open_to.any? %><div><dt>Open to</dt><dd><%= open_to.map { |k| Profile::OPEN_TO[k][:label].downcase }.to_sentence.upcase_first %></dd></div><% end %>
       <% if (site = https_href(profile&.website)) %><div><dt>Website</dt><dd><%= site.sub(%r{\Ahttps://}, "").delete_suffix("/") %></dd></div><% end %>
       <% if assembly %><div><dt>Church</dt><dd><%= assembly %></dd></div><% end %>
+      <% if city %><div><dt>Based in</dt><dd><%= city %></dd></div><% end %>
       <%= member_clock(m, :card_entry) %>
-      <div><dt>Card</dt><dd>brethreign.com<%= handle %></dd></div>
-      <div><dt>Contact</dt><dd>Shown to people <%= m.username %>'s privacy settings allow</dd></div>
     </dl>
+    <div class="bc-pass-foot">brethreign.com<%= handle %></div>
   <% when [ "cover", :front ] %>
     <%= card_silk(:tall) %>
     <div class="bc-in">

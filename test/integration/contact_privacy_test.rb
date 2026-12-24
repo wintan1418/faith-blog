@@ -176,6 +176,42 @@ class ContactPrivacyTest < ActionDispatch::IntegrationTest
     assert_not ContactShare.exists?(owner: @owner, viewer: @stranger)
   end
 
+  APP = { "User-Agent" => "Brethreign/1.0.26; NativeShare; NativeDownloads; Hotwire Native Android; Turbo Native Android" }.freeze
+
+  # The apps fetch the vCard outside the web view, without the session, so the
+  # page hands them a short-lived key naming the viewer.
+  test "Save contact in the apps carries a key, and the key gives that viewer's details only" do
+    set_visibility("connections")
+    sign_in @connection
+    get card_path(@owner.username), headers: APP
+    href = css_select(".card-act[data-action='card-share#saveContact']").first["href"]
+    assert_match %r{/in/cp_owner\.vcf\?k=}, href
+
+    sign_out :user
+    get href
+    assert_response :success
+    assert_includes response.body, "EMAIL;TYPE=INTERNET:#{EMAIL}"
+
+    get card_path(@owner.username, format: :vcf)
+    assert_not_includes response.body, EMAIL, "without the key a guest sees no contact"
+    get card_path(@owner.username, format: :vcf, k: "forged")
+    assert_not_includes response.body, EMAIL
+
+    key = Rack::Utils.parse_query(URI(href).query)["k"]
+    get card_path(@chosen.username, format: :vcf, k: key)
+    assert_response :success, "a key for one card says nothing on another"
+    travel 16.minutes do
+      get href
+      assert_not_includes response.body, EMAIL, "the key runs out"
+    end
+  end
+
+  test "Save contact in a browser stays the plain download" do
+    sign_in @connection
+    get card_path(@owner.username)
+    assert_select ".card-act[data-action='card-share#saveContact'][href$='/in/cp_owner.vcf']"
+  end
+
   test "blocking removes shares both ways" do
     MessageBlock.create!(blocker: @chosen, blocked: @owner)
     assert_not ContactShare.exists?(owner: @owner, viewer: @chosen)

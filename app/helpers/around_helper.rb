@@ -23,6 +23,25 @@ module AroundHelper
     [ CountryNames.flag(profile.country_code), place ].compact.join(" ").presence
   end
 
+  # The short form for cards and people rows: town and country, with the flag.
+  # "🇳🇬 Ondo, Nigeria", "🇺🇸 Atlanta, United States", "🇦🇺 Australia".
+  # Same privacy as visible_location.
+  def visible_place(profile)
+    return unless profile
+
+    viewer = current_user if user_signed_in?
+    return unless profile.city_visible_to?(viewer) || profile.country_visible_to?(viewer)
+
+    [ CountryNames.flag(profile.country_code), place_short(profile) ].compact.join(" ").presence
+  end
+
+  def place_short(profile)
+    parts = profile.location.to_s.split(",").map(&:strip).compact_blank
+    country = profile.country_name || (parts.last if parts.size > 1)
+    town = parts.first
+    [ town, country ].compact_blank.uniq { |p| p.downcase }.join(", ").presence
+  end
+
   # "Houston, Texas · United States"
   def around_city_line(city)
     [ [ city.name, city.region ].compact.join(", "), city.country_name ].join(" · ")
