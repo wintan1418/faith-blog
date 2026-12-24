@@ -46,10 +46,10 @@
         <span class="eg-avatar"><%= render_icon("users", classes: "h-5 w-5") %></span>
       <% elsif post.user.profile&.avatar&.attached? %>
         <%= link_to user_path(post.user.username), tabindex: -1, aria: { hidden: true } do %>
-          <%= image_tag avatar_src(post.user.profile), class: "eg-avatar object-cover", alt: "", loading: "lazy", decoding: "async" %>
+          <%= image_tag avatar_src(post.user.profile), class: "eg-avatar object-cover #{avatar_shape_class(post.user)}", alt: "", loading: "lazy", decoding: "async" %>
         <% end %>
       <% else %>
-        <%= link_to user_path(post.user.username), class: "eg-avatar", style: avatar_tint_style(post.user.username), tabindex: -1, aria: { hidden: true } do %>
+        <%= link_to user_path(post.user.username), class: "eg-avatar #{avatar_shape_class(post.user)}", style: avatar_tint_style(post.user.username), tabindex: -1, aria: { hidden: true } do %>
           <%= post.user.username.first.upcase %>
         <% end %>
       <% end %>

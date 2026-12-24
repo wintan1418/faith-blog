@@ -1,0 +1,177 @@
+/*
+  Shape-morphing Follow (users/_follow_actions, follow_morph_controller.js).
+
+  Tap: the pill squeezes into a circle around its icon while the request
+  runs (.is-pressing). Reply: the new button springs back out from a circle
+  into a pill (.fmo-arrive), with a little overshoot, the same spring as
+  the liquid glass bar. The circle is the button's own height (--fmo-h,
+  measured by the controller). Only clip-path and transform move, so the
+  row never reflows. Reduced motion: no movement, just the new label.
+*/
+
+.fmo {
+  --fmo-h: 2.25rem;
+  --fmo-spring: linear(0, .36 12%, .79 26%, 1.02 40%, 1.06 50%, 1.01 66%, 1);
+  --fmo-bounce: linear(0, .2 6%, .58 15%, .9 25%, 1.06 35%, 1.08 42%, 1.03 55%, .995 70%, 1);
+  --fmo-circle: inset(0 calc(50% - var(--fmo-h) / 2) round 999px);
+}
+
+.fmo-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35em;
+  border-radius: 999px;
+  clip-path: inset(0 round 999px);
+  transition: clip-path 0.45s var(--fmo-spring), transform 0.3s var(--fmo-bounce);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.fmo-icon {
+  display: inline-block;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.fmo-label {
+  transition: opacity 0.18s ease;
+}
+
+.fmo-btn:active {
+  transform: scale(0.94);
+}
+
+/* Tapped: squeeze to a circle around the icon. */
+.fmo-btn.is-pressing {
+  clip-path: var(--fmo-circle);
+  pointer-events: none;
+}
+
+.fmo-btn.is-pressing .fmo-label,
+.fmo-btn.is-pressing .fmo-icon {
+  opacity: 0;
+}
+
+/* A small turning ring in the middle of the circle while it waits. */
+.fmo-btn.is-pressing::after {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0.95em;
+  height: 0.95em;
+  margin: -0.475em 0 0 -0.475em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  content: "";
+  animation: fmo-turn 0.7s linear infinite;
+}
+
+/* The reply's button: spring out of the circle into a pill. */
+.fmo-arrive {
+  animation: fmo-open 0.6s var(--fmo-spring) both;
+}
+
+.fmo-arrive .fmo-icon {
+  animation: fmo-pop 0.5s var(--fmo-bounce) both;
+}
+
+.fmo-arrive .fmo-label {
+  animation: fmo-fade 0.35s ease 0.12s both;
+}
+
+@keyframes fmo-open {
+  from {
+    clip-path: var(--fmo-circle);
+  }
+
+  to {
+    clip-path: inset(0 round 999px);
+  }
+}
+
+@keyframes fmo-pop {
+  from {
+    transform: scale(0.4) rotate(-45deg);
+  }
+
+  to {
+    transform: none;
+  }
+}
+
+@keyframes fmo-fade {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes fmo-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fmo-btn,
+  .fmo-label {
+    transition: none;
+  }
+
+  .fmo-btn:active {
+    transform: none;
+  }
+
+  .fmo-btn.is-pressing {
+    clip-path: inset(0 round 999px);
+    opacity: 0.7;
+  }
+
+  .fmo-btn.is-pressing .fmo-label,
+  .fmo-btn.is-pressing .fmo-icon {
+    opacity: 1;
+  }
+
+  .fmo-btn.is-pressing::after {
+    display: none;
+  }
+
+  .fmo-arrive,
+  .fmo-arrive .fmo-icon,
+  .fmo-arrive .fmo-label {
+    animation: none;
+  }
+}
+
+/* Keyboard focus: no clip, so the focus ring shows in full. */
+.fmo-btn:focus-visible:not(.is-pressing) {
+  clip-path: none;
+}
+
+/*
+  The light theme paints every child of .fc-btn-primary like a button and
+  sets the button's transition with !important
+  (layers/10-light-theme-layer.css). The icon and label stay plain, and the
+  morph keeps its spring.
+*/
+html body .fmo button.fmo-btn {
+  transition: clip-path 0.45s var(--fmo-spring), transform 0.3s var(--fmo-bounce), background 180ms ease !important;
+}
+
+html body .fmo .fmo-btn .fmo-icon,
+html body .fmo .fmo-btn .fmo-label {
+  border: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html body .fmo button.fmo-btn {
+    transition: none !important;
+  }
+}

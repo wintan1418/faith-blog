@@ -198,6 +198,9 @@ application.register("flash", FlashController)
 import FlyerShareController from "./flyer_share_controller"
 application.register("flyer-share", FlyerShareController)
 
+import FollowMorphController from "./follow_morph_controller"
+application.register("follow-morph", FollowMorphController)
+
 import ForwardPickerController from "./forward_picker_controller"
 application.register("forward-picker", ForwardPickerController)
 

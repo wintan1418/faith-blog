@@ -18,9 +18,9 @@
       <article class="ptf-card">
         <%= link_to user_path(person.username), class: "ptf-who" do %>
           <% if person.profile&.avatar&.attached? %>
-            <%= image_tag avatar_src(person.profile, 160), class: "ptf-avatar", alt: "" %>
+            <%= image_tag avatar_src(person.profile, 160), class: "ptf-avatar #{avatar_shape_class(person)}", alt: "" %>
           <% else %>
-            <span class="ptf-avatar ptf-avatar--initial" style="<%= avatar_tint_style(person.username) %>"><%= person.username.first.upcase %></span>
+            <span class="ptf-avatar ptf-avatar--initial <%= avatar_shape_class(person) %>" style="<%= avatar_tint_style(person.username) %>"><%= person.username.first.upcase %></span>
           <% end %>
           <span class="ptf-name"><%= person.display_name %></span>
           <span class="ptf-reason"><%= pick.reason %></span>

@@ -1,0 +1,170 @@
+/*
+  Expressive avatar shapes: the frame a member picks for their photo
+  (Profile::AVATAR_SHAPES, AvatarShapeHelper#avatar_shape_class).
+
+  The class sits on the element that draws the round avatar (often a link
+  or span around the photo), so the photo, the fallback letter, rings
+  (box-shadow) and online dots all follow it. Every shape is a border-radius,
+  which keeps rings and dots working; that is why there is no clip-path here.
+  The avatar styles across the app set their own radius, so these win with
+  !important, kept to this one file.
+*/
+
+.ava-shape,
+.avs-face,
+.avs-current {
+  --lg-spring: linear(0, .36 12%, .79 26%, 1.02 40%, 1.06 50%, 1.01 66%, 1);
+  --lg-bounce: linear(0, .2 6%, .58 15%, .9 25%, 1.06 35%, 1.08 42%, 1.03 55%, .995 70%, 1);
+}
+
+.ava-shape {
+  --ava-shape-radius: 50%;
+  border-radius: var(--ava-shape-radius) !important;
+  transition: border-radius 0.5s var(--lg-spring);
+}
+
+.ava-shape > img,
+.ava-shape > span:not(.ot-badge),
+.ava-shape > picture,
+.ava-shape > picture > img {
+  border-radius: var(--ava-shape-radius) !important;
+  transition: border-radius 0.5s var(--lg-spring);
+}
+
+.ava-shape-soft {
+  --ava-shape-radius: 30%;
+}
+
+.ava-shape-arch {
+  --ava-shape-radius: 50% 50% 18% 18%;
+}
+
+.ava-shape-leaf {
+  --ava-shape-radius: 50% 14%;
+}
+
+.ava-shape-pebble {
+  --ava-shape-radius: 30% 70% 70% 30% / 30% 30% 70% 70%;
+}
+
+/* On a profile the frame springs round while it is pressed, then back. */
+.profile-avatar-wrap.ava-shape:active,
+.profile-avatar-wrap.ava-shape:active > img,
+.profile-avatar-wrap.ava-shape:active > span:not(.ot-badge) {
+  border-radius: 50% !important;
+}
+
+/* ── The picker in profile settings ───────────────────────────────── */
+
+/* The big photo above takes the frame being picked, before saving. */
+.avs-current {
+  border-radius: var(--avs-pick, 50%) !important;
+  transition: border-radius 0.5s var(--lg-spring);
+}
+
+form:has(.avs-option input[value="soft"]:checked) {
+  --avs-pick: 30%;
+}
+
+form:has(.avs-option input[value="arch"]:checked) {
+  --avs-pick: 50% 50% 18% 18%;
+}
+
+form:has(.avs-option input[value="leaf"]:checked) {
+  --avs-pick: 50% 14%;
+}
+
+form:has(.avs-option input[value="pebble"]:checked) {
+  --avs-pick: 30% 70% 70% 30% / 30% 30% 70% 70%;
+}
+
+.avs-picker {
+  margin-top: 1rem;
+  border: 0;
+  padding: 0;
+}
+
+.avs-legend {
+  margin-bottom: 0.5rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--fc-ink, inherit);
+}
+
+.avs-options {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.5rem;
+  max-width: 24rem;
+}
+
+.avs-option {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 0.35rem;
+  cursor: pointer;
+}
+
+.avs-option input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.avs-face {
+  display: grid;
+  width: 3rem;
+  height: 3rem;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #3fd8a0, #0d6a4b);
+  color: #fff;
+  font-weight: 700;
+  font-size: 1.25rem;
+  box-shadow: 0 0 0 2px transparent;
+  transition: box-shadow 0.2s ease, transform 0.4s var(--lg-bounce);
+}
+
+.avs-face img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.avs-name {
+  font-size: 0.72rem;
+  line-height: 1.2;
+  text-align: center;
+  color: var(--fc-muted, #5b6b63);
+}
+
+.avs-option input:checked + .avs-face {
+  box-shadow: 0 0 0 3px var(--fc-surface, #fff), 0 0 0 5px var(--fc-accent, #10b981);
+  transform: scale(1.06);
+}
+
+.avs-option input:checked ~ .avs-name {
+  font-weight: 700;
+  color: var(--fc-ink, inherit);
+}
+
+.avs-option input:focus-visible + .avs-face {
+  outline: 2px solid var(--fc-accent, #10b981);
+  outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ava-shape,
+  .ava-shape > img,
+  .ava-shape > span:not(.ot-badge),
+  .avs-face,
+  .avs-current {
+    transition: none;
+  }
+
+  .avs-option input:checked + .avs-face {
+    transform: none;
+  }
+}

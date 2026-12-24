@@ -2,11 +2,23 @@
     hero), so it's a plain element every copy of which the follow response
     replaces (data-follow-actions), not a turbo-frame: a frame id repeated on
     the page made the tap update the hidden copy, and a non-stream answer
-    inside a frame showed Turbo's "Content missing". %>
-<div class="inline-flex" data-follow-actions="<%= user.id %>">
+    inside a frame showed Turbo's "Content missing".
+    The button squeezes into a circle when tapped and the new one springs out
+    into a pill (follow-morph, follow_morph.css); `morph` is set by the reply. %>
+<% arrived = local_assigns[:morph] ? " fmo-arrive" : "" %>
+<div class="inline-flex fmo"
+     data-follow-actions="<%= user.id %>"
+     data-controller="follow-morph"
+     data-action="submit->follow-morph#press turbo:submit-end->follow-morph#release">
   <% if current_user.following?(user) %>
-    <%= button_to "Following", unfollow_user_path(user.username), method: :delete, class: local_assigns.fetch(:following_class, "fc-btn") %>
+    <%= button_to unfollow_user_path(user.username), method: :delete,
+                  class: "#{local_assigns.fetch(:following_class, "fc-btn")} fmo-btn fmo-btn--on#{arrived}" do %>
+      <span class="fmo-icon" aria-hidden="true">✓</span><span class="fmo-label">Following</span>
+    <% end %>
   <% else %>
-    <%= button_to "Follow", follow_user_path(user.username), class: local_assigns.fetch(:follow_class, "fc-btn fc-btn-primary") %>
+    <%= button_to follow_user_path(user.username),
+                  class: "#{local_assigns.fetch(:follow_class, "fc-btn fc-btn-primary")} fmo-btn#{arrived}" do %>
+      <span class="fmo-icon" aria-hidden="true">+</span><span class="fmo-label">Follow</span>
+    <% end %>
   <% end %>
 </div>

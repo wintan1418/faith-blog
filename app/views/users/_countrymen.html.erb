@@ -9,7 +9,7 @@
     <% people.each do |person| %>
       <li class="pc-mate">
         <%= link_to user_path(person.username), class: "pc-mate-who" do %>
-          <span class="pc-mate-avatar">
+          <span class="pc-mate-avatar <%= avatar_shape_class(person) %>">
             <% if person.profile&.avatar&.attached? %>
               <%= image_tag avatar_src(person.profile, 160), alt: "" %>
             <% else %>

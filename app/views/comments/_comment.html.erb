@@ -40,7 +40,7 @@
         <span class="fc-avatar" style="<%= avatar_tint_style("anon-#{post.id}") %>"><%= render_icon("users", classes: "h-4 w-4") %></span>
       </span>
     <% else %>
-      <%= link_to user_path(comment.user.username), class: "cm-avatar", aria: { label: comment.user.display_name } do %>
+      <%= link_to user_path(comment.user.username), class: "cm-avatar #{avatar_shape_class(comment.user)}", aria: { label: comment.user.display_name } do %>
         <% if comment.user.profile&.avatar&.attached? %>
           <%= image_tag avatar_src(comment.user.profile), class: "fc-avatar object-cover", alt: "" %>
         <% else %>

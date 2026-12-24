@@ -22,6 +22,21 @@ class Profile < ApplicationRecord
     validate_image_attachment(:avatar, max_bytes: AVATAR_MAX_BYTES)
   end
 
+  # The frame around a member's photo, picked in profile settings and drawn
+  # everywhere their face shows (AvatarShapeHelper). Empty means a circle.
+  AVATAR_SHAPES = {
+    "circle" => "Circle",
+    "soft" => "Soft square",
+    "arch" => "Arch",
+    "leaf" => "Leaf",
+    "pebble" => "Pebble"
+  }.freeze
+  validates :avatar_shape, inclusion: { in: AVATAR_SHAPES.keys }, allow_blank: true
+
+  def avatar_shape_key
+    AVATAR_SHAPES.key?(avatar_shape) ? avatar_shape : "circle"
+  end
+
   # Professional headline and skills (LinkedIn-style). Skills come in as a comma list.
   MAX_SKILLS = 30
   validates :headline, length: { maximum: 120 }
