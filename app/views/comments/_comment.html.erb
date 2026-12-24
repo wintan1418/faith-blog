@@ -40,7 +40,7 @@
         <span class="fc-avatar" style="<%= avatar_tint_style("anon-#{post.id}") %>"><%= render_icon("users", classes: "h-4 w-4") %></span>
       </span>
     <% else %>
-      <%= link_to user_path(comment.user.username), class: "cm-avatar #{avatar_shape_class(comment.user)}", aria: { label: comment.user.display_name } do %>
+      <%= link_to user_path(comment.user.username), class: "cm-avatar", aria: { label: comment.user.display_name } do %>
         <% if comment.user.profile&.avatar&.attached? %>
           <%= image_tag avatar_src(comment.user.profile), class: "fc-avatar object-cover", alt: "" %>
         <% else %>
@@ -190,21 +190,21 @@
         </div>
       <% end %>
 
-      <% if replies.any? %>
-        <div class="cm-thread">
-          <% if folded > 0 %>
-            <button type="button" class="cm-thread-more" data-cm-thread-target="more" data-action="click->cm-thread#expand">
-              View <%= pluralize(folded, "earlier reply", plural: "earlier replies") %>
-            </button>
-          <% end %>
-          <% replies.each_with_index do |reply, index| %>
-            <div class="cm-thread-item<%= ' hidden' if index < folded %>"<%= ' data-cm-thread-target="older"'.html_safe if index < folded %>>
-              <%= render "comments/comment", comment: reply, post: post, thread_page: thread_page %>
-            </div>
-          <% end %>
+    </div>
+  </div>
+  <% if replies.any? %>
+    <div class="cm-thread convo-rail">
+      <% if folded > 0 %>
+        <button type="button" class="cm-thread-more" data-cm-thread-target="more" data-action="click->cm-thread#expand">
+          View <%= pluralize(folded, "earlier reply", plural: "earlier replies") %>
+        </button>
+      <% end %>
+      <% replies.each_with_index do |reply, index| %>
+        <div class="cm-thread-item<%= ' hidden' if index < folded %>"<%= ' data-cm-thread-target="older"'.html_safe if index < folded %>>
+          <%= render "comments/comment", comment: reply, post: post, thread_page: thread_page %>
         </div>
       <% end %>
     </div>
-  </div>
+  <% end %>
 </div>
 <% end %>

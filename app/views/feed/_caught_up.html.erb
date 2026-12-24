@@ -1,15 +1,22 @@
 <%# "You're all caught up": a check ring, a short verse (one a day) and, under
     the breaths that came in since the last visit, a link down to the older
-    ones. Local: where (:fresh = after the new breaths, :end = the feed ran out) %>
+    ones. Under the new breaths it can carry the calm digest (@calm_digest).
+    Local: where (:fresh = after the new breaths, :end = the feed ran out) %>
 <% reference, verse = caught_up_verse %>
+<% digest = (@calm_digest if where == :fresh && @calm_digest&.any?) %>
 <div class="fu-caught<%= ' is-end' if where == :end %>" role="status" data-testid="caught-up-<%= where %>">
   <span class="fu-caught-ring" aria-hidden="true"><%= render_icon("check", classes: "h-5 w-5") %></span>
   <p class="fu-caught-title">You're all caught up</p>
   <p class="fu-caught-sub"><%= where == :fresh ? "You've seen everything new since your last visit." : "That's every breath for now." %></p>
-  <blockquote class="fu-caught-verse">
-    <p>&ldquo;<%= verse %>&rdquo;</p>
-    <cite><%= reference %></cite>
-  </blockquote>
+  <%# With a digest the card stays short: the digest stands in for the verse. %>
+  <% if digest %>
+    <%= render "feed/calm_digest", digest: digest %>
+  <% else %>
+    <blockquote class="fu-caught-verse">
+      <p>&ldquo;<%= verse %>&rdquo;</p>
+      <cite><%= reference %></cite>
+    </blockquote>
+  <% end %>
   <% if where == :fresh %>
     <a class="fu-caught-btn" href="#feed_older">See older breaths <%= render_icon("chevrondown", classes: "h-4 w-4") %></a>
   <% else %>

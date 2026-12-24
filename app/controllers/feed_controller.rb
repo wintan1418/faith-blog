@@ -76,6 +76,7 @@ class FeedController < ApplicationController
     else
       paged_feed(posts: posts, reshares: reshares, fresh_after: @feed_fresh_after, bot_items: feed_bot_items)
     end
+    load_calm_digest unless next_page? || @category || @flair
     # They've now seen the top of the feed (written at most once a minute).
     current_user.mark_feed_seen!(feed_as_of) unless params[:page].to_i > 1
     respond_to_feed
@@ -602,6 +603,18 @@ class FeedController < ApplicationController
   end
 
   # A member who has never replied to anyone sees it first, as their way in.
+  # The calm digest under "You're all caught up" (where the new breaths end):
+  # a few loved breaths from today, so there's a natural place to stop.
+  # Only worked out when that marker will show.
+  def load_calm_digest
+    return if params[:page].to_i > 1
+    return unless @items.each_cons(2).any? { |a, b| feed_fresh?(a) && !feed_fresh?(b) }
+
+    # Leave out the new breaths just read above the marker.
+    seen_above = @items.select { |item| feed_fresh?(item) }.map { |item| item.post.id }
+    @calm_digest = CalmDigest.for(current_user, exclude_ids: seen_above)
+  end
+
   def load_unanswered_breaths
     @unanswered_breaths = UnansweredBreaths.for(current_user)
     @first_reply_nudge = @unanswered_breaths.any? && !current_user.comments.exists?
