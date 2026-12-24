@@ -3,7 +3,7 @@
 <% content_for(:title) { "Messaging - Brethreign" } %>
 
 <div class="msg-page msg-page--index" data-controller="inbox-signature" data-inbox-signature-name-value="<%= current_user.display_name.split.first %>">
-  <div class="msg-shell">
+  <div class="msg-shell" data-controller="inbox-split">
     <%= render "conversations/list", conversations: @conversations, filter: @filter, unread_total: @unread_total, active: @conversation %>
 
     <% if @conversation %>

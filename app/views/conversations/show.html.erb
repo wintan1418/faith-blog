@@ -6,7 +6,7 @@
 <% content_for(:app_title) { "Messaging" } %>
 
 <div class="msg-page msg-page--thread" data-controller="inbox-signature" data-inbox-signature-name-value="<%= current_user.display_name.split.first %>">
-  <div class="msg-shell">
+  <div class="msg-shell" data-controller="inbox-split">
     <%= render "conversations/list", conversations: @conversations, filter: "all", active: @conversation %>
     <%= render "conversations/thread", conversation: @conversation, messages: @messages, message: @message %>
   </div>
