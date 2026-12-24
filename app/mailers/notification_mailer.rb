@@ -15,4 +15,14 @@ class NotificationMailer < ApplicationMailer
       subject: "[Brethreign] #{@notification.message}"
     )
   end
+
+  # After quiet hours: what waited overnight, in one email (QuietHoursSummary).
+  def quiet_hours_summary
+    @user = params.fetch(:user)
+    @summary = params.fetch(:summary)
+    @lines = params.fetch(:lines)
+    @target_url = "#{root_url.chomp('/')}#{params.fetch(:path)}"
+
+    mail(to: @user.email, subject: "[Brethreign] #{@summary}")
+  end
 end

@@ -1,0 +1,19 @@
+<div style="font-family: Sora, Helvetica, Arial, sans-serif; color: #07120d; line-height: 1.6;">
+  <p style="margin: 0 0 12px;">Hi <%= @user.display_name %>,</p>
+
+  <h1 style="font-size: 22px; line-height: 1.25; margin: 0 0 14px;"><%= @summary %>.</h1>
+
+  <ul style="margin: 0 0 20px; padding-left: 18px; color: #2f4238;">
+    <% @lines.each do |line| %>
+      <li style="margin: 0 0 6px;"><%= line %></li>
+    <% end %>
+  </ul>
+
+  <p style="margin: 0 0 24px;">
+    <%= link_to "Open Brethreign", @target_url, style: "display: inline-block; background: #10b981; color: #052016; font-weight: 800; padding: 11px 16px; border-radius: 8px; text-decoration: none;" %>
+  </p>
+
+  <p style="margin: 0; color: #6c7c72; font-size: 13px;">
+    These waited because of your quiet hours (<%= @user.quiet_hours_label %>). You can change them in Notification settings.
+  </p>
+</div>

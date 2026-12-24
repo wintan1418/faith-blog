@@ -1,0 +1,12 @@
+Hi <%= @user.display_name %>,
+
+<%= @summary %>.
+
+<% @lines.each do |line| %>
+- <%= line %>
+<% end %>
+
+Open Brethreign:
+<%= @target_url %>
+
+These waited because of your quiet hours (<%= @user.quiet_hours_label %>). You can change them in Notification settings.

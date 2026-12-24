@@ -90,6 +90,10 @@ class Notification < ApplicationRecord
 
   before_create :conceal_anonymous_author
 
+  QUIET_HELD_PUSH = 1
+  QUIET_HELD_EMAIL = 2
+  scope :held_for_quiet_hours, -> { where("notifications.quiet_held > 0") }
+
   after_create_commit :deliver_email_notification
   after_create_commit :deliver_push_notification
   after_create_commit -> { user&.broadcast_unread_counts }
@@ -532,6 +536,7 @@ class Notification < ApplicationRecord
     return if page_welcomed? # the founder's inbox note that goes with it is emailed
     return if birthday? || skill_endorsed? || app_update? || rank_up? || bible_reminder? || page_new_follower? || page_mentioned? || feedback_request? || contact_shared? || live_event? || we_missed_you? || people_near_you? || profile_viewed? || profile_views_weekly? || friday_night_live? || first_breath? || status_reaction? || christmas_countdown? || community_pulse? || room_champion? || room_idea_opened? # a push and the alert are enough; no emails for these
     return if notifiable.is_a?(Message) && notifiable.quiet? # e.g. the welcome note, which has its own email
+    return hold_for_quiet_hours(QUIET_HELD_EMAIL) if user.in_quiet_hours?
 
     NotificationMailer.with(notification: self).community_notification.deliver_later
   end
@@ -577,8 +582,16 @@ class Notification < ApplicationRecord
     return unless web || native
     return if page_new_follower? # counted up in the alerts list; no buzz per follower
     return if feedback_request? && !notifiable.try(:also_push?) # surveys buzz only when the admin asked
+    return hold_for_quiet_hours(QUIET_HELD_PUSH) if user.in_quiet_hours?
 
     PushNotificationJob.perform_later(self)
+  end
+
+  # During the member's quiet hours the buzz waits: QuietHoursSummaryJob sends
+  # one summary when the window ends. (Bit flags, so one alert can wait for
+  # both its push and its email.)
+  def hold_for_quiet_hours(flag)
+    update_column(:quiet_held, quiet_held | flag)
   end
 
   # Also called when a waiting chat notification is refreshed by a newer message.

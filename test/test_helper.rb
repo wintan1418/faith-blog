@@ -31,6 +31,10 @@ module ActiveSupport
     # Rate-limit / bot counters live in an in-memory store under test; start
     # every test with a clean slate so suites don't trip each other's limits.
     setup { AuthThrottleStore.clear! }
+
+    # Quiet hours depend on the real clock; tests that check them turn them on.
+    setup { QuietHours.enforced = false }
+    teardown { QuietHours.enforced = true }
   end
 end
 

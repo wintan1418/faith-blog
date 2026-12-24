@@ -1,0 +1,49 @@
+/* Notification settings: quiet hours (the toggle, the From/To window). */
+
+.qh-section {
+  display: grid;
+  gap: 12px;
+}
+
+.qh-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.qh-window {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.qh-field {
+  display: grid;
+  gap: 4px;
+  min-width: 9rem;
+  color: var(--fc-muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.qh-select {
+  min-height: 40px;
+  padding: 6px 10px;
+  border: 1px solid var(--fc-line);
+  border-radius: 10px;
+  background: var(--fc-surface);
+  color: var(--fc-ink);
+  font-size: 0.95rem;
+}
+
+.qh-note {
+  margin: 0;
+  color: var(--fc-muted);
+  font-size: 0.85rem;
+}
+
+.qh-link {
+  color: var(--fc-accent);
+  font-weight: 700;
+}

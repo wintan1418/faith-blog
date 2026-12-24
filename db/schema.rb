@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_24_194500) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_24_201500) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -1272,6 +1272,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_194500) do
     t.datetime "read_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "quiet_held", limit: 2, default: 0, null: false
     t.index ["actor_id"], name: "index_notifications_on_actor_id"
     t.index ["notifiable_type", "notifiable_id"], name: "index_notifications_on_notifiable"
     t.index ["notification_type"], name: "index_notifications_on_notification_type"
@@ -1279,6 +1280,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_194500) do
     t.index ["user_id", "created_at"], name: "index_notifications_unread_by_user", order: { created_at: :desc }, where: "(read_at IS NULL)"
     t.index ["user_id", "read_at"], name: "index_notifications_on_user_id_and_read_at"
     t.index ["user_id"], name: "index_notifications_on_user_id"
+    t.index ["user_id"], name: "index_notifications_quiet_held", where: "(quiet_held > 0)"
   end
 
   create_table "office_briefings", force: :cascade do |t|
@@ -2357,6 +2359,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_194500) do
     t.string "time_zone", limit: 64
     t.boolean "time_zone_auto", default: true, null: false
     t.integer "local_time_visibility", default: 0, null: false
+    t.boolean "quiet_hours_enabled", default: true, null: false
+    t.integer "quiet_hours_start", limit: 2, default: 22, null: false
+    t.integer "quiet_hours_end", limit: 2, default: 7, null: false
     t.index ["accent_color"], name: "index_users_on_accent_color"
     t.index ["android_app_version"], name: "index_users_on_android_app_version"
     t.index ["confirmation_token"], name: "index_users_on_confirmation_token", unique: true

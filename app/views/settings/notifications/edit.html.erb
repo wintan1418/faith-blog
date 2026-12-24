@@ -78,6 +78,8 @@
 
       <div class="p-6">
         <%= form_with url: settings_notifications_path, method: :patch, class: "space-y-5" do %>
+          <%= render "settings/quiet_hours_fields", user: current_user %>
+
           <label class="mystic-panel flex items-center justify-between gap-4 p-4">
             <span>
               <span class="block font-bold text-faith-dark">Email notifications</span>

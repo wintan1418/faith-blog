@@ -1,14 +1,17 @@
 # frozen_string_literal: true
 
-# A member's time zone, worked out from where they are: their profile city
-# (the country's zone nearest to it), else the country of their latest visit,
-# else Lagos. Members don't pick a zone, so this keeps alerts in waking hours.
+# A member's time zone: the one their device reported or they chose (see
+# LocalZone), else worked out from where they are: their profile city (the
+# country's zone nearest to it), else the country of their latest visit, else
+# Lagos. This keeps alerts in waking hours.
 module MemberTimeZone
   DEFAULT = "Africa/Lagos"
 
   module_function
 
   def for(user)
+    return user.local_zone.tzinfo.identifier if user.respond_to?(:local_zone) && user.local_zone
+
     city = user.profile&.city
     return nearest_zone(city.country_code, city.lat, city.lng) if city
 
