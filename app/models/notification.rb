@@ -61,7 +61,10 @@ class Notification < ApplicationRecord
     community_join_accepted: 55, # your request to join was accepted
     people_near_you:        56, # someone in your city just joined, or the Sunday roundup
     profile_viewed:         57, # someone in your field, or hiring, viewed your profile
-    profile_views_weekly:   58  # Monday: how many viewed your profile last week
+    profile_views_weekly:   58, # Monday: how many viewed your profile last week
+    # 80s: Rooms (numbers kept apart from other work landing at the same time)
+    room_champion:          80, # a Room's hosts picked you as a champion this month
+    room_idea_opened:       81  # the Room you suggested is open
   }
 
   # Associations
@@ -141,7 +144,8 @@ class Notification < ApplicationRecord
     community_must_read: "megaphone", community_pulse: "target",
     community_join_request: "userplus", community_join_accepted: "checkcircle",
     people_near_you: "mappin",
-    profile_viewed: "views", profile_views_weekly: "views"
+    profile_viewed: "views", profile_views_weekly: "views",
+    room_champion: "star", room_idea_opened: "users"
   }.freeze
 
   def web_icon
@@ -248,6 +252,10 @@ class Notification < ApplicationRecord
       who.start_with?("Someone") ? "#{who} viewed your profile" : "#{who}#{where} viewed your profile"
     when :profile_views_weekly
       notifiable.try(:message) || "People viewed your profile this week"
+    when :room_champion
+      "You're a champion in #{notifiable.try(:room)&.name || 'a Room'} this month#{e.(" ⭐")}. Thank you for showing up for people"
+    when :room_idea_opened
+      "The Room you suggested is open: #{notifiable.try(:name)}#{e.(" 🎉")}"
     when :first_breath
       "#{actor&.display_name || 'Someone'} just posted for the first time. Say welcome#{e.(" 👋")}"
     when :status_reaction
@@ -364,6 +372,12 @@ class Notification < ApplicationRecord
       Rails.application.routes.url_helpers.community_path(notifiable)
     when :profile_viewed, :profile_views_weekly
       Rails.application.routes.url_helpers.profile_views_path
+    when :room_champion
+      room = notifiable.try(:room)
+      room ? Rails.application.routes.url_helpers.room_path(room) : Rails.application.routes.url_helpers.rooms_path
+    when :room_idea_opened
+      room = notifiable.try(:room)
+      room ? Rails.application.routes.url_helpers.room_path(room) : Rails.application.routes.url_helpers.rooms_path
     when :community_event, :community_event_reminder
       community = notifiable.try(:community)
       community ? Rails.application.routes.url_helpers.community_path(community, tab: "events") : Rails.application.routes.url_helpers.communities_path
@@ -516,7 +530,7 @@ class Notification < ApplicationRecord
     return unless user.email_notifications_enabled?
     return if direct_message? && !user.email_messages_enabled? # chat emails switched off on their own
     return if page_welcomed? # the founder's inbox note that goes with it is emailed
-    return if birthday? || skill_endorsed? || app_update? || rank_up? || bible_reminder? || page_new_follower? || page_mentioned? || feedback_request? || contact_shared? || live_event? || we_missed_you? || people_near_you? || profile_viewed? || profile_views_weekly? || friday_night_live? || first_breath? || status_reaction? || christmas_countdown? || community_pulse? # a push and the alert are enough; no emails for these
+    return if birthday? || skill_endorsed? || app_update? || rank_up? || bible_reminder? || page_new_follower? || page_mentioned? || feedback_request? || contact_shared? || live_event? || we_missed_you? || people_near_you? || profile_viewed? || profile_views_weekly? || friday_night_live? || first_breath? || status_reaction? || christmas_countdown? || community_pulse? || room_champion? || room_idea_opened? # a push and the alert are enough; no emails for these
     return if notifiable.is_a?(Message) && notifiable.quiet? # e.g. the welcome note, which has its own email
 
     NotificationMailer.with(notification: self).community_notification.deliver_later

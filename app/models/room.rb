@@ -12,6 +12,7 @@ class Room < ApplicationRecord
   has_many :posts, dependent: :destroy
   has_many :room_memberships, dependent: :destroy
   has_many :members, through: :room_memberships, source: :user
+  has_many :room_champions, dependent: :delete_all
 
   # Validations
   validates :name, presence: true, uniqueness: true, length: { maximum: 100 }
@@ -53,6 +54,25 @@ class Room < ApplicationRecord
     return false unless user
 
     room_memberships.exists?(user: user, role: :moderator)
+  end
+
+  # This month's champions, oldest pick first.
+  def current_champions
+    room_champions.current.includes(user: { profile: { avatar_attachment: :blob } }).order(:created_at)
+  end
+
+  # Members who did the most for this Room in the last 30 days: replies on
+  # its breaths count most, breaths of their own count too. A starting point
+  # for hosts choosing champions, never shown as a score.
+  def helpful_members(limit: 6)
+    since = 30.days.ago
+    member_ids = room_memberships.select(:user_id)
+    replies = Comment.joins(:post).where(posts: { room_id: id }).where(created_at: since..)
+                     .where(user_id: member_ids).group(:user_id).count
+    breaths = posts.published.where(anonymous: false, created_at: since..).where(user_id: member_ids).group(:user_id).count
+    scores = replies.transform_values { |n| n * 2 }.merge(breaths) { |_, a, b| a + b }
+    ids = scores.sort_by { |_, score| -score }.first(limit).map(&:first)
+    User.where(id: ids).includes(profile: { avatar_attachment: :blob }).index_by(&:id).values_at(*ids).compact
   end
 
   def search_indexable?

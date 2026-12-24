@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_24_170000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_24_184500) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -1762,6 +1762,47 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_170000) do
     t.index ["user_id"], name: "index_resources_on_user_id"
   end
 
+  create_table "room_champions", force: :cascade do |t|
+    t.bigint "room_id", null: false
+    t.bigint "user_id", null: false
+    t.bigint "chosen_by_id"
+    t.date "month", null: false
+    t.string "note", limit: 80
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["chosen_by_id"], name: "index_room_champions_on_chosen_by_id"
+    t.index ["room_id", "month", "user_id"], name: "index_room_champions_on_room_id_and_month_and_user_id", unique: true
+    t.index ["room_id"], name: "index_room_champions_on_room_id"
+    t.index ["user_id"], name: "index_room_champions_on_user_id"
+  end
+
+  create_table "room_idea_votes", force: :cascade do |t|
+    t.bigint "room_idea_id", null: false
+    t.bigint "user_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["room_idea_id", "user_id"], name: "index_room_idea_votes_on_room_idea_id_and_user_id", unique: true
+    t.index ["room_idea_id"], name: "index_room_idea_votes_on_room_idea_id"
+    t.index ["user_id"], name: "index_room_idea_votes_on_user_id"
+  end
+
+  create_table "room_ideas", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "name", limit: 60, null: false
+    t.string "description", limit: 240
+    t.integer "status", default: 0, null: false
+    t.integer "votes_count", default: 0, null: false
+    t.bigint "room_id"
+    t.bigint "decided_by_id"
+    t.datetime "decided_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["decided_by_id"], name: "index_room_ideas_on_decided_by_id"
+    t.index ["room_id"], name: "index_room_ideas_on_room_id"
+    t.index ["status", "votes_count"], name: "index_room_ideas_on_status_and_votes_count"
+    t.index ["user_id"], name: "index_room_ideas_on_user_id"
+  end
+
   create_table "room_memberships", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.bigint "room_id", null: false
@@ -2458,6 +2499,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_170000) do
   add_foreign_key "resources", "resource_categories"
   add_foreign_key "resources", "users"
   add_foreign_key "resources", "users", column: "approved_by_id"
+  add_foreign_key "room_champions", "rooms"
+  add_foreign_key "room_champions", "users"
+  add_foreign_key "room_champions", "users", column: "chosen_by_id", on_delete: :nullify
+  add_foreign_key "room_idea_votes", "room_ideas"
+  add_foreign_key "room_idea_votes", "users"
+  add_foreign_key "room_ideas", "rooms", on_delete: :nullify
+  add_foreign_key "room_ideas", "users"
+  add_foreign_key "room_ideas", "users", column: "decided_by_id", on_delete: :nullify
   add_foreign_key "room_memberships", "rooms"
   add_foreign_key "room_memberships", "users"
   add_foreign_key "scripture_citations", "posts", on_delete: :cascade

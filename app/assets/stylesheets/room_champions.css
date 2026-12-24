@@ -1,0 +1,241 @@
+/* Room champions (rmc-) and "Suggest a Room" ideas (rmi-).
+   Views: rooms/_champions, rooms/_ideas, rooms/_idea; the flair also sits
+   in posts/_card and on profiles. */
+
+:root {
+  --rmc-gold: #8a5a00;
+  --rmc-gold-soft: rgba(242, 182, 50, 0.2);
+}
+html.theme-dark {
+  --rmc-gold: #f5c451;
+  --rmc-gold-soft: rgba(242, 182, 50, 0.16);
+}
+
+/* ── The badge ─────────────────────────────────────────────────────── */
+.rmc-flair {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--rmc-gold-soft);
+  color: var(--rmc-gold);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  line-height: 1.6;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+.profile-badge.rmc-badge {
+  background: var(--rmc-gold-soft);
+  color: var(--rmc-gold);
+  text-decoration: none;
+}
+
+/* ── Champions panel on a Room ─────────────────────────────────────── */
+.rmc { padding: 1.25rem 1.4rem; }
+.rmc-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  color: var(--fc-ink);
+  font-weight: 800;
+}
+.rmc-title-ico { width: 18px; height: 18px; color: var(--rmc-gold); }
+.rmc-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.rmc-person { display: flex; align-items: center; gap: 8px; }
+.rmc-who {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 6px;
+  border-radius: 14px;
+  color: inherit;
+  text-decoration: none;
+}
+.rmc-who:hover { background: var(--fc-surface-2); }
+.rmc-who-text { display: grid; min-width: 0; }
+.rmc-name { color: var(--fc-ink); font-size: 0.9rem; font-weight: 700; }
+.rmc-note { overflow: hidden; color: var(--fc-muted); font-size: 0.78rem; text-overflow: ellipsis; white-space: nowrap; }
+.rmc-empty { margin: 0; color: var(--fc-muted); font-size: 0.85rem; }
+.rmc-remove-form { display: contents; }
+.rmc-remove {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--fc-muted);
+  cursor: pointer;
+}
+.rmc-remove:hover { background: var(--fc-surface-2); color: var(--fc-ink); }
+
+.rmc-choose { margin-top: 12px; }
+.rmc-choose-btn {
+  display: inline-flex;
+  padding: 7px 14px;
+  border: 1px solid var(--fc-line);
+  border-radius: 999px;
+  color: var(--fc-accent);
+  font-size: 0.82rem;
+  font-weight: 800;
+  cursor: pointer;
+  list-style: none;
+}
+.rmc-choose-btn::-webkit-details-marker { display: none; }
+.rmc-hint { display: block; margin: 12px 0 6px; color: var(--fc-muted); font-size: 0.75rem; font-weight: 700; }
+.rmc-suggest { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.rmc-suggest-form { display: block; }
+.rmc-suggest-btn {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  padding: 8px 10px;
+  border: 1px solid var(--fc-line);
+  border-radius: 12px;
+  background: var(--fc-surface);
+  color: var(--fc-ink);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.rmc-suggest-btn:hover { border-color: var(--fc-accent); }
+.rmc-suggest-add { color: var(--fc-accent); font-weight: 800; }
+.rmc-form { display: grid; gap: 6px; }
+.rmc-input,
+.rmi-input {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid var(--fc-line);
+  border-radius: 12px;
+  background: var(--fc-surface);
+  color: var(--fc-ink);
+  font: inherit;
+  font-size: 0.9rem;
+}
+.rmc-submit,
+.rmi-submit {
+  justify-self: start;
+  padding: 9px 18px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--fc-fill);
+  color: var(--fc-on-fill);
+  font-weight: 800;
+  cursor: pointer;
+}
+
+/* ── Suggest a Room ────────────────────────────────────────────────── */
+.rmi {
+  max-width: 1120px;
+  margin: 8px auto 48px;
+  padding: 1.4rem;
+  border: 1px solid var(--fc-line);
+  border-radius: 20px;
+  background: var(--fc-surface);
+}
+.rmi-title { margin: 0; color: var(--fc-ink); font-family: var(--fc-serif); font-size: 1.35rem; }
+.rmi-sub { margin: 4px 0 0; color: var(--fc-muted); font-size: 0.9rem; }
+.rmi-list { display: grid; gap: 8px; margin: 16px 0 0; padding: 0; list-style: none; }
+.rmi-idea {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--fc-surface-2);
+}
+.rmi-idea-text { flex: 1; min-width: 0; }
+.rmi-idea-name { margin: 0; color: var(--fc-ink); font-weight: 800; }
+.rmi-idea-desc { margin: 2px 0 0; color: var(--fc-ink); font-size: 0.85rem; opacity: 0.85; }
+.rmi-idea-by { margin: 2px 0 0; color: var(--fc-muted); font-size: 0.75rem; }
+.rmi-idea-by a { color: inherit; font-weight: 700; }
+.rmi-idea-bar {
+  display: block;
+  height: 4px;
+  margin-top: 8px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--fc-line);
+}
+.rmi-idea-bar span {
+  display: block;
+  width: var(--rmi-share, 0%);
+  height: 100%;
+  border-radius: inherit;
+  background: var(--fc-accent);
+  transform-origin: left;
+  animation: rmi-grow 700ms ease-out both;
+}
+@keyframes rmi-grow { from { transform: scaleX(0); } }
+
+.rmi-idea-acts { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+.rmi-vote-form { display: contents; }
+.rmi-vote {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 58px;
+  min-height: 36px;
+  justify-content: center;
+  padding: 0 12px;
+  border: 1px solid var(--fc-line);
+  border-radius: 999px;
+  background: var(--fc-surface);
+  color: var(--fc-ink);
+  font-weight: 800;
+  text-decoration: none;
+  cursor: pointer;
+}
+.rmi-vote:hover { border-color: var(--fc-accent); }
+.rmi-vote.is-voted { border-color: var(--fc-fill); background: var(--fc-fill); color: var(--fc-on-fill); }
+.rmi-vote-ico { width: 15px; height: 15px; stroke-width: 2.6; }
+.rmi-staff {
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px dashed var(--fc-line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--fc-muted);
+  font-size: 0.78rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.rmi-staff.is-open { border-style: solid; color: var(--fc-accent); }
+.rmi-empty { margin: 14px 0 0; color: var(--fc-muted); }
+
+.rmi-new { margin-top: 14px; }
+.rmi-new-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 16px;
+  border-radius: 999px;
+  background: var(--fc-accent-soft);
+  color: var(--fc-accent);
+  font-weight: 800;
+  text-decoration: none;
+  cursor: pointer;
+  list-style: none;
+}
+.rmi-new-btn::-webkit-details-marker { display: none; }
+.rmi-form { display: grid; gap: 6px; max-width: 520px; margin-top: 12px; }
+.rmi-label { color: var(--fc-ink); font-size: 0.82rem; font-weight: 700; }
+.rmi-label small { color: var(--fc-muted); font-weight: 600; }
+
+@media (max-width: 640px) {
+  .rmi { margin: 8px 12px 0; padding: 1.1rem; }
+  /* Ideas are the last thing on the Rooms page: room to scroll them clear of
+     the glass bar. Padding, because a last child's margin doesn't add scroll room here. */
+  .rmi-page { padding-bottom: calc(112px + env(safe-area-inset-bottom)); }
+  .rmi-idea { align-items: flex-start; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rmi-idea-bar span { animation: none; }
+}

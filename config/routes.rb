@@ -190,12 +190,24 @@ Rails.application.routes.draw do
   get "circles/:slug", to: redirect { |p, _| "/communities/#{p[:slug]}" }
 
   # Rooms
+  # Room ideas: members suggest a Room, others vote it up, staff open it.
+  # Before resources :rooms, so /rooms/ideas isn't read as a Room called "ideas".
+  resources :room_ideas, only: [ :create ], path: "rooms/ideas" do
+    member do
+      post :vote
+      delete :vote, action: :unvote
+      post :open
+      post :decline
+    end
+  end
   resources :rooms, only: [ :index, :show ] do
     member do
       post :join
       delete :leave
     end
     resources :posts, only: [ :index ], module: :rooms
+    # Room champions: hosts pick up to three members each month.
+    resources :champions, only: [ :create, :destroy ], module: :rooms
   end
 
   # Posts

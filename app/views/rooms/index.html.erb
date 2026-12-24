@@ -21,7 +21,7 @@
   }
 %>
 
-<div class="fc-page">
+<div class="fc-page rmi-page">
   <header class="fc-page-hero">
     <div class="fc-page-hero-inner">
       <span class="fc-page-kicker">
@@ -107,4 +107,6 @@
       </div>
     <% end %>
   </section>
+
+  <%= render "rooms/ideas", ideas: @ideas, my_votes: @my_idea_votes %>
 </div>
