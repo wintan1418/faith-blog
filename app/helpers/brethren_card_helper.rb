@@ -6,6 +6,11 @@
 # page: front and back, the layout previews).
 module BrethrenCardHelper
   RIBBON_OPACITY = [ 0.55, 0.9, 0.4, 1, 0.6, 0.8, 0.45 ].freeze
+  # The words sit on the light end: the gradient stays the palette's lightest
+  # colour this far across (or down) before the mid colours start, so the
+  # headline never lands on a saturated or dark band (contrast is checked
+  # against that light colour).
+  TEXT_ZONE = 0.52
 
   # kind: :wide (light end left, dark curtain from the right), :deep (mostly
   # dark, for the wide back), :tall (dark fold rolling across the bottom).
@@ -34,7 +39,7 @@ module BrethrenCardHelper
     <<~SVG.html_safe # rubocop:disable Rails/OutputSafety -- built from fixed numbers and a random id only
       <svg class="bc-silk" viewBox="0 0 #{w} #{h}" preserveAspectRatio="none" aria-hidden="true" focusable="false">
         <defs>
-          <linearGradient id="b#{n}" x1="0" y1="0" x2="#{x2}" y2="#{y2}"><stop offset="0" class="bc-s0"/><stop offset=".22" class="bc-s0"/><stop offset=".64" class="bc-s1"/><stop offset=".86" class="bc-s2"/><stop offset="1" class="bc-s3"/></linearGradient>
+          <linearGradient id="b#{n}" x1="0" y1="0" x2="#{x2}" y2="#{y2}"><stop offset="0" class="bc-s0"/><stop offset="#{TEXT_ZONE}" class="bc-s0"/><stop offset=".74" class="bc-s1"/><stop offset=".9" class="bc-s2"/><stop offset="1" class="bc-s3"/></linearGradient>
           <linearGradient id="s#{n}" x1="0" x2="1"><stop offset="0" class="bc-sheen-0"/><stop offset=".5" class="bc-sheen-1"/><stop offset="1" class="bc-sheen-0"/></linearGradient>
           <linearGradient id="c#{n}" x1="0" y1="0" x2="#{x2}" y2="#{y2}"><stop offset="0" class="bc-s-deep"/><stop offset=".35" class="bc-s3"/><stop offset="1" class="bc-s3"/></linearGradient>
         </defs>

@@ -599,3 +599,29 @@ html body .bc-editor .bc-editor-label { margin: 0.3rem 0 0; display: flex; justi
 
 /* The theme colours links; the card's action labels stay ink. */
 html body a.card-act { color: var(--fc-ink); }
+
+/* Long headlines stay on the light end of the card: a few lines on the
+   front, the whole headline on the back and the profile. */
+html body .bc-face--front .bc-head {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+}
+
+html body .bc-film.bc-face--front .bc-head {
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
+}
+
+/* The badge's photo is a little smaller so three lines of headline end
+   before the colour deepens. */
+.bc-badge .bc-in--center { padding-top: 13cqw; }
+.bc-badge .bc-ava { width: 25cqw; height: 25cqw; font-size: 11cqw; }
+html body .bc-badge .bc-name { margin-top: 4cqw; }
+
+html body .bc-cover.bc-face--front .bc-head {
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
+}
