@@ -31,6 +31,9 @@ application.register("auto-dismiss", AutoDismissController)
 import AutoSubmitController from "./auto_submit_controller"
 application.register("auto-submit", AutoSubmitController)
 
+import AutogrowController from "./autogrow_controller"
+application.register("autogrow", AutogrowController)
+
 import BibleDrawerController from "./bible_drawer_controller"
 application.register("bible-drawer", BibleDrawerController)
 

@@ -124,7 +124,7 @@
               <%= f.text_area :content, value: edit_plain, class: "fc-inline-reply-input", rows: 3,
                   autocomplete: "off", autocapitalize: "sentences", spellcheck: true,
                   data: { comment_edit_target: "textarea", form_type: "edit",
-                          controller: "pristine-field", pristine_field_value_value: edit_plain } %>
+                          controller: "pristine-field autogrow", pristine_field_value_value: edit_plain } %>
               <div class="cm-form-actions">
                 <button type="button" class="cm-btn" data-action="click->comment-edit#cancel">Cancel</button>
                 <%= f.submit "Save", class: "cm-btn cm-btn--primary" %>
@@ -163,7 +163,7 @@
                   autocomplete: "off",
                   autocapitalize: "sentences",
                   spellcheck: true,
-                  data: { controller: "mentions pristine-field", form_type: "reply", emoji_picker_target: "editor",
+                  data: { controller: "mentions pristine-field autogrow", form_type: "reply", emoji_picker_target: "editor",
                           pristine_field_value_value: prefill } %>
               <div class="cm-form-actions">
                 <div class="cm-form-tools">
