@@ -208,6 +208,8 @@ Rails.application.routes.draw do
     resources :posts, only: [ :index ], module: :rooms
     # Room champions: hosts pick up to three members each month.
     resources :champions, only: [ :create, :destroy ], module: :rooms
+    # A Room going live for a while (hosts and staff).
+    resource :live, only: [ :create, :destroy ], module: :rooms
   end
 
   # Posts

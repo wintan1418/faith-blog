@@ -499,7 +499,7 @@ export default class extends Controller {
     if (!live?.title || !live?.url) return
     const key = `live:${live.slug}`
     if (forgotten(key)) return
-    slots.set("live", { kind: "live", priority: PRIORITY.live, title: live.title, sub: "Live now",
+    slots.set("live", { kind: "live", priority: PRIORITY.live, title: live.title, sub: live.sub || "Live now",
       href: live.url, dismissKey: key, lead: "pulse" })
   }
 

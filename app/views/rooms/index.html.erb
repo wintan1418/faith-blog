@@ -70,19 +70,27 @@
     <% if @rooms.any? %>
       <div class="fc-room-grid">
         <% @rooms.each do |room| %>
+          <% live = @live_rooms[room.id] %>
           <%= link_to room_path(room),
-                      class: "fc-room-card tint-#{tint_for.call(room.slug)}" do %>
+                      class: "fc-room-card tint-#{tint_for.call(room.slug)}#{' lvr-glow' if live}",
+                      aria: { label: (live ? "#{room.name}, live now: #{live.title}" : nil) } do %>
             <div class="fc-room-card-band"></div>
             <div class="fc-room-card-head">
               <span class="fc-room-card-icon">
                 <%= render_icon(room_icon_name(room), classes: "h-6 w-6") %>
               </span>
-              <% if room.posts_count.to_i >= 30 %>
+              <% if live %>
+                <span class="lvr-flair">Live</span>
+              <% elsif room.posts_count.to_i >= 30 %>
                 <span class="fc-room-card-badge">Active</span>
               <% end %>
             </div>
             <h2 class="fc-room-card-name"><%= room.name %></h2>
             <p class="fc-room-card-desc"><%= truncate(room.description.to_s, length: 140) %></p>
+            <% if live %>
+              <p class="lvr-now"><b><%= live.title %></b><% if live.joins_count.positive? %> · <%= pluralize(live.joins_count, "person", plural: "people") %> joined<% end %></p>
+              <%= render "rooms/live_pill", live: live %>
+            <% end %>
             <footer class="fc-room-card-foot">
               <span class="fc-room-card-stat">
                 <%= render_icon("message_circle", classes: "h-3.5 w-3.5") %>

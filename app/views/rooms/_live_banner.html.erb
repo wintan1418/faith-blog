@@ -1,0 +1,41 @@
+<%# The Room is live: what's on, who's come, a link to the call if there is
+    one. Hosts can end it, or take the Room live when it isn't. %>
+<% host = room.host?(current_user) %>
+<% if live %>
+  <section class="lvr-banner" aria-label="Live now in <%= room.name %>">
+    <span class="lvr-flair">Live</span>
+    <div class="lvr-banner-text">
+      <p class="lvr-banner-title"><%= live.title %></p>
+      <p class="lvr-banner-sub">
+        <%= pluralize(live.joins_count, "person", plural: "people") %> joined
+        · until <%= local_time_tag(live.ends_at, "time", live.ends_at.strftime("%-l:%M %p")) %>
+      </p>
+    </div>
+    <div class="lvr-banner-acts">
+      <% if live.link %>
+        <%= link_to "Join the call", live.link, class: "lvr-btn is-primary", target: "_blank", rel: "noopener noreferrer" %>
+      <% end %>
+      <% if host %>
+        <%= button_to "End live", room_live_path(room), method: :delete, class: "lvr-btn", form_class: "lvr-form",
+              data: { turbo_confirm: "End the live session now?" } %>
+      <% end %>
+    </div>
+  </section>
+<% elsif host %>
+  <details class="lvr-start">
+    <summary class="lvr-start-btn"><span class="lvr-dot" aria-hidden="true"></span> Go live in this Room</summary>
+    <%= form_with url: room_live_path(room), class: "lvr-start-form" do %>
+      <label class="lvr-label" for="live_title">What's on?</label>
+      <input id="live_title" name="title" class="lvr-input" maxlength="80" placeholder="Friday prayer call, Q&amp;A, watch-along…">
+      <label class="lvr-label" for="live_minutes">For how long?</label>
+      <select id="live_minutes" name="minutes" class="lvr-input">
+        <% { 30 => "30 minutes", 60 => "1 hour", 90 => "1½ hours", 120 => "2 hours" }.each do |minutes, words| %>
+          <option value="<%= minutes %>" <%= "selected" if minutes == 60 %>><%= words %></option>
+        <% end %>
+      </select>
+      <label class="lvr-label" for="live_link">Call link <small>(optional: Meet, Zoom, YouTube…)</small></label>
+      <input id="live_link" name="link" type="url" class="lvr-input" placeholder="https://">
+      <button type="submit" class="lvr-btn is-primary">Go live</button>
+    <% end %>
+  </details>
+<% end %>
