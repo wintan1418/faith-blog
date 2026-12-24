@@ -40,6 +40,8 @@
     <p class="ib-privacy-text">Messages between connected brethren aren't read by anyone. We only check photos, a stranger's first messages, and anything you report.</p>
   </details>
 
+  <%= render "scheduled_messages/inbox_list" %>
+
   <%# Statuses: moved here from the feed. %>
   <% if @status_feed %>
     <div class="msg-status"><%= render "statuses/strip", feed: @status_feed %></div>

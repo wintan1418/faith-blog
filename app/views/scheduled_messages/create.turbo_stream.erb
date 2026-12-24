@@ -1,0 +1,7 @@
+<%# Scheduled: a waiting bubble in the thread, and a fresh composer. %>
+<%= turbo_stream.replace "scheduled_thread_#{@conversation.id}" do %>
+  <%= render "scheduled_messages/thread_list", conversation: @conversation %>
+<% end %>
+<%= turbo_stream.replace "new_message" do %>
+  <%= render "conversations/composer", conversation: @conversation, message: Message.new %>
+<% end %>

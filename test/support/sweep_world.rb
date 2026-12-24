@@ -83,6 +83,7 @@ module SweepWorld
 
     @conversation = Conversation.find_or_create_between!(@member, @other)
     @message = Message.create!(conversation: @conversation, sender: @other, body: "Hello brother!")
+    @scheduled_message = @conversation.scheduled_messages.create!(sender: @member, body: "Good morning", send_at: 1.day.from_now)
     @file_message = Message.new(conversation: @conversation, sender: @member, body: "A photo")
     @file_message.images.attach(png_blob)
     @file_message.save!
@@ -225,6 +226,8 @@ module SweepWorld
     in [ "conversations", "id" ] then @conversation.id
     in [ "messages", "conversation_id" ] then @conversation.id
     in [ "messages", "id" ] then @message.id
+    in [ "scheduled_messages", "conversation_id" ] then @conversation.id
+    in [ "scheduled_messages", "id" ] then @scheduled_message.id
     in [ "message_files", "conversation_id" ] then @conversation.id
     in [ "message_files", "message_id" ] then @file_message.id
     in [ "message_files", "id" ] then @file_attachment.id

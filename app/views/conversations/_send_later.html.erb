@@ -1,0 +1,43 @@
+<%# Send later, inside the composer form. The buttons submit the same form to
+    the scheduled messages endpoint (formaction), so what you typed goes with them.
+    locals: conversation %>
+<% recipient = conversation.other_participant_for(current_user) %>
+<% nudge = send_later_nudge(recipient) %>
+<% schedule_url = conversation_scheduled_messages_path(conversation) %>
+<%# The send-later Stimulus controller sits on the composer form, so the
+    "Send later" item in the + menu can open the picker too. %>
+<div class="sl-composer">
+  <p class="sl-error" role="alert"></p>
+
+  <% if nudge %>
+    <% morning = nudge[:morning] %>
+    <%= tag.div class: "sl-nudge", hidden: true, data: { send_later_target: "nudge", controller: "local-clock", local_clock_zone_value: nudge[:zone].tzinfo.identifier } do %>
+      <p class="sl-nudge-text">
+        <%= render_icon("moon", classes: "sl-nudge-moon") %>
+        It's <span data-local-clock-target="time"><%= local_clock_text(Time.current.in_time_zone(nudge[:zone])) %></span> for <%= recipient.display_name %>. They may be asleep.
+      </p>
+      <div class="sl-nudge-actions">
+        <button type="submit" class="sl-btn sl-btn--primary" formaction="<%= schedule_url %>" name="send_at_preset" value="morning">
+          Send at <%= local_clock_text(morning) %> <%= recipient.display_name %>'s time
+        </button>
+        <button type="button" class="sl-btn" data-action="send-later#sendNow">Send now</button>
+      </div>
+      <p class="sl-nudge-mine">
+        <span data-send-later-target="mine" data-iso="<%= morning.iso8601 %>"></span>
+        <button type="button" class="sl-link" data-action="send-later#openPicker">Pick another time</button>
+        <span aria-hidden="true">·</span>
+        <button type="button" class="sl-link" data-action="send-later#mute">Don't remind me for <%= recipient.display_name %></button>
+      </p>
+    <% end %>
+  <% end %>
+
+  <div class="sl-picker" hidden data-send-later-target="picker">
+    <label class="sl-picker-label">
+      <span>Send at (your time)</span>
+      <input type="datetime-local" class="sl-time-input" data-send-later-target="when">
+    </label>
+    <input type="hidden" name="send_at" data-send-later-target="iso" disabled>
+    <button type="submit" class="sl-btn sl-btn--primary" formaction="<%= schedule_url %>" data-action="send-later#fill">Schedule</button>
+    <button type="button" class="sl-btn sl-btn--quiet" data-action="send-later#closePicker">Cancel</button>
+  </div>
+</div>

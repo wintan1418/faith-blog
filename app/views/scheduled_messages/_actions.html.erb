@@ -1,0 +1,20 @@
+<%# Edit / Send now / Cancel for one waiting message. locals: scheduled %>
+<div class="sl-actions">
+  <details class="sl-edit" data-controller="send-later-time">
+    <summary class="sl-btn">Edit</summary>
+    <%= form_with model: scheduled, url: scheduled_message_path(scheduled), method: :patch, class: "sl-edit-form",
+                  data: { action: "submit->send-later-time#fill" } do |f| %>
+      <%= f.text_area :body, rows: 3, maxlength: 4000, class: "sl-edit-body", aria: { label: "Message" } %>
+      <label class="sl-edit-label">
+        <span>Send at (your time)</span>
+        <input type="datetime-local" class="sl-time-input" required
+               data-send-later-time-target="picker" data-iso="<%= scheduled.send_at.iso8601 %>">
+      </label>
+      <%= f.hidden_field :send_at, value: scheduled.send_at.iso8601, data: { send_later_time_target: "iso" } %>
+      <%= f.submit "Save", class: "sl-btn sl-btn--primary" %>
+    <% end %>
+  </details>
+  <%= button_to "Send now", send_now_scheduled_message_path(scheduled), class: "sl-btn", form_class: "sl-inline-form" %>
+  <%= button_to "Cancel", scheduled_message_path(scheduled), method: :delete, class: "sl-btn sl-btn--quiet", form_class: "sl-inline-form",
+                aria: { label: "Cancel this scheduled message" } %>
+</div>

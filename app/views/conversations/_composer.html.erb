@@ -2,8 +2,10 @@
               class: "msg-composer",
               id: "new_message",
               html: { multipart: true, data: {
-                controller: "dm-composer paste-images",
-                action: "submit->dm-composer#onSubmit"
+                controller: "dm-composer paste-images send-later",
+                action: "submit->dm-composer#onSubmit input->send-later#typed",
+                send_later_key_value: conversation.id,
+                send_later_person_value: conversation.other_participant_for(current_user)&.id
                 # No automatic tone check in chats: private messages send as written.
               } } do |f| %>
 
@@ -62,6 +64,8 @@
     </div>
   </div>
 
+  <%= render "conversations/send_later", conversation: conversation %>
+
   <%# While recording a voice note: an unmistakable bar with a live timer. %>
   <div class="msg-recording hidden" data-dm-composer-target="recordingBar" role="status" aria-live="polite">
     <span class="msg-recording-dot" aria-hidden="true"></span>
@@ -100,6 +104,10 @@
               aria: { label: "Attach a document" },
               data: { dm_composer_target: "documentInput", action: "change->dm-composer#previewDocuments change->dropdown#close" } %>
         </label>
+        <button type="button" class="msg-attach-item" data-action="send-later#openPicker click->dropdown#close">
+          <%= render_icon("clock", classes: "h-5 w-5") %>
+          <span>Send later</span>
+        </button>
         <%# On phones the verse button moves here, so the message box has room (inbox_signature.css). %>
         <button type="button" class="msg-attach-item ib-attach-verse" data-action="click->dm-composer#toggleVersePanel click->dropdown#close">
           <%= render_icon("book_open", classes: "h-5 w-5") %>
