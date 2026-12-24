@@ -1,0 +1,174 @@
+/*
+  Conversation rails.
+
+  Replies hang off a soft line that drops from the comment's photo, with a
+  small curve into each reply's photo, so a back and forth reads as one
+  conversation. Used in two places:
+
+    .cm--root > .convo-rail        the full thread on a breath's page
+    .convo-rail--inline            the short thread under a breath in the feed
+
+  Geometry is set with three custom properties on the rail:
+    --rail-x       where the line sits, measured from the comment's left edge
+    --rail-indent  how far the replies are pushed in (photo + gap)
+    --rail-mid     the middle of a reply's photo, where the curve lands
+*/
+
+:root {
+  --convo-rail-line: var(--fc-line-strong, rgba(15, 23, 42, 0.16));
+}
+html.theme-dark {
+  --convo-rail-line: rgba(255, 255, 255, 0.16);
+}
+
+/* ---------- Shared rail pieces ---------- */
+
+/* Paired with the list's own class so the older .cm-thread and
+   .fc-inline-comment-replies rules (a left border, other padding) give way. */
+:is(.cm-thread, .fc-inline-comment-replies).convo-rail {
+  position: relative;
+  display: grid;
+  gap: var(--rail-gap);
+  padding-left: var(--rail-indent);
+  border-left: 0;
+  list-style: none;
+}
+
+.convo-rail > * {
+  position: relative;
+}
+
+/* The straight line, running past every item but the last. */
+.convo-rail > :not(:last-child)::before {
+  content: "";
+  position: absolute;
+  left: calc(var(--rail-x) - var(--rail-indent));
+  top: 0;
+  bottom: calc(-1 * var(--rail-gap));
+  width: 2px;
+  border-radius: 2px;
+  background: var(--convo-rail-line);
+  pointer-events: none;
+}
+
+/* The curve into each reply (and into the Continue button). */
+.convo-rail > *::after {
+  content: "";
+  position: absolute;
+  left: calc(var(--rail-x) - var(--rail-indent));
+  top: 0;
+  width: calc(var(--rail-indent) - var(--rail-x) - 6px);
+  height: var(--rail-mid);
+  border-left: 2px solid var(--convo-rail-line);
+  border-bottom: 2px solid var(--convo-rail-line);
+  border-bottom-left-radius: 12px;
+  pointer-events: none;
+}
+
+/* ---------- Breath page thread (comments/_comment) ---------- */
+
+.cm--root > .convo-rail {
+  --rail-x: 19px;
+  --rail-indent: calc(40px + 0.6rem);
+  --rail-mid: 16px;
+  --rail-gap: 0.5rem;
+  margin: var(--rail-gap) 0 0;
+}
+
+/* The line starts just under the comment's photo and meets the rail. */
+.cm--root:has(> .convo-rail) > .cm-row {
+  position: relative;
+}
+.cm--root:has(> .convo-rail) > .cm-row::after {
+  content: "";
+  position: absolute;
+  left: 19px;
+  top: 44px;
+  bottom: calc(-1 * 0.5rem);
+  width: 2px;
+  border-radius: 2px;
+  background: var(--convo-rail-line);
+  pointer-events: none;
+}
+
+.cm--root > .convo-rail > .cm-thread-more {
+  justify-self: start;
+  margin: 0;
+  min-height: var(--rail-mid);
+  padding: 0 0.2rem;
+  line-height: calc(var(--rail-mid) * 2);
+}
+
+@media (max-width: 640px) {
+  .cm--root > .convo-rail {
+    --rail-x: 17px;
+    --rail-indent: calc(36px + 0.5rem);
+    --rail-mid: 14px;
+    padding-left: var(--rail-indent);
+  }
+  .cm--root:has(> .convo-rail) > .cm-row::after {
+    left: 17px;
+    top: 40px;
+  }
+}
+
+/* ---------- Feed thread (posts/_inline_comment) ---------- */
+
+.fc-inline-comment.hidden {
+  display: none;
+}
+
+.fc-inline-comment:has(> .convo-rail--inline) {
+  flex-wrap: wrap;
+  row-gap: 0;
+}
+
+.fc-inline-comment-replies.convo-rail--inline {
+  --rail-x: 15px;
+  --rail-indent: calc(32px + 0.6rem);
+  --rail-mid: 13px;
+  --rail-gap: 0.55rem;
+  flex: 0 0 100%;
+  margin: var(--rail-gap) 0 0;
+}
+
+.fc-inline-comment:has(> .convo-rail--inline) > .fc-inline-comment-body {
+  position: relative;
+}
+.fc-inline-comment:has(> .convo-rail--inline) > .fc-inline-comment-body::before {
+  content: "";
+  position: absolute;
+  left: calc(15px - 32px - 0.6rem);
+  top: 36px;
+  bottom: calc(-1 * 0.55rem);
+  width: 2px;
+  border-radius: 2px;
+  background: var(--convo-rail-line);
+  pointer-events: none;
+}
+
+.convo-rail--inline > .fc-inline-comment-more {
+  display: flex;
+  align-items: center;
+  min-height: calc(var(--rail-mid) * 2);
+}
+
+.convo-rail-continue {
+  margin: 0;
+  padding: 0.2rem 0.1rem;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--fc-accent);
+  cursor: pointer;
+}
+.convo-rail-continue:hover {
+  text-decoration: underline;
+}
+.convo-rail-continue:focus-visible {
+  outline: 2px solid var(--fc-accent);
+  outline-offset: 2px;
+  border-radius: 6px;
+}

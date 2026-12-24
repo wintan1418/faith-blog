@@ -1,0 +1,43 @@
+<%# The calm digest inside "You're all caught up": a few breaths from today
+    worth not missing. What people you follow loved comes first; anything
+    else is the most-loved on Brethreign today, marked Suggested.
+    Local: digest (CalmDigest::Result) %>
+<% groups = [
+     [ "Your network loved today", digest.network, false ],
+     [ (digest.network.any? ? "Also loved today" : "Loved on Brethreign today"), digest.suggested, true ]
+   ].reject { |(_, posts, _)| posts.empty? } %>
+<div class="fu-digest" data-testid="calm-digest">
+  <% groups.each do |(title, posts, suggested)| %>
+    <div class="fu-digest-group">
+      <p class="fu-digest-title">
+        <%= title %>
+        <% if suggested %><span class="fu-digest-tag">Suggested</span><% end %>
+      </p>
+      <ul class="fu-digest-list">
+        <% posts.each do |post| %>
+          <% excerpt = (post.display_title || post.content&.to_plain_text).to_s.squish %>
+          <li>
+            <%= link_to post_path(post), class: "fu-digest-row" do %>
+              <% if post.page %>
+                <%= page_logo(post.page, classes: "fu-digest-avatar", px: 72) %>
+              <% elsif post.user.profile&.avatar&.attached? %>
+                <%= image_tag avatar_src(post.user.profile), class: "fu-digest-avatar object-cover", alt: "", loading: "lazy" %>
+              <% else %>
+                <span class="fu-digest-avatar" style="<%= avatar_tint_style(post.user.username) %>" aria-hidden="true"><%= post.user.username.first.upcase %></span>
+              <% end %>
+              <span class="fu-digest-text">
+                <span class="fu-digest-name"><%= post.page ? post.page.name : (post.user.display_name.presence || post.user.username) %></span>
+                <span class="fu-digest-excerpt"><%= excerpt.truncate(80).presence || "Shared a photo" %></span>
+              </span>
+              <% if post.likes_count.positive? %>
+                <span class="fu-digest-love" aria-label="<%= pluralize(post.likes_count, 'reaction') %>">
+                  <%= render_icon("heart", classes: "h-3.5 w-3.5") %><%= post.likes_count %>
+                </span>
+              <% end %>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+</div>

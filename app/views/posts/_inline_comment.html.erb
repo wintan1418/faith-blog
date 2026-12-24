@@ -2,9 +2,10 @@
   Locals:
     comment — the Comment to render
     post    — the Post the comment belongs to
+    rail_hidden — (optional) a reply folded behind "Continue this conversation"
 %>
 <% if comment.held_for_review? && !comment.visible_to?(current_user) %>
-  <li class="fc-inline-comment fc-inline-comment-held" id="<%= dom_id(comment) %>">
+  <li class="fc-inline-comment fc-inline-comment-held<%= ' hidden' if local_assigns[:rail_hidden] %>" id="<%= dom_id(comment) %>"<%= ' data-cm-thread-target="older"'.html_safe if local_assigns[:rail_hidden] %>>
     <span class="fc-avatar"><%= render_icon("shield", classes: "h-4 w-4") %></span>
     <div class="fc-inline-comment-body">
       <p class="fc-inline-comment-text fc-inline-comment-text--muted">
@@ -13,9 +14,11 @@
     </div>
   </li>
 <% else %>
-  <li class="fc-inline-comment<%= ' fc-inline-comment-held-author' if comment.held_for_review? %>"
+  <% rail_hidden = local_assigns[:rail_hidden] %>
+  <li class="fc-inline-comment<%= ' fc-inline-comment-held-author' if comment.held_for_review? %><%= ' hidden' if rail_hidden %>"
       id="<%= dom_id(comment) %>"
-      data-controller="reply-toggle comment-edit">
+      <%= 'data-cm-thread-target="older"'.html_safe if rail_hidden %>
+      data-controller="reply-toggle comment-edit<%= ' cm-thread' unless comment.reply? %>">
     <%# Replies sit inside the breath's thread frame, so profile links open the
         whole page (_top), and the picture opens the profile too. %>
     <%# The hidden author of an anonymous breath is "Anonymous" here too: no
@@ -170,26 +173,37 @@
         </div>
       <% end %>
 
-      <%
-        chain = comment.reply? ? Comment.none : comment.thread_replies.active.visible_for(current_user)
-        replies = chain.oldest_first.limit(3)
-        more_replies = chain.count - replies.size
-      %>
-      <% if replies.any? %>
-        <ul class="fc-inline-comment-replies">
-          <% replies.each do |reply| %>
-            <%= render "posts/inline_comment", comment: reply, post: post %>
-          <% end %>
-          <% if more_replies > 0 %>
-            <li class="fc-inline-comment-more">
-              <%= link_to "View all #{pluralize(more_replies, 'more reply')} →",
-                  post_path(post, anchor: dom_id(comment)),
-                  class: "fc-inline-thread-more",
-                  data: { turbo_frame: "_top" } %>
-            </li>
-          <% end %>
-        </ul>
-      <% end %>
     </div>
+    <%
+      # Conversation rail: the first few replies hang off a line from this
+      # comment's photo. "Continue this conversation" unfolds the next ones
+      # right here; only very long chains send you to the breath page.
+      chain = comment.reply? ? Comment.none : comment.thread_replies.active.visible_for(current_user)
+      replies = chain.includes(:user).oldest_first.limit(loaded = 12).to_a
+      shown = 3
+      beyond = replies.size < loaded ? 0 : chain.count - replies.size
+    %>
+    <% if replies.any? %>
+      <ul class="fc-inline-comment-replies convo-rail convo-rail--inline">
+        <% replies.each_with_index do |reply, index| %>
+          <%= render "posts/inline_comment", comment: reply, post: post, rail_hidden: index >= shown %>
+        <% end %>
+        <% if beyond > 0 %>
+          <li class="fc-inline-comment-more<%= ' hidden' if replies.size > shown %>"<%= ' data-cm-thread-target="older"'.html_safe if replies.size > shown %>>
+            <%= link_to "View all #{pluralize(beyond, 'more reply', plural: 'more replies')}",
+                post_path(post, anchor: dom_id(comment)),
+                class: "fc-inline-thread-more",
+                data: { turbo_frame: "_top" } %>
+          </li>
+        <% end %>
+        <% if replies.size > shown %>
+          <li class="fc-inline-comment-more" data-cm-thread-target="more">
+            <button type="button" class="convo-rail-continue" data-action="click->cm-thread#expand">
+              Continue this conversation
+            </button>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
   </li>
 <% end %>
