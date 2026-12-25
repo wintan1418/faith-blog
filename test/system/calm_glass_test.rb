@@ -59,6 +59,22 @@ class CalmGlassTest < ApplicationSystemTestCase
     assert_equal "11.5px", label, "tabs show their words, big enough to read"
   end
 
+  # The bar measures itself once the page is laid out (not while Turbo swaps
+  # it in), and only then places the drop: it must still land on the open tab.
+  test "the drop sits on the open tab once the page is shown" do
+    visit feed_path
+    assert_selector ".lg-lens.is-placed", visible: :all
+    gap = page.evaluate_script(<<~'JS')
+      (() => {
+        const lens = document.querySelector(".lg-lens")
+        const tab = document.querySelector("nav.lg-dock .fc-bottom-nav-item.is-active")
+        const left = parseFloat(/translate3d\(([-\d.]+)px/.exec(lens.style.transform)[1])
+        return Math.abs(left + parseFloat(lens.style.width) / 2 - (tab.offsetLeft + tab.offsetWidth / 2))
+      })()
+    JS
+    assert_operator gap, :<, 2, "the drop is off the Feed tab by #{gap}px"
+  end
+
   test "Lively motion brings back the bar that splits on scroll" do
     @me.update!(lively_motion: true)
     visit feed_path

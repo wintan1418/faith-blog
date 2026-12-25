@@ -116,7 +116,8 @@ export default class extends Controller {
     this.held = false
     this.travelling = false
     this.suppressClick = false
-    this.lastY = window.scrollY
+    // Read in onResize, once laid out: scrollY here would force a layout.
+    this.lastY = 0
     this.frame = null
 
     this.onScroll = this.onScroll.bind(this)
@@ -127,15 +128,16 @@ export default class extends Controller {
 
     this.refract = this.canRefract()
     document.documentElement.classList.toggle("lg-refract", this.refract)
-    this.resize = new ResizeObserver(() => {
-      if (!this.dragging) this.aim(this.activeTab(), { instant: !this.running })
-      this.buildMagnifier()
-      this.drawMap()
-    })
+    // Nothing here reads the layout: right after a page swap that would make
+    // the browser lay out the whole new page early, in the middle of the
+    // swap. The observer runs once the page has been laid out (and again on
+    // every resize), so the bar measures itself there, in one go, and only
+    // then places the drop.
+    this.box = null
+    this.resize = new ResizeObserver(() => this.onResize())
     this.resize.observe(this.barTarget)
 
     this.fillHome()
-    this.arrive()
 
     bars.add(this)
     this.watchLive()
@@ -151,6 +153,33 @@ export default class extends Controller {
     this.resize?.disconnect()
     bars.delete(this)
     document.removeEventListener("visibilitychange", this.onVisible)
+  }
+
+  // Reads every size the bar needs at once (layout is already done when the
+  // observer runs, so these are free), before anything is written.
+  measure() {
+    const bar = this.barTarget
+    const tabs = new Map(this.tabTargets.map(tab => [tab, {
+      left: tab.offsetLeft, top: tab.offsetTop, width: tab.offsetWidth, height: tab.offsetHeight
+    }]))
+    return { width: bar.clientWidth, height: bar.clientHeight, tabs }
+  }
+
+  onResize() {
+    const first = !this.box
+    const old = this.box
+    this.box = this.measure()
+    if (first) {
+      this.lastY = window.scrollY
+      this.arrive()
+    } else {
+      const same = old.width === this.box.width && old.height === this.box.height
+      if (same) return
+      if (!this.dragging) this.aim(this.activeTab(), { instant: !this.running })
+    }
+    // The magnified copy only shows while the drop is lifted (Lively).
+    if (!this.calm) this.buildMagnifier()
+    this.drawMap()
   }
 
   // ── The drop ──────────────────────────────────────────────────────────
@@ -180,8 +209,9 @@ export default class extends Controller {
 
   // Where the drop should rest on a tab: centred, no wider than DROP_MAX.
   restFor(tab) {
-    const width = Math.min(tab.offsetWidth - 4, DROP_MAX)
-    const left = tab.offsetLeft + (tab.offsetWidth - width) / 2
+    const box = this.box?.tabs.get(tab) || { left: tab.offsetLeft, width: tab.offsetWidth }
+    const width = Math.min(box.width - 4, DROP_MAX)
+    const left = box.left + (box.width - width) / 2
     return { left, right: left + width }
   }
 
@@ -272,13 +302,14 @@ export default class extends Controller {
   // Lifted, it rises past the bar and shows the magnified icons.
   draw() {
     const lens = this.lensTarget
-    const barHeight = this.barTarget.clientHeight
+    const barHeight = this.box?.height ?? this.barTarget.clientHeight
+    const barWidth = this.box?.width ?? this.barTarget.clientWidth
     const fullHeight = barHeight - 10
     const lift = Math.max(0, Math.min(1.2, drop.lift || 0))
     const widen = LIFT_WIDEN * lift
     // Drawn inside the capsule even when the drop overshoots its edge.
     const left = Math.max(4, drop.left) - widen
-    const width = Math.min(this.barTarget.clientWidth - 4, drop.right) + widen - left
+    const width = Math.min(barWidth - 4, drop.right) + widen - left
     const rest = this.restWidth || width
     const give = Math.min(1.12, Math.max(0.78, Math.pow(rest / Math.max(1, width - 2 * widen), 0.45)))
     const speed = Math.abs(drop.vLeft) + Math.abs(drop.vRight)
@@ -305,17 +336,18 @@ export default class extends Controller {
   // The copy of the icon row the lens magnifies: each icon at its tab's place.
   buildMagnifier() {
     if (!this.hasMagTarget) return
-    const bar = this.barTarget
-    this.magTarget.style.width = `${bar.clientWidth}px`
-    this.magTarget.style.height = `${bar.clientHeight}px`
+    const box = this.box || this.measure()
+    this.magTarget.style.width = `${box.width}px`
+    this.magTarget.style.height = `${box.height}px`
     this.magTarget.replaceChildren(...this.tabTargets.map(tab => {
       const icon = tab.querySelector("svg")
+      const place = box.tabs.get(tab)
       const holder = document.createElement("span")
       holder.className = `lg-mag-tab${tab.classList.contains("is-active") ? " is-active" : ""}`
-      holder.style.left = `${tab.offsetLeft}px`
-      holder.style.top = `${tab.offsetTop}px`
-      holder.style.width = `${tab.offsetWidth}px`
-      holder.style.height = `${tab.offsetHeight}px`
+      holder.style.left = `${place.left}px`
+      holder.style.top = `${place.top}px`
+      holder.style.width = `${place.width}px`
+      holder.style.height = `${place.height}px`
       if (icon) {
         const copy = icon.cloneNode(true)
         copy.removeAttribute("id")
@@ -354,8 +386,8 @@ export default class extends Controller {
   // nearer the edge (red = sideways, green = up and down, 128 = no shift).
   drawMap() {
     if (!this.refract) return
-    const width = Math.round(this.barTarget.clientWidth)
-    const height = Math.round(this.barTarget.clientHeight)
+    const width = Math.round(this.box?.width ?? this.barTarget.clientWidth)
+    const height = Math.round(this.box?.height ?? this.barTarget.clientHeight)
     if (!width || !height || (width === this.mapW && height === this.mapH)) return
     this.mapW = width
     this.mapH = height
