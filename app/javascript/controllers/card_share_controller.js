@@ -30,6 +30,44 @@ export default class extends Controller {
     } catch (_) { /* the link still downloads it */ }
   }
 
+  // "Card picture for your status or story". A browser opens the PNG in a
+  // new tab. The apps must never follow the link: Hotwire Native turns it
+  // into a page visit, the answer is an image and not a page, and the
+  // screen fails to load. In the apps the picture goes to the share sheet.
+  async shareImage(event) {
+    if (!this.inApp) return
+
+    event.preventDefault()
+    const url = new URL(event.currentTarget.href, window.location.origin).href
+    const name = new URL(url).pathname.split("/").filter(Boolean).slice(-2, -1)[0] + "-brethren-card.png"
+    const text = `${this.titleValue}\n${this.urlValue}`
+    const native = window.BrethreignNative
+
+    if (typeof native?.shareFile === "function") {
+      try { return native.shareFile(url, name, "image/png", text) } catch (_) { /* try the next way */ }
+    }
+    try {
+      const blob = await (await fetch(url, { credentials: "same-origin" })).blob()
+      if (typeof native?.shareImage === "function") return native.shareImage(await this.dataUrl(blob), text)
+      const file = new File([ blob ], name, { type: blob.type || "image/png" })
+      if (navigator.canShare?.({ files: [ file ] })) return await navigator.share({ files: [ file ], text })
+    } catch (error) {
+      if (error?.name === "AbortError") return
+    }
+    this.toast("Couldn't share the picture here. Open your card on brethreign.com to save it.")
+  }
+
+  get inApp() { return /Hotwire Native|Turbo Native/.test(navigator.userAgent) }
+
+  dataUrl(blob) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader()
+      reader.onload = () => resolve(reader.result)
+      reader.onerror = () => reject(reader.error)
+      reader.readAsDataURL(blob)
+    })
+  }
+
   async copy(event) {
     event?.preventDefault()
     try {

@@ -52,7 +52,9 @@
       <%= link_to "https://wa.me/?text=#{ERB::Util.url_encode("#{name} on Brethreign: #{@card_url}")}", class: "card-act", target: "_blank", rel: "noopener" do %><span aria-hidden="true"><%= render_icon("chat", classes: "h-5 w-5") %></span>WhatsApp<% end %>
       <button type="button" class="card-act" data-action="card-share#copy"><span aria-hidden="true"><%= render_icon("link", classes: "h-5 w-5") %></span>Copy link</button>
     </div>
-    <%= link_to card_share_image_path(m.username), class: "bc-share-image", data: { turbo: false }, target: "_blank", rel: "noopener" do %>
+    <%= link_to card_share_image_path(m.username), class: "bc-share-image", target: "_blank", rel: "noopener",
+          data: { turbo: false, controller: "card-share", action: "card-share#shareImage",
+                  card_share_url_value: @card_url, card_share_title_value: "#{name} on Brethreign" } do %>
       <%= render_icon("image", classes: "h-4 w-4") %><span>Card picture for your status or story</span>
     <% end %>
     <p class="card-link"><%= @card_url.sub(%r{\Ahttps?://}, "") %></p>
