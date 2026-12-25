@@ -1,0 +1,186 @@
+/* ── Share to Brethreign (/share) ──────────────────────────────────────
+   What another app shared, and two ways to post it. The page reads the
+   shared items from the phone app (share_inbox_controller.js). Colours come
+   from the site's tokens, so light and dark both follow the theme. */
+
+.shx {
+  max-width: 560px;
+  margin: 0 auto;
+  /* Clear of the phone bar at the bottom. */
+  padding-block: 20px calc(120px + env(safe-area-inset-bottom, 0px));
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  color: var(--fc-ink);
+}
+
+.shx-head { margin-bottom: 16px; }
+
+.shx-title {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.shx-lede,
+.shx-loading,
+.shx-note {
+  margin: 4px 0 0;
+  color: var(--fc-muted);
+}
+
+.shx-note { margin: 12px 0 0; font-size: 0.9rem; }
+
+.shx-empty {
+  padding: 24px 20px;
+  border-radius: 20px;
+  background: var(--fc-surface);
+  box-shadow: 0 0 0 1px var(--fc-line);
+  text-align: center;
+}
+
+.shx-empty-title {
+  margin: 0 0 6px;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.shx-empty p {
+  margin: 0 0 16px;
+  color: var(--fc-muted);
+}
+
+.shx-preview {
+  display: grid;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 20px;
+  background: var(--fc-surface);
+  box-shadow: 0 0 0 1px var(--fc-line);
+}
+
+.shx-photos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 8px;
+}
+
+.shx-photos:has(.shx-photo:only-child) { grid-template-columns: 1fr; }
+
+.shx-photo {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 14px;
+  background: var(--fc-surface-2);
+}
+
+.shx-photos:has(.shx-photo:only-child) .shx-photo {
+  aspect-ratio: auto;
+  max-height: 46vh;
+  object-fit: contain;
+}
+
+.shx-text {
+  margin: 0;
+  padding: 0 4px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.45;
+}
+
+.shx-choices {
+  display: grid;
+  gap: 10px;
+  margin: 16px 0;
+}
+
+.shx-choice {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 64px;
+  padding: 12px 16px;
+  border-radius: 18px;
+  background: var(--fc-surface);
+  box-shadow: 0 0 0 1px var(--fc-line);
+  color: var(--fc-ink);
+  text-decoration: none;
+  transition: box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+.shx-choice:hover { box-shadow: 0 0 0 2px var(--fc-accent); }
+.shx-choice:active { transform: scale(0.99); }
+.shx-choice:focus-visible { outline: 2px solid var(--fc-accent); outline-offset: 2px; }
+
+.shx-choice-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  background: var(--fc-accent);
+  color: var(--fc-on-fill, #fff);
+}
+
+.shx-choice-icon--status {
+  background: var(--fc-accent-soft);
+  color: var(--fc-accent);
+  box-shadow: inset 0 0 0 2px var(--fc-accent);
+}
+
+.shx-choice-svg { width: 22px; height: 22px; }
+
+.shx-choice-words {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.shx .shx-choice-words strong {
+  color: var(--fc-ink);
+  font-size: 1rem;
+}
+
+.shx-choice-words span {
+  color: var(--fc-muted);
+  font-size: 0.88rem;
+}
+
+.shx-btn {
+  display: inline-flex;
+  border: 0;
+  font: inherit;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+/* .shx in front: the site's link colour would win over a bare class. */
+.shx .shx-btn--solid {
+  background: var(--fc-accent);
+  color: var(--fc-on-fill, #fff);
+}
+
+.shx .shx-btn--quiet {
+  color: var(--fc-muted);
+  background: transparent;
+}
+
+.shx-ready > .shx-btn--solid {
+  background: var(--fc-accent);
+  color: var(--fc-on-fill, #fff);
+}
+
+.shx-btn--quiet { width: 100%; }
+
+@media (prefers-reduced-motion: reduce) {
+  .shx-choice { transition: none; }
+}

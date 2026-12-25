@@ -59,7 +59,9 @@ class PostsController < ApplicationController
     # Prefill from a share action. Escaped so the param can only ever
     # contribute plain text.
     if params[:prefill].present?
-      @post.content = ERB::Util.html_escape(params[:prefill].to_s.first(500))
+      # Words shared from another app (?from_share) can run longer, and keep their line breaks.
+      limit = params[:from_share].present? ? 2_000 : 500
+      @post.content = ERB::Util.html_escape(params[:prefill].to_s.first(limit)).gsub(/\r?\n/, "<br>")
     end
 
     # Game-result share: attaches a game card (rendered as its own block

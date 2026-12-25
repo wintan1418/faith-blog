@@ -292,6 +292,8 @@ Rails.application.routes.draw do
   resource :status_settings, only: %i[show update], path: "statuses/settings"
   resources :close_friends, only: %i[create destroy], path: "statuses/close-friends", param: :user_id
   resources :status_mutes, only: %i[create destroy], path: "statuses/mutes", param: :user_id
+  # "Share to Brethreign" from another app (the phone apps open this page).
+  get "share", to: "share_inbox#show", as: :share_inbox
   get  "statuses/share/new", to: "status_shares#new", as: :new_status_share
   post "statuses/share", to: "status_shares#create", as: :status_shares
   resources :statuses, only: %i[new create destroy] do
