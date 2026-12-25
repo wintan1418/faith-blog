@@ -115,7 +115,9 @@ class TabSwitchLeakTest < ApplicationSystemTestCase
     # Every breath and message used to carry a live emoji picker, and each one
     # re-checked the emoji database on the CDN on every visit (~20 requests a
     # switch). Pickers are now built only when opened.
-    assert_empty per_switch.grep(/emoji/), "pages fetched emoji data without anyone opening a picker"
+    # The emoji list is warmed once per app session on chat pages, so the
+    # composer's picker opens instantly; never once per page.
+    assert_operator per_switch.grep(/emoji/).size, :<=, 1, "pages fetched emoji data without anyone opening a picker: #{per_switch.grep(/emoji/).size}"
     # Roughly the two pages plus the new-posts check; nothing per breath.
     assert_operator per_switch.size, :<=, 10 * 4, "too many requests per switch: #{per_switch.tally}"
     idle.tally.each do |url, count|

@@ -45,17 +45,14 @@ function preload() {
   if (editors.some((e) => !e.closest("dialog:not([open])") && e.offsetParent !== null)) loadEditor()
   else if (editors.length || document.querySelector("template[data-composer-modal-target='template']")) whenIdle(loadEditor)
 
-  // The code and the emoji list; pickers themselves are built when first
-  // opened, except one marked prebuild (the chat composer's), built hidden.
-  if (document.querySelector("emoji-picker, template[data-emoji-picker-template]")) {
-    whenIdle(() => warmEmojiData().then(prebuildPickers))
+  // Chats only: the emoji code and list load once while the page is idle
+  // (once per app session), so the composer's picker fills at once when it's
+  // built: on the first touch of its button (emoji-picker#prepare), not on
+  // every chat visit, where a hidden picker cost a render and a data check.
+  // Elsewhere (the feed, a breath) a picker loads its emoji when first opened.
+  if (document.querySelector("template[data-emoji-picker-template][data-emoji-picker-prebuild]")) {
+    whenIdle(warmEmojiData)
   }
-}
-
-function prebuildPickers() {
-  document.querySelectorAll("template[data-emoji-picker-template][data-emoji-picker-prebuild]").forEach((template) => {
-    template.replaceWith(template.content.cloneNode(true))
-  })
 }
 
 document.addEventListener("turbo:load", preload)
