@@ -11,13 +11,25 @@ export default class extends Controller {
     // Signed-out web visitors see the first page only (guest_gate_controller.js).
     if (document.body.matches("[data-controller~='guest-gate']")) return
     this.io = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) this.load()
+      if (entry.isIntersecting && !this.waiting()) this.load()
     }, { rootMargin: "300px 0px" })
     this.io.observe(this.element)
+    // The rest of page one just went in: look again from where it left us.
+    this.refilled = () => {
+      this.io.unobserve(this.element)
+      this.io.observe(this.element)
+    }
+    document.addEventListener("feed-rest:filled", this.refilled)
   }
 
   disconnect() {
     if (this.io) this.io.disconnect()
+    if (this.refilled) document.removeEventListener("feed-rest:filled", this.refilled)
+  }
+
+  // Page one's last cards are still to go in (feed_rest_controller.js).
+  waiting() {
+    return !!document.querySelector("template[data-controller~='feed-rest']")
   }
 
   async load() {

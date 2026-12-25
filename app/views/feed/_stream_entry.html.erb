@@ -1,0 +1,34 @@
+<%# One spot in the feed list: the card, and whichever extra card sits after
+    it. Positions count through the whole page, so a spot reads the same
+    whether it is drawn at once or a moment later (feed_rest_controller.js). %>
+<% if item.bot? %>
+  <%= render "bot_items/card", item: item.bot_item, my_reaction: @my_bot_reactions[item.bot_item.id] %>
+<% else %>
+  <%= render "posts/card", post: item.post, reshared_by: item.reshared_by, fresh: feed_fresh?(item), show_category: true, feed_at: item.timestamp %>
+<% end %>
+<%# The new breaths since their last visit end here: older ones follow. %>
+<% if feed_fresh?(item) && (following = @items[index + 1]) && !feed_fresh?(following) && params[:page].to_i <= 1 %>
+  <%= render "feed/caught_up", where: :fresh %>
+<% end %>
+<% if @grateful_card && (index == 1 || (index == @items.size - 1 && index < 1)) %>
+  <%= render "feed/grateful_card" %>
+<% end %>
+<% strip_after = @first_reply_nudge ? 0 : 2 %>
+<% if @unanswered_breaths.present? && (index == strip_after || (index == @items.size - 1 && index < strip_after)) %>
+  <%= render "engage/unanswered_strip", posts: @unanswered_breaths, first_reply: @first_reply_nudge %>
+<% end %>
+<% if @welcome_team_invite && (index == 9 || (index == @items.size - 1 && index < 9)) %>
+  <%= render "engage/welcome_team_card" %>
+<% end %>
+<% if index.zero? && @people_to_follow.present? %>
+  <%= render "feed/people_to_follow", picks: @people_to_follow %>
+<% end %>
+<% if index == 3 && @suggestions %>
+  <%= render "shared/brethren_suggestions", suggestions: @suggestions, nudge: @suggestion_nudge %>
+<% end %>
+<% if @invite_card && (index == 7 || (index == @items.size - 1 && index < 7)) %>
+  <%= render "invitations/feed_card" %>
+<% end %>
+<% if @socials_card && (index == 5 || (index == @items.size - 1 && index < 5)) %>
+  <%= render "socials/feed_card" %>
+<% end %>

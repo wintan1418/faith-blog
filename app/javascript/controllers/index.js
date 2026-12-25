@@ -175,6 +175,8 @@ application.register("expand-text", ExpandTextController)
 
 import FeedDividersController from "./feed_dividers_controller"
 application.register("feed-dividers", FeedDividersController)
+import FeedRestController from "./feed_rest_controller"
+application.register("feed-rest", FeedRestController)
 
 import FeedPickerController from "./feed_picker_controller"
 application.register("feed-picker", FeedPickerController)
