@@ -8,10 +8,13 @@ export default class extends Controller {
       this.element.classList.toggle("is-visible", window.scrollY > 900)
     }
     window.addEventListener("scroll", this.onScroll, { passive: true })
-    this.onScroll()
+    // After the page is in, not during connect: reading the scroll position
+    // mid-render makes the browser lay out the whole new page early.
+    this.frame = requestAnimationFrame(this.onScroll)
   }
 
   disconnect() {
+    cancelAnimationFrame(this.frame)
     window.removeEventListener("scroll", this.onScroll)
   }
 

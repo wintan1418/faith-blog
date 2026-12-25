@@ -26,10 +26,14 @@ const whenIdle = (fn) => (window.requestIdleCallback ? window.requestIdleCallbac
 
 // Editors you can see right away (e.g. the new-post page) load now; ones hidden in
 // the composer or reply boxes load quietly once the page is idle.
+// The cheap check comes first: offsetParent makes the browser lay out the whole
+// new page right in the middle of showing it, so it's only asked of editors
+// outside a closed pop-up. The composer pop-up is built on first open (its
+// <template>), but its editor code still loads while the page is idle.
 function preload() {
   const editors = [...document.querySelectorAll("trix-editor")]
-  if (editors.some((e) => e.offsetParent !== null && !e.closest("dialog:not([open])"))) loadEditor()
-  else if (editors.length) whenIdle(loadEditor)
+  if (editors.some((e) => !e.closest("dialog:not([open])") && e.offsetParent !== null)) loadEditor()
+  else if (editors.length || document.querySelector("template[data-composer-modal-target='template']")) whenIdle(loadEditor)
 
   // Only the code: pickers themselves are built when first opened.
   if (document.querySelector("emoji-picker, template[data-emoji-picker-template]")) whenIdle(loadEmojiPicker)

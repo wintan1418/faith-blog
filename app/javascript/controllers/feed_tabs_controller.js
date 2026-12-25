@@ -14,8 +14,9 @@ export default class extends Controller {
     this.element.classList.add("has-thumb")
 
     // The tabs stay under the top bar while scrolling: tell the CSS how tall
-    // the bar is here (the website's bar; the apps have none of ours).
-    this.setTopOffset()
+    // the bar is here (the website's bar; the apps have none of ours). Measured
+    // with the thumb below, after the new page is in: measuring during connect
+    // made the browser lay out the whole page mid-render, on every visit.
     this.onResize = () => { this.place(this.activeTab(), false); this.setTopOffset() }
     window.addEventListener("resize", this.onResize)
     // A soft fade on whichever edge has more tabs to scroll to.
@@ -24,6 +25,7 @@ export default class extends Controller {
 
     // Fonts shifting widths after first paint would leave the thumb misplaced.
     requestAnimationFrame(() => {
+      this.setTopOffset()
       this.place(this.activeTab(), false)
       this.markEdges()
       // On a narrow screen the row scrolls: keep the open tab in view.
@@ -52,7 +54,11 @@ export default class extends Controller {
     const bar = document.querySelector("nav.fc-topbar")
     const pinned = bar && [ "sticky", "fixed" ].includes(getComputedStyle(bar).position)
     const height = pinned ? bar.getBoundingClientRect().bottom - Math.min(0, bar.getBoundingClientRect().top) : 0
-    document.documentElement.style.setProperty("--eg-tabs-top", `${Math.round(height)}px`)
+    const value = `${Math.round(height)}px`
+    // Unchanged (every visit after the first): setting it again would make the
+    // browser restyle the whole page.
+    const root = document.documentElement.style
+    if (root.getPropertyValue("--eg-tabs-top") !== value) root.setProperty("--eg-tabs-top", value)
   }
 
   activeTab() {

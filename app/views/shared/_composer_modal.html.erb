@@ -8,20 +8,25 @@
         data-action="mousedown->composer-modal#backdropClick"
         aria-labelledby="composer-dialog-title"
         class="fc-composer-dialog">
-  <div class="fc-composer-panel">
-    <header class="fc-composer-bar eg-cmp-bar">
-      <h2 class="fc-composer-bar-title eg-cmp-bar-title" id="composer-dialog-title">New breath</h2>
-      <%= link_to drafts_path, class: "eg-cmp-drafts-link" do %>
-        Drafts<% if draft_count.positive? %> <span class="eg-cmp-drafts-count">(<%= draft_count %>)</span><% end %>
-      <% end %>
-      <button type="button"
-              data-action="click->composer-modal#close"
-              class="eg-cmp-close"
-              title="Close"
-              aria-label="Close">
-        <%= render_icon("x", classes: "h-5 w-5") %>
-      </button>
-    </header>
-    <%= render "posts/composer", post: post, rooms: rooms %>
+  <%# The composer is built the first time it opens (composer_modal_controller),
+      not on every page: its editor and ~300 elements made every page change
+      slower, though most visits never open it. %>
+  <div class="fc-composer-panel" data-composer-modal-target="panel">
+    <template data-composer-modal-target="template">
+      <header class="fc-composer-bar eg-cmp-bar">
+        <h2 class="fc-composer-bar-title eg-cmp-bar-title" id="composer-dialog-title">New breath</h2>
+        <%= link_to drafts_path, class: "eg-cmp-drafts-link" do %>
+          Drafts<% if draft_count.positive? %> <span class="eg-cmp-drafts-count">(<%= draft_count %>)</span><% end %>
+        <% end %>
+        <button type="button"
+                data-action="click->composer-modal#close"
+                class="eg-cmp-close"
+                title="Close"
+                aria-label="Close">
+          <%= render_icon("x", classes: "h-5 w-5") %>
+        </button>
+      </header>
+      <%= render "posts/composer", post: post, rooms: rooms %>
+    </template>
   </div>
 </dialog>

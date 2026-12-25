@@ -4,8 +4,12 @@ import { loadEditor } from "../lazy_libs"
 // Opens and closes the post composer <dialog>.
 // Trigger any element with data-action="click->composer-modal#open"
 // somewhere in the DOM; the controller targets the global #composer-dialog.
+//
+// The composer arrives as a <template> inside the dialog and is built the
+// first time it opens, so pages that never open it skip its editor and its
+// ~300 elements (they made every page change slower on phones).
 export default class extends Controller {
-  static targets = ["dialog", "body"]
+  static targets = ["dialog", "body", "panel", "template"]
 
   connect() {
     this.handleSubmitEnd = this.handleSubmitEnd.bind(this)
@@ -52,18 +56,31 @@ export default class extends Controller {
   async openWith(event) {
     const text = event.params && event.params.prefill
     const mode = event.params && event.params.mode
-    this.open(event)
+    const built = this.open(event)
+    // A composer built just now connects its controllers a moment later.
+    if (mode && built) await new Promise(requestAnimationFrame)
     if (mode) document.dispatchEvent(new CustomEvent("composer:mode", { detail: { mode } }))
     if (!text) return
     const editor = await this.readyEditor()
     if (editor && editor.editor.getDocument().toString().trim() === "") editor.editor.insertString(text)
   }
 
+  // Puts the composer into the dialog the first time; true if it did now.
+  build() {
+    if (!this.hasTemplateTarget || !this.hasPanelTarget) return false
+    this.panelTarget.replaceChildren(this.templateTarget.content.cloneNode(true))
+    return true
+  }
+
   open(event) {
     if (event) event.preventDefault()
     // On the new / edit breath page the composer is the page (no pop-up):
     // just put the writer in its editor.
-    if (!this.hasDialogTarget) return document.querySelector("form.eg-cmp trix-editor")?.focus()
+    if (!this.hasDialogTarget) {
+      document.querySelector("form.eg-cmp trix-editor")?.focus()
+      return false
+    }
+    const built = this.build()
     loadEditor()
     const dialog = this.dialogTarget
     if (typeof dialog.showModal === "function") {
@@ -76,6 +93,7 @@ export default class extends Controller {
       const editor = dialog.querySelector("trix-editor")
       if (editor) editor.focus()
     })
+    return built
   }
 
   close(event) {
