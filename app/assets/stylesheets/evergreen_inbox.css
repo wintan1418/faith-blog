@@ -504,6 +504,20 @@ html.theme-dark .msg-page .msg-quote { background: var(--fc-surface-2); }
 /* Opacity only: a transform here would shift the pinned pill inside it. */
 .msg-actions.is-open { animation: msg-fade-in 120ms ease-out; }
 @keyframes msg-fade-in { from { opacity: 0; } to { opacity: 1; } }
+/* Computers: the hover bar eases in rather than snapping. An invisible strip
+   fills the gap between the bubble and the bar, so the mouse can cross it. */
+@media (hover: hover) and (pointer: fine) {
+  .msg-item.is-hovered .msg-actions:not(.is-open) { animation: msg-fade-in 140ms ease-out; }
+  .msg-actions::before { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 10px; }
+  .msg-actions.opens-down::before { top: auto; bottom: 100%; }
+}
+/* The message whose menu or hover bar is open sits above its neighbours. In
+   dark mode every bubble has a backdrop-filter, which makes each bubble its
+   own stacking context, so without this the next bubble painted over the
+   menu (Android, dark theme, Dec 2026). */
+.msg-item.has-menu-open,
+.msg-item.is-hovered,
+.msg-item:focus-within { z-index: 30; }
 .msg-action-row { display: flex; align-items: center; gap: 2px; }
 .msg-action-row form { margin: 0; display: inline-flex; }
 .msg-action { width: 34px; height: 34px; color: var(--fc-muted); text-decoration: none; }
@@ -543,7 +557,8 @@ html.theme-dark .msg-page .msg-quote { background: var(--fc-surface-2); }
 .msg-react-more { color: var(--fc-muted); background: var(--fc-surface-2); }
 .msg-react-more:hover { color: var(--fc-ink); }
 @media (prefers-reduced-motion: reduce) {
-  .msg-actions.is-open, .msg-react-pill { animation: none; }
+  .msg-actions.is-open, .msg-react-pill,
+  .msg-item.is-hovered .msg-actions:not(.is-open) { animation: none; }
   .msg-react-quick, .msg-react-more { transition: none; }
   .msg-react-quick:hover, .msg-react-quick:focus-visible { transform: none; }
 }

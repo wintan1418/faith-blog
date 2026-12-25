@@ -8,8 +8,17 @@ module ReactionsHelper
   # which made switching Feed ↔ Inbox hang on phones. Inside a <template> the
   # browser doesn't build it; the controllers turn it into a real picker the
   # first time someone opens it (lazy_libs.js#materializeEmojiPicker).
-  def lazy_emoji_picker(**attributes)
-    tag.template(tag.emoji_picker(**attributes), data: { emoji_picker_template: true })
+  #
+  # The emoji list comes from our own server (public/emoji-picker, the
+  # emoji-picker-element-data file), not jsDelivr: a first open used to wait on
+  # that download. lazy_libs.js loads it into the browser while the page is
+  # idle. prebuild: true builds the picker itself then too, hidden, so the one
+  # people open most (the chat composer) shows at once.
+  EMOJI_DATA_PATH = "/emoji-picker/en-1.9.0.json"
+
+  def lazy_emoji_picker(prebuild: false, **attributes)
+    picker = tag.emoji_picker(**attributes, "data-source": EMOJI_DATA_PATH)
+    tag.template(picker, data: { emoji_picker_template: true, emoji_picker_prebuild: (true if prebuild) })
   end
 
   # Facebook / LinkedIn-style "who reacted" label for a hover tooltip.

@@ -182,7 +182,7 @@ class MessagingTest < ActionDispatch::IntegrationTest
     voice.save!
     get conversation_path(@with_maria)
 
-    assert_select ".msg-thread[data-controller='typing'] .msg-thread-typing", text: "typing…"
+    assert_select ".msg-thread[data-controller~='typing'] .msg-thread-typing", text: "typing…"
     assert_select ".msg-item.is-theirs .msg-bubble .msg-stamp time"
     assert_select "##{ActionView::RecordIdentifier.dom_id(voice)} .msg-voice-player[data-controller='voice-player']" do
       assert_select "button.msg-voice-play[aria-label='Play voice note']"

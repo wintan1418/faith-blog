@@ -41,7 +41,7 @@
       <% end %>
 
       <div class="msg-bubble<%= ' is-plain' if plain %><%= ' has-voice' if !deleted && !removed && message.has_voice_note? %>" data-controller="message-menu"
-           data-action="click->message-menu#swallowClick:capture click->message-menu#toggle mouseenter->message-menu#hoverPlace touchstart->message-menu#holdStart:passive touchmove->message-menu#holdMove:passive touchend->message-menu#holdEnd touchcancel->message-menu#holdEnd contextmenu->message-menu#suppressContextMenu">
+           data-action="click->message-menu#swallowClick:capture click->message-menu#toggle message-hover:shown->message-menu#hoverPlace touchstart->message-menu#holdStart:passive touchmove->message-menu#holdMove:passive touchend->message-menu#holdEnd touchcancel->message-menu#holdEnd contextmenu->message-menu#suppressContextMenu">
         <% if deleted %>
           <p class="msg-deleted">This message was deleted</p>
         <% elsif removed %>
@@ -183,7 +183,7 @@
             <%# React: one small button; tap (or hover on a computer) pops up the quick-reaction pill. %>
             <button type="button" class="msg-action msg-action--react" title="React" aria-label="React"
                     aria-haspopup="true" aria-expanded="false"
-                    data-action="click->emoji-reactions#toggleQuick mouseenter->emoji-reactions#hoverQuick">
+                    data-action="click->emoji-reactions#toggleQuick mouseenter->emoji-reactions#hoverQuick mouseleave->emoji-reactions#hoverQuickCancel">
               <%= render_icon("smile", classes: "h-4 w-4") %>
             </button>
             <button type="button" class="msg-action msg-action--reply" title="Reply" aria-label="Reply to this message"

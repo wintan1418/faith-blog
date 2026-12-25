@@ -148,12 +148,15 @@ export default class extends Controller {
     document.querySelectorAll(".msg-actions.is-open, .message-actions.is-open").forEach(el => {
       el.classList.remove("is-open")
       el.style.cssText = ""
+      el.closest(".msg-item")?.classList.remove("has-menu-open")
     })
     // A message still sliding in has a transform, which would carry the
     // fixed menu off with it: let it land first.
     this.element.closest(".msg-item")?.classList.remove("is-arriving")
     this.actionsTarget.classList.add("is-open")
     this.element.classList.add("has-open-menu")
+    // Lifts this message above the bubbles after it (evergreen_inbox.css).
+    this.element.closest(".msg-item")?.classList.add("has-menu-open")
     this.place()
     if (!this.listening) {
       // Defer so the tap that opened us doesn't immediately close it.
@@ -171,6 +174,7 @@ export default class extends Controller {
     this.actionsTarget.classList.remove("is-open")
     this.actionsTarget.style.cssText = ""
     this.element.classList.remove("has-open-menu")
+    this.element.closest(".msg-item")?.classList.remove("has-menu-open")
     // Closes the quick-reaction pill with it (emoji-reactions#hideQuick).
     this.actionsTarget.dispatchEvent(new CustomEvent("message-menu:closed"))
     this.stopListening()

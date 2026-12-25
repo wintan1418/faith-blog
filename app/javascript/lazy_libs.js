@@ -4,6 +4,16 @@ const once = (load) => { let promise; return () => (promise ||= load()) }
 
 export const loadEditor = once(() => import("trix").then(() => import("@rails/actiontext")))
 export const loadEmojiPicker = once(() => import("emoji-picker-element"))
+// Must match ReactionsHelper::EMOJI_DATA_PATH.
+export const EMOJI_DATA_URL = "/emoji-picker/en-1.9.0.json"
+// The emoji list, saved into the browser's IndexedDB once (and checked for
+// updates later), so a picker has its emoji the moment it opens. On a first
+// visit this download was most of the wait before the picker showed anything.
+// The connection is left open: pickers share it, and closing it would reset
+// theirs.
+export const warmEmojiData = once(() => loadEmojiPicker().then(({ Database }) => (
+  new Database({ dataSource: EMOJI_DATA_URL }).ready().catch(() => {})
+)))
 
 // Pickers arrive as <template data-emoji-picker-template> (see
 // ReactionsHelper#lazy_emoji_picker) so a page full of breaths or messages
@@ -13,7 +23,7 @@ export function materializeEmojiPicker(container) {
   if (!container) return null
   const template = container.querySelector("template[data-emoji-picker-template]")
   if (template) template.replaceWith(template.content.cloneNode(true))
-  loadEmojiPicker()
+  warmEmojiData()
   return container.querySelector("emoji-picker")
 }
 export const loadTribute = once(() => import("tributejs").then((m) => m.default))
@@ -35,8 +45,17 @@ function preload() {
   if (editors.some((e) => !e.closest("dialog:not([open])") && e.offsetParent !== null)) loadEditor()
   else if (editors.length || document.querySelector("template[data-composer-modal-target='template']")) whenIdle(loadEditor)
 
-  // Only the code: pickers themselves are built when first opened.
-  if (document.querySelector("emoji-picker, template[data-emoji-picker-template]")) whenIdle(loadEmojiPicker)
+  // The code and the emoji list; pickers themselves are built when first
+  // opened, except one marked prebuild (the chat composer's), built hidden.
+  if (document.querySelector("emoji-picker, template[data-emoji-picker-template]")) {
+    whenIdle(() => warmEmojiData().then(prebuildPickers))
+  }
+}
+
+function prebuildPickers() {
+  document.querySelectorAll("template[data-emoji-picker-template][data-emoji-picker-prebuild]").forEach((template) => {
+    template.replaceWith(template.content.cloneNode(true))
+  })
 }
 
 document.addEventListener("turbo:load", preload)

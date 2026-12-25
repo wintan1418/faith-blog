@@ -10,7 +10,7 @@
 <% else %>
 
 <section class="msg-thread" aria-label="Chat with <%= other_user.display_name %>" style="<%= chat_colour_style(other_user) %>"
-         data-controller="typing"
+         data-controller="typing message-hover"
          data-typing-conversation-id-value="<%= conversation.id %>"
          data-typing-user-id-value="<%= current_user.id %>"
          data-typing-username-value="<%= current_user.display_name %>">
