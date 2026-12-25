@@ -20,7 +20,17 @@ export default class extends Controller {
     }
     // A new member's first feed: the picker opens by itself, once (the server decides).
     if (this.autoValue && this.hasDialogTarget) this.open()
-    // Keep the open chip in view when the row scrolls.
+    // Keep the open chip in view when the row scrolls. Measured once the new
+    // page is in: measuring during connect made the browser lay out the whole
+    // feed mid-render, on every visit.
+    this.frame = requestAnimationFrame(() => this.centreActiveChip())
+  }
+
+  disconnect() {
+    cancelAnimationFrame(this.frame)
+  }
+
+  centreActiveChip() {
     const active = this.hasChipsTarget && this.chipsTarget.querySelector(".is-active")
     if (active && this.chipsTarget.scrollWidth > this.chipsTarget.clientWidth) {
       // Where the chip sits inside the row (offsetLeft would be measured from the page column).

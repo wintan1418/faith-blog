@@ -74,6 +74,9 @@ class NativeComposerTypingTest < ApplicationSystemTestCase
   test "boxes you type into are never unselectable in the app, even inside a label" do
     visit feed_path
     assert_selector "body.hotwire-native"
+    # The composer is built when it first opens; open it the way the app's Breathe button does.
+    page.execute_script(%(document.querySelector('[data-native-action="compose"]').click()))
+    assert_selector "dialog.fc-composer-dialog[open] trix-editor"
 
     blocked = page.evaluate_script(<<~JS)
       [...document.querySelectorAll("input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=file]), textarea, select, trix-editor")]

@@ -1,4 +1,9 @@
 <% content_for(:title) { "Feed - Brethreign" } %>
+<%# Coming back to the Feed, Turbo would first draw the old copy it kept, then
+    draw the fresh one: on phones the feed is heavy enough that the first draw
+    held up the second by most of a second. Draw only the fresh one. (The back
+    button still restores the kept copy.) %>
+<% content_for(:head) { tag.meta(name: "turbo-cache-control", content: "no-preview") } %>
 <%# In the iPhone/Android apps the Feed's top bar shows only the logo (added by
     the app), so no title text here: a zero-width space keeps it blank. %>
 <% content_for(:app_title) { "\u200B" } %>
