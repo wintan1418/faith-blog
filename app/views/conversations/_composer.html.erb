@@ -131,7 +131,7 @@
                         action: "input->typing#input input->dm-composer#onInput keydown->dm-composer#onKeydown"
                       } %>
       <div class="msg-compose-tools">
-        <button type="button" class="msg-tool msg-tool--emoji" data-emoji-picker-target="button" data-action="click->emoji-picker#toggle"
+        <button type="button" class="msg-tool msg-tool--emoji" data-emoji-picker-target="button" data-action="pointerdown->emoji-picker#prepare focus->emoji-picker#prepare click->emoji-picker#toggle"
                 title="Add emoji" aria-label="Add emoji">
           <%= render_icon("smile", classes: "h-5 w-5") %>
         </button>

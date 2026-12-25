@@ -34,13 +34,16 @@ class InboxReactionsFeelTest < ApplicationSystemTestCase
     Warden.test_reset!
   end
 
-  test "the chat composer's emoji picker is built and filled before it is opened" do
+  test "the chat composer's emoji picker opens with its emoji at once" do
     visit conversation_path(@chat)
-    # Built while the page is idle, from our own copy of the emoji list.
-    picker = find(".msg-compose emoji-picker", visible: :all, wait: 10)
-    assert_equal ReactionsHelper::EMOJI_DATA_PATH, picker["data-source"]
+    # Nothing is built on a plain visit (a hidden picker cost a render and a
+    # data check on every chat); the emoji list is warmed while idle.
+    assert_no_selector ".msg-compose emoji-picker", visible: :all
+    sleep 3
 
     find(".msg-compose [data-action*='emoji-picker#toggle']").click
+    picker = find(".msg-compose emoji-picker", visible: :all, wait: 5)
+    assert_equal ReactionsHelper::EMOJI_DATA_PATH, picker["data-source"]
     shown_ms = evaluate_async_script(<<~JS)
       const done = arguments[0], start = performance.now()
       const tick = () => {

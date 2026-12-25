@@ -12,8 +12,9 @@ module ReactionsHelper
   # The emoji list comes from our own server (public/emoji-picker, the
   # emoji-picker-element-data file), not jsDelivr: a first open used to wait on
   # that download. lazy_libs.js loads it into the browser while the page is
-  # idle. prebuild: true builds the picker itself then too, hidden, so the one
-  # people open most (the chat composer) shows at once.
+  # idle on chat pages, marked by prebuild: true (the composer's picker, the
+  # one people open most); that picker is built on the first touch of its
+  # button, so it shows at once.
   EMOJI_DATA_PATH = "/emoji-picker/en-1.9.0.json"
 
   def lazy_emoji_picker(prebuild: false, **attributes)
