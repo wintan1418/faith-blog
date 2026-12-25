@@ -322,6 +322,9 @@ application.register("message-edit", MessageEditController)
 import MessageMenuController from "./message_menu_controller"
 application.register("message-menu", MessageMenuController)
 
+import MessageHoverController from "./message_hover_controller"
+application.register("message-hover", MessageHoverController)
+
 import MessageShareController from "./message_share_controller"
 application.register("message-share", MessageShareController)
 

@@ -10,6 +10,11 @@ import { materializeEmojiPicker } from "../lazy_libs"
 // for the other reactions. Testers found a picker on every tap too much for
 // a simple like.
 const HOLD_MS = 450
+// Computers: resting on React this long opens the pill (passing over it on
+// the way somewhere else doesn't), and leaving the message gives this long
+// to come back before it closes. Messenger and Slack feel about the same.
+const HOVER_OPEN_MS = 180
+const HOVER_CLOSE_MS = 400
 
 export default class extends Controller {
   static targets = ["picker", "quick"]
@@ -26,6 +31,7 @@ export default class extends Controller {
   }
 
   disconnect() {
+    this.hoverQuickCancel()
     this.hideQuick()
     document.removeEventListener("click", this.boundOutsideClick)
     this.stopFollowingScroll()
@@ -90,10 +96,21 @@ export default class extends Controller {
 
   hoverQuick(event) {
     if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return
-    if (this.hasQuickTarget && this.quickTarget.hidden) {
-      this.showQuick(event.currentTarget)
+    if (!this.hasQuickTarget || !this.quickTarget.hidden) return
+    const button = event.currentTarget
+    clearTimeout(this.hoverOpenTimer)
+    this.hoverOpenTimer = setTimeout(() => {
+      this.hoverOpenTimer = null
+      if (!this.quickTarget.hidden) return
+      this.showQuick(button)
       this.hoverOpenedAt = performance.now()
-    }
+    }, HOVER_OPEN_MS)
+  }
+
+  // The mouse left React before the pill opened: it was only passing.
+  hoverQuickCancel() {
+    clearTimeout(this.hoverOpenTimer)
+    this.hoverOpenTimer = null
   }
 
   showQuick(button, focus = false) {
@@ -106,11 +123,17 @@ export default class extends Controller {
       if (!this.quickTarget.contains(e.target) && e.target !== this.quickButton && !e.target.closest?.(".fc-reaction-picker")) this.hideQuick()
     }
     this.boundQuickKey ||= (e) => { if (e.key === "Escape") this.hideQuick() }
-    this.boundQuickLeave ||= () => this.hideQuick()
+    // Leaving the message closes it after a moment; coming back keeps it.
+    this.boundQuickLeave ||= () => {
+      clearTimeout(this.quickCloseTimer)
+      this.quickCloseTimer = setTimeout(() => this.hideQuick(), HOVER_CLOSE_MS)
+    }
+    this.boundQuickBack ||= () => clearTimeout(this.quickCloseTimer)
     setTimeout(() => document.addEventListener("click", this.boundQuickOutside, true), 0)
     document.addEventListener("keydown", this.boundQuickKey)
     // Leaving the message (mouse) closes it; the menu hides with it.
     this.element.closest(".msg-item")?.addEventListener("mouseleave", this.boundQuickLeave)
+    this.element.closest(".msg-item")?.addEventListener("mouseenter", this.boundQuickBack)
     if (focus) pill.querySelector(".msg-react-quick")?.focus({ preventScroll: true })
   }
 
@@ -122,6 +145,8 @@ export default class extends Controller {
     document.removeEventListener("click", this.boundQuickOutside, true)
     document.removeEventListener("keydown", this.boundQuickKey)
     this.element.closest(".msg-item")?.removeEventListener("mouseleave", this.boundQuickLeave)
+    this.element.closest(".msg-item")?.removeEventListener("mouseenter", this.boundQuickBack)
+    clearTimeout(this.quickCloseTimer)
   }
 
   // Above the React button (below when there's no room), inside the screen.

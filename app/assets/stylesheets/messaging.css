@@ -378,7 +378,11 @@
 }
 .msg-action:hover { background: var(--msg-soft); color: var(--msg-ink); }
 @media (hover: hover) and (pointer: fine) {
-  .msg-item:hover .msg-actions { display: flex; }
+  /* .is-hovered comes from message_hover_controller: it lingers a moment after
+     the mouse leaves, so the bar doesn't vanish on the way to it. */
+  .msg-item:hover .msg-actions,
+  .msg-item.is-hovered .msg-actions,
+  .msg-item:focus-within .msg-actions { display: flex; }
   .msg-item:hover .msg-gutter-time { visibility: visible; }
   .msg-item:hover { background: color-mix(in oklch, var(--msg-soft) 60%, transparent); }
 }
