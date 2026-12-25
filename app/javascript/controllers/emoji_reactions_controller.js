@@ -1,5 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 import { materializeEmojiPicker } from "../lazy_libs"
+import { lift, drop } from "../top_layer"
 
 // Pop emoji picker, send the chosen emoji to /likes via fetch.
 // On success, reload the page (or replace the reactions partial) so
@@ -117,6 +118,7 @@ export default class extends Controller {
     const pill = this.quickTarget
     this.quickButton = button
     pill.hidden = false
+    lift(pill) // above the bubbles, like the menu (top_layer.js)
     button.setAttribute("aria-expanded", "true")
     this.placeQuick()
     this.boundQuickOutside ||= (e) => {
@@ -139,6 +141,7 @@ export default class extends Controller {
 
   hideQuick() {
     if (!this.hasQuickTarget || this.quickTarget.hidden) return
+    drop(this.quickTarget)
     this.quickTarget.hidden = true
     this.quickTarget.style.cssText = ""
     this.quickButton?.setAttribute("aria-expanded", "false")
