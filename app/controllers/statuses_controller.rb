@@ -20,6 +20,11 @@ class StatusesController < ApplicationController
 
   def new
     @status = Status.new(kind: params[:kind] == "photo" ? :photo : :text, background: "evergreen", font: "sans", audience: :followers)
+    # Words shared from another app ("Share to Brethreign"): the status text,
+    # or a photo's caption. Plain text in a text area, so it's escaped.
+    if params[:prefill].present?
+      @status.body = params[:prefill].to_s.first(@status.kind_photo? ? Status::CAPTION_MAX : Status::TEXT_MAX)
+    end
     @communities = current_user.communities.order(:name)
     @verse = verse_of_the_day
   end

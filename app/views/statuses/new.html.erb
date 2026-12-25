@@ -18,7 +18,9 @@
 <%# New status, full screen like WhatsApp's: a coloured canvas to type on (or a
     photo), tools along the top, who sees it and a round send button at the
     bottom. status_composer_controller runs it. %>
-<div class="stc" data-controller="status-composer" data-status-composer-kind-value="<%= kind %>" data-kind="<%= kind %>">
+<%# From "Share to Brethreign" (?from_share): the shared photo goes into the picker (share_fill_controller). %>
+<div class="stc" data-controller="status-composer<%= ' share-fill' if params[:from_share].present? && kind == 'photo' %>" data-status-composer-kind-value="<%= kind %>" data-kind="<%= kind %>"
+     <% if params[:from_share].present? && kind == "photo" %>data-share-fill-input-value="input[type=file][name='status[image]']" data-share-fill-max-value="1"<% end %>>
   <%= form_with model: @status, url: statuses_path, multipart: true, class: "stc-form",
                 data: { status_composer_target: "form", action: "submit->status-composer#submit", turbo: false } do |f| %>
     <%= f.hidden_field :kind, value: kind, data: { status_composer_target: "kind" } %>

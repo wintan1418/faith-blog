@@ -454,6 +454,12 @@ application.register("series-picker", SeriesPickerController)
 import ShareController from "./share_controller"
 application.register("share", ShareController)
 
+import ShareFillController from "./share_fill_controller"
+application.register("share-fill", ShareFillController)
+
+import ShareInboxController from "./share_inbox_controller"
+application.register("share-inbox", ShareInboxController)
+
 import SocialsCardController from "./socials_card_controller"
 application.register("socials-card", SocialsCardController)
 

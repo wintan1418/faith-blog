@@ -9,7 +9,14 @@
           <%= link_to "Drafts", drafts_path, class: "eg-cmp-drafts-link" %>
           <%= link_to "Cancel", feed_path, class: "eg-cmp-text-btn eg-cmp-page-cancel", data: { action: "click->composer-modal#close" } %>
         </header>
-        <%= render "posts/composer", post: @post, rooms: @rooms, page: true %>
+        <% if params[:from_share].present? %>
+          <%# From "Share to Brethreign": the shared photos go into the photo picker (share_fill_controller). %>
+          <div data-controller="share-fill" data-share-fill-input-value="input[type=file][name='post[images][]']" data-share-fill-max-value="<%= Post::MAX_IMAGES %>">
+            <%= render "posts/composer", post: @post, rooms: @rooms, page: true %>
+          </div>
+        <% else %>
+          <%= render "posts/composer", post: @post, rooms: @rooms, page: true %>
+        <% end %>
       </div>
     </main>
   </div>
