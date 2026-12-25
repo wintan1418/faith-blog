@@ -1,5 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 import { copyText } from "../copy_text"
+import { lift, drop } from "../top_layer"
 
 // Per-message menu: React (pops up a quick-reaction pill), Reply, Copy,
 // Forward, Share, Download, Edit, Delete / Report.
@@ -147,6 +148,7 @@ export default class extends Controller {
     // Only one message menu open at a time.
     document.querySelectorAll(".msg-actions.is-open, .message-actions.is-open").forEach(el => {
       el.classList.remove("is-open")
+      drop(el)
       el.style.cssText = ""
       el.closest(".msg-item")?.classList.remove("has-menu-open")
     })
@@ -154,6 +156,8 @@ export default class extends Controller {
     // fixed menu off with it: let it land first.
     this.element.closest(".msg-item")?.classList.remove("is-arriving")
     this.actionsTarget.classList.add("is-open")
+    // Above every bubble, photo and the chat header (top_layer.js).
+    lift(this.actionsTarget)
     this.element.classList.add("has-open-menu")
     // Lifts this message above the bubbles after it (evergreen_inbox.css).
     this.element.closest(".msg-item")?.classList.add("has-menu-open")
@@ -172,6 +176,7 @@ export default class extends Controller {
   close() {
     if (!this.hasActionsTarget) return
     this.actionsTarget.classList.remove("is-open")
+    drop(this.actionsTarget)
     this.actionsTarget.style.cssText = ""
     this.element.classList.remove("has-open-menu")
     this.element.closest(".msg-item")?.classList.remove("has-menu-open")

@@ -515,9 +515,23 @@ html.theme-dark .msg-page .msg-quote { background: var(--fc-surface-2); }
    dark mode every bubble has a backdrop-filter, which makes each bubble its
    own stacking context, so without this the next bubble painted over the
    menu (Android, dark theme, Dec 2026). */
-.msg-item.has-menu-open,
 .msg-item.is-hovered,
 .msg-item:focus-within { z-index: 30; }
+/* An open menu outranks a message that merely holds focus: on a phone the
+   last tapped message (a photo, Reply) keeps focus, and at the same level the
+   later one in the chat painted over the menu. */
+.msg-item.has-menu-open { z-index: 35; }
+/* An open menu or reaction pill is shown in the browser's top layer
+   (top_layer.js), above every bubble. Undo the browser's popover defaults so
+   it looks the same as before: no centring margin, border or scrollbars. */
+.msg-actions[popover],
+.msg-react-pill[popover] {
+  margin: 0;
+  inset: auto;
+  border: 0;
+  overflow: visible;
+  color: var(--fc-ink);
+}
 .msg-action-row { display: flex; align-items: center; gap: 2px; }
 .msg-action-row form { margin: 0; display: inline-flex; }
 .msg-action { width: 34px; height: 34px; color: var(--fc-muted); text-decoration: none; }
