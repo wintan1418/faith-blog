@@ -462,38 +462,20 @@
           <% if @items.any? %>
             <%# Time dividers only where the feed runs newest first (not Trending). %>
             <div id="feed_list" class="eg-stream"<% if action_name.in?(%w[index following]) %> data-controller="feed-dividers"<% end %>>
-              <% @items.each_with_index do |item, index| %>
-                <% if item.bot? %>
-                  <%= render "bot_items/card", item: item.bot_item, my_reaction: @my_bot_reactions[item.bot_item.id] %>
-                <% else %>
-                  <%= render "posts/card", post: item.post, reshared_by: item.reshared_by, fresh: feed_fresh?(item), show_category: true, feed_at: item.timestamp %>
-                <% end %>
-                <%# The new breaths since their last visit end here: older ones follow. %>
-                <% if feed_fresh?(item) && (following = @items[index + 1]) && !feed_fresh?(following) && params[:page].to_i <= 1 %>
-                  <%= render "feed/caught_up", where: :fresh %>
-                <% end %>
-                <% if @grateful_card && (index == 1 || (index == @items.size - 1 && index < 1)) %>
-                  <%= render "feed/grateful_card" %>
-                <% end %>
-                <% strip_after = @first_reply_nudge ? 0 : 2 %>
-                <% if @unanswered_breaths.present? && (index == strip_after || (index == @items.size - 1 && index < strip_after)) %>
-                  <%= render "engage/unanswered_strip", posts: @unanswered_breaths, first_reply: @first_reply_nudge %>
-                <% end %>
-                <% if @welcome_team_invite && (index == 9 || (index == @items.size - 1 && index < 9)) %>
-                  <%= render "engage/welcome_team_card" %>
-                <% end %>
-                <% if index.zero? && @people_to_follow.present? %>
-                  <%= render "feed/people_to_follow", picks: @people_to_follow %>
-                <% end %>
-                <% if index == 3 && @suggestions %>
-                  <%= render "shared/brethren_suggestions", suggestions: @suggestions, nudge: @suggestion_nudge %>
-                <% end %>
-                <% if @invite_card && (index == 7 || (index == @items.size - 1 && index < 7)) %>
-                  <%= render "invitations/feed_card" %>
-                <% end %>
-                <% if @socials_card && (index == 5 || (index == @items.size - 1 && index < 5)) %>
-                  <%= render "socials/feed_card" %>
-                <% end %>
+              <%# The first few cards are drawn straight away; the rest of this
+                  page waits in a <template> and goes in right after the first
+                  paint (feed_rest_controller.js), in the same place and order. %>
+              <% first_paint = FeedController::FIRST_PAINT %>
+              <% @items.first(first_paint).each_with_index do |item, index| %>
+                <%= render "feed/stream_entry", item: item, index: index %>
+              <% end %>
+              <% if @items.size > first_paint %>
+                <template data-controller="feed-rest">
+                  <% @items.each_with_index do |item, index| %>
+                    <% next if index < first_paint %>
+                    <%= render "feed/stream_entry", item: item, index: index %>
+                  <% end %>
+                </template>
               <% end %>
             </div>
 

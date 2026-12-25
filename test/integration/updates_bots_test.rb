@@ -227,7 +227,8 @@ class UpdatesBotsTest < ActionDispatch::IntegrationTest
     sign_in @ada
 
     get feed_path
-    cards = css_select("#feed_list > article").to_a
+    # (Cards after the first few wait in a template until the first paint.)
+    cards = css_select("#feed_list > article, #feed_list > template > article").to_a
     bots = cards.each_index.select { |i| cards[i]["class"].to_s.include?("fc-bot-card") }
     assert_equal [ 2, 6, 9, 13 ], bots, "breath, breath, piece, then three breaths, piece, two breaths, piece…"
     titles = bots.map { |i| cards[i].at_css(".fc-bot-title").text.strip }

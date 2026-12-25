@@ -20,6 +20,9 @@ class FeedController < ApplicationController
   CATEGORY_BOTS_BUFFER = 150
   RESHARES_BUFFER = 60
   PER_PAGE        = 20
+  # Cards of page one drawn in the first paint; the rest of the page follows a
+  # moment later in the same order (feed/index, feed_rest_controller.js).
+  FIRST_PAINT     = 4
   # Community-wide sidebar bits are the same for everyone: refresh every few minutes.
   SIDEBAR_TTL     = 5.minutes
 
