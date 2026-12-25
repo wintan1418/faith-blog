@@ -163,7 +163,8 @@ class OrgPagesTest < ActionDispatch::IntegrationTest
     written = Post.order(:id).last
     assert_equal @page, written.page
     assert_equal @editor, written.user, "the writer is kept for moderation"
-    follow_redirect!
+    assert_redirected_to feed_path, "posting goes back to the feed, not the post page"
+    get post_path(written)
     assert_select ".post-author-row", text: /Grace Chapel/
     assert_select ".post-author-row", text: /op_editor/, count: 0
 
