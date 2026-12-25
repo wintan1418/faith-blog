@@ -530,6 +530,7 @@ Rails.application.routes.draw do
     resource :dark_mode, only: [ :update ]
     resource :accent,    only: [ :edit, :update ]
     resource :background_rain, only: [ :update ]
+    resource :lively_motion, only: [ :update ]
     # Personal API tokens for posting from other tools (/developers explains).
     resources :api_tokens, only: [ :index, :create, :destroy ], path: "api"
   end

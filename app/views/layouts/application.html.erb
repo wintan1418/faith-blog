@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" class="h-full theme-light" data-theme="light"<%= %( data-xmas="#{christmas_stage}").html_safe if christmas_stage %>>
+<html lang="en" class="h-full theme-light<%= ' motion-lively' if user_signed_in? && current_user.lively_motion? %>" data-theme="light"<%= %( data-xmas="#{christmas_stage}").html_safe if christmas_stage %>>
   <head>
     <script>
       // Apply theme immediately to prevent flash

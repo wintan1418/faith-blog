@@ -1,31 +1,27 @@
 import { Controller } from "@hotwired/stimulus"
 
 // Makes the feed feel liquid (feed/index, on <main>):
-//  - Rise: a card arriving from below springs up into place (a little
-//    overshoot, then it settles), like a bubble surfacing. Only cards that
-//    haven't been seen yet: cards already on screen (at load, or redrawn by
-//    a live update) are never hidden and re-shown, so nothing flashes.
-//  - Stretch: on phones, while you scroll, cards further from your finger
-//    trail slightly behind and spring back when you stop, so the list moves
-//    like one elastic sheet (the iMessage feel). A few pixels at most.
+//  - Arrive: a card coming up from below the screen fades in (quickly, no
+//    movement). Cards already on screen (at load, or redrawn by a live
+//    update) are never hidden and re-shown, so nothing flashes.
 //  - Squish: pressing a card dips it a touch; letting go bounces it back.
 //    Tapping a button in a card gives the button a small pop.
 //  - Touch light: a press sends a soft ring of light out from the finger.
 //  - Like bubbles: liking a breath lets a few glass bubbles float up.
 //  - Double-tap: double-tapping a breath (not its photos or buttons) likes
 //    it through its real Like button, with a glass heart where you tapped.
-//  - Photo depth: single photos drift a little slower than their card.
 //  - Pull to refresh: on a phone browser, pulling down at the top swells a
 //    green drop that snaps free and reloads the feed. Not in the apps,
 //    which have their own pull-to-refresh.
-// Transforms only, visible cards only, and nothing at all under
-// prefers-reduced-motion.
+// Calm on purpose: the list itself only ever moves with the reader's finger
+// (no cards trailing behind, no photos drifting, no overshoot), so nothing
+// wobbles for tired or older eyes. Motion is kept for what a tap asks for.
+// Nothing at all under prefers-reduced-motion.
 const SPRING = springEasing(0.52, 30)
 const SOFT = springEasing(0.7, 22)
 // The feed's stream, and any other list of breaths marked .lf-list
 // (profile, Room, Page, saved).
 const ITEMS = ".eg-stream > *, .lf-list > *"
-const MAX_LAG = 16
 const PRESS_DELAY = 90
 
 export default class extends Controller {
@@ -35,18 +31,11 @@ export default class extends Controller {
   connect() {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
     this.seen = new WeakSet()
-    this.visible = new Set()
-    this.lag = new Map() // card -> { y, v }
-    this.touchY = null
-    this.lastScroll = window.scrollY
     this.reported = new WeakSet()
 
     // Fires a little before a card reaches the bottom edge, so its rise
     // starts while it is still off screen.
     this.watch = new IntersectionObserver((entries) => this.onIntersect(entries), { rootMargin: "0px 0px 80px 0px" })
-    this.track = new IntersectionObserver((entries) => {
-      entries.forEach(e => e.isIntersecting ? this.visible.add(e.target) : this.forget(e.target))
-    }, { rootMargin: "120px 0px" })
     this.observeAll()
     // New cards (infinite scroll, live updates): look once per frame at most.
     this.mutations = new MutationObserver(() => {
@@ -55,13 +44,6 @@ export default class extends Controller {
     this.mutations.observe(this.element, { childList: true, subtree: true })
 
     this.elastic = window.matchMedia("(pointer: coarse)").matches
-    this.onScroll = () => this.scrolled()
-    this.onTouch = (e) => { this.touchY = e.touches[0]?.clientY ?? null }
-    this.onTouchEnd = () => { this.touchY = null }
-    window.addEventListener("scroll", this.onScroll, { passive: true })
-    window.addEventListener("touchstart", this.onTouch, { passive: true })
-    window.addEventListener("touchmove", this.onTouch, { passive: true })
-    window.addEventListener("touchend", this.onTouchEnd, { passive: true })
 
     this.onDown = (e) => this.pressStart(e)
     this.onUp = () => this.pressEnd()
@@ -73,7 +55,6 @@ export default class extends Controller {
 
     this.onTapUp = (e) => this.doubleTap(e)
     this.element.addEventListener("pointerup", this.onTapUp, { passive: true })
-    this.onDepth = () => { if (!this.depthFrame) this.depthFrame = requestAnimationFrame(() => this.depth()) }
 
     this.canPull = this.pullValue && this.elastic && !document.body.classList.contains("hotwire-native")
     if (this.canPull) {
@@ -89,22 +70,14 @@ export default class extends Controller {
 
   disconnect() {
     this.watch?.disconnect()
-    this.track?.disconnect()
     this.mutations?.disconnect()
     cancelAnimationFrame(this.mutationFrame)
-    cancelAnimationFrame(this.frame)
     clearTimeout(this.pressTimer)
-    window.removeEventListener("scroll", this.onScroll)
-    window.removeEventListener("touchstart", this.onTouch)
-    window.removeEventListener("touchmove", this.onTouch)
-    window.removeEventListener("touchend", this.onTouchEnd)
     window.removeEventListener("pointerup", this.onUp)
     window.removeEventListener("pointercancel", this.onUp)
     this.element.removeEventListener("pointerdown", this.onDown)
     this.element.removeEventListener("click", this.onClick, true)
-    this.lag?.forEach((_, card) => card.style.removeProperty("translate"))
     this.element.removeEventListener("pointerup", this.onTapUp)
-    cancelAnimationFrame(this.depthFrame)
     if (this.canPull) {
       window.removeEventListener("touchstart", this.onPullStart)
       window.removeEventListener("touchmove", this.onPullMove)
@@ -120,7 +93,6 @@ export default class extends Controller {
       if (card.dataset.liquid) return
       card.dataset.liquid = "1"
       this.watch.observe(card)
-      this.track.observe(card)
     })
   }
 
@@ -143,61 +115,14 @@ export default class extends Controller {
       // Already well on screen (a live update redrew it, or a fast fling
       // carried it in before this ran): leave it be.
       if (top < height * 0.7) return
-      // Still below the edge: it can fade in too. Partly in view already:
-      // move only, never hide something that's been seen.
-      const frames = top >= height
-        ? [{ transform: "translateY(26px) scale(0.965)", opacity: 0 }, { transform: "none", opacity: 1 }]
-        : [{ transform: "translateY(18px) scale(0.98)" }, { transform: "none" }]
-      card.animate(frames, { duration: 720, easing: SPRING })
+      // Still below the edge: a quick fade, no movement. Partly in view
+      // already: leave it, never hide something that's been seen.
+      if (top < height) return
+      card.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150, easing: "ease-out" })
     })
   }
 
-  // ── Stretch ─────────────────────────────────────────────────────────
-  scrolled() {
-    this.onDepth()
-    const y = window.scrollY
-    const delta = y - this.lastScroll
-    this.lastScroll = y
-    if (!this.elastic || !delta || Math.abs(delta) > 400) return
-    const anchor = this.touchY ?? window.innerHeight / 2
-    const height = window.innerHeight
-    this.visible.forEach((card) => {
-      const rect = card.getBoundingClientRect()
-      const centre = rect.top + rect.height / 2
-      const far = Math.min(Math.abs(centre - anchor) / height, 1)
-      const state = this.lag.get(card) || { y: 0, v: 0 }
-      // The content moved by -delta; a card trails by a share of that.
-      state.y = clamp(state.y + delta * far * 0.16, -MAX_LAG, MAX_LAG)
-      this.lag.set(card, state)
-    })
-    if (!this.frame) this.frame = requestAnimationFrame((t) => this.settle(t))
-  }
 
-  settle(now) {
-    const dt = Math.min((now - (this.lastFrame || now)) / 1000 || 1 / 60, 1 / 30)
-    this.lastFrame = now
-    let moving = false
-    this.lag.forEach((state, card) => {
-      // A gently under-damped spring back to rest.
-      const force = -320 * state.y - 24 * state.v
-      state.v += force * dt
-      state.y += state.v * dt
-      if (Math.abs(state.y) < 0.15 && Math.abs(state.v) < 2) {
-        card.style.removeProperty("translate")
-        this.lag.delete(card)
-        return
-      }
-      moving = true
-      card.style.translate = `0 ${state.y.toFixed(2)}px`
-    })
-    this.frame = moving ? requestAnimationFrame((t) => this.settle(t)) : null
-    if (!moving) this.lastFrame = null
-  }
-
-  forget(card) {
-    this.visible.delete(card)
-    if (this.lag.delete(card)) card.style.removeProperty("translate")
-  }
 
   // ── Squish and pop ──────────────────────────────────────────────────
   pressStart(event) {
@@ -307,18 +232,7 @@ export default class extends Controller {
     ], { duration: 1000, easing: "cubic-bezier(.3,.6,.4,1)" }).onfinish = () => heart.remove()
   }
 
-  // ── Photo depth ─────────────────────────────────────────────────────
-  depth() {
-    this.depthFrame = null
-    const mid = window.innerHeight / 2
-    this.visible.forEach((card) => {
-      const img = card.querySelector(".fc-breath-media-grid.is-1:not(.is-strip) .fc-breath-media-image")
-      if (!img) return
-      const box = img.parentElement.getBoundingClientRect()
-      const off = (box.top + box.height / 2 - mid) / window.innerHeight
-      img.style.transform = `translateY(${(off * -18).toFixed(1)}px) scale(1.08)`
-    })
-  }
+
 
   // ── Pull to refresh ─────────────────────────────────────────────────
   pullStart(event) {
@@ -381,7 +295,6 @@ export default class extends Controller {
   }
 }
 
-function clamp(n, lo, hi) { return Math.max(lo, Math.min(hi, n)) }
 
 // A damped spring as a CSS linear() easing (overshoots, then settles).
 function springEasing(damping, stiffness) {
