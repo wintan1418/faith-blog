@@ -138,7 +138,14 @@ class PostsController < ApplicationController
       handle_post_links
       finish_series_choice(@post)
       auto_group_into_series(@post)
-      redirect_to redirect_target_after_create(@post), notice: flash_notice_for(@post)
+      target = redirect_target_after_create(@post)
+      if hotwire_native_app? && target == feed_path && composer_opened_from.nil?
+        # The apps open the full-page composer (/posts/new) as a modal: close it
+        # and reload the screen underneath, rather than pushing a second feed.
+        refresh_or_redirect_to target, notice: flash_notice_for(@post)
+      else
+        redirect_to target, notice: flash_notice_for(@post)
+      end
     else
       @post.errors.add(:base, series_error) if series_error
       @rooms = Room.public_rooms.ordered
@@ -482,10 +489,34 @@ class PostsController < ApplicationController
     end
   end
 
+  # After posting, go back to where the composer was opened (the feed, a room,
+  # a profile), the way other social apps do, and see the new breath there.
+  # Redirecting to the same page the composer sat on makes Turbo replace that
+  # screen instead of pushing a new one, so the apps never strand the writer on
+  # a post page with no way back. A breath put in a room goes to that room,
+  # since the feed leaves room breaths out. A breath just grouped into a series
+  # still opens its own page, where the "Undo" for that lives.
   def redirect_target_after_create(post)
     return drafts_path if post.draft?
+    return post if flash[:series_auto].present?
 
-    post
+    from = composer_opened_from
+    return from if from && (post.room.nil? || from == room_path(post.room))
+    return room_path(post.room) if post.room
+
+    feed_path
+  end
+
+  # The page the composer was opened on, from the Referer: same site only, and
+  # never the full-page composer itself or a sign-in screen.
+  def composer_opened_from
+    uri = URI.parse(request.referer.to_s)
+    return if uri.host.present? && uri.host != request.host
+    return if uri.path.blank? || uri.path.match?(%r{\A/(posts/new|posts/[^/]+/edit|users/)})
+
+    [ uri.path, uri.query ].compact.join("?")
+  rescue URI::InvalidURIError
+    nil
   end
 
   def flash_notice_for(post)
