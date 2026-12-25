@@ -18,6 +18,12 @@ import { Controller } from "@hotwired/stimulus"
 // nearest tab. Scrolling down splits the bar into the open tab (a circle on
 // the left) and Breathe (on the right); scrolling up brings it all back.
 //
+// Calm is the default: the drop glides straight to the open tab, never
+// lifts, wobbles or stretches, and the bar stays whole while you scroll.
+// The springy drop and the bar that splits on scroll come back only for
+// members who switch on Lively motion (html.motion-lively, Settings,
+// Appearance), and never under the phone's Reduce Motion.
+//
 // Above the bar, a row grows out of it for what's happening now. Anything can
 // fill it with a "glass-bar:accessory" event on document:
 //   detail: { kind, priority, title, sub, lead (node), href, onTap, dismissKey }
@@ -103,7 +109,8 @@ export default class extends Controller {
   static values = { live: Object }
 
   connect() {
-    this.calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    this.still = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    this.calm = this.still || !document.documentElement.classList.contains("motion-lively")
     this.dragging = false
     this.moved = false
     this.held = false
@@ -138,6 +145,7 @@ export default class extends Controller {
 
   disconnect() {
     cancelAnimationFrame(this.frame)
+    clearTimeout(this.glideTimer)
     window.removeEventListener("scroll", this.onScroll)
     this.barTarget.removeEventListener("click", this.onClickCapture, true)
     this.resize?.disconnect()
@@ -161,6 +169,12 @@ export default class extends Controller {
     if (fresh) Object.assign(drop, { lift: 0, vLift: 0 })
     // Arriving mid-move from the last page: keep lifted until it lands.
     if (!fresh && drop.lift > 0.05) this.travelling = true
+    // Calm: the new page drew the drop where the last one left it; glide it
+    // across to this page's tab instead of springing.
+    if (this.calm && !this.still && drop.left !== null) {
+      requestAnimationFrame(() => this.glide(tab))
+      return
+    }
     this.aim(tab, { instant: fresh })
   }
 
@@ -176,12 +190,31 @@ export default class extends Controller {
     this.target = this.restFor(tab)
     this.restWidth = this.target.right - this.target.left
     this.landingTab = tab
+    // Calm: no springs once the finger is off; a short, even glide (CSS).
+    if (this.calm && !this.dragging && !instant) {
+      this.glide(tab)
+      return
+    }
     if (instant) {
       Object.assign(drop, { left: this.target.left, right: this.target.right, vLeft: 0, vRight: 0 })
       this.draw()
       return
     }
     this.start()
+  }
+
+  glide(tab) {
+    if (!tab) return
+    this.target = this.restFor(tab)
+    this.restWidth = this.target.right - this.target.left
+    this.landingTab = tab
+    cancelAnimationFrame(this.frame)
+    this.running = false
+    if (!this.still) this.lensTarget.classList.add("is-gliding")
+    Object.assign(drop, { left: this.target.left, right: this.target.right, vLeft: 0, vRight: 0, lift: 0, vLift: 0 })
+    this.draw()
+    clearTimeout(this.glideTimer)
+    this.glideTimer = setTimeout(() => this.lensTarget.classList.remove("is-gliding"), 260)
   }
 
   lifted() {
@@ -308,6 +341,8 @@ export default class extends Controller {
   // Backdrop SVG filters only work in Chromium (Chrome, Edge, Android's web
   // views). Safari and Firefox keep the plain frosted glass.
   canRefract() {
+    // Lively only: the edge refraction bends the content passing under the
+    // bar, which reads as shimmer while scrolling.
     if (this.calm || !this.hasMapTarget) return false
     if (window.matchMedia("(prefers-reduced-transparency: reduce)").matches) return false
     // Chrome on iPhone is Safari underneath (its agent says CriOS, not Chrome/).
@@ -425,6 +460,10 @@ export default class extends Controller {
       this.popped = null
       this.travelling = true
       this.aim(tab)
+    } else if (tab && this.calm && !tab.classList.contains("is-active")) {
+      // Calm: glide to the tapped tab at once, so the tap answers while the
+      // next page loads.
+      this.glide(tab)
     }
   }
 
@@ -473,6 +512,8 @@ export default class extends Controller {
   }
 
   onScroll() {
+    // Calm: the bar stays whole and in place while you scroll.
+    if (this.calm) return
     const y = window.scrollY
     const delta = y - this.lastY
     if (Math.abs(delta) < 6) return

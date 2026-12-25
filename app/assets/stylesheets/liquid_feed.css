@@ -1,7 +1,7 @@
 /* ── Liquid feed (liquid_feed_controller.js) ─────────────────────────────
    The pieces the feed's motion draws: the touch light inside a card, the
-   like bubbles and double-tap heart (fixed, over everything), the pull to
-   refresh drop, and the photo depth room. Off under reduced motion (the
+   like bubbles and double-tap heart (fixed, over everything) and the pull to
+   refresh drop. Off under reduced motion (the
    controller doesn't run there). */
 
 /* Double-tap likes a breath, so the browser shouldn't zoom on it. */

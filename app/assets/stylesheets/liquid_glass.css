@@ -3,8 +3,9 @@
    same size as before, so everything that measures it (guest join bar,
    comment dock, search panel) keeps working. Inside it floats a frosted
    glass capsule with a "lens" that slides to the open tab; Breathe sits
-   over a gap in the middle of it. Scrolling down splits it in two (the open
-   tab as a circle on the left, Breathe on the right), like X. Above it a
+   over a gap in the middle of it. With Lively motion on, scrolling down
+   splits it in two (the open tab as a circle on the left, Breathe on the
+   right), like X; by default it stays whole and calm. Above it a
    row grows out of the bar for what's happening now (.lg-acc).
    Markup: shared/_navbar.html.erb. Motion: glass_bar_controller.js.
    Loaded after evergreen_feed.css, whose solid-bar rules use !important,
@@ -15,8 +16,10 @@
   --lg-bounce: linear(0, .2 6%, .58 15%, .9 25%, 1.06 35%, 1.08 42%, 1.03 55%, .995 70%, 1);
   --lg-w: min(calc(100vw - 24px), 420px);
   --lg-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
-  --lg-glass: rgba(250, 246, 237, 0.4);
-  --lg-glass-thin: rgba(250, 246, 237, 0.3);
+  /* Close to solid, like Apple's "Tinted" glass, so busy breaths never
+     show through the icons and words. */
+  --lg-glass: rgba(250, 246, 237, 0.86);
+  --lg-glass-thin: rgba(250, 246, 237, 0.8);
   --lg-edge: rgba(255, 255, 255, 0.8);
   --lg-shade: rgba(11, 42, 32, 0.18);
   --lg-lens: rgba(13, 106, 75, 0.12);
@@ -29,8 +32,8 @@
   --lg-ink-soft: var(--fc-muted, #5d6b64);
 }
 html.theme-dark .lg-dock {
-  --lg-glass: rgba(14, 26, 21, 0.42);
-  --lg-glass-thin: rgba(14, 26, 21, 0.34);
+  --lg-glass: rgba(14, 26, 21, 0.9);
+  --lg-glass-thin: rgba(14, 26, 21, 0.86);
   --lg-edge: rgba(255, 255, 255, 0.14);
   --lg-shade: rgba(0, 0, 0, 0.5);
   --lg-lens: rgba(110, 231, 183, 0.16);
@@ -212,21 +215,20 @@ html.theme-dark .lg-dock {
     justify-content: center;
     gap: 2px;
     border-radius: 999px;
-    font-size: 10.5px;
+    font-size: 11.5px;
     transition: color 0.25s;
   }
-  /* Icons only: the words stay for screen readers. */
+  /* A word under every icon: easier to find for everyone, older eyes most. */
   html .lg-dock .fc-bottom-nav-item > span:not(.fc-count-badge):not(.eg-bottom-bubble) {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
+    font-size: 11.5px;
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: 0.01em;
     white-space: nowrap;
   }
   html .lg-dock .lg-bar .fc-bottom-nav-item svg.eg-bottom-ico {
-    width: 26px;
-    height: 26px;
+    width: 23px;
+    height: 23px;
   }
   html .lg-dock .fc-bottom-nav-item > .fc-count-badge.eg-badge {
     top: 0;
@@ -629,4 +631,27 @@ html.theme-dark .lg-dock {
 
 @media (prefers-reduced-motion: reduce) {
   .lg-play .lg-ico * { animation: none !important; }
+}
+
+/* ── Calm (the default) ─────────────────────────────────────────────────
+   The drop glides straight to the open tab (glass_bar_controller adds
+   .is-gliding for the move) and a soft fade sits behind the bar, so text
+   never runs right under it. Lively motion (html.motion-lively) keeps the
+   springs instead. */
+@media (max-width: 760px) {
+  .lg-dock .lg-lens.is-gliding {
+    transition:
+      transform 0.2s cubic-bezier(0.2, 0.7, 0.3, 1),
+      width 0.2s cubic-bezier(0.2, 0.7, 0.3, 1);
+  }
+  html body nav.fc-bottom-nav.eg-bottom.lg-dock::before {
+    content: "";
+    position: absolute;
+    inset: -28px 0 0;
+    background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--fc-bg) 90%, transparent) 72%);
+    pointer-events: none;
+  }
+}
+@media (max-width: 760px) and (prefers-reduced-motion: reduce) {
+  .lg-dock .lg-lens.is-gliding { transition: none; }
 }

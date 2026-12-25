@@ -1,0 +1,9 @@
+<%# On/off switch for Lively motion (Settings::LivelyMotionsController). %>
+<% on = current_user.lively_motion? %>
+<%= button_to settings_lively_motion_path(on: !on), method: :patch,
+      form_class: "fc-setting-switch-form",
+      class: "fc-setting-switch#{' is-on' if on}",
+      role: "switch", aria: { checked: on, label: "Lively motion" } do %>
+  <span class="fc-setting-switch-track" aria-hidden="true"><span class="fc-setting-switch-knob"></span></span>
+  <span class="fc-setting-switch-label"><%= on ? "On" : "Off" %></span>
+<% end %>
