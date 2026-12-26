@@ -829,6 +829,8 @@ Rails.application.routes.draw do
   get "walk", to: "walk#show", as: :walk
   get "configurations/ios_v1.json",     to: "configurations#ios_v1",     defaults: { format: :json }
   get "configurations/android_v1.json", to: "configurations#android_v1", defaults: { format: :json }
+  # The Android app's chat layer starts on this empty page (see the app's ChatLayer).
+  get "native/chat-layer", to: "configurations#chat_layer", as: :native_chat_layer
 
   # Health check
   get "up" => "rails/health#show", as: :rails_health_check
