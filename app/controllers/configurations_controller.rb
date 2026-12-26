@@ -9,6 +9,12 @@ class ConfigurationsController < ApplicationController
   # Inside a chat, pulling down scrolls back through older messages; it must not reload the page.
   CHAT_PATTERNS = [ "/inbox/\\d+$" ].freeze
 
+  # Empty page the Android app keeps loaded under its chat layer, so a chat
+  # opens as a quick in-page visit instead of replacing the Inbox.
+  def chat_layer
+    render :chat_layer
+  end
+
   def ios_v1
     render json: {
       settings: {},

@@ -168,6 +168,12 @@ html body .msg-page .msg-filters .msg-filter-count {
 
 .msg-rows { display: flex; flex-direction: column; gap: 2px; padding: 0 8px 8px; }
 .msg-rows > form { display: block; }
+/* Chats below the first screenful skip layout and painting until they are
+   scrolled near, so coming back to a long inbox draws only what shows. */
+.msg-rows > :nth-child(n + 12) {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 76px;
+}
 .msg-row {
   gap: 12px;
   padding: 10px 12px;

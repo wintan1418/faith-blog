@@ -10,8 +10,11 @@ class ConversationsController < ApplicationController
     load_list_meta
     @unread_total = @conversations.count { |c| @unread_by_conversation[c.id].to_i.positive? }
     @conversations = @conversations.select { |c| @unread_by_conversation[c.id].to_i.positive? } if @filter == "unread"
-    # Computers show the newest conversation beside the list; phones show the list only.
-    @conversation = @conversations.first
+    # Computers show the newest conversation beside the list. Phones and the
+    # apps show the list only, so they don't get it: the hidden chat (its
+    # messages, composer, emoji picker and live updates) was built on every
+    # visit and made the list freeze after coming back from a chat.
+    @conversation = @conversations.first if chat_beside_list?
     load_thread if @conversation
     load_status_strip
   end
@@ -132,6 +135,12 @@ class ConversationsController < ApplicationController
 
   # Speed: open with the latest messages; "Load earlier messages" fetches the rest in pages.
   THREAD_PAGE = 50
+
+  # The apps never show the chat beside the list (inbox_split_controller), and
+  # phone browsers are narrower than the side-by-side layout.
+  def chat_beside_list?
+    !hotwire_native_app? && !request.user_agent.to_s.match?(/Mobi|iPhone/)
+  end
 
   def load_thread
     newest = thread_scope.order(created_at: :desc).limit(THREAD_PAGE).to_a
