@@ -1,5 +1,10 @@
-<%# Always fetch fresh: going back to the list should show the latest messages, not a saved copy. %>
-<% content_for(:head) { tag.meta(name: "turbo-cache-control", content: "no-cache") } %>
+<%# Back from a chat shows the saved list at once, where you left it, and
+    inbox-refresh brings it up to date a moment later.
+    "no-cache" made Back download the whole inbox first, with the chat still
+    on screen, then swap it in and jump the scroll: the list lagged before it
+    would scroll. Opening the inbox from the tab bar still loads it fresh
+    (no-preview: the saved copy is never shown as a stand-in). %>
+<% content_for(:head) { tag.meta(name: "turbo-cache-control", content: "no-preview") } %>
 <% content_for(:title) { "Messaging - Brethreign" } %>
 
 <div class="msg-page msg-page--index" data-controller="inbox-signature" data-inbox-signature-name-value="<%= current_user.display_name.split.first %>">

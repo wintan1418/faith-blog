@@ -81,9 +81,11 @@ export default class extends Controller {
       this.messagesValue = messages
       this.notificationsValue = notifications
       this.apply()
-      // The inbox list itself may be stale too: reload it quietly.
-      if (changed && document.getElementById("msg_rows") && window.Turbo) {
-        window.Turbo.visit(window.location.href, { action: "replace" })
+      // The inbox list itself may be stale too: its rows catch up in place
+      // (inbox-refresh). Reloading the whole page here re-drew it and jumped
+      // the scroll, just as someone came back to the list to scroll it.
+      if (changed && document.getElementById("msg_rows")) {
+        window.dispatchEvent(new CustomEvent("inbox:stale"))
       }
     } catch (_) { /* offline: keep what we have */ }
   }

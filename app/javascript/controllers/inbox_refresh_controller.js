@@ -11,10 +11,24 @@ import { Controller } from "@hotwired/stimulus"
 // over it, so the timed check is a slow safety net (every 2 min); only while
 // it's down does it check every 30s. (Every 30s regardless re-downloaded the
 // whole inbox page on every phone, in every open inbox tab, all day.)
+// Long enough for a restored list to settle and a first scroll to start.
+const RESTORE_REFRESH_DELAY = 600
+
+// Turbo is showing its saved copy of the page (Back, in the browser and in
+// the apps), not a fresh one from the server.
+let restoring = false
+document.addEventListener("turbo:visit", (event) => { restoring = event.detail?.action === "restore" })
+
 export default class extends Controller {
   static values = { every: { type: Number, default: 30000 }, everyLive: { type: Number, default: 120000 } }
 
   connect() {
+    // Shown from Turbo's saved copy (Back from a chat): the list is on screen
+    // and scrolls at once; bring it up to date once the page has settled.
+    this.restored = restoring
+    restoring = false
+    if (this.restored) this.restoreTimer = setTimeout(() => this.refresh(), RESTORE_REFRESH_DELAY)
+
     this.hiddenAt = null
     this.onVisibility = () => {
       if (document.hidden) { this.hiddenAt = Date.now(); return }
@@ -23,6 +37,8 @@ export default class extends Controller {
     }
     this.onFocus = () => this.refresh()
     this.onPageShow = (event) => { if (event.persisted) this.refresh() } // back from the page cache, not first load
+    this.onStale = () => this.refresh() // live-badges saw the unread count change
+    window.addEventListener("inbox:stale", this.onStale)
     document.addEventListener("visibilitychange", this.onVisibility)
     window.addEventListener("pageshow", this.onPageShow)
 
@@ -45,7 +61,7 @@ export default class extends Controller {
     this.listObserver = new MutationObserver(() => { if (!this.swapping) this.liveChangedAt = Date.now() })
     this.listObserver.observe(this.element, { childList: true })
 
-    this.lastAt = Date.now() // the page itself is fresh
+    this.lastAt = this.restored ? 0 : Date.now() // a fresh page needs no check yet
     this.timer = setInterval(() => {
       if (document.hidden) return
       const live = this.source?.hasAttribute("connected")
@@ -54,11 +70,13 @@ export default class extends Controller {
   }
 
   disconnect() {
+    window.removeEventListener("inbox:stale", this.onStale)
     document.removeEventListener("visibilitychange", this.onVisibility)
     window.removeEventListener("pageshow", this.onPageShow)
     this.observer?.disconnect()
     this.listObserver?.disconnect()
     clearInterval(this.timer)
+    clearTimeout(this.restoreTimer)
   }
 
   // Tapping an unread chat: it is read from this moment, so the row, the
@@ -80,7 +98,12 @@ export default class extends Controller {
   }
 
   signature(list) {
-    return [ ...list.children ].map((row) => `${row.id}|${row.querySelector(".msg-row-preview, .msg-row-snippet")?.textContent?.trim() || ""}`).join("\n")
+    // Order, latest line and read state: a chat read elsewhere loses its
+    // unread mark here too.
+    return [ ...list.children ].map((row) => {
+      const preview = row.querySelector(".msg-row-preview, .msg-row-snippet")?.textContent?.trim() || ""
+      return `${row.id}|${preview}|${row.querySelector(".msg-row.is-unread, .msg-row-unread") ? "u" : ""}`
+    }).join("\n")
   }
 
   async refresh() {
