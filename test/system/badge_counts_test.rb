@@ -44,7 +44,10 @@ class BadgeCountsTest < ApplicationSystemTestCase
     page.go_back
     assert_current_path rooms_path
     assert_no_selector INBOX_BADGE
-    assert_equal "Messages", find(".fc-nav-inbox")["aria-label"]
+    # The label is set as the page connects; wait for it rather than read the
+    # instant after Back.
+    assert_selector ".fc-nav-inbox[aria-label='Messages']"
+    assert_no_selector ".fc-nav-inbox[aria-label^='Messages,']"
   end
 
   test "opening the bell clears its count at once, and it stays cleared on a saved page" do
