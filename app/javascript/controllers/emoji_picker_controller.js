@@ -31,6 +31,12 @@ export default class extends Controller {
     this.unfreeSheet()
   }
 
+  // The finger is on the emoji button: build the picker now (hidden), so by
+  // the time the tap lands it has its emoji (warmed in lazy_libs.js).
+  prepare() {
+    if (this.hasPickerTarget) materializeEmojiPicker(this.pickerTarget)
+  }
+
   toggle(event) {
     event.preventDefault()
     event.stopPropagation()

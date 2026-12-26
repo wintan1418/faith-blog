@@ -1,0 +1,62 @@
+<% content_for(:title) { "Share to Brethreign" } %>
+<% content_for(:app_title) { "Share" } %>
+
+<div class="shx"
+     data-controller="share-inbox"
+     data-share-inbox-breath-url-value="<%= new_post_path %>"
+     data-share-inbox-status-url-value="<%= new_status_path %>"
+     data-share-inbox-max-photos-value="<%= Post::MAX_IMAGES %>"
+     data-share-inbox-caption-max-value="<%= Status::CAPTION_MAX %>"
+     data-share-inbox-text-max-value="<%= Status::TEXT_MAX %>">
+  <header class="shx-head">
+    <h1 class="shx-title">Share to Brethreign</h1>
+    <p class="shx-lede">Choose where this goes.</p>
+  </header>
+
+  <p class="shx-loading" data-share-inbox-target="loading" role="status">Getting it ready…</p>
+
+  <section class="shx-empty" data-share-inbox-target="empty" hidden>
+    <h2 class="shx-empty-title">Nothing to share yet</h2>
+    <p>In another app, tap Share and choose Brethreign. Photos, text and links come straight here.</p>
+    <%= link_to "Back to your feed", feed_path, class: "shx-btn shx-btn--quiet" %>
+  </section>
+
+  <section class="shx-empty" data-share-inbox-target="done" hidden>
+    <h2 class="shx-empty-title">Shared</h2>
+    <p>It's on Brethreign now.</p>
+    <%= link_to "See your feed", feed_path, class: "shx-btn shx-btn--solid" %>
+  </section>
+
+  <section class="shx-empty" data-share-inbox-target="dropped" hidden>
+    <h2 class="shx-empty-title">Not shared</h2>
+    <p>Nothing went to Brethreign.</p>
+    <%= link_to "Back to your feed", feed_path, class: "shx-btn shx-btn--quiet" %>
+  </section>
+
+  <section class="shx-ready" data-share-inbox-target="ready" hidden>
+    <div class="shx-preview">
+      <div class="shx-photos" data-share-inbox-target="photos" hidden></div>
+      <p class="shx-text" data-share-inbox-target="text" hidden></p>
+    </div>
+    <p class="shx-note" data-share-inbox-target="note" hidden></p>
+
+    <div class="shx-choices">
+      <a class="shx-choice" href="<%= new_post_path %>" data-share-inbox-target="breath" data-testid="share-to-breath">
+        <span class="shx-choice-icon" aria-hidden="true"><%= brand_mark_svg("shx-choice-svg") %></span>
+        <span class="shx-choice-words">
+          <strong>Post as a breath</strong>
+          <span>For everyone on your feed, with up to <%= Post::MAX_IMAGES %> photos</span>
+        </span>
+      </a>
+      <a class="shx-choice" href="<%= new_status_path %>" data-share-inbox-target="status" data-testid="share-to-status">
+        <span class="shx-choice-icon shx-choice-icon--status" aria-hidden="true"><%= render_icon("camera", classes: "shx-choice-svg") %></span>
+        <span class="shx-choice-words">
+          <strong>Add to your status</strong>
+          <span>Up for 24 hours, then it's gone</span>
+        </span>
+      </a>
+    </div>
+
+    <button type="button" class="shx-btn shx-btn--quiet" data-action="share-inbox#discard">Don't share it</button>
+  </section>
+</div>
