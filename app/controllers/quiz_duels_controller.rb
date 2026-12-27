@@ -1,0 +1,66 @@
+# frozen_string_literal: true
+
+# Live Bible Quiz matches: ping, join, take turns. See QuizDuel.
+class QuizDuelsController < ApplicationController
+  before_action :authenticate_user!
+  before_action :set_duel, except: :create
+  member_rate_limit to: 20, within: 1.hour, only: :create, name: "quiz-duel-ping",
+                    message: "That's a lot of pings in an hour. Give it a little while."
+  member_rate_limit to: 240, within: 10.minutes, only: :answer, name: "quiz-duel-answer", json: true
+
+  # POST /games/duels — "who wants a match?"
+  def create
+    theme = params[:theme].presence
+    theme = nil unless theme.nil? || Ai::Bible::QuizGenerator::THEMES.key?(theme)
+    difficulty = params[:difficulty].presence
+    difficulty = nil unless difficulty.nil? || Ai::Bible::QuizGenerator::DIFFICULTIES.include?(difficulty)
+
+    # One open ping at a time: a second tap goes back to the one waiting.
+    waiting = QuizDuel.waiting.find_by(host_id: current_user.id)
+    return redirect_to(quiz_duel_path(waiting)) if waiting
+
+    buzz = !QuizDuel.recent_ping_by?(current_user)
+    duel = QuizDuel.create!(host: current_user, theme: theme, difficulty: difficulty)
+    QuizDuelBroadcast.ping(duel)
+    duel.notify_brethren! if buzz
+    redirect_to quiz_duel_path(duel)
+  end
+
+  # GET /games/duels/:id
+  def show
+    @player = @duel.player?(current_user)
+  end
+
+  # POST /games/duels/:id/join
+  def join
+    refusal = @duel.join!(current_user)
+    flash[:alert] = refusal if refusal
+    redirect_to quiz_duel_path(@duel)
+  end
+
+  # POST /games/duels/:id/answer — JSON
+  def answer
+    choice = params[:choice].nil? || params[:choice] == "" ? nil : params[:choice].to_i
+    counted = @duel.answer!(user: current_user, index: params[:index].to_i, choice: choice,
+                            timeout: ActiveModel::Type::Boolean.new.cast(params[:timeout]))
+    render json: { ok: counted, state: @duel.reload.state }
+  end
+
+  # POST /games/duels/:id/cancel
+  def cancel
+    @duel.cancel!(current_user)
+    redirect_to games_path, notice: "Ping cancelled."
+  end
+
+  # POST /games/duels/:id/rematch
+  def rematch
+    fresh = @duel.rematch!(current_user)
+    redirect_to quiz_duel_path(fresh || @duel)
+  end
+
+  private
+
+  def set_duel
+    @duel = QuizDuel.find(params[:id])
+  end
+end

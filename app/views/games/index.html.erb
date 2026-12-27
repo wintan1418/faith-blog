@@ -53,6 +53,33 @@
         </span>
       <% end %>
 
+      <%# ── Live, head to head: a Bible Quiz match with whoever's online ── %>
+      <section class="fc-games-feature is-live duel-hub" data-testid="games-quiz-duel">
+        <span class="fc-games-feature-tile" aria-hidden="true"><%= render_icon("swords", classes: "h-10 w-10") %></span>
+        <span class="fc-games-feature-copy">
+          <span class="fc-games-feature-kicker">Live · head to head</span>
+          <span class="fc-games-feature-title">Bible Quiz match</span>
+          <span class="fc-games-feature-body">Send a ping and whoever's online can take you on. You take turns, <%= QuizDuel::QUESTIONS %> questions, <%= QuizDuel::TURN_SECONDS %> seconds each.</span>
+        </span>
+        <%= button_to quiz_duels_path, class: "fc-games-feature-cta duel-hub-cta", form_class: "duel-hub-form" do %>
+          Find a partner <%= render_icon("arrowright", classes: "h-5 w-5") %>
+        <% end %>
+      </section>
+      <% if @waiting_duels.any? %>
+        <section class="duel-waiting" aria-labelledby="duel_waiting_heading">
+          <h2 id="duel_waiting_heading" class="duel-waiting-h">Waiting for a partner now</h2>
+          <% @waiting_duels.each do |duel| %>
+            <div class="duel-waiting-row">
+              <span class="duel-waiting-copy">
+                <strong><%= duel.host.display_name %></strong>
+                <span>Bible Quiz · <%= duel.theme_label %></span>
+              </span>
+              <%= button_to "Join", join_quiz_duel_path(duel), class: "duel-waiting-join" %>
+            </div>
+          <% end %>
+        </section>
+      <% end %>
+
       <%# ── Live, together: the shared Word Hunt ───────────────── %>
       <%= link_to word_hunt_path, class: "fc-games-feature is-live", data: { testid: "games-word-hunt" } do %>
         <span class="fc-games-feature-tile" aria-hidden="true"><%= render_icon("search", classes: "h-10 w-10") %></span>

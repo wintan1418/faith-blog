@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_25_140000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_27_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -1649,6 +1649,32 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_140000) do
     t.index ["user_id"], name: "index_push_subscriptions_on_user_id"
   end
 
+  create_table "quiz_duels", force: :cascade do |t|
+    t.bigint "host_id", null: false
+    t.bigint "guest_id"
+    t.bigint "invitee_id"
+    t.integer "status", default: 0, null: false
+    t.string "theme"
+    t.string "difficulty"
+    t.bigint "question_ids", default: [], null: false, array: true
+    t.jsonb "answers", default: [], null: false
+    t.integer "turn_index", default: 0, null: false
+    t.integer "host_score", default: 0, null: false
+    t.integer "guest_score", default: 0, null: false
+    t.bigint "winner_id"
+    t.bigint "rematch_id"
+    t.datetime "turn_started_at"
+    t.datetime "expires_at", null: false
+    t.datetime "finished_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["guest_id"], name: "index_quiz_duels_on_guest_id"
+    t.index ["host_id"], name: "index_quiz_duels_on_host_id"
+    t.index ["invitee_id"], name: "index_quiz_duels_on_invitee_id"
+    t.index ["status", "expires_at"], name: "index_quiz_duels_on_status_and_expires_at"
+    t.index ["winner_id"], name: "index_quiz_duels_on_winner_id"
+  end
+
   create_table "recent_searches", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.string "query", limit: 120, null: false
@@ -2563,6 +2589,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_140000) do
   add_foreign_key "profiles", "cities", on_delete: :nullify
   add_foreign_key "profiles", "users"
   add_foreign_key "push_subscriptions", "users"
+  add_foreign_key "quiz_duels", "users", column: "guest_id", on_delete: :nullify
+  add_foreign_key "quiz_duels", "users", column: "host_id", on_delete: :cascade
+  add_foreign_key "quiz_duels", "users", column: "invitee_id", on_delete: :nullify
+  add_foreign_key "quiz_duels", "users", column: "winner_id", on_delete: :nullify
   add_foreign_key "recent_searches", "users", on_delete: :cascade
   add_foreign_key "reel_comment_likes", "reel_comments", on_delete: :cascade
   add_foreign_key "reel_comment_likes", "users", on_delete: :cascade

@@ -61,6 +61,15 @@
               <%= render_icon("play", classes: "h-4 w-4 fc-icon-fill") %>
               Start the round
             </button>
+
+            <%# The same theme and difficulty, against whoever's online. %>
+            <button type="button"
+                    class="fc-btn fc-btn-secondary fc-quiz-startbtn duel-quiz-live"
+                    data-action="click->quiz#duel"
+                    data-duel-url="<%= quiz_duels_path %>">
+              <%= render_icon("swords", classes: "h-4 w-4") %>
+              Play live with someone
+            </button>
           </div>
         </div>
       </section>

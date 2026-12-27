@@ -1,0 +1,20 @@
+<%# A live "who wants a match?" ping, broadcast to every signed-in page.
+    Rendered without a current user: the duel-ping controller hides it from
+    its own host and when it times out. %>
+<div id="duel-ping-<%= duel.id %>"
+     class="duel-ping"
+     role="status"
+     data-controller="duel-ping"
+     data-duel-ping-host-value="<%= duel.host_id %>"
+     data-duel-ping-expires-value="<%= duel.expires_at.iso8601 %>">
+  <span class="duel-ping-mark" aria-hidden="true"><%= render_icon("swords", classes: "h-5 w-5") %></span>
+  <span class="duel-ping-copy">
+    <strong class="duel-ping-who"><%= duel.host.display_name %></strong>
+    <span class="duel-ping-what">wants a live Bible Quiz match · <%= duel.theme_label %></span>
+  </span>
+  <%= button_to "Join", join_quiz_duel_path(duel), class: "duel-ping-join", form_class: "duel-ping-form",
+                data: { turbo_frame: "_top" } %>
+  <button type="button" class="duel-ping-close" aria-label="Not now" data-action="duel-ping#dismiss">
+    <%= render_icon("x", classes: "h-4 w-4") %>
+  </button>
+</div>

@@ -14,6 +14,9 @@ class GamesController < ApplicationController
     @my_rank = GameAttempt.user_rank(current_user, window: @window.to_sym)
     @my_stats = my_stats
     @recent_attempts = current_user.game_attempts.recent.limit(5)
+    # Live Bible Quiz pings you could take right now.
+    @waiting_duels = QuizDuel.waiting.where.not(host_id: [ current_user.id, *current_user.blocked_user_ids ])
+                             .includes(host: :profile).order(created_at: :desc).limit(5)
     # Your best single run per game, for the "Best: …" line on each card.
     @best_by_kind = current_user.game_attempts.group(:kind).maximum(:score).transform_keys(&:to_s)
     @chess_solved_today = current_user.game_attempts.game_chess_puzzle

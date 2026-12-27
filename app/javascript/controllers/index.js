@@ -539,3 +539,9 @@ application.register("send-later", SendLaterController)
 
 import SendLaterTimeController from "./send_later_time_controller"
 application.register("send-later-time", SendLaterTimeController)
+
+import DuelPingController from "./duel_ping_controller"
+application.register("duel-ping", DuelPingController)
+
+import QuizDuelController from "./quiz_duel_controller"
+application.register("quiz-duel", QuizDuelController)
