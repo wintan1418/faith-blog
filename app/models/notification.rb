@@ -64,7 +64,8 @@ class Notification < ApplicationRecord
     profile_views_weekly:   58, # Monday: how many viewed your profile last week
     # 80s: Rooms (numbers kept apart from other work landing at the same time)
     room_champion:          80, # a Room's hosts picked you as a champion this month
-    room_idea_opened:       81  # the Room you suggested is open
+    room_idea_opened:       81, # the Room you suggested is open
+    quiz_duel_invite:       82  # one of your brethren wants a live Bible Quiz match
   }
 
   # Associations
@@ -149,7 +150,8 @@ class Notification < ApplicationRecord
     community_join_request: "userplus", community_join_accepted: "checkcircle",
     people_near_you: "mappin",
     profile_viewed: "views", profile_views_weekly: "views",
-    room_champion: "star", room_idea_opened: "users"
+    room_champion: "star", room_idea_opened: "users",
+    quiz_duel_invite: "trophy"
   }.freeze
 
   def web_icon
@@ -260,6 +262,8 @@ class Notification < ApplicationRecord
       "You're a champion in #{notifiable.try(:room)&.name || 'a Room'} this month#{e.(" ⭐")}. Thank you for showing up for people"
     when :room_idea_opened
       "The Room you suggested is open: #{notifiable.try(:name)}#{e.(" 🎉")}"
+    when :quiz_duel_invite
+      "#{actor&.display_name || 'Someone'} wants a live Bible Quiz match. Tap to play"
     when :first_breath
       "#{actor&.display_name || 'Someone'} just posted for the first time. Say welcome#{e.(" 👋")}"
     when :status_reaction
@@ -382,6 +386,8 @@ class Notification < ApplicationRecord
     when :room_idea_opened
       room = notifiable.try(:room)
       room ? Rails.application.routes.url_helpers.room_path(room) : Rails.application.routes.url_helpers.rooms_path
+    when :quiz_duel_invite
+      Rails.application.routes.url_helpers.quiz_duel_path(notifiable)
     when :community_event, :community_event_reminder
       community = notifiable.try(:community)
       community ? Rails.application.routes.url_helpers.community_path(community, tab: "events") : Rails.application.routes.url_helpers.communities_path
@@ -534,7 +540,7 @@ class Notification < ApplicationRecord
     return unless user.email_notifications_enabled?
     return if direct_message? && !user.email_messages_enabled? # chat emails switched off on their own
     return if page_welcomed? # the founder's inbox note that goes with it is emailed
-    return if birthday? || skill_endorsed? || app_update? || rank_up? || bible_reminder? || page_new_follower? || page_mentioned? || feedback_request? || contact_shared? || live_event? || we_missed_you? || people_near_you? || profile_viewed? || profile_views_weekly? || friday_night_live? || first_breath? || status_reaction? || christmas_countdown? || community_pulse? || room_champion? || room_idea_opened? # a push and the alert are enough; no emails for these
+    return if birthday? || skill_endorsed? || app_update? || rank_up? || bible_reminder? || page_new_follower? || page_mentioned? || feedback_request? || contact_shared? || live_event? || we_missed_you? || people_near_you? || profile_viewed? || profile_views_weekly? || friday_night_live? || first_breath? || status_reaction? || christmas_countdown? || community_pulse? || room_champion? || room_idea_opened? || quiz_duel_invite? # a push and the alert are enough; no emails for these
     return if notifiable.is_a?(Message) && notifiable.quiet? # e.g. the welcome note, which has its own email
     return hold_for_quiet_hours(QUIET_HELD_EMAIL) if user.in_quiet_hours?
 

@@ -103,7 +103,7 @@
     <%# Royal Emerald polish: loaded last so it overrides the earlier passes. %>
     <%= stylesheet_link_tag "brand_polish", "data-turbo-track": "reload" %>
     <%# Evergreen design language: loaded last, on every page. %>
-    <%= stylesheet_link_tag "evergreen", "evergreen_feed", "evergreen_composer", "composer_dock", "composer_tour", "evergreen_inbox", "inbox_signature", "inbox_split", "evergreen_games", "evergreen_admin", "evergreen_pages", "evergreen_around", "evergreen_scripture", "evergreen_series", "evergreen_search", "evergreen_daily_bible", "evergreen_org_pages", "evergreen_live", "evergreen_communities", "evergreen_word_hunt", "evergreen_feed_upgrades", "liquid_glass", "liquid_feed", "while_away", "people_suggestions", "profile_views", "people_country", "avatar_shapes", "follow_morph", "people_globe", "post_flair", "empty_states", "share_inbox", "data-turbo-track": "reload" %>
+    <%= stylesheet_link_tag "evergreen", "evergreen_feed", "evergreen_composer", "composer_dock", "composer_tour", "evergreen_inbox", "inbox_signature", "inbox_split", "evergreen_games", "evergreen_admin", "evergreen_pages", "evergreen_around", "evergreen_scripture", "evergreen_series", "evergreen_search", "evergreen_daily_bible", "evergreen_org_pages", "evergreen_live", "evergreen_communities", "evergreen_word_hunt", "evergreen_feed_upgrades", "liquid_glass", "liquid_feed", "while_away", "people_suggestions", "profile_views", "people_country", "avatar_shapes", "follow_morph", "people_globe", "post_flair", "empty_states", "share_inbox", "quiz_duel", "data-turbo-track": "reload" %>
     <%# Rooms: champions and Suggest a Room. %>
     <%= stylesheet_link_tag "room_champions", "first_day_path", "brethren_packs", "data-turbo-track": "reload" %>
     <%# Rooms: the live glow and the Join live pill. %>
@@ -260,6 +260,9 @@
     <%= render "shared/ad_tracking" if ad_tracking_enabled? %>
     <% if user_signed_in? %>
       <%= turbo_stream_from current_user, :badges %>
+      <%# Live Bible Quiz pings ("who wants a match?") from anyone online. %>
+      <%= turbo_stream_from QuizDuel::LOBBY_STREAM %>
+      <div id="duel-pings" class="duel-pings" data-me="<%= current_user.id %>" data-turbo-permanent data-guest-gate-allow></div>
       <%= render "shared/unread_counts", messages: current_user.unread_conversations_count, notifications: current_user.unread_notifications_count %>
       <% if current_user.time_zone_auto? %>
         <%# Reports the device time zone when it changed (local time, quiet hours). %>

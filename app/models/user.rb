@@ -141,6 +141,8 @@ class User < ApplicationRecord
   # Room memberships
   has_many :room_memberships, dependent: :destroy
   has_many :room_champions, dependent: :delete_all
+  # Live Bible Quiz matches they started; their alerts go with them.
+  has_many :hosted_quiz_duels, class_name: "QuizDuel", foreign_key: :host_id, dependent: :destroy, inverse_of: :host
   has_many :room_ideas, dependent: :destroy
   has_many :room_idea_votes, dependent: :destroy
   has_many :brethren_packs, dependent: :destroy

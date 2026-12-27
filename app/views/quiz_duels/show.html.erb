@@ -1,0 +1,26 @@
+<% content_for(:title) { "Live Bible Quiz · Brethreign" } %>
+
+<div class="fc-app">
+  <div class="fc-shell fc-games-shell is-narrow" style="grid-template-columns: minmax(0, 1fr);">
+    <main class="fc-main fc-games duel-page">
+      <%= game_header("bible_quiz", title: "Live Bible Quiz", intro: "Two players, one round, taking turns. #{QuizDuel::TURN_SECONDS} seconds a question.") %>
+
+      <section class="duel"
+               data-controller="quiz-duel"
+               data-quiz-duel-state-value="<%= @duel.state.to_json %>"
+               data-quiz-duel-me-value="<%= current_user.id %>"
+               data-quiz-duel-player-value="<%= @player %>"
+               data-quiz-duel-answer-url-value="<%= answer_quiz_duel_path(@duel) %>"
+               data-quiz-duel-join-url-value="<%= join_quiz_duel_path(@duel) %>"
+               data-quiz-duel-cancel-url-value="<%= cancel_quiz_duel_path(@duel) %>"
+               data-quiz-duel-rematch-url-value="<%= rematch_quiz_duel_path(@duel) %>"
+               data-quiz-duel-new-url-value="<%= quiz_duels_path %>"
+               data-quiz-duel-games-url-value="<%= games_path %>"
+               data-quiz-duel-csrf-value="<%= form_authenticity_token %>">
+        <div class="duel-stage" data-quiz-duel-target="stage" aria-live="polite">
+          <p class="duel-loading">Loading the match…</p>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>

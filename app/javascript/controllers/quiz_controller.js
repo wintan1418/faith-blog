@@ -49,6 +49,23 @@ export default class extends Controller {
     }
   }
 
+  // "Play live with someone": a QuizDuel ping with this theme and difficulty.
+  duel(event) {
+    const form = document.createElement("form")
+    form.method = "post"
+    form.action = event.currentTarget.dataset.duelUrl
+    const fields = { authenticity_token: this.csrfValue, theme: this.theme, difficulty: this.difficulty }
+    Object.entries(fields).forEach(([name, value]) => {
+      const input = document.createElement("input")
+      input.type = "hidden"
+      input.name = name
+      input.value = value
+      form.appendChild(input)
+    })
+    document.body.appendChild(form)
+    form.requestSubmit()
+  }
+
   async start() {
     this.renderLoading()
     try {
