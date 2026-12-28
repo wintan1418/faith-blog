@@ -263,7 +263,7 @@ class Notification < ApplicationRecord
     when :room_idea_opened
       "The Room you suggested is open: #{notifiable.try(:name)}#{e.(" 🎉")}"
     when :quiz_duel_invite
-      "#{actor&.display_name || 'Someone'} wants a live Bible Quiz match. Tap to play"
+      "#{actor&.display_name || 'Someone'} wants a live #{notifiable.try(:game_name) || 'Bible Quiz'} match. Tap to play"
     when :first_breath
       "#{actor&.display_name || 'Someone'} just posted for the first time. Say welcome#{e.(" 👋")}"
     when :status_reaction

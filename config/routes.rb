@@ -373,8 +373,8 @@ Rails.application.routes.draw do
   # Games / leaderboard
   get  "games",                  to: "games#index",            as: :games
   get  "games/quiz",             to: "games#quiz",             as: :games_quiz
-  # Live Bible Quiz matches between two members (QuizDuel).
-  resources :quiz_duels, path: "games/duels", only: %i[create show] do
+  # Live quiz matches between two members (QuizDuel).
+  resources :quiz_duels, path: "games/duels", only: %i[new create show] do
     member do
       post :join
       post :answer

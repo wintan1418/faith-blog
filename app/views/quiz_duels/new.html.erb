@@ -1,0 +1,31 @@
+<% content_for(:title) { "Play live · Brethreign" } %>
+
+<div class="fc-app">
+  <div class="fc-shell fc-games-shell is-narrow" style="grid-template-columns: minmax(0, 1fr);">
+    <main class="fc-main fc-games">
+      <header class="fc-games-head">
+        <%= link_to games_path, class: "fc-games-back" do %>
+          <%= render_icon("chevronleft", classes: "h-[18px] w-[18px]") %>
+          Games
+        <% end %>
+        <h1 class="fc-games-title">Which game?</h1>
+        <p class="fc-games-intro">Everyone online sees your ping, and the first to join plays you. <%= QuizDuel::QUESTIONS %> questions, taking turns, <%= QuizDuel::TURN_SECONDS %> seconds each.</p>
+      </header>
+
+      <div class="duel-picker">
+        <% @games.each do |game| %>
+          <%= button_to quiz_duels_path(game: game.key), class: "duel-pick", form_class: "duel-pick-form",
+                        data: { testid: "duel-pick-#{game.key}" } do %>
+            <%= game_icon_tile(game.key) %>
+            <span class="duel-pick-copy">
+              <span class="duel-pick-name"><%= game.name %></span>
+              <span class="duel-pick-blurb"><%= game.blurb %></span>
+            </span>
+            <%= render_icon("arrowright", classes: "h-5 w-5 duel-pick-go") %>
+          <% end %>
+        <% end %>
+      </div>
+      <p class="duel-picker-note">Want a theme or difficulty? Open Bible Quiz, pick them, then tap Play live with someone.</p>
+    </main>
+  </div>
+</div>

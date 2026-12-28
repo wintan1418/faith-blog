@@ -1,0 +1,10 @@
+<%# On a game's start screen: the same game against whoever's online
+    (quiz#duel sends the ping, with any theme and difficulty picked). %>
+<button type="button"
+        class="fc-btn fc-btn-secondary fc-quiz-startbtn duel-quiz-live"
+        data-action="click->quiz#duel"
+        data-duel-url="<%= quiz_duels_path %>"
+        data-duel-game="<%= game %>">
+  <%= render_icon("swords", classes: "h-4 w-4") %>
+  Play live with someone
+</button>

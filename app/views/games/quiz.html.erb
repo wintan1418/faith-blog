@@ -62,14 +62,7 @@
               Start the round
             </button>
 
-            <%# The same theme and difficulty, against whoever's online. %>
-            <button type="button"
-                    class="fc-btn fc-btn-secondary fc-quiz-startbtn duel-quiz-live"
-                    data-action="click->quiz#duel"
-                    data-duel-url="<%= quiz_duels_path %>">
-              <%= render_icon("swords", classes: "h-4 w-4") %>
-              Play live with someone
-            </button>
+            <%= render "quiz_duels/play_live_button", game: "bible_quiz" %>
           </div>
         </div>
       </section>

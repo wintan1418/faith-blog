@@ -15,6 +15,8 @@ class QuizDuel::State
     {
       id: d.id,
       status: d.expired? ? "expired" : d.status,
+      game: d.game,
+      game_name: d.game_name,
       theme: d.theme_label,
       difficulty: d.difficulty,
       host: player(d.host),
@@ -42,14 +44,12 @@ class QuizDuel::State
 
   def questions
     d = @duel
-    rows = BibleQuizQuestion.where(id: d.question_ids).index_by(&:id)
-    d.question_ids.each_with_index.filter_map do |id, i|
-      row = rows[id]
-      next unless row && i <= d.turn_index
+    d.questions.each_with_index.filter_map do |row, i|
+      next unless i <= d.turn_index
 
-      item = { index: i, prompt: row.prompt, choices: row.choices }
+      item = { index: i, prompt: row["prompt"], choices: row["choices"] }
       if i < d.turn_index || !d.playing?
-        item.merge!(correct_index: row.correct_index, reference: row.reference, explanation: row.explanation)
+        item.merge!(correct_index: row["correct_index"], reference: row["reference"], explanation: row["explanation"])
       end
       item
     end

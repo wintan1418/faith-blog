@@ -1,9 +1,9 @@
-<% content_for(:title) { "Live Bible Quiz · Brethreign" } %>
+<% content_for(:title) { "Live #{@duel.game_name} · Brethreign" } %>
 
 <div class="fc-app">
   <div class="fc-shell fc-games-shell is-narrow" style="grid-template-columns: minmax(0, 1fr);">
     <main class="fc-main fc-games duel-page">
-      <%= game_header("bible_quiz", title: "Live Bible Quiz", intro: "Two players, one round, taking turns. #{QuizDuel::TURN_SECONDS} seconds a question.") %>
+      <%= game_header(@duel.game, title: "Live #{@duel.game_name}", intro: "Two players, one round, taking turns. #{QuizDuel::TURN_SECONDS} seconds a question.") %>
 
       <section class="duel"
                data-controller="quiz-duel"
