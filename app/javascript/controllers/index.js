@@ -548,3 +548,6 @@ application.register("quiz-duel", QuizDuelController)
 
 import InboxChipController from "./inbox_chip_controller"
 application.register("inbox-chip", InboxChipController)
+
+import PeekController from "./peek_controller"
+application.register("peek", PeekController)
