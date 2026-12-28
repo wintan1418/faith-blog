@@ -9,6 +9,7 @@ class MessageBlock < ApplicationRecord
 
   validates :blocked_id, uniqueness: { scope: :blocker_id }
   validate :cannot_block_self
+  validate :cannot_block_super_admin
 
   after_create_commit :sever_ties
 
@@ -36,5 +37,10 @@ class MessageBlock < ApplicationRecord
 
   def cannot_block_self
     errors.add(:blocked_id, "cannot be yourself") if blocker_id == blocked_id
+  end
+
+  # The super admin oversees the whole site, so nobody can hide from them.
+  def cannot_block_super_admin
+    errors.add(:blocked_id, "is a Brethreign super admin and can't be blocked") if blocked&.super_admin?
   end
 end

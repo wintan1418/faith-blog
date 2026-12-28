@@ -1,6 +1,7 @@
 <%# Block / Unblock a member (hides each other's breaths, comments and
     messages). Local: user, classes (optional) %>
-<% if user_signed_in? && user != current_user %>
+<%# Super admins can't be blocked (MessageBlock), so they get no button. %>
+<% if user_signed_in? && user != current_user && !user.super_admin? %>
   <% css = local_assigns.fetch(:classes, "fc-action text-[var(--fc-muted)] hover:text-red-600") %>
   <% if current_user.blocking?(user) %>
     <%= button_to message_block_path(user), method: :delete, class: css, form_class: "contents",
