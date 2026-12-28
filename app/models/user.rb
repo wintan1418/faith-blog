@@ -299,9 +299,12 @@ class User < ApplicationRecord
     true
   end
 
+  # A super admin can't be blocked, so only the blocks they made count for them.
   def blocked_user_ids
-    @blocked_user_ids ||= MessageBlock.where(blocker_id: id).pluck(:blocked_id) |
-                          MessageBlock.where(blocked_id: id).pluck(:blocker_id)
+    @blocked_user_ids ||= begin
+      mine = MessageBlock.where(blocker_id: id).pluck(:blocked_id)
+      super_admin? ? mine : mine | MessageBlock.where(blocked_id: id).pluck(:blocker_id)
+    end
   end
 
   # One query per request for "have I blocked them?" (the feed asks once per post).
