@@ -3,14 +3,20 @@
 # Live Bible Quiz matches: ping, join, take turns. See QuizDuel.
 class QuizDuelsController < ApplicationController
   before_action :authenticate_user!
-  before_action :set_duel, except: :create
+  before_action :set_duel, except: %i[new create]
   member_rate_limit to: 20, within: 1.hour, only: :create, name: "quiz-duel-ping",
                     message: "That's a lot of pings in an hour. Give it a little while."
   member_rate_limit to: 240, within: 10.minutes, only: :answer, name: "quiz-duel-answer", json: true
 
+  # GET /games/duels/new — which game?
+  def new
+    @games = QuizDuel::Games::ALL.values
+  end
+
   # POST /games/duels — "who wants a match?"
   def create
-    theme = params[:theme].presence
+    game = QuizDuel::Games.fetch(params[:game])
+    theme = game.themed ? params[:theme].presence : nil
     theme = nil unless theme.nil? || Ai::Bible::QuizGenerator::THEMES.key?(theme)
     difficulty = params[:difficulty].presence
     difficulty = nil unless difficulty.nil? || Ai::Bible::QuizGenerator::DIFFICULTIES.include?(difficulty)
@@ -20,7 +26,8 @@ class QuizDuelsController < ApplicationController
     return redirect_to(quiz_duel_path(waiting)) if waiting
 
     buzz = !QuizDuel.recent_ping_by?(current_user)
-    duel = QuizDuel.create!(host: current_user, theme: theme, difficulty: difficulty)
+    duel = QuizDuel.create!(host: current_user, game: game.key, theme: theme, difficulty: difficulty)
+    QuizDuelRoundJob.perform_later(duel) if game.prepare_ahead
     QuizDuelBroadcast.ping(duel)
     QuizDuelInviteJob.perform_later(duel) if buzz
     redirect_to quiz_duel_path(duel)

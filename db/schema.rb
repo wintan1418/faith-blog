@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_28_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_28_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -1669,6 +1669,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_100000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.bigint "left_by_id"
+    t.string "game", default: "bible_quiz", null: false
+    t.jsonb "round", default: [], null: false
     t.index ["guest_id"], name: "index_quiz_duels_on_guest_id"
     t.index ["host_id"], name: "index_quiz_duels_on_host_id"
     t.index ["invitee_id"], name: "index_quiz_duels_on_invitee_id"

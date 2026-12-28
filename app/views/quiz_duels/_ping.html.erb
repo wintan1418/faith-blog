@@ -12,7 +12,7 @@
   <span class="duel-ping-mark" aria-hidden="true"><%= render_icon("swords", classes: "h-5 w-5") %></span>
   <span class="duel-ping-copy">
     <strong class="duel-ping-who"><%= duel.host.display_name %></strong>
-    <span class="duel-ping-what">wants a live Bible Quiz match · <%= duel.theme_label %></span>
+    <span class="duel-ping-what">wants a live <%= duel.game_name %> match<%= " · #{duel.theme_label}" if duel.theme_label %></span>
   </span>
   <%= button_to "Join", join_quiz_duel_path(duel), class: "duel-ping-join", form_class: "duel-ping-form",
                 data: { turbo_frame: "_top" } %>

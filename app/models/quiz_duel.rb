@@ -1,7 +1,8 @@
 # frozen_string_literal: true
 
-# A live Bible Quiz match between two members. One member pings ("who wants a
-# match?"), everyone online sees it, and the first to tap Join plays. They
+# A live quiz match between two members, in any of QuizDuel::Games. One
+# member pings ("who wants a match?"), everyone online sees it, and the
+# first to tap Join plays. They
 # take turns: the host answers the even questions, the guest the odd ones,
 # TURN_SECONDS each, a point for every right answer. The server holds the
 # answers, so a player's page never sees the right choice before answering.
@@ -35,6 +36,7 @@ class QuizDuel < ApplicationRecord
 
   enum :status, { open: 0, playing: 1, finished: 2, cancelled: 3 }
 
+  validates :game, inclusion: { in: ->(_) { QuizDuel::Games.keys } }
   validates :theme, inclusion: { in: ->(_) { Ai::Bible::QuizGenerator::THEMES.keys } }, allow_nil: true
   validates :difficulty, inclusion: { in: ->(_) { Ai::Bible::QuizGenerator::DIFFICULTIES } }, allow_nil: true
 
@@ -59,8 +61,24 @@ class QuizDuel < ApplicationRecord
     user.id == host_id ? guest : host
   end
 
+  def game_definition
+    QuizDuel::Games.fetch(game)
+  end
+
+  def game_name
+    game_definition.name
+  end
+
+  # The round's questions. Matches from before rounds were stored kept only
+  # question bank ids.
+  def questions
+    return round if round.present?
+
+    QuizDuel::Games.from_bank(BibleQuizQuestion.where(id: question_ids).index_by(&:id).values_at(*question_ids).compact)
+  end
+
   def total
-    question_ids.size
+    questions.size
   end
 
   def turn_user_id
@@ -73,7 +91,10 @@ class QuizDuel < ApplicationRecord
     turn_started_at && turn_started_at + TURN_SECONDS.seconds
   end
 
+  # "The Cross", "Any theme", or nil for a game without themes.
   def theme_label
+    return nil unless game_definition.themed
+
     theme.present? ? theme.titleize : "Any theme"
   end
 
@@ -93,21 +114,27 @@ class QuizDuel < ApplicationRecord
   # First tap wins: the row lock means two members tapping Join at once
   # can't both get in.
   def join!(user)
+    refusal = join_refusal(user)
+    return refusal if refusal
+
+    # An AI round that isn't ready yet is written before taking the lock, so
+    # nobody waits on the AI while the match is locked.
+    prepared = round.presence || build_round
     refusal = nil
     with_lock do
       refusal = join_refusal(user)
       next if refusal
 
-      rows = BibleQuizQuestion.serve_round(user: host, theme: theme, difficulty: difficulty, count: QUESTIONS)
-      rows = rows.first(rows.size - (rows.size % 2)) # an even round: the same number of turns each
+      rows = round.presence || prepared
       if rows.empty?
-        refusal = "We couldn't find questions for that theme. Try another one."
+        refusal = "We couldn't get questions for that match. Try again in a moment."
         next
       end
 
-      ids = rows.map(&:id)
-      update!(guest: user, status: :playing, question_ids: ids, turn_index: 0, turn_started_at: FIRST_TURN_LEAD.from_now)
-      [ host, user ].each { |player| BibleQuizQuestion.mark_seen!(user: player, question_ids: ids) }
+      ids = rows.filter_map { |q| q["question_id"] }
+      update!(guest: user, status: :playing, round: rows, question_ids: ids, turn_index: 0,
+              turn_started_at: FIRST_TURN_LEAD.from_now)
+      [ host, user ].each { |player| BibleQuizQuestion.mark_seen!(user: player, question_ids: ids) } if ids.any?
     end
     return refusal if refusal
 
@@ -131,8 +158,8 @@ class QuizDuel < ApplicationRecord
         next unless user.id == turn_user_id
       end
 
-      question = BibleQuizQuestion.find_by(id: question_ids[index])
-      correct = question.present? && !choice.nil? && choice == question.correct_index
+      question = questions[index]
+      correct = question.present? && !choice.nil? && choice == question["correct_index"]
       by = turn_user_id
       self.answers = answers + [ { "index" => index, "user_id" => by, "choice" => choice, "correct" => correct } ]
       if correct
@@ -166,7 +193,8 @@ class QuizDuel < ApplicationRecord
     with_lock do
       next fresh = QuizDuel.find_by(id: rematch_id) if rematch_id
 
-      fresh = QuizDuel.create!(host: user, invitee: opponent_of(user), theme: theme, difficulty: difficulty)
+      fresh = QuizDuel.create!(host: user, invitee: opponent_of(user), game: game, theme: theme, difficulty: difficulty)
+      QuizDuelRoundJob.perform_later(fresh) if fresh.game_definition.prepare_ahead
       update!(rematch_id: fresh.id)
     end
     QuizDuelBroadcast.state(self)
@@ -207,6 +235,15 @@ class QuizDuel < ApplicationRecord
   end
 
   private
+
+  # An AI game's round that wasn't ready yet is written now (about 8 seconds);
+  # a bank game's round is drawn now, fresh for the host.
+  def build_round
+    game_definition.build(self)
+  rescue StandardError => e
+    Rails.logger.warn("[QuizDuel] round for #{game} failed: #{e.class}: #{e.message}")
+    []
+  end
 
   def finish_round
     self.status = :finished

@@ -49,12 +49,14 @@ export default class extends Controller {
     }
   }
 
-  // "Play live with someone": a QuizDuel ping with this theme and difficulty.
+  // "Play live with someone": a QuizDuel ping for this game (data-duel-game),
+  // with the theme and difficulty picked here.
   duel(event) {
     const form = document.createElement("form")
     form.method = "post"
     form.action = event.currentTarget.dataset.duelUrl
-    const fields = { authenticity_token: this.csrfValue, theme: this.theme, difficulty: this.difficulty }
+    const fields = { authenticity_token: this.csrfValue, game: event.currentTarget.dataset.duelGame || "bible_quiz",
+                     theme: this.theme, difficulty: this.difficulty }
     Object.entries(fields).forEach(([name, value]) => {
       const input = document.createElement("input")
       input.type = "hidden"

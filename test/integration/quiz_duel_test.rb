@@ -235,4 +235,81 @@ class QuizDuelTest < ActionDispatch::IntegrationTest
     get games_path
     assert_select "#duel-waiting-#{QuizDuel.last.id}.duel-ping.is-row"
   end
+
+  def verse_round(tag)
+    Array.new(5) do |i|
+      { kind: "verse_memory", prompt: "For God so loved the ____ (#{tag} #{i})", choices: %w[world church law day],
+        correct_index: 0, reference: "John 3:16", explanation: "KJV" }
+    end
+  end
+
+  test "an AI game's round is written while the ping waits, and joining uses it" do
+    calls = 0
+    fake = -> { calls += 1; verse_round(calls) }
+    Ai::Bible::VerseMemoryRound.stub(:call, fake) do
+      perform_enqueued_jobs(only: QuizDuelRoundJob) { @duel = ping!(game: "verse_memory", theme: "the_cross") }
+    end
+    @duel.reload
+    assert_equal "verse_memory", @duel.game
+    assert_nil @duel.theme, "only Bible Quiz has themes"
+    assert_equal 10, @duel.round.size
+    assert_equal 2, calls
+
+    sign_in @guest
+    Ai::Bible::VerseMemoryRound.stub(:call, -> { flunk "the round was already written" }) do
+      post join_quiz_duel_path(@duel)
+    end
+    assert @duel.reload.playing?
+    assert_equal "Verse Memory", @duel.state[:game_name]
+
+    sign_in @host
+    assert answer!(@duel, index: 0, choice: 0)["ok"]
+    assert_equal 1, @duel.reload.host_score
+  end
+
+  test "if the round isn't ready yet, joining writes it" do
+    duel = Ai::Christian::HistoryQuiz.stub(:call, -> { raise "not yet" }) { ping!(game: "church_history") }
+    assert_empty duel.reload.round
+
+    rows = Array.new(5) do |i|
+      Ai::Christian::HistoryQuiz::Question.new(kind: "history", prompt: "Who wrote the 95 Theses? #{i}#{rand}",
+                                               choices: %w[Luther Calvin Knox Wesley], correct_index: 0,
+                                               reference: "1517", explanation: "Wittenberg")
+    end
+    sign_in @guest
+    Ai::Christian::HistoryQuiz.stub(:call, -> { rows.map { |q| q.dup.tap { |c| c.prompt = "#{q.prompt}-#{rand}" } } }) do
+      post join_quiz_duel_path(duel)
+    end
+    duel.reload
+    assert duel.playing?
+    assert_equal 10, duel.total
+  end
+
+  test "Reference Scramble draws from the question bank" do
+    10.times do |i|
+      BibleQuizQuestion.create!(kind: "reference", prompt: "\"Jesus wept\" is in which chapter and verse? #{i}",
+                                choices: [ "John 11:#{35 + i}", "Luke 2:1", "Mark 1:1", "Acts 1:8" ], correct_index: 0,
+                                reference: "John 11:#{35 + i}", explanation: "KJV", difficulty: "easy")
+    end
+    duel = ping!(game: "reference_scramble")
+    sign_in @guest
+    post join_quiz_duel_path(duel)
+    duel.reload
+    assert duel.playing?
+    assert_equal 10, duel.total
+    assert duel.question_ids.all?, "bank questions are marked as seen"
+  end
+
+  test "the picker lists every game, and each game's page has Play live" do
+    sign_in @host
+    get new_quiz_duel_path
+    QuizDuel::Games.keys.each { |key| assert_select "[data-testid=duel-pick-#{key}]" }
+    { games_quiz_path => "bible_quiz", games_verse_memory_path => "verse_memory",
+      games_character_match_path => "character_match", games_history_path => "church_history",
+      games_reference_scramble_path => "reference_scramble" }.each do |path, game|
+      get path
+      assert_select "[data-duel-game=#{game}]", 1, "#{path} should offer a live #{game} match"
+    end
+  end
 end
+

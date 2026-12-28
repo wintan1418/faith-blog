@@ -105,19 +105,6 @@
 }
 
 /* ── Games hub ───────────────────────────────────────────────────────── */
-.duel-hub-form {
-  display: contents;
-}
-
-.duel-hub-cta {
-  border: 0;
-  cursor: pointer;
-}
-
-@media (max-width: 640px) {
-  .duel-hub-form { display: block; width: 100%; }
-}
-
 .duel-record {
   margin-top: 4px;
   font-size: 0.875rem;
@@ -537,4 +524,70 @@
    their own display rules. */
 .duel-stage [hidden] {
   display: none;
+}
+
+/* ── Which game? (quiz_duels/new) ────────────────────────────────────── */
+.duel-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.duel-pick-form {
+  display: block;
+}
+
+.duel-pick {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--fc-line);
+  border-radius: var(--fc-radius);
+  background: var(--fc-surface);
+  color: var(--fc-ink);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 140ms ease, transform 140ms ease;
+}
+
+.duel-pick:hover,
+.duel-pick:focus-visible {
+  border-color: var(--fc-line-strong);
+  transform: translateY(-1px);
+}
+
+.duel-pick-copy {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.duel-pick-name {
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+
+.duel-pick-blurb {
+  font-size: 0.875rem;
+  color: var(--fc-soft);
+}
+
+.duel-pick-go {
+  flex: none;
+  color: var(--fc-muted);
+}
+
+.duel-picker-note {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--fc-muted);
+}
+
+/* The live button sits under a game's own Start button. */
+.duel-quiz-live {
+  align-self: flex-start;
 }

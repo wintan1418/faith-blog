@@ -110,7 +110,7 @@ export default class extends Controller {
       this.slot(view, "title", `${s.host.name} ${rematch ? "wants a rematch" : "wants a match"}`)
       this.slot(view, "sub", forMe ? "" : "This match is for someone else.")
     }
-    this.slot(view, "meta", `${s.theme}${s.difficulty ? ` · ${s.difficulty}` : ""} · ${s.total || 10} questions, taking turns`)
+    this.slot(view, "meta", [s.game_name, s.theme, s.difficulty, "10 questions, taking turns"].filter(Boolean).join(" · "))
     this.part(view, "cancel", this.isHost)
     this.part(view, "join", !this.isHost && forMe)
     this.show(view)
@@ -309,7 +309,7 @@ export default class extends Controller {
     const view = this.screen("result")
     const winner = this.playerName(s.winner_id)
     this.slot(view, "title", tie ? "It's a tie" : won ? "You won" : `${winner} won`)
-    this.slot(view, "sub", `${s.host_score} to ${s.guest_score} · ${s.theme}`)
+    this.slot(view, "sub", [`${s.host_score} to ${s.guest_score}`, s.game_name, s.theme].filter(Boolean).join(" · "))
     this.part(view, "won", won)
     this.part(view, "tie", tie)
     this.part(view, "lost", !won && !tie)
