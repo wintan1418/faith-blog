@@ -25,14 +25,25 @@ class ConversationsController < ApplicationController
   end
 
   def show
-    load_sidebar
+    drawer = params[:drawer].present?
+    load_sidebar unless drawer
     load_thread
     # Turbo prefetches a link when the pointer rests on it; only a real visit
     # counts as reading the chat.
-    return if request.headers["X-Sec-Purpose"] == "prefetch"
+    unless request.headers["X-Sec-Purpose"] == "prefetch"
+      @conversation.mark_read_for!(current_user)
+      clear_message_notifications
+    end
+    # Opened from the desktop Messages chip: just the chat, for its drawer.
+    render :drawer_chat, layout: false if drawer
+  end
 
-    @conversation.mark_read_for!(current_user)
-    clear_message_notifications
+  # GET /inbox/drawer: the desktop Messages chip's recent chats.
+  DRAWER_ROWS = 8
+  def drawer
+    @conversations = conversation_scope.reject { |c| c.last_message_at.nil? }.first(DRAWER_ROWS)
+    load_list_meta
+    render layout: false
   end
 
   def create

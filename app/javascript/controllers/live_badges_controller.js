@@ -98,6 +98,8 @@ export default class extends Controller {
     const body = document.body
     if ("nativeUnreadMessages" in body.dataset) body.dataset.nativeUnreadMessages = String(this.messagesValue)
     if ("nativeUnreadNotifications" in body.dataset) body.dataset.nativeUnreadNotifications = String(this.notificationsValue)
+    // For anything else showing the numbers (the desktop Messages chip).
+    window.dispatchEvent(new CustomEvent("badges:applied", { detail: { messages: this.messagesValue, notifications: this.notificationsValue } }))
   }
 
   setBadge(selector, count, label, word) {

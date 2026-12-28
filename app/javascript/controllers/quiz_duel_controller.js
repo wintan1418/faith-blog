@@ -358,8 +358,11 @@ export default class extends Controller {
       turn.textContent = left > 0 ? `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")} left` : "Time's up"
       bar.style.width = `${(left / (end - start)) * 100}%`
       bar.parentElement.classList.toggle("is-low", left <= 15000)
-      if (left <= 0 && !this.ending) {
+      // Ask the server to end it; a few tries at most (the server's own job
+      // ends it anyway), so a page left open never keeps asking.
+      if (left <= 0 && !this.ending && (this.endTries || 0) < 5) {
         this.ending = true
+        this.endTries = (this.endTries || 0) + 1
         this.post(this.answerUrlValue, { index: 0, timeout: true }).then((data) => data?.state && this.apply(data.state)).catch(() => {})
           .finally(() => { setTimeout(() => { this.ending = false }, 3000) })
       }
