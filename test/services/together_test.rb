@@ -122,6 +122,20 @@ class TogetherTest < ActiveSupport::TestCase
     travel_to(Time.utc(2026, 12, 31, 5)) { assert_nil Together.morning!, "not before 1 January" }
   end
 
+  test "Day 1 morning clears admin preview rows and badges from before launch" do
+    travel_to(Time.utc(2026, 12, 29, 12)) do
+      Together.mark!(@me, 9, how: "manual")
+      UserBadge.create!(user: @me, slug: "together_7", awarded_at: Time.current)
+    end
+    travel_to(Time.utc(2027, 1, 1, 5)) do
+      Together.mark!(@friend, 1, how: "manual")
+      Together.morning!
+      assert_empty Together.done_days(@me)
+      assert_not UserBadge.exists?(user: @me, slug: "together_7")
+      assert_equal [ 1 ], Together.done_days(@friend).to_a
+    end
+  end
+
   test "the evening nudge goes only to people taking part who haven't done today" do
     travel_to(Time.utc(2027, 1, 3, 5)) { Together.morning! }
     travel_to(Time.utc(2027, 1, 3, 17)) do

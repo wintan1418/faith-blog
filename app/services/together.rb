@@ -233,9 +233,19 @@ module Together
 
   # 6am Lagos: the Brethreign page posts the day and everyone hears about it.
   # Runs once a day; a second run finds the post and the alerts already there.
+  # Admin previews before launch write real rows. On Day 1 they go, with any
+  # badge they earned, so everyone starts the 21 days from zero.
+  def clear_previews!
+    opens = START.in_time_zone(LagosDay::ZONE).beginning_of_day
+    TogetherDay.where(year: YEAR).where("done_at < ?", opens).delete_all
+    UserBadge.where(slug: %w[together_7 together_21]).where("awarded_at < ?", opens).delete_all
+  end
+
   def morning!(date = today)
     day = day(day_today(date))
     return unless day
+
+    clear_previews! if day.number == 1
 
     official = HousePost.page
     return unless official
