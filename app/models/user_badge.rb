@@ -94,6 +94,16 @@ class UserBadge < ApplicationRecord
       blurb: "Finished all 31 days of #31DaysOfGrateful",
       earned: ->(u) { GratitudeEntry.where(user: u).group(:year).having("COUNT(*) >= 31").exists? }
     },
+    "together_7" => {
+      name: "A Week Together", emoji: "🤝", icon: "handshake",
+      blurb: "Seven days of 21 Days Together",
+      earned: ->(u) { TogetherDay.where(user: u).group(:year).having("COUNT(*) >= 7").exists? }
+    },
+    "together_21" => {
+      name: "21 Days Together", emoji: "🌟", icon: "sparkles",
+      blurb: "Finished all 21 days of 21 Days Together",
+      earned: ->(u) { TogetherDay.where(user: u).group(:year).having("COUNT(*) >= 21").exists? }
+    },
     "job_ready" => {
       name: "Job-ready", emoji: "🚀", icon: "rocket",
       blurb: "Finished all four stages of a Tech Bro pathway",

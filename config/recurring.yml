@@ -47,6 +47,16 @@ production:
     class: ChristmasDayJob
     schedule: "0 6 9-25 12 * UTC"
 
+  # 21 Days Together, 1-21 January 2027: the day at 6am Lagos (05:00 UTC), a nudge at 6pm Lagos. See Together.
+  together_morning:
+    class: TogetherDayJob
+    args: [ "morning" ]
+    schedule: "0 5 1-21 1 * UTC"
+  together_evening:
+    class: TogetherDayJob
+    args: [ "evening" ]
+    schedule: "0 17 1-21 1 * UTC"
+
   # Friday Night Live, 8pm Lagos · 7pm London (19:00 UTC). See FridayNightLive.
   friday_night_remind:
     class: FridayNightLiveJob

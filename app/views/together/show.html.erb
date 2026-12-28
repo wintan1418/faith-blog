@@ -1,0 +1,85 @@
+<%# 21 Days Together. Functional skeleton: the approved design is applied on top of this markup. %>
+<% content_for(:title) { "21 Days Together on Brethreign" } %>
+<% content_for(:meta_description) { "One small thing a day for 21 days: meet people, show what you do, encourage someone, and keep God first. 1 to 21 January on Brethreign." } %>
+<% content_for(:og_title) { "21 Days Together: start the year with people, not just plans" } %>
+<% content_for(:og_description) { "One small thing a day, 1 to 21 January. Day #{[ @today, 1 ].max}: #{Together.day([ @today, 1 ].max).title}" } %>
+<% current = Together.day(@day) %>
+<% done = @done.include?(@day) %>
+
+<div class="tg-page" data-guest-gate-allow data-testid="together-page">
+  <header class="tg-hero">
+    <p class="tg-kicker">
+      <% if @preview %>Preview · <% end %>
+      <%= @today.positive? ? "Day #{@today} of 21 · January" : (Together.over? ? "1 to 21 January #{Together::YEAR}" : "Starts 1 January") %>
+    </p>
+    <h1>21 Days Together</h1>
+    <p class="tg-lede">One small thing a day for 21 days: meet people, show what you do, encourage someone, and keep God first.</p>
+    <dl class="tg-stats">
+      <div><dt><%= @people %></dt><dd><%= @people == 1 ? "person" : "people" %> in</dd></div>
+      <% if @people_today %><div><dt><%= @people_today %></dt><dd>done today</dd></div><% end %>
+      <% if user_signed_in? && @done.any? %>
+        <div><dt><%= @done.size %>/21</dt><dd>days done</dd></div>
+        <div><dt><%= @streak %></dt><dd>in a row</dd></div>
+      <% end %>
+    </dl>
+  </header>
+
+  <ol class="tg-doors" aria-label="The 21 days">
+    <% Together.days.each do |d| %>
+      <% locked = d.number > @open_through %>
+      <% classes = [ "tg-door", "is-#{d.kind}" ]
+         classes << "is-done" if @done.include?(d.number)
+         classes << "is-current" if d.number == @day
+         classes << "is-locked" if locked %>
+      <li>
+        <% if locked %>
+          <span class="<%= classes.join(' ') %>" aria-label="Day <%= d.number %>, opens <%= d.date.strftime('%-d %B') %>"><%= d.number %></span>
+        <% else %>
+          <%= link_to together_path(day: d.number, preview: @preview, anchor: "today"), class: classes.join(" "),
+                "aria-label": "Day #{d.number}#{', done' if @done.include?(d.number)}", "aria-current": (d.number == @day ? "true" : nil),
+                data: { testid: "together-door-#{d.number}" } do %>
+            <%= @done.include?(d.number) ? "✓" : d.number %>
+          <% end %>
+        <% end %>
+      </li>
+    <% end %>
+  </ol>
+
+  <% if current && @day <= [ @open_through, 1 ].max && (@open_through.positive? || @preview) %>
+    <article class="tg-card is-<%= current.kind %><%= ' is-done' if done %>" id="today" data-testid="together-today">
+      <p class="tg-day">Day <%= current.number %> · <%= current.kind.capitalize %><%= " · today" if current.number == @today %></p>
+      <h2 class="tg-title"><%= current.title %></h2>
+      <p class="tg-why"><%= current.why %></p>
+
+      <% if done %>
+        <p class="tg-done" data-testid="together-done">Day <%= current.number %> done ✓</p>
+        <% if user_signed_in? %>
+          <% link = together_url(ref: @ref) %>
+          <% card = { day: current.number, title: current.title, share: current.share, kind: current.kind,
+                      days: @done, streak: @streak, name: current_user.display_name, username: current_user.username,
+                      tag: Together::TAG, link: link, text: Together.share_text(current, link) } %>
+          <div class="tg-share" data-controller="together-share" data-together-share-card-value="<%= card.to_json %>">
+            <p class="tg-share-line"><%= current.share %></p>
+            <button type="button" class="tg-btn is-main" data-action="together-share#open" data-testid="together-share">Share my card</button>
+            <p class="tg-note" data-together-share-target="status" hidden></p>
+          </div>
+        <% end %>
+      <% elsif user_signed_in? %>
+        <%= link_to current.button, Together.path_for(current, user: current_user), class: "tg-btn is-main", data: { testid: "together-go" } %>
+        <% if current.manual? %>
+          <%= button_to "I've done it", together_done_path(day: current.number, preview: @preview), method: :post,
+                class: "tg-btn is-ghost", form: { data: { turbo: false } }, data: { testid: "together-mark-done" } %>
+        <% end %>
+        <p class="tg-note"><%= current.auto? ? "This ticks itself off when you do it." : "Tap I've done it once you have." %></p>
+      <% else %>
+        <%= link_to "Join to take part", new_user_registration_path, class: "tg-btn is-main" %>
+        <%= link_to "I already have an account", new_user_session_path, class: "tg-btn is-ghost" %>
+      <% end %>
+    </article>
+  <% else %>
+    <article class="tg-card" id="today">
+      <h2 class="tg-title">Day 1 opens on 1 January</h2>
+      <p class="tg-why">Come back on New Year's Day. Each morning a new day opens.</p>
+    </article>
+  <% end %>
+</div>

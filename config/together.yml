@@ -1,0 +1,179 @@
+# 21 Days Together: 1 to 21 January (Lagos date), one small thing a day.
+# Order agreed by the founders on 28 Dec 2026. Each day:
+#   title, why     what the day asks, and the line under it
+#   kind           connect | work | faith
+#   button, path   the one main button; path is a route helper name, or a
+#                  special key Together.path_for understands
+#   check          how the day ticks itself off (Together::CHECKS), or
+#                  "manual" for days only the member can tell us about
+#   manual         true: the Done button shows even though there's a check
+#   share          that day's line on the shareable card, an invitation
+- title: "Start with God: what are you trusting Him for this year?"
+  why: "Before plans and goals, breathe it out to Him first, then share it with the brethren."
+  kind: faith
+  button: "Breathe it"
+  path: composer
+  check: breath
+  share: "I started my year with God first. What are you trusting Him for this year? Join me."
+
+- title: "Introduce yourself and what you do"
+  why: "Who you are, where you are, what you do or are building. You never know where your next gig is coming from."
+  kind: work
+  button: "Write your intro"
+  path: composer_tagged
+  check: tagged_breath
+  share: "I just told my new circle who I am and what I do. Come and introduce yourself too."
+
+- title: "Follow and/or connect with 5 people"
+  why: "Start the year with new faces. Follow 5 people, connect with 5, or mix the two. Any 5 count. The more people you follow and connect with, the more of their posts fill your feed, and the more people see, like and reply to yours."
+  kind: connect
+  button: "Find your people"
+  path: suggested_people_path
+  check: five_people
+  share: "I'm following and connecting with 5 new people today. Join me and grow your circle."
+
+- title: "Reply to someone's breath"
+  why: "Ask a question, share what it made you think, or tell them it helped."
+  kind: connect
+  button: "Open the feed"
+  path: feed_path
+  check: reply
+  share: "I replied to someone's breath today. A few kind words go a long way. Join me."
+
+- title: "Reshare a breath that deserves more eyes"
+  why: "Someone said something good. Help more people see it."
+  kind: connect
+  button: "Open the feed"
+  path: feed_path
+  check: reshare
+  share: "I helped a good word travel further today. Join me and share what's worth sharing."
+
+- title: "Finish your professional profile"
+  why: "A headline, your role, and at least 3 skills, so people can find you for work."
+  kind: work
+  button: "Edit my professional profile"
+  path: edit_settings_professional_path
+  check: profile
+  share: "My professional profile is ready for the new year. Set up yours and let the right people find you."
+
+- title: "Pray for someone by name"
+  why: "Join a prayer chain on someone's request, then tell them you did."
+  kind: faith
+  button: "Find a prayer request"
+  path: prayer_requests
+  check: intercession
+  share: "I prayed for someone by name today. Join me in standing with someone this week."
+
+- title: "Show up at Friday Night Live and say hi"
+  why: "Our weekly live hangout. Come for ten minutes, cheer someone on."
+  kind: connect
+  button: "Go to Friday Night Live"
+  path: friday_night
+  check: friday_night
+  manual: true
+  share: "I'm at Friday Night Live on Brethreign tonight. Come and play with us."
+
+- title: "Share your Brethren Card outside Brethreign"
+  why: "Your digital card with your work and links. Put it on WhatsApp, LinkedIn or your email signature."
+  kind: work
+  button: "Open my Brethren Card"
+  path: my_brethren_card
+  check: manual
+  share: "Here's my Brethren Card: my work, my links, my story. Make yours and share it."
+
+- title: "Join a Room you can learn from and contribute to"
+  why: "Creatives, builders, parents, students, prayer: find your corner."
+  kind: connect
+  button: "Browse Rooms"
+  path: rooms_path
+  check: room
+  share: "I joined a Room where I can learn and give back. Find your corner and join me."
+
+- title: "Read today's chapter and share one line"
+  why: "Read today's Bible chapter and share the line that stayed with you."
+  kind: faith
+  button: "Read today's chapter"
+  path: daily_bible_start_path
+  check: bible
+  share: "I read today's chapter and one line stayed with me. Read along with me."
+
+- title: "Pass on an opportunity"
+  why: "Find a remote job in this week's list that fits someone you know, and send it to them."
+  kind: work
+  button: "See remote jobs"
+  path: remote_work_path
+  check: manual
+  share: "I passed an opportunity on to someone today. Know someone looking? Join me."
+
+- title: "Put a Win on your Status"
+  why: "Something that went right this year so far, big or small."
+  kind: work
+  button: "New Status"
+  path: new_win_status
+  check: win_status
+  share: "I put a win on my Status today. Big or small, share yours with me."
+
+- title: "Invite one friend who'd love it here"
+  why: "One person who'd be glad of a calmer place online."
+  kind: connect
+  button: "Get my invite link"
+  path: invite_friends_path
+  check: invite
+  manual: true
+  share: "I'm on Brethreign, a calmer place online. Come and join me."
+
+- title: "Encourage a breath nobody has replied to"
+  why: "Some breaths go quiet. Be the first reply."
+  kind: connect
+  button: "Open the feed"
+  path: feed_path
+  check: first_reply
+  share: "I was the first to reply to a quiet breath today. Join me and make someone's day."
+
+- title: "Vouch for your connections' skills"
+  why: "Endorse what they're good at. It shows on their professional profile and helps them get found for work."
+  kind: work
+  button: "Open my connections"
+  path: my_connections_path
+  check: endorsement
+  share: "I vouched for my connections' skills today. Back the people you believe in. Join me."
+
+- title: "Start a reading plan for the year"
+  why: "Pick a plan and read the first day."
+  kind: faith
+  button: "Browse reading plans"
+  path: reading_plans_path
+  check: reading_plan
+  share: "I started a Bible reading plan for the year. Start one with me."
+
+- title: "Follow a business or creator Page, or start yours"
+  why: "Back someone's work, or give your own business a home here."
+  kind: work
+  button: "Browse Pages"
+  path: pages_directory_path
+  check: page
+  share: "I'm backing a business on Brethreign today. Follow a Page or start your own with me."
+
+- title: "Bring your team, church or group into a Community"
+  why: "Start a Community for a group you're part of, or join one."
+  kind: connect
+  button: "Open Communities"
+  path: communities_path
+  check: community
+  share: "I brought my people together in a Community on Brethreign. Bring yours."
+
+- title: "Thank someone who walked with you this year"
+  why: "A friend, a partner, a colleague, a brother or sister. Someone who stood by you when it counted. Tag them in a breath and tell them what having them there meant."
+  kind: connect
+  button: "Thank them"
+  path: composer
+  check: mention
+  share: "I thanked someone who walked with me this year. Who stood by you? Thank them with me."
+
+- title: "Look back and breathe"
+  why: "What changed in 21 days? Give God thanks first, then thank the brethren you met."
+  kind: faith
+  button: "Breathe it"
+  path: composer_tagged
+  check: tagged_breath
+  share: "I finished 21 Days Together. Thank God for every day of it. Start yours with me."

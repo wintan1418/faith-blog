@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_28_140000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_28_200000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -2237,6 +2237,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_140000) do
     t.index ["user_id"], name: "index_testimonials_on_user_id", unique: true
   end
 
+  create_table "together_days", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.integer "year", null: false
+    t.integer "day", null: false
+    t.string "how", limit: 10, default: "auto", null: false
+    t.datetime "done_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id", "year", "day"], name: "index_together_days_on_user_id_and_year_and_day", unique: true
+    t.index ["year", "day"], name: "index_together_days_on_year_and_day"
+  end
+
   create_table "user_badges", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.string "slug", null: false
@@ -2661,6 +2673,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_140000) do
   add_foreign_key "suggestion_dismissals", "users"
   add_foreign_key "suggestion_dismissals", "users", column: "dismissed_user_id"
   add_foreign_key "testimonials", "users"
+  add_foreign_key "together_days", "users", on_delete: :cascade
   add_foreign_key "user_badges", "users"
   add_foreign_key "user_devices", "users", on_delete: :cascade
   add_foreign_key "user_languages", "users"

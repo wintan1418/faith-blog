@@ -1,0 +1,148 @@
+/* 21 Days Together (/together). A plain working skeleton on the site's
+   tokens, which switch for dark mode; the approved design replaces it. */
+.tg-page {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 4rem;
+  color: var(--fc-ink);
+}
+
+.tg-kicker {
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--fc-accent);
+}
+
+.tg-hero h1 {
+  margin: 0.25rem 0 0;
+  font-family: var(--fc-display);
+  font-size: 2rem;
+  font-weight: 800;
+}
+
+.tg-lede {
+  margin-top: 0.5rem;
+  color: var(--fc-muted);
+}
+
+.tg-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  margin-top: 1rem;
+}
+
+.tg-stats dt {
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.tg-stats dd {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--fc-muted);
+}
+
+.tg-doors {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.4rem;
+  margin: 1.5rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tg-door {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border: 1px solid var(--fc-line-strong);
+  border-radius: 0.75rem;
+  background: var(--fc-surface);
+  color: var(--fc-ink);
+  font-weight: 700;
+}
+
+.tg-door.is-faith {
+  box-shadow: inset 0 -3px 0 var(--fc-gold-fill);
+}
+
+.tg-door.is-done {
+  border-color: transparent;
+  background: var(--fc-accent);
+  color: #fff;
+}
+
+.tg-door.is-current {
+  outline: 2px solid var(--fc-gold-fill);
+  outline-offset: 1px;
+}
+
+.tg-door.is-locked {
+  opacity: 0.45;
+}
+
+.tg-card {
+  padding: 1.25rem;
+  border: 1px solid var(--fc-line);
+  border-radius: 1.25rem;
+  background: var(--fc-surface);
+}
+
+.tg-day {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--fc-accent);
+}
+
+.tg-title {
+  margin: 0.35rem 0;
+  font-family: var(--fc-display);
+  font-size: 1.4rem;
+  font-weight: 800;
+}
+
+.tg-why,
+.tg-note,
+.tg-share-line {
+  color: var(--fc-muted);
+}
+
+.tg-done {
+  margin-top: 0.75rem;
+  font-weight: 800;
+  color: var(--fc-accent);
+}
+
+.tg-btn {
+  display: flex;
+  width: 100%;
+  justify-content: center;
+  margin-top: 0.75rem;
+  padding: 0.8rem 1rem;
+  border: 0;
+  border-radius: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.tg-btn.is-main {
+  background: var(--fc-accent);
+  color: #fff;
+}
+
+.tg-btn.is-ghost {
+  background: var(--fc-accent-soft);
+  color: var(--fc-accent);
+}
+
+.tg-note {
+  margin-top: 0.6rem;
+  font-size: 0.85rem;
+}
+
+.tg-card form {
+  width: 100%;
+}

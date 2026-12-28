@@ -28,6 +28,7 @@ module Settings
       current_user.profile&.update(browse_privately: params[:browse_privately] == "1") if params.key?(:browse_privately)
       toggle_card(FridayNightLive::OPT_OUT_KEY, params[:friday_night_live]) if params.key?(:friday_night_live)
       toggle_card(Christmas2026::OPT_OUT_KEY, params[:christmas_countdown]) if params.key?(:christmas_countdown)
+      toggle_card(Together::OPT_OUT_KEY, params[:together_alerts]) if params.key?(:together_alerts)
       current_user.update(welcome_team: params[:welcome_team] == "1") if params.key?(:welcome_team)
 
       current_user.room_memberships.find_each do |membership|

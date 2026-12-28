@@ -14,6 +14,13 @@
                 face: render_icon("pray", classes: "h-6 w-6"), done: gdone, todo: user_signed_in? && !gdone,
                 aria: gdone ? "#31DaysOfGrateful: day #{gday} done, share your card" : "#31DaysOfGrateful: what are you grateful for today?" } %>
 <% end %>
+<% if Together.live? %>
+  <% tday = Together.day_today %>
+  <% tdone = user_signed_in? && Together.today_done!(current_user, tday) %>
+  <% items << { key: "together", href: together_path(anchor: "today"), label: "Together", sub: "Day #{tday}",
+                face: tag.span(tday, class: "hn-num"), done: tdone, todo: user_signed_in? && !tdone,
+                aria: tdone ? "21 Days Together: day #{tday} done, share your card" : "21 Days Together: day #{tday}, #{Together.day(tday).title}" } %>
+<% end %>
 <% if Christmas2026.live? %>
   <% xday = Christmas2026.current %>
   <% xseen = !user_signed_in? || Christmas2026.seen?(current_user) %>
