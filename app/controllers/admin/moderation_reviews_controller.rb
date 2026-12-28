@@ -163,8 +163,8 @@ class Admin::ModerationReviewsController < ApplicationController
   end
 
   # When the moderator approves/dismisses a Post review, flip the post back to
-  # :approved, run the publish-time side effects (fanout, streak), and let the
-  # author know it's live now.
+  # :approved, move it to the top of the feed, run the publish-time side
+  # effects (fanout, streak), and let the author know it's live now.
   def release_post_if_post!(decision)
     post = @review.reviewable
     return unless post.is_a?(Post)
@@ -175,7 +175,11 @@ class Admin::ModerationReviewsController < ApplicationController
   def release_post!(post, decision:)
     return if post.moderation_approved?
 
-    post.update_columns(moderation_status: Post.moderation_statuses[:approved], moderation_blocked_reason: nil)
+    # Nobody saw it while it was held, so it enters the feed now, at the top,
+    # instead of under everything posted since.
+    released = { moderation_status: Post.moderation_statuses[:approved], moderation_blocked_reason: nil }
+    released[:published_at] = Time.current if post.published?
+    post.update_columns(released)
     BreathFanoutJob.perform_later(post.id) if post.published?
     bumped = post.user&.bump_breath_streak!
     Seeds.breath_published(post, streak_bumped: bumped.present?)

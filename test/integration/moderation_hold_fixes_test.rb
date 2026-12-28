@@ -148,6 +148,25 @@ class ModerationHoldFixesTest < ActionDispatch::IntegrationTest
     assert post_record.reload.moderation_approved?, "release must approve the post"
   end
 
+  test "a released post enters the feed at the time it's approved" do
+    post_record = travel_to(5.hours.ago) { held_post!.tap { |p| p.update_columns(published_at: Time.current) } }
+    sign_in @admin
+
+    freeze_time do
+      post release_post_admin_moderation_reviews_path(post_id: post_record.id)
+      assert_equal Time.current, post_record.reload.published_at
+    end
+  end
+
+  test "approving a post that was never hidden keeps its time" do
+    post_record = Post.create!(user: @author, room: @room, title: "Live breath", content: "Body",
+                               status: :published, moderation_status: :approved, published_at: 3.hours.ago)
+    sign_in @admin
+    assert_no_changes -> { post_record.reload.published_at } do
+      post release_post_admin_moderation_reviews_path(post_id: post_record.id)
+    end
+  end
+
   test "a signed-out visitor to a held post is sent to sign in, and the author sees it once signed in" do
     post_record = held_post!
 
