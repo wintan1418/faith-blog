@@ -17,24 +17,36 @@ class WordHunt::Generator
 
   DIRECTIONS = [ [ 0, 1 ], [ 1, 0 ], [ 1, 1 ], [ -1, 1 ], [ 0, -1 ], [ -1, 0 ], [ -1, -1 ], [ 1, -1 ] ].freeze
 
-  def self.create!(size: SIZE, count: WORD_COUNT, title: nil, random: Random.new)
-    new(size: size, count: count, random: random).build.then do |grid, placed|
+  # A live match's grid (QuizDuel game "word_hunt"): small, few words, and
+  # words of 4 to 8 letters picked at random rather than the longest ones.
+  MATCH_SIZE = 12
+  MATCH_WORDS = 10
+  MATCH_LENGTHS = 4..8
+
+  def self.create!(size: SIZE, count: WORD_COUNT, title: nil, random: Random.new, lengths: nil, quiz_duel: nil)
+    new(size: size, count: count, random: random, lengths: lengths).build.then do |grid, placed|
       WordHunt.create!(title: title || "Grand Word Hunt ##{WordHunt.count + 1}", size: size,
-                       grid: grid.map(&:join).join("\n"), words: placed)
+                       grid: grid.map(&:join).join("\n"), words: placed, quiz_duel: quiz_duel)
     end
   end
 
-  def initialize(size:, count:, random:)
+  def self.create_for_match!(duel, random: Random.new)
+    create!(size: MATCH_SIZE, count: MATCH_WORDS, lengths: MATCH_LENGTHS, random: random,
+            title: "Word Hunt match", quiz_duel: duel)
+  end
+
+  def initialize(size:, count:, random:, lengths: nil)
     @size = size
     @count = count
     @random = random
+    @lengths = lengths
   end
 
   def build
     grid = Array.new(@size) { Array.new(@size) }
     placed = []
     # Longest first: they're hardest to fit, so they go in while there's room.
-    self.class.bank.keys.shuffle(random: @random).sort_by { |w| -w.length }.each do |word|
+    candidates.sort_by { |w| -w.length }.each do |word|
       break if placed.size >= @count
       next if word.length > @size
 
@@ -47,6 +59,15 @@ class WordHunt::Generator
   end
 
   private
+
+  # Every word in the bank, or for a match a random handful of the right
+  # lengths (spares, in case some don't fit).
+  def candidates
+    words = self.class.bank.keys.shuffle(random: @random)
+    return words unless @lengths
+
+    words.select { |w| @lengths.cover?(w.length) }.first(@count * 3)
+  end
 
   def place(grid, word)
     400.times do

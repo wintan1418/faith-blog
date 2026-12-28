@@ -10,7 +10,8 @@ module GamesHelper
     "reference_scramble" => { icon: "shuffle",    tint: "scramble",  name: "Reference Scramble" },
     "chess_puzzle"       => { icon: "chess",      tint: "chess",     name: "Chess Puzzle" },
     "church_history"     => { icon: "church",     tint: "history",   name: "Church History" },
-    "pic_word"           => { icon: "grid",       tint: "picword",   name: "4 Pics 1 Word" }
+    "pic_word"           => { icon: "grid",       tint: "picword",   name: "4 Pics 1 Word" },
+    "word_hunt"          => { icon: "search",     tint: "verse",     name: "Word Hunt" }
   }.freeze
 
   # The "All games" grid on the hub, in display order. The chess puzzle is the

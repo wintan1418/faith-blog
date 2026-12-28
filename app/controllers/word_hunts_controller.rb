@@ -18,6 +18,7 @@ class WordHuntsController < ApplicationController
   # POST /games/word-hunt/find  { hunt_id, from: [r, c], to: [r, c] }
   def find
     hunt = WordHunt.find(params[:hunt_id])
+    return find_in_match(hunt) if hunt.match?
     return render(json: { ok: false, message: "This puzzle is finished. A new one is up!" }, status: :gone) if hunt.finished?
 
     letters, cells = hunt.line(Array(params[:from]), Array(params[:to]))
@@ -37,6 +38,27 @@ class WordHuntsController < ApplicationController
   end
 
   private
+
+  # A live match's grid: only its two players, only while the race is on,
+  # and the point goes to the match instead of seeds.
+  def find_in_match(hunt)
+    duel = hunt.quiz_duel
+    return render(json: { ok: false, message: "This match is over." }) unless duel.race_open_for?(current_user)
+
+    letters, cells = hunt.line(Array(params[:from]), Array(params[:to]))
+    word = letters && hunt.word_for(letters)
+    return render(json: { ok: false, message: "Not one of the words. Keep looking!" }) unless word
+
+    found = hunt.finds.create(user: current_user, word: word, cells: cells)
+    unless found.persisted?
+      by = hunt.finds.find_by(word: word)&.user_id == current_user.id ? "you" : duel.opponent_of(current_user).display_name
+      return render(json: { ok: false, message: "#{word} was already found by #{by}." })
+    end
+
+    WordHuntBroadcast.found(found)
+    duel.word_found!(found)
+    render json: { ok: true, word: word, message: "You found #{word}! +1" }
+  end
 
   def remember_guest
     ShareReferral.capture(cookies: cookies, post: nil, ref: params[:ref], ip: request.remote_ip) if params[:ref].present?

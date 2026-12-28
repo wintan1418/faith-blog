@@ -330,5 +330,93 @@ class QuizDuelTest < ActionDispatch::IntegrationTest
     assert @duel.reload.playing?
     assert_equal "4 Pics 1 Word", @duel.state[:game_name]
   end
+
+  # ── Word Hunt race ──────────────────────────────────────────────
+
+  def trace!(hunt, word)
+    spot = hunt.words.find { |w| w["word"] == word }
+    last = [ spot["r"] + spot["dr"] * (word.length - 1), spot["c"] + spot["dc"] * (word.length - 1) ]
+    post word_hunt_find_path, params: { hunt_id: hunt.id, from: [ spot["r"], spot["c"] ], to: last }, as: :json
+    response.parsed_body
+  end
+
+  test "a Word Hunt race: its own grid, first finder scores, the last word ends it" do
+    duel = ping!(game: "word_hunt")
+    sign_in @guest
+    post join_quiz_duel_path(duel)
+    duel.reload
+    hunt = duel.word_hunt
+    assert duel.playing?
+    assert_equal 10, hunt.words.size
+    assert_equal 12, hunt.size
+    assert_not_equal hunt, WordHunt.current, "the shared hunt stays separate"
+    assert_equal "Word Hunt", duel.state[:game_name]
+    assert duel.state[:race]
+
+    words = hunt.word_list
+    refute trace!(hunt, words[0])["ok"], "no finds before the start"
+
+    travel QuizDuel::FIRST_TURN_LEAD + 1.second do
+      assert trace!(hunt, words[0])["ok"]
+      sign_in @host
+      refute trace!(hunt, words[0])["ok"], "a word scores once"
+      words[1..5].each { |w| assert trace!(hunt, w)["ok"] }
+      assert_equal [ 5, 1 ], duel.reload.then { |d| [ d.host_score, d.guest_score ] }
+      sign_in @guest
+      words[6..].each { |w| assert trace!(hunt, w)["ok"] }
+    end
+    duel.reload
+    assert duel.finished?
+    assert_equal [ 5, 5 ], [ duel.host_score, duel.guest_score ]
+    assert_nil duel.winner_id, "a tie"
+  end
+
+  test "a Word Hunt race ends when time is up, and only players can find" do
+    duel = ping!(game: "word_hunt")
+    sign_in @guest
+    post join_quiz_duel_path(duel)
+    duel.reload
+    hunt = duel.word_hunt
+
+    travel QuizDuel::FIRST_TURN_LEAD + 1.second do
+      sign_in @late
+      refute trace!(hunt, hunt.word_list.first)["ok"]
+      sign_in @host
+      assert trace!(hunt, hunt.word_list.first)["ok"]
+      post answer_quiz_duel_path(duel), params: { index: 0, timeout: true }, as: :json
+      assert duel.reload.playing?, "not over before the time is up"
+    end
+
+    travel QuizDuel::FIRST_TURN_LEAD + QuizDuel::RACE_SECONDS.seconds + 2.seconds do
+      QuizDuelRaceEndJob.perform_now(duel)
+      duel.reload
+      assert duel.finished?
+      assert_equal @host.id, duel.winner_id
+      sign_in @guest
+      refute trace!(hunt, hunt.word_list.last)["ok"], "no finds after the end"
+    end
+  end
+
+  test "the match page shows the race grid to players, and Word Hunt offers a race" do
+    duel = ping!(game: "word_hunt")
+    sign_in @guest
+    post join_quiz_duel_path(duel)
+    get quiz_duel_path(duel)
+    assert_select ".duel-race[data-controller=word-hunt]"
+    assert_select ".duel-race-words .wh-word", 10
+    get word_hunt_path
+    assert_select "[data-testid=word-hunt-live]"
+    get new_quiz_duel_path
+    assert_select "[data-testid=duel-pick-word_hunt]"
+  end
+
+  test "deleting a host removes their race match and its grid" do
+    duel = ping!(game: "word_hunt")
+    sign_in @guest
+    post join_quiz_duel_path(duel)
+    hunt_id = duel.reload.word_hunt.id
+    @host.destroy!
+    assert_not WordHunt.exists?(hunt_id)
+  end
 end
 

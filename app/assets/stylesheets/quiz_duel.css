@@ -509,6 +509,11 @@
 /* On a phone the match needs the room: no intro line, a tighter card. */
 @media (max-width: 640px) {
   .duel-page .fc-games-intro { display: none; }
+  /* The race: the hint moves under the grid's word list, the card shrinks
+     to the clock, so the whole grid fits under the score. */
+  .duel-race-hud { padding: 12px 16px; gap: 8px; }
+  .duel-race-hud .duel-sub { display: none; }
+  .duel-race { gap: 8px; }
   .duel-card { padding: 16px; gap: 12px; }
   .duel-prompt { font-size: 1.125rem; }
 }
@@ -597,4 +602,41 @@
   font-size: 2.5rem;
   letter-spacing: 0.12em;
   text-align: center;
+}
+
+/* ── Word Hunt match: the race grid (quiz_duels/_race_grid) ──────────── */
+.duel-race {
+  display: grid;
+  gap: 12px;
+}
+
+.duel-race-board {
+  height: auto;
+  touch-action: none;
+}
+
+/* Nobody gets a head start: the letters show when the clock does. */
+.duel-race.is-waiting .duel-race-board {
+  filter: blur(7px);
+  pointer-events: none;
+}
+
+.duel-race.is-over .duel-race-board {
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.duel-race-words {
+  margin: 0;
+}
+
+.duel-wh-live-form {
+  display: inline-flex;
+}
+
+html body .duel-wh-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 0;
 }
