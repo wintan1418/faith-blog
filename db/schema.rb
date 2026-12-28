@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_27_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_28_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -1668,9 +1668,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_27_100000) do
     t.datetime "finished_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "left_by_id"
     t.index ["guest_id"], name: "index_quiz_duels_on_guest_id"
     t.index ["host_id"], name: "index_quiz_duels_on_host_id"
     t.index ["invitee_id"], name: "index_quiz_duels_on_invitee_id"
+    t.index ["left_by_id"], name: "index_quiz_duels_on_left_by_id"
     t.index ["status", "expires_at"], name: "index_quiz_duels_on_status_and_expires_at"
     t.index ["winner_id"], name: "index_quiz_duels_on_winner_id"
   end
@@ -2592,6 +2594,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_27_100000) do
   add_foreign_key "quiz_duels", "users", column: "guest_id", on_delete: :nullify
   add_foreign_key "quiz_duels", "users", column: "host_id", on_delete: :cascade
   add_foreign_key "quiz_duels", "users", column: "invitee_id", on_delete: :nullify
+  add_foreign_key "quiz_duels", "users", column: "left_by_id", on_delete: :nullify
   add_foreign_key "quiz_duels", "users", column: "winner_id", on_delete: :nullify
   add_foreign_key "recent_searches", "users", on_delete: :cascade
   add_foreign_key "reel_comment_likes", "reel_comments", on_delete: :cascade

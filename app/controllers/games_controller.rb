@@ -17,6 +17,7 @@ class GamesController < ApplicationController
     # Live Bible Quiz pings you could take right now.
     @waiting_duels = QuizDuel.waiting.where.not(host_id: [ current_user.id, *current_user.blocked_user_ids ])
                              .includes(host: :profile).order(created_at: :desc).limit(5)
+    @duel_record = QuizDuel.record_for(current_user)
     # Your best single run per game, for the "Best: …" line on each card.
     @best_by_kind = current_user.game_attempts.group(:kind).maximum(:score).transform_keys(&:to_s)
     @chess_solved_today = current_user.game_attempts.game_chess_puzzle

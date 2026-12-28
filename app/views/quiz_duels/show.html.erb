@@ -9,17 +9,118 @@
                data-controller="quiz-duel"
                data-quiz-duel-state-value="<%= @duel.state.to_json %>"
                data-quiz-duel-me-value="<%= current_user.id %>"
-               data-quiz-duel-player-value="<%= @player %>"
+               data-quiz-duel-state-url-value="<%= quiz_duel_path(@duel, format: :json) %>"
                data-quiz-duel-answer-url-value="<%= answer_quiz_duel_path(@duel) %>"
-               data-quiz-duel-join-url-value="<%= join_quiz_duel_path(@duel) %>"
-               data-quiz-duel-cancel-url-value="<%= cancel_quiz_duel_path(@duel) %>"
-               data-quiz-duel-rematch-url-value="<%= rematch_quiz_duel_path(@duel) %>"
-               data-quiz-duel-new-url-value="<%= quiz_duels_path %>"
-               data-quiz-duel-games-url-value="<%= games_path %>"
+               data-quiz-duel-claim-url-value="<%= claim_quiz_duel_path(@duel) %>"
+               data-quiz-duel-duels-url-value="<%= quiz_duels_path %>"
                data-quiz-duel-csrf-value="<%= form_authenticity_token %>">
         <div class="duel-stage" data-quiz-duel-target="stage" aria-live="polite">
           <p class="duel-loading">Loading the match…</p>
         </div>
+
+        <%# ── Screens. quiz_duel_controller clones one, fills its data-slot
+            text and shows or hides its data-part pieces. ─────────────── %>
+
+        <template data-quiz-duel-target="template" data-screen="waiting">
+          <div class="duel-card duel-wait">
+            <span class="duel-pulse" aria-hidden="true"><%= render_icon("send", classes: "h-7 w-7") %></span>
+            <h2 class="duel-h" data-slot="title"></h2>
+            <p class="duel-sub" data-slot="sub"></p>
+            <p class="duel-meta"><span data-slot="meta"></span> · <span data-slot="countdown"></span></p>
+            <div class="duel-actions" data-part="cancel">
+              <%= button_to "Cancel", cancel_quiz_duel_path(@duel), class: "fc-btn fc-btn-secondary" %>
+            </div>
+            <div class="duel-actions" data-part="join">
+              <%= button_to join_quiz_duel_path(@duel), class: "fc-btn fc-btn-primary duel-join" do %>
+                Join the match <%= render_icon("arrowright", classes: "h-4 w-4") %>
+              <% end %>
+            </div>
+          </div>
+        </template>
+
+        <template data-quiz-duel-target="template" data-screen="ended">
+          <div class="duel-card duel-wait">
+            <h2 class="duel-h" data-slot="title"></h2>
+            <p class="duel-sub" data-slot="sub"></p>
+            <div class="duel-actions">
+              <%= button_to quiz_duels_path, class: "fc-btn fc-btn-primary" do %>
+                <%= render_icon("send", classes: "h-4 w-4") %> <span data-slot="again">Ping again</span>
+              <% end %>
+              <%= link_to "Games", games_path, class: "fc-btn fc-btn-secondary" %>
+            </div>
+          </div>
+        </template>
+
+        <template data-quiz-duel-target="template" data-screen="board">
+          <div class="duel-board">
+            <div class="duel-players">
+              <% %w[host guest].each_with_index do |side, i| %>
+                <%= tag.span("vs", class: "duel-vs", aria: { hidden: true }) if i == 1 %>
+                <div class="duel-player is-<%= side %>" data-player="<%= side %>">
+                  <span class="duel-avatar" aria-hidden="true">
+                    <img class="duel-avatar-img" data-slot="avatar" alt="" hidden>
+                    <span data-slot="initial"></span>
+                  </span>
+                  <span class="duel-name" data-slot="name"></span>
+                  <span class="duel-score" data-slot="score"></span>
+                </div>
+              <% end %>
+            </div>
+            <%# One dot per question: whose it is, and how it went. %>
+            <ol class="duel-dots" data-slot="dots" aria-label="Questions"></ol>
+          </div>
+        </template>
+
+        <template data-quiz-duel-target="template" data-screen="play">
+          <div class="duel-card">
+            <div class="duel-hud">
+              <span data-slot="progress"></span>
+              <span class="duel-turn" data-slot="turn"></span>
+            </div>
+            <div class="duel-timer" data-part="timer" aria-hidden="true"><span data-slot="bar"></span></div>
+            <div class="duel-claim" data-part="claim">
+              <p class="duel-sub" data-slot="claim"></p>
+              <button type="button" class="fc-btn fc-btn-primary" data-action="quiz-duel#claim">End the match and take the win</button>
+            </div>
+            <h2 class="duel-prompt" data-slot="prompt"></h2>
+            <p class="duel-verdict" data-part="verdict">
+              <span data-part="right"><%= render_icon("check", classes: "h-[18px] w-[18px]") %></span>
+              <span data-part="miss"><%= render_icon("x", classes: "h-[18px] w-[18px]") %></span>
+              <span data-slot="verdict"></span>
+              <span class="duel-ref" data-slot="reference"></span>
+            </p>
+            <div class="duel-choices" data-slot="choices"></div>
+            <p class="duel-seconds" data-slot="seconds"></p>
+          </div>
+        </template>
+
+        <template data-quiz-duel-target="template" data-screen="choice">
+          <button type="button" class="fc-quiz-choice duel-choice" data-action="click->quiz-duel#pick">
+            <span class="fc-quiz-choice-letter" data-slot="letter"></span>
+            <span class="fc-quiz-choice-text" data-slot="text"></span>
+          </button>
+        </template>
+
+        <template data-quiz-duel-target="template" data-screen="result">
+          <div class="duel-card duel-result">
+            <span class="duel-medal" aria-hidden="true">
+              <span data-part="won"><%= render_icon("trophy", classes: "h-7 w-7") %></span>
+              <span data-part="tie"><%= render_icon("award", classes: "h-7 w-7") %></span>
+              <span data-part="lost"><%= render_icon("sprout", classes: "h-7 w-7") %></span>
+            </span>
+            <h2 class="duel-h" data-slot="title"></h2>
+            <p class="duel-sub" data-slot="sub"></p>
+            <div class="duel-actions">
+              <div data-part="rematch">
+                <%= button_to rematch_quiz_duel_path(@duel), class: "fc-btn fc-btn-primary", form: { "data-rematch-form": true } do %>
+                  <%= render_icon("rotateccw", classes: "h-4 w-4") %> <span data-slot="rematch">Rematch</span>
+                <% end %>
+              </div>
+              <%= link_to "Games", games_path, class: "fc-btn fc-btn-secondary" %>
+            </div>
+            <p class="duel-sub" data-slot="note"></p>
+          </div>
+        </template>
       </section>
     </main>
   </div>

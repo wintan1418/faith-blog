@@ -22,13 +22,17 @@ class QuizDuelsController < ApplicationController
     buzz = !QuizDuel.recent_ping_by?(current_user)
     duel = QuizDuel.create!(host: current_user, theme: theme, difficulty: difficulty)
     QuizDuelBroadcast.ping(duel)
-    duel.notify_brethren! if buzz
+    QuizDuelInviteJob.perform_later(duel) if buzz
     redirect_to quiz_duel_path(duel)
   end
 
-  # GET /games/duels/:id
+  # GET /games/duels/:id(.json) — the JSON is how a phone catches up after
+  # the app was in the background or the connection dropped.
   def show
-    @player = @duel.player?(current_user)
+    respond_to do |format|
+      format.html { @player = @duel.player?(current_user) }
+      format.json { render json: @duel.state }
+    end
   end
 
   # POST /games/duels/:id/join
@@ -44,6 +48,12 @@ class QuizDuelsController < ApplicationController
     counted = @duel.answer!(user: current_user, index: params[:index].to_i, choice: choice,
                             timeout: ActiveModel::Type::Boolean.new.cast(params[:timeout]))
     render json: { ok: counted, state: @duel.reload.state }
+  end
+
+  # POST /games/duels/:id/claim — the other player left: end it, take the win.
+  def claim
+    @duel.claim!(current_user)
+    render json: { ok: true, state: @duel.reload.state }
   end
 
   # POST /games/duels/:id/cancel

@@ -378,6 +378,7 @@ Rails.application.routes.draw do
     member do
       post :join
       post :answer
+      post :claim
       post :cancel
       post :rematch
     end
