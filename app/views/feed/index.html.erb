@@ -271,8 +271,9 @@
       <%# Phones and the apps: the left rail's "Your walk" as a strip (hidden on computers). %>
       <%= render "feed/walk_strip", plan: @user_reading_plan, habit: @bible_habit, prayer_room: @prayer_room %>
 
-      <%= render "feed/birthdays", birthdays: @birthdays_today %>
-      <%= render "feed/work_anniversaries", roles: @work_anniversaries, mine: @my_work_anniversary %>
+      <%= render "feed/birthdays", birthdays: @birthdays_today, key: @birthdays_key %>
+      <%= render "feed/work_anniversaries", roles: @work_anniversaries, mine: @my_work_anniversary,
+                 key: @anniversaries_key, mine_key: @my_anniversary_key %>
 
       <%# The Daily Breath question is the composer's prompt. %>
       <div class="fc-panel fc-composer eg-composer">

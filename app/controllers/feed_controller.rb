@@ -712,9 +712,14 @@ class FeedController < ApplicationController
 
     @daily_verses  = load_by_ids(BibleVerse, cached_ids(:daily_verses) { BibleVerse.active.ordered.limit(20).pluck(:id) })
     @daily_breaths = load_by_ids(GoldenBreath, cached_ids(:daily_breaths) { GoldenBreath.active.ordered.limit(20).pluck(:id) })
-    @birthdays_today = current_user.brethren_birthdays_today.to_a
-    @work_anniversaries = current_user.brethren_work_anniversaries.to_a
-    @my_work_anniversary = current_user.work_anniversary
+    # Each card can be closed; it stays closed for that day (birthdays) or
+    # that month (work anniversaries), then the next ones show again.
+    @birthdays_key = "birthdays-#{Profile.today_for_birthdays.iso8601}"
+    @anniversaries_key = "work-anniv-#{Date.current.strftime('%Y-%m')}"
+    @my_anniversary_key = "my-work-anniv-#{Date.current.strftime('%Y-%m')}"
+    @birthdays_today = current_user.card_dismissed?(@birthdays_key) ? [] : current_user.brethren_birthdays_today.to_a
+    @work_anniversaries = current_user.card_dismissed?(@anniversaries_key) ? [] : current_user.brethren_work_anniversaries.to_a
+    @my_work_anniversary = (current_user.work_anniversary unless current_user.card_dismissed?(@my_anniversary_key))
     @user_reading_plan = current_user.user_reading_plans.where(completed: false).order(updated_at: :desc).first
 
     trending_ids = cached_ids(:trending) do
