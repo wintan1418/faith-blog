@@ -591,3 +591,10 @@
 .duel-quiz-live {
   align-self: flex-start;
 }
+
+/* 4 Pics 1 Word: the prompt is four emoji, shown big. */
+.duel-card[data-game="pic_word"] .duel-prompt {
+  font-size: 2.5rem;
+  letter-spacing: 0.12em;
+  text-align: center;
+}

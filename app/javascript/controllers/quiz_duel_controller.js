@@ -177,6 +177,7 @@ export default class extends Controller {
   playCard(question, { mine, turnLabel }) {
     const s = this.state
     const view = this.screen("play")
+    view.firstElementChild.dataset.game = s.game
     this.slot(view, "progress", `Question ${question.index + 1} / ${s.total}`)
     this.slot(view, "turn", turnLabel)
     view.querySelector("[data-slot=turn]").classList.toggle("is-mine", Boolean(mine))

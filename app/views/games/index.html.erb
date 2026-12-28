@@ -59,7 +59,7 @@
         <span class="fc-games-feature-copy">
           <span class="fc-games-feature-kicker">Live · head to head</span>
           <span class="fc-games-feature-title">Play someone live</span>
-          <span class="fc-games-feature-body">Bible Quiz, Verse Memory, Character Match, Church History or Reference Scramble. Send a ping and whoever's online can take you on: <%= QuizDuel::QUESTIONS %> questions, taking turns, <%= QuizDuel::TURN_SECONDS %> seconds each.</span>
+          <span class="fc-games-feature-body">Bible Quiz, Verse Memory, Character Match, Church History, 4 Pics 1 Word or Reference Scramble. Send a ping and whoever's online can take you on: <%= QuizDuel::QUESTIONS %> questions, taking turns, <%= QuizDuel::TURN_SECONDS %> seconds each.</span>
           <% if @duel_record.values.sum.positive? %>
             <span class="duel-record">Your matches: <%= @duel_record[:won] %> won · <%= @duel_record[:lost] %> lost<%= " · #{@duel_record[:tied]} tied" if @duel_record[:tied].positive? %></span>
           <% end %>

@@ -306,10 +306,29 @@ class QuizDuelTest < ActionDispatch::IntegrationTest
     QuizDuel::Games.keys.each { |key| assert_select "[data-testid=duel-pick-#{key}]" }
     { games_quiz_path => "bible_quiz", games_verse_memory_path => "verse_memory",
       games_character_match_path => "character_match", games_history_path => "church_history",
+      games_pic_word_path => "pic_word",
       games_reference_scramble_path => "reference_scramble" }.each do |path, game|
       get path
       assert_select "[data-duel-game=#{game}]", 1, "#{path} should offer a live #{game} match"
     end
+  end
+
+  test "4 Pics 1 Word plays as a live match" do
+    rows = ->(tag) {
+      Array.new(5) do |i|
+        { kind: "pic_word", prompt: "🌊🚢🐟😮 #{tag}#{i}", choices: [ "Jonah", "Noah", "Moses", "Peter" ],
+          correct_index: 0, reference: "Jonah 1:17", explanation: "A great fish" }
+      end
+    }
+    calls = 0
+    Ai::Bible::PicWordRound.stub(:call, -> { calls += 1; rows.call(calls) }) do
+      perform_enqueued_jobs(only: QuizDuelRoundJob) { @duel = ping!(game: "pic_word") }
+    end
+    assert_equal 10, @duel.reload.round.size
+    sign_in @guest
+    post join_quiz_duel_path(@duel)
+    assert @duel.reload.playing?
+    assert_equal "4 Pics 1 Word", @duel.state[:game_name]
   end
 end
 
