@@ -3,7 +3,12 @@
 <div class="fc-app">
   <div class="fc-shell fc-games-shell is-narrow" style="grid-template-columns: minmax(0, 1fr);">
     <main class="fc-main fc-games duel-page">
-      <%= game_header(@duel.game, title: "Live #{@duel.game_name}", intro: "Two players, one round, taking turns. #{QuizDuel::TURN_SECONDS} seconds a question.") %>
+      <% intro = if @duel.race?
+                   "Two players, one grid, #{QuizDuel::RACE_SECONDS / 60} minutes. Each word scores for whoever finds it first."
+                 else
+                   "Two players, one round, taking turns. #{QuizDuel::TURN_SECONDS} seconds a question."
+                 end %>
+      <%= game_header(@duel.game, title: "Live #{@duel.game_name}", intro: intro) %>
 
       <section class="duel"
                data-controller="quiz-duel"
@@ -17,6 +22,10 @@
         <div class="duel-stage" data-quiz-duel-target="stage" aria-live="polite">
           <p class="duel-loading">Loading the match…</p>
         </div>
+
+        <% if @player && (hunt = @duel.word_hunt) %>
+          <%= render "quiz_duels/race_grid", hunt: hunt %>
+        <% end %>
 
         <%# ── Screens. quiz_duel_controller clones one, fills its data-slot
             text and shows or hides its data-part pieces. ─────────────── %>
@@ -91,6 +100,17 @@
             </p>
             <div class="duel-choices" data-slot="choices"></div>
             <p class="duel-seconds" data-slot="seconds"></p>
+          </div>
+        </template>
+
+        <template data-quiz-duel-target="template" data-screen="race">
+          <div class="duel-card duel-race-hud">
+            <div class="duel-hud">
+              <span data-slot="progress"></span>
+              <span class="duel-turn is-mine" data-slot="turn"></span>
+            </div>
+            <div class="duel-timer" aria-hidden="true"><span data-slot="bar"></span></div>
+            <p class="duel-sub" data-slot="hint"></p>
           </div>
         </template>
 

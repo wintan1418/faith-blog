@@ -17,6 +17,8 @@ class QuizDuel::State
       status: d.expired? ? "expired" : d.status,
       game: d.game,
       game_name: d.game_name,
+      race: d.race?,
+      race_starts_at: d.race? ? d.turn_started_at&.iso8601(3) : nil,
       theme: d.theme_label,
       difficulty: d.difficulty,
       host: player(d.host),
@@ -25,7 +27,7 @@ class QuizDuel::State
       total: d.total,
       turn_index: d.turn_index,
       turn_user_id: d.turn_user_id,
-      turn_seconds: QuizDuel::TURN_SECONDS,
+      turn_seconds: d.race? ? QuizDuel::RACE_SECONDS : QuizDuel::TURN_SECONDS,
       turn_deadline: d.turn_deadline&.iso8601(3),
       server_now: Time.current.iso8601(3),
       expires_at: d.expires_at.iso8601,
@@ -44,6 +46,7 @@ class QuizDuel::State
 
   def questions
     d = @duel
+    return [] if d.race?
     d.questions.each_with_index.filter_map do |row, i|
       next unless i <= d.turn_index
 

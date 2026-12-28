@@ -1,0 +1,27 @@
+<%# A Word Hunt match's own grid, played with word_hunt_controller. Finds
+    arrive live over the hunt's stream and paint in each player's colour;
+    the score lives on the match board above. %>
+<% finds = hunt.finds.includes(:user, word_hunt: :quiz_duel).order(:created_at).to_a %>
+<% found = finds.index_by(&:word) %>
+<div class="duel-race" data-quiz-duel-target="race"
+     data-controller="word-hunt"
+     data-word-hunt-url-value="<%= word_hunt_find_path %>"
+     data-word-hunt-hunt-value="<%= hunt.id %>"
+     data-word-hunt-me-value="<%= current_user.display_name %>"
+     data-word-hunt-rows-value="<%= hunt.rows.to_json %>"
+     data-word-hunt-fit-value="true">
+  <%= turbo_stream_from hunt.stream_name %>
+  <div class="wh-board-wrap duel-race-board" data-word-hunt-target="scroller" tabindex="0" aria-label="Word Hunt letters">
+    <canvas class="wh-canvas" data-word-hunt-target="canvas"></canvas>
+    <div class="wh-spacer" data-word-hunt-target="spacer"></div>
+  </div>
+  <div class="wh-toast" data-word-hunt-target="toast" role="status" aria-live="polite" hidden></div>
+  <ul class="wh-words duel-race-words" aria-label="Words to find">
+    <% hunt.word_list.each do |word| %>
+      <%= render "word_hunts/word", word: word, find: found[word] %>
+    <% end %>
+  </ul>
+  <div id="wh-found-feed" hidden>
+    <% finds.each do |find| %><%= render "word_hunts/find", find: find %><% end %>
+  </div>
+</div>

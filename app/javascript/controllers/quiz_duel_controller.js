@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
+import { Turbo } from "@hotwired/turbo-rails"
 import consumer from "../channels/consumer"
 
 // A live Bible Quiz match (QuizDuel). The server owns the match; this page
@@ -12,12 +13,16 @@ import consumer from "../channels/consumer"
 //   pieces. No HTML is built here.
 // - Either page closes a turn whose time ran out, so a player who left never
 //   freezes the round; after two missed turns the other may claim the match.
+// - A race game (Word Hunt) has no turns: the grid (data-quiz-duel-target
+//   "race", run by word_hunt_controller) is blurred until the start, then
+//   both play at once; this page shows the score and the clock, and either
+//   page ends the race when time is up.
 const REVEAL_MS = 1800
 const WARN_MS = 5000
 const OTHER_TIMEOUT_MS = 3500 // past the deadline, matching QuizDuel::TIMEOUT_GRACE
 
 export default class extends Controller {
-  static targets = ["stage", "template"]
+  static targets = ["stage", "template", "race"]
   static values = {
     state: Object, me: Number, csrf: String,
     stateUrl: String, answerUrl: String, claimUrl: String, duelsUrl: String
@@ -61,6 +66,13 @@ export default class extends Controller {
     this.state = next
     this.syncClock(next)
 
+    if (next.race) {
+      // The race grid is made when someone joins: a host who was waiting
+      // needs the page again to get it.
+      if (next.status === "playing" && this.amPlayer && !this.hasRaceTarget) return Turbo.visit(location.href, { action: "replace" })
+      return this.render()
+    }
+
     const answered = next.answers.length > before.answers.length && next.answers[next.answers.length - 1]
     // Only animate an answer the player could have just watched; after a
     // long absence, jump straight to where the match is now.
@@ -92,6 +104,8 @@ export default class extends Controller {
     const s = this.state
     if (s.status === "open") return this.renderWaiting()
     if (s.status === "playing" && !this.amPlayer) return this.renderEnded("taken")
+    this.raceLook()
+    if (s.status === "playing" && s.race) return this.renderRace()
     if (s.status === "playing") return this.renderTurn()
     if (s.status === "finished") return this.renderResult()
     return this.renderEnded(s.status)
@@ -110,7 +124,8 @@ export default class extends Controller {
       this.slot(view, "title", `${s.host.name} ${rematch ? "wants a rematch" : "wants a match"}`)
       this.slot(view, "sub", forMe ? "" : "This match is for someone else.")
     }
-    this.slot(view, "meta", [s.game_name, s.theme, s.difficulty, "10 questions, taking turns"].filter(Boolean).join(" · "))
+    const rules = s.race ? `${s.total} words, ${s.turn_seconds / 60} minutes, both at once` : "10 questions, taking turns"
+    this.slot(view, "meta", [s.game_name, s.theme, s.difficulty, rules].filter(Boolean).join(" · "))
     this.part(view, "cancel", this.isHost)
     this.part(view, "join", !this.isHost && forMe)
     this.show(view)
@@ -165,6 +180,14 @@ export default class extends Controller {
     for (let i = 0; i < s.total; i++) {
       const dot = document.createElement("li")
       const answer = s.answers.find(a => a.index === i)
+      if (s.race) {
+        // One dot per word, in the finder's shape: circle host, square guest.
+        dot.className = `duel-dot ${answer?.user_id === s.guest?.id ? "is-guest" : "is-host"}`
+        if (answer) dot.classList.add("is-right")
+        dot.title = answer ? `${answer.word}: ${this.playerName(answer.user_id)}` : "Not found yet"
+        dots.appendChild(dot)
+        continue
+      }
       dot.className = `duel-dot ${i % 2 === 0 ? "is-host" : "is-guest"}`
       if (answer) dot.classList.add(answer.correct ? "is-right" : "is-miss")
       if (!answer && s.status === "playing" && i === s.turn_index) dot.classList.add("is-now")
@@ -301,6 +324,57 @@ export default class extends Controller {
       this.revealing = false
       this.render()
     }, REVEAL_MS)
+  }
+
+  // Both players at once: a countdown to the start, then the clock.
+  renderRace() {
+    const s = this.state
+    const view = this.screen("race")
+    this.slot(view, "progress", `${s.answers.length} of ${s.total} words found`)
+    this.slot(view, "hint", "Hold the first letter, then slide to the last. Or tap the first letter, then the last.")
+    this.show(this.board(), view)
+
+    const start = new Date(s.race_starts_at).getTime()
+    const end = new Date(s.turn_deadline).getTime()
+    const turn = this.stageTarget.querySelector("[data-slot=turn]")
+    const bar = this.stageTarget.querySelector("[data-slot=bar]")
+    const tick = () => {
+      const now = this.now()
+      const waiting = now < start
+      this.raceLook(waiting)
+      if (waiting) {
+        turn.textContent = `Starting in ${Math.ceil((start - now) / 1000)}`
+        bar.style.width = "100%"
+        return
+      }
+      // Score, clock and grid on one phone screen, once, as the race
+      // starts (after Turbo has put a newly opened page at the top).
+      if (!this.scrolled) {
+        this.scrolled = true
+        setTimeout(() => this.element.scrollIntoView({ block: "start" }), 50)
+      }
+      const left = Math.max(0, end - now)
+      const secs = Math.ceil(left / 1000)
+      turn.textContent = left > 0 ? `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")} left` : "Time's up"
+      bar.style.width = `${(left / (end - start)) * 100}%`
+      bar.parentElement.classList.toggle("is-low", left <= 15000)
+      if (left <= 0 && !this.ending) {
+        this.ending = true
+        this.post(this.answerUrlValue, { index: 0, timeout: true }).then((data) => data?.state && this.apply(data.state)).catch(() => {})
+          .finally(() => { setTimeout(() => { this.ending = false }, 3000) })
+      }
+    }
+    tick()
+    this.clock = setInterval(tick, 250)
+  }
+
+  // The grid: blurred before the start, faded once the match is over.
+  raceLook(waiting = false) {
+    if (!this.hasRaceTarget) return
+    const s = this.state
+    this.raceTarget.classList.toggle("is-waiting", s.status === "playing" && waiting)
+    this.raceTarget.classList.toggle("is-over", s.status !== "playing")
+    this.raceTarget.hidden = s.status === "open"
   }
 
   renderResult() {

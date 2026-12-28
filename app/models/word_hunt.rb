@@ -3,15 +3,22 @@
 # The live Word Hunt: one giant grid everyone plays together. A word found
 # by anyone is marked for everyone, with the finder's name. When every word
 # is found, the next puzzle starts.
+#
+# A live match (QuizDuel game "word_hunt") has its own small grid instead,
+# belonging to the match.
 class WordHunt < ApplicationRecord
   has_many :finds, class_name: "WordHuntFind", dependent: :destroy
+  belongs_to :quiz_duel, optional: true
 
   scope :active, -> { where(finished_at: nil) }
+  scope :shared, -> { where(quiz_duel_id: nil) }
 
-  # The puzzle being played now (makes the first one if there's none).
+  # The shared puzzle being played now (makes the first one if there's none).
   def self.current
-    active.order(:created_at).last || WordHunt::Generator.create!
+    active.shared.order(:created_at).last || WordHunt::Generator.create!
   end
+
+  def match? = quiz_duel_id.present?
 
   def rows = @rows ||= grid.split("\n")
   def letter_at(r, c) = rows.dig(r)&.[](c)

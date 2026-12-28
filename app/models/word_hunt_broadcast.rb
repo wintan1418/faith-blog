@@ -12,6 +12,8 @@ module WordHuntBroadcast
       partial: "word_hunts/find", locals: { find: find })
     Turbo::StreamsChannel.broadcast_replace_to(stream, target: "wh-word-#{find.word}",
       partial: "word_hunts/word", locals: { word: find.word, find: find })
+    return if hunt.match? # a match page keeps score on its own board
+
     Turbo::StreamsChannel.broadcast_replace_to(stream, target: "wh-side",
       partial: "word_hunts/side", locals: { hunt: hunt, leaders: hunt.leaderboard, found_count: hunt.finds.count })
   rescue StandardError => e

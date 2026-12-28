@@ -10,8 +10,14 @@
 module QuizDuel::Games
   # prepare_ahead: the round is written by AI, which takes a few seconds, so
   # QuizDuelRoundJob builds it as soon as the ping goes out.
-  Game = Data.define(:key, :name, :blurb, :themed, :prepare_ahead, :builder) do
+  # A race game (Word Hunt) has no questions: both players play its own grid
+  # at once, against the clock, instead of taking turns.
+  Game = Data.define(:key, :name, :blurb, :themed, :prepare_ahead, :builder, :race) do
+    def initialize(race: false, builder: nil, **rest) = super(race: race, builder: builder, **rest)
+
     def build(duel)
+      return [] if race
+
       rows = builder.call(duel)
       rows = rows.uniq { |q| q["prompt"] }.first(QuizDuel::QUESTIONS)
       rows.first(rows.size - (rows.size % 2)) # the same number of turns each
@@ -66,7 +72,9 @@ module QuizDuel::Games
              themed: false, prepare_ahead: false,
              builder: ->(duel) {
                from_bank(BibleQuizQuestion.sample_for(user: duel.host, kind: "reference", count: QuizDuel::QUESTIONS))
-             })
+             }),
+    Game.new(key: "word_hunt", name: "Word Hunt", blurb: "Race to find 10 hidden words",
+             themed: false, prepare_ahead: false, race: true)
   ].index_by(&:key).freeze
 
   def self.keys = ALL.keys

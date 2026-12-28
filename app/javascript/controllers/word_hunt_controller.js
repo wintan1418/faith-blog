@@ -9,6 +9,9 @@ import { copyText } from "../copy_text"
 // line is checked by the server, and a real word is painted for everyone.
 // Finds arrive as hidden [data-wh-find] spans in #wh-found-feed (on load, or
 // live from other members).
+//
+// With fit (a live match's small grid) the letters are sized so the whole
+// grid fits the width, and the board is exactly as tall as the grid.
 const MIN_CELL = 22
 const MAX_CELL = 56
 const FALLBACK_COLOR = "#3cdb9d"
@@ -16,7 +19,7 @@ const HOLD_MS = 280 // hold a letter this long to start tracing on a phone
 
 export default class extends Controller {
   static targets = [ "scroller", "canvas", "spacer", "toast", "pos", "search", "hideFound", "guide", "share", "shareText" ]
-  static values = { url: String, hunt: Number, me: String, rows: Array, guest: Boolean, joinUrl: String, inviteUrl: String }
+  static values = { url: String, hunt: Number, me: String, rows: Array, guest: Boolean, joinUrl: String, inviteUrl: String, fit: Boolean }
 
   connect() {
     this.n = this.rowsValue.length
@@ -37,7 +40,7 @@ export default class extends Controller {
     if (this.feed) this.observer.observe(this.feed, { childList: true, subtree: true })
 
     this.onScroll = () => this.schedule()
-    this.onResize = () => { this.fitCanvas(); this.schedule() }
+    this.onResize = () => { if (this.fitValue) this.layout(); else this.fitCanvas(); this.schedule() }
     this.onDown = (e) => this.pointerDown(e)
     this.onUp = (e) => this.pointerUp(e)
     this.onMove = (e) => this.pointerMove(e)
@@ -89,6 +92,11 @@ export default class extends Controller {
   // ── Layout and drawing ────────────────────────────────────────────────
 
   layout() {
+    if (this.fitValue) {
+      const room = this.scrollerTarget.clientWidth - 20
+      this.cellSize = Math.max(MIN_CELL, Math.min(MAX_CELL, Math.floor(room / this.n)))
+      this.scrollerTarget.style.height = `${this.n * this.cellSize + 20}px`
+    }
     const size = this.n * this.cellSize + 20
     this.spacerTarget.style.width = `${size}px`
     this.spacerTarget.style.height = `${size}px`

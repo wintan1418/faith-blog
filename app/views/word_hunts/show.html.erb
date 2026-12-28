@@ -33,6 +33,12 @@
         <button type="button" class="wh-tool" data-action="word-hunt#zoomIn" aria-label="Zoom in">+</button>
         <button type="button" class="wh-tool" data-action="word-hunt#openGuide" aria-label="How to play">?</button>
         <button type="button" class="wh-invite" data-action="word-hunt#invite">Invite friends</button>
+        <% if user_signed_in? %>
+          <%= button_to quiz_duels_path(game: "word_hunt"), class: "wh-invite duel-wh-live", form_class: "duel-wh-live-form",
+                        data: { testid: "word-hunt-live" } do %>
+            <%= render_icon("swords", classes: "h-4 w-4") %> Race someone live
+          <% end %>
+        <% end %>
       </div>
       <p class="wh-hint">✏️ <b>Hold the first letter, then slide to the last.</b> Or tap the first letter, then the last. Drag with one finger to look around. <button type="button" class="wh-hint-link" data-action="word-hunt#openGuide">How to play</button></p>
       <div class="wh-share" data-word-hunt-target="share" hidden>
