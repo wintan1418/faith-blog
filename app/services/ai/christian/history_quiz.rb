@@ -68,8 +68,7 @@ module Ai
       end
 
       def call
-        raw = Ai::Moderation::Client.call(system: SYSTEM_PROMPT, user: user_prompt)
-        payload = extract_payload(raw)
+        payload = fetch_payload
         questions = Array(payload["questions"]).first(5).filter_map do |q|
           choices = Array(q["choices"]).map(&:to_s).first(4)
           correct = q["correct_index"].to_i
@@ -89,6 +88,21 @@ module Ai
       end
 
       private
+
+      # Five questions with explanations need far more than the provider's
+      # default 600-token reply, which cut the JSON off mid-question and broke
+      # every round (Dec 2026; the other games were fixed the same way in Nov).
+      # Ask for room, and try once more if the reply still comes back broken.
+      REPLY_TOKENS = 2500
+
+      def fetch_payload(attempts: 2)
+        raw = Ai::Moderation::Client.call(system: SYSTEM_PROMPT, user: user_prompt, max_tokens: REPLY_TOKENS)
+        extract_payload(raw)
+      rescue ParseError
+        attempts -= 1
+        retry if attempts.positive?
+        raise
+      end
 
       def user_prompt
         <<~PROMPT
