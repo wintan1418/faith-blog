@@ -33,7 +33,7 @@ class QuizDuelTest < ActionDispatch::IntegrationTest
     @friend.update_column(:last_seen_at, 1.day.ago)
 
     assert_difference -> { @friend.notifications.quiz_duel_invite.count } => 1 do
-      @duel = ping!(theme: "the_cross")
+      perform_enqueued_jobs(only: QuizDuelInviteJob) { @duel = ping!(theme: "the_cross") }
     end
     assert_redirected_to quiz_duel_path(@duel)
     assert @duel.open?
@@ -135,14 +135,14 @@ class QuizDuelTest < ActionDispatch::IntegrationTest
     sign_in @guest
     get games_path
     assert_select "[data-testid=games-quiz-duel]"
-    assert_select ".duel-waiting-row", count: 0
+    assert_select ".duel-ping.is-row", count: 0
 
     post join_quiz_duel_path(duel)
     assert_equal "You can't play this member.", flash[:alert]
 
     sign_in @late
     get games_path
-    assert_select ".duel-waiting-row", text: /#{@host.display_name}/
+    assert_select ".duel-ping.is-row", text: /#{@host.display_name}/
   end
 
   test "a rematch is offered only to the other player" do
@@ -181,7 +181,8 @@ class QuizDuelTest < ActionDispatch::IntegrationTest
   test "deleting a member takes their pings and alerts with them, and keeps matches they joined" do
     ConnectionRequest.new(sender: @host, receiver: @friend, status: :accepted).save!(validate: false)
     @friend.update_column(:last_seen_at, 1.hour.ago)
-    hosted = ping!
+    hosted = perform_enqueued_jobs(only: QuizDuelInviteJob) { ping! }
+    assert_equal 1, @friend.notifications.quiz_duel_invite.count
     joined = QuizDuel.create!(host: @friend)
     joined.join!(@host)
 
@@ -189,5 +190,49 @@ class QuizDuelTest < ActionDispatch::IntegrationTest
     refute QuizDuel.exists?(hosted.id)
     assert_equal 0, @friend.notifications.quiz_duel_invite.count
     assert_nil joined.reload.guest_id
+  end
+
+  test "after two missed turns in a row the other player can claim the match" do
+    duel = ping!
+    sign_in @guest
+    post join_quiz_duel_path(duel)
+    sign_in @host
+    answer!(duel, index: 0, choice: 0)
+
+    # The guest misses question 1; the host answers 2; the guest misses 3.
+    late = QuizDuel::TURN_SECONDS.seconds + QuizDuel::REVEAL_PAUSE + QuizDuel::TIMEOUT_GRACE + 1.second
+    travel(late) { assert answer!(duel, index: 1, choice: nil, timeout: true)["ok"] }
+    travel(late) { assert answer!(duel, index: 2, choice: 0)["ok"] }
+    post claim_quiz_duel_path(duel), as: :json
+    refute duel.reload.finished?, "one missed turn is not enough"
+    travel(late * 2) { assert answer!(duel, index: 3, choice: nil, timeout: true)["ok"] }
+
+    sign_in @guest
+    post claim_quiz_duel_path(duel), as: :json
+    refute duel.reload.finished?, "the player who left can't claim"
+
+    sign_in @host
+    post claim_quiz_duel_path(duel), as: :json
+    duel.reload
+    assert duel.finished?
+    assert_equal @host, duel.winner
+    assert_equal @guest, duel.left_by
+    assert_equal({ won: 1, lost: 0, tied: 0 }, QuizDuel.record_for(@host))
+    assert_equal({ won: 0, lost: 1, tied: 0 }, QuizDuel.record_for(@guest))
+  end
+
+  test "a phone back from the background can fetch the match state" do
+    duel = ping!
+    get quiz_duel_path(duel, format: :json)
+    assert_response :success
+    assert_equal duel.id, response.parsed_body["id"]
+    assert_equal "open", response.parsed_body["status"]
+  end
+
+  test "Games lists waiting pings with the same partial and shows a record" do
+    ping!
+    sign_in @guest
+    get games_path
+    assert_select "#duel-waiting-#{QuizDuel.last.id}.duel-ping.is-row"
   end
 end

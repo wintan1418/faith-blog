@@ -19,7 +19,9 @@ module QuizDuelBroadcast
   end
 
   def ping_gone(duel)
-    Turbo::StreamsChannel.broadcast_remove_to(QuizDuel::LOBBY_STREAM, target: "duel-ping-#{duel.id}")
+    %W[duel-ping-#{duel.id} duel-waiting-#{duel.id}].each do |target|
+      Turbo::StreamsChannel.broadcast_remove_to(QuizDuel::LOBBY_STREAM, target: target)
+    end
   rescue StandardError => e
     Rails.logger.warn("[QuizDuel] ping removal failed: #{e.class}: #{e.message}")
   end

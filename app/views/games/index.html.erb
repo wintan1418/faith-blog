@@ -60,6 +60,9 @@
           <span class="fc-games-feature-kicker">Live · head to head</span>
           <span class="fc-games-feature-title">Bible Quiz match</span>
           <span class="fc-games-feature-body">Send a ping and whoever's online can take you on. You take turns, <%= QuizDuel::QUESTIONS %> questions, <%= QuizDuel::TURN_SECONDS %> seconds each.</span>
+          <% if @duel_record.values.sum.positive? %>
+            <span class="duel-record">Your matches: <%= @duel_record[:won] %> won · <%= @duel_record[:lost] %> lost<%= " · #{@duel_record[:tied]} tied" if @duel_record[:tied].positive? %></span>
+          <% end %>
         </span>
         <%= button_to quiz_duels_path, class: "fc-games-feature-cta duel-hub-cta", form_class: "duel-hub-form" do %>
           Find a partner <%= render_icon("arrowright", classes: "h-5 w-5") %>
@@ -68,15 +71,7 @@
       <% if @waiting_duels.any? %>
         <section class="duel-waiting" aria-labelledby="duel_waiting_heading">
           <h2 id="duel_waiting_heading" class="duel-waiting-h">Waiting for a partner now</h2>
-          <% @waiting_duels.each do |duel| %>
-            <div class="duel-waiting-row">
-              <span class="duel-waiting-copy">
-                <strong><%= duel.host.display_name %></strong>
-                <span>Bible Quiz · <%= duel.theme_label %></span>
-              </span>
-              <%= button_to "Join", join_quiz_duel_path(duel), class: "duel-waiting-join" %>
-            </div>
-          <% end %>
+          <%= render partial: "quiz_duels/ping", collection: @waiting_duels, as: :duel, locals: { variant: :row } %>
         </section>
       <% end %>
 

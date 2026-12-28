@@ -18,14 +18,19 @@ class QuizDuel < ApplicationRecord
   REVEAL_PAUSE = 2.seconds
   FIRST_TURN_LEAD = 3.seconds
   LOBBY_STREAM = "quiz_duel_lobby"
-  # How many brethren one ping buzzes, and how often a member may ping.
+  # How many brethren one ping buzzes (QuizDuelInviteJob), and how often a
+  # member's pings buzz anyone.
   PUSH_LIMIT = 20
   PING_COOLDOWN = 10.minutes
+  # A player who has missed this many turns in a row has probably left: the
+  # other player may then end the match and take the win.
+  MISSED_TO_CLAIM = 2
 
   belongs_to :host, class_name: "User"
   belongs_to :guest, class_name: "User", optional: true
   belongs_to :invitee, class_name: "User", optional: true
   belongs_to :winner, class_name: "User", optional: true
+  belongs_to :left_by, class_name: "User", optional: true
   has_many :notifications, as: :notifiable, dependent: :delete_all
 
   enum :status, { open: 0, playing: 1, finished: 2, cancelled: 3 }
@@ -168,54 +173,37 @@ class QuizDuel < ApplicationRecord
     fresh
   end
 
-  # Buzz the host's brethren who have been around lately, so a ping still
-  # finds someone when nobody's on the site this minute.
-  def notify_brethren!
-    ids = host.connections.map(&:id) - host.blocked_user_ids
-    return if ids.empty?
+  # The player who may claim the match because the other one left, if any.
+  def claimable_by_id
+    return nil unless playing?
 
-    User.where(id: ids).where(last_seen_at: 14.days.ago..).order(last_seen_at: :desc).limit(PUSH_LIMIT).each do |member|
-      Notification.create(user: member, actor: host, notifiable: self, notification_type: :quiz_duel_invite)
+    [ host_id, guest_id ].find do |id|
+      other = id == host_id ? guest_id : host_id
+      theirs = answers.select { |a| a["user_id"] == other }.last(MISSED_TO_CLAIM)
+      theirs.size == MISSED_TO_CLAIM && theirs.all? { |a| a["choice"].nil? }
     end
   end
 
-  # Everything a player's page needs, without the right answer to any
-  # question still to be played.
-  def state
-    rows = BibleQuizQuestion.where(id: question_ids).index_by(&:id)
-    questions = question_ids.each_with_index.filter_map do |id, i|
-      row = rows[id]
-      next unless row && i <= turn_index
+  def claim!(user)
+    claimed = false
+    with_lock do
+      next unless claimable_by_id == user.id
 
-      item = { index: i, prompt: row.prompt, choices: row.choices }
-      if i < turn_index || finished?
-        item.merge!(correct_index: row.correct_index, reference: row.reference, explanation: row.explanation)
-      end
-      item
+      update!(status: :finished, finished_at: Time.current, winner_id: user.id, left_by_id: opponent_of(user).id)
+      claimed = true
     end
+    QuizDuelBroadcast.state(self) if claimed
+    claimed
+  end
 
-    {
-      id: id,
-      status: expired? ? "expired" : status,
-      theme: theme_label,
-      difficulty: difficulty,
-      host: player_json(host),
-      guest: guest && player_json(guest),
-      invitee_id: invitee_id,
-      total: total,
-      turn_index: turn_index,
-      turn_user_id: turn_user_id,
-      turn_seconds: TURN_SECONDS,
-      turn_deadline: turn_deadline&.iso8601(3),
-      server_now: Time.current.iso8601(3),
-      expires_at: expires_at.iso8601,
-      host_score: host_score,
-      guest_score: guest_score,
-      winner_id: winner_id,
-      rematch: rematch_id && { id: rematch_id, host_id: QuizDuel.where(id: rematch_id).pick(:host_id) },
-      answers: answers,
-      questions: questions
-    }
+  # Matches this member has finished: { won:, lost:, tied: }.
+  def self.record_for(user)
+    rows = finished.where("host_id = :id OR guest_id = :id", id: user.id).pluck(:winner_id)
+    { won: rows.count(user.id), lost: rows.count { |w| w && w != user.id }, tied: rows.count(nil) }
+  end
+
+  def state
+    QuizDuel::State.new(self).as_json
   end
 
   private
@@ -226,10 +214,6 @@ class QuizDuel < ApplicationRecord
     self.winner_id = if host_score > guest_score then host_id
     elsif guest_score > host_score then guest_id
     end
-  end
-
-  def player_json(user)
-    { id: user.id, name: user.display_name, username: user.username }
   end
 
   def set_expiry

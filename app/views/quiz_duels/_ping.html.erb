@@ -1,9 +1,11 @@
-<%# A live "who wants a match?" ping, broadcast to every signed-in page.
-    Rendered without a current user: the duel-ping controller hides it from
-    its own host and when it times out. %>
-<div id="duel-ping-<%= duel.id %>"
-     class="duel-ping"
-     role="status"
+<%# A "who wants a match?" ping. As a banner it is broadcast to every
+    signed-in page; as a row it is listed on Games. Rendered without a
+    current user: the duel-ping controller hides your own ping and drops it
+    when it times out. QuizDuelBroadcast.ping_gone removes both forms. %>
+<% row = local_assigns[:variant] == :row %>
+<div id="<%= row ? "duel-waiting-#{duel.id}" : "duel-ping-#{duel.id}" %>"
+     class="duel-ping<%= " is-row" if row %>"
+     <%= "role=status" unless row %>
      data-controller="duel-ping"
      data-duel-ping-host-value="<%= duel.host_id %>"
      data-duel-ping-expires-value="<%= duel.expires_at.iso8601 %>">
@@ -14,7 +16,9 @@
   </span>
   <%= button_to "Join", join_quiz_duel_path(duel), class: "duel-ping-join", form_class: "duel-ping-form",
                 data: { turbo_frame: "_top" } %>
-  <button type="button" class="duel-ping-close" aria-label="Not now" data-action="duel-ping#dismiss">
-    <%= render_icon("x", classes: "h-4 w-4") %>
-  </button>
+  <% unless row %>
+    <button type="button" class="duel-ping-close" aria-label="Not now" data-action="duel-ping#dismiss">
+      <%= render_icon("x", classes: "h-4 w-4") %>
+    </button>
+  <% end %>
 </div>
