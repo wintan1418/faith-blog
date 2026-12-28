@@ -1,0 +1,131 @@
+<%# 21 Days Together (/together): the hero, today's card, the 21 doors in three
+    weeks, what's coming up and the badges. Before 1 January it's a countdown,
+    after the 21st a look back; @fresh shows the Done screen instead. %>
+<% content_for(:title) { "21 Days Together on Brethreign" } %>
+<% content_for(:meta_description) { "One small thing a day for 21 days: meet people, show what you do, encourage someone, and keep God first. 1 to 21 January on Brethreign." } %>
+<% content_for(:og_title) { "21 Days Together: start the year with people, not just plans" } %>
+<% content_for(:og_description) { "One small thing a day, 1 to 21 January. Day #{[ @today, 1 ].max}: #{Together.day([ @today, 1 ].max).title}" } %>
+<% current = Together.day(@day) %>
+<% done = @done.include?(@day) %>
+<% link = together_url(ref: @ref) %>
+<% shown_day = @today.positive? ? @today : nil %>
+
+<div class="tg-page is-<%= @stage %><%= ' is-fresh' if @fresh %>" data-guest-gate-allow data-testid="together-page">
+  <% if @fresh %>
+    <%= render "together/done_screen", day: current, link: link %>
+  <% else %>
+    <div class="tg-top">
+      <%= link_to root_path, class: "tg-brand", "aria-label": "Brethreign home" do %>
+        <%= brand_mark_svg("tg-brand-mark") %>
+        <span>brethreign</span>
+      <% end %>
+      <% pill = case @stage
+                when :live then "Day #{@today} of 21"
+                when :over then "All 21 open"
+                else Together.days_to_go == 1 ? "Starts tomorrow" : "#{Together.days_to_go} days to go"
+                end %>
+      <span class="tg-pill" data-testid="together-pill"><%= "Preview · " if @preview %><%= pill %></span>
+    </div>
+
+    <header class="tg-hero">
+      <p class="tg-kicker">1 to 21 January <%= Together::YEAR %></p>
+      <div class="tg-lockup">
+        <span class="tg-big" aria-hidden="true">21</span>
+        <h1 class="tg-h1"><span class="tg-sr">21 </span>Days<br>Together</h1>
+      </div>
+      <p class="tg-lede">One small thing a day for 21 days. Meet people, show what you do, lift someone up, and keep <em>God first.</em></p>
+    </header>
+
+    <div class="tg-meter">
+      <div class="tg-bar" role="img" aria-label="<%= @done.size %> of 21 days done">
+        <% Together.days.each do |d| %>
+          <i class="tg-bar-seg<%= ' is-done' if @done.include?(d.number) %><%= ' is-today' if d.number == shown_day && !@done.include?(d.number) %>"></i>
+        <% end %>
+      </div>
+      <div class="tg-meter-row">
+        <span data-testid="together-mine"><%= @done.size %> done · <%= @streak %>-day streak</span>
+        <span data-testid="together-people"><%= @people %> <%= @people == 1 ? "person" : "people" %> in</span>
+      </div>
+    </div>
+
+    <% if @stage == :before %>
+      <%= render "together/teaser", link: link %>
+    <% elsif @stage == :over %>
+      <%= render "together/wrap", link: link %>
+    <% end %>
+
+    <% if current && (@stage == :live || (@stage == :over && params[:day].present?)) %>
+      <%= render "together/today_card", day: current, done: done, link: link %>
+    <% end %>
+
+    <section class="tg-doors" aria-labelledby="tg-doors-title">
+      <h2 class="tg-h2" id="tg-doors-title">The 21 doors</h2>
+      <% Together.days.each_slice(7).with_index(1) do |week, n| %>
+        <div class="tg-week">
+          <p class="tg-label"><%= Together.week_label(n) %></p>
+          <ol class="tg-door-row" aria-label="<%= Together.week_label(n) %>">
+            <% week.each do |d| %>
+              <% locked = d.number > @open_through
+                 is_done = @done.include?(d.number)
+                 classes = [ "tg-door", "is-#{d.kind}" ]
+                 classes << "is-done" if is_done
+                 classes << "is-today" if d.number == shown_day && !is_done
+                 classes << "is-current" if d.number == @day && !locked && (@stage == :live || params[:day].present?)
+                 classes << "is-missed" if !locked && !is_done && d.number != shown_day
+                 classes << "is-locked" if locked
+                 classes << "is-finale" if d.number == Together::DAYS && !is_done %>
+              <li>
+                <% if locked %>
+                  <span class="<%= classes.join(' ') %>" aria-label="Day <%= d.number %>, opens <%= d.date.strftime('%-d %B') %>"><%= d.number %></span>
+                <% else %>
+                  <%= link_to together_path(day: d.number, preview: @preview, anchor: "today"), class: classes.join(" "),
+                        "aria-label": "Day #{d.number}: #{d.title}#{', done' if is_done}", "aria-current": (d.number == @day ? "true" : nil),
+                        data: { testid: "together-door-#{d.number}" } do %>
+                    <%= is_done ? render_icon("check", classes: "tg-door-check") : d.number %>
+                  <% end %>
+                <% end %>
+              </li>
+            <% end %>
+          </ol>
+        </div>
+      <% end %>
+      <ul class="tg-legend">
+        <li><i class="tg-key is-done"></i>Done</li>
+        <li><i class="tg-key is-today"></i>Today</li>
+        <li><i class="tg-key is-faith"></i>Faith day</li>
+        <% if @stage != :before %><li><i class="tg-key is-missed"></i>Still open</li><% end %>
+      </ul>
+    </section>
+
+    <% coming = if @stage == :before then Together.days.first(2)
+                elsif @stage == :live then Together.days[@today, 2] || []
+                else []
+                end %>
+    <% if coming.any? %>
+      <section class="tg-coming" aria-labelledby="tg-coming-title">
+        <div class="tg-coming-head">
+          <h2 class="tg-h2" id="tg-coming-title">Coming up</h2>
+          <span class="tg-label is-muted">Opens midnight Lagos</span>
+        </div>
+        <% coming.each do |d| %>
+          <div class="tg-next" data-testid="together-next-<%= d.number %>">
+            <span class="tg-next-num<%= ' is-faith' if d.faith? %>"><%= d.number %></span>
+            <div class="tg-next-text">
+              <b><%= d.title %></b>
+              <span><%= d.date.strftime("%a %-d %b") %> · <%= d.kind.capitalize %></span>
+            </div>
+          </div>
+        <% end %>
+      </section>
+    <% end %>
+
+    <section class="tg-badges" aria-label="Badges">
+      <b class="tg-badges-title">Finish all 21. Wear the badge.</b>
+      <span class="tg-badges-sub">A week in earns the first one. It sits on your profile for the year.</span>
+      <div class="tg-badges-row">
+        <span class="tg-badge<%= ' is-earned' if @done.size >= 7 %>"><b class="is-mint">7 days</b>A week together</span>
+        <span class="tg-badge<%= ' is-earned' if @done.size >= 21 %>"><b class="is-gold">21 days</b>Together badge</span>
+      </div>
+    </section>
+  <% end %>
+</div>

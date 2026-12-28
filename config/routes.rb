@@ -92,6 +92,8 @@ Rails.application.routes.draw do
   end
   get "remote-work/:slug", to: "remote_work#show", as: :remote_work_guide
   post "grateful", to: "grateful#create"
+  get "together", to: "together#show", as: :together # 21 Days Together, 1-21 January 2027
+  post "together/done", to: "together#done", as: :together_done
   get "feed/new_posts", to: "feed#new_posts", as: :feed_new_posts
 
   # Feedback surveys (Admin → Feedback): the survey page from the alert, and

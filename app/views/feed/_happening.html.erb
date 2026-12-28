@@ -45,17 +45,21 @@
     <% end %>
   </div>
   <% end %>
-<% elsif items.any? %>
-  <section class="hn" aria-label="Happening now" data-testid="happening-now">
-    <p class="hn-title">Happening now</p>
-    <div class="hn-row">
-      <% items.each do |item| %>
-        <%= link_to item[:href], class: "hn-item is-#{item[:key]}#{' is-todo' if item[:todo]}", "aria-label": item[:aria], data: { testid: "happening-#{item[:key]}" } do %>
-          <span class="hn-ring"><span class="hn-face"><%= item[:face] %></span><% if item[:done] %><span class="hn-check" aria-hidden="true"><%= render_icon("check", classes: "h-3 w-3") %></span><% end %></span>
-          <span class="hn-label"><%= item[:label] %></span>
-          <span class="hn-sub"><%= item[:sub] %></span>
+<% else %>
+  <%# 21 Days Together gets its own card above the row (phones and computers). %>
+  <%= render "feed/together_card" %>
+  <% if items.any? %>
+    <section class="hn" aria-label="Happening now" data-testid="happening-now">
+      <p class="hn-title">Happening now</p>
+      <div class="hn-row">
+        <% items.each do |item| %>
+          <%= link_to item[:href], class: "hn-item is-#{item[:key]}#{' is-todo' if item[:todo]}", "aria-label": item[:aria], data: { testid: "happening-#{item[:key]}" } do %>
+            <span class="hn-ring"><span class="hn-face"><%= item[:face] %></span><% if item[:done] %><span class="hn-check" aria-hidden="true"><%= render_icon("check", classes: "h-3 w-3") %></span><% end %></span>
+            <span class="hn-label"><%= item[:label] %></span>
+            <span class="hn-sub"><%= item[:sub] %></span>
+          <% end %>
         <% end %>
-      <% end %>
-    </div>
-  </section>
+      </div>
+    </section>
+  <% end %>
 <% end %>

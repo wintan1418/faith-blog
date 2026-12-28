@@ -1,0 +1,56 @@
+<%# The day's card on /together: what to do, why, how far you are (Day 3's
+    five people), the one button and, for days only you can tell us about,
+    I've done it. Once done it offers your share card. %>
+<% missed = day.number != @today && !done %>
+<article class="tg-card is-<%= day.kind %><%= ' is-done' if done %>" id="today" data-testid="together-today">
+  <div class="tg-card-top">
+    <span class="tg-card-date"><%= day.number == @today ? "Today" : "Day #{day.number}" %> · <%= day.date.strftime("%a %-d %b") %></span>
+    <span class="tg-tag is-<%= day.kind %>"><%= done ? "Done" : day.kind %></span>
+  </div>
+  <h2 class="tg-title"><%= day.title %></h2>
+  <p class="tg-why"><%= day.why %></p>
+
+  <% if done %>
+    <p class="tg-done" data-testid="together-done">
+      <span class="tg-done-tick"><%= render_icon("check", classes: "tg-done-icon") %></span>
+      <span><b><%= day.done_lines.first %></b> <%= day.done_lines.second %></span>
+    </p>
+    <%= render "together/share", day: day, link: link if user_signed_in? %>
+  <% elsif user_signed_in? %>
+    <% if @progress %>
+      <% left = [ @progress[:goal] - @progress[:count], 0 ].max %>
+      <div class="tg-progress" data-testid="together-progress">
+        <div class="tg-faces" aria-hidden="true">
+          <% @progress[:people].each do |person| %>
+            <% if person.profile&.avatar&.attached? %>
+              <%= image_tag avatar_src(person.profile, 72), class: "tg-face", alt: "", loading: "lazy", decoding: "async" %>
+            <% else %>
+              <span class="tg-face is-letter"><%= person.display_name.to_s.first.to_s.upcase %></span>
+            <% end %>
+          <% end %>
+          <% [ @progress[:goal] - @progress[:people].size, 0 ].max.times do %>
+            <span class="tg-face is-empty"></span>
+          <% end %>
+        </div>
+        <div class="tg-progress-text">
+          <b><%= [ @progress[:count], @progress[:goal] ].min %> of <%= @progress[:goal] %></b>
+          <span><%= left == 1 ? "1 more and today ticks itself" : "#{left} more and today ticks itself" %></span>
+        </div>
+      </div>
+    <% end %>
+    <%= link_to Together.path_for(day, user: current_user), class: "tg-btn is-main", data: { testid: "together-go" } do %>
+      <%= day.button %>
+      <%= render_icon("arrowright", classes: "tg-btn-arrow") %>
+    <% end %>
+    <% if day.manual? %>
+      <%= button_to "I've done it", together_done_path(day: day.number, preview: @preview), method: :post,
+            class: "tg-btn is-ghost", form: { class: "tg-done-form", data: { turbo: false } }, data: { testid: "together-mark-done" } %>
+    <% end %>
+    <p class="tg-note">
+      <%= "Missed it? It still counts if you do it now. " if missed && day.number < @open_through %><%= day.auto? ? "This ticks itself off when you do it." : "Tap I've done it once you have." %>
+    </p>
+  <% else %>
+    <%= link_to "Join to take part", new_user_registration_path, class: "tg-btn is-main" %>
+    <%= link_to "I already have an account", new_user_session_path, class: "tg-btn is-ghost" %>
+  <% end %>
+</article>

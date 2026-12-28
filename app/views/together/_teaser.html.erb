@@ -1,0 +1,30 @@
+<%# Before 1 January: how long until Day 1, what Day 1 asks, and a way to
+    bring a friend so you start together. %>
+<% first = Together.days.first %>
+<% left = Together.days_to_go %>
+<article class="tg-card is-teaser" id="today" data-testid="together-teaser">
+  <div class="tg-card-top">
+    <span class="tg-card-date">Day 1 · <%= first.date.strftime("%a %-d %b") %></span>
+    <span class="tg-tag is-<%= first.kind %>">Opens soon</span>
+  </div>
+  <div class="tg-count">
+    <span class="tg-count-num"><%= left %></span>
+    <span class="tg-count-unit"><%= left == 1 ? "day" : "days" %><br>to go</span>
+  </div>
+  <h2 class="tg-title">Day 1 opens on 1 January</h2>
+  <p class="tg-why">First up: <%= first.title.downcase_first %> Each new day opens at midnight, Lagos time.</p>
+  <% if user_signed_in? %>
+    <div class="tg-share" data-controller="together-share"
+         data-together-share-card-value="<%= { link: link, text: "21 Days Together starts 1 January on Brethreign. One small thing a day for 21 days. Start Day 1 with me.\n\n#{link}" }.to_json %>">
+      <button type="button" class="tg-btn is-main" data-action="together-share#invite" data-testid="together-invite">
+        Bring a friend for Day 1
+        <%= render_icon("arrowright", classes: "tg-btn-arrow") %>
+      </button>
+      <p class="tg-share-status" data-together-share-target="status" role="status" aria-live="polite" hidden></p>
+      <p class="tg-note">You're all set. Come back on New Year's Day for the first one.</p>
+    </div>
+  <% else %>
+    <%= link_to "Join to take part", new_user_registration_path, class: "tg-btn is-main" %>
+    <%= link_to "I already have an account", new_user_session_path, class: "tg-btn is-ghost" %>
+  <% end %>
+</article>

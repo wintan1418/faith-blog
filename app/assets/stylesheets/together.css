@@ -1,0 +1,1349 @@
+/* 21 Days Together: the /together page, its Done screen and the feed card.
+   Dark mode is the approved design (a deep green ground with gold and mint
+   glows); light mode is the same page in mint and cream, with no dark
+   blocks. Everything reads its colours from the tokens below. */
+
+/* ── Tokens ─────────────────────────────────────────────────────────── */
+
+.tg-page,
+.tgf {
+  --tg-head: "Inter Tight", "Author", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --tg-mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  --tg-serif: "Newsreader", "Fraunces", Georgia, serif;
+
+  --tg-gold: #f4b740;
+  --tg-gold-deep: #e08a2e;
+  --tg-mint: #3ddc97;
+
+  /* Light: cream ground, mint and gold washes, pine for solid fills. */
+  --tg-ground: #f6f4ee;
+  --tg-wash-gold: rgba(244, 183, 64, 0.22);
+  --tg-wash-mint: rgba(61, 220, 151, 0.2);
+  --tg-ink: #14211b;
+  --tg-muted: #4a5a52;
+  --tg-dim: #5b6a62;
+  --tg-faint: #8a978f;
+  --tg-line: rgba(20, 33, 27, 0.12);
+  --tg-surface: #fffdf8;
+  --tg-seg-off: rgba(13, 106, 75, 0.15);
+  --tg-accent: #0d6a4b;
+  --tg-accent-ink: #ffffff;
+  --tg-label: #0d6a4b;
+  --tg-big: #e9a320;
+  --tg-big-glow: rgba(244, 183, 64, 0);
+  --tg-gold-text: #9a6500;
+  --tg-pill-line: rgba(176, 116, 0, 0.45);
+  --tg-card-bg: linear-gradient(160deg, #e3f6ec, #fff6e0);
+  --tg-card-line: #f0a73a;
+  --tg-card-glow: 0 20px 50px -30px rgba(176, 116, 0, 0.45);
+  --tg-card-ink: #14211b;
+  --tg-card-why: #4a5a52;
+  --tg-card-label: #8a5a00;
+  --tg-inset: rgba(255, 255, 255, 0.7);
+  --tg-face-ring: #fffdf8;
+  --tg-badge-bg: #e3f6ec;
+  --tg-badge-line: #bfe7d2;
+  --tg-badge-sub: #3f5a4d;
+  --tg-badge-tile: rgba(255, 255, 255, 0.75);
+  --tg-door-done-ink: #ffffff;
+  --tg-today-bg: rgba(244, 183, 64, 0.16);
+  --tg-today-ink: #14211b;
+  --tg-mini-bg: radial-gradient(90% 60% at 100% 0%, rgba(244, 183, 64, 0.35), transparent 70%), #fffdf8;
+  --tg-mini-ink: #14211b;
+  --tg-opt-bg: #ffffff;
+  --tg-finish-glow: rgba(61, 220, 151, 0.28);
+}
+
+html.theme-dark .tg-page,
+html.theme-dark .tgf {
+  --tg-ground: #050d09;
+  --tg-wash-gold: rgba(244, 183, 64, 0.18);
+  --tg-wash-mint: rgba(40, 160, 105, 0.3);
+  --tg-ink: #eef5f1;
+  --tg-muted: #a9bdb4;
+  --tg-dim: #a9b8b1;
+  --tg-faint: #6f8279;
+  --tg-line: rgba(255, 255, 255, 0.12);
+  --tg-surface: rgba(255, 255, 255, 0.04);
+  --tg-seg-off: rgba(255, 255, 255, 0.12);
+  --tg-accent: #3ddc97;
+  --tg-accent-ink: #062016;
+  --tg-label: #3ddc97;
+  --tg-big: #f4b740;
+  --tg-big-glow: rgba(244, 183, 64, 0.35);
+  --tg-gold-text: #f4b740;
+  --tg-pill-line: rgba(244, 183, 64, 0.5);
+  --tg-card-bg: radial-gradient(70% 60% at 90% 0%, rgba(244, 183, 64, 0.2), transparent 70%),
+    linear-gradient(180deg, rgba(240, 167, 58, 0.1), rgba(240, 167, 58, 0.03));
+  --tg-card-glow: 0 0 80px -20px rgba(240, 167, 58, 0.55);
+  --tg-card-ink: #fff3da;
+  --tg-card-why: #e9d3a8;
+  --tg-card-label: #e7b45c;
+  --tg-inset: rgba(0, 0, 0, 0.25);
+  --tg-face-ring: #1a160c;
+  --tg-badge-bg: #0d2a1f;
+  --tg-badge-line: rgba(61, 220, 151, 0.3);
+  --tg-badge-sub: #a9cbbb;
+  --tg-badge-tile: rgba(0, 0, 0, 0.25);
+  --tg-door-done-ink: #062016;
+  --tg-today-bg: rgba(244, 183, 64, 0.12);
+  --tg-today-ink: #fff3da;
+  --tg-mini-bg: radial-gradient(90% 60% at 100% 0%, rgba(244, 183, 64, 0.3), transparent 70%), #07150f;
+  --tg-mini-ink: #eef5f1;
+  --tg-opt-bg: rgba(255, 255, 255, 0.06);
+  --tg-finish-glow: rgba(61, 220, 151, 0.3);
+}
+
+/* ── The page ───────────────────────────────────────────────────────── */
+
+.tg-page {
+  position: relative;
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 20px 18px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  overflow: hidden;
+  box-sizing: border-box;
+  background:
+    radial-gradient(90% 40% at 100% 0%, var(--tg-wash-gold), transparent 70%),
+    radial-gradient(80% 35% at 0% 12%, var(--tg-wash-mint), transparent 70%),
+    var(--tg-ground);
+  color: var(--tg-ink);
+  font-family: var(--tg-head);
+}
+
+@media (min-width: 761px) {
+  .tg-page {
+    margin: 16px auto 32px;
+    padding: 28px 32px 44px;
+    border-radius: 28px;
+    border: 1px solid var(--tg-line);
+  }
+}
+
+.tg-page :where(h1, h2, p) {
+  margin: 0;
+}
+
+.tg-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.tg-label {
+  font-family: var(--tg-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--tg-label);
+}
+
+.tg-label.is-muted {
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  color: var(--tg-dim);
+}
+
+.tg-h2 {
+  font-family: var(--tg-head);
+  font-size: 22px;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+  color: var(--tg-ink);
+}
+
+/* Top row: the brand and the day pill. */
+.tg-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.tg-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-family: var(--tg-head);
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--tg-ink);
+  text-decoration: none;
+}
+
+.tg-brand-mark {
+  width: 14px;
+  height: 21px;
+  color: var(--tg-accent);
+}
+
+.tg-pill {
+  padding: 6px 12px;
+  border: 1.5px solid var(--tg-pill-line);
+  border-radius: 999px;
+  font-family: var(--tg-mono);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--tg-gold-text);
+  white-space: nowrap;
+}
+
+/* Hero: the kicker, the huge 21, the lede. */
+.tg-hero {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tg-kicker {
+  font-family: var(--tg-mono);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--tg-label);
+}
+
+.tg-lockup {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.tg-big {
+  font-family: var(--tg-head);
+  font-size: 150px;
+  font-weight: 900;
+  line-height: 0.78;
+  letter-spacing: -0.06em;
+  color: var(--tg-big);
+  text-shadow: 0 0 60px var(--tg-big-glow);
+}
+
+.tg-h1 {
+  margin-bottom: 4px;
+  font-family: var(--tg-head);
+  font-size: 40px;
+  font-weight: 900;
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  color: var(--tg-ink);
+}
+
+.tg-lede {
+  max-width: 36rem;
+  font-size: 17px;
+  line-height: 1.45;
+  color: var(--tg-muted);
+}
+
+.tg-lede em {
+  font-family: var(--tg-serif);
+  font-size: 19px;
+  font-style: italic;
+  font-weight: 500;
+  color: var(--tg-ink);
+}
+
+/* The 21-segment bar and its two counts. */
+.tg-meter {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tg-bar,
+.tgf-bar {
+  display: grid;
+  grid-template-columns: repeat(21, minmax(0, 1fr));
+  gap: 3px;
+}
+
+.tg-bar-seg {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--tg-seg-off);
+}
+
+.tg-bar-seg.is-done {
+  background: var(--tg-accent);
+}
+
+.tg-bar-seg.is-today {
+  background: var(--tg-gold);
+}
+
+.tg-meter-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-family: var(--tg-mono);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--tg-dim);
+}
+
+/* ── Today's card ───────────────────────────────────────────────────── */
+
+.tg-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 22px 20px 20px;
+  border: 2.5px solid var(--tg-card-line);
+  border-radius: 26px;
+  background: var(--tg-card-bg);
+  box-shadow: var(--tg-card-glow);
+  scroll-margin-top: 80px;
+}
+
+.tg-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--tg-mono);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.tg-card-date {
+  color: var(--tg-card-label);
+}
+
+.tg-tag {
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: var(--tg-accent);
+  color: var(--tg-accent-ink);
+  white-space: nowrap;
+}
+
+.tg-tag.is-faith {
+  background: var(--tg-gold);
+  color: #1a160c;
+}
+
+.tg-tag.is-work {
+  background: var(--tg-card-ink);
+  color: var(--tg-ground);
+}
+
+.tg-card.is-done .tg-tag {
+  background: var(--tg-accent);
+  color: var(--tg-accent-ink);
+}
+
+.tg-title {
+  font-family: var(--tg-head);
+  font-size: 31px;
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  color: var(--tg-card-ink);
+}
+
+.tg-why {
+  font-size: 15.5px;
+  line-height: 1.45;
+  color: var(--tg-card-why);
+}
+
+.tg-note {
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--tg-card-why);
+  opacity: 0.85;
+}
+
+/* Day 3's "2 of 5" with the faces of the people you added. */
+.tg-progress {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--tg-inset);
+}
+
+.tg-faces {
+  display: flex;
+  flex: none;
+}
+
+.tg-face {
+  width: 34px;
+  height: 34px;
+  box-sizing: border-box;
+  border: 2.5px solid var(--tg-face-ring);
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.tg-face + .tg-face {
+  margin-left: -9px;
+}
+
+.tg-face.is-letter {
+  display: grid;
+  place-items: center;
+  background: var(--tg-gold);
+  color: #1a160c;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.tg-face.is-letter:nth-child(2n) {
+  background: #38bdf8;
+  color: #06202c;
+}
+
+.tg-face.is-empty {
+  border: 2px dashed rgba(244, 183, 64, 0.6);
+  background: var(--tg-face-ring);
+}
+
+.tg-progress-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.tg-progress-text b {
+  font-size: 20px;
+  font-weight: 900;
+  color: var(--tg-card-ink);
+}
+
+.tg-progress-text span {
+  font-size: 13px;
+  color: var(--tg-card-label);
+}
+
+/* Buttons. */
+.tg-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 56px;
+  padding: 0 18px;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: 16px;
+  font-family: var(--tg-head);
+  font-size: 18px;
+  font-weight: 800;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.tg-btn.is-main {
+  background: var(--tg-accent);
+  color: var(--tg-accent-ink);
+  box-shadow: 0 10px 30px -10px rgba(61, 220, 151, 0.7);
+}
+
+.tg-btn.is-gold {
+  background: var(--tg-gold);
+  color: #1a160c;
+}
+
+.tg-btn.is-ghost {
+  min-height: 50px;
+  background: transparent;
+  border: 1.5px solid var(--tg-card-line);
+  color: var(--tg-card-ink);
+  font-size: 16px;
+}
+
+.tg-btn:focus-visible,
+.tg-share-opt:focus-visible,
+.tg-door:focus-visible,
+.tg-back:focus-visible,
+.tgf:focus-visible {
+  outline: 3px solid var(--tg-gold);
+  outline-offset: 3px;
+}
+
+.tg-btn-arrow,
+.tg-btn-icon {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+
+.tg-done-form {
+  margin: 0;
+}
+
+/* Done, on the card. */
+.tg-done {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--tg-inset);
+  font-size: 15px;
+  line-height: 1.35;
+  color: var(--tg-card-why);
+}
+
+.tg-done b {
+  color: var(--tg-card-ink);
+}
+
+.tg-done-tick {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--tg-accent);
+  color: var(--tg-accent-ink);
+}
+
+.tg-done-icon {
+  width: 18px;
+  height: 18px;
+}
+
+/* The countdown (before 1 January) and the look back (after the 21st). */
+.tg-count {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.tg-count-num {
+  font-family: var(--tg-head);
+  font-size: 96px;
+  font-weight: 900;
+  line-height: 0.8;
+  letter-spacing: -0.05em;
+  color: var(--tg-big);
+}
+
+.tg-count-unit {
+  margin-bottom: 4px;
+  font-family: var(--tg-mono);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--tg-card-label);
+}
+
+/* ── Sharing ────────────────────────────────────────────────────────── */
+
+.tg-share {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tg-share-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.tg-share-opt {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 52px;
+  border: 1px solid var(--tg-line);
+  border-radius: 14px;
+  background: var(--tg-opt-bg);
+  color: var(--tg-ink);
+  font-family: var(--tg-head);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.tg-share-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.tg-share-dot.is-whatsapp {
+  background: #25d366;
+}
+
+.tg-share-dot.is-x {
+  background: var(--tg-ink);
+}
+
+.tg-share-dot.is-copy {
+  background: var(--tg-mint);
+}
+
+.tg-share-status {
+  font-size: 13.5px;
+  font-weight: 600;
+  text-align: center;
+  color: var(--tg-label);
+}
+
+.tg-share-note {
+  font-size: 12.5px;
+  text-align: center;
+  color: var(--tg-dim);
+}
+
+.tg-card .tg-share-opt {
+  color: var(--tg-card-ink);
+}
+
+/* ── The 21 doors ───────────────────────────────────────────────────── */
+
+.tg-doors {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.tg-week {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tg-door-row {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tg-door {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  box-sizing: border-box;
+  border: 1px solid var(--tg-line);
+  border-radius: 12px;
+  color: var(--tg-faint);
+  font-family: var(--tg-head);
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+a.tg-door:hover {
+  border-color: var(--tg-accent);
+}
+
+.tg-door.is-faith {
+  box-shadow: inset 0 -3px 0 var(--tg-gold);
+}
+
+.tg-door.is-missed {
+  border: 1.5px dashed var(--tg-accent);
+  color: var(--tg-ink);
+}
+
+.tg-door.is-done {
+  border-color: transparent;
+  background: var(--tg-accent);
+  color: var(--tg-door-done-ink);
+  font-weight: 900;
+}
+
+.tg-door-check {
+  width: 17px;
+  height: 17px;
+  stroke-width: 3;
+}
+
+.tg-door.is-today {
+  border: 2.5px solid var(--tg-gold);
+  background: var(--tg-today-bg);
+  color: var(--tg-today-ink);
+  font-size: 16px;
+  font-weight: 900;
+  animation: tg-glow 1.6s ease-out infinite;
+}
+
+.tg-door.is-current:not(.is-today) {
+  outline: 2px solid var(--tg-gold);
+  outline-offset: 2px;
+}
+
+.tg-door.is-finale {
+  border-color: transparent;
+  background: linear-gradient(135deg, var(--tg-gold), var(--tg-gold-deep));
+  color: #1a160c;
+  font-weight: 900;
+}
+
+@keyframes tg-glow {
+  from {
+    box-shadow: 0 0 0 0 rgba(244, 183, 64, 0.55);
+  }
+
+  to {
+    box-shadow: 0 0 0 10px rgba(244, 183, 64, 0);
+  }
+}
+
+.tg-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  color: var(--tg-dim);
+}
+
+.tg-key {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 5px;
+  box-sizing: border-box;
+  border-radius: 3px;
+  vertical-align: -1px;
+}
+
+.tg-key.is-done {
+  background: var(--tg-accent);
+}
+
+.tg-key.is-today {
+  border: 2px solid var(--tg-gold);
+}
+
+.tg-key.is-faith {
+  border: 1px solid var(--tg-line);
+  box-shadow: inset 0 -3px 0 var(--tg-gold);
+}
+
+.tg-key.is-missed {
+  border: 1.5px dashed var(--tg-accent);
+}
+
+/* ── Coming up ──────────────────────────────────────────────────────── */
+
+.tg-coming {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tg-coming-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.tg-next {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px;
+  border: 1px solid var(--tg-line);
+  border-radius: 18px;
+  background: var(--tg-surface);
+}
+
+.tg-next-num {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 46px;
+  height: 46px;
+  box-sizing: border-box;
+  border: 1px solid var(--tg-line);
+  border-radius: 13px;
+  font-size: 18px;
+  font-weight: 900;
+  color: var(--tg-dim);
+}
+
+.tg-next-num.is-faith {
+  box-shadow: inset 0 -3px 0 var(--tg-gold);
+}
+
+.tg-next-text {
+  min-width: 0;
+}
+
+.tg-next-text b {
+  display: block;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--tg-ink);
+}
+
+.tg-next-text span {
+  font-size: 13px;
+  color: var(--tg-dim);
+}
+
+/* ── Badges ─────────────────────────────────────────────────────────── */
+
+.tg-badges {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+  border: 1px solid var(--tg-badge-line);
+  border-radius: 22px;
+  background: var(--tg-badge-bg);
+}
+
+.tg-badges-title {
+  font-size: 19px;
+  font-weight: 900;
+  color: var(--tg-ink);
+}
+
+.tg-badges-sub {
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--tg-badge-sub);
+}
+
+.tg-badges-row {
+  display: flex;
+  gap: 10px;
+}
+
+.tg-badge {
+  flex: 1;
+  padding: 12px;
+  border: 1.5px solid transparent;
+  border-radius: 14px;
+  background: var(--tg-badge-tile);
+  font-size: 13px;
+  color: var(--tg-badge-sub);
+}
+
+.tg-badge b {
+  display: block;
+  font-size: 16px;
+  font-weight: 900;
+}
+
+.tg-badge b.is-mint {
+  color: var(--tg-accent);
+}
+
+.tg-badge b.is-gold {
+  color: var(--tg-gold-text);
+}
+
+.tg-badge.is-earned {
+  border-color: var(--tg-gold);
+}
+
+/* ── The Done screen ────────────────────────────────────────────────── */
+
+.tg-page.is-fresh {
+  min-height: min(844px, calc(100dvh - 120px));
+  background:
+    radial-gradient(80% 45% at 50% 18%, var(--tg-finish-glow), transparent 70%),
+    var(--tg-ground);
+}
+
+.tg-finish {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.tg-back {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  align-self: flex-start;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--tg-opt-bg);
+  border: 1px solid var(--tg-line);
+  color: var(--tg-ink);
+}
+
+.tg-back-icon {
+  width: 18px;
+  height: 18px;
+}
+
+.tg-finish-head {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+}
+
+.tg-burst {
+  display: grid;
+  place-items: center;
+  width: 84px;
+  height: 84px;
+  margin-bottom: 10px;
+  border-radius: 50%;
+  background: var(--tg-accent);
+  color: var(--tg-accent-ink);
+  box-shadow: 0 0 0 10px rgba(61, 220, 151, 0.15), 0 0 0 22px rgba(61, 220, 151, 0.07);
+  animation: tg-pop 0.6s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+
+.tg-burst-icon {
+  width: 40px;
+  height: 40px;
+  stroke-width: 3;
+}
+
+@keyframes tg-pop {
+  from {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.tg-finish-title {
+  font-family: var(--tg-head);
+  font-size: 40px;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--tg-ink);
+}
+
+.tg-finish-title span {
+  color: var(--tg-gold-text);
+}
+
+.tg-finish-sub {
+  font-size: 15px;
+  color: var(--tg-muted);
+}
+
+/* The little tilted card. */
+.tg-mini {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-self: center;
+  width: 200px;
+  aspect-ratio: 4 / 5;
+  padding: 14px;
+  box-sizing: border-box;
+  border: 1px solid rgba(244, 183, 64, 0.4);
+  border-radius: 16px;
+  background: var(--tg-mini-bg);
+  box-shadow: 0 24px 50px -18px rgba(0, 0, 0, 0.5);
+  color: var(--tg-mini-ink);
+  transform: rotate(-2deg);
+}
+
+.tg-mini-kicker {
+  font-family: var(--tg-mono);
+  font-size: 7px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--tg-label);
+}
+
+.tg-mini-head {
+  display: block;
+  font-family: var(--tg-head);
+  font-size: 30px;
+  font-weight: 900;
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+}
+
+.tg-mini-line {
+  display: block;
+  margin-top: 6px;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.25;
+  color: var(--tg-gold-text);
+}
+
+.tg-mini-foot {
+  font-size: 8px;
+  color: var(--tg-dim);
+}
+
+.tg-finish .tg-share {
+  position: relative;
+  z-index: 1;
+  margin-top: auto;
+}
+
+/* Confetti: falls once, then rests where it landed. */
+.tg-confetti {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.tg-bit {
+  position: absolute;
+  top: var(--y);
+  left: var(--x);
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--tg-gold);
+  transform: rotate(var(--r));
+  animation: tg-fall 1.4s cubic-bezier(0.2, 0.7, 0.4, 1) both;
+  animation-delay: var(--d);
+}
+
+.tg-bit:nth-child(3n) {
+  width: 10px;
+  height: 4px;
+  background: var(--tg-mint);
+}
+
+.tg-bit:nth-child(4n) {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--tg-ink);
+  opacity: 0.6;
+}
+
+.tg-bit.is-1 {
+  --x: 10%;
+  --y: 8%;
+  --r: 20deg;
+  --d: 0s;
+}
+
+.tg-bit.is-2 {
+  --x: 82%;
+  --y: 11%;
+  --r: -30deg;
+  --d: 0.1s;
+}
+
+.tg-bit.is-3 {
+  --x: 22%;
+  --y: 24%;
+  --r: 45deg;
+  --d: 0.2s;
+}
+
+.tg-bit.is-4 {
+  --x: 88%;
+  --y: 22%;
+  --r: 50deg;
+  --d: 0.05s;
+}
+
+.tg-bit.is-5 {
+  --x: 6%;
+  --y: 18%;
+  --r: 60deg;
+  --d: 0.15s;
+}
+
+.tg-bit.is-6 {
+  --x: 70%;
+  --y: 4%;
+  --r: 15deg;
+  --d: 0.25s;
+}
+
+.tg-bit.is-7 {
+  --x: 36%;
+  --y: 3%;
+  --r: -50deg;
+  --d: 0.3s;
+}
+
+.tg-bit.is-8 {
+  --x: 94%;
+  --y: 34%;
+  --r: 80deg;
+  --d: 0.12s;
+}
+
+.tg-bit.is-9 {
+  --x: 3%;
+  --y: 38%;
+  --r: -20deg;
+  --d: 0.22s;
+}
+
+.tg-bit.is-10 {
+  --x: 58%;
+  --y: 14%;
+  --r: 35deg;
+  --d: 0.35s;
+}
+
+.tg-bit.is-11 {
+  --x: 15%;
+  --y: 46%;
+  --r: 70deg;
+  --d: 0.4s;
+}
+
+.tg-bit.is-12 {
+  --x: 86%;
+  --y: 48%;
+  --r: -60deg;
+  --d: 0.18s;
+}
+
+.tg-bit.is-13 {
+  --x: 46%;
+  --y: 9%;
+  --r: 10deg;
+  --d: 0.08s;
+}
+
+.tg-bit.is-14 {
+  --x: 28%;
+  --y: 13%;
+  --r: -75deg;
+  --d: 0.28s;
+}
+
+@keyframes tg-fall {
+  from {
+    opacity: 0;
+    translate: 0 -120px;
+  }
+
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+/* ── The feed card ──────────────────────────────────────────────────── */
+
+.tgf {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0 0 12px;
+  padding: 16px;
+  border: 1.5px solid #bfe7d2;
+  border-radius: 22px;
+  background: linear-gradient(160deg, #e3f6ec, #fff6e0);
+  color: var(--tg-ink);
+  font-family: var(--tg-head);
+  text-decoration: none;
+}
+
+html.theme-dark .tgf {
+  border-color: rgba(244, 183, 64, 0.45);
+  background:
+    radial-gradient(70% 80% at 100% 0%, rgba(244, 183, 64, 0.18), transparent 70%),
+    radial-gradient(70% 80% at 0% 100%, rgba(40, 160, 105, 0.25), transparent 70%),
+    #08140f;
+}
+
+.tgf-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--tg-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.tgf-kicker {
+  letter-spacing: 0.16em;
+  color: var(--tg-label);
+}
+
+.tgf-open {
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: #ffe9b3;
+  color: #8a5a00;
+  letter-spacing: 0.1em;
+  white-space: nowrap;
+}
+
+html.theme-dark .tgf-open {
+  background: rgba(244, 183, 64, 0.18);
+  color: var(--tg-gold);
+}
+
+.tgf.is-done .tgf-open {
+  background: var(--tg-accent);
+  color: var(--tg-accent-ink);
+}
+
+.tgf-body {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.tgf-door {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 62px;
+  height: 62px;
+  border-radius: 16px;
+  background: var(--tg-accent);
+  color: var(--tg-accent-ink);
+  font-size: 30px;
+  font-weight: 900;
+  box-shadow: 0 0 0 4px var(--tg-gold);
+}
+
+.tgf-check {
+  width: 28px;
+  height: 28px;
+  stroke-width: 3;
+}
+
+.tgf-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.tgf-title {
+  font-size: 19px;
+  font-weight: 900;
+  line-height: 1.15;
+  color: var(--tg-ink);
+}
+
+.tgf-sub {
+  font-size: 13.5px;
+  color: var(--tg-muted);
+}
+
+.tgf-seg {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--tg-seg-off);
+}
+
+.tgf-seg.is-done {
+  background: var(--tg-accent);
+}
+
+.tgf-seg.is-today {
+  background: var(--tg-gold);
+}
+
+.tgf-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  border-radius: 14px;
+  background: var(--tg-accent);
+  color: var(--tg-accent-ink);
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.tgf.is-done .tgf-btn {
+  background: var(--tg-gold);
+  color: #1a160c;
+}
+
+/* ── Computers, small phones and reduced motion ─────────────────────── */
+
+@media (min-width: 761px) {
+  .tg-door-row,
+  .tg-legend {
+    max-width: 30rem;
+  }
+
+  .tg-big {
+    font-size: 170px;
+  }
+
+  .tg-h1 {
+    font-size: 46px;
+  }
+}
+
+
+@media (max-width: 360px) {
+  .tg-big {
+    font-size: 124px;
+  }
+
+  .tg-h1 {
+    font-size: 34px;
+  }
+
+  .tg-title {
+    font-size: 27px;
+  }
+
+  .tg-finish-title {
+    font-size: 34px;
+  }
+
+  .tg-door-row {
+    gap: 4px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tg-door.is-today,
+  .tg-burst,
+  .tg-bit {
+    animation: none;
+  }
+}

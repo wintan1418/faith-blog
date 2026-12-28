@@ -237,6 +237,8 @@ application.register("golden-carousel", GoldenCarouselController)
 
 import GratefulShareController from "./grateful_share_controller"
 application.register("grateful-share", GratefulShareController)
+import TogetherShareController from "./together_share_controller"
+application.register("together-share", TogetherShareController)
 
 import GuestGateController from "./guest_gate_controller"
 application.register("guest-gate", GuestGateController)

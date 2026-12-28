@@ -65,7 +65,10 @@ class Notification < ApplicationRecord
     # 80s: Rooms (numbers kept apart from other work landing at the same time)
     room_champion:          80, # a Room's hosts picked you as a champion this month
     room_idea_opened:       81, # the Room you suggested is open
-    quiz_duel_invite:       82  # one of your brethren wants a live Bible Quiz match
+    quiz_duel_invite:       82, # one of your brethren wants a live Bible Quiz match
+    # 90s: 21 Days Together (January 2027)
+    together_day:           90, # 6am Lagos: today's day of 21 Days Together
+    together_nudge:         91  # 6pm Lagos: today's day is still open
   }
 
   # Associations
@@ -142,7 +145,7 @@ class Notification < ApplicationRecord
     page_invite: "building", page_new_follower: "userplus", page_verified: "badgecheck", page_mentioned: "megaphone",
     feedback_request: "chat", contact_shared: "mail", live_event: "megaphone",
     community_joined: "userplus", we_missed_you: "sparkles", friday_night_live: "trophy",
-    first_breath: "sparkles", status_reaction: "heart", christmas_countdown: "gift",
+    first_breath: "sparkles", status_reaction: "heart", christmas_countdown: "gift", together_day: "handshake", together_nudge: "handshake",
     page_claimed: "badgecheck", page_welcomed: "sparkles",
     community_reply: "comment", community_mention: "megaphone",
     community_event: "calendar", community_event_reminder: "bell",
@@ -290,6 +293,8 @@ class Notification < ApplicationRecord
       notifiable.try(:alert_text, emoji: emoji, at: created_at).presence || "Friday Night Live is on Brethreign"
     when :christmas_countdown
       Christmas2026.alert_text_for(notifiable, emoji: emoji)
+    when :together_day, :together_nudge
+      Together.alert_text(notifiable, nudge: together_nudge?, emoji: emoji)
     when :live_event
       "#{e.("🔴 ")}#{notifiable.try(:title)} is live on Brethreign. Watch, check in and share the moments with brethren everywhere."
     when :app_update
@@ -422,6 +427,8 @@ class Notification < ApplicationRecord
       notifiable.try(:path).presence || Rails.application.routes.url_helpers.games_path
     when :christmas_countdown
       Rails.application.routes.url_helpers.christmas_path
+    when :together_day, :together_nudge
+      Rails.application.routes.url_helpers.together_path(anchor: "today")
     when :app_update
       Rails.application.routes.url_helpers.app_update_store_path # straight on to the Play Store
     when :content_removed
@@ -540,7 +547,7 @@ class Notification < ApplicationRecord
     return unless user.email_notifications_enabled?
     return if direct_message? && !user.email_messages_enabled? # chat emails switched off on their own
     return if page_welcomed? # the founder's inbox note that goes with it is emailed
-    return if birthday? || skill_endorsed? || app_update? || rank_up? || bible_reminder? || page_new_follower? || page_mentioned? || feedback_request? || contact_shared? || live_event? || we_missed_you? || people_near_you? || profile_viewed? || profile_views_weekly? || friday_night_live? || first_breath? || status_reaction? || christmas_countdown? || community_pulse? || room_champion? || room_idea_opened? || quiz_duel_invite? # a push and the alert are enough; no emails for these
+    return if birthday? || skill_endorsed? || app_update? || rank_up? || bible_reminder? || page_new_follower? || page_mentioned? || feedback_request? || contact_shared? || live_event? || we_missed_you? || people_near_you? || profile_viewed? || profile_views_weekly? || friday_night_live? || first_breath? || status_reaction? || christmas_countdown? || together_day? || together_nudge? || community_pulse? || room_champion? || room_idea_opened? || quiz_duel_invite? # a push and the alert are enough; no emails for these
     return if notifiable.is_a?(Message) && notifiable.quiet? # e.g. the welcome note, which has its own email
     return hold_for_quiet_hours(QUIET_HELD_EMAIL) if user.in_quiet_hours?
 

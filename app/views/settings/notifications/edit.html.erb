@@ -182,6 +182,15 @@
             <%= check_box_tag "christmas_countdown", "1", !current_user.card_dismissed?(Christmas2026::OPT_OUT_KEY), class: "h-4 w-4 rounded border-faith-green/20 text-faith-green focus:ring-faith-green" %>
           </label>
 
+          <label class="mystic-panel flex items-center justify-between gap-4 p-4">
+            <span>
+              <span class="block font-bold text-faith-dark">21 Days Together alerts</span>
+              <span class="text-sm text-faith-muted">1 to 21 January: each day at 6am Lagos, and a 6pm reminder if you haven't done it yet.</span>
+            </span>
+            <%= hidden_field_tag "together_alerts", "0", id: nil %>
+            <%= check_box_tag "together_alerts", "1", !current_user.card_dismissed?(Together::OPT_OUT_KEY), class: "h-4 w-4 rounded border-faith-green/20 text-faith-green focus:ring-faith-green" %>
+          </label>
+
           <% if @room_memberships.any? %>
             <div class="space-y-3">
               <% @room_memberships.each do |membership| %>

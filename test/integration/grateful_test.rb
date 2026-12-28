@@ -99,7 +99,7 @@ class GratefulTest < ActionDispatch::IntegrationTest
       get feed_path
       assert_select "a.hn-item.is-grateful:not(.is-todo) .hn-check"
     end
-    travel_to Time.zone.local(2027, 1, 3, 12) do
+    travel_to Time.zone.local(2027, 2, 3, 12) do
       get feed_path
       assert_select "[data-testid=happening-now]", count: 0
     end
