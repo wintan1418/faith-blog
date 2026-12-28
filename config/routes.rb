@@ -347,6 +347,7 @@ Rails.application.routes.draw do
       get :followers
       get :following
       get :posts
+      get :peek # the small profile card that pops up over a name or photo
     end
   end
 

@@ -1,0 +1,166 @@
+/* The pop-up profile card over names and photos (peek_controller.js). */
+
+.pk-card {
+  position: fixed;
+  z-index: 80;
+  width: 300px;
+  max-width: calc(100vw - 24px);
+  border: 1px solid var(--fc-line);
+  border-radius: 18px;
+  background: var(--fc-surface);
+  color: var(--fc-ink);
+  box-shadow: 0 18px 48px rgba(16, 32, 24, 0.18), 0 2px 6px rgba(16, 32, 24, 0.08);
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.14s ease, transform 0.14s ease;
+}
+.pk-card.is-open {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pk-card { transition: none; }
+}
+html.theme-dark .pk-card {
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.04);
+}
+
+.pk-inner {
+  display: grid;
+  gap: 8px;
+  padding: 16px;
+}
+
+.pk-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+.pk-avatar {
+  position: relative;
+  flex: none;
+  display: block;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  overflow: hidden;
+}
+.pk-avatar img,
+.pk-avatar > span {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  font-size: 24px;
+  font-weight: 700;
+}
+.pk-avatar > span,
+.pk-faces > span {
+  background: var(--fc-avatar-bg, var(--fc-line));
+  color: var(--fc-avatar-fg, var(--fc-ink));
+}
+.pk-online {
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #22c55e;
+  border: 2px solid var(--fc-surface);
+}
+.pk-actions {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.pk-actions .fc-btn,
+.pk-actions .fmo-btn {
+  padding: 6px 12px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.pk-actions form { margin: 0; }
+
+.pk-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--fc-ink);
+  text-decoration: none;
+}
+.pk-name > span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pk-name:hover > span:first-child { text-decoration: underline; }
+.pk-handle {
+  margin: 1px 0 0;
+  font-size: 13.5px;
+  color: var(--fc-muted);
+}
+
+.pk-headline {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--fc-ink);
+}
+.pk-bio {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--fc-ink);
+  overflow-wrap: anywhere;
+}
+.pk-place {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0;
+  font-size: 13px;
+  color: var(--fc-muted);
+}
+
+.pk-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  font-size: 13.5px;
+}
+.pk-stats a {
+  color: var(--fc-muted);
+  text-decoration: none;
+}
+.pk-stats a:hover { text-decoration: underline; }
+.pk-stats strong { color: var(--fc-ink); }
+
+.pk-mutuals {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  line-height: 1.35;
+  color: var(--fc-muted);
+}
+.pk-mutuals strong { color: var(--fc-ink); font-weight: 600; }
+.pk-faces { display: flex; flex: none; }
+.pk-faces > * {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid var(--fc-surface);
+  display: grid;
+  place-items: center;
+  font-size: 10px;
+  font-weight: 700;
+}
+.pk-faces > * + * { margin-left: -7px; }

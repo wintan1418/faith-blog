@@ -65,6 +65,20 @@ class UsersController < ApplicationController
     @posts = @items.map(&:post) # back-compat for any partials still using @posts
   end
 
+  # The profile card that pops up when you rest the mouse on someone's
+  # photo or name (peek_controller.js). Nothing for private or blocked
+  # profiles: the link still goes to the profile, which explains.
+  PEEK_MUTUALS = 3
+
+  def peek
+    return head(:no_content) unless profile_visible_to_viewer?(@user) && !blocked_with?(@user)
+
+    mutual_ids = @user == current_user ? [] : (current_user.connection_ids & @user.connection_ids)
+    @mutual_count = mutual_ids.size
+    @mutuals = User.where(id: mutual_ids.first(PEEK_MUTUALS)).includes(profile: { avatar_attachment: :blob }).to_a
+    render layout: false
+  end
+
   def posts
     # Same rule as the profile page: private, or blocked either way, shows no breaths.
     @blocked = user_signed_in? && current_user.blocked_user_ids.include?(@user.id)
