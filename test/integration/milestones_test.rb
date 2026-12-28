@@ -127,6 +127,23 @@ class MilestonesTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "closed work anniversary cards stay closed for the month" do
+    ConnectionRequest.new(sender: @me, receiver: @friend, status: :accepted).save!(validate: false)
+    @friend.experiences.create!(title: "Nurse", organization: "City Hospital", start_on: Date.new(2023, 12, 1), current: true)
+    @me.experiences.create!(title: "Designer", organization: "Kuda", start_on: Date.new(2024, 12, 1), current: true)
+    sign_in @me
+
+    travel_to Time.zone.local(2026, 12, 3, 10) do
+      get feed_path
+      assert_select "[data-testid=work-anniversaries][data-dismiss-card-key-value=work-anniv-2026-12] .fc-birthdays-close"
+      post dismissals_path, params: { key: "work-anniv-2026-12" }
+      post dismissals_path, params: { key: "my-work-anniv-2026-12" }
+      get feed_path
+      assert_select "[data-testid=work-anniversaries]", false
+      assert_select "[data-testid=my-work-anniversary]", false
+    end
+  end
+
   test "the link preview leads with what is being celebrated" do
     breath = @me.posts.create!(content: "<div>Hello</div>", status: :published, moderation_status: :approved,
                                milestone: Milestone.build(kind: "graduation", title: "BSc Nursing", org: "UNILAG"))

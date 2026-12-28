@@ -1,6 +1,8 @@
-<%# Brethren celebrating today. "Say happy birthday" opens a chat with a greeting ready to send. %>
+<%# Brethren celebrating today. "Say happy birthday" opens a chat with a greeting ready to send.
+    The close button hides it until tomorrow. Locals: birthdays, key. %>
 <% if birthdays.present? %>
-  <section class="fc-birthdays" aria-label="Birthdays today">
+  <section class="fc-birthdays" aria-label="Birthdays today" data-testid="birthdays"
+           data-controller="dismiss-card" data-dismiss-card-key-value="<%= key %>">
     <div class="fc-birthdays-icon" aria-hidden="true"><%= render_icon("cake", classes: "h-6 w-6") %></div>
     <div class="fc-birthdays-main">
       <% first = birthdays.first %>
@@ -29,5 +31,8 @@
         <% end %>
       </div>
     </div>
+    <button type="button" class="fc-birthdays-close" data-action="dismiss-card#close" aria-label="Hide today's birthdays">
+      <%= render_icon("x", classes: "h-4 w-4") %>
+    </button>
   </section>
 <% end %>

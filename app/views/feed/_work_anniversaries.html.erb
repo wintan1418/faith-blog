@@ -1,18 +1,24 @@
 <%# Work anniversaries this month: the member's own (a nudge to celebrate it)
     and their connections' ("Say congratulations" opens a chat with a greeting
-    ready to send). Locals: roles (Experience list), mine (Experience or nil). %>
+    ready to send). Each closes until next month.
+    Locals: roles (Experience list), mine (Experience or nil), key, mine_key. %>
 <% years = ->(role) { Date.current.year - role.start_on.year } %>
 <% if mine %>
-  <section class="fc-birthdays mile-anniv" aria-label="Your work anniversary" data-testid="my-work-anniversary">
+  <section class="fc-birthdays mile-anniv" aria-label="Your work anniversary" data-testid="my-work-anniversary"
+           data-controller="dismiss-card" data-dismiss-card-key-value="<%= mine_key %>">
     <div class="fc-birthdays-icon" aria-hidden="true"><%= render_icon("award", classes: "h-6 w-6") %></div>
     <div class="fc-birthdays-main">
       <p class="fc-birthdays-title">You mark <%= pluralize(years.(mine), "year") %> at <%= mine.organization %> this month</p>
       <%= link_to "Celebrate it", new_milestone_path(kind: "work_anniversary", years: years.(mine), org: mine.organization), class: "fc-birthday-btn", data: { turbo_frame: "_top" } %>
     </div>
+    <button type="button" class="fc-birthdays-close" data-action="dismiss-card#close" aria-label="Hide your work anniversary">
+      <%= render_icon("x", classes: "h-4 w-4") %>
+    </button>
   </section>
 <% end %>
 <% if roles.present? %>
-  <section class="fc-birthdays mile-anniv" aria-label="Work anniversaries this month" data-testid="work-anniversaries">
+  <section class="fc-birthdays mile-anniv" aria-label="Work anniversaries this month" data-testid="work-anniversaries"
+           data-controller="dismiss-card" data-dismiss-card-key-value="<%= key %>">
     <div class="fc-birthdays-icon" aria-hidden="true"><%= render_icon("award", classes: "h-6 w-6") %></div>
     <div class="fc-birthdays-main">
       <p class="fc-birthdays-title">Work anniversaries this month</p>
@@ -35,5 +41,8 @@
         <% end %>
       </div>
     </div>
+    <button type="button" class="fc-birthdays-close" data-action="dismiss-card#close" aria-label="Hide work anniversaries">
+      <%= render_icon("x", classes: "h-4 w-4") %>
+    </button>
   </section>
 <% end %>
