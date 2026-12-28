@@ -59,6 +59,9 @@ module QuizDuel::Games
     Game.new(key: "church_history", name: "Church History", blurb: "Fathers, reformers and missionaries",
              themed: false, prepare_ahead: true,
              builder: ->(_duel) { from_ai { Ai::Christian::HistoryQuiz.call } }),
+    Game.new(key: "pic_word", name: "4 Pics 1 Word", blurb: "Four emoji, one Bible story",
+             themed: false, prepare_ahead: true,
+             builder: ->(_duel) { from_ai { Ai::Bible::PicWordRound.call } }),
     Game.new(key: "reference_scramble", name: "Reference Scramble", blurb: "Pick the chapter and verse",
              themed: false, prepare_ahead: false,
              builder: ->(duel) {
