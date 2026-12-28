@@ -1,0 +1,362 @@
+/* The desktop Messages chip and its drawer (shared/_inbox_chip,
+   inbox_chip_controller). Computers only: phones and the apps use the
+   Inbox tab in the bottom bar. */
+
+.ibx-dock {
+  display: none;
+}
+
+@media (min-width: 1025px) and (hover: hover) {
+  .ibx-dock {
+    display: block;
+    position: fixed;
+    right: 28px;
+    bottom: 0;
+    z-index: 60;
+  }
+}
+
+/* ── The chip ────────────────────────────────────────────────────────── */
+.ibx-chip {
+  position: absolute;
+  right: 0;
+  bottom: 24px;
+  height: 56px;
+  padding: 0 10px 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid var(--fc-line-strong);
+  border-radius: 28px;
+  background: var(--fc-surface);
+  color: var(--fc-ink);
+  box-shadow: 0 10px 30px rgba(10, 69, 50, 0.16), 0 2px 6px rgba(10, 69, 50, 0.08);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 140ms ease, box-shadow 140ms ease;
+}
+
+.ibx-chip:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 14px 34px rgba(10, 69, 50, 0.2), 0 2px 6px rgba(10, 69, 50, 0.08);
+}
+
+.ibx-chip:focus-visible {
+  outline: 3px solid var(--fc-accent);
+  outline-offset: 3px;
+}
+
+/* Open, the drawer takes the chip's place. */
+.ibx-dock.is-open .ibx-chip {
+  display: none;
+}
+
+.ibx-chip-faces {
+  display: inline-flex;
+  align-items: center;
+}
+
+.ibx-chip-faces:empty {
+  display: none;
+}
+
+.ibx-chip-faces .msg-avatar {
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--fc-surface);
+}
+
+.ibx-chip-faces .msg-avatar + .msg-avatar {
+  margin-left: -10px;
+}
+
+.ibx-chip-label {
+  font-family: "Sora", sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.ibx-chip-count {
+  min-width: 22px;
+  height: 22px;
+  padding: 0 7px;
+  box-sizing: border-box;
+  border-radius: 11px;
+  background: var(--fc-accent);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ibx-chip-caret {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--fc-surface-3);
+  color: var(--fc-soft);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transform: rotate(180deg);
+}
+
+/* ── The drawer ──────────────────────────────────────────────────────── */
+.ibx-drawer {
+  width: 400px;
+  height: min(600px, calc(100vh - 96px));
+  display: flex;
+  flex-direction: column;
+  background: var(--fc-surface);
+  border: 1px solid var(--fc-line-strong);
+  border-bottom: 0;
+  border-radius: 22px 22px 0 0;
+  box-shadow: 0 -8px 40px rgba(10, 69, 50, 0.18);
+  overflow: hidden;
+  animation: ibx-rise 180ms ease-out;
+}
+
+@keyframes ibx-rise {
+  from { transform: translateY(24px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ibx-drawer { animation: none; }
+  .ibx-chip { transition: none; }
+}
+
+.ibx-drawer > turbo-frame {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.ibx-panel {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.ibx-loading {
+  margin: auto;
+  color: var(--fc-muted);
+  font-size: 14px;
+}
+
+.ibx-head {
+  flex: none;
+  height: 60px;
+  padding: 0 8px 0 18px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid var(--fc-line);
+}
+
+.ibx-panel.is-chat .ibx-head {
+  padding-left: 6px;
+}
+
+.ibx-drawer .ibx-title {
+  margin: 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: "Sora", sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--fc-ink);
+}
+
+.ibx-who {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.ibx-head-tools {
+  margin-left: auto;
+  display: flex;
+  gap: 2px;
+  flex: none;
+}
+
+.ibx-icon-btn {
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--fc-soft);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex: none;
+}
+
+.ibx-icon-btn:hover,
+.ibx-icon-btn:focus-visible {
+  background: var(--fc-surface-3);
+  color: var(--fc-ink);
+}
+
+/* ── Recent chats ────────────────────────────────────────────────────── */
+.ibx-rows {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0;
+  padding: 6px 0;
+  list-style: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.ibx-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  color: var(--fc-ink);
+  text-decoration: none;
+}
+
+.ibx-row:hover,
+.ibx-row:focus-visible {
+  background: var(--fc-surface-2);
+}
+
+.ibx-row-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ibx-row-top {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.ibx-row-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: "Sora", sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.ibx-row-time {
+  margin-left: auto;
+  flex: none;
+  font-size: 12px;
+  color: var(--fc-muted);
+}
+
+.ibx-row-preview {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+  color: var(--fc-muted);
+}
+
+.ibx-row.is-unread .ibx-row-preview {
+  color: var(--fc-ink);
+  font-weight: 600;
+}
+
+.ibx-row-unread {
+  min-width: 22px;
+  height: 22px;
+  padding: 0 7px;
+  box-sizing: border-box;
+  border-radius: 11px;
+  background: var(--fc-accent);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+
+.ibx-foot {
+  flex: none;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-top: 1px solid var(--fc-line);
+  color: var(--fc-accent);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.ibx-foot:hover {
+  background: var(--fc-surface-2);
+}
+
+.ibx-empty {
+  margin: auto;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+}
+
+.ibx-empty-title {
+  margin: 0;
+  font-family: "Sora", sans-serif;
+  font-weight: 700;
+}
+
+.ibx-empty-text {
+  margin: 0 0 8px;
+  color: var(--fc-muted);
+  font-size: 14px;
+}
+
+/* ── A chat in the drawer: the Inbox's thread, fitted ────────────────── */
+.ibx-chat.msg-page {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.ibx-chat .msg-thread {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+/* The drawer has its own header. */
+.ibx-chat .msg-thread-head {
+  display: none;
+}
+
+.ibx-chat .msg-messages {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}

@@ -1,0 +1,21 @@
+<%# The Messages chip, bottom right on computers (inbox_chip_controller).
+    Tap it: your recent chats slide up in a drawer, and a chat opens right
+    there. Kept across pages (data-turbo-permanent) so an open chat stays
+    open while you move around. Phones and the apps use the Inbox tab. %>
+<div id="inbox-dock" class="ibx-dock" data-turbo-permanent
+     data-controller="inbox-chip"
+     data-inbox-chip-src-value="<%= inbox_drawer_path %>"
+     data-inbox-chip-count-value="<%= current_user.unread_conversations_count.to_i %>">
+  <button type="button" class="ibx-chip" data-inbox-chip-target="chip" data-action="inbox-chip#toggle"
+          aria-expanded="false" aria-controls="inbox-drawer-panel" data-testid="inbox-chip">
+    <span class="ibx-chip-faces" data-inbox-chip-target="facesBox" aria-hidden="true"></span>
+    <span class="ibx-chip-label">Messages</span>
+    <span class="ibx-chip-count" data-inbox-chip-target="count" hidden></span>
+    <span class="ibx-chip-caret" aria-hidden="true"><%= render_icon("chevrondown", classes: "h-4 w-4") %></span>
+  </button>
+  <section id="inbox-drawer-panel" class="ibx-drawer" data-inbox-chip-target="drawer" aria-label="Messages" hidden>
+    <turbo-frame id="inbox-drawer" target="_top" data-inbox-chip-target="frame">
+      <p class="ibx-loading">Loading your chats…</p>
+    </turbo-frame>
+  </section>
+</div>

@@ -1,0 +1,32 @@
+<%# One chat inside the desktop Messages chip's drawer: the Inbox's own
+    thread (messages, composer, live updates) with a drawer header. %>
+<% other_user = @conversation.other_participant_for(current_user) %>
+<turbo-frame id="inbox-drawer" target="_top">
+  <div class="ibx-panel is-chat">
+    <header class="ibx-head">
+      <%= link_to inbox_drawer_path, class: "ibx-icon-btn ibx-back", data: { turbo_frame: "inbox-drawer" },
+                  title: "Back to your chats", aria: { label: "Back to your chats" } do %>
+        <%= render_icon("chevronleft", classes: "h-5 w-5") %>
+      <% end %>
+      <% if other_user %>
+        <%= link_to user_path(other_user.username), class: "ibx-who" do %>
+          <%= render "conversations/avatar", user: other_user, size: "h-9 w-9", online: other_user.visible_online? %>
+          <span class="ibx-title"><%= other_user.display_name %></span>
+        <% end %>
+      <% else %>
+        <span class="ibx-title">Deleted account</span>
+      <% end %>
+      <span class="ibx-head-tools">
+        <%= link_to conversation_path(@conversation), class: "ibx-icon-btn", title: "Open in the full Inbox", aria: { label: "Open in the full Inbox" } do %>
+          <%= render_icon("externallink", classes: "h-5 w-5") %>
+        <% end %>
+        <button type="button" class="ibx-icon-btn" data-action="inbox-chip#close" title="Close" aria-label="Close messages">
+          <%= render_icon("chevrondown", classes: "h-5 w-5") %>
+        </button>
+      </span>
+    </header>
+    <div class="ibx-chat msg-page msg-page--thread">
+      <%= render "conversations/thread", conversation: @conversation, messages: @messages, message: @message %>
+    </div>
+  </div>
+</turbo-frame>

@@ -545,3 +545,6 @@ application.register("duel-ping", DuelPingController)
 
 import QuizDuelController from "./quiz_duel_controller"
 application.register("quiz-duel", QuizDuelController)
+
+import InboxChipController from "./inbox_chip_controller"
+application.register("inbox-chip", InboxChipController)

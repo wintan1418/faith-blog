@@ -1,0 +1,67 @@
+<%# The desktop Messages chip's drawer (shared/_inbox_chip): recent chats.
+    A chat opens inside the drawer; Inbox links leave for the full page. %>
+<turbo-frame id="inbox-drawer" target="_top">
+  <% unread = @conversations.count { |c| @unread_by_conversation[c.id].to_i.positive? } %>
+  <div class="ibx-panel" data-inbox-unread="<%= unread %>">
+    <header class="ibx-head">
+      <h2 class="ibx-title">Messages</h2>
+      <span class="ibx-head-tools">
+        <%= link_to new_conversation_path, class: "ibx-icon-btn", title: "New message", aria: { label: "New message" } do %>
+          <%= render_icon("pen", classes: "h-5 w-5") %>
+        <% end %>
+        <%= link_to conversations_path, class: "ibx-icon-btn", title: "Open the full Inbox", aria: { label: "Open the full Inbox" } do %>
+          <%= render_icon("externallink", classes: "h-5 w-5") %>
+        <% end %>
+        <button type="button" class="ibx-icon-btn" data-action="inbox-chip#close" title="Close" aria-label="Close messages">
+          <%= render_icon("chevrondown", classes: "h-5 w-5") %>
+        </button>
+      </span>
+    </header>
+
+    <% if @conversations.empty? %>
+      <div class="ibx-empty">
+        <p class="ibx-empty-title">No messages yet</p>
+        <p class="ibx-empty-text">Message one of your connections and the chat shows up here.</p>
+        <%= link_to "New message", new_conversation_path, class: "fc-btn fc-btn-primary" %>
+      </div>
+    <% else %>
+      <ul class="ibx-rows">
+        <% @conversations.each do |conversation| %>
+          <% other = conversation.other_participant_for(current_user) %>
+          <% latest = @latest_by_conversation[conversation.id] %>
+          <% count = @unread_by_conversation[conversation.id].to_i %>
+          <li>
+            <%= link_to conversation_path(conversation, drawer: 1), class: "ibx-row#{' is-unread' if count.positive?}",
+                        data: { turbo_frame: "inbox-drawer", turbo_prefetch: false, testid: "ibx-row" } do %>
+              <% if other %>
+                <%= render "conversations/avatar", user: other, size: "h-11 w-11", online: other.visible_online? %>
+              <% else %>
+                <span class="msg-avatar msg-avatar-deleted h-11 w-11" aria-hidden="true"><%= render_icon("user", classes: "h-5 w-5") %></span>
+              <% end %>
+              <span class="ibx-row-main">
+                <span class="ibx-row-top">
+                  <span class="ibx-row-name"><%= other&.display_name || "Deleted account" %></span>
+                  <% at = latest&.created_at || conversation.created_at %>
+                  <span class="ibx-row-time"><%= local_time_tag(at, "inbox", inbox_time(at)) %></span>
+                </span>
+                <span class="ibx-row-preview"><%= conversation_preview(latest, current_user) %></span>
+              </span>
+              <% if count.positive? %>
+                <span class="ibx-row-unread" aria-label="<%= pluralize(count, 'unread message') %>"><%= count > 9 ? "9+" : count %></span>
+              <% end %>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
+
+    <%= link_to "See all in Inbox", conversations_path, class: "ibx-foot" %>
+
+    <%# The chip shows the last three people you talked with. %>
+    <template data-inbox-chip-target="faces">
+      <% @conversations.filter_map { |c| c.other_participant_for(current_user) }.first(3).each do |user| %>
+        <%= render "conversations/avatar", user: user, size: "h-8 w-8" %>
+      <% end %>
+    </template>
+  </div>
+</turbo-frame>
