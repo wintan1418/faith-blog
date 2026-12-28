@@ -1,0 +1,25 @@
+<%# Share my card: the day's picture (share/together_card.js, drawn on the
+    phone), plus WhatsApp, X and Copy link with the sharer's invite on the link. %>
+<% card = { day: day.number, kind: day.kind, faith: day.faith?, share: day.share, line: Together.card_line(day),
+            date: day.date.strftime("%-d %B %Y").upcase, days: @done, streak: @streak,
+            name: current_user.display_name, username: current_user.username,
+            tag: Together::TAG, link: link, text: Together.share_text(day, link) } %>
+<div class="tg-share" data-controller="together-share" data-together-share-card-value="<%= card.to_json %>">
+  <button type="button" class="tg-btn is-gold" data-action="together-share#open" data-testid="together-share">
+    <%= render_icon("image", classes: "tg-btn-icon") %>
+    Share my card
+  </button>
+  <div class="tg-share-row">
+    <button type="button" class="tg-share-opt" data-action="together-share#whatsapp" data-testid="together-share-whatsapp">
+      <i class="tg-share-dot is-whatsapp"></i>WhatsApp
+    </button>
+    <button type="button" class="tg-share-opt" data-action="together-share#x" data-testid="together-share-x">
+      <i class="tg-share-dot is-x"></i>X
+    </button>
+    <button type="button" class="tg-share-opt" data-action="together-share#copy" data-testid="together-share-copy">
+      <i class="tg-share-dot is-copy"></i>Copy link
+    </button>
+  </div>
+  <p class="tg-share-status" data-together-share-target="status" role="status" aria-live="polite" hidden></p>
+  <p class="tg-share-note">Friends who join through your card start Day 1 with you.</p>
+</div>

@@ -8,6 +8,7 @@
 #                  "manual" for days only the member can tell us about
 #   manual         true: the Done button shows even though there's a check
 #   share          that day's line on the shareable card, an invitation
+#   done           the two lines on the Done screen (the second in gold)
 - title: "Start with God: what are you trusting Him for this year?"
   why: "Before plans and goals, breathe it out to Him first, then share it with the brethren."
   kind: faith
@@ -15,6 +16,7 @@
   path: composer
   check: breath
   share: "I started my year with God first. What are you trusting Him for this year? Join me."
+  done: ["God first.", "Then the year."]
 
 - title: "Introduce yourself and what you do"
   why: "Who you are, where you are, what you do or are building. You never know where your next gig is coming from."
@@ -23,6 +25,7 @@
   path: composer_tagged
   check: tagged_breath
   share: "I just told my new circle who I am and what I do. Come and introduce yourself too."
+  done: ["You said hello.", "Now they know you."]
 
 - title: "Follow and/or connect with 5 people"
   why: "Start the year with new faces. Follow 5 people, connect with 5, or mix the two. Any 5 count. The more people you follow and connect with, the more of their posts fill your feed, and the more people see, like and reply to yours."
@@ -31,6 +34,7 @@
   path: suggested_people_path
   check: five_people
   share: "I'm following and connecting with 5 new people today. Join me and grow your circle."
+  done: ["5 new people.", "Your circle grew."]
 
 - title: "Reply to someone's breath"
   why: "Ask a question, share what it made you think, or tell them it helped."
@@ -39,6 +43,7 @@
   path: feed_path
   check: reply
   share: "I replied to someone's breath today. A few kind words go a long way. Join me."
+  done: ["You replied.", "Someone felt heard."]
 
 - title: "Reshare a breath that deserves more eyes"
   why: "Someone said something good. Help more people see it."
@@ -47,6 +52,7 @@
   path: feed_path
   check: reshare
   share: "I helped a good word travel further today. Join me and share what's worth sharing."
+  done: ["Good word, shared.", "Now it travels further."]
 
 - title: "Finish your professional profile"
   why: "A headline, your role, and at least 3 skills, so people can find you for work."
@@ -55,6 +61,7 @@
   path: edit_settings_professional_path
   check: profile
   share: "My professional profile is ready for the new year. Set up yours and let the right people find you."
+  done: ["Profile ready.", "Let the work find you."]
 
 - title: "Pray for someone by name"
   why: "Join a prayer chain on someone's request, then tell them you did."
@@ -63,6 +70,7 @@
   path: prayer_requests
   check: intercession
   share: "I prayed for someone by name today. Join me in standing with someone this week."
+  done: ["You prayed by name.", "That matters."]
 
 - title: "Show up at Friday Night Live and say hi"
   why: "Our weekly live hangout. Come for ten minutes, cheer someone on."
@@ -72,6 +80,7 @@
   check: friday_night
   manual: true
   share: "I'm at Friday Night Live on Brethreign tonight. Come and play with us."
+  done: ["You showed up.", "The night was better for it."]
 
 - title: "Share your Brethren Card outside Brethreign"
   why: "Your digital card with your work and links. Put it on WhatsApp, LinkedIn or your email signature."
@@ -80,6 +89,7 @@
   path: my_brethren_card
   check: manual
   share: "Here's my Brethren Card: my work, my links, my story. Make yours and share it."
+  done: ["Card shared.", "Your work is out there."]
 
 - title: "Join a Room you can learn from and contribute to"
   why: "Creatives, builders, parents, students, prayer: find your corner."
@@ -88,6 +98,7 @@
   path: rooms_path
   check: room
   share: "I joined a Room where I can learn and give back. Find your corner and join me."
+  done: ["Room joined.", "You found your corner."]
 
 - title: "Read today's chapter and share one line"
   why: "Read today's Bible chapter and share the line that stayed with you."
@@ -96,6 +107,7 @@
   path: daily_bible_start_path
   check: bible
   share: "I read today's chapter and one line stayed with me. Read along with me."
+  done: ["One line kept.", "Carry it with you today."]
 
 - title: "Pass on an opportunity"
   why: "Find a remote job in this week's list that fits someone you know, and send it to them."
@@ -104,6 +116,7 @@
   path: remote_work_path
   check: manual
   share: "I passed an opportunity on to someone today. Know someone looking? Join me."
+  done: ["Opportunity passed on.", "A door just opened for someone."]
 
 - title: "Put a Win on your Status"
   why: "Something that went right this year so far, big or small."
@@ -112,6 +125,7 @@
   path: new_win_status
   check: win_status
   share: "I put a win on my Status today. Big or small, share yours with me."
+  done: ["Win posted.", "Big or small, it counts."]
 
 - title: "Invite one friend who'd love it here"
   why: "One person who'd be glad of a calmer place online."
@@ -121,6 +135,7 @@
   check: invite
   manual: true
   share: "I'm on Brethreign, a calmer place online. Come and join me."
+  done: ["Friend invited.", "Save them a seat."]
 
 - title: "Encourage a breath nobody has replied to"
   why: "Some breaths go quiet. Be the first reply."
@@ -129,6 +144,7 @@
   path: feed_path
   check: first_reply
   share: "I was the first to reply to a quiet breath today. Join me and make someone's day."
+  done: ["First to reply.", "A quiet breath got an answer."]
 
 - title: "Vouch for your connections' skills"
   why: "Endorse what they're good at. It shows on their professional profile and helps them get found for work."
@@ -137,6 +153,7 @@
   path: my_connections_path
   check: endorsement
   share: "I vouched for my connections' skills today. Back the people you believe in. Join me."
+  done: ["Skills vouched for.", "You backed your people."]
 
 - title: "Start a reading plan for the year"
   why: "Pick a plan and read the first day."
@@ -145,6 +162,7 @@
   path: reading_plans_path
   check: reading_plan
   share: "I started a Bible reading plan for the year. Start one with me."
+  done: ["Plan started.", "Day one of many."]
 
 - title: "Follow a business or creator Page, or start yours"
   why: "Back someone's work, or give your own business a home here."
@@ -153,6 +171,7 @@
   path: pages_directory_path
   check: page
   share: "I'm backing a business on Brethreign today. Follow a Page or start your own with me."
+  done: ["Page backed.", "Good work gets seen."]
 
 - title: "Bring your team, church or group into a Community"
   why: "Start a Community for a group you're part of, or join one."
@@ -161,6 +180,7 @@
   path: communities_path
   check: community
   share: "I brought my people together in a Community on Brethreign. Bring yours."
+  done: ["Community found.", "Your people have a home."]
 
 - title: "Thank someone who walked with you this year"
   why: "A friend, a partner, a colleague, a brother or sister. Someone who stood by you when it counted. Tag them in a breath and tell them what having them there meant."
@@ -169,6 +189,7 @@
   path: composer
   check: mention
   share: "I thanked someone who walked with me this year. Who stood by you? Thank them with me."
+  done: ["Thanks given.", "Now they know."]
 
 - title: "Look back and breathe"
   why: "What changed in 21 days? Give God thanks first, then thank the brethren you met."
@@ -177,3 +198,4 @@
   path: composer_tagged
   check: tagged_breath
   share: "I finished 21 Days Together. Thank God for every day of it. Start yours with me."
+  done: ["21 days.", "Thank God for every one."]

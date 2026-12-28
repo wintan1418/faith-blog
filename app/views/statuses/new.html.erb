@@ -9,6 +9,11 @@
     { card: "open_to_work", label: "Open to work", icon: "💼", bg: "ocean", font: "sans", text: "Open to work: I'm looking for a role in " },
     { card: "hiring", label: "Hiring", icon: "📣", bg: "night", font: "bold", text: "We're hiring: " }
   ].reject { |c| c[:text].blank? }
+  # ?card=win (21 Days Together, Day 13): open with that card already chosen.
+  preset = cards.find { |c| c[:card] == params[:card] } if @status.new_record? && @status.body.blank? && @status.kind_text?
+  if preset
+    @status.assign_attributes(card: preset[:card], background: preset[:bg], font: preset[:font], body: preset[:text])
+  end
   kind = @status.kind_photo? ? "photo" : "text"
   close_count = current_user.close_friendships.count
   background = @status.background.presence || "evergreen"

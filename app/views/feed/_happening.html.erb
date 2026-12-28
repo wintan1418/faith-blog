@@ -14,13 +14,6 @@
                 face: render_icon("pray", classes: "h-6 w-6"), done: gdone, todo: user_signed_in? && !gdone,
                 aria: gdone ? "#31DaysOfGrateful: day #{gday} done, share your card" : "#31DaysOfGrateful: what are you grateful for today?" } %>
 <% end %>
-<% if Together.live? %>
-  <% tday = Together.day_today %>
-  <% tdone = user_signed_in? && Together.today_done!(current_user, tday) %>
-  <% items << { key: "together", href: together_path(anchor: "today"), label: "Together", sub: "Day #{tday}",
-                face: tag.span(tday, class: "hn-num"), done: tdone, todo: user_signed_in? && !tdone,
-                aria: tdone ? "21 Days Together: day #{tday} done, share your card" : "21 Days Together: day #{tday}, #{Together.day(tday).title}" } %>
-<% end %>
 <% if Christmas2026.live? %>
   <% xday = Christmas2026.current %>
   <% xseen = !user_signed_in? || Christmas2026.seen?(current_user) %>
@@ -52,17 +45,21 @@
     <% end %>
   </div>
   <% end %>
-<% elsif items.any? %>
-  <section class="hn" aria-label="Happening now" data-testid="happening-now">
-    <p class="hn-title">Happening now</p>
-    <div class="hn-row">
-      <% items.each do |item| %>
-        <%= link_to item[:href], class: "hn-item is-#{item[:key]}#{' is-todo' if item[:todo]}", "aria-label": item[:aria], data: { testid: "happening-#{item[:key]}" } do %>
-          <span class="hn-ring"><span class="hn-face"><%= item[:face] %></span><% if item[:done] %><span class="hn-check" aria-hidden="true"><%= render_icon("check", classes: "h-3 w-3") %></span><% end %></span>
-          <span class="hn-label"><%= item[:label] %></span>
-          <span class="hn-sub"><%= item[:sub] %></span>
+<% else %>
+  <%# 21 Days Together gets its own card above the row (phones and computers). %>
+  <%= render "feed/together_card" %>
+  <% if items.any? %>
+    <section class="hn" aria-label="Happening now" data-testid="happening-now">
+      <p class="hn-title">Happening now</p>
+      <div class="hn-row">
+        <% items.each do |item| %>
+          <%= link_to item[:href], class: "hn-item is-#{item[:key]}#{' is-todo' if item[:todo]}", "aria-label": item[:aria], data: { testid: "happening-#{item[:key]}" } do %>
+            <span class="hn-ring"><span class="hn-face"><%= item[:face] %></span><% if item[:done] %><span class="hn-check" aria-hidden="true"><%= render_icon("check", classes: "h-3 w-3") %></span><% end %></span>
+            <span class="hn-label"><%= item[:label] %></span>
+            <span class="hn-sub"><%= item[:sub] %></span>
+          <% end %>
         <% end %>
-      <% end %>
-    </div>
-  </section>
+      </div>
+    </section>
+  <% end %>
 <% end %>

@@ -13,8 +13,16 @@ class TogetherController < ApplicationController
     @open_through = @preview || Together.open_through
     @day = params[:day].to_i
     @day = (@today.positive? ? @today : [ @open_through, 1 ].max) unless @day.between?(1, [ @open_through, 1 ].max)
-    Together.sync!(current_user, upto: @open_through, preview: @preview.present?) if user_signed_in? && @open_through.positive?
+    newly = user_signed_in? && @open_through.positive? ? Together.sync!(current_user, upto: @open_through, preview: @preview.present?) : []
     @done = Together.done_days(current_user)
+    @stage = if @preview || Together.live? then :live
+             elsif Together.over? then :over
+             else :before
+             end
+    # The Done screen: straight after the Done button, or when this visit is
+    # what ticked the day off (they did it elsewhere and came back).
+    @fresh = @done.include?(@day) && (params[:done].present? || newly.include?(@day))
+    @progress = Together.progress(current_user, Together.day(@day), preview: @preview.present?) unless @done.include?(@day)
     @streak = Together.streak(@done, @today.positive? ? @today : Together::DAYS)
     @people = Together.people_in
     @people_today = Together.people_done(@today) if @today.positive?

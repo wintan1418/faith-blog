@@ -1,0 +1,24 @@
+<%# After 21 January: how you did, and every door still open to finish. %>
+<% count = @done.size %>
+<article class="tg-card is-wrap" id="wrap" data-testid="together-wrap">
+  <div class="tg-card-top">
+    <span class="tg-card-date">1 to 21 January</span>
+    <span class="tg-tag is-faith"><%= count == Together::DAYS ? "Finished" : "Looking back" %></span>
+  </div>
+  <% if user_signed_in? && count.positive? %>
+    <div class="tg-count">
+      <span class="tg-count-num"><%= count %></span>
+      <span class="tg-count-unit">of 21<br>days done</span>
+    </div>
+    <h2 class="tg-title"><%= count == Together::DAYS ? "You did all 21. Thank God for every one." : "That's #{count} small things that mattered." %></h2>
+    <p class="tg-why">
+      <%= count == Together::DAYS ? "The 21 Days Together badge is on your profile for the year." : "Every door below is still open. Finish the rest whenever you're ready." %>
+    </p>
+  <% else %>
+    <h2 class="tg-title">21 Days Together has wrapped</h2>
+    <p class="tg-why"><%= @people %> <%= @people == 1 ? "person" : "people" %> took part. Every door below is still open, so you can do the 21 days at your own pace.</p>
+    <% unless user_signed_in? %>
+      <%= link_to "Join to take part", new_user_registration_path, class: "tg-btn is-main" %>
+    <% end %>
+  <% end %>
+</article>

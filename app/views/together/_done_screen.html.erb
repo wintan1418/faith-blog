@@ -1,0 +1,44 @@
+<%# The Done screen, straight after a day ticks off: confetti, the check, the
+    day's two lines, a peek at the share card and the ways to share it. %>
+<% nxt = Together.day(day.number + 1) %>
+<% sub = [] %>
+<% sub << (@streak > 1 ? "#{@streak} days in a row." : "#{@done.size} of 21 done.") %>
+<% if @done.size == Together::DAYS
+     sub << "All 21 done. Wear the badge."
+   elsif nxt && nxt.number > @open_through
+     sub << "Day #{nxt.number} opens at midnight, Lagos time."
+   elsif (open = (1..@open_through).find { |n| !@done.include?(n) })
+     sub << "Day #{open} is still open for you."
+   end %>
+<section class="tg-finish" aria-labelledby="tg-finish-title" data-testid="together-finish">
+  <div class="tg-confetti" aria-hidden="true">
+    <% 14.times do |i| %><i class="tg-bit is-<%= i + 1 %>"></i><% end %>
+  </div>
+
+  <%= link_to together_path(day: day.number, preview: @preview, anchor: "today"), class: "tg-back", "aria-label": "Back to the 21 days" do %>
+    <%= render_icon("back", classes: "tg-back-icon") %>
+  <% end %>
+
+  <div class="tg-finish-head">
+    <span class="tg-burst"><%= render_icon("check", classes: "tg-burst-icon") %></span>
+    <p class="tg-label">Day <%= day.number %> of 21 · Done</p>
+    <h1 class="tg-finish-title" id="tg-finish-title"><%= day.done_lines.first %><br><span><%= day.done_lines.second %></span></h1>
+    <p class="tg-finish-sub"><%= sub.join(" ") %></p>
+  </div>
+
+  <div class="tg-mini is-<%= day.faith? ? 'faith' : 'connect' %>" aria-hidden="true">
+    <span class="tg-mini-kicker">21 Days Together · Day <%= day.number %></span>
+    <div>
+      <% if day.faith? %>
+        <b class="tg-mini-head">God first.</b>
+        <span class="tg-mini-line">Then the year.</span>
+      <% else %>
+        <b class="tg-mini-head">Join me.</b>
+        <span class="tg-mini-line"><%= Together.card_line(day).split(/(?<=[.?!])\s/).first %></span>
+      <% end %>
+    </div>
+    <span class="tg-mini-foot">@<%= current_user.username %> · brethreign.com/together</span>
+  </div>
+
+  <%= render "together/share", day: day, link: link %>
+</section>

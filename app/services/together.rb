@@ -17,8 +17,14 @@ module Together
   OPT_OUT_KEY = "no-together-alerts"
   REPLY_MIN_WORDS = 4
 
-  Day = Data.define(:number, :title, :why, :kind, :button, :path_key, :check, :manual, :share) do
+  # The three weeks of the page's doors.
+  WEEKS = [ "Show up", "Step out", "Lift others" ].freeze
+  # Days whose check counts towards a number, for the page's "2 of 5".
+  GOALS = { "five_people" => 5 }.freeze
+
+  Day = Data.define(:number, :title, :why, :kind, :button, :path_key, :check, :manual, :share, :done_lines) do
     def faith? = kind == "faith"
+    def goal = GOALS[check]
     def manual? = manual || check == "manual"
     def auto? = check != "manual"
     def date = START + (number - 1)
@@ -30,7 +36,7 @@ module Together
     @days ||= YAML.load_file(Rails.root.join("config/together.yml")).each_with_index.map do |d, i|
       Day.new(number: i + 1, title: d.fetch("title"), why: d.fetch("why"), kind: d.fetch("kind"),
               button: d.fetch("button"), path_key: d.fetch("path"), check: d.fetch("check"),
-              manual: d["manual"] == true, share: d.fetch("share"))
+              manual: d["manual"] == true, share: d.fetch("share"), done_lines: Array(d["done"]).freeze)
     end.freeze
   end
 
@@ -73,6 +79,24 @@ module Together
   def people_in = TogetherDay.where(year: YEAR).distinct.count(:user_id)
 
   def people_done(day_number) = TogetherDay.where(year: YEAR, day: day_number).count
+
+  def week_label(week) = "Week #{week} · #{WEEKS[week - 1]}"
+
+  def days_to_go(date = today) = (START - date).to_i
+
+  # How far a member is with a day that counts towards a number (Day 3's
+  # five people): { count:, goal:, people: } with the people they added, or
+  # nil for days that are simply done or not.
+  def progress(user, day, preview: false)
+    return unless user && day&.goal
+
+    since = (preview ? today : day.date).in_time_zone(LagosDay::ZONE).beginning_of_day
+    ids = Follow.where(follower_id: user.id, created_at: since..).order(:created_at).pluck(:following_id) +
+          ConnectionRequest.where(sender_id: user.id, created_at: since..).order(:created_at).pluck(:receiver_id)
+    count = ids.size
+    people = User.where(id: ids.uniq.first(day.goal)).includes(profile: { avatar_attachment: :blob }).index_by(&:id)
+    { count: count, goal: day.goal, people: ids.uniq.first(day.goal).filter_map { |id| people[id] } }
+  end
 
   # ── Ticking days off ────────────────────────────────────────────────
 
@@ -180,12 +204,20 @@ module Together
       room ? r.room_path(room) : r.rooms_path
     when "friday_night" then r.games_path
     when "my_brethren_card" then user ? r.brethren_card_path(user.username) : r.new_user_session_path
-    when "new_win_status" then r.new_status_path
+    when "new_win_status" then r.new_status_path(card: "win")
     else r.public_send(day.path_key)
     end
   end
 
   # ── The share card and its text ─────────────────────────────────────
+
+  # The gold line on the picture card: the day's share line without its
+  # closing "Join me", which the card already says in big letters.
+  def card_line(day)
+    parts = day.share.split(/(?<=[.?!])\s+/)
+    kept = parts.reject { |part| part.start_with?("Join me") }
+    (kept.presence || parts).join(" ")
+  end
 
   def share_text(day, link)
     "Day #{day.number} of #{TAG}: #{day.share}\n\n#{link}"
