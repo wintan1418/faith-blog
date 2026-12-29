@@ -70,20 +70,30 @@ html.theme-dark .pk-card {
   background: #22c55e;
   border: 2px solid var(--fc-surface);
 }
+/* Follow / Connect / Message: their own row at the foot of the card, each
+   button an equal share, so long labels never push past the edge. */
 .pk-actions {
   display: flex;
-  flex-wrap: nowrap;
   align-items: center;
-  justify-content: flex-end;
-  gap: 6px;
+  gap: 8px;
+  margin-top: 4px;
+}
+.pk-actions > *,
+.pk-actions form {
+  flex: 1 1 0;
+  min-width: 0;
+  margin: 0;
 }
 .pk-actions .fc-btn,
 .pk-actions .fmo-btn {
-  padding: 6px 12px;
+  width: 100%;
+  justify-content: center;
+  padding: 7px 10px;
   font-size: 13px;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
-.pk-actions form { margin: 0; }
 
 .pk-name {
   display: inline-flex;
@@ -93,9 +103,10 @@ html.theme-dark .pk-card {
   font-size: 17px;
   font-weight: 700;
   line-height: 1.25;
-  color: var(--fc-ink);
   text-decoration: none;
 }
+/* Links in the card keep the card's own colours, not the page's link colour. */
+.pk-card a.pk-name { color: var(--fc-ink); }
 .pk-name > span:first-child {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -136,7 +147,7 @@ html.theme-dark .pk-card {
   gap: 14px;
   font-size: 13.5px;
 }
-.pk-stats a {
+.pk-card .pk-stats a {
   color: var(--fc-muted);
   text-decoration: none;
 }

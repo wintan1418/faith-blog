@@ -12,14 +12,6 @@
       <% end %>
       <% if @user.visible_online? %><i class="pk-online" title="Active now"></i><% end %>
     <% end %>
-    <div class="pk-actions">
-      <% if own %>
-        <%= link_to "Edit profile", edit_settings_profile_path, class: "fc-btn" %>
-      <% else %>
-        <%= render "users/follow_actions", user: @user %>
-        <%= render "users/connect_button", user: @user %>
-      <% end %>
-    </div>
   </div>
 
   <div class="pk-who">
@@ -66,4 +58,12 @@
       </span>
     </div>
   <% end %>
+  <div class="pk-actions">
+    <% if own %>
+      <%= link_to "Edit profile", edit_settings_profile_path, class: "fc-btn" %>
+    <% else %>
+      <%= render "users/follow_actions", user: @user %>
+      <%= render "users/connect_button", user: @user %>
+    <% end %>
+  </div>
 </div>
