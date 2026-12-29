@@ -16,9 +16,9 @@ class TogetherController < ApplicationController
     newly = user_signed_in? && @open_through.positive? ? Together.sync!(current_user, upto: @open_through, preview: @preview.present?) : []
     @done = Together.done_days(current_user)
     @stage = if @preview || Together.live? then :live
-             elsif Together.over? then :over
-             else :before
-             end
+    elsif Together.over? then :over
+    else :before
+    end
     # The Done screen: straight after the Done button, or when this visit is
     # what ticked the day off (they did it elsewhere and came back).
     @fresh = @done.include?(@day) && (params[:done].present? || newly.include?(@day))
