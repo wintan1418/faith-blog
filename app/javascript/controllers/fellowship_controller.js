@@ -260,6 +260,7 @@ export default class extends Controller {
 
     const canListen = this.listenMode() !== null
     this.part(root, "listen", canListen)
+    this.part(root, "listen-hint", canListen)
     this.part(root, "tap-note", canListen)
     this.slot(root, "credit", r.audio ? r.audio.credit : "")
     if (canListen && r.listen && r.listen.at !== this.listenAt) this.scheduleListen(r.listen)
@@ -269,6 +270,7 @@ export default class extends Controller {
   // "audio" (BiblioRata's recording), "speech" (the phone's voice) or null.
   listenMode() {
     const r = this.state.round
+    if (!r?.listen_on) return null
     if (r?.audio?.url) return "audio"
     if ("speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined") return "speech"
     return null

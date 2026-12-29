@@ -13,6 +13,19 @@ class BibliorataAudioTest < ActiveSupport::TestCase
     "timings" => { "1" => 5.34, "4" => 23.6, "5" => 33.94, "6" => 44.76 }, "duration" => 218.5, "voice" => "human"
   }.freeze
 
+  # Read-aloud is off by default for now; these tests cover it switched on.
+  setup { ENV["FELLOWSHIP_AUDIO"] = "on" }
+  teardown { ENV.delete("FELLOWSHIP_AUDIO") }
+
+  test "read-aloud is off unless switched on" do
+    ENV.delete("FELLOWSHIP_AUDIO")
+    refute BibliorataAudio.enabled?
+    with_response(READY) do |calls|
+      refute BibliorataAudio.for(PASSAGE).ready?
+      assert_empty calls
+    end
+  end
+
   def with_response(body = nil, raises: nil)
     calls = []
     fake = lambda do |path, params|

@@ -10,6 +10,7 @@ class FellowshipAudioJob < ApplicationJob
   TRIES = 8
 
   def perform(game, attempt = 1)
+    return unless BibliorataAudio.enabled?
     return unless game.open? || game.playing?
 
     found = {}

@@ -37,8 +37,9 @@ module BibliorataAudio
     (ENV["BIBLIORATA_URL"].presence || DEFAULT_BASE).chomp("/")
   end
 
+  # Read-aloud is on hold for now: off unless FELLOWSHIP_AUDIO=on.
   def enabled?
-    !%w[off false 0 no].include?(ENV["FELLOWSHIP_AUDIO"].to_s.downcase)
+    %w[on true 1 yes].include?(ENV["FELLOWSHIP_AUDIO"].to_s.downcase)
   end
 
   # The audio for a Fellowship::Passages::Passage, cached once it's ready.

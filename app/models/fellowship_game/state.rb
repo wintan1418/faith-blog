@@ -58,6 +58,7 @@ class FellowshipGame::State
       locked: { me: r.fetch("answers", {}).key?(mine), other: r.fetch("answers", {}).key?(theirs) },
       my_answer: r.dig("answers", mine, "text"),
       listen: r["listen"],
+      listen_on: BibliorataAudio.enabled?,
       audio: g.audio[p.id],
       revealed: revealed,
       reveal: revealed ? reveal(index, r, other_id) : nil,
