@@ -73,7 +73,29 @@ class TogetherTest < ActiveSupport::TestCase
       breath(@me, "Hi, I'm a designer in Accra")
       assert_not Together.today_done!(@me, 2)
       breath(@me, "Hi, I'm a designer in Accra #21DaysTogether")
+      assert_not Together.today_done!(@me, 2), "Day 2 also needs a profile photo"
+      add_photo(@me)
       assert Together.today_done!(@me, 2)
+    end
+  end
+
+  def add_photo(user)
+    user.profile.avatar.attach(io: File.open(Dir[Rails.root.join("test/fixtures/files/*.{png,jpg}")].first),
+                               filename: "me.png", content_type: "image/png")
+  end
+
+  test "Day 2 starts with the photo, then the introduction" do
+    day = Together.day(2)
+    assert_equal "Add your photo and introduce yourself", day.title
+    travel_to(Time.utc(2027, 1, 2, 12)) do
+      assert_equal "Add your photo", Together.button_for(day, user: @me)
+      assert_includes Together.path_for(day, user: @me), "/settings/profile"
+      assert_equal [ false, false ], Together.steps(@me, day).map { |s| s[:done] }
+      add_photo(@me)
+      assert_equal "Write your intro", Together.button_for(day, user: @me)
+      assert_includes Together.path_for(day, user: @me), "/posts/new"
+      assert_equal [ true, false ], Together.steps(@me, day).map { |s| s[:done] }
+      assert_nil Together.steps(@me, Together.day(3))
     end
   end
 

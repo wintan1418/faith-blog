@@ -22,7 +22,10 @@ class TogetherController < ApplicationController
     # The Done screen: straight after the Done button, or when this visit is
     # what ticked the day off (they did it elsewhere and came back).
     @fresh = @done.include?(@day) && (params[:done].present? || newly.include?(@day))
-    @progress = Together.progress(current_user, Together.day(@day), preview: @preview.present?) unless @done.include?(@day)
+    unless @done.include?(@day)
+      @progress = Together.progress(current_user, Together.day(@day), preview: @preview.present?)
+      @steps = Together.steps(current_user, Together.day(@day), preview: @preview.present?)
+    end
     @streak = Together.streak(@done, @today.positive? ? @today : Together::DAYS)
     @people = Together.people_in
     @people_today = Together.people_done(@today) if @today.positive?
