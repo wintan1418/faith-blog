@@ -388,7 +388,14 @@ dialog.wn.has-demos .wn-demo-frame {
   height: clamp(170px, calc(var(--wnd-room) - 440px), 470px);
 }
 
+/* A computer recording: the frame is as tall as the room allows and as wide
+   as the clip at that height, so no empty bars sit beside it. Its text is
+   short (two lines on a computer), so it needs less room under it. */
 dialog.wn.has-demos .wn-demo.is-wide .wn-demo-frame {
-  height: auto;
-  max-height: clamp(150px, calc(var(--wnd-room) - 440px), 420px);
+  width: auto;
+  max-width: 100%;
+  height: clamp(150px, calc(var(--wnd-room) - 340px), 400px);
+  max-height: none;
+  aspect-ratio: 16 / 10;
+  margin-inline: auto;
 }
