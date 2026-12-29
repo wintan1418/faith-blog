@@ -419,4 +419,3 @@ class QuizDuelTest < ActionDispatch::IntegrationTest
     assert_not WordHunt.exists?(hunt_id)
   end
 end
-

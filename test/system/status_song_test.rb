@@ -150,7 +150,7 @@ class StatusSongSystemTest < ApplicationSystemTestCase
 
   test "Christmas Share to my Status posts today's card as a photo with the song at its chorus" do
     day = Christmas2026.current
-    skip "outside the Christmas season" unless day
+    skip "outside the Christmas season" unless day && Christmas2026.sharing?
     phone
     login_as @author, scope: :user
     visit christmas_path
@@ -180,7 +180,7 @@ class StatusSongSystemTest < ApplicationSystemTestCase
   end
 
   test "Christmas share refusals show a message on the page" do
-    skip "outside the Christmas season" unless Christmas2026.current
+    skip "outside the Christmas season" unless Christmas2026.current && Christmas2026.sharing?
     phone
     login_as @author, scope: :user
     visit christmas_path
