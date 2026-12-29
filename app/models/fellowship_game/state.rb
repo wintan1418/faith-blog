@@ -120,11 +120,16 @@ class FellowshipGame::State
       username: user.username, avatar: avatar_path(user) }
   end
 
+  # The same picture the rest of the app shows (avatar_src: Cloudinary's
+  # resized copy, or our own variant), as a path the page can load.
   def avatar_path(user)
-    avatar = user.profile&.avatar
-    return nil unless avatar&.attached? && avatar.variable?
+    profile = user.profile
+    return nil unless profile&.avatar&.attached?
 
-    rails_representation_path(avatar.variant(resize_to_fill: [ 96, 96 ], format: :webp), only_path: true)
+    src = ApplicationController.helpers.avatar_src(profile, 112)
+    return src if src.is_a?(String)
+
+    src.respond_to?(:processed) ? rails_representation_path(src, only_path: true) : rails_blob_path(src, only_path: true)
   rescue StandardError
     nil
   end

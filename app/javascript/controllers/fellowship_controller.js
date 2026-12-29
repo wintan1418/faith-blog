@@ -157,9 +157,10 @@ export default class extends Controller {
     const fillOne = (side, player) => {
       this.slot(root, `${side}-initial`, (player?.name || "+").trim().charAt(0).toUpperCase())
       root.querySelectorAll(`[data-slot=${side}-avatar]`).forEach((img) => {
-        if (player?.avatar) {
+        if (player?.avatar && img.getAttribute("src") !== player.avatar) {
+          img.onerror = () => { img.hidden = true }
+          img.onload = () => { img.hidden = false }
           img.src = player.avatar
-          img.hidden = false
         }
       })
     }
