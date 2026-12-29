@@ -51,6 +51,15 @@ class WhatsNewDemosTest < ActionDispatch::IntegrationTest
     assert_select "dialog.wn a[data-testid=wn-together][href=?]", together_path
   end
 
+  test "the live duels slide has a Play live button to the games page" do
+    release_with_demo("🎮 Live duels - Play a friend live [[duels]] [[demo]]")
+    sign_in @member
+    get feed_path
+
+    assert_select "dialog.wn .wn-slide.is-demo video.wn-demo-media[src]"
+    assert_select "dialog.wn a[data-testid=wn-duels][href=?]", games_path, text: "Play live"
+  end
+
   test "a slide asking for a demo that isn't attached falls back to its icon" do
     Announcement.create!(kind: :release, title: "New", body: "📖 Fellowship - Read together [[demo]]")
     sign_in @member
