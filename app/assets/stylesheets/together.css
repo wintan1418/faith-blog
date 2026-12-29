@@ -370,6 +370,52 @@ html.theme-dark .tgf {
   opacity: 0.85;
 }
 
+/* Day 2's two parts: the photo, then the introduction. */
+.tg-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tg-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px 8px 8px;
+  border-radius: 999px;
+  background: var(--tg-inset);
+  color: var(--tg-card-why);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.tg-step-tick {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px dashed var(--tg-card-line);
+}
+
+.tg-step.is-done {
+  color: var(--tg-card-ink);
+}
+
+.tg-step.is-done .tg-step-tick {
+  border: 0;
+  background: var(--tg-mint);
+  color: #062016;
+}
+
+.tg-step-icon {
+  width: 13px;
+  height: 13px;
+}
+
 /* Day 3's "2 of 5" with the faces of the people you added. */
 .tg-progress {
   display: flex;

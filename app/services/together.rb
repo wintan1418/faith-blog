@@ -143,6 +143,23 @@ module Together
 
   def breaths(user, since) = user.posts.published.where(anonymous: false, published_at: since..)
 
+  def photo?(user) = user.profile&.avatar&.attached? || false
+
+  # Day 2 asks for two things: a profile photo, then an introduction. The
+  # parts and whether each is done, for the day's card; nil for other days.
+  def steps(user, day, preview: false)
+    return unless user && day&.check == "photo_and_intro"
+
+    since = (preview ? today : day.date).in_time_zone(LagosDay::ZONE).beginning_of_day
+    [ { label: "Profile photo", done: photo?(user) },
+      { label: "Introduction", done: tagged(breaths(user, since)).exists? } ]
+  end
+
+  # The main button's words: Day 2 starts with the photo if there isn't one.
+  def button_for(day, user: nil)
+    day.path_key == "photo_then_intro" && user && !photo?(user) ? "Add your photo" : day.button
+  end
+
   def tagged(scope)
     scope.joins(:rich_text_content).where("action_text_rich_texts.body ILIKE ?", "%#{TAG}%")
   end
@@ -150,6 +167,7 @@ module Together
   CHECKS = {
     "breath" => ->(u, since) { breaths(u, since).exists? },
     "tagged_breath" => ->(u, since) { tagged(breaths(u, since)).exists? },
+    "photo_and_intro" => ->(u, since) { photo?(u) && tagged(breaths(u, since)).exists? },
     "five_people" => lambda { |u, since|
       Follow.where(follower_id: u.id, created_at: since..).count +
         ConnectionRequest.where(sender_id: u.id, created_at: since..).count >= 5
@@ -199,6 +217,8 @@ module Together
     case day.path_key
     when "composer" then r.new_post_path
     when "composer_tagged" then r.new_post_path(prefill: "#{TAG} ")
+    when "photo_then_intro"
+      user && !photo?(user) ? r.edit_settings_profile_path(anchor: "avatar") : r.new_post_path(prefill: "#{TAG} ")
     when "prayer_requests"
       room = Room.prayers.public_rooms.ordered.first
       room ? r.room_path(room) : r.rooms_path
