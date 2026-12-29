@@ -56,6 +56,9 @@
               <% if slide.action == "together" %>
                 <div class="wn-action"><%= link_to "See the 21 days", together_path, class: "fc-btn fc-btn-primary", data: { action: "whats-new#markSeen", testid: "wn-together" } %></div>
               <% end %>
+              <% if slide.action == "duels" %>
+                <div class="wn-action"><%= link_to "Play live", games_path, class: "fc-btn fc-btn-primary", data: { action: "whats-new#markSeen", testid: "wn-duels" } %></div>
+              <% end %>
               <% if slide.action == "updates" %>
                 <div class="wn-action"><%= link_to "Open Updates", feed_updates_path, class: "fc-btn fc-btn-primary" %></div>
               <% end %>
