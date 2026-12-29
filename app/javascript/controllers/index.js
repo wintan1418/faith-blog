@@ -16,6 +16,9 @@ application.register("admin-trailer", AdminTrailerController)
 import AdventShareController from "./advent_share_controller"
 application.register("advent-share", AdventShareController)
 
+import AnnouncementDemosController from "./announcement_demos_controller"
+application.register("announcement-demos", AnnouncementDemosController)
+
 import AppPromptController from "./app_prompt_controller"
 application.register("app-prompt", AppPromptController)
 

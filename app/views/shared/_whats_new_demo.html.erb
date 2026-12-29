@@ -1,0 +1,25 @@
+<%# A recording of the real feature on a "What's new" slide, in a phone frame
+    (or a screen frame for a computer recording). The whats-new controller
+    loads it when its slide is near and plays only the slide on screen.
+    locals: demo (Announcement::Demo), title (the slide's title). %>
+<figure class="wn-demo<%= ' is-wide' if demo.landscape? %>" data-whats-new-target="demo">
+  <div class="wn-demo-glow" aria-hidden="true"></div>
+  <div class="wn-demo-frame">
+    <% if demo.video? %>
+      <video class="wn-demo-media" muted loop playsinline preload="none" disablepictureinpicture
+             aria-label="<%= "A short recording: #{title}" %>"
+             src="<%= rails_blob_path(demo.file) %>"
+             <% if demo.poster %>poster="<%= rails_blob_path(demo.poster) %>"<% end %>
+             data-action="loadedmetadata->whats-new#fitDemo play->whats-new#demoPlaying pause->whats-new#demoPaused"></video>
+      <button type="button" class="wn-demo-toggle" data-action="whats-new#toggleDemo" aria-label="Play the recording">
+        <span class="wn-demo-icon is-play"><%= render_icon("play", classes: "h-4 w-4") %></span>
+        <span class="wn-demo-icon is-pause"><%= render_icon("pause", classes: "h-4 w-4") %></span>
+      </button>
+      <button type="button" class="wn-demo-start" data-action="whats-new#toggleDemo" aria-label="Play the recording">
+        <%= render_icon("play", classes: "h-7 w-7") %>
+      </button>
+    <% else %>
+      <%= image_tag rails_blob_path(demo.file), class: "wn-demo-media", alt: "A short recording: #{title}", loading: "lazy" %>
+    <% end %>
+  </div>
+</figure>

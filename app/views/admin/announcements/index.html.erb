@@ -17,6 +17,18 @@
           <% if a.body.present? %>
             <p class="fc-cms-text"><%= truncate(a.body, length: 220) %></p>
           <% end %>
+          <% demo_slides = a.kind_release? ? a.slides.each_with_index.select { |slide, _| slide.demo? } : [] %>
+          <% if demo_slides.any? %>
+            <ul class="fc-cms-meta" data-testid="announcement-demos">
+              <% demo_slides.each do |slide, i| %>
+                <% demo = a.demo_for(slide) %>
+                <li>
+                  Slide <%= i + 1 %> "<%= slide.title %>":
+                  <%= demo ? "#{demo.file.filename}#{", poster #{demo.poster.filename}" if demo.poster}" : "demo #{slide.demo} not attached" %>
+                </li>
+              <% end %>
+            </ul>
+          <% end %>
           <p class="fc-cms-meta">
             <%= a.published_at ? "Published #{time_ago_in_words(a.published_at)} ago" : "Draft" %>
             <% if a.expires_at %> · expires <%= time_ago_in_words(a.expires_at) %><%= a.expires_at.future? ? " from now" : " ago" %><% end %>

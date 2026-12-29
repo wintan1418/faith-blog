@@ -1,0 +1,334 @@
+/* "What's new" with recorded demos: a release whose slides carry a short
+   recording of the real feature (shared/_whats_new_demo). The recording sits
+   big in the middle, in a phone frame (or a screen frame for a computer
+   recording), with the title, one line and the slide's button under it.
+   Dark mode is a deep green ground with gold and mint glows; light mode is
+   the same card in cream and mint, with no dark blocks. Every colour comes
+   from the tokens below. The plain pop-up lives in whats_new.css. */
+
+/* ── Tokens ─────────────────────────────────────────────────────────── */
+
+dialog.wn.has-demos {
+  --wnd-head: "Inter Tight", "Author", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --wnd-gold: #f4b740;
+  --wnd-mint: #3ddc97;
+
+  /* Light: cream ground, mint and gold washes, pine for solid fills. */
+  --wnd-ground: #f6f4ee;
+  --wnd-wash-gold: rgba(244, 183, 64, 0.28);
+  --wnd-wash-mint: rgba(61, 220, 151, 0.26);
+  --wnd-ink: #14211b;
+  --wnd-muted: #4a5a52;
+  --wnd-line: rgba(20, 33, 27, 0.12);
+  --wnd-chip: rgba(13, 106, 75, 0.1);
+  --wnd-label: #0d6a4b;
+  --wnd-dot: rgba(20, 33, 27, 0.18);
+  --wnd-dot-on: #0d6a4b;
+  --wnd-next-bg: #0d6a4b;
+  --wnd-next-ink: #ffffff;
+  --wnd-next-glow: 0 12px 26px -12px rgba(13, 106, 75, 0.65);
+  --wnd-bezel: #fffdf8;
+  --wnd-bezel-ring: rgba(13, 106, 75, 0.28);
+  --wnd-screen: #e3f1ea;
+  --wnd-frame-shadow: 0 26px 50px -26px rgba(176, 116, 0, 0.55);
+  --wnd-glow-gold: rgba(244, 183, 64, 0.45);
+  --wnd-glow-mint: rgba(61, 220, 151, 0.4);
+  --wnd-control-bg: rgba(255, 253, 248, 0.88);
+  --wnd-control-ink: #0d6a4b;
+  --wnd-start-bg: #0d6a4b;
+  --wnd-start-ink: #ffffff;
+}
+
+html.theme-dark dialog.wn.has-demos {
+  --wnd-ground: #050d09;
+  --wnd-wash-gold: rgba(244, 183, 64, 0.2);
+  --wnd-wash-mint: rgba(61, 220, 151, 0.18);
+  --wnd-ink: #f3efe4;
+  --wnd-muted: rgba(243, 239, 228, 0.7);
+  --wnd-line: rgba(243, 239, 228, 0.14);
+  --wnd-chip: rgba(244, 183, 64, 0.14);
+  --wnd-label: #f4b740;
+  --wnd-dot: rgba(243, 239, 228, 0.22);
+  --wnd-dot-on: #f4b740;
+  --wnd-next-bg: linear-gradient(135deg, #f4b740, #e08a2e);
+  --wnd-next-ink: #1d1405;
+  --wnd-next-glow: 0 12px 30px -12px rgba(244, 183, 64, 0.7);
+  --wnd-bezel: #101c16;
+  --wnd-bezel-ring: rgba(244, 183, 64, 0.35);
+  --wnd-screen: #0b1510;
+  --wnd-frame-shadow: 0 30px 60px -28px rgba(0, 0, 0, 0.9);
+  --wnd-glow-gold: rgba(244, 183, 64, 0.35);
+  --wnd-glow-mint: rgba(61, 220, 151, 0.3);
+  --wnd-control-bg: rgba(5, 13, 9, 0.72);
+  --wnd-control-ink: #f3efe4;
+  --wnd-start-bg: #f4b740;
+  --wnd-start-ink: #1d1405;
+}
+
+/* ── The card ───────────────────────────────────────────────────────── */
+
+dialog.wn.has-demos {
+  width: min(94vw, 420px);
+  max-width: 420px;
+}
+
+/* A computer recording needs room to read on a computer. */
+@media (min-width: 760px) {
+  dialog.wn.has-demos:has(.wn-demo.is-wide) {
+    width: min(92vw, 680px);
+    max-width: 680px;
+  }
+}
+
+dialog.wn.has-demos::backdrop {
+  background: rgba(2, 8, 5, 0.66);
+}
+
+dialog.wn.has-demos .wn-card {
+  background:
+    radial-gradient(26rem 18rem at 0% 0%, var(--wnd-wash-gold), transparent 70%),
+    radial-gradient(24rem 18rem at 100% 100%, var(--wnd-wash-mint), transparent 70%),
+    var(--wnd-ground);
+  border: 1px solid var(--wnd-line);
+  color: var(--wnd-ink);
+}
+
+dialog.wn.has-demos .wn-top {
+  padding: 0.85rem 0.85rem 0 1.1rem;
+}
+
+dialog.wn.has-demos .wn-kicker {
+  background: var(--wnd-chip);
+  color: var(--wnd-label);
+  font-family: var(--wnd-head);
+}
+
+dialog.wn.has-demos .wn-close {
+  background: var(--wnd-chip);
+  color: var(--wnd-ink);
+}
+
+dialog.wn.has-demos .wn-title {
+  font-family: var(--wnd-head);
+  font-size: 1.4rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--wnd-ink);
+}
+
+dialog.wn.has-demos .wn-text {
+  max-width: 330px;
+  margin-top: 0.4rem;
+  font-size: 0.95rem;
+  line-height: 1.45;
+  color: var(--wnd-muted);
+}
+
+dialog.wn.has-demos .wn-dot {
+  background: var(--wnd-dot);
+}
+
+dialog.wn.has-demos .wn-dot.is-active {
+  background: var(--wnd-dot-on);
+}
+
+dialog.wn.has-demos .wn-back {
+  border-color: var(--wnd-line);
+  color: var(--wnd-ink);
+}
+
+dialog.wn.has-demos .wn-next {
+  background: var(--wnd-next-bg);
+  color: var(--wnd-next-ink);
+  box-shadow: var(--wnd-next-glow);
+  font-family: var(--wnd-head);
+}
+
+dialog.wn.has-demos .wn-dots {
+  padding-top: 0.75rem;
+}
+
+dialog.wn.has-demos .wn-actions {
+  padding: 0.75rem 1.1rem 1.1rem;
+}
+
+/* ── A demo slide ───────────────────────────────────────────────────── */
+
+/* Slides are as tall as the tallest one: a shorter demo slide sits in the
+   middle of the space rather than leaving a gap under it. */
+.wn-slide.is-demo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0.9rem 1.25rem 0.25rem;
+}
+
+.wn-slide.is-demo:has(.wn-demo.is-wide) .wn-text {
+  max-width: 460px;
+}
+
+.wn-slide.is-demo .wn-action {
+  margin-top: 0.85rem;
+  padding: 0;
+  background: none;
+}
+
+.wn-demo {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  margin: 0 auto 0.9rem;
+}
+
+/* Gold and mint light behind the frame. */
+.wn-demo-glow {
+  position: absolute;
+  inset: 8% 12%;
+  border-radius: 50%;
+  background:
+    radial-gradient(closest-side at 30% 35%, var(--wnd-glow-gold), transparent),
+    radial-gradient(closest-side at 70% 70%, var(--wnd-glow-mint), transparent);
+  filter: blur(28px);
+}
+
+.wn-slide.is-active .wn-demo-glow {
+  animation: wnd-breathe 4s ease-in-out infinite;
+}
+
+/* The phone: as tall as the screen allows, shaped like the recording. */
+.wn-demo-frame {
+  position: relative;
+  height: clamp(250px, 50dvh, 470px);
+  aspect-ratio: 390 / 844;
+  padding: 6px;
+  border-radius: 34px;
+  background: var(--wnd-bezel);
+  box-shadow:
+    0 0 0 1px var(--wnd-bezel-ring),
+    var(--wnd-frame-shadow);
+  box-sizing: border-box;
+}
+
+.wn-demo-media {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 28px;
+  object-fit: cover;
+  background: var(--wnd-screen);
+}
+
+/* A computer recording: a screen frame across the card. */
+.wn-demo.is-wide .wn-demo-frame {
+  width: 100%;
+  height: auto;
+  max-height: 50dvh;
+  aspect-ratio: 16 / 10;
+  padding: 5px;
+  border-radius: 16px;
+}
+
+.wn-demo.is-wide .wn-demo-media {
+  border-radius: 11px;
+  object-fit: contain;
+}
+
+/* The small play/pause control, bottom right of the screen. */
+.wn-demo-toggle {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid var(--wnd-line);
+  border-radius: 999px;
+  background: var(--wnd-control-bg);
+  color: var(--wnd-control-ink);
+  backdrop-filter: blur(8px);
+  cursor: pointer;
+}
+
+.wn-demo-icon {
+  display: none;
+}
+
+.wn-demo .wn-demo-icon.is-play,
+.wn-demo.is-playing .wn-demo-icon.is-pause {
+  display: block;
+}
+
+.wn-demo.is-playing .wn-demo-icon.is-play {
+  display: none;
+}
+
+/* The big play button on the poster: with reduced motion, after a pause,
+   or when the phone won't start it by itself. */
+.wn-demo-start {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: none;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  padding: 0 0 0 4px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--wnd-start-bg);
+  color: var(--wnd-start-ink);
+  box-shadow: 0 14px 30px -12px rgba(0, 0, 0, 0.55);
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+}
+
+.wn-demo.is-idle:not(.is-playing) .wn-demo-start,
+.wn-demo.is-stopped:not(.is-playing) .wn-demo-start {
+  display: grid;
+}
+
+.wn-slide.is-active .wn-demo-frame {
+  animation: wnd-in 0.55s cubic-bezier(0.2, 0.9, 0.25, 1.1) both;
+}
+
+/* Short phones: a smaller frame so the buttons stay on screen. */
+@media (max-height: 700px) {
+  .wn-demo-frame {
+    height: clamp(220px, 44dvh, 360px);
+  }
+
+  dialog.wn.has-demos .wn-title {
+    font-size: 1.2rem;
+  }
+}
+
+@keyframes wnd-breathe {
+  0%,
+  100% {
+    opacity: 0.75;
+    transform: scale(0.96);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(1.05);
+  }
+}
+
+@keyframes wnd-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.96);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wn-slide.is-active .wn-demo-glow,
+  .wn-slide.is-active .wn-demo-frame {
+    animation: none;
+  }
+}

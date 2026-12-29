@@ -1,7 +1,8 @@
 <% content_for(:page_title) { "New announcement" } %>
 
 <div class="rounded-xl border border-[var(--fc-line-strong)] bg-[var(--fc-surface)] p-6">
-  <%= form_with model: @announcement, url: admin_announcements_path, class: "space-y-4" do |f| %>
+  <%= form_with model: @announcement, url: admin_announcements_path, class: "space-y-4",
+                data: { controller: "announcement-demos" } do |f| %>
     <% if @announcement.errors.any? %>
       <div class="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">
         <%= @announcement.errors.full_messages.to_sentence %>
@@ -27,10 +28,35 @@
 
     <div>
       <%= f.label :body, "Details. For a release, one feature per line: 🎂 Birthdays — Celebrate your brethren (each line becomes a slide in the What's new pop-up)", class: "block text-sm font-bold text-[var(--fc-ink)]" %>
-      <%= f.text_area :body, rows: 5,
+      <%= f.text_area :body, rows: 5, data: { announcement_demos_target: "body", action: "input->announcement-demos#refresh" },
                       placeholder: "We just shipped a Bible drawer with browsing + search, image lightbox on the feed, and live scripture suggestions while you compose. Try them and tell us what to build next.",
                       class: "mt-1 w-full rounded-lg border border-[var(--fc-line-strong)] bg-[var(--fc-surface-2)] px-3 py-2 text-sm" %>
     </div>
+
+    <fieldset class="space-y-3 rounded-lg border border-[var(--fc-line-strong)] p-4">
+      <legend class="px-1 text-sm font-bold text-[var(--fc-ink)]">Demo recordings (optional)</legend>
+      <p class="text-sm text-[var(--fc-muted)]">
+        End a slide's line with <code>[[demo]]</code> to show a short recording of the feature on it.
+        The 1st video goes on the 1st slide marked <code>[[demo]]</code>, the 2nd on the 2nd, and so on
+        (<code>[[demo:2]]</code> picks one by number). A slide can have a button too: <code>[[fellowship]] [[demo]]</code>.
+        Phone recordings (tall) show in a phone frame, computer ones (wide) in a screen frame.
+      </p>
+      <div class="grid gap-3 sm:grid-cols-2">
+        <div>
+          <%= f.label :demos, "Videos (mp4 or webm; gif or png also work), in slide order", class: "block text-sm font-bold text-[var(--fc-ink)]" %>
+          <%= f.file_field :demos, multiple: true, accept: Announcement::DEMO_TYPES.join(","),
+                           data: { announcement_demos_target: "demos", action: "change->announcement-demos#refresh" },
+                           class: "mt-1 block w-full text-sm" %>
+        </div>
+        <div>
+          <%= f.label :demo_posters, "Posters (a still for each video, same order)", class: "block text-sm font-bold text-[var(--fc-ink)]" %>
+          <%= f.file_field :demo_posters, multiple: true, accept: "image/jpeg,image/png,image/webp",
+                           data: { announcement_demos_target: "posters", action: "change->announcement-demos#refresh" },
+                           class: "mt-1 block w-full text-sm" %>
+        </div>
+      </div>
+      <ol class="space-y-1 text-sm" data-announcement-demos-target="map" aria-live="polite"></ol>
+    </fieldset>
 
     <div class="grid grid-cols-2 gap-3">
       <div>
