@@ -399,3 +399,63 @@ dialog.wn.has-demos .wn-demo.is-wide .wn-demo-frame {
   aspect-ratio: 16 / 10;
   margin-inline: auto;
 }
+
+/* ── Phones: the recording is the star ──────────────────────────────── */
+
+/* The card spreads almost edge to edge, the words under the clip are set
+   tighter, and the phone frame trims the recording's own header and tab bar
+   (cover, centred) so the clip is shorter and so wider at the same height. */
+@media (max-width: 520px) {
+  dialog.wn.has-demos {
+    width: calc(100vw - 16px);
+    max-width: none;
+  }
+
+  dialog.wn.has-demos .wn-slide {
+    padding: 0.75rem 1rem 0.25rem;
+  }
+
+  dialog.wn.has-demos .wn-demo {
+    margin-bottom: 0.6rem;
+  }
+
+  dialog.wn.has-demos .wn-demo-frame {
+    height: clamp(220px, calc(var(--wnd-room) - 335px), 600px);
+    aspect-ratio: 390 / 700;
+    border-radius: 30px;
+  }
+
+  dialog.wn.has-demos .wn-demo-media {
+    border-radius: 24px;
+  }
+
+  /* A computer recording in a narrow window: full width, its own shape. */
+  dialog.wn.has-demos .wn-demo.is-wide .wn-demo-frame {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 10;
+    border-radius: 16px;
+  }
+
+  dialog.wn.has-demos .wn-demo.is-wide .wn-demo-media {
+    border-radius: 11px;
+  }
+
+  dialog.wn.has-demos .wn-title {
+    font-size: 1.2rem;
+  }
+
+  dialog.wn.has-demos .wn-text {
+    margin-top: 0.25rem;
+    font-size: 0.88rem;
+    line-height: 1.4;
+  }
+
+  dialog.wn.has-demos .wn-action {
+    margin-top: 0.6rem;
+  }
+
+  dialog.wn.has-demos .wn-dots {
+    padding-top: 0.5rem;
+  }
+}
