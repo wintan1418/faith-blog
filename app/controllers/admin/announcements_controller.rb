@@ -6,7 +6,7 @@ class Admin::AnnouncementsController < ApplicationController
   layout "admin"
 
   def index
-    @announcements = Announcement.order(created_at: :desc).limit(50)
+    @announcements = Announcement.with_attached_demos.with_attached_demo_posters.order(created_at: :desc).limit(50)
   end
 
   def new
@@ -34,6 +34,6 @@ class Admin::AnnouncementsController < ApplicationController
   end
 
   def announcement_params
-    params.expect(announcement: [ :kind, :title, :kicker, :body, :published_at, :expires_at ])
+    params.expect(announcement: [ :kind, :title, :kicker, :body, :published_at, :expires_at, demos: [], demo_posters: [] ])
   end
 end
