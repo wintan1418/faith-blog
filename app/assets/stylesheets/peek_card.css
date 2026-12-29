@@ -70,29 +70,41 @@ html.theme-dark .pk-card {
   background: #22c55e;
   border: 2px solid var(--fc-surface);
 }
-/* Follow / Connect / Message: their own row at the foot of the card, each
-   button an equal share, so long labels never push past the edge. */
+/* Follow / Connect / Message: their own row at the foot of the card. Each
+   button grows to share the row but never shrinks below its own label; if
+   two don't fit side by side, the second drops under the first. */
 .pk-actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   margin-top: 4px;
 }
-.pk-actions > *,
-.pk-actions form {
+/* The connect slot is display: contents, so its button is the row's item. */
+.pk-actions > .fmo,
+.pk-actions > .fc-btn,
+.pk-actions .fc-connect-slot > * {
+  display: flex;
   flex: 1 1 0;
-  min-width: 0;
+  min-width: max-content;
+  width: auto;
+  margin: 0;
+}
+.pk-actions form {
+  display: flex;
+  flex: 1 1 auto;
   margin: 0;
 }
 .pk-actions .fc-btn,
 .pk-actions .fmo-btn {
-  width: 100%;
   justify-content: center;
-  padding: 7px 10px;
+  padding: 7px 12px;
   font-size: 13px;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+}
+.pk-actions form .fc-btn,
+.pk-actions .fmo .fmo-btn {
+  flex: 1 1 auto;
 }
 
 .pk-name {
