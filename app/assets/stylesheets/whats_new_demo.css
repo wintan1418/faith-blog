@@ -332,3 +332,63 @@ dialog.wn.has-demos .wn-actions {
     animation: none;
   }
 }
+
+/* ── Always fits the screen ─────────────────────────────────────────── */
+
+/* The card never grows past the dialog: the top bar, dots and Next/Back
+   always show, and the recording takes only the height that is left. */
+/* --wnd-room: the height the card may use. In the apps the native tab bar
+   sits over the bottom of the page, so leave it room as well. */
+dialog.wn.has-demos {
+  --wnd-room: calc(100dvh - 32px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+}
+
+body.hotwire-native dialog.wn.has-demos {
+  --wnd-room: calc(100dvh - 120px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+}
+
+html dialog.wn.has-demos[open] {
+  max-height: var(--wnd-room);
+}
+
+dialog.wn.has-demos .wn-card {
+  display: flex;
+  flex-direction: column;
+  max-height: var(--wnd-room);
+}
+
+dialog.wn.has-demos .wn-top,
+dialog.wn.has-demos .wn-dots,
+dialog.wn.has-demos .wn-actions {
+  flex: none;
+}
+
+dialog.wn.has-demos .wn-viewport {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+dialog.wn.has-demos .wn-track {
+  flex: 0 0 100%;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* On a very short screen the slide itself scrolls, never the buttons. */
+dialog.wn.has-demos .wn-slide {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* About 440px of the card is the bar, title, line, button, dots and Next. */
+dialog.wn.has-demos .wn-demo-frame {
+  height: clamp(170px, calc(var(--wnd-room) - 440px), 470px);
+}
+
+dialog.wn.has-demos .wn-demo.is-wide .wn-demo-frame {
+  height: auto;
+  max-height: clamp(150px, calc(var(--wnd-room) - 440px), 420px);
+}
