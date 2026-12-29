@@ -20,6 +20,14 @@ class FellowshipTest < ActionDispatch::IntegrationTest
     response.parsed_body
   end
 
+  test "faces on the start screen are real pictures" do
+    @tola.profile.avatar.attach(io: File.open(Dir[Rails.root.join("test/fixtures/files/*.{png,jpg}")].first), filename: "t.png", content_type: "image/png")
+    sign_in @ada
+    get fellowship_path
+    assert_select "img.fl-face-img[src*='/rails/active_storage/']"
+    assert_no_match(/src="#</, response.body)
+  end
+
   test "the start screen lists connections, today's themes and anyone" do
     sign_in @ada
     get fellowship_path
