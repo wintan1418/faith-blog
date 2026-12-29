@@ -1,0 +1,294 @@
+<%# A Fellowship game. The server owns it; fellowship_controller shows the
+    state it sends (from this player's side) by cloning one of the
+    <template data-screen> screens below, filling its data-slot text and
+    showing or hiding its data-part pieces. %>
+<% content_for(:title) { "Fellowship · Brethreign" } %>
+<% back_icon = capture do %><svg class="fl-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><% end %>
+<% close_icon = capture do %><svg class="fl-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><% end %>
+<% arrow_icon = capture do %><svg class="fl-btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg><% end %>
+<% faces = capture do %>
+  <span class="fl-face is-sm is-me" data-face="me"><img class="fl-face-img" data-slot="me-avatar" alt="" hidden><span class="fl-face-initial" data-slot="me-initial"></span></span>
+  <span class="fl-face is-sm is-other" data-face="other"><img class="fl-face-img" data-slot="other-avatar" alt="" hidden><span class="fl-face-initial" data-slot="other-initial"></span></span>
+<% end %>
+
+<div class="fl-page is-game"
+     data-testid="fellowship-game"
+     data-controller="fellowship"
+     data-fellowship-state-value="<%= @game.state_for(current_user).to_json %>"
+     data-fellowship-urls-value="<%= {
+       state: fellowship_game_path(@game, format: :json),
+       amen: amen_fellowship_game_path(@game), listen: listen_fellowship_game_path(@game),
+       read: read_fellowship_game_path(@game), answer: answer_fellowship_game_path(@game),
+       react: react_fellowship_game_path(@game), next: next_fellowship_game_path(@game),
+       leave: leave_fellowship_game_path(@game), prayer: prayer_fellowship_game_path(@game),
+       prayed: prayed_fellowship_game_path(@game), games: fellowship_games_path
+     }.to_json %>"
+     data-fellowship-csrf-value="<%= form_authenticity_token %>"
+     data-fellowship-share-value="<%= { link: fellowship_url(ref: ShareReferral.ref_for(current_user, nil)) }.to_json %>">
+  <div class="fl-stage" data-fellowship-target="stage" aria-live="polite">
+    <p class="fl-loading">Getting the table ready…</p>
+  </div>
+  <audio class="fl-audio" data-fellowship-target="audio" preload="none"></audio>
+
+  <%# ── Waiting for the other one to join ─────────────────────── %>
+  <template data-fellowship-target="template" data-screen="waiting">
+    <div class="fl-screen is-waiting">
+      <div class="fl-top">
+        <%= link_to fellowship_path, class: "fl-round-btn", "aria-label": "Back" do %><%= back_icon %><% end %>
+        <p class="fl-kicker">Fellowship</p>
+      </div>
+      <div class="fl-meet">
+        <div class="fl-meet-side">
+          <span class="fl-face is-xl is-me"><img class="fl-face-img" data-slot="me-avatar" alt="" hidden><span class="fl-face-initial" data-slot="me-initial"></span></span>
+        </div>
+        <span class="fl-sun" aria-hidden="true"><%= render_icon("users", classes: "h-5 w-5") %></span>
+        <div class="fl-meet-side">
+          <span class="fl-face is-xl is-other"><img class="fl-face-img" data-slot="other-avatar" alt="" hidden><span class="fl-face-initial" data-slot="other-initial"></span></span>
+        </div>
+      </div>
+      <div class="fl-center">
+        <h1 class="fl-h2" data-slot="title"></h1>
+        <p class="fl-sub" data-slot="sub"></p>
+        <p class="fl-meta"><span data-slot="meta"></span> · <span data-slot="countdown"></span></p>
+      </div>
+      <div class="fl-foot">
+        <div data-part="join">
+          <%= button_to join_fellowship_game_path(@game), class: "fl-btn is-gold", form_class: "fl-form", data: { testid: "fellowship-join" } do %>
+            <span data-slot="join"></span> <%= arrow_icon %>
+          <% end %>
+        </div>
+        <div data-part="cancel">
+          <%= button_to "Cancel the invite", cancel_fellowship_game_path(@game), class: "fl-btn is-quiet", form_class: "fl-form" %>
+        </div>
+      </div>
+    </div>
+  </template>
+
+  <%# ── Nobody came, cancelled, or taken ──────────────────────── %>
+  <template data-fellowship-target="template" data-screen="ended">
+    <div class="fl-screen is-ended">
+      <div class="fl-top">
+        <%= link_to fellowship_path, class: "fl-round-btn", "aria-label": "Back" do %><%= back_icon %><% end %>
+        <p class="fl-kicker">Fellowship</p>
+      </div>
+      <div class="fl-center">
+        <h1 class="fl-h2" data-slot="title"></h1>
+        <p class="fl-sub" data-slot="sub"></p>
+      </div>
+      <div class="fl-foot">
+        <%= link_to "Start a new one", fellowship_path, class: "fl-btn is-gold" %>
+        <%= link_to "Games", games_path, class: "fl-btn is-quiet" %>
+      </div>
+    </div>
+  </template>
+
+  <%# ── 1. Before we read: God first ───────────────────────────── %>
+  <template data-fellowship-target="template" data-screen="pray">
+    <div class="fl-screen is-pray">
+      <div class="fl-top">
+        <button type="button" class="fl-round-btn" aria-label="Leave the game" data-action="fellowship#leave"><%= back_icon %></button>
+        <p class="fl-kicker" data-slot="round"></p>
+      </div>
+      <div class="fl-meet">
+        <div class="fl-meet-side">
+          <span class="fl-face is-xl is-me"><img class="fl-face-img" data-slot="me-avatar" alt="" hidden><span class="fl-face-initial" data-slot="me-initial"></span></span>
+          <span class="fl-meet-name is-me" data-slot="me-here"></span>
+        </div>
+        <span class="fl-sun" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/><circle cx="12" cy="12" r="3.2"/></svg>
+        </span>
+        <div class="fl-meet-side">
+          <span class="fl-face is-xl is-other"><img class="fl-face-img" data-slot="other-avatar" alt="" hidden><span class="fl-face-initial" data-slot="other-initial"></span></span>
+          <span class="fl-meet-name is-other" data-slot="other-here"></span>
+        </div>
+      </div>
+      <div class="fl-center">
+        <p class="fl-kicker is-gold">Before we read</p>
+        <h1 class="fl-h2">God first.</h1>
+        <p class="fl-sub">Ask the Holy Spirit to open your eyes. Then read together.</p>
+      </div>
+      <blockquote class="fl-cream fl-opening">
+        <p class="fl-opening-text">"<%= FellowshipGame::OPENING[:text] %>"</p>
+        <cite class="fl-cite"><%= FellowshipGame::OPENING[:reference].upcase %></cite>
+      </blockquote>
+      <p class="fl-status-line" data-slot="status"></p>
+      <div data-part="away"></div>
+      <div class="fl-foot">
+        <button type="button" class="fl-btn is-gold" data-action="fellowship#amen" data-slot="amen" data-testid="fellowship-amen">Amen. Let's read.</button>
+      </div>
+    </div>
+  </template>
+
+  <%# ── 2. The passage ──────────────────────────────────────────── %>
+  <template data-fellowship-target="template" data-screen="read">
+    <div class="fl-screen is-read">
+      <div class="fl-top">
+        <p class="fl-kicker" data-slot="round"></p>
+        <div class="fl-pair-mini" aria-label="Both players"><%= faces %></div>
+      </div>
+      <div class="fl-listen" data-part="listen">
+        <button type="button" class="fl-listen-btn" data-action="fellowship#listen" data-fellowship-target="listenButton" aria-label="Listen together">
+          <svg class="fl-listen-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.2-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>
+          <svg class="fl-listen-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+        </button>
+        <div class="fl-listen-body">
+          <div class="fl-wave" aria-hidden="true" data-fellowship-target="wave">
+            <% [ 8, 16, 22, 12, 18, 10, 20, 14, 9, 18, 12, 20, 8, 16, 11, 19, 7, 14 ].each do |h| %>
+              <span class="fl-wave-bar is-h<%= h %>"></span>
+            <% end %>
+          </div>
+          <p class="fl-listen-text" data-slot="listen"></p>
+        </div>
+      </div>
+      <article class="fl-cream fl-passage">
+        <p class="fl-cite" data-slot="reference"></p>
+        <div class="fl-verses" data-slot="verses"></div>
+        <p class="fl-passage-note" data-part="tap-note">The line being read is lit up. Tap any verse to hear it again.</p>
+        <p class="fl-credit" data-slot="credit"></p>
+      </article>
+      <div class="fl-status-row">
+        <span class="fl-other-status" data-slot="other-status"></span>
+        <span class="fl-dim" data-part="listen-hint">Text or voice, your pick</span>
+      </div>
+      <div data-part="away"></div>
+      <div class="fl-foot">
+        <button type="button" class="fl-btn is-mint" data-action="fellowship#read" data-testid="fellowship-read">I've read it</button>
+      </div>
+    </div>
+  </template>
+
+  <template data-fellowship-target="template" data-screen="verse">
+    <p class="fl-verse" data-action="click->fellowship#verse"><sup class="fl-verse-n" data-slot="n"></sup> <span class="fl-verse-text" data-slot="text"></span></p>
+  </template>
+
+  <%# ── 3. The question ─────────────────────────────────────────── %>
+  <template data-fellowship-target="template" data-screen="answer">
+    <div class="fl-screen is-answer">
+      <div class="fl-top">
+        <p class="fl-kicker" data-slot="round"></p>
+        <span class="fl-timer" data-slot="timer" role="timer"></span>
+      </div>
+      <div class="fl-question">
+        <p class="fl-kicker is-gold">The question</p>
+        <h1 class="fl-h3" data-slot="question"></h1>
+        <details class="fl-again">
+          <summary class="fl-again-toggle">Read the passage again</summary>
+          <p class="fl-again-text" data-slot="again"></p>
+        </details>
+      </div>
+      <label class="fl-label" for="fl_answer">Only you see this until you both lock in</label>
+      <textarea id="fl_answer" class="fl-answer" rows="6" maxlength="<%= FellowshipGame::ANSWER_LIMIT %>"
+                placeholder="What did you see?" data-fellowship-target="answer"
+                data-action="input->fellowship#typing" data-testid="fellowship-answer"></textarea>
+      <div class="fl-status-row">
+        <span class="fl-writing">
+          <span class="fl-face is-xs is-other"><img class="fl-face-img" data-slot="other-avatar" alt="" hidden><span class="fl-face-initial" data-slot="other-initial"></span></span>
+          <span data-slot="other-status"></span>
+        </span>
+        <span class="fl-dim" data-slot="words"></span>
+      </div>
+      <div data-part="away"></div>
+      <div class="fl-foot">
+        <button type="button" class="fl-btn is-gold" data-action="fellowship#lock" data-part="lock" data-testid="fellowship-lock">
+          <svg class="fl-btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+          Lock in my answer
+        </button>
+        <p class="fl-locked" data-part="locked" data-slot="locked"></p>
+      </div>
+    </div>
+  </template>
+
+  <%# ── 4. What you each saw ────────────────────────────────────── %>
+  <template data-fellowship-target="template" data-screen="reveal">
+    <div class="fl-screen is-reveal">
+      <div class="fl-top">
+        <p class="fl-kicker" data-slot="round"></p>
+        <span class="fl-badge" data-slot="badge"></span>
+      </div>
+      <h1 class="fl-h2 is-left"><span data-slot="headline"></span><br><span class="fl-gold" data-slot="headline2"></span></h1>
+      <article class="fl-said is-me">
+        <div class="fl-said-who"><span class="fl-face is-sm is-me"><img class="fl-face-img" data-slot="me-avatar" alt="" hidden><span class="fl-face-initial" data-slot="me-initial"></span></span>You</div>
+        <p class="fl-said-text" data-slot="mine"></p>
+      </article>
+      <article class="fl-said is-other">
+        <div class="fl-said-who"><span class="fl-face is-sm is-other"><img class="fl-face-img" data-slot="other-avatar" alt="" hidden><span class="fl-face-initial" data-slot="other-initial"></span></span><span data-slot="other-name"></span></div>
+        <p class="fl-said-text" data-slot="theirs"></p>
+      </article>
+      <div class="fl-cream fl-keyverse">
+        <p class="fl-cite" data-slot="key-reference"></p>
+        <p class="fl-keyverse-text" data-slot="key-text"></p>
+      </div>
+      <div class="fl-reactions" data-slot="react-label">
+        <% FellowshipGame::REACTIONS.each do |key, label| %>
+          <button type="button" class="fl-react" data-reaction="<%= key %>" data-action="fellowship#react" aria-pressed="false"><%= label %></button>
+        <% end %>
+      </div>
+      <p class="fl-their-reaction" data-slot="their-reaction"></p>
+      <div data-part="away"></div>
+      <div class="fl-foot">
+        <button type="button" class="fl-btn is-mint" data-action="fellowship#next" data-part="next" data-testid="fellowship-next">
+          <span data-slot="next"></span> <%= arrow_icon %>
+        </button>
+        <p class="fl-locked" data-part="waiting-next" data-slot="waiting-next"></p>
+      </div>
+    </div>
+  </template>
+
+  <%# ── 5. The Fellowship card ──────────────────────────────────── %>
+  <template data-fellowship-target="template" data-screen="end">
+    <div class="fl-screen is-end">
+      <div class="fl-top">
+        <%= link_to fellowship_path, class: "fl-round-btn", "aria-label": "Close" do %><%= close_icon %><% end %>
+        <p class="fl-kicker" data-slot="done"></p>
+      </div>
+      <p class="fl-status-line" data-slot="left"></p>
+      <div class="fl-card">
+        <div class="fl-card-top">
+          <p class="fl-kicker is-gold" data-slot="date"></p>
+          <div class="fl-pair-mini"><%= faces %></div>
+        </div>
+        <h1 class="fl-h2 is-left"><span data-slot="count"></span><br><span class="fl-gold">One table.</span></h1>
+        <ul class="fl-card-rows" data-slot="rows"></ul>
+        <p class="fl-card-foot" data-slot="stats"></p>
+      </div>
+      <div class="fl-box">
+        <p class="fl-box-title">Pray for each other before you go</p>
+        <p class="fl-box-text" data-part="their-request" data-slot="their-request"></p>
+        <button type="button" class="fl-pill-btn" data-action="fellowship#prayed" data-part="prayed-button" data-slot="prayed-button" data-testid="fellowship-prayed"></button>
+        <p class="fl-box-done" data-part="prayed-done" data-slot="prayed-done"></p>
+        <p class="fl-box-done is-mint" data-part="they-prayed" data-slot="they-prayed"></p>
+        <form class="fl-request" data-part="request-form" data-action="submit->fellowship#prayer">
+          <label class="fl-sr" for="fl_prayer">Something to pray about</label>
+          <input id="fl_prayer" class="fl-request-input" type="text" maxlength="<%= FellowshipGame::PRAYER_LIMIT %>"
+                 data-fellowship-target="prayer" data-slot-placeholder="request" autocomplete="off">
+          <button type="submit" class="fl-pill-btn is-mint">Send</button>
+        </form>
+        <p class="fl-box-text" data-part="my-request" data-slot="my-request"></p>
+      </div>
+      <div class="fl-foot">
+        <button type="button" class="fl-btn is-gold" data-action="fellowship#share" data-testid="fellowship-share">
+          <svg class="fl-btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>
+          Share our card
+        </button>
+        <p class="fl-share-status" data-fellowship-target="shareStatus" role="status" hidden></p>
+        <div class="fl-foot-pair">
+          <%= button_to again_fellowship_game_path(@game), class: "fl-btn is-quiet", form_class: "fl-form", form: { "data-again-form": true } do %>
+            <span data-slot="again"></span>
+          <% end %>
+          <%= link_to "Someone new", fellowship_path, class: "fl-btn is-quiet" %>
+        </div>
+      </div>
+    </div>
+  </template>
+
+  <template data-fellowship-target="template" data-screen="card-row">
+    <li class="fl-card-row"><span class="fl-card-ref" data-slot="ref"></span><span class="fl-card-line" data-slot="line"></span></li>
+  </template>
+
+  <template data-fellowship-target="template" data-screen="away">
+    <div class="fl-away">
+      <p class="fl-away-text" data-slot="away"></p>
+      <button type="button" class="fl-pill-btn" data-action="fellowship#endHere">End here and see our card</button>
+    </div>
+  </template>
+</div>

@@ -386,6 +386,24 @@ Rails.application.routes.draw do
       post :rematch
     end
   end
+  # Fellowship: two members read passages together (FellowshipGame).
+  get "fellowship", to: "fellowship_games#new", as: :fellowship
+  resources :fellowship_games, path: "fellowship", only: %i[create show] do
+    member do
+      post :join
+      post :cancel
+      post :amen
+      post :listen
+      post :read
+      post :answer
+      post :react
+      post :next, action: :next_passage
+      post :leave
+      post :prayer
+      post :prayed
+      post :again
+    end
+  end
   post "games/quiz/generate",    to: "games#quiz_generate",    as: :games_quiz_generate
   post "games/quiz/submit",      to: "games#quiz_submit",      as: :games_quiz_submit
   post "games/quiz/flag",        to: "games#quiz_flag",        as: :games_quiz_flag

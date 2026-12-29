@@ -62,6 +62,7 @@ module FridayNightLive
       when "toon"
         room = Room.find_by(slug: "toons")
         room ? Comment.joins(:post).where(posts: { room_id: room.id }).where(created_at: window).group(:user_id).count : {}
+      when "fellowship" then fellowship_counts(window)
       else {}
       end
     allowed = HousePost.board_user_ids(counts.keys)
@@ -70,8 +71,17 @@ module FridayNightLive
     ranked.map { |id, n| [ users[id], n.to_i ] }.select(&:first)
   end
 
+  # Passages each member shared with someone in Fellowship during the hour.
+  def fellowship_counts(window)
+    FellowshipGame.where(finished_at: window).where.not(guest_id: nil).each_with_object(Hash.new(0)) do |game, counts|
+      shared = game.shared_rounds.size
+      [ game.host_id, game.guest_id ].each { |id| counts[id] += shared }
+    end
+  end
+
   def unit(night, n)
     case night.activity
+    when "fellowship" then "#{n} #{n == 1 ? 'passage' : 'passages'} shared"
     when "word_hunt" then "#{n} #{n == 1 ? 'word' : 'words'}"
     when "quiz" then "#{n} #{n == 1 ? 'point' : 'points'}"
     else "#{n} #{n == 1 ? 'comment' : 'comments'}"

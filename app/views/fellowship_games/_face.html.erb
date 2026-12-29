@@ -1,0 +1,10 @@
+<%# A player's circle: their photo when they have one, else their initial.
+    side: :me (mint) or :other (gold, or blue for a second connection). %>
+<% user = local_assigns[:user] %>
+<% size = local_assigns[:size] || "md" %>
+<span class="fl-face is-<%= size %> is-<%= local_assigns[:side] || :other %>" aria-hidden="true" <%= tag.attributes(data: local_assigns[:data]) if local_assigns[:data] %>>
+  <% if user&.profile&.avatar&.attached? %>
+    <img class="fl-face-img" src="<%= avatar_src(user.profile, 112) %>" alt="" loading="lazy">
+  <% end %>
+  <span class="fl-face-initial"><%= (user&.display_name.presence || user&.username || "?").strip.first.upcase %></span>
+</span>
