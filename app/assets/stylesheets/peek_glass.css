@@ -1,0 +1,361 @@
+/*
+  The profile card's frosted liquid glass (users/peek, peek_controller.js):
+  the surface, its dark and light looks, and its motion.
+
+  Motion: the card blooms out of the hovered photo (a transform scale, never
+  a clip-path: clip-path or opacity on anything around the glass turns its
+  backdrop blur off in Chrome), the photo's ring breathes while their
+  streak runs, the pulse line beats, the card tilts towards the pointer and
+  flips to "What we share" in two quarter turns (no preserve-3d, which also
+  turns the blur off). Reduced motion: final states, nothing moves.
+*/
+
+/* ── Bloom ─────────────────────────────────────────────────────────── */
+
+@keyframes pk-bloom {
+  0% { transform: scale(0.19); }
+  60% { transform: scale(1.02); }
+  100% { transform: none; }
+}
+
+@keyframes pk-bloom-round {
+  0% { border-radius: 50%; }
+  60% { border-radius: 30px; }
+  100% { border-radius: 28px; }
+}
+
+@keyframes pk-ring {
+  0%,
+  100% { box-shadow: 0 0 0 3px var(--pk-ring), 0 0 0 8px var(--pk-ring-glow); }
+  50% { box-shadow: 0 0 0 3px var(--pk-ring), 0 0 0 18px transparent; }
+}
+
+@keyframes pk-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes pk-beat {
+  from { stroke-dashoffset: 420; }
+  to { stroke-dashoffset: 0; }
+}
+
+.pk-card.is-open {
+  animation: pk-bloom 0.75s cubic-bezier(0.35, 0, 0.2, 1) both;
+}
+
+.pk-card.is-open .pk-glass {
+  animation: pk-bloom-round 0.75s cubic-bezier(0.35, 0, 0.2, 1) both;
+}
+
+.pk-card.is-open .pk-rise-1 {
+  animation: pk-rise 0.4s 0.35s ease-out both;
+}
+
+.pk-card.is-open .pk-rise-2 {
+  animation: pk-rise 0.4s 0.45s ease-out both;
+}
+
+.pk-card.is-open .pk-rise-3 {
+  animation: pk-rise 0.4s 0.55s ease-out both;
+}
+
+/* ── The glass (dark: the approved look) ───────────────────────────── */
+
+.pk-glass {
+  --pk-ink: #ffffff;
+  --pk-soft: rgba(255, 255, 255, 0.88);
+  --pk-ring: rgba(255, 255, 255, 0.55);
+  --pk-ring-glow: rgba(170, 225, 255, 0.22);
+  --pk-panel: rgba(255, 255, 255, 0.06);
+  --pk-panel-line: rgba(255, 255, 255, 0.1);
+  --pk-panel-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 6px 14px -10px rgba(0, 0, 0, 0.6);
+  --pk-beat-track: rgba(255, 255, 255, 0.25);
+  --pk-beat: #7ff0bf;
+  --pk-dot: #3ddc97;
+
+  position: relative;
+  overflow: hidden;
+  border-radius: 28px;
+  color: var(--pk-ink);
+  text-shadow: 0 1px 2px rgba(0, 20, 12, 0.45);
+  background:
+    radial-gradient(120% 70% at 20% 0%, rgba(120, 190, 160, 0.28), transparent 60%),
+    linear-gradient(170deg, rgba(22, 52, 40, 0.7), rgba(9, 26, 19, 0.82) 55%, rgba(6, 20, 14, 0.88));
+  -webkit-backdrop-filter: blur(22px) saturate(1.6);
+  backdrop-filter: blur(22px) saturate(1.7) brightness(1.06);
+  /* Chrome bends the light through the SVG filter in the card's markup;
+     other browsers drop this line and keep the plain frost above. */
+  backdrop-filter: url(#pk-liquid) blur(18px) saturate(1.7) brightness(1.06);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.38),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.09),
+    inset 0 30px 40px -30px rgba(255, 255, 255, 0.28),
+    inset 0 -40px 50px -36px rgba(0, 0, 0, 0.55),
+    inset 0 0 36px rgba(0, 0, 0, 0.28),
+    0 2px 0 rgba(255, 255, 255, 0.04),
+    0 40px 70px -26px rgba(0, 0, 0, 0.95),
+    0 14px 40px -18px rgba(61, 220, 151, 0.22);
+  /* Tilt and turn, set by the controller. */
+  transform:
+    perspective(900px)
+    rotateX(var(--pk-rx, 0deg))
+    rotateY(calc(var(--pk-ry, 0deg) + var(--pk-turn, 0deg)));
+  transition: transform 0.22s ease-out;
+}
+
+.pk-glass.is-snap {
+  transition: none;
+}
+
+/* The inner second rim, the light band across the top, and the sheen that
+   follows the pointer. */
+.pk-rim,
+.pk-shine,
+.pk-sheen {
+  position: absolute;
+  pointer-events: none;
+}
+
+.pk-rim {
+  inset: 7px;
+  border-radius: 22px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+}
+
+.pk-shine {
+  top: 0;
+  left: 8%;
+  right: 8%;
+  height: 46px;
+  border-radius: 0 0 50% 50%;
+  background: linear-gradient(rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0));
+}
+
+.pk-sheen {
+  inset: 0;
+  background: radial-gradient(240px 180px at var(--pk-mx, 30%) var(--pk-my, 20%),
+    rgba(255, 255, 255, 0.14), rgba(190, 230, 255, 0.05) 45%, transparent 72%);
+}
+
+/* ── Contents on the glass ─────────────────────────────────────────── */
+
+.pk-label-name,
+.pk-name,
+.pk-headline,
+.pk-bio,
+.pk-glass strong {
+  color: var(--pk-ink);
+}
+
+.pk-label-no,
+.pk-handle,
+.pk-stats p,
+.pk-pulse p,
+.pk-mutuals p,
+.pk-shared li,
+.pk-shared-none {
+  color: var(--pk-soft);
+}
+
+.pk-glass a.pk-name,
+.pk-glass .pk-stats a {
+  color: inherit;
+}
+
+.pk-glass .pk-stats a {
+  color: var(--pk-soft);
+}
+
+.pk-glass .pk-panel {
+  background: var(--pk-panel);
+  border: 1px solid var(--pk-panel-line);
+  box-shadow: var(--pk-panel-shadow);
+}
+
+.pk-avatar {
+  box-shadow: 0 0 0 3px var(--pk-ring);
+  text-shadow: none;
+}
+
+.pk-avatar.is-breathing {
+  animation: pk-ring 4s ease-in-out infinite;
+}
+
+.pk-online {
+  box-shadow: 0 0 0 2px rgba(9, 26, 19, 0.9);
+}
+
+.pk-dot {
+  background: var(--pk-beat-track);
+}
+
+.pk-dot.is-breathing {
+  background: var(--pk-dot);
+  animation: pk-ring 4s ease-in-out infinite;
+}
+
+.pk-beat-track {
+  stroke: var(--pk-beat-track);
+}
+
+.pk-beat {
+  stroke: var(--pk-beat);
+  stroke-dasharray: 420;
+  animation: pk-beat 2.4s linear infinite;
+}
+
+.pk-faces > * {
+  box-shadow: 0 0 0 2px var(--pk-ring);
+  text-shadow: none;
+}
+
+.pk-close {
+  border: 1px solid var(--pk-panel-line);
+  background: var(--pk-panel);
+  color: var(--pk-ink);
+}
+
+/* Buttons on the glass: the main one a solid pill, the rest clear glass
+   with a bright edge. The site's button layers set these with !important
+   (brand_polish.css, layers/10-light-theme-layer.css), so the card has to
+   answer in kind. */
+html body .pk-glass .pk-actions .fc-btn {
+  border: 1px solid rgba(255, 255, 255, 0.6) !important;
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, 0.12) !important;
+  color: #ffffff !important;
+  font-weight: 700 !important;
+  box-shadow: none !important;
+  text-shadow: 0 1px 6px rgba(0, 30, 20, 0.5);
+}
+
+html body .pk-glass .pk-actions .fc-btn:hover {
+  background: rgba(255, 255, 255, 0.2) !important;
+  transform: none !important;
+}
+
+html body .pk-glass .pk-actions .fc-btn.fc-btn-primary,
+html body .pk-glass .pk-actions .fc-btn.fc-btn-primary:hover {
+  border-color: transparent !important;
+  background: rgba(255, 255, 255, 0.94) !important;
+  color: #0b2a1e !important;
+  text-shadow: none;
+}
+
+html body .pk-glass .pk-actions .fc-btn.fc-btn-primary * {
+  color: #0b2a1e !important;
+}
+
+html body .pk-glass .pk-actions .fc-btn.is-muted {
+  opacity: 0.75;
+}
+
+/* ── Light: the same glass, cool and clear ─────────────────────────── */
+
+html.theme-light .pk-glass {
+  --pk-ink: #0d2419;
+  --pk-soft: #2f4a3d;
+  --pk-ring: #ffffff;
+  --pk-ring-glow: rgba(61, 200, 140, 0.28);
+  --pk-panel: rgba(255, 255, 255, 0.55);
+  --pk-panel-line: rgba(16, 70, 46, 0.1);
+  --pk-panel-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 6px 14px -10px rgba(16, 60, 40, 0.3);
+  --pk-beat-track: rgba(13, 36, 25, 0.16);
+  --pk-beat: #0f9a63;
+  --pk-dot: #10b981;
+
+  text-shadow: none;
+  background:
+    radial-gradient(120% 70% at 20% 0%, rgba(190, 245, 220, 0.6), transparent 60%),
+    linear-gradient(170deg, rgba(255, 255, 255, 0.74), rgba(238, 249, 244, 0.68) 55%, rgba(224, 244, 235, 0.74));
+  -webkit-backdrop-filter: blur(22px) saturate(1.6);
+  backdrop-filter: blur(22px) saturate(1.7) brightness(1.04);
+  backdrop-filter: url(#pk-liquid) blur(18px) saturate(1.7) brightness(1.04);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.55),
+    inset 0 30px 40px -30px rgba(255, 255, 255, 0.8),
+    inset 0 -40px 50px -36px rgba(16, 70, 46, 0.12),
+    0 0 0 1px rgba(16, 70, 46, 0.08),
+    0 30px 60px -24px rgba(16, 40, 30, 0.38),
+    0 12px 32px -16px rgba(61, 200, 140, 0.28);
+}
+
+html.theme-light .pk-rim {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), inset 0 0 0 1px rgba(16, 70, 46, 0.05);
+}
+
+html.theme-light .pk-shine {
+  background: linear-gradient(rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0));
+}
+
+html.theme-light .pk-sheen {
+  background: radial-gradient(240px 180px at var(--pk-mx, 30%) var(--pk-my, 20%),
+    rgba(255, 255, 255, 0.55), rgba(200, 245, 225, 0.18) 45%, transparent 72%);
+}
+
+html.theme-light .pk-avatar {
+  box-shadow: 0 0 0 3px var(--pk-ring), 0 0 0 4px rgba(16, 70, 46, 0.12);
+}
+
+html.theme-light .pk-online {
+  box-shadow: 0 0 0 2px #ffffff;
+}
+
+html.theme-light body .pk-glass .pk-actions .fc-btn {
+  border-color: rgba(16, 70, 46, 0.22) !important;
+  background: rgba(255, 255, 255, 0.6) !important;
+  color: #0d2419 !important;
+  text-shadow: none;
+}
+
+html.theme-light body .pk-glass .pk-actions .fc-btn * {
+  color: #0d2419 !important;
+}
+
+html.theme-light body .pk-glass .pk-actions .fc-btn:hover {
+  background: rgba(255, 255, 255, 0.85) !important;
+}
+
+html.theme-light body .pk-glass .pk-actions .fc-btn.fc-btn-primary,
+html.theme-light body .pk-glass .pk-actions .fc-btn.fc-btn-primary:hover {
+  border-color: transparent !important;
+  background: #0d6a4b !important;
+  color: #ffffff !important;
+  box-shadow: 0 8px 18px -10px rgba(13, 106, 75, 0.6) !important;
+}
+
+html.theme-light body .pk-glass .pk-actions .fc-btn.fc-btn-primary * {
+  color: #ffffff !important;
+}
+
+/* ── Reduced motion: the final states, nothing moving ──────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  .pk-card.is-open,
+  .pk-card.is-open .pk-glass,
+  .pk-card.is-open .pk-rise-1,
+  .pk-card.is-open .pk-rise-2,
+  .pk-card.is-open .pk-rise-3,
+  .pk-avatar.is-breathing,
+  .pk-dot.is-breathing,
+  .pk-beat {
+    animation: none;
+  }
+
+  .pk-beat {
+    stroke-dasharray: none;
+  }
+
+  .pk-glass {
+    transform: none;
+    transition: none;
+  }
+}

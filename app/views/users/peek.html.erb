@@ -1,69 +1,150 @@
-<%# The pop-up profile card (peek_controller.js). Brief: who they are, a line
-    about them, a few numbers, people you both know, and Follow / Connect. %>
+<%# The pop-up profile card (peek_controller.js), in frosted glass. Front: who
+    they are, a line about them, their numbers and recent activity, Follow /
+    Connect. Back ("What we share"): people you both know and true things in
+    common (PeekShared). Styles: peek_card.css and peek_glass.css. %>
 <% profile = @user.profile %>
 <% own = @user == current_user %>
-<div class="pk-inner" style="<%= AccentPalette.css_vars(@user.accent_color) %>" data-testid="peek-card">
-  <div class="pk-top">
-    <%= link_to user_path(@user.username), class: "pk-avatar #{avatar_shape_class(@user)}", tabindex: -1, aria: { hidden: true } do %>
-      <% if profile&.avatar&.attached? %>
-        <%= image_tag avatar_src(profile, 160), alt: "", class: "object-cover" %>
-      <% else %>
-        <span style="<%= avatar_tint_style(@user.username) %>"><%= @user.username.first.upcase %></span>
-      <% end %>
-      <% if @user.visible_online? %><i class="pk-online" title="Active now"></i><% end %>
-    <% end %>
-  </div>
+<% streak = peek_streak_days(@user) %>
+<% pulse = peek_pulse(@user) %>
+<% has_back = !own && (@mutual_count.positive? || @shared.any?) %>
+<% beat = "M0 15 L70 15 L82 15 L90 4 L98 26 L106 9 L112 15 L180 15 L190 15 L197 7 L204 23 L210 15 L300 15" %>
+<svg class="pk-defs" aria-hidden="true" width="0" height="0" focusable="false">
+  <filter id="pk-liquid" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.004 0.006" numOctaves="1" seed="7" result="wave"></feTurbulence>
+    <feDisplacementMap in="SourceGraphic" in2="wave" scale="26" xChannelSelector="R" yChannelSelector="G" result="r0"></feDisplacementMap>
+    <feColorMatrix in="r0" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="red"></feColorMatrix>
+    <feDisplacementMap in="SourceGraphic" in2="wave" scale="30" xChannelSelector="R" yChannelSelector="G" result="g0"></feDisplacementMap>
+    <feColorMatrix in="g0" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="green"></feColorMatrix>
+    <feDisplacementMap in="SourceGraphic" in2="wave" scale="34" xChannelSelector="R" yChannelSelector="G" result="b0"></feDisplacementMap>
+    <feColorMatrix in="b0" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="blue"></feColorMatrix>
+    <feBlend in="red" in2="green" mode="screen" result="rg"></feBlend>
+    <feBlend in="rg" in2="blue" mode="screen"></feBlend>
+  </filter>
+</svg>
+<div class="pk-glass" style="<%= AccentPalette.css_vars(@user.accent_color) %>" data-testid="peek-card"
+     data-peek-target="glass">
+  <span class="pk-rim" aria-hidden="true"></span>
+  <span class="pk-shine" aria-hidden="true"></span>
+  <span class="pk-sheen" aria-hidden="true"></span>
+  <button type="button" class="pk-close" data-action="peek#hide" aria-label="Close">
+    <%= render_icon("x", classes: "h-4 w-4") %>
+  </button>
 
-  <div class="pk-who">
-    <%= link_to user_path(@user.username), class: "pk-name" do %>
-      <span><%= @user.display_name.presence || @user.username %></span>
-      <%= team_badge(@user, compact: true) %>
-    <% end %>
-    <p class="pk-handle">@<%= @user.username %></p>
-  </div>
+  <div class="pk-face pk-front" data-peek-target="front" data-testid="peek-front">
+    <div class="pk-label">
+      <span class="pk-label-name">Brethren Card</span>
+      <span class="pk-label-no"><%= peek_card_number(@user) %></span>
+    </div>
 
-  <% if (headline = @user.professional_headline) %>
-    <p class="pk-headline"><%= headline %></p>
-  <% end %>
-  <% if profile&.bio.present? %>
-    <p class="pk-bio"><%= truncate(profile.bio, length: 160, separator: " ") %></p>
-  <% end %>
-  <% if (place = visible_location(profile)) %>
-    <p class="pk-place"><%= render_icon("globe", classes: "h-3.5 w-3.5") %> <%= place %></p>
-  <% end %>
-
-  <div class="pk-stats">
-    <%= link_to following_user_path(@user.username) do %>
-      <strong><%= number_to_human(@user.following_count, format: "%n%u", units: { thousand: "k" }) %></strong> Following
-    <% end %>
-    <%= link_to followers_user_path(@user.username) do %>
-      <strong><%= number_to_human(@user.followers_count, format: "%n%u", units: { thousand: "k" }) %></strong> <%= @user.followers_count == 1 ? "Follower" : "Followers" %>
-    <% end %>
-  </div>
-
-  <% if @mutual_count.positive? %>
-    <div class="pk-mutuals" data-testid="peek-mutuals">
-      <span class="pk-faces" aria-hidden="true">
-        <% @mutuals.each do |m| %>
-          <% if m.profile&.avatar&.attached? %>
-            <%= image_tag avatar_src(m.profile, 48), alt: "", class: "object-cover" %>
-          <% else %>
-            <span style="<%= avatar_tint_style(m.username) %>"><%= m.username.first.upcase %></span>
-          <% end %>
+    <div class="pk-who">
+      <%= link_to user_path(@user.username), class: "pk-avatar #{avatar_shape_class(@user)}#{' is-breathing' if streak.positive?}",
+                  tabindex: -1, aria: { hidden: true }, data: { peek_target: "avatar" } do %>
+        <% if profile&.avatar&.attached? %>
+          <%= image_tag avatar_src(profile, 160), alt: "", class: "object-cover" %>
+        <% else %>
+          <span style="<%= avatar_tint_style(@user.username) %>"><%= @user.username.first.upcase %></span>
         <% end %>
-      </span>
-      <span>
-        <% others = @mutual_count - 1 %>
-        Brethren with <strong><%= @mutuals.first.display_name %></strong><%= others.positive? ? " and #{pluralize(others, 'other')} you know" : "" %>
-      </span>
+        <% if @user.visible_online? %><i class="pk-online" title="Active now"></i><% end %>
+      <% end %>
+      <div class="pk-who-text pk-rise-1">
+        <%= link_to user_path(@user.username), class: "pk-name" do %>
+          <span><%= @user.display_name.presence || @user.username %></span>
+          <%= team_badge(@user, compact: true) %>
+        <% end %>
+        <p class="pk-handle">
+          @<%= @user.username %><% if (place = visible_place(profile)) %><span class="pk-place"> · <%= place %></span><% end %>
+        </p>
+      </div>
+    </div>
+
+    <% if (headline = @user.professional_headline) %>
+      <p class="pk-headline pk-rise-2"><%= headline %></p>
+    <% end %>
+    <% if profile&.bio.present? %>
+      <p class="pk-bio pk-rise-2"><%= truncate(profile.bio, length: 140, separator: " ") %></p>
+    <% end %>
+
+    <div class="pk-panel pk-stats pk-rise-2">
+      <span class="pk-dot<%= ' is-breathing' if streak.positive? %>" aria-hidden="true"></span>
+      <p>
+        <% if streak.positive? %>
+          <strong class="pk-streak" data-testid="peek-streak"><%= streak %>-day breath streak</strong> ·
+        <% end %>
+        <%= link_to following_user_path(@user.username) do %><strong><%= number_to_human(@user.following_count, format: "%n%u", units: { thousand: "k" }) %></strong> following<% end %>
+        ·
+        <%= link_to followers_user_path(@user.username) do %><strong><%= number_to_human(@user.followers_count, format: "%n%u", units: { thousand: "k" }) %></strong> <%= @user.followers_count == 1 ? "follower" : "followers" %><% end %>
+      </p>
+    </div>
+
+    <% if pulse %>
+      <div class="pk-panel pk-pulse pk-rise-3" data-testid="peek-pulse">
+        <svg aria-hidden="true" viewBox="0 0 300 30" class="pk-beat-svg">
+          <path d="<%= beat %>" class="pk-beat-track"></path>
+          <path d="<%= beat %>" class="pk-beat"></path>
+        </svg>
+        <p><%= pulse %></p>
+      </div>
+    <% end %>
+
+    <div class="pk-actions pk-rise-3">
+      <% if own %>
+        <%= link_to "Edit profile", edit_settings_profile_path, class: "fc-btn" %>
+      <% else %>
+        <%= render "users/follow_actions", user: @user %>
+        <%= render "users/connect_button", user: @user %>
+        <% if has_back %>
+          <button type="button" class="fc-btn pk-flip-btn" data-action="peek#flip" data-testid="peek-flip">What we share</button>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+
+  <% if has_back %>
+    <div class="pk-face pk-back" data-peek-target="back" data-testid="peek-back" hidden>
+      <span class="pk-label-name">You and <%= @user.display_name %></span>
+
+      <%# Centred between the label and the buttons, so a short back still
+          reads as one composed block. %>
+      <div class="pk-back-body">
+        <% if @mutual_count.positive? %>
+          <div class="pk-mutuals" data-testid="peek-mutuals">
+            <span class="pk-faces" aria-hidden="true">
+              <% @mutuals.each do |m| %>
+                <% if m.profile&.avatar&.attached? %>
+                  <%= image_tag avatar_src(m.profile, 96), alt: "", class: "object-cover" %>
+                <% else %>
+                  <span style="<%= avatar_tint_style(m.username) %>"><%= m.username.first.upcase %></span>
+                <% end %>
+              <% end %>
+            </span>
+            <p>
+              <% named = @mutuals.first(PeekHelper::MUTUAL_NAMES) %>
+              <% more = @mutual_count - named.size %>
+              <strong><%= peek_mutual_names(named) %></strong><%= more.positive? ? " and #{more} more" : "" %>
+              <%= @mutual_count == 1 ? "knows" : "know" %> you both
+            </p>
+          </div>
+        <% end %>
+
+        <% if @shared.any? %>
+          <ul class="pk-shared" data-testid="peek-shared">
+            <% @shared.each do |item| %>
+              <li class="pk-panel" data-kind="<%= item.kind %>"><%= item.before %><strong><%= item.strong %></strong><%= item.after %></li>
+            <% end %>
+          </ul>
+        <% else %>
+          <p class="pk-panel pk-shared-none" data-testid="peek-shared-none">No rooms or games in common yet. A hello is a good start.</p>
+        <% end %>
+      </div>
+
+      <div class="pk-actions">
+        <% if @connected %>
+          <%= button_to "Say hello", conversations_path(recipient_id: @user.id), method: :post, class: "fc-btn fc-btn-primary pk-hello" %>
+        <% else %>
+          <%= link_to "See profile", user_path(@user.username), class: "fc-btn fc-btn-primary pk-hello" %>
+        <% end %>
+        <button type="button" class="fc-btn pk-flip-btn" data-action="peek#flip">Flip back</button>
+      </div>
     </div>
   <% end %>
-  <div class="pk-actions">
-    <% if own %>
-      <%= link_to "Edit profile", edit_settings_profile_path, class: "fc-btn" %>
-    <% else %>
-      <%= render "users/follow_actions", user: @user %>
-      <%= render "users/connect_button", user: @user %>
-    <% end %>
-  </div>
 </div>
