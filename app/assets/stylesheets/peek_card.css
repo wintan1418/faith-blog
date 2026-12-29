@@ -1,85 +1,320 @@
-/* The pop-up profile card over names and photos (peek_controller.js). */
+/*
+  The pop-up profile card over names and photos (users/peek,
+  peek_controller.js): where it sits and how its contents are laid out.
+  The frosted glass itself, its themes and its motion are in peek_glass.css.
+*/
 
 .pk-card {
   position: fixed;
   z-index: 80;
-  width: 300px;
+  width: 340px;
   max-width: calc(100vw - 24px);
-  border: 1px solid var(--fc-line);
-  border-radius: 18px;
-  background: var(--fc-surface);
-  color: var(--fc-ink);
-  box-shadow: 0 18px 48px rgba(16, 32, 24, 0.18), 0 2px 6px rgba(16, 32, 24, 0.08);
-  opacity: 0;
-  transform: translateY(4px);
-  transition: opacity 0.14s ease, transform 0.14s ease;
-}
-.pk-card.is-open {
-  opacity: 1;
-  transform: none;
-}
-@media (prefers-reduced-motion: reduce) {
-  .pk-card { transition: none; }
-}
-html.theme-dark .pk-card {
-  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.04);
+  /* Set by the controller: the hovered photo's place on the card, so the
+     card grows out of it. */
+  transform-origin: var(--pk-ox, 52px) var(--pk-oy, 78px);
 }
 
-.pk-inner {
-  display: grid;
-  gap: 8px;
-  padding: 16px;
+/* Phones: pressed and held, the card opens as a sheet in the middle. */
+.pk-card.is-sheet {
+  width: min(340px, calc(100vw - 24px));
 }
 
-.pk-top {
+.pk-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+/* Press and hold on a name opens the card, so the phone's own link menu
+   and text selection stay out of the way. Only for profile links. */
+@media (hover: none) {
+  body:not(.hotwire-native) a[href^="/u/"] {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+}
+
+/* ── Faces ─────────────────────────────────────────────────────────── */
+
+/* The two faces share the card's height through a flip (the controller
+   holds it), and the actions stay at the foot of either. */
+.pk-glass {
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 10px;
+  flex-direction: column;
 }
+
+.pk-face {
+  position: relative;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: calc(100dvh - 24px);
+  padding: 20px;
+  box-sizing: border-box;
+  overflow-y: auto;
+}
+
+.pk-face[hidden] {
+  display: none;
+}
+
+.pk-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.pk-label-name {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.pk-label-no {
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The close button shows on the phone sheet only; the labels make room. */
+.pk-close {
+  display: none;
+}
+
+.pk-card.is-sheet .pk-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.pk-card.is-sheet .pk-label,
+.pk-card.is-sheet .pk-back > .pk-label-name {
+  padding-right: 40px;
+}
+
+/* ── Who ───────────────────────────────────────────────────────────── */
+
+.pk-who {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.pk-who-text {
+  min-width: 0;
+}
+
 .pk-avatar {
   position: relative;
   flex: none;
   display: block;
-  width: 60px;
-  height: 60px;
+  width: 64px;
+  height: 64px;
   border-radius: 50%;
-  overflow: hidden;
 }
+
 .pk-avatar img,
 .pk-avatar > span {
   width: 100%;
   height: 100%;
   display: grid;
   place-items: center;
+  border-radius: inherit;
   font-size: 24px;
-  font-weight: 700;
+  font-weight: 800;
 }
+
 .pk-avatar > span,
 .pk-faces > span {
   background: var(--fc-avatar-bg, var(--fc-line));
   color: var(--fc-avatar-fg, var(--fc-ink));
 }
+
 .pk-online {
   position: absolute;
-  right: 3px;
-  bottom: 3px;
-  width: 12px;
-  height: 12px;
+  right: 2px;
+  bottom: 2px;
+  width: 13px;
+  height: 13px;
   border-radius: 50%;
   background: #22c55e;
-  border: 2px solid var(--fc-surface);
 }
-/* Follow / Connect / Message: their own row at the foot of the card. Each
-   button grows to share the row but never shrinks below its own label; if
-   two don't fit side by side, the second drops under the first. */
+
+.pk-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.2;
+  text-decoration: none;
+}
+
+.pk-name > span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pk-name:hover > span:first-child {
+  text-decoration: underline;
+}
+
+.pk-handle {
+  margin: 2px 0 0;
+  overflow: hidden;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pk-headline {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.pk-bio {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+/* ── Panels: streak and numbers, the pulse, shared things ──────────── */
+
+.pk-panel {
+  margin: 0;
+  padding: 9px 12px;
+  border-radius: 14px;
+}
+
+.pk-stats {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.pk-stats p,
+.pk-pulse p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.pk-stats a {
+  text-decoration: none;
+}
+
+.pk-stats a:hover {
+  text-decoration: underline;
+}
+
+.pk-dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.pk-pulse {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+
+.pk-beat-svg {
+  display: block;
+  width: 100%;
+  height: 30px;
+}
+
+.pk-beat-svg path {
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ── Back: people you both know, what you share ────────────────────── */
+
+.pk-mutuals {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.pk-mutuals p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+.pk-faces {
+  display: flex;
+  flex: none;
+}
+
+.pk-faces > * {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.pk-faces > * + * {
+  margin-left: -8px;
+}
+
+.pk-shared {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pk-shared li,
+.pk-shared-none {
+  padding: 10px 12px;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+/* ── Actions ───────────────────────────────────────────────────────── */
+
+/* Follow / Connect / What we share: their own row at the foot of the card.
+   Each button grows to share the row but never shrinks below its own label;
+   one that doesn't fit drops under the others. */
 .pk-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  margin-top: 4px;
+  margin-top: auto;
+  padding-top: 2px;
 }
+
 /* The connect slot is display: contents, so its button is the row's item. */
 .pk-actions > .fmo,
 .pk-actions > .fc-btn,
@@ -90,100 +325,31 @@ html.theme-dark .pk-card {
   width: auto;
   margin: 0;
 }
+
 .pk-actions form {
   display: flex;
-  flex: 1 1 auto;
+  flex: 1 1 0;
+  min-width: max-content;
   margin: 0;
 }
+
 .pk-actions .fc-btn,
 .pk-actions .fmo-btn {
   justify-content: center;
-  padding: 7px 12px;
-  font-size: 13px;
+  height: auto;
+  min-height: 44px;
+  padding: 0 16px;
+  font-size: 14px;
   white-space: nowrap;
 }
+
 .pk-actions form .fc-btn,
 .pk-actions .fmo .fmo-btn {
   flex: 1 1 auto;
 }
 
-.pk-name {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  max-width: 100%;
-  font-size: 17px;
-  font-weight: 700;
-  line-height: 1.25;
-  text-decoration: none;
-}
-/* Links in the card keep the card's own colours, not the page's link colour. */
-.pk-card a.pk-name { color: var(--fc-ink); }
-.pk-name > span:first-child {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.pk-name:hover > span:first-child { text-decoration: underline; }
-.pk-handle {
-  margin: 1px 0 0;
-  font-size: 13.5px;
-  color: var(--fc-muted);
-}
-
-.pk-headline {
-  margin: 0;
-  font-size: 13.5px;
-  font-weight: 600;
-  color: var(--fc-ink);
-}
-.pk-bio {
-  margin: 0;
-  font-size: 14px;
-  line-height: 1.45;
-  color: var(--fc-ink);
-  overflow-wrap: anywhere;
-}
-.pk-place {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  margin: 0;
-  font-size: 13px;
-  color: var(--fc-muted);
-}
-
-.pk-stats {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 14px;
-  font-size: 13.5px;
-}
-.pk-card .pk-stats a {
-  color: var(--fc-muted);
-  text-decoration: none;
-}
-.pk-stats a:hover { text-decoration: underline; }
-.pk-stats strong { color: var(--fc-ink); }
-
-.pk-mutuals {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 12.5px;
-  line-height: 1.35;
-  color: var(--fc-muted);
-}
-.pk-mutuals strong { color: var(--fc-ink); font-weight: 600; }
-.pk-faces { display: flex; flex: none; }
-.pk-faces > * {
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  border: 2px solid var(--fc-surface);
+/* The back's two buttons, Say hello and Flip back, take equal halves. */
+.pk-back .pk-actions {
   display: grid;
-  place-items: center;
-  font-size: 10px;
-  font-weight: 700;
+  grid-template-columns: 1fr 1fr;
 }
-.pk-faces > * + * { margin-left: -7px; }

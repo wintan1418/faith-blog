@@ -76,6 +76,9 @@ class UsersController < ApplicationController
     mutual_ids = @user == current_user ? [] : (current_user.connection_ids & @user.connection_ids)
     @mutual_count = mutual_ids.size
     @mutuals = User.where(id: mutual_ids.first(PEEK_MUTUALS)).includes(profile: { avatar_attachment: :blob }).to_a
+    # The back of the card: what you both share (PeekShared).
+    @shared = PeekShared.between(current_user, @user).items
+    @connected = @user != current_user && current_user.connected_with?(@user)
     render layout: false
   end
 
