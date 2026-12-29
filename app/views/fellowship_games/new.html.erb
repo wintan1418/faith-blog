@@ -1,0 +1,100 @@
+<%# Fellowship's start screen: who to read with (recent connections, or
+    anyone online), the passage set, and the invite. fellowship-start keeps
+    the faces and the button's name in step with the picks. %>
+<% content_for(:title) { "Fellowship · Brethreign" } %>
+<% content_for(:meta_description) { "Two of you, one passage. Read it together, answer one question on your own, then see what the other saw." } %>
+<% picked = @partners.find { |u| u.id.to_s == @with } || @partners.find(&:visible_online?) %>
+<% picked_key = picked ? picked.id.to_s : "anyone" %>
+
+<div class="fl-page is-start" data-testid="fellowship-start">
+  <%= form_with url: fellowship_games_path, class: "fl-screen", data: { controller: "fellowship-start", turbo: false } do %>
+    <div class="fl-top">
+      <%= link_to games_path, class: "fl-kicker is-gold fl-kicker-link" do %>Games · Fellowship<% end %>
+      <span class="fl-pill">2 players</span>
+    </div>
+
+    <header class="fl-hero">
+      <div class="fl-pair" aria-hidden="true">
+        <%= render "fellowship_games/face", user: current_user, side: :me, size: "lg" %>
+        <span class="fl-face is-lg is-other fl-pair-other" data-fellowship-start-target="face">
+          <span class="fl-face-initial" data-fellowship-start-target="initial"><%= picked ? picked.display_name.strip.first.upcase : "+" %></span>
+        </span>
+        <span class="fl-pair-line"></span>
+      </div>
+      <h1 class="fl-h1">Fellowship</h1>
+      <p class="fl-lede">Two of you. One passage.<br>What did you each see?</p>
+    </header>
+
+    <fieldset class="fl-section">
+      <legend class="fl-label">Play with</legend>
+      <div class="fl-people">
+        <% @partners.each_with_index do |user, i| %>
+          <% online = user.visible_online? %>
+          <label class="fl-person">
+            <%= radio_button_tag :with, user.id, picked_key == user.id.to_s, class: "fl-radio",
+                  data: { action: "fellowship-start#pick", name: user.display_name.to_s.split.first || user.username,
+                          initial: user.display_name.to_s.strip.first.to_s.upcase } %>
+            <%= render "fellowship_games/face", user: user, side: i.zero? ? :other : :alt, size: "md" %>
+            <span class="fl-person-name"><%= user.display_name.to_s.split.first || user.username %></span>
+            <span class="fl-person-seen<%= " is-online" if online %>"><%= online ? "Online" : fellowship_seen_label(user) %></span>
+          </label>
+        <% end %>
+        <label class="fl-person is-anyone">
+          <%= radio_button_tag :with, "anyone", picked_key == "anyone", class: "fl-radio",
+                data: { action: "fellowship-start#pick", name: "", initial: "+" } %>
+          <span class="fl-face is-md is-anyone" aria-hidden="true"><%= render_icon("plus", classes: "h-[18px] w-[18px]") %></span>
+          <span class="fl-person-name">Anyone</span>
+          <span class="fl-person-seen">Match me</span>
+        </label>
+      </div>
+      <% if @partners.empty? %>
+        <p class="fl-note">Connect with brethren to invite them by name. Anyone online can join you now.</p>
+      <% end %>
+    </fieldset>
+
+    <fieldset class="fl-section">
+      <legend class="fl-label">Today's passages · <%= Fellowship::Passages::ROUNDS %> rounds</legend>
+      <div class="fl-chips">
+        <% @themes.each_with_index do |theme, i| %>
+          <label class="fl-chip">
+            <%= radio_button_tag :theme, theme.key, i.zero?, class: "fl-radio" %>
+            <span class="fl-chip-face"><%= theme.name %><span class="fl-chip-where"> · <%= theme.passages.first.chapter_label %></span></span>
+          </label>
+        <% end %>
+        <label class="fl-chip">
+          <%= radio_button_tag :theme, Fellowship::Passages::SURPRISE, false, class: "fl-radio" %>
+          <span class="fl-chip-face">Surprise us</span>
+        </label>
+      </div>
+      <details class="fl-more">
+        <summary class="fl-more-toggle">More themes</summary>
+        <div class="fl-chips">
+          <% @more_themes.each do |theme| %>
+            <label class="fl-chip">
+              <%= radio_button_tag :theme, theme.key, false, class: "fl-radio" %>
+              <span class="fl-chip-face"><%= theme.name %><span class="fl-chip-where"> · <%= theme.passages.first.chapter_label %></span></span>
+            </label>
+          <% end %>
+        </div>
+      </details>
+    </fieldset>
+
+    <ol class="fl-steps">
+      <li class="fl-step"><span class="fl-step-n">01</span>Read it, or let a voice read it to you both</li>
+      <li class="fl-step"><span class="fl-step-n">02</span>Answer one question, on your own</li>
+      <li class="fl-step"><span class="fl-step-n">03</span>See what the other saw. No wrong answers.</li>
+    </ol>
+
+    <% if @waiting.any? %>
+      <section class="fl-section" aria-labelledby="fl_waiting">
+        <h2 id="fl_waiting" class="fl-label">Waiting for someone now</h2>
+        <%= render partial: "fellowship_games/ping", collection: @waiting, as: :game, locals: { variant: :row } %>
+      </section>
+    <% end %>
+
+    <button type="submit" class="fl-btn is-gold fl-cta" data-testid="fellowship-invite">
+      <span data-fellowship-start-target="label"><%= picked ? "Invite #{picked.display_name.to_s.split.first}" : "Find someone" %></span>
+      <%= render_icon("arrowright", classes: "fl-btn-icon") %>
+    </button>
+  <% end %>
+</div>

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_28_200000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_29_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -980,6 +980,33 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_200000) do
     t.jsonb "answers", default: {}, null: false
     t.index ["feedback_campaign_id", "submitted_at"], name: "index_feedback_responses_on_campaign_and_submitted"
     t.index ["user_id", "feedback_campaign_id"], name: "index_feedback_responses_on_user_id_and_feedback_campaign_id", unique: true
+  end
+
+  create_table "fellowship_games", force: :cascade do |t|
+    t.bigint "host_id", null: false
+    t.bigint "guest_id"
+    t.bigint "invitee_id"
+    t.bigint "left_by_id"
+    t.integer "status", default: 0, null: false
+    t.string "theme", limit: 30, null: false
+    t.string "passage_ids", default: [], null: false, array: true
+    t.integer "round_index", default: 0, null: false
+    t.jsonb "rounds", default: [], null: false
+    t.jsonb "prayers", default: {}, null: false
+    t.bigint "prayed_ids", default: [], null: false, array: true
+    t.jsonb "seen", default: {}, null: false
+    t.jsonb "audio", default: {}, null: false
+    t.bigint "rematch_id"
+    t.datetime "expires_at", null: false
+    t.datetime "started_at"
+    t.datetime "finished_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["guest_id"], name: "index_fellowship_games_on_guest_id"
+    t.index ["host_id"], name: "index_fellowship_games_on_host_id"
+    t.index ["invitee_id"], name: "index_fellowship_games_on_invitee_id"
+    t.index ["left_by_id"], name: "index_fellowship_games_on_left_by_id"
+    t.index ["status", "expires_at"], name: "index_fellowship_games_on_status_and_expires_at"
   end
 
   create_table "follows", force: :cascade do |t|
@@ -2541,6 +2568,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_200000) do
   add_foreign_key "feedback_campaigns", "users", column: "created_by_id", on_delete: :nullify
   add_foreign_key "feedback_responses", "feedback_campaigns", on_delete: :cascade
   add_foreign_key "feedback_responses", "users", on_delete: :cascade
+  add_foreign_key "fellowship_games", "users", column: "guest_id", on_delete: :nullify
+  add_foreign_key "fellowship_games", "users", column: "host_id", on_delete: :cascade
+  add_foreign_key "fellowship_games", "users", column: "invitee_id", on_delete: :nullify
+  add_foreign_key "fellowship_games", "users", column: "left_by_id", on_delete: :nullify
   add_foreign_key "follows", "users", column: "follower_id"
   add_foreign_key "follows", "users", column: "following_id"
   add_foreign_key "game_attempts", "users"

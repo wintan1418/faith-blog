@@ -1,0 +1,441 @@
+# Fellowship: the passage sets two players read together (FellowshipGame).
+# Each theme has passages; each passage has its KJV text verse by verse,
+# one open question (God first, then us), the key verse the Reveal shows,
+# and a one-line takeaway for the end card.
+#
+# The verse text is copied word for word from db/scripture/kjv.tsv.gz (the
+# KJV the Bible reader uses); test/models/fellowship_passages_test.rb checks
+# every verse against that file. No em dashes in the copy.
+themes:
+- key: abiding
+  name: Abiding
+  passages:
+  - id: john-15-4-5
+    reference: John 15:4-5
+    book: John
+    osis: John
+    chapter: 15
+    verses:
+    - "n": 4
+      text: Abide in me, and I in you. As the branch cannot bear fruit of itself, except it abide in the vine; no more can ye, except ye abide in me.
+    - "n": 5
+      text: 'I am the vine, ye are the branches: He that abideth in me, and I in him, the same bringeth forth much fruit: for without me ye can do nothing.'
+    key_verse: 5
+    question: According to John 15:5, what do you get when you abide in Him?
+    takeaway: Much fruit comes from staying close.
+  - id: john-15-9-11
+    reference: John 15:9-11
+    book: John
+    osis: John
+    chapter: 15
+    verses:
+    - "n": 9
+      text: 'As the Father hath loved me, so have I loved you: continue ye in my love.'
+    - "n": 10
+      text: If ye keep my commandments, ye shall abide in my love; even as I have kept my Father’s commandments, and abide in his love.
+    - "n": 11
+      text: These things have I spoken unto you, that my joy might remain in you, and that your joy might be full.
+    key_verse: 9
+    question: Jesus says He loves you the way the Father loves Him. What does that change for you today?
+    takeaway: Loved the way the Father loves the Son.
+  - id: colossians-2-6-7
+    reference: Colossians 2:6-7
+    book: Colossians
+    osis: Col
+    chapter: 2
+    verses:
+    - "n": 6
+      text: 'As ye have therefore received Christ Jesus the Lord, so walk ye in him:'
+    - "n": 7
+      text: Rooted and built up in him, and stablished in the faith, as ye have been taught, abounding therein with thanksgiving.
+    key_verse: 6
+    question: Paul says to walk in Him the same way you received Him. How did you first receive Him, and what would walking that way look like this week?
+    takeaway: Walk in Him the way you came to Him.
+- key: peace
+  name: Peace
+  passages:
+  - id: john-14-27
+    reference: John 14:27
+    book: John
+    osis: John
+    chapter: 14
+    verses:
+    - "n": 27
+      text: 'Peace I leave with you, my peace I give unto you: not as the world giveth, give I unto you. Let not your heart be troubled, neither let it be afraid.'
+    key_verse: 27
+    question: Jesus says His peace is not the kind the world gives. What do you think the difference is?
+    takeaway: A peace the world can't hand out.
+  - id: philippians-4-6-7
+    reference: Philippians 4:6-7
+    book: Philippians
+    osis: Phil
+    chapter: 4
+    verses:
+    - "n": 6
+      text: Be careful for nothing; but in every thing by prayer and supplication with thanksgiving let your requests be made known unto God.
+    - "n": 7
+      text: And the peace of God, which passeth all understanding, shall keep your hearts and minds through Christ Jesus.
+    key_verse: 7
+    question: What does this passage ask you to bring to God, and what does it say He does in return?
+    takeaway: Bring it all to Him, and His peace keeps you.
+  - id: isaiah-26-3-4
+    reference: Isaiah 26:3-4
+    book: Isaiah
+    osis: Isa
+    chapter: 26
+    verses:
+    - "n": 3
+      text: 'Thou wilt keep him in perfect peace, whose mind is stayed on thee: because he trusteth in thee.'
+    - "n": 4
+      text: 'Trust ye in the LORD for ever: for in the LORD JEHOVAH is everlasting strength:'
+    key_verse: 3
+    question: Perfect peace comes to the mind stayed on Him. Where does your mind usually rest, and what would it take to turn it to Him?
+    takeaway: A mind that stays on Him.
+- key: courage
+  name: Courage
+  passages:
+  - id: joshua-1-9
+    reference: Joshua 1:9
+    book: Joshua
+    osis: Josh
+    chapter: 1
+    verses:
+    - "n": 9
+      text: 'Have not I commanded thee? Be strong and of a good courage; be not afraid, neither be thou dismayed: for the LORD thy God is with thee whithersoever thou goest.'
+    key_verse: 9
+    question: God tells Joshua not to be afraid. What reason does He give him?
+    takeaway: Strong, because He goes with you.
+  - id: isaiah-41-10
+    reference: Isaiah 41:10
+    book: Isaiah
+    osis: Isa
+    chapter: 41
+    verses:
+    - "n": 10
+      text: 'Fear thou not; for I am with thee: be not dismayed; for I am thy God: I will strengthen thee; yea, I will help thee; yea, I will uphold thee with the right hand of my righteousness.'
+    key_verse: 10
+    question: Count what God promises to do in this verse. Which one do you need most right now?
+    takeaway: He holds you up with His own hand.
+  - id: psalm-27-1-3
+    reference: Psalm 27:1-3
+    book: Psalms
+    osis: Ps
+    chapter: 27
+    verses:
+    - "n": 1
+      text: The LORD is my light and my salvation; whom shall I fear? the LORD is the strength of my life; of whom shall I be afraid?
+    - "n": 2
+      text: When the wicked, even mine enemies and my foes, came upon me to eat up my flesh, they stumbled and fell.
+    - "n": 3
+      text: 'Though an host should encamp against me, my heart shall not fear: though war should rise against me, in this will I be confident.'
+    key_verse: 1
+    question: David asks, whom shall I fear? What does he know about God that lets him ask that?
+    takeaway: The Lord is my light, so whom shall I fear?
+- key: rest
+  name: Rest
+  passages:
+  - id: matthew-11-28-30
+    reference: Matthew 11:28-30
+    book: Matthew
+    osis: Matt
+    chapter: 11
+    verses:
+    - "n": 28
+      text: Come unto me, all ye that labour and are heavy laden, and I will give you rest.
+    - "n": 29
+      text: 'Take my yoke upon you, and learn of me; for I am meek and lowly in heart: and ye shall find rest unto your souls.'
+    - "n": 30
+      text: For my yoke is easy, and my burden is light.
+    key_verse: 28
+    question: Jesus offers rest and a yoke in the same breath. How can a yoke bring rest?
+    takeaway: Rest is found in coming to Him.
+  - id: psalm-23-1-3
+    reference: Psalm 23:1-3
+    book: Psalms
+    osis: Ps
+    chapter: 23
+    verses:
+    - "n": 1
+      text: The LORD is my shepherd; I shall not want.
+    - "n": 2
+      text: 'He maketh me to lie down in green pastures: he leadeth me beside the still waters.'
+    - "n": 3
+      text: 'He restoreth my soul: he leadeth me in the paths of righteousness for his name’s sake.'
+    key_verse: 1
+    question: The shepherd makes, leads and restores. Which of those do you see Him doing in your life right now?
+    takeaway: The shepherd who leads and restores.
+  - id: psalm-46-10-11
+    reference: Psalm 46:10-11
+    book: Psalms
+    osis: Ps
+    chapter: 46
+    verses:
+    - "n": 10
+      text: 'Be still, and know that I am God: I will be exalted among the heathen, I will be exalted in the earth.'
+    - "n": 11
+      text: The LORD of hosts is with us; the God of Jacob is our refuge. Selah.
+    key_verse: 10
+    question: What do you think it means to be still and know that He is God?
+    takeaway: Be still, and know He is God.
+- key: grace
+  name: Grace
+  passages:
+  - id: ephesians-2-8-10
+    reference: Ephesians 2:8-10
+    book: Ephesians
+    osis: Eph
+    chapter: 2
+    verses:
+    - "n": 8
+      text: 'For by grace are ye saved through faith; and that not of yourselves: it is the gift of God:'
+    - "n": 9
+      text: Not of works, lest any man should boast.
+    - "n": 10
+      text: For we are his workmanship, created in Christ Jesus unto good works, which God hath before ordained that we should walk in them.
+    key_verse: 8
+    question: If we are saved by grace and not by works, why does verse 10 still talk about good works?
+    takeaway: Saved by grace, made for good works.
+  - id: 2-corinthians-12-9-10
+    reference: 2 Corinthians 12:9-10
+    book: 2 Corinthians
+    osis: 2Cor
+    chapter: 12
+    verses:
+    - "n": 9
+      text: 'And he said unto me, My grace is sufficient for thee: for my strength is made perfect in weakness. Most gladly therefore will I rather glory in my infirmities, that the power of Christ may rest upon me.'
+    - "n": 10
+      text: 'Therefore I take pleasure in infirmities, in reproaches, in necessities, in persecutions, in distresses for Christ’s sake: for when I am weak, then am I strong.'
+    key_verse: 9
+    question: God told Paul His strength is made perfect in weakness. Where could that be true for you?
+    takeaway: His strength, made perfect in weakness.
+  - id: titus-3-4-5
+    reference: Titus 3:4-5
+    book: Titus
+    osis: Titus
+    chapter: 3
+    verses:
+    - "n": 4
+      text: But after that the kindness and love of God our Saviour toward man appeared,
+    - "n": 5
+      text: Not by works of righteousness which we have done, but according to his mercy he saved us, by the washing of regeneration, and renewing of the Holy Ghost;
+    key_verse: 5
+    question: According to verse 5, why did God save us, and what did He not save us by?
+    takeaway: Saved by His mercy, not our record.
+- key: love
+  name: Love
+  passages:
+  - id: 1-john-4-9-11
+    reference: 1 John 4:9-11
+    book: 1 John
+    osis: 1John
+    chapter: 4
+    verses:
+    - "n": 9
+      text: In this was manifested the love of God toward us, because that God sent his only begotten Son into the world, that we might live through him.
+    - "n": 10
+      text: Herein is love, not that we loved God, but that he loved us, and sent his Son to be the propitiation for our sins.
+    - "n": 11
+      text: Beloved, if God so loved us, we ought also to love one another.
+    key_verse: 10
+    question: Verse 10 says what love really is. How would you put that in your own words?
+    takeaway: Love starts with Him, not with us.
+  - id: romans-8-38-39
+    reference: Romans 8:38-39
+    book: Romans
+    osis: Rom
+    chapter: 8
+    verses:
+    - "n": 38
+      text: For I am persuaded, that neither death, nor life, nor angels, nor principalities, nor powers, nor things present, nor things to come,
+    - "n": 39
+      text: Nor height, nor depth, nor any other creature, shall be able to separate us from the love of God, which is in Christ Jesus our Lord.
+    key_verse: 39
+    question: Paul lists things that cannot separate us from God's love. Which one on the list speaks to you most, and why?
+    takeaway: Nothing can separate us from His love.
+  - id: 1-john-4-16-19
+    reference: 1 John 4:16-19
+    book: 1 John
+    osis: 1John
+    chapter: 4
+    verses:
+    - "n": 16
+      text: And we have known and believed the love that God hath to us. God is love; and he that dwelleth in love dwelleth in God, and God in him.
+    - "n": 17
+      text: 'Herein is our love made perfect, that we may have boldness in the day of judgment: because as he is, so are we in this world.'
+    - "n": 18
+      text: 'There is no fear in love; but perfect love casteth out fear: because fear hath torment. He that feareth is not made perfect in love.'
+    - "n": 19
+      text: We love him, because he first loved us.
+    key_verse: 19
+    question: Why do we love, according to verse 19? What does that say about who moves first?
+    takeaway: We love because He loved first.
+- key: hope
+  name: Hope
+  passages:
+  - id: romans-15-13
+    reference: Romans 15:13
+    book: Romans
+    osis: Rom
+    chapter: 15
+    verses:
+    - "n": 13
+      text: Now the God of hope fill you with all joy and peace in believing, that ye may abound in hope, through the power of the Holy Ghost.
+    key_verse: 13
+    question: Paul prays that God fills you with joy and peace. What does he say makes hope overflow?
+    takeaway: Hope that overflows by His Spirit.
+  - id: lamentations-3-22-24
+    reference: Lamentations 3:22-24
+    book: Lamentations
+    osis: Lam
+    chapter: 3
+    verses:
+    - "n": 22
+      text: It is of the LORD’s mercies that we are not consumed, because his compassions fail not.
+    - "n": 23
+      text: 'They are new every morning: great is thy faithfulness.'
+    - "n": 24
+      text: The LORD is my portion, saith my soul; therefore will I hope in him.
+    key_verse: 23
+    question: What is new every morning, and what difference could that make to how you start a day?
+    takeaway: His mercies are new every morning.
+  - id: jeremiah-29-11-13
+    reference: Jeremiah 29:11-13
+    book: Jeremiah
+    osis: Jer
+    chapter: 29
+    verses:
+    - "n": 11
+      text: For I know the thoughts that I think toward you, saith the LORD, thoughts of peace, and not of evil, to give you an expected end.
+    - "n": 12
+      text: Then shall ye call upon me, and ye shall go and pray unto me, and I will hearken unto you.
+    - "n": 13
+      text: And ye shall seek me, and find me, when ye shall search for me with all your heart.
+    key_verse: 11
+    question: God says He knows the thoughts He thinks toward His people. What does He ask them to do in verses 12 and 13?
+    takeaway: Seek Him with all your heart.
+- key: prayer
+  name: Prayer
+  passages:
+  - id: matthew-6-6
+    reference: Matthew 6:6
+    book: Matthew
+    osis: Matt
+    chapter: 6
+    verses:
+    - "n": 6
+      text: But thou, when thou prayest, enter into thy closet, and when thou hast shut thy door, pray to thy Father which is in secret; and thy Father which seeth in secret shall reward thee openly.
+    key_verse: 6
+    question: Jesus talks about praying in secret. Why do you think the Father cares about what is done in secret?
+    takeaway: The Father sees in secret.
+  - id: psalm-139-23-24
+    reference: Psalm 139:23-24
+    book: Psalms
+    osis: Ps
+    chapter: 139
+    verses:
+    - "n": 23
+      text: 'Search me, O God, and know my heart: try me, and know my thoughts:'
+    - "n": 24
+      text: And see if there be any wicked way in me, and lead me in the way everlasting.
+    key_verse: 23
+    question: David asks God to search him. What would it feel like to pray that and mean it?
+    takeaway: Search me, O God, and lead me.
+  - id: james-1-5
+    reference: James 1:5
+    book: James
+    osis: Jas
+    chapter: 1
+    verses:
+    - "n": 5
+      text: If any of you lack wisdom, let him ask of God, that giveth to all men liberally, and upbraideth not; and it shall be given him.
+    key_verse: 5
+    question: What does James say God does when we ask for wisdom, and how does He give it?
+    takeaway: Ask Him, and He gives freely.
+- key: together
+  name: Together
+  passages:
+  - id: 1-john-1-3
+    reference: 1 John 1:3
+    book: 1 John
+    osis: 1John
+    chapter: 1
+    verses:
+    - "n": 3
+      text: 'That which we have seen and heard declare we unto you, that ye also may have fellowship with us: and truly our fellowship is with the Father, and with his Son Jesus Christ.'
+    key_verse: 3
+    question: John says our fellowship is with the Father and His Son. Why do you think that comes before fellowship with each other?
+    takeaway: With the Father first, then each other.
+  - id: ecclesiastes-4-9-10
+    reference: Ecclesiastes 4:9-10
+    book: Ecclesiastes
+    osis: Eccl
+    chapter: 4
+    verses:
+    - "n": 9
+      text: Two are better than one; because they have a good reward for their labour.
+    - "n": 10
+      text: 'For if they fall, the one will lift up his fellow: but woe to him that is alone when he falleth; for he hath not another to help him up.'
+    key_verse: 10
+    question: Why are two better than one in this passage? Who has God used to lift you up?
+    takeaway: Two are better than one.
+  - id: hebrews-10-23-25
+    reference: Hebrews 10:23-25
+    book: Hebrews
+    osis: Heb
+    chapter: 10
+    verses:
+    - "n": 23
+      text: Let us hold fast the profession of our faith without wavering; (for he is faithful that promised;)
+    - "n": 24
+      text: 'And let us consider one another to provoke unto love and to good works:'
+    - "n": 25
+      text: 'Not forsaking the assembling of ourselves together, as the manner of some is; but exhorting one another: and so much the more, as ye see the day approaching.'
+    key_verse: 23
+    question: Verse 23 says He is faithful that promised. How does His faithfulness help us show up for each other?
+    takeaway: He is faithful, so we hold on together.
+- key: trust
+  name: Trust
+  passages:
+  - id: proverbs-3-5-6
+    reference: Proverbs 3:5-6
+    book: Proverbs
+    osis: Prov
+    chapter: 3
+    verses:
+    - "n": 5
+      text: Trust in the LORD with all thine heart; and lean not unto thine own understanding.
+    - "n": 6
+      text: In all thy ways acknowledge him, and he shall direct thy paths.
+    key_verse: 5
+    question: What do you think it means to lean not on your own understanding?
+    takeaway: Trust Him more than your own understanding.
+  - id: psalm-37-3-5
+    reference: Psalm 37:3-5
+    book: Psalms
+    osis: Ps
+    chapter: 37
+    verses:
+    - "n": 3
+      text: Trust in the LORD, and do good; so shalt thou dwell in the land, and verily thou shalt be fed.
+    - "n": 4
+      text: Delight thyself also in the LORD; and he shall give thee the desires of thine heart.
+    - "n": 5
+      text: Commit thy way unto the LORD; trust also in him; and he shall bring it to pass.
+    key_verse: 4
+    question: Verse 4 says to delight yourself in the Lord. What does delighting in Him look like for you?
+    takeaway: Delight in Him, and commit your way.
+  - id: isaiah-40-29-31
+    reference: Isaiah 40:29-31
+    book: Isaiah
+    osis: Isa
+    chapter: 40
+    verses:
+    - "n": 29
+      text: He giveth power to the faint; and to them that have no might he increaseth strength.
+    - "n": 30
+      text: 'Even the youths shall faint and be weary, and the young men shall utterly fall:'
+    - "n": 31
+      text: But they that wait upon the LORD shall renew their strength; they shall mount up with wings as eagles; they shall run, and not be weary; and they shall walk, and not faint.
+    key_verse: 31
+    question: Who gets new strength in verse 31, and what do you think waiting on the Lord looks like?
+    takeaway: They that wait on the Lord renew their strength.

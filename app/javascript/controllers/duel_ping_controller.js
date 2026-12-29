@@ -8,7 +8,7 @@ export default class extends Controller {
 
   connect() {
     const me = Number(document.getElementById("duel-pings")?.dataset.me)
-    const inMatch = document.querySelector("[data-controller~='quiz-duel']")
+    const inMatch = document.querySelector("[data-controller~='quiz-duel'], [data-controller~='fellowship']")
     const left = new Date(this.expiresValue).getTime() - Date.now()
     if (me === this.hostValue || inMatch || !(left > 0)) {
       this.element.remove()

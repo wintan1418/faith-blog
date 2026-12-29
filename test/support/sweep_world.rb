@@ -191,6 +191,7 @@ module SweepWorld
       @room.room_memberships.find_or_create_by!(user: @member) # the sweep may have left the Room
       RoomChampion.find_or_create_by!(room: @room, user: @member, month: RoomChampion.this_month) { |c| c.chosen_by = @member }.id
     in [ "quiz_duels", "id" ] then (QuizDuel.first || QuizDuel.create!(host: @member)).id
+    in [ "fellowship_games", "id" ] then (FellowshipGame.first || FellowshipGame.create!(host: @member, theme: "abiding")).id
     in [ "room_ideas", "id" ] then (RoomIdea.open.first || RoomIdea.create!(user: @member, name: "Sweep idea #{RoomIdea.count}")).id
     in [ "rooms/lives", "room_id" ] then @room.to_param
     in [ "posts", "id" ] | [ "api/v1/posts", "id" ] then @post.to_param

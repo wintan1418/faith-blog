@@ -66,6 +66,8 @@ class Notification < ApplicationRecord
     room_champion:          80, # a Room's hosts picked you as a champion this month
     room_idea_opened:       81, # the Room you suggested is open
     quiz_duel_invite:       82, # one of your brethren wants a live Bible Quiz match
+    fellowship_invite:      83, # one of your brethren wants to read a passage together (Fellowship)
+    fellowship_prayed:      84, # your Fellowship partner prayed for you
     # 90s: 21 Days Together (January 2027)
     together_day:           90, # 6am Lagos: today's day of 21 Days Together
     together_nudge:         91  # 6pm Lagos: today's day is still open
@@ -154,7 +156,8 @@ class Notification < ApplicationRecord
     people_near_you: "mappin",
     profile_viewed: "views", profile_views_weekly: "views",
     room_champion: "star", room_idea_opened: "users",
-    quiz_duel_invite: "trophy"
+    quiz_duel_invite: "trophy",
+    fellowship_invite: "users", fellowship_prayed: "handshake"
   }.freeze
 
   def web_icon
@@ -265,6 +268,10 @@ class Notification < ApplicationRecord
       "You're a champion in #{notifiable.try(:room)&.name || 'a Room'} this month#{e.(" ⭐")}. Thank you for showing up for people"
     when :room_idea_opened
       "The Room you suggested is open: #{notifiable.try(:name)}#{e.(" 🎉")}"
+    when :fellowship_invite
+      "#{actor&.display_name || 'Someone'} wants to read a passage with you in Fellowship. Tap to join"
+    when :fellowship_prayed
+      "#{actor&.display_name || 'Someone'} prayed for you after your Fellowship#{e.(" 🙏")}"
     when :quiz_duel_invite
       "#{actor&.display_name || 'Someone'} wants a live #{notifiable.try(:game_name) || 'Bible Quiz'} match. Tap to play"
     when :first_breath
@@ -393,6 +400,8 @@ class Notification < ApplicationRecord
       room ? Rails.application.routes.url_helpers.room_path(room) : Rails.application.routes.url_helpers.rooms_path
     when :quiz_duel_invite
       Rails.application.routes.url_helpers.quiz_duel_path(notifiable)
+    when :fellowship_invite, :fellowship_prayed
+      Rails.application.routes.url_helpers.fellowship_game_path(notifiable)
     when :community_event, :community_event_reminder
       community = notifiable.try(:community)
       community ? Rails.application.routes.url_helpers.community_path(community, tab: "events") : Rails.application.routes.url_helpers.communities_path
@@ -547,7 +556,7 @@ class Notification < ApplicationRecord
     return unless user.email_notifications_enabled?
     return if direct_message? && !user.email_messages_enabled? # chat emails switched off on their own
     return if page_welcomed? # the founder's inbox note that goes with it is emailed
-    return if birthday? || skill_endorsed? || app_update? || rank_up? || bible_reminder? || page_new_follower? || page_mentioned? || feedback_request? || contact_shared? || live_event? || we_missed_you? || people_near_you? || profile_viewed? || profile_views_weekly? || friday_night_live? || first_breath? || status_reaction? || christmas_countdown? || together_day? || together_nudge? || community_pulse? || room_champion? || room_idea_opened? || quiz_duel_invite? # a push and the alert are enough; no emails for these
+    return if birthday? || skill_endorsed? || app_update? || rank_up? || bible_reminder? || page_new_follower? || page_mentioned? || feedback_request? || contact_shared? || live_event? || we_missed_you? || people_near_you? || profile_viewed? || profile_views_weekly? || friday_night_live? || first_breath? || status_reaction? || christmas_countdown? || together_day? || together_nudge? || community_pulse? || room_champion? || room_idea_opened? || quiz_duel_invite? || fellowship_invite? || fellowship_prayed? # a push and the alert are enough; no emails for these
     return if notifiable.is_a?(Message) && notifiable.quiet? # e.g. the welcome note, which has its own email
     return hold_for_quiet_hours(QUIET_HELD_EMAIL) if user.in_quiet_hours?
 

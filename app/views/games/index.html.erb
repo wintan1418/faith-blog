@@ -75,6 +75,17 @@
         </section>
       <% end %>
 
+      <%# ── Live, two of you: Fellowship ───────────────────────── %>
+      <%= link_to fellowship_path, class: "fc-games-feature is-live", data: { testid: "games-fellowship" } do %>
+        <span class="fc-games-feature-tile" aria-hidden="true"><%= render_icon("users", classes: "h-10 w-10") %></span>
+        <span class="fc-games-feature-copy">
+          <span class="fc-games-feature-kicker">Live · two of you</span>
+          <span class="fc-games-feature-title">Fellowship</span>
+          <span class="fc-games-feature-body">Read a passage with someone, or let a voice read it to you both. Answer one question on your own, then see what the other saw. No scores, no wrong answers.</span>
+        </span>
+        <span class="fc-games-feature-cta">Read together <%= render_icon("arrowright", classes: "h-5 w-5") %></span>
+      <% end %>
+
       <%# ── Live, together: the shared Word Hunt ───────────────── %>
       <%= link_to word_hunt_path, class: "fc-games-feature is-live", data: { testid: "games-word-hunt" } do %>
         <span class="fc-games-feature-tile" aria-hidden="true"><%= render_icon("search", classes: "h-10 w-10") %></span>

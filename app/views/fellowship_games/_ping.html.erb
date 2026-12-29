@@ -1,0 +1,24 @@
+<%# A Fellowship invite as a banner on every page (QuizDuel's ping look and
+    duel-ping controller): an open one to everyone online, or one by name on
+    the invitee's own stream. As a row it is listed on /fellowship.
+    FellowshipBroadcast.ping_gone removes both forms. %>
+<% row = local_assigns[:variant] == :row %>
+<div id="<%= row ? "fellowship-waiting-#{game.id}" : "fellowship-ping-#{game.id}" %>"
+     class="duel-ping fl-ping<%= " is-row" if row %>"
+     <%= "role=status" unless row %>
+     data-controller="duel-ping"
+     data-duel-ping-host-value="<%= game.host_id %>"
+     data-duel-ping-expires-value="<%= game.expires_at.iso8601 %>">
+  <span class="duel-ping-mark fl-ping-mark" aria-hidden="true"><%= render_icon("users", classes: "h-5 w-5") %></span>
+  <span class="duel-ping-copy">
+    <strong class="duel-ping-who"><%= game.host.display_name %></strong>
+    <span class="duel-ping-what"><%= game.invitee_id ? "invited you to read together" : "wants someone to read with" %> · <%= game.theme_name %></span>
+  </span>
+  <%= button_to "Join", join_fellowship_game_path(game), class: "duel-ping-join", form_class: "duel-ping-form",
+                data: { turbo_frame: "_top" } %>
+  <% unless row %>
+    <button type="button" class="duel-ping-close" aria-label="Not now" data-action="duel-ping#dismiss">
+      <%= render_icon("x", classes: "h-4 w-4") %>
+    </button>
+  <% end %>
+</div>

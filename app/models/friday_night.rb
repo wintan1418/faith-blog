@@ -7,7 +7,8 @@ class FridayNight < ApplicationRecord
   ACTIVITIES = {
     "word_hunt" => { name: "Word Hunt race", path: "/games/word-hunt", pitch: "Find the most words in the live Word Hunt in one hour." },
     "quiz"      => { name: "Bible Quiz night", path: "/games/quiz", pitch: "Play the Bible Quiz. Best total score in the hour wins." },
-    "toon"      => { name: "Toon premiere", path: "/rooms/toons", pitch: "A new Brethreign Toon drops. Read it together and talk about it." }
+    "toon"      => { name: "Toon premiere", path: "/rooms/toons", pitch: "A new Brethreign Toon drops. Read it together and talk about it." },
+    "fellowship" => { name: "Fellowship night", path: "/fellowship", pitch: "Read a passage with someone new and see what they saw." }
   }.freeze
   ROTATION = %w[word_hunt quiz word_hunt toon].freeze
 
