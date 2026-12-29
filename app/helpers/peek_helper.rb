@@ -6,6 +6,9 @@
 module PeekHelper
   PULSE_POST_WINDOW = 30.days
   PULSE_PRAYER_WINDOW = 7.days
+  # Faces on the back of the card show up to UsersController::PEEK_MUTUALS;
+  # the line under them names the first few.
+  MUTUAL_NAMES = 3
 
   # The streak still running: breathed today or yesterday.
   def peek_streak_days(user)

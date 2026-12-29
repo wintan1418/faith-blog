@@ -68,7 +68,7 @@ class UsersController < ApplicationController
   # The profile card that pops up when you rest the mouse on someone's
   # photo or name (peek_controller.js). Nothing for private or blocked
   # profiles: the link still goes to the profile, which explains.
-  PEEK_MUTUALS = 3
+  PEEK_MUTUALS = 5
 
   def peek
     return head(:no_content) unless profile_visible_to_viewer?(@user) && !blocked_with?(@user)

@@ -103,34 +103,39 @@
     <div class="pk-face pk-back" data-peek-target="back" data-testid="peek-back" hidden>
       <span class="pk-label-name">You and <%= @user.display_name %></span>
 
-      <% if @mutual_count.positive? %>
-        <div class="pk-mutuals" data-testid="peek-mutuals">
-          <span class="pk-faces" aria-hidden="true">
-            <% @mutuals.each do |m| %>
-              <% if m.profile&.avatar&.attached? %>
-                <%= image_tag avatar_src(m.profile, 64), alt: "", class: "object-cover" %>
-              <% else %>
-                <span style="<%= avatar_tint_style(m.username) %>"><%= m.username.first.upcase %></span>
+      <%# Centred between the label and the buttons, so a short back still
+          reads as one composed block. %>
+      <div class="pk-back-body">
+        <% if @mutual_count.positive? %>
+          <div class="pk-mutuals" data-testid="peek-mutuals">
+            <span class="pk-faces" aria-hidden="true">
+              <% @mutuals.each do |m| %>
+                <% if m.profile&.avatar&.attached? %>
+                  <%= image_tag avatar_src(m.profile, 96), alt: "", class: "object-cover" %>
+                <% else %>
+                  <span style="<%= avatar_tint_style(m.username) %>"><%= m.username.first.upcase %></span>
+                <% end %>
               <% end %>
-            <% end %>
-          </span>
-          <p>
-            <% more = @mutual_count - @mutuals.size %>
-            <strong><%= peek_mutual_names(@mutuals) %></strong><%= more.positive? ? " and #{more} more" : "" %>
-            <%= @mutual_count == 1 ? "knows" : "know" %> you both
-          </p>
-        </div>
-      <% end %>
+            </span>
+            <p>
+              <% named = @mutuals.first(PeekHelper::MUTUAL_NAMES) %>
+              <% more = @mutual_count - named.size %>
+              <strong><%= peek_mutual_names(named) %></strong><%= more.positive? ? " and #{more} more" : "" %>
+              <%= @mutual_count == 1 ? "knows" : "know" %> you both
+            </p>
+          </div>
+        <% end %>
 
-      <% if @shared.any? %>
-        <ul class="pk-shared" data-testid="peek-shared">
-          <% @shared.each do |item| %>
-            <li class="pk-panel" data-kind="<%= item.kind %>"><%= item.before %><strong><%= item.strong %></strong><%= item.after %></li>
-          <% end %>
-        </ul>
-      <% else %>
-        <p class="pk-panel pk-shared-none" data-testid="peek-shared-none">No rooms or games in common yet. A hello is a good start.</p>
-      <% end %>
+        <% if @shared.any? %>
+          <ul class="pk-shared" data-testid="peek-shared">
+            <% @shared.each do |item| %>
+              <li class="pk-panel" data-kind="<%= item.kind %>"><%= item.before %><strong><%= item.strong %></strong><%= item.after %></li>
+            <% end %>
+          </ul>
+        <% else %>
+          <p class="pk-panel pk-shared-none" data-testid="peek-shared-none">No rooms or games in common yet. A hello is a good start.</p>
+        <% end %>
+      </div>
 
       <div class="pk-actions">
         <% if @connected %>

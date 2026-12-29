@@ -296,9 +296,6 @@ export default class extends Controller {
   flip() {
     if (this.flipping || !this.hasBackTarget) return
     const glass = this.glassTarget
-    // Both faces keep the taller one's height, so the card doesn't jump
-    // out from under the mouse.
-    glass.style.minHeight = `${glass.offsetHeight}px`
     if (this.calm.matches) return this.swapFaces()
 
     this.flipping = true
@@ -323,18 +320,23 @@ export default class extends Controller {
 
   swapFaces() {
     const toBack = this.backTarget.hidden
+    const before = this.element.getBoundingClientRect()
     this.frontTarget.hidden = toBack
     this.backTarget.hidden = !toBack
-    this.keepInside()
+    this.settle(before)
     const face = toBack ? this.backTarget : this.frontTarget
     face.querySelector(".pk-flip-btn")?.focus({ preventScroll: true })
   }
 
-  // The back can be taller than the front: keep the whole card on screen.
-  keepInside() {
-    const r = this.element.getBoundingClientRect()
-    const over = r.bottom - (window.innerHeight - MARGIN)
-    if (over > 0) this.element.style.top = `${Math.round(Math.max(MARGIN, r.top - over))}px`
+  // Each face is its own height, so neither has empty glass. The card's
+  // foot stays put (the buttons stay under the mouse that pressed one); on
+  // a phone the sheet stays in the middle. Always inside the window.
+  settle(before) {
+    const height = this.element.offsetHeight
+    const vh = window.innerHeight
+    let top = this.sheet ? (vh - height) / 2 : before.bottom - height
+    top = Math.max(MARGIN, Math.min(top, vh - height - MARGIN))
+    this.element.style.top = `${Math.round(top)}px`
   }
 
   profileLink(node) {

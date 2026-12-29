@@ -38,8 +38,7 @@
 
 /* ── Faces ─────────────────────────────────────────────────────────── */
 
-/* The two faces share the card's height through a flip (the controller
-   holds it), and the actions stay at the foot of either. */
+/* Each face sets the card's height; the actions sit at its foot. */
 .pk-glass {
   display: flex;
   flex-direction: column;
@@ -255,16 +254,30 @@
 
 /* ── Back: people you both know, what you share ────────────────────── */
 
+/* Between the label and the buttons: faces first, then what you share,
+   centred if the card has room to spare (a phone sheet capped in height). */
+.pk-back-body {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+  padding: 4px 0;
+}
+
+/* People you both know: a row of faces with the names under it. */
 .pk-mutuals {
   display: flex;
+  flex-direction: column;
   align-items: center;
   gap: 10px;
+  text-align: center;
 }
 
 .pk-mutuals p {
   margin: 0;
   font-size: 14px;
-  line-height: 1.35;
+  line-height: 1.4;
 }
 
 .pk-faces {
@@ -273,17 +286,18 @@
 }
 
 .pk-faces > * {
-  width: 32px;
-  height: 32px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   display: grid;
   place-items: center;
-  font-size: 11px;
+  object-fit: cover;
+  font-size: 15px;
   font-weight: 800;
 }
 
 .pk-faces > * + * {
-  margin-left: -8px;
+  margin-left: -10px;
 }
 
 .pk-shared {
