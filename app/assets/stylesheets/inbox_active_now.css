@@ -1,0 +1,121 @@
+/* Inbox "Active now": people you chat with who are online, in one row that
+   scrolls sideways (active_strip_controller.js).
+
+   A finger swipes the row. A plain mouse wheel only scrolls up and down, so
+   on a computer the row also gets a thin scrollbar and arrow buttons, shown
+   only while there is more that way. On every screen the edge with more
+   people fades out, so a row cut exactly between two people still says
+   "there is more". The fade is a mask, not a painted overlay, so it matches
+   the page in light and dark themes alike. */
+
+.msg-active { padding: 12px 20px 2px; }
+
+.msg-active-label {
+  margin: 0 0 10px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--fc-muted);
+}
+
+.msg-active-track {
+  position: relative;
+  min-width: 0;
+}
+
+.msg-active-row {
+  --msg-active-fade: 28px;
+
+  display: flex;
+  gap: 12px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+  /* A person reached with Tab stops clear of the faded edge. */
+  scroll-padding-inline: var(--msg-active-fade);
+  padding-bottom: 2px;
+}
+
+.msg-active-row::-webkit-scrollbar { display: none; }
+
+.msg-active.has-more-end .msg-active-row {
+  mask-image: linear-gradient(to right, #000 calc(100% - var(--msg-active-fade)), transparent);
+}
+
+.msg-active.has-more-start .msg-active-row {
+  mask-image: linear-gradient(to right, transparent, #000 var(--msg-active-fade));
+}
+
+.msg-active.has-more-start.has-more-end .msg-active-row {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 var(--msg-active-fade),
+    #000 calc(100% - var(--msg-active-fade)),
+    transparent
+  );
+}
+
+.msg-page .msg-active-person {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  width: 56px;
+  padding-top: 2px;
+  border-radius: 12px;
+  color: var(--fc-ink);
+  text-decoration: none;
+}
+
+.msg-active-name {
+  max-width: 56px;
+  overflow: hidden;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The arrows: computers with a mouse only. Phones swipe. */
+.msg-active-arrow {
+  position: absolute;
+  top: 10px;
+  z-index: 2;
+  display: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--fc-line);
+  border-radius: 999px;
+  background: var(--fc-surface);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+  color: var(--fc-ink);
+  cursor: pointer;
+}
+
+.msg-active-arrow.is-prev { left: 0; }
+.msg-active-arrow.is-next { right: 0; }
+.msg-active-arrow:hover { background: var(--fc-surface-3); }
+
+@media (hover: hover) and (pointer: fine) {
+  .msg-active-row {
+    --msg-active-fade: 44px;
+
+    scrollbar-width: thin;
+    scrollbar-color: var(--fc-surface-4) transparent;
+    padding-bottom: 6px;
+  }
+
+  /* Safari before 18.2 has no scrollbar-width. */
+  .msg-active-row::-webkit-scrollbar { display: block; height: 6px; }
+  .msg-active-row::-webkit-scrollbar-thumb { border-radius: 999px; background: var(--fc-surface-4); }
+
+  .msg-active-arrow:not([hidden]) { display: grid; }
+}
+
+@media (max-width: 899px) {
+  .msg-active { padding: 12px 16px 0; }
+}

@@ -102,39 +102,6 @@ html.theme-dark .msg-search { background: var(--fc-surface-2); }
 .msg-search input { font-size: 0.95rem; }
 .msg-search:focus-within { box-shadow: 0 0 0 2px var(--fc-accent-glow); }
 
-/* Active now: people you chat with who are online. */
-.msg-active { padding: 12px 20px 2px; }
-.msg-active-label { margin: 0 0 10px; font-size: 0.8rem; font-weight: 700; color: var(--fc-muted); }
-.msg-active-row {
-  display: flex;
-  gap: 12px;
-  overflow-x: auto;
-  scrollbar-width: none;
-  overscroll-behavior-x: contain;
-  padding-bottom: 2px;
-}
-.msg-active-row::-webkit-scrollbar { display: none; }
-.msg-page .msg-active-person {
-  display: flex;
-  flex: none;
-  flex-direction: column;
-  align-items: center;
-  gap: 5px;
-  width: 56px;
-  padding-top: 2px;
-  border-radius: 12px;
-  color: var(--fc-ink);
-  text-decoration: none;
-}
-.msg-active-name {
-  max-width: 56px;
-  overflow: hidden;
-  font-size: 0.75rem;
-  font-weight: 600;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .msg-filters { gap: 6px; padding: 14px 20px 10px; border-bottom: 0; }
 html body .msg-page .msg-filters .msg-filter {
   height: 36px;
@@ -844,7 +811,6 @@ html body .msg-page .msg-send.hidden { opacity: 0.4; pointer-events: none; }
   .msg-list-head { padding: 14px 16px 10px; }
   .msg-list-title { font-size: 1.625rem; }
   .msg-search-row { padding: 0 16px 2px; }
-  .msg-active { padding: 12px 16px 0; }
   .msg-filters { padding: 12px 16px 8px; }
   .msg-rows { padding: 0 6px 12px; }
   .msg-row { padding: 9px 10px; }
