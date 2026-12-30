@@ -11,3 +11,4 @@
 - **Screens are server-rendered partials,** not HTML strings built in JavaScript.
 - **No new `!important` and no inline `style=`.** Put styles in the component's stylesheet. Existing rules stay as they are.
 - **New notification types go in a kind class** under `app/models/notification/kinds/` (the family it belongs to, or a new file; see `Notification::Kind`), never in `notification.rb`. Add a case for it to `test/models/notification_kinds_test.rb` and re-record.
+- `bin/css_guard` (CI lint) fails if `!important` in stylesheets or `style=`/`style:` in views goes above `config/css_guard.yml`; after removing some, run `bin/css_guard --update` to lower the baseline.

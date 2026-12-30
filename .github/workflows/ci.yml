@@ -40,6 +40,9 @@ jobs:
       - name: Lint code for consistent style
         run: bin/rubocop -f github
 
+      - name: Guard against new !important and inline styles
+        run: bin/css_guard
+
   test:
     runs-on: ubuntu-24.04 # ubuntu-latest moved to 26.04; keep the runner Ruby builds are known to exist for
 
