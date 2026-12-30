@@ -59,15 +59,27 @@
     <div class="msg-status"><%= render "statuses/strip", feed: @status_feed %></div>
   <% end %>
   <% if active_now.any? %>
-    <section class="msg-active" aria-labelledby="msg_active_label">
+    <%# active-strip: arrows and edge fades while there are more people past the edge. %>
+    <section class="msg-active" aria-labelledby="msg_active_label" data-controller="active-strip">
       <p class="msg-active-label" id="msg_active_label">Active now</p>
-      <div class="msg-active-row">
-        <% active_now.each do |person, href| %>
-          <%= link_to href, class: "msg-active-person", style: chat_colour_style(person), aria: { label: "#{person.display_name}, active now" } do %>
-            <%= render "conversations/avatar", user: person, size: "h-12 w-12", online: true %>
-            <span class="msg-active-name" aria-hidden="true"><%= person.display_name.split.first %></span>
+      <div class="msg-active-track">
+        <%# The arrows are for the mouse; keyboard users Tab through the people. %>
+        <button type="button" class="msg-active-arrow is-prev" tabindex="-1" aria-hidden="true" hidden
+                data-active-strip-target="prev" data-action="active-strip#previous">
+          <%= render_icon("chevronleft", classes: "h-4 w-4") %>
+        </button>
+        <button type="button" class="msg-active-arrow is-next" tabindex="-1" aria-hidden="true" hidden
+                data-active-strip-target="next" data-action="active-strip#next">
+          <%= render_icon("chevronright", classes: "h-4 w-4") %>
+        </button>
+        <div class="msg-active-row" data-active-strip-target="row" data-action="focusin->active-strip#focused">
+          <% active_now.each do |person, href| %>
+            <%= link_to href, class: "msg-active-person", style: chat_colour_style(person), aria: { label: "#{person.display_name}, active now" } do %>
+              <%= render "conversations/avatar", user: person, size: "h-12 w-12", online: true %>
+              <span class="msg-active-name" aria-hidden="true"><%= person.display_name.split.first %></span>
+            <% end %>
           <% end %>
-        <% end %>
+        </div>
       </div>
     </section>
   <% end %>

@@ -7,6 +7,9 @@ import { application } from "./application"
 import AccentPickerController from "./accent_picker_controller"
 application.register("accent-picker", AccentPickerController)
 
+import ActiveStripController from "./active_strip_controller"
+application.register("active-strip", ActiveStripController)
+
 import AdConsentController from "./ad_consent_controller"
 application.register("ad-consent", AdConsentController)
 
