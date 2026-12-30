@@ -11,6 +11,21 @@ class SeoBasicsTest < ActionDispatch::IntegrationTest
     @hidden = Room.create!(name: "Hidden Room", description: "x", is_public: false)
   end
 
+  test "an untitled breath's page title shows apostrophes, not &#39;" do
+    post = Post.create!(content: "I can't wait for this. There's no better way to start.", room: @room, user: @ada,
+                        status: "published")
+
+    get post_path(post)
+
+    assert_response :success
+    title = response.body[%r{<title>(.*?)</title>}m, 1]
+    assert_includes title, "I can&#39;t wait"
+    assert_not_includes response.body, "&amp;#39;"
+    data = css_select("script[type='application/ld+json']").map(&:inner_html).find { |s| s.include?("DiscussionForumPosting") }
+    headline = JSON.parse(data)["headline"]
+    assert_includes headline, "I can't wait"
+  end
+
   test "the sitemap lists public pages and leaves private ones out" do
     open_post = Post.create!(title: "Grace for today", content: "Grace.", room: @room, user: @ada, status: "published")
     private_post = Post.create!(title: "Members only", content: "Shh.", room: @hidden, user: @ada, status: "published")

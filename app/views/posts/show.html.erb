@@ -2,9 +2,11 @@
     read. A held, draft or scheduled breath gets a generic card so its words
     (and photos) can't leak through a share preview or a cached crawl. %>
 <% public_breath = @post.visible_to?(nil) %>
-<% page_title = public_breath ? (@post.display_title || truncate(@post.content.to_plain_text.to_s.strip, length: 60, separator: " ")) : "A breath on Brethreign" %>
+<%# Plain String#truncate, not the truncate helper: the helper escapes, and
+    content_for escapes again, which showed "can&#39;t" in titles. %>
+<% page_title = public_breath ? (@post.display_title || @post.content.to_plain_text.to_s.strip.truncate(60, separator: " ")) : "A breath on Brethreign" %>
 <% content_for(:title) { "#{page_title} - Brethreign" } %>
-<% post_excerpt = public_breath ? truncate(@post.content.to_plain_text.to_s.strip, length: 200, separator: " ") : "Brethreign: a kind community for everyday conversation. Find your people. Find room to breathe." %>
+<% post_excerpt = public_breath ? @post.content.to_plain_text.to_s.strip.truncate(200, separator: " ") : "Brethreign: a kind community for everyday conversation. Find your people. Find room to breathe." %>
 <% content_for(:meta_description) { post_excerpt } %>
 <% content_for(:og_title) { page_title } %>
 <% content_for(:og_description) { post_excerpt } %>
