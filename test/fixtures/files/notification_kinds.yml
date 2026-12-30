@@ -1,0 +1,587 @@
+---
+new_comment:
+  message: nk_actor commented on your post
+  web_message: nk_actor commented on your post
+  target_path: "/posts/a-good-word"
+  web_icon: comment
+new_comment/no actor:
+  message: Someone commented on your post
+  web_message: Someone commented on your post
+  target_path: "/posts/a-good-word"
+  web_icon: comment
+comment_reply:
+  message: nk_actor replied to your comment
+  web_message: nk_actor replied to your comment
+  target_path: "/posts/a-good-word"
+  web_icon: reply
+comment_reply/no post:
+  message: nk_actor replied to your comment
+  web_message: nk_actor replied to your comment
+  target_path: "/notifications"
+  web_icon: reply
+post_featured:
+  message: Your post has been featured!
+  web_message: Your post has been featured!
+  target_path: "/posts/a-good-word"
+  web_icon: star
+mentioned:
+  message: nk_actor mentioned you
+  web_message: nk_actor mentioned you
+  target_path: "/posts/a-good-word"
+  web_icon: megaphone
+mentioned/as page:
+  message: Grace Chapel mentioned you
+  web_message: Grace Chapel mentioned you
+  target_path: "/posts/from-page"
+  web_icon: megaphone
+mentioned/as page no actor:
+  message: Grace Chapel mentioned you
+  web_message: Grace Chapel mentioned you
+  target_path: "/posts/from-page"
+  web_icon: megaphone
+post_liked:
+  message: nk_actor reacted to your post
+  web_message: nk_actor reacted to your post
+  target_path: "/posts/a-good-word"
+  web_icon: heart
+comment_liked:
+  message: nk_actor reacted to your comment
+  web_message: nk_actor reacted to your comment
+  target_path: "/posts/a-good-word"
+  web_icon: heart
+comment_liked/gone:
+  message: nk_actor reacted to your comment
+  web_message: nk_actor reacted to your comment
+  target_path: "/notifications"
+  web_icon: heart
+post_reshared:
+  message: nk_actor reshared your post
+  web_message: nk_actor reshared your post
+  target_path: "/posts/a-good-word"
+  web_icon: repost
+breath_from_followee:
+  message: nk_actor breathed
+  web_message: nk_actor breathed
+  target_path: "/posts/a-good-word"
+  web_icon: leaf
+breath_from_followee/milestone:
+  message: "nk_actor has been promoted to Team Lead at Kuda. Say congratulations \U0001F389"
+  web_message: nk_actor has been promoted to Team Lead at Kuda. Say congratulations
+  target_path: "/posts/new-job"
+  web_icon: leaf
+everyone_mention:
+  message: nk_actor mentioned everyone
+  web_message: nk_actor mentioned everyone
+  target_path: "/posts/a-good-word"
+  web_icon: megaphone
+thread_new_voice:
+  message: "nk_actor added their breath to a thread you're in \U0001F9F5"
+  web_message: nk_actor added their breath to a thread you're in
+  target_path: "/posts/thread-voice"
+  web_icon: comment
+first_breath:
+  message: "nk_actor just posted for the first time. Say welcome \U0001F44B"
+  web_message: nk_actor just posted for the first time. Say welcome
+  target_path: "/posts/a-good-word"
+  web_icon: sparkles
+prayer_joined:
+  message: nk_actor joined your prayer chain
+  web_message: nk_actor joined your prayer chain
+  target_path: "/posts/a-good-word"
+  web_icon: pray
+prayer_answered:
+  message: "A prayer you joined was just marked answered \U0001F31F"
+  web_message: A prayer you joined was just marked answered
+  target_path: "/posts/a-good-word"
+  web_icon: answered
+series_new_part:
+  message: "nk_actor added Part 3 to “Who Is a Teenager?” \U0001F4D6"
+  web_message: nk_actor added Part 3 to “Who Is a Teenager?”
+  target_path: "/posts/part-3"
+  web_icon: library
+series_new_part/bare:
+  message: "nk_actor added a new part to “a series you follow” \U0001F4D6"
+  web_message: nk_actor added a new part to “a series you follow”
+  target_path: "/posts/part-x"
+  web_icon: library
+new_post_in_room:
+  message: New post in a room you follow
+  web_message: New post in a room you follow
+  target_path: "/rooms/young-adults"
+  web_icon: users
+new_post_in_room/room:
+  message: New post in a room you follow
+  web_message: New post in a room you follow
+  target_path: "/rooms/young-adults"
+  web_icon: users
+post_blocked:
+  message: Your post couldn't be published — it appears to violate our community guidelines.
+  web_message: Your post couldn't be published — it appears to violate our community
+    guidelines.
+  target_path: "/posts/a-good-word"
+  web_icon: shield
+post_held_for_review:
+  message: Your post is held for moderator review — we'll get back to you shortly.
+  web_message: Your post is held for moderator review — we'll get back to you shortly.
+  target_path: "/posts/a-good-word"
+  web_icon: shield
+post_moderation_approved:
+  message: Good news — your post passed moderation review and is now live.
+  web_message: Good news — your post passed moderation review and is now live.
+  target_path: "/posts/a-good-word"
+  web_icon: checkcircle
+resource_approved:
+  message: Your resource has been approved
+  web_message: Your resource has been approved
+  target_path: "/resources/4301"
+  web_icon: library
+resource_rejected:
+  message: Your resource was not approved
+  web_message: Your resource was not approved
+  target_path: "/resources/4302"
+  web_icon: library
+content_removed/status:
+  message: "\U0001F6E1 Your status was removed because it appears to break our community
+    guidelines."
+  web_message: Your status was removed because it appears to break our community guidelines.
+  target_path: "/statuses/new"
+  web_icon: shield
+content_removed/page:
+  message: "\U0001F6E1 A picture on your page “Grace Chapel” was removed because it
+    breaks our community guidelines. Please choose another."
+  web_message: A picture on your page “Grace Chapel” was removed because it breaks
+    our community guidelines. Please choose another.
+  target_path: "/p/nkgrace/manage"
+  web_icon: shield
+content_removed/portfolio:
+  message: "\U0001F6E1 “A very long portfolio title that will...” was hidden from
+    your portfolio because it breaks our community guidelines. Edit it or remove it."
+  web_message: "“A very long portfolio title that will...” was hidden from your portfolio
+    because it breaks our community guidelines. Edit it or remove it."
+  target_path: "/settings/portfolio_items/4304/edit"
+  web_icon: shield
+content_removed/comment:
+  message: "\U0001F6E1 Your comment was hidden because it appears to break our community
+    guidelines."
+  web_message: Your comment was hidden because it appears to break our community guidelines.
+  target_path: "/posts/a-good-word"
+  web_icon: shield
+content_removed/comment no post:
+  message: "\U0001F6E1 Your comment was hidden because it appears to break our community
+    guidelines."
+  web_message: Your comment was hidden because it appears to break our community guidelines.
+  target_path: "/notifications"
+  web_icon: shield
+content_removed/profile:
+  message: "\U0001F6E1 Your profile photo was removed because it breaks our community
+    guidelines. Please choose another."
+  web_message: Your profile photo was removed because it breaks our community guidelines.
+    Please choose another.
+  target_path: "/settings/profile/edit"
+  web_icon: shield
+badge_earned:
+  message: "You earned the Brethreign Ambassador badge \U0001F30D"
+  web_message: You earned the Brethreign Ambassador badge
+  target_path: "/u/nk_owner"
+  web_icon: trophy
+badge_earned/unknown slug:
+  message: You earned the Made up badge badge ✦
+  web_message: You earned the Made up badge badge
+  target_path: "/u/nk_owner"
+  web_icon: trophy
+rank_up:
+  message: You're now a Sprout ☘️. Keep encouraging the brethren.
+  web_message: You're now a Sprout. Keep encouraging the brethren.
+  target_path: "/u/nk_owner"
+  web_icon: sprout
+new_follower:
+  message: nk_actor started following you
+  web_message: nk_actor started following you
+  target_path: "/u/nk_actor"
+  web_icon: userplus
+new_follower/deleted:
+  message: Someone started following you
+  web_message: Someone started following you
+  target_path: "/notifications"
+  web_icon: userplus
+connection_request:
+  message: nk_actor wants to know you more
+  web_message: nk_actor wants to know you more
+  target_path: "/my-connections"
+  web_icon: handshake
+connection_accepted:
+  message: nk_actor accepted your connection request
+  web_message: nk_actor accepted your connection request
+  target_path: "/my-connections"
+  web_icon: handshake
+direct_message:
+  message: 'nk_actor: See you at 7'
+  web_message: 'nk_actor: See you at 7'
+  target_path: "/notifications"
+  web_icon: mail
+direct_message/many:
+  message: nk_actor sent you 3 messages
+  web_message: nk_actor sent you 3 messages
+  target_path: "/inbox/4999"
+  web_icon: mail
+direct_message/one waiting:
+  message: 'nk_actor: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx...'
+  web_message: 'nk_actor: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx...'
+  target_path: "/inbox/4999"
+  web_icon: mail
+direct_message/deleted:
+  message: nk_actor sent you a message
+  web_message: nk_actor sent you a message
+  target_path: "/notifications"
+  web_icon: mail
+direct_message/empty:
+  message: nk_actor sent you a message
+  web_message: nk_actor sent you a message
+  target_path: "/notifications"
+  web_icon: mail
+birthday:
+  message: "\U0001F382 It's nk_actor's birthday today. Wish them well!"
+  web_message: It's nk_actor's birthday today. Wish them well!
+  target_path: "/u/nk_actor"
+  web_icon: cake
+birthday/no actor:
+  message: "\U0001F382 It's a brother or sister's birthday today. Wish them well!"
+  web_message: It's a brother or sister's birthday today. Wish them well!
+  target_path: "/notifications"
+  web_icon: cake
+contact_shared:
+  message: nk_actor shared their contact details with you
+  web_message: nk_actor shared their contact details with you
+  target_path: "/brethren_cards/nk_actor"
+  web_icon: mail
+skill_endorsed:
+  message: "nk_actor endorsed you for Ruby \U0001F44D"
+  web_message: nk_actor endorsed you for Ruby
+  target_path: "/u/nk_owner?tab=professional"
+  web_icon: thumbsup
+skill_endorsed/no skill:
+  message: "nk_actor endorsed you for a skill \U0001F44D"
+  web_message: nk_actor endorsed you for a skill
+  target_path: "/u/nk_owner?tab=professional"
+  web_icon: thumbsup
+status_reaction/many prayer:
+  message: "nk_actor and 2 others are praying for you \U0001F64F"
+  web_message: nk_actor and 2 others are praying for you
+  target_path: "/status/nk_owner?status=4509"
+  web_icon: heart
+status_reaction/two:
+  message: nk_actor and 1 other reacted to your status
+  web_message: nk_actor and 1 other reacted to your status
+  target_path: "/status/nk_owner?status=4510"
+  web_icon: heart
+status_reaction/prayed:
+  message: "nk_actor prayed for you \U0001F64F"
+  web_message: nk_actor prayed for you
+  target_path: "/status/nk_owner?status=4994"
+  web_icon: heart
+status_reaction/rooting:
+  message: "nk_actor is rooting for you \U0001F4AA"
+  web_message: nk_actor is rooting for you
+  target_path: "/status/nk_owner?status=4995"
+  web_icon: heart
+status_reaction/heart:
+  message: nk_actor reacted ❤️ to your status
+  web_message: nk_actor reacted to your status
+  target_path: "/status/nk_owner?status=4990"
+  web_icon: heart
+status_reaction/none:
+  message: nk_actor reacted to your status
+  web_message: nk_actor reacted to your status
+  target_path: "/status/nk_owner?status=4511"
+  web_icon: heart
+profile_viewed/named:
+  message: nk_actor in technology viewed your profile
+  web_message: nk_actor in technology viewed your profile
+  target_path: "/me/profile-views"
+  web_icon: views
+profile_viewed/anonymous:
+  message: Someone in technology viewed your profile
+  web_message: Someone in technology viewed your profile
+  target_path: "/me/profile-views"
+  web_icon: views
+profile_viewed/guest:
+  message: Someone viewed your profile
+  web_message: Someone viewed your profile
+  target_path: "/me/profile-views"
+  web_icon: views
+profile_views_weekly:
+  message: 7 people viewed your profile this week, 3 from Lagos
+  web_message: 7 people viewed your profile this week, 3 from Lagos
+  target_path: "/me/profile-views"
+  web_icon: views
+people_near_you:
+  message: 4 people near you joined Brethreign this week. See who
+  web_message: 4 people near you joined Brethreign this week. See who
+  target_path: "/people/suggested?tab=near"
+  web_icon: mappin
+people_near_you/joined:
+  message: "nk_actor just joined Brethreign in Lagos. Say hello \U0001F44B"
+  web_message: "nk_actor just joined Brethreign in Lagos. Say hello \U0001F44B"
+  target_path: "/u/nk_actor"
+  web_icon: mappin
+community_breath:
+  message: nk_actor posted in “River Hall”
+  web_message: nk_actor posted in “River Hall”
+  target_path: "/communities/river-hall?channel=general#cw-post-4601"
+  web_icon: users
+community_breath/gone:
+  message: nk_actor posted in your community
+  web_message: nk_actor posted in your community
+  target_path: "/communities"
+  web_icon: users
+community_prayer/church:
+  message: "nk_actor added a prayer to “River Hall” \U0001F64F"
+  web_message: nk_actor added a prayer to “River Hall”
+  target_path: "/communities/river-hall?tab=prayers"
+  web_icon: pray
+community_prayer/workplace:
+  message: "nk_actor added to the support list in “Kuda Team” \U0001F91D"
+  web_message: nk_actor added to the support list in “Kuda Team”
+  target_path: "/communities/kuda-team?tab=prayers"
+  web_icon: handshake
+community_prayer_answered/church:
+  message: "A prayer in “River Hall” was marked answered \U0001F31F"
+  web_message: A prayer in “River Hall” was marked answered
+  target_path: "/communities/river-hall?tab=prayers"
+  web_icon: answered
+community_prayer_answered/workplace:
+  message: Someone's request in “Kuda Team” was sorted ✅
+  web_message: Someone's request in “Kuda Team” was sorted
+  target_path: "/communities/kuda-team?tab=prayers"
+  web_icon: checkcircle
+community_joined:
+  message: "nk_actor joined “River Hall” \U0001F44B"
+  web_message: nk_actor joined “River Hall”
+  target_path: "/communities/river-hall?tab=members"
+  web_icon: userplus
+community_reply:
+  message: nk_actor replied in a thread in “River Hall”
+  web_message: nk_actor replied in a thread in “River Hall”
+  target_path: "/communities/river-hall?channel=general#cw-post-4609"
+  web_icon: comment
+community_mention:
+  message: nk_actor mentioned you in “Kuda Team”
+  web_message: nk_actor mentioned you in “Kuda Team”
+  target_path: "/communities/kuda-team#cw-post-4610"
+  web_icon: megaphone
+community_event:
+  message: nk_actor added “Night of worship and prayer for the whole churc...” to
+    the calendar of “River Hall”
+  web_message: nk_actor added “Night of worship and prayer for the whole churc...”
+    to the calendar of “River Hall”
+  target_path: "/communities/river-hall?tab=events"
+  web_icon: calendar
+community_event_reminder:
+  message: "“Bible study” in “River Hall” starts within the hour"
+  web_message: "“Bible study” in “River Hall” starts within the hour"
+  target_path: "/communities/river-hall?tab=events"
+  web_icon: bell
+community_event/gone:
+  message: nk_actor added “” to the calendar of your community
+  web_message: nk_actor added “” to the calendar of your community
+  target_path: "/communities"
+  web_icon: calendar
+community_must_read:
+  message: nk_actor marked a message in “River Hall” as a must-read
+  web_message: nk_actor marked a message in “River Hall” as a must-read
+  target_path: "/communities/river-hall?channel=general#cw-post-4614"
+  web_icon: megaphone
+community_must_read/no actor:
+  message: A leader marked a message in “River Hall” as a must-read
+  web_message: A leader marked a message in “River Hall” as a must-read
+  target_path: "/communities/river-hall#cw-post-4614"
+  web_icon: megaphone
+community_pulse:
+  message: Your weekly pulse for “River Hall” is ready
+  web_message: Your weekly pulse for “River Hall” is ready
+  target_path: "/communities/river-hall?tab=pulse"
+  web_icon: target
+community_join_request:
+  message: nk_actor asked to join “River Hall”
+  web_message: nk_actor asked to join “River Hall”
+  target_path: "/communities/river-hall?tab=members"
+  web_icon: userplus
+community_join_accepted:
+  message: 'You''re in: “River Hall” accepted your request'
+  web_message: 'You''re in: “River Hall” accepted your request'
+  target_path: "/communities/river-hall"
+  web_icon: checkcircle
+page_invite/admin:
+  message: nk_actor invited you to help run “Grace Chapel” as an admin
+  web_message: nk_actor invited you to help run “Grace Chapel” as an admin
+  target_path: "/p/nkgrace"
+  web_icon: building
+page_invite/editor:
+  message: nk_actor invited you to help run “Grace Chapel” as an editor
+  web_message: nk_actor invited you to help run “Grace Chapel” as an editor
+  target_path: "/p/nkgrace"
+  web_icon: building
+page_invite/no role:
+  message: nk_actor invited you to help run “Grace Chapel” as an editor
+  web_message: nk_actor invited you to help run “Grace Chapel” as an editor
+  target_path: "/p/nkgrace"
+  web_icon: building
+page_new_follower/one:
+  message: nk_actor followed “Grace Chapel”
+  web_message: nk_actor followed “Grace Chapel”
+  target_path: "/p/nkgrace"
+  web_icon: userplus
+page_new_follower/several:
+  message: nk_actor and 2 others followed “River Hall”
+  web_message: nk_actor and 2 others followed “River Hall”
+  target_path: "/p/nkriver"
+  web_icon: userplus
+page_new_follower/not a page:
+  message: Your page has a new follower
+  web_message: Your page has a new follower
+  target_path: "/notifications"
+  web_icon: userplus
+page_verified:
+  message: "“Grace Chapel” is now verified ✓"
+  web_message: "“Grace Chapel” is now verified"
+  target_path: "/p/nkgrace"
+  web_icon: badgecheck
+page_claimed:
+  message: "nk_actor claimed “Grace Chapel” \U0001F389"
+  web_message: nk_actor claimed “Grace Chapel”
+  target_path: "/p/nkgrace"
+  web_icon: badgecheck
+page_claimed/no actor:
+  message: "Its leader claimed “Grace Chapel” \U0001F389"
+  web_message: Its leader claimed “Grace Chapel”
+  target_path: "/p/nkgrace"
+  web_icon: badgecheck
+page_welcomed:
+  message: "Welcome to Brethreign! “Grace Chapel” is live and ready for your first
+    post \U0001F389"
+  web_message: Welcome to Brethreign! “Grace Chapel” is live and ready for your first
+    post
+  target_path: "/p/nkgrace"
+  web_icon: sparkles
+page_mentioned:
+  message: nk_owner mentioned your page
+  web_message: nk_owner mentioned your page
+  target_path: "/posts/a-good-word"
+  web_icon: megaphone
+page_mentioned/gone:
+  message: Someone mentioned your page
+  web_message: Someone mentioned your page
+  target_path: "/notifications"
+  web_icon: megaphone
+room_champion:
+  message: You're a champion in Young Adults this month ⭐. Thank you for showing up
+    for people
+  web_message: You're a champion in Young Adults this month. Thank you for showing
+    up for people
+  target_path: "/rooms/young-adults"
+  web_icon: star
+room_champion/no room:
+  message: You're a champion in a Room this month ⭐. Thank you for showing up for
+    people
+  web_message: You're a champion in a Room this month. Thank you for showing up for
+    people
+  target_path: "/rooms"
+  web_icon: star
+room_idea_opened:
+  message: "The Room you suggested is open: Night Owls \U0001F389"
+  web_message: 'The Room you suggested is open: Night Owls'
+  target_path: "/rooms/young-adults"
+  web_icon: users
+room_idea_opened/not yet:
+  message: "The Room you suggested is open: Early Birds \U0001F389"
+  web_message: 'The Room you suggested is open: Early Birds'
+  target_path: "/rooms"
+  web_icon: users
+quiz_duel_invite:
+  message: nk_actor wants a live Bible Quiz match. Tap to play
+  web_message: nk_actor wants a live Bible Quiz match. Tap to play
+  target_path: "/games/duels/4805"
+  web_icon: trophy
+fellowship_invite:
+  message: nk_actor wants to read a passage with you in Fellowship. Tap to join
+  web_message: nk_actor wants to read a passage with you in Fellowship. Tap to join
+  target_path: "/fellowship/4806"
+  web_icon: users
+fellowship_prayed:
+  message: "nk_actor prayed for you after your Fellowship \U0001F64F"
+  web_message: nk_actor prayed for you after your Fellowship
+  target_path: "/fellowship/4807"
+  web_icon: handshake
+friday_night_live:
+  message: "⏰ Friday Night Live starts in 1 hour (8pm Lagos · 7pm London): Word Hunt
+    race. Be there!"
+  web_message: 'Friday Night Live starts in 1 hour (8pm Lagos · 7pm London): Word
+    Hunt race. Be there!'
+  target_path: "/games/word-hunt"
+  web_icon: trophy
+friday_night_live/live:
+  message: "\U0001F534 Friday Night Live is on: Word Hunt race. Find the most words
+    in the live Word Hunt in one hour. Jump in!"
+  web_message: 'Friday Night Live is on: Word Hunt race. Find the most words in the
+    live Word Hunt in one hour. Jump in!'
+  target_path: "/games/word-hunt"
+  web_icon: trophy
+app_update:
+  message: "\U0001F4F2 Brethreign 2.4.0 is out. Update the app to get the newest features
+    and fixes."
+  web_message: Brethreign 2.4.0 is out. Update the app to get the newest features
+    and fixes.
+  target_path: "/app/update"
+  web_icon: smartphone
+bible_reminder:
+  message: "Have you read your Bible today? Today: John 1. \U0001F4D6"
+  web_message: 'Have you read your Bible today? Today: John 1.'
+  target_path: "/scripture/john-1"
+  web_icon: bookopen
+feedback_request:
+  message: "\U0001F4AC We'd love your feedback — 30 seconds: The new feed"
+  web_message: 'We''d love your feedback — 30 seconds: The new feed'
+  target_path: "/feedback/4903"
+  web_icon: chat
+live_event:
+  message: "\U0001F534 The Experience 21 is live on Brethreign. Watch, check in and
+    share the moments with brethren everywhere."
+  web_message: The Experience 21 is live on Brethreign. Watch, check in and share
+    the moments with brethren everywhere.
+  target_path: "/live/te21"
+  web_icon: megaphone
+we_missed_you:
+  message: "We missed you \U0001F49A 3 new breaths"
+  web_message: "We missed you \U0001F49A 3 new breaths"
+  target_path: "/feed?x=1"
+  web_icon: sparkles
+we_missed_you/blank:
+  message: "We missed you on Brethreign \U0001F49A"
+  web_message: We missed you on Brethreign
+  target_path: "/feed"
+  web_icon: sparkles
+christmas_countdown:
+  message: "\U0001F384 The 12 Days of Christmas start today. Day 12: hope."
+  web_message: 'The 12 Days of Christmas start today. Day 12: hope.'
+  target_path: "/christmas"
+  web_icon: gift
+together_day:
+  message: "\U0001F91D Day 3 of 21 Days Together: Follow and/or connect with 5 people"
+  web_message: 'Day 3 of 21 Days Together: Follow and/or connect with 5 people'
+  target_path: "/together#today"
+  web_icon: handshake
+together_nudge:
+  message: "\U0001F4AC Day 3 is still open: Follow and/or connect with 5 people."
+  web_message: 'Day 3 is still open: Follow and/or connect with 5 people.'
+  target_path: "/together#today"
+  web_icon: handshake
+together_day/unknown:
+  message: 21 Days Together on Brethreign
+  web_message: 21 Days Together on Brethreign
+  target_path: "/together#today"
+  web_icon: handshake
+no type:
+  message: raises NoMethodError
+  web_message: raises NoMethodError
+  target_path: "/notifications"
+  web_icon: raises NoMethodError
