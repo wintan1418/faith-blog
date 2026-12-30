@@ -30,7 +30,7 @@ Prayers answered this week
 <% end %>
 
 <% if @top_breaths.any? %>
-What your circle has been breathing
+<%= @top_breaths_heading %>
 -----------------------------------
 <% @top_breaths.each do |post| %>
 - <%= post.author_name %><% if post.room %> · <%= post.room.name %><% end %> · <%= post.published_at.strftime("%b %-d") %>

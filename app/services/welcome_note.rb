@@ -76,6 +76,8 @@ class WelcomeNote
     conversation.messages.create!(sender: from, body: inbox_text(user, existing: existing), quiet: true)
     # New members also get the Reels preview message (it plays in the chat).
     ReelsAnnouncement.deliver!(users: User.where(id: user.id), quiet: true) if ReelsAnnouncement::FOR_NEW_MEMBERS && !existing
+    # And, until 21 January 2027, the 21 Days Together video message.
+    TogetherInvite.deliver!(users: User.where(id: user.id), quiet: true) if TogetherInvite.for_new_members? && !existing
   rescue StandardError => e
     Rails.logger.warn("[WelcomeNote] inbox note to user #{user.id} failed: #{e.class}: #{e.message}")
   end

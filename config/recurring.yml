@@ -113,6 +113,11 @@ production:
     class: WeeklyDigestFanoutJob
     schedule: every day at 8am
 
+  # Members who have gone quiet: three conversations to join, in the inbox.
+  conversations_nudge:
+    class: ConversationsNudgeJob
+    schedule: every saturday at 5pm Africa/Lagos
+
   scheduled_post_publisher:
     class: ScheduledPostPublisherJob
     schedule: every 5 minutes

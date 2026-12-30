@@ -48,17 +48,6 @@ module ReelsAnnouncement
   end
 
   def deliver!(users: User.active, quiet: false)
-    who = founder or return 0
-    clip = reel or return 0
-
-    users.where.not(id: who.id).find_each.count do |user|
-      conversation = Conversation.find_or_create_between!(who, user)
-      next false if conversation.messages.where(sender: who, reel: clip).exists?
-
-      conversation.messages.create!(sender: who, reel: clip, body: preview(user), quiet: quiet).persisted?
-    rescue StandardError => e
-      Rails.logger.warn("[reels announcement] user #{user.id} failed: #{e.class}: #{e.message}")
-      false
-    end
+    FounderReelMessage.deliver!(from: founder, clip: reel, users: users, quiet: quiet, log: "reels announcement") { |user| preview(user) }
   end
 end

@@ -12,7 +12,11 @@ class WeeklyDigestMailer < ApplicationMailer
 
     @range = WINDOW.ago.beginning_of_day..Time.current
     @host  = default_url_host
-    @top_breaths    = top_breaths_for(@user)
+    # Members who have gone quiet get the week's liveliest conversations
+    # instead, so there is somewhere easy to jump back in.
+    @conversations  = ConversationsNudge.gone_quiet?(@user) ? ConversationsThisWeek.for(@user) : []
+    @top_breaths    = @conversations.presence || top_breaths_for(@user)
+    @top_breaths_heading = @conversations.any? ? "Conversations worth joining this week" : "What your circle has been breathing"
     @user_breaths   = @user.posts.where(status: :published, published_at: @range).count
     @open_prayers   = open_prayers_for(@user)
     @streak         = @user.current_breath_streak.to_i
@@ -25,7 +29,7 @@ class WeeklyDigestMailer < ApplicationMailer
     @feed_url        = Rails.application.routes.url_helpers.feed_url(host: default_url_host)
 
     mail to: @user.email,
-         subject: weekly_subject(@top_breaths.size, @user_breaths)
+         subject: @conversations.any? ? conversations_subject(@conversations.size) : weekly_subject(@top_breaths.size, @user_breaths)
   end
 
   private
@@ -105,6 +109,10 @@ class WeeklyDigestMailer < ApplicationMailer
     else
       "Your week at Brethreign — you breathed #{user_breaths} time#{user_breaths == 1 ? "" : "s"}"
     end
+  end
+
+  def conversations_subject(count)
+    "#{count == 1 ? 'A conversation' : "#{count} conversations"} worth joining on Brethreign this week"
   end
 
   def build_unsubscribe_url(user)

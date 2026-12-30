@@ -29,6 +29,7 @@ module Settings
       toggle_card(FridayNightLive::OPT_OUT_KEY, params[:friday_night_live]) if params.key?(:friday_night_live)
       toggle_card(Christmas2026::OPT_OUT_KEY, params[:christmas_countdown]) if params.key?(:christmas_countdown)
       toggle_card(Together::OPT_OUT_KEY, params[:together_alerts]) if params.key?(:together_alerts)
+      toggle_card(ConversationsNudge::OPT_OUT_KEY, params[:weekly_conversations]) if params.key?(:weekly_conversations)
       current_user.update(welcome_team: params[:welcome_team] == "1") if params.key?(:welcome_team)
 
       current_user.room_memberships.find_each do |membership|

@@ -78,7 +78,7 @@
 
   <% if @top_breaths.any? %>
     <h2 style="font-family: 'Fraunces', Georgia, serif; font-size: 18px; margin: 24px 0 10px; color: #07120d;">
-      What your circle has been breathing
+      <%= @top_breaths_heading %>
     </h2>
     <% @top_breaths.each do |post| %>
       <div style="border: 1px solid #e6ece8; border-radius: 12px; padding: 14px 16px; margin-bottom: 10px;">
