@@ -375,7 +375,13 @@ Rails.application.routes.draw do
 
   # Games / leaderboard
   get  "games",                  to: "games#index",            as: :games
-  get  "games/quiz",             to: "games#quiz",             as: :games_quiz
+  # Round-based games (Games::Round::ALL): games_<game>_path,
+  # games_<game>_generate_path and games_<game>_submit_path for each.
+  %w[quiz history character_match reference_scramble verse_memory pic_word].each do |game|
+    get  "games/#{game}",          to: "games/rounds#show",     as: "games_#{game}",          defaults: { game: game }
+    post "games/#{game}/generate", to: "games/rounds#generate", as: "games_#{game}_generate", defaults: { game: game }
+    post "games/#{game}/submit",   to: "games/rounds#submit",   as: "games_#{game}_submit",   defaults: { game: game }
+  end
   # Live quiz matches between two members (QuizDuel).
   resources :quiz_duels, path: "games/duels", only: %i[new create show] do
     member do
@@ -404,34 +410,13 @@ Rails.application.routes.draw do
       post :again
     end
   end
-  post "games/quiz/generate",    to: "games#quiz_generate",    as: :games_quiz_generate
-  post "games/quiz/submit",      to: "games#quiz_submit",      as: :games_quiz_submit
-  post "games/quiz/flag",        to: "games#quiz_flag",        as: :games_quiz_flag
+  post "games/quiz/flag",        to: "games/quiz_flags#create", as: :games_quiz_flag
   post "impressions", to: "impressions#create", as: :impressions # breaths seen on the feed
   get  "games/word-hunt",        to: "word_hunts#show",        as: :word_hunt
   post "games/word-hunt/find",   to: "word_hunts#find",        as: :word_hunt_find
-  get  "games/chess",            to: "games#chess",            as: :games_chess
-  post "games/chess/solved",     to: "games#chess_solved",     as: :games_chess_solved
-  get  "games/chess/practice",   to: "games#chess_practice",   as: :games_chess_practice
-  get  "games/history",          to: "games#history",          as: :games_history
-  post "games/history/generate", to: "games#history_generate", as: :games_history_generate
-  post "games/history/submit",   to: "games#history_submit",   as: :games_history_submit
-
-  get  "games/character_match",          to: "games#character_match",          as: :games_character_match
-  post "games/character_match/generate", to: "games#character_match_generate", as: :games_character_match_generate
-  post "games/character_match/submit",   to: "games#character_match_submit",   as: :games_character_match_submit
-
-  get  "games/reference_scramble",          to: "games#reference_scramble",          as: :games_reference_scramble
-  post "games/reference_scramble/generate", to: "games#reference_scramble_generate", as: :games_reference_scramble_generate
-  post "games/reference_scramble/submit",   to: "games#reference_scramble_submit",   as: :games_reference_scramble_submit
-
-  get  "games/verse_memory",          to: "games#verse_memory",          as: :games_verse_memory
-  post "games/verse_memory/generate", to: "games#verse_memory_generate", as: :games_verse_memory_generate
-  post "games/verse_memory/submit",   to: "games#verse_memory_submit",   as: :games_verse_memory_submit
-
-  get  "games/pic_word",          to: "games#pic_word",          as: :games_pic_word
-  post "games/pic_word/generate", to: "games#pic_word_generate", as: :games_pic_word_generate
-  post "games/pic_word/submit",   to: "games#pic_word_submit",   as: :games_pic_word_submit
+  get  "games/chess",            to: "games/chess#show",       as: :games_chess
+  post "games/chess/solved",     to: "games/chess#solved",     as: :games_chess_solved
+  get  "games/chess/practice",   to: "games/chess#practice",   as: :games_chess_practice
 
   # Church History Arena — explore figures across eras
   get  "history",                to: "church_history#index",     as: :church_history

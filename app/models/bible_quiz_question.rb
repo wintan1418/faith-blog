@@ -99,7 +99,7 @@ class BibleQuizQuestion < ApplicationRecord
   # Build a round from the pool WITHOUT touching the AI. When the exact
   # theme/difficulty filter is short, drop the difficulty — but never the
   # theme: a player who picked "The Cross" gets only questions on the cross,
-  # even if that makes the round shorter (quiz_generate says so and tops the
+  # even if that makes the round shorter (Games::QuizRound says so and tops the
   # theme up). With no theme picked, any trusted question will do.
   # sample_for already falls back to least-recently-seen rows.
   def self.serve_round(user:, theme: nil, difficulty: nil, count: 5)

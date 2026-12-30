@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 # Grows the Bible Quiz pool for one theme × difficulty in the background so
-# players never wait on the AI. Enqueued by GamesController#quiz_generate
+# players never wait on the AI. Enqueued by Games::QuizRound
 # when a filter runs thin, and by BibleQuizWarmPoolJob on a schedule.
 class BibleQuizTopUpJob < ApplicationJob
   queue_as :ai
