@@ -1,0 +1,5 @@
+<%# The reason a field didn't save, right under it. Locals: profile, attributes (symbols). %>
+<% messages = attributes.flat_map { |attribute| profile.errors.full_messages_for(attribute) } %>
+<% if messages.any? %>
+  <p class="pse-field-error"><%= messages.to_sentence %></p>
+<% end %>
