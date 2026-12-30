@@ -184,6 +184,15 @@
 
           <label class="mystic-panel flex items-center justify-between gap-4 p-4">
             <span>
+              <span class="block font-bold text-faith-dark">Conversations to join</span>
+              <span class="text-sm text-faith-muted">When you've been quiet for a while, a message from Wintan with a few conversations people are enjoying. One a week at most.</span>
+            </span>
+            <%= hidden_field_tag "weekly_conversations", "0", id: nil %>
+            <%= check_box_tag "weekly_conversations", "1", !current_user.card_dismissed?(ConversationsNudge::OPT_OUT_KEY), class: "h-4 w-4 rounded border-faith-green/20 text-faith-green focus:ring-faith-green" %>
+          </label>
+
+          <label class="mystic-panel flex items-center justify-between gap-4 p-4">
+            <span>
               <span class="block font-bold text-faith-dark">21 Days Together alerts</span>
               <span class="text-sm text-faith-muted">1 to 21 January: each day at 6am Lagos, and a 6pm reminder if you haven't done it yet.</span>
             </span>
