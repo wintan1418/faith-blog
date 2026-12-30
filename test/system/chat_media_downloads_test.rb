@@ -210,26 +210,42 @@ class ChatMediaDownloadsTest < ApplicationSystemTestCase
     pill
   end
 
-  # The photos above load after the page (through the resizing file route), and
-  # each one that arrives pushes the thread around. A point measured before
-  # they land pressed the photo message instead, so wait until the target sits
-  # still and is what the point would actually touch.
+  # The photos load after the page (through the resizing file route), and each
+  # one that arrives pushes the thread around. A tap or press aimed before they
+  # land hit the photo message instead. Every visit waits until the photos on
+  # screen have loaded and the thread has stopped moving.
+  def visit(...)
+    super
+    settle_thread
+  end
+
+  def settle_thread
+    measure = <<~JS
+      (() => { const imgs = [...document.querySelectorAll("img.msg-image")].every(i => {
+                 const b = i.getBoundingClientRect(); return i.complete || b.bottom < 0 || b.top > innerHeight });
+               const last = [...document.querySelectorAll("#messages [id^=message_]")].pop() || document.body;
+               return { imgs, top: last.getBoundingClientRect().top } })()
+    JS
+    Timeout.timeout(Capybara.default_max_wait_time * 2) do
+      loop do
+        before = page.evaluate_script(measure)
+        sleep 0.15
+        now = page.evaluate_script(measure)
+        break if now["imgs"] && now["top"] == before["top"]
+      end
+    end
+  end
+
+  # A touch at the middle of the element, once that point really is on it.
   def long_press(selector)
     el = find(selector)
     measure = <<~JS
       (el => { const r = el.getBoundingClientRect(); const x = r.left + r.width / 2, y = r.top + r.height / 2;
-               const imgs = [...document.querySelectorAll("img.msg-image")].every(i => {
-                 const b = i.getBoundingClientRect(); return i.complete || b.bottom < 0 || b.top > innerHeight });
-               return { x, y, hit: el.contains(document.elementFromPoint(x, y)), imgs } })(arguments[0])
+               return { x, y, hit: el.contains(document.elementFromPoint(x, y)) } })(arguments[0])
     JS
     rect = nil
-    Timeout.timeout(Capybara.default_max_wait_time * 2) do
-      loop do
-        before = page.evaluate_script(measure, el)
-        sleep 0.15
-        rect = page.evaluate_script(measure, el)
-        break if rect["imgs"] && rect["hit"] && rect.slice("x", "y") == before.slice("x", "y")
-      end
+    Timeout.timeout(Capybara.default_max_wait_time) do
+      sleep 0.1 until (rect = page.evaluate_script(measure, el))["hit"]
     end
     point = { x: rect["x"], y: rect["y"] }
     browser = page.driver.browser

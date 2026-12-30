@@ -17,7 +17,33 @@ module ChromeResetForCurrentChrome
 end
 Capybara::Selenium::Driver::ChromeDriver.prepend(ChromeResetForCurrentChrome)
 
+# Warden's login_as signs in whichever request reaches the app next. In a
+# browser that is not always the page: a service worker's own fetches, or a
+# background fetch from the page still open, could take it, and the page then
+# opened signed out (the sign-in screen instead of the chat). System tests sign
+# in on the next page load instead: the first request that is a document.
+module SignInOnNextPage
+  mattr_accessor :pending
+
+  Warden::Manager.on_request do |proxy|
+    next unless (user, opts = SignInOnNextPage.pending)
+
+    dest = proxy.env["HTTP_SEC_FETCH_DEST"]
+    next unless dest.nil? || %w[document iframe].include?(dest)
+
+    SignInOnNextPage.pending = nil
+    proxy.set_user(user, opts)
+  end
+
+  def login_as(user, opts = {})
+    SignInOnNextPage.pending = [ user, { event: :authentication }.merge(opts) ]
+  end
+end
+
 class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
+  include Warden::Test::Helpers
+  prepend SignInOnNextPage
+  teardown { SignInOnNextPage.pending = nil }
   # Every driven_by needs its own driver name: Capybara keeps one browser per
   # name, so classes sharing :selenium got whichever browser (user agent,
   # screen size) was set up first. In CI's random order that ran the desktop

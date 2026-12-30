@@ -108,6 +108,18 @@ class DailyBibleCardTest < ApplicationSystemTestCase
     hash = nil
     10.times { hash = page.evaluate_script("window.location.hash"); break if hash == "#v5"; sleep 0.1 }
     assert_equal "#v5", hash
+    # The page scrolls smoothly to the verse; a click aimed while it is still
+    # moving can land beside the button. Wait for the scroll to stop.
+    still = 0
+    last = nil
+    50.times do
+      y = page.evaluate_script("window.scrollY")
+      still = y == last ? still + 1 : 0
+      break if still >= 3
+
+      last = y
+      sleep 0.05
+    end
 
     within("#daily_bible_bar_end") { click_on "Share what I read" }
     within("dialog.db-share-sheet[open]") do
