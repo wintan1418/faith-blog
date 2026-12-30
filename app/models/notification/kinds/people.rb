@@ -16,11 +16,11 @@ class Notification::Kinds::People < Notification::Kind
     "#{actor_name} accepted your connection request"
   end
 
-  kind :birthday, icon: "cake", path: -> { routes.user_path(actor.username) } do
+  kind :birthday, icon: "cake", path: -> { actor ? routes.user_path(actor.username) : default_path } do
     "#{e("🎂 ")}It's #{actor_name('a brother or sister')}'s birthday today. Wish them well!"
   end
 
-  kind :contact_shared, icon: "mail", path: -> { routes.brethren_card_path(actor.username) } do
+  kind :contact_shared, icon: "mail", path: -> { actor ? routes.brethren_card_path(actor.username) : default_path } do
     "#{actor_name} shared their contact details with you"
   end
 
@@ -39,6 +39,6 @@ class Notification::Kinds::People < Notification::Kind
   end
 
   kind :people_near_you, icon: "mappin", path: -> { notifiable.try(:path).presence || routes.suggested_people_path } do
-    notifiable.try(:message).presence || "Someone near you joined Brethreign"
+    notifiable.try(:message, emoji: emoji).presence || "Someone near you joined Brethreign"
   end
 end
