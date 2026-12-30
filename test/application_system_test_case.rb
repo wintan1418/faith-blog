@@ -20,12 +20,26 @@ Capybara::Selenium::Driver::ChromeDriver.prepend(ChromeResetForCurrentChrome)
 class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
   # Every driven_by needs its own driver name: Capybara keeps one browser per
   # name, so classes sharing :selenium got whichever browser (user agent,
-  # screen size) was set up first.
+  # screen size) was set up first. In CI's random order that ran the desktop
+  # split inbox (1280px) in a 390px phone browser left by a phone test, where
+  # the chat list is hidden. A class that gives no name gets one of its own.
+  def self.driven_by(driver, options: {}, **rest, &capabilities)
+    options = { name: :"#{name.underscore.tr("/", "_")}_browser" }.merge(options)
+    super(driver, options: options, **rest, &capabilities)
+  end
+
   # (A CI runner has no mouse: Chrome reports `hover: none` there, and tests
   # with hover-only steps check matchMedia first. Faking a mouse with
   # blink-settings made matchMedia say "hover" while real hovering still
   # failed, so it was removed.)
   driven_by :selenium, using: :headless_chrome, screen_size: [ 1400, 1400 ], options: { name: :desktop_chrome }
+
+  # Capybara's 2s default is shorter than one chat switch on a busy machine:
+  # Up/Down in the split inbox fetches the next chat while the list's own
+  # refresh and the service worker's requests share the server, and the
+  # switch landed after assert_current_path had given up. Matchers return as
+  # soon as they match, so a longer ceiling only costs time when a test fails.
+  Capybara.default_max_wait_time = 5
 
   # A service worker registered by an earlier test stays in the browser and,
   # on the next visit, fetches /service-worker.js, /feed and /offline itself.

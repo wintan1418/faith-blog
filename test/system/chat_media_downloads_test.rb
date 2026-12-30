@@ -210,9 +210,27 @@ class ChatMediaDownloadsTest < ApplicationSystemTestCase
     pill
   end
 
+  # The photos above load after the page (through the resizing file route), and
+  # each one that arrives pushes the thread around. A point measured before
+  # they land pressed the photo message instead, so wait until the target sits
+  # still and is what the point would actually touch.
   def long_press(selector)
     el = find(selector)
-    rect = page.evaluate_script("(el => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 } })(arguments[0])", el)
+    measure = <<~JS
+      (el => { const r = el.getBoundingClientRect(); const x = r.left + r.width / 2, y = r.top + r.height / 2;
+               const imgs = [...document.querySelectorAll("img.msg-image")].every(i => {
+                 const b = i.getBoundingClientRect(); return i.complete || b.bottom < 0 || b.top > innerHeight });
+               return { x, y, hit: el.contains(document.elementFromPoint(x, y)), imgs } })(arguments[0])
+    JS
+    rect = nil
+    Timeout.timeout(Capybara.default_max_wait_time * 2) do
+      loop do
+        before = page.evaluate_script(measure, el)
+        sleep 0.15
+        rect = page.evaluate_script(measure, el)
+        break if rect["imgs"] && rect["hit"] && rect.slice("x", "y") == before.slice("x", "y")
+      end
+    end
     point = { x: rect["x"], y: rect["y"] }
     browser = page.driver.browser
     browser.execute_cdp("Input.dispatchTouchEvent", type: "touchStart", touchPoints: [ point ])
