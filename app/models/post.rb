@@ -273,7 +273,7 @@ class Post < ApplicationRecord
   # markers and shows the pill. Fires on initial publish, on moderator
   # release, and when a draft or scheduled post goes live. (The scheduled
   # publisher writes with update_columns, so it calls
-  # deliver_after_moderation_release! itself.)
+  # Post::Publication#released! itself.)
   # One registration on purpose: Rails keeps only the last after_*_commit
   # for a given method name, so a separate on-create one was silently dropped.
   after_commit :broadcast_to_public_feed, on: %i[create update], if: :went_live_on_feed?
@@ -464,19 +464,13 @@ class Post < ApplicationRecord
     self.moderation_status = target # keep the in-memory record consistent
     Seeds.revoke_post(self) unless target == "approved" # held or blocked breaths earn nothing
 
-    deliver_after_moderation_release! if feed_visible?
+    publication.released! if feed_visible?
     true
   end
 
-  # Fire-once delivery for a post that just became publicly visible: notify
-  # followers, count the streak, and drop the live "new breaths" feed marker.
-  def deliver_after_moderation_release!
-    BreathFanoutJob.perform_later(id)
-    SeriesPartAlertJob.set(wait: SeriesPartAlertJob::DELAY).perform_later(id) if series_id
-    bump_author_streak
-    broadcast_to_public_feed
-    queue_for_search_engines(force: true)
-  end
+  # The steps that follow going live (fan-out, streak, feed marker…), shared
+  # by every way a breath is published.
+  def publication = Post::Publication.new(self)
 
   def held_for_review?
     moderation_pending_review? || moderation_blocked? || legacy_held_for_review?
@@ -717,7 +711,7 @@ class Post < ApplicationRecord
   end
 
   def fanout_to_followers
-    BreathFanoutJob.perform_later(id)
+    publication.fan_out
   end
 
   def hand_to_house_stories
@@ -734,13 +728,7 @@ class Post < ApplicationRecord
   end
 
   def broadcast_to_public_feed
-    Turbo::StreamsChannel.broadcast_prepend_to(
-      "feed:public",
-      target: "feed_incoming",
-      html: %(<div data-post-arrival="#{id}" hidden></div>).html_safe
-    )
-  rescue StandardError => e
-    Rails.logger.warn "[feed-pill] broadcast failed for post #{id}: #{e.message}"
+    publication.announce_on_feed
   end
 
   def fanout_to_followers_on_publish
@@ -750,25 +738,7 @@ class Post < ApplicationRecord
   end
 
   def bump_author_streak
-    bumped = user&.bump_breath_streak!
-    Seeds.breath_published(self, streak_bumped: bumped.present?)
-    welcome_first_breath!
-  end
-
-  # A member's first live breath gets a small "First breath" chip, and the
-  # welcome team (FirstBreathWelcomeJob) hears about it so someone says hello
-  # soon. Runs on every path a breath goes live by (created live, published
-  # from a draft or schedule, released by moderation). Only for a named,
-  # personal breath, and only when the member has no other breath.
-  def welcome_first_breath!
-    return if first_breath? || anonymous? || page_id.present? || user_id.nil?
-    return unless feed_visible?
-    return if Post.where(user_id: user_id, status: :published).where.not(id: id).exists?
-
-    update_column(:first_breath, true)
-    FirstBreathWelcomeJob.perform_later(id)
-  rescue StandardError => e
-    Rails.logger.warn("[first-breath] post #{id}: #{e.class}: #{e.message}")
+    publication.credit_author
   end
 
   # Deleted: the author loses the seeds this breath earned them.
@@ -797,7 +767,7 @@ class Post < ApplicationRecord
     return unless previously_new_record? || saved_change_to_series_id? || saved_change_to_status? ||
                   saved_change_to_moderation_status?
 
-    SeriesPartAlertJob.set(wait: SeriesPartAlertJob::DELAY).perform_later(id)
+    publication.alert_series_followers
   end
 
   def sync_scripture_citations

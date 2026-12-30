@@ -180,9 +180,7 @@ class Admin::ModerationReviewsController < ApplicationController
     released = { moderation_status: Post.moderation_statuses[:approved], moderation_blocked_reason: nil }
     released[:published_at] = Time.current if post.published?
     post.update_columns(released)
-    BreathFanoutJob.perform_later(post.id) if post.published?
-    bumped = post.user&.bump_breath_streak!
-    Seeds.breath_published(post, streak_bumped: bumped.present?)
+    post.publication.released_by_moderator!
 
     Notification.create(
       user: post.user,
