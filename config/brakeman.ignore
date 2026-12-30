@@ -1,0 +1,24 @@
+{
+  "ignored_warnings": [
+    {
+      "warning_type": "Dynamic Render Path",
+      "fingerprint": "3298677e43178d1ade6d79a88bc4a3d208024c27f4fa3d4f6aa8027620a22c3c",
+      "check_name": "Render",
+      "message": "Render path contains parameter value",
+      "file": "app/controllers/games/rounds_controller.rb",
+      "line": 15,
+      "code": "render(action => Games::Round.find(params[:game]).key, {})",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "Games::RoundsController",
+        "method": "show"
+      },
+      "user_input": "params[:game]",
+      "confidence": "Weak",
+      "cwe_id": [22],
+      "note": "Safe: Games::Round.find does ALL.fetch(key), so only the keys of the fixed game list can reach render; any other value raises KeyError before render."
+    }
+  ],
+  "brakeman_version": "7.1.1"
+}
