@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en" class="h-full theme-light" data-theme="light">
   <head>
-    <script>
+    <script nonce="<%= content_security_policy_nonce %>">
       (function() {
         const saved = localStorage.getItem('fc-dark');
         const legacy = localStorage.getItem('theme');
@@ -33,7 +33,7 @@
     <%= stylesheet_link_tag "brand_polish", "data-turbo-track": "reload" %>
     <%# Evergreen design language: loaded last, on every page. %>
     <%= stylesheet_link_tag "evergreen", "evergreen_feed", "evergreen_composer", "evergreen_inbox", "evergreen_games", "evergreen_admin", "data-turbo-track": "reload" %>
-    <%= javascript_include_tag "application", "data-turbo-track": "reload", type: "module" %>
+    <%= javascript_include_tag "application", "data-turbo-track": "reload", type: "module", nonce: true %>
   </head>
 
   <%# Same markers as the main layout: the apps read them to know you're still signed in
@@ -45,7 +45,7 @@
         data-native-unread-notifications="<%= current_user.unread_notifications_count.to_i %>"
         data-native-unread-messages="<%= current_user.unread_conversations_count.to_i %>"
         <% end %>>
-    <script>
+    <script nonce="<%= content_security_policy_nonce %>">
       (function() {
         var dark = document.documentElement.classList.contains('theme-dark');
         document.body.classList.toggle('theme-dark', dark);
@@ -205,7 +205,7 @@
         </div>
       </div>
     </div>
-    <script>
+    <script nonce="<%= content_security_policy_nonce %>">
       // Phones show each table row as a card (evergreen_admin.css). Give every
       // cell its column's name so the card still reads "Status: Published".
       (function() {

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_29_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_30_090000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -1015,7 +1015,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_29_120000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["follower_id", "following_id"], name: "index_follows_on_follower_id_and_following_id", unique: true
-    t.index ["follower_id"], name: "index_follows_on_follower_id"
     t.index ["following_id"], name: "index_follows_on_following_id"
   end
 
@@ -1306,7 +1305,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_29_120000) do
     t.index ["user_id", "created_at"], name: "index_notifications_on_user_id_and_created_at"
     t.index ["user_id", "created_at"], name: "index_notifications_unread_by_user", order: { created_at: :desc }, where: "(read_at IS NULL)"
     t.index ["user_id", "read_at"], name: "index_notifications_on_user_id_and_read_at"
-    t.index ["user_id"], name: "index_notifications_on_user_id"
     t.index ["user_id"], name: "index_notifications_quiet_held", where: "(quiet_held > 0)"
   end
 
@@ -1556,7 +1554,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_29_120000) do
     t.index ["published_at"], name: "index_posts_published_feed", order: :desc, where: "((status = 1) AND (moderation_status = 0))"
     t.index ["quoted_post_id"], name: "index_posts_on_quoted_post_id"
     t.index ["room_id", "status", "published_at"], name: "index_posts_on_room_id_and_status_and_published_at"
-    t.index ["room_id"], name: "index_posts_on_room_id"
     t.index ["scheduled_for"], name: "index_posts_on_scheduled_for", where: "(scheduled_for IS NOT NULL)"
     t.index ["search_title"], name: "index_posts_search_title_trgm", opclass: :gin_trgm_ops, where: "((status = 1) AND (moderation_status = 0))", using: :gin
     t.index ["searchable"], name: "index_posts_search_live", where: "((status = 1) AND (moderation_status = 0))", using: :gin
@@ -1565,7 +1562,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_29_120000) do
     t.index ["status"], name: "index_posts_on_status"
     t.index ["user_id", "published_at"], name: "index_posts_published_by_user", order: { published_at: :desc }, where: "((status = 1) AND (moderation_status = 0))"
     t.index ["user_id", "status"], name: "index_posts_on_user_id_and_status"
-    t.index ["user_id"], name: "index_posts_on_user_id"
   end
 
   create_table "prayer_intercessions", force: :cascade do |t|
@@ -1808,7 +1804,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_29_120000) do
     t.index ["post_id"], name: "index_reshares_on_post_id"
     t.index ["user_id", "created_at"], name: "index_reshares_on_user_id_and_created_at"
     t.index ["user_id", "post_id"], name: "index_reshares_on_user_id_and_post_id", unique: true
-    t.index ["user_id"], name: "index_reshares_on_user_id"
   end
 
   create_table "resource_categories", force: :cascade do |t|

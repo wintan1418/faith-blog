@@ -9,8 +9,12 @@ class PresenceController < ApplicationController
 
   before_action :authenticate_user!, only: :strip
 
-  # Two tabs (or a page load right before a beat) shouldn't write twice.
-  PING_THROTTLE = 15.seconds
+  # Write at most once a minute, not on every 45s beat: about half the writes.
+  # "Online now" still holds: with a write every 60-90s (the first beat past
+  # the minute), last_seen_at is never older than ~90s while a page is open,
+  # inside User::ONLINE_WINDOW (2 minutes). Page loads use the same minute
+  # (ApplicationController#touch_last_seen).
+  PING_THROTTLE = 1.minute
 
   def ping
     return head(:unauthorized) unless user_signed_in?

@@ -2,6 +2,9 @@
 
 class ConversationsController < ApplicationController
   before_action :authenticate_user!
+  # Starting chats with one connection after another, fast, is a spam pattern.
+  member_rate_limit to: 20, within: 10.minutes, only: :create, name: "conversation-start",
+                    message: "You're starting a lot of new chats. Take a breath and try again in a few minutes."
   before_action :set_conversation, only: [ :show, :archive, :mark_read, :earlier, :newer ]
 
   def index

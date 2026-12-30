@@ -15,7 +15,8 @@ class JobQueuesTest < ActiveSupport::TestCase
                        BibleReminderJob FeedbackCampaignDeliveryJob SeriesPartAlertJob WaitlistLaunchJob],
     "assistant"  => %w[OfficeReplyJob],
     "ai"         => %w[BotWriterJob BotsRefreshJob DailyPicksJob ScreenScoutJob BibleQuizTopUpJob ChapterPrayerJob ScriptureInsightJob],
-    "bulk"       => %w[BibleQuizWarmPoolJob AnalyticsCleanupJob AccountSecurityCleanupJob SearchIndexingNightlyJob]
+    "bulk"       => %w[BibleQuizWarmPoolJob AnalyticsCleanupJob AccountSecurityCleanupJob SearchIndexingNightlyJob
+                       NotificationsPruneJob]
   }.freeze
 
   def polled_queues

@@ -191,7 +191,7 @@
               <div class="flex items-center gap-2 p-2 bg-amber-50 dark:bg-amber-900/20 rounded-lg">
                 <input type="hidden" name="linked_post_ids[]" value="<%= linked.id %>">
                 <span class="flex-1 text-sm text-gray-700 dark:text-gray-300"><%= truncate(linked.title, length: 60) %></span>
-                <button type="button" onclick="this.parentElement.remove()" class="text-red-500 hover:text-red-700">
+                <button type="button" data-remove-link class="text-red-500 hover:text-red-700">
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
                   </svg>
@@ -201,7 +201,7 @@
           <% end %>
         </div>
         
-        <select id="post-selector" class="input mt-2" onchange="addLinkedPost(this)">
+        <select id="post-selector" class="input mt-2">
           <option value="">Search and select a post to link...</option>
           <% Post.published.in_rooms_visible_to(current_user).where.not(id: post.id).order(published_at: :desc).limit(100).each do |p| %>
             <% next if post.persisted? && post.linked_posts.include?(p) %>
@@ -227,7 +227,7 @@
     </div>
   </div>
 
-  <script>
+  <script nonce="<%= content_security_policy_nonce %>">
     function addLinkedPost(select) {
       if (!select.value) return;
       
@@ -252,7 +252,7 @@
       div.innerHTML = `
         <input type="hidden" name="linked_post_ids[]" value="${postId}">
         <span class="flex-1 text-sm text-gray-700 dark:text-gray-300">${title}</span>
-        <button type="button" onclick="this.parentElement.remove()" class="text-red-500 hover:text-red-700">
+        <button type="button" data-remove-link class="text-red-500 hover:text-red-700">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
           </svg>
@@ -264,6 +264,12 @@
       option.remove();
       select.value = '';
     }
+
+    // Wired here, not with onchange/onclick attributes (the CSP allows no inline handlers).
+    document.getElementById('post-selector')?.addEventListener('change', (event) => addLinkedPost(event.target));
+    document.getElementById('outbound-links')?.addEventListener('click', (event) => {
+      event.target.closest('[data-remove-link]')?.parentElement.remove();
+    });
   </script>
 
   <div>

@@ -20,6 +20,15 @@ Rails.application.config.after_initialize do
   end
 end
 
+# Everything else reported to Rails.error (a job that failed its last retry, a
+# crash outside a page, report(..., severity: :error)) alerts too, throttled
+# the same way. See ErrorAlert::Subscriber.
+Rails.application.config.after_initialize do
+  next unless Rails.env.production? || ENV["ERROR_ALERTS"] == "1"
+
+  Rails.error.subscribe(ErrorAlert::Subscriber.new)
+end
+
 # After each deploy: check the main pages a minute after the app boots.
 Rails.application.config.after_initialize do
   next unless Rails.env.production? && defined?(Rails::Server)

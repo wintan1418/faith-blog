@@ -11,6 +11,10 @@ export default class extends Controller {
     if (this.hasButtonTarget && document.createElement("canvas").toBlob) this.buttonTarget.hidden = false
   }
 
+  print() {
+    window.print()
+  }
+
   async download() {
     const sheet = this.sheetTarget
     const W = 1240, H = 1754 // A4 at 150 dpi

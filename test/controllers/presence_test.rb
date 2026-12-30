@@ -27,13 +27,31 @@ class PresenceTest < ActionDispatch::IntegrationTest
   end
 
   test "ping does not write again within the throttle" do
-    seen = 5.seconds.ago.change(usec: 0)
+    seen = 50.seconds.ago.change(usec: 0)
     @me.update_column(:last_seen_at, seen)
     sign_in @me
 
     post presence_ping_path
     assert_response :no_content
     assert_equal seen, @me.reload.last_seen_at
+  end
+
+  test "pings every 45s keep a member online between writes" do
+    sign_in @me
+    start = Time.current.change(usec: 0)
+    writes = 0
+    (0..10).each do |beat|
+      travel_to(start + (beat * 45).seconds) do
+        before = @me.reload.last_seen_at
+        post presence_ping_path
+        writes += 1 if @me.reload.last_seen_at != before
+        assert @me.reload.online?, "online at beat #{beat}"
+        # Just before the next beat, still inside the online window.
+        travel 44.seconds
+        assert @me.reload.online?, "online just before beat #{beat + 1}"
+      end
+    end
+    assert_operator writes, :<=, 6, "about one write every other beat, not every beat"
   end
 
   # ── Model ──

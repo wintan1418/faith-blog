@@ -140,6 +140,9 @@ application.register("liquid-feed", LiquidFeedController)
 import CopyTextController from "./copy_text_controller"
 application.register("copy-text", CopyTextController)
 
+import CookieSettingsLinkController from "./cookie_settings_link_controller"
+application.register("cookie-settings-link", CookieSettingsLinkController)
+
 import DevCodeController from "./dev_code_controller"
 application.register("dev-code", DevCodeController)
 
@@ -278,6 +281,9 @@ application.register("inbox-typing", InboxTypingController)
 
 import InfiniteScrollController from "./infinite_scroll_controller"
 application.register("infinite-scroll", InfiniteScrollController)
+
+import InlineThreadCloseController from "./inline_thread_close_controller"
+application.register("inline-thread-close", InlineThreadCloseController)
 
 import InviteFlyerController from "./invite_flyer_controller"
 application.register("invite-flyer", InviteFlyerController)

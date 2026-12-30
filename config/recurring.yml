@@ -37,6 +37,11 @@ production:
     class: ProfileViewsPruneJob
     schedule: "40 3 * * * UTC"
 
+  # Notifications: read ones older than 90 days, unread ones older than a year. See NotificationsPruneJob.
+  notifications_prune:
+    class: NotificationsPruneJob
+    schedule: "50 3 * * * UTC"
+
   # Today's leaders post: 6pm UTC (7pm Lagos · 6pm London), not on Fridays.
   daily_board:
     class: DailyBoardJob

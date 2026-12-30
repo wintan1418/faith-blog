@@ -19,7 +19,7 @@
     <p class="cj-leader-copy">Know a pastor, a team lead, a club or group organiser, a business owner or a school? Send them this link. They can start a free, private Community and bring their whole group in with one invite link.</p>
 
     <div class="fc-invite-link-row cj-link-row">
-      <input type="text" class="fc-invite-link-input" value="<%= url %>" readonly aria-label="Your leader invite link" onfocus="this.select()">
+      <input type="text" class="fc-invite-link-input" value="<%= url %>" readonly aria-label="Your leader invite link" data-action="focus->invite-share#select">
       <button type="button" class="fc-btn fc-btn-primary" data-action="invite-share#copyLink">
         <%= render_icon("copy", classes: "h-4 w-4") %><span>Copy link</span>
       </button>

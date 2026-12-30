@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en" class="h-full theme-light<%= ' motion-lively' if user_signed_in? && current_user.lively_motion? %>" data-theme="light"<%= %( data-xmas="#{christmas_stage}").html_safe if christmas_stage %>>
   <head>
-    <script>
+    <script nonce="<%= content_security_policy_nonce %>">
       // Apply theme immediately to prevent flash
       // Saved choice on this device → legacy key → account setting → light.
       // New members start in light mode (the OS dark setting no longer decides).
@@ -110,7 +110,7 @@
     <%= stylesheet_link_tag "live_rooms", "data-turbo-track": "reload" %>
     <%# Your rhythm: the gentle streak card. %>
     <%= stylesheet_link_tag "gentle_streak", "data-turbo-track": "reload" %>
-    <%= javascript_include_tag "application", "data-turbo-track": "reload", type: "module" %>
+    <%= javascript_include_tag "application", "data-turbo-track": "reload", type: "module", nonce: true %>
     <%= yield :head %>
   </head>
 
@@ -124,7 +124,7 @@
         <% end %>
         data-pwa-vapid-key-value="<%= WebPushConfig.public_key if user_signed_in? && WebPushConfig.configured? %>"
         style="<%= AccentPalette.css_vars(current_user&.accent_color) %>">
-    <script>
+    <script nonce="<%= content_security_policy_nonce %>">
       (function() {
         var dark = document.documentElement.classList.contains('theme-dark');
         document.body.classList.toggle('theme-dark', dark);
@@ -163,7 +163,7 @@
         <span class="fc-splash-season"><%= christmas_splash_words.join(" ") %></span>
       <% end %>
     </div>
-    <script>
+    <script nonce="<%= content_security_policy_nonce %>">
       (function() {
         var splash = document.getElementById('fc-splash');
         if (!splash) return;
