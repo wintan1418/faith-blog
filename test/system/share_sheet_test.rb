@@ -75,7 +75,11 @@ class ShareSheetTest < ApplicationSystemTestCase
     info = page.evaluate_async_script(<<~JS)
       const done = arguments[arguments.length - 1]
       const video = document.querySelector("dialog.share-sheet video[data-testid=share-video]")
-      fetch(video.src).then(r => r.arrayBuffer()).then(buffer => {
+      // The element is in the sheet before its metadata has loaded; until then
+      // videoWidth and videoHeight are 0.
+      const ready = video.readyState >= 1 ? Promise.resolve()
+        : new Promise(resolve => video.addEventListener("loadedmetadata", resolve, { once: true }))
+      ready.then(() => fetch(video.src)).then(r => r.arrayBuffer()).then(buffer => {
         const text = new TextDecoder("latin1").decode(new Uint8Array(buffer))
         done({ width: video.videoWidth, height: video.videoHeight, duration: video.duration, muted: video.muted,
                ftyp: text.indexOf("ftyp"), moov: text.indexOf("moov"), mdat: text.indexOf("mdat"), webm: text.charCodeAt(0) === 0x1a })
