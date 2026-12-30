@@ -69,8 +69,12 @@
     <% og_accent      = content_for?(:og_accent)      ? content_for(:og_accent)      : current_user&.accent_color.presence %>
     <%# A JPEG, not the SVG: WhatsApp, Facebook and LinkedIn don't show SVG previews.
         public/og/<accent>.jpg are rendered from og/show.svg by bin/render-og-cards. %>
-    <% og_slug        = AccentPalette.valid?(og_accent) ? og_accent : AccentPalette::DEFAULT %>
-    <% og_image       = content_for?(:og_image)       ? content_for(:og_image)       : "#{request.base_url}/og/#{og_slug}.jpg" %>
+    <%# A page tied to a person (profile, card, their breath) wears their accent card; every
+        other page (home, sign-up, the rest) shares the site card, og/brethreign-world.jpg
+        (source: ~/Downloads/Brethreign-PR/link-preview). A new design gets a new file name,
+        so WhatsApp and the others fetch it instead of showing their cached copy. %>
+    <% og_default     = AccentPalette.valid?(og_accent) ? "og/#{og_accent}.jpg" : "og/brethreign-world.jpg" %>
+    <% og_image       = content_for?(:og_image)       ? content_for(:og_image)       : "#{request.base_url}/#{og_default}" %>
     <% og_url         = content_for?(:og_url)         ? content_for(:og_url)         : request.original_url %>
     <% og_type        = content_for?(:og_type)        ? content_for(:og_type)        : "website" %>
     <link rel="canonical" href="<%= content_for?(:canonical) ? content_for(:canonical) : "#{request.base_url}#{request.path}" %>">
