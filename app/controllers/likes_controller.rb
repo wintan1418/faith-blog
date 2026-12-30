@@ -78,11 +78,21 @@ class LikesController < ApplicationController
     case likeable
     when Message
       likeable.conversation.conversation_participants.exists?(user_id: current_user.id)
-    when Post, Comment, BotItem
+    when Post, Comment
+      likeable.visible_to?(current_user) && !blocked_author?(likeable)
+    when BotItem
       likeable.visible_to?(current_user)
     else
       true
     end
+  end
+
+  # Blocked either way: no reacting to each other's breaths or comments. An
+  # anonymous breath stays open, since refusing would show who wrote it.
+  def blocked_author?(likeable)
+    return false if likeable.try(:anonymous?)
+
+    current_user.blocked_user_ids.include?(likeable.user_id)
   end
 
   def create_notification

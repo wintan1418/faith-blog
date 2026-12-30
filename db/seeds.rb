@@ -1,5 +1,8 @@
 # frozen_string_literal: true
 
+# Demo data with known passwords: never on the live site.
+abort "Refusing to seed production: db/seeds.rb makes demo accounts with known passwords." if Rails.env.production?
+
 require 'open-uri'
 require 'net/http'
 

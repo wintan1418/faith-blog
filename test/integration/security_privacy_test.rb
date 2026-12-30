@@ -353,6 +353,14 @@ class SecurityPrivacyTest < ActionDispatch::IntegrationTest
     assert_nil @author.provider
   end
 
+  test "a Google email with no verified flag at all is treated as unverified" do
+    auth = OmniAuth::AuthHash.new(provider: "google_oauth2", uid: "g-noflag", info: { email: @author.email },
+                                  extra: { raw_info: { name: "No Flag" } })
+    assert_not User.oauth_email_verified?(auth)
+    assert_raises(ActiveRecord::RecordInvalid) { User.from_google(auth) }
+    assert_nil @author.reload.provider
+  end
+
   # ── 7. Admin escalation ──
 
   test "an admin can't promote, delete, suspend or re-email a super admin or another admin" do
