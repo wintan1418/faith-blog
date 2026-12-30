@@ -185,8 +185,8 @@ badge_earned:
   target_path: "/u/nk_owner"
   web_icon: trophy
 badge_earned/unknown slug:
-  message: You earned the Made up badge badge ✦
-  web_message: You earned the Made up badge badge
+  message: You earned the Made up badge ✦
+  web_message: You earned the Made up badge
   target_path: "/u/nk_owner"
   web_icon: trophy
 rank_up:
@@ -321,7 +321,7 @@ people_near_you:
   web_icon: mappin
 people_near_you/joined:
   message: "nk_actor just joined Brethreign in Lagos. Say hello \U0001F44B"
-  web_message: "nk_actor just joined Brethreign in Lagos. Say hello \U0001F44B"
+  web_message: nk_actor just joined Brethreign in Lagos. Say hello
   target_path: "/u/nk_actor"
   web_icon: mappin
 community_breath:
@@ -552,7 +552,7 @@ live_event:
   web_icon: megaphone
 we_missed_you:
   message: "We missed you \U0001F49A 3 new breaths"
-  web_message: "We missed you \U0001F49A 3 new breaths"
+  web_message: We missed you 3 new breaths
   target_path: "/feed?x=1"
   web_icon: sparkles
 we_missed_you/blank:

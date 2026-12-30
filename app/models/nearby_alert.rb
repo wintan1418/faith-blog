@@ -9,7 +9,7 @@ class NearbyAlert < ApplicationRecord
 
   def roundup? = kind == "roundup"
 
-  def message
+  def message(emoji: true)
     if roundup?
       extra = field.present? ? ", including #{field}" : ""
       return "#{people_count} people near you joined Brethreign this week#{extra}. See who"
@@ -19,7 +19,7 @@ class NearbyAlert < ApplicationRecord
     role = subject&.professional_headline.presence
     line = role ? "#{name} (#{role.truncate(60)}) just joined Brethreign in #{city_name}." : "#{name} just joined Brethreign in #{city_name}."
     line += " You have #{mutuals_count} mutual #{mutuals_count == 1 ? 'brother or sister' : 'brethren'}." if mutuals_count.positive?
-    "#{line} Say hello 👋"
+    emoji ? "#{line} Say hello 👋" : "#{line} Say hello"
   end
 
   def path

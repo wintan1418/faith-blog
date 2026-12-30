@@ -221,4 +221,12 @@ class NotificationKindsTest < ActiveSupport::TestCase
     covered = cases.values.filter_map(&:notification_type).uniq
     assert_empty Notification.notification_types.keys - covered, "add a case (and re-record) for each new type"
   end
+
+  test "birthday and contact alerts with a deleted sender open the alerts page without an error" do
+    member = User.create!(username: "nk_lonely", email: "nk-lonely@example.com", password: SecureRandom.base58(16))
+    %w[birthday contact_shared].each do |type|
+      alert = Notification.new(user: member, actor: nil, notification_type: type)
+      assert_equal "/notifications", alert.kind.path, type
+    end
+  end
 end

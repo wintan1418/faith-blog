@@ -12,7 +12,7 @@ class WinBackNudge < ApplicationRecord
 
   # The alert line. A day away: the two most personal things, plainly.
   # Longer: "We missed you" with the first thing they missed.
-  def message
+  def message(emoji: true)
     list = Array(items)
     first = list.first
     if catch_up? && first
@@ -20,7 +20,8 @@ class WinBackNudge < ApplicationRecord
       line = second ? "#{first['text']}, and #{second['text']}" : first["text"]
       return "Since you were last on: #{line}. Come see"
     end
-    first ? "We missed you 💚 #{first['text']}" : "We missed you on Brethreign 💚 Come see what's new."
+    heart = emoji ? " 💚" : ""
+    first ? "We missed you#{heart} #{first['text']}" : "We missed you on Brethreign#{heart} Come see what's new."
   end
 
   # The email subject: what happened, else the hello.

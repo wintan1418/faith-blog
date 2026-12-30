@@ -22,7 +22,7 @@ class Notification::Kinds::Campaigns < Notification::Kind
   end
 
   kind :we_missed_you, icon: "sparkles", path: -> { notifiable.try(:path).presence || routes.feed_path } do
-    notifiable.try(:message).presence || "We missed you on Brethreign#{e(" 💚")}"
+    notifiable.try(:message, emoji: emoji).presence || "We missed you on Brethreign#{e(" 💚")}"
   end
 
   kind :christmas_countdown, icon: "gift", path: -> { routes.christmas_path } do

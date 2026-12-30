@@ -138,6 +138,6 @@ class UserBadge < ApplicationRecord
   end
 
   def info
-    CATALOG[slug] || { name: slug.humanize, emoji: "✦", icon: "trophy", blurb: "" }
+    CATALOG[slug] || { name: slug.humanize.delete_suffix(" badge"), emoji: "✦", icon: "trophy", blurb: "" }
   end
 end
