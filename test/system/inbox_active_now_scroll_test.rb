@@ -35,7 +35,7 @@ class InboxActiveNowScrollTest < ApplicationSystemTestCase
     assert_not last_person_in_view?, "the row should be wider than a phone"
 
     6.times do
-      x, y = evaluate_script("(() => { const r = document.querySelector('.msg-active-row').getBoundingClientRect(); return [r.left + r.width * 0.8, r.top + r.height / 2] })()")
+      x, y = swipe_start
       swipe(x, y, -260)
       break if last_person_in_view?
     end
@@ -75,6 +75,21 @@ class InboxActiveNowScrollTest < ApplicationSystemTestCase
   end
 
   private
+
+  # A point in the gap between two people, right of the middle: a finger held
+  # on a person opens their brethren card (peek_controller.js), and a slow
+  # machine can take long enough between touch events to count as a hold.
+  def swipe_start
+    evaluate_script(<<~JS)
+      (() => {
+        const row = document.querySelector('.msg-active-row').getBoundingClientRect()
+        const person = [...document.querySelectorAll('.msg-active-person')]
+          .map((p) => p.getBoundingClientRect())
+          .find((r) => r.right > row.left + row.width / 2 && r.right + 12 < row.right)
+        return [person.right + 6, person.top + person.height / 2]
+      })()
+    JS
+  end
 
   def swipe(x, y, dx)
     touch("touchStart", x, y)
