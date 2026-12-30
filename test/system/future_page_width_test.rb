@@ -31,6 +31,9 @@ class FuturePageWidthTest < ApplicationSystemTestCase
         const step = Math.round(window.innerHeight * 0.6);
         for (let y = 0; y <= document.body.scrollHeight; y += step) {
           window.scrollTo({ top: y, behavior: "instant" });
+          // Two frames: intersection is measured when a frame renders, and on a
+          // busy machine a 60ms step could pass a chapter between two frames.
+          await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
           await new Promise(r => setTimeout(r, 60));
         }
         window.__ftDone = true;
@@ -53,8 +56,8 @@ class FuturePageWidthTest < ApplicationSystemTestCase
 
     scroll_through!
     fits!(390)
-    assert_equal 0, page.evaluate_script("document.querySelectorAll('.ft [data-reveal]:not(.is-in)').length"),
-                 "every chapter should be revealed after scrolling through"
+    # Every chapter is revealed after scrolling through.
+    assert_no_selector ".ft [data-reveal]:not(.is-in)", visible: :all
     assert_selector "[data-testid=future-give][href^='/donation']"
     # The sticky chapter bar follows the chapters, and the language card cycles.
     page.execute_script("document.querySelector('#languages').scrollIntoView({behavior: 'instant', block: 'center'})")
