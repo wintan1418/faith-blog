@@ -41,7 +41,7 @@ class ScheduledPostPublisherJob < ApplicationJob
     return unless verdict.allow?
 
     # Followers' notifications, the streak, and the live "New posts" pill.
-    post.deliver_after_moderation_release!
+    post.publication.released!
   end
 
   def notify_author(post, verdict)

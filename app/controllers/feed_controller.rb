@@ -13,18 +13,10 @@ class FeedController < ApplicationController
 
   helper_method :feed_next_page_url, :feed_fresh?, :feed_as_of, :time_param_value, :feed_filter_params
 
-  # How many recent posts/reposts the feed looks at (ids and times only). Wide
-  # enough that a burst from one author can be spread out among other members.
-  POSTS_BUFFER    = 200
-  # Updates pieces a category chip looks at (News alone brings in hundreds a day).
-  CATEGORY_BOTS_BUFFER = 150
-  RESHARES_BUFFER = 60
   PER_PAGE        = 20
   # Cards of page one drawn in the first paint; the rest of the page follows a
   # moment later in the same order (feed/index, feed_rest_controller.js).
   FIRST_PAINT     = 4
-  # Community-wide sidebar bits are the same for everyone: refresh every few minutes.
-  SIDEBAR_TTL     = 5.minutes
 
   def index
     load_feed_filter
@@ -82,11 +74,11 @@ class FeedController < ApplicationController
     # Posts newer than the last visit come first and get a small "New" dot.
     @feed_fresh_after = snapshot? ? param_time(:seen) : current_user.feed_seen_at
     @items = if @flair
-      paged_feed(posts: posts, fresh_after: @feed_fresh_after)
+      show_page(feed_snapshot.mix(posts, fresh_after: @feed_fresh_after))
     elsif @category
-      paged_feed(posts: posts, reshares: reshares, fresh_after: @feed_fresh_after, timeline_bots: category_bot_items)
+      show_page(category_pieces.merge(feed_snapshot.mix(posts, reshares: reshares, fresh_after: @feed_fresh_after)))
     else
-      paged_feed(posts: posts, reshares: reshares, fresh_after: @feed_fresh_after, bot_items: feed_bot_items)
+      show_page(bot_turns.interleave(feed_snapshot.mix(posts, reshares: reshares, fresh_after: @feed_fresh_after)))
     end
     load_calm_digest unless next_page? || @category || @flair
     # They've now seen the top of the feed (written at most once a minute).
@@ -123,7 +115,7 @@ class FeedController < ApplicationController
   end
 
   def threads
-    @items = paged_feed(posts: Post.published.threads_or_active.recent)
+    @items = show_page(feed_snapshot.mix(Post.published.threads_or_active.recent))
     respond_to_feed
   end
 
@@ -131,7 +123,7 @@ class FeedController < ApplicationController
     posts = Post.published
                 .where(published_at: 7.days.ago..)
                 .order(Arel.sql("(likes_count * 2 + comments_count * 3 + views_count * 0.1) DESC"))
-    @items = paged_feed(posts: posts, keep_order: true)
+    @items = show_page(feed_snapshot.in_order(posts))
     respond_to_feed
   end
 
@@ -147,7 +139,7 @@ class FeedController < ApplicationController
     posts = posts.or(Post.published.named.where(page_id: followed_page_ids)) if followed_page_ids.any?
     posts = posts.recent
     reshares = Reshare.where(user_id: followed_user_ids).order(created_at: :desc)
-    @items = paged_feed(posts: posts, reshares: reshares)
+    @items = show_page(feed_snapshot.mix(posts, reshares: reshares))
     respond_to_feed
   end
 
@@ -194,95 +186,28 @@ class FeedController < ApplicationController
     @onboarding, @onboarding_celebrate = OnboardingChecklist.feed_state(current_user)
   end
 
-  # Speed: work out the page from ids and times only (tiny queries), then load full
-  # cards (author, photos, likes, tags…) for just that page's 20 items. Before, all
-  # 60 posts + 60 reposts were loaded with everything attached on every request.
-  #
-  # Every page of one visit is cut from the same snapshot: only posts up to
-  # `as_of` (the time page one was built), mixed with the same seed. So paging
-  # never repeats or skips a card even while new posts arrive; those wait for
-  # the New posts pill. FeedMix spreads out runs from one author.
-  def paged_feed(posts:, reshares: nil, keep_order: false, fresh_after: nil, bot_items: nil, timeline_bots: nil)
-    # Nothing from people you've blocked (or who blocked you), nor their reposts.
-    # Anonymous breaths stay: leaving one out because of a block would tell
-    # the blocker who wrote it (Post.without_blocked_authors).
-    if (blocked = current_user.blocked_user_ids).any?
-      posts = posts.without_blocked_authors(blocked)
-      reshares = reshares.where.not(user_id: blocked).where.not(post_id: Post.named.where(user_id: blocked).select(:id)) if reshares
-    end
-    # Nothing from private rooms the viewer isn't in.
-    posts = posts.in_rooms_visible_to(current_user)
-    posts = posts.where(published_at: ..feed_as_of)
-    # A Page's post is the Page speaking: it takes turns as the Page, not as the member who runs it
-    # (otherwise every bot Page and the official Page share one founder's turns and sink).
-    # A member's breath nobody has answered in its first two days is "waiting":
-    # FeedMix lifts it so it gets seen and replied to (never the viewer's own).
-    waiting_since = UnansweredBreaths::WINDOW.ago
-    entries = posts.limit(POSTS_BUFFER)
-                   .pluck(:id, :published_at, :created_at, :user_id, :page_id, :series_id, :series_position, :comments_count)
-                   .map do |id, published_at, created_at, user_id, page_id, series_id, part, comments|
-                     at = published_at || created_at
-                     { kind: :post, id: id, at: at, author_id: FeedMix.author_key(user_id, page_id),
-                       series_id: series_id, part: part,
-                       waiting: page_id.nil? && comments.zero? && user_id != current_user.id && at > waiting_since }
-                   end
-    if reshares
-      # A repost is grouped with the author of the post it shares: that's whose words fill the card.
-      # Only reposts of breaths the viewer may read (not drafted, archived, held, or in a closed room).
-      entries += reshares.where(created_at: ..feed_as_of).joins(:post)
-                         .merge(Post.published.in_rooms_visible_to(current_user)).limit(RESHARES_BUFFER)
-                         .pluck("reshares.id", "reshares.created_at", "posts.user_id")
-                         .map { |id, at, user_id| { kind: :reshare, id: id, at: at, author_id: user_id } }
-    end
-    entries = FeedMix.call(entries, seed: "#{current_user.id}:#{feed_as_of.to_date}",
-                                    fresh_after: fresh_after, keep_order: keep_order)
-    entries = interleave_bot_items(entries, bot_items) if bot_items
-    # A category chip: its Updates pieces sit among the posts by time, newest
-    # first (taking turns would starve a category with few posts, like Sports).
-    if timeline_bots.present?
-      entries = (entries + timeline_bots.map { |id, at| { kind: :bot, id: id, at: at, author_id: "bot" } })
-                .sort_by { |e| -e[:at].to_f }
-    end
-
-    @pagy, page = pagy_array(entries, items: PER_PAGE)
-
-    post_ids    = page.filter_map { |e| e[:id] if e[:kind] == :post }
-    reshare_ids = page.filter_map { |e| e[:id] if e[:kind] == :reshare }
-    cards     = Post.includes(feed_post_includes).where(id: post_ids).index_by(&:id)
-    reshared  = Reshare.includes(:user, post: feed_post_includes).where(id: reshare_ids).index_by(&:id)
-    bot_ids   = page.filter_map { |e| e[:id] if e[:kind] == :bot }
-    bots      = bot_ids.any? ? BotItem.live.includes(:bot_source).where(id: bot_ids).index_by(&:id) : {}
-    @my_bot_reactions = bot_ids.any? ? current_user.likes.where(likeable_type: "BotItem", likeable_id: bot_ids).index_by(&:likeable_id) : {}
-
-    page.filter_map do |e|
-      if e[:kind] == :bot
-        bots[e[:id]] && FeedItem.from_bot_item(bots[e[:id]])
-      elsif e[:kind] == :post
-        cards[e[:id]] && FeedItem.from_post(cards[e[:id]])
-      else
-        reshared[e[:id]]&.post&.readable_by?(current_user) && FeedItem.from_reshare(reshared[e[:id]])
-      end
-    end
+  # This visit's feed, cut at feed_as_of (see Feed::Snapshot).
+  def feed_snapshot
+    @feed_snapshot ||= Feed::Snapshot.new(viewer: current_user, as_of: feed_as_of)
   end
 
-  # Updates pieces mixed into the main feed, taking turns so it never feels like
-  # one bot. Health, music and fitness lead, then work, food, tech news, tech
-  # learning, a film pick and a free course. Each entry: bot (and topic), and
-  # how far back it may reach.
-  FEED_BOT_TURNS = [
-    { bot: "health", fresh: 7.days },
-    { bot: "music", fresh: 7.days },
-    { bot: "fitness", fresh: 7.days },
-    { bot: "work", fresh: 3.days },
-    { bot: "food", fresh: 14.days },
-    { bot: "news", topic: "tech", fresh: 2.days },
-    { bot: "tech", fresh: 7.days },
-    { bot: "screen", fresh: 30.days },
-    { bot: "courses", fresh: 14.days }
-  ].freeze
-  # Breaths between pieces, repeating: 2, then 3, then 2, then 3…
-  # Members' breaths always lead the feed.
-  FEED_BOT_GAPS = [ 2, 3 ].freeze
+  # The main feed's Updates pieces, taking turns between breaths.
+  def bot_turns
+    Feed::BotTurns.new(viewer: current_user, filter: @feed_filter, as_of: feed_as_of)
+  end
+
+  # A tapped chip's Updates pieces, among its posts by time.
+  def category_pieces
+    Feed::CategoryPieces.new(filter: @feed_filter, news_topic: @news_topic, as_of: feed_as_of)
+  end
+
+  # One page of the mixed entries, loaded as full cards (only that page's 20).
+  def show_page(entries)
+    @pagy, page = pagy_array(entries, items: PER_PAGE)
+    cards = Feed::PageCards.new(page, viewer: current_user)
+    @my_bot_reactions = cards.bot_reactions
+    cards.items
+  end
 
   # The chip a member tapped (?c=news), or else the mix they saved. Empty means everything.
   # Sign-up ends here: a new member's first feed opens the picker once, asking
@@ -319,71 +244,6 @@ class FeedController < ApplicationController
   # What the chip and its sub-tab add to a link (paging, the chips themselves).
   def feed_filter_params
     { c: @category&.key, t: @news_topic_key, flair: @flair }
-  end
-
-  # A chip's Updates pieces as [id, published_at], newest first. Tapping a chip
-  # is an explicit ask, so bots the member hid from their mix still show here.
-  def category_bot_items
-    bots = FeedCategories.bots_for(@feed_filter)
-    return [] if bots.empty?
-
-    scope = BotItem.live.where(bot: bots, published_at: ..feed_as_of)
-    scope = scope.where(bot: "news", topic: @news_topic) if @news_topic
-    scope.order(published_at: :desc, id: :desc).limit(CATEGORY_BOTS_BUFFER).pluck(:id, :published_at)
-  end
-
-  # The bots that take turns in the main feed. With a saved mix: only bots in
-  # the picked categories, plus Sports and all the News when those are picked
-  # (they aren't in the everyday turns).
-  def feed_bot_turns
-    turns = FEED_BOT_TURNS.reject { |t| current_user.hidden_bots.include?(t[:bot]) }
-    return turns if @feed_filter.blank?
-
-    wanted = FeedCategories.bots_for(@feed_filter) - current_user.hidden_bots
-    turns = turns.select { |t| wanted.include?(t[:bot]) }
-    turns = turns.reject { |t| t[:bot] == "news" } + [ { bot: "news", fresh: 2.days } ] if wanted.include?("news")
-    turns += [ { bot: "sports", fresh: 2.days } ] if wanted.include?("sports")
-    turns
-  end
-
-  # Newest first per turn, from this visit's snapshot, minus bots the member hid.
-  def feed_bot_items
-    turns = feed_bot_turns
-    return if turns.empty?
-
-    per_turn = POSTS_BUFFER / FEED_BOT_GAPS.min / turns.size + 1
-    turns.map do |t|
-      scope = BotItem.live.where(bot: t[:bot], published_at: (feed_as_of - t[:fresh])..feed_as_of)
-      scope = scope.where(topic: t[:topic]) if t[:topic]
-      scope.order(published_at: :desc, id: :desc).limit(per_turn).pluck(:id, :published_at)
-    end
-  end
-
-  # Breaths first, then one piece after every 2 or 3 breaths, the bots taking turns.
-  def interleave_bot_items(entries, bot_lists)
-    queues = bot_lists.map { |list| list.map { |id, at| { kind: :bot, id: id, at: at, author_id: "bot" } } }
-    return entries if queues.all?(&:empty?)
-
-    out = []
-    turn = 0
-    gap_index = 0
-    rest = entries.dup
-    until rest.empty?
-      gap = FEED_BOT_GAPS[gap_index % FEED_BOT_GAPS.size]
-      slice = rest.shift(gap)
-      out.concat(slice)
-      break if slice.size < gap
-
-      piece = nil
-      queues.size.times do
-        piece = queues[turn % queues.size].shift
-        turn += 1
-        break if piece
-      end
-      out << piece if piece
-      gap_index += 1
-    end
-    out
   end
 
   # The moment this visit's feed was cut. Times travel in URLs as whole
@@ -424,12 +284,8 @@ class FeedController < ApplicationController
   end
 
   def feed_posts_scope
-    Post.published.includes(feed_post_includes).in_rooms_visible_to(current_user)
+    Post.published.includes(Post::CARD_INCLUDES).in_rooms_visible_to(current_user)
         .without_blocked_authors(current_user.blocked_user_ids)
-  end
-
-  def feed_post_includes
-    Post::CARD_INCLUDES
   end
 
   def respond_to_feed
@@ -449,28 +305,14 @@ class FeedController < ApplicationController
   end
 
   # The best reply under each breath and the faces praying for each prayer
-  # request on this page: two queries for the whole page, not one per card.
+  # request on this page (Feed::CardExtras).
   def preload_feed_extras
     posts = Array(@items).reject(&:bot?).map(&:post) + Array(@pinned_posts)
     return if posts.empty?
 
-    with_replies = posts.select { |p| p.comments_count.to_i.positive? }.map(&:id)
-    @feed_top_replies = {}
-    if with_replies.any?
-      best = Comment.visible_for(current_user).active.root_comments.where(post_id: with_replies)
-                    .select("DISTINCT ON (comments.post_id) comments.*")
-                    .reorder(Arel.sql("comments.post_id, comments.likes_count DESC, comments.created_at ASC"))
-      @feed_top_replies = Comment.from(best, :comments).includes(:post, :rich_text_content, user: { profile: { avatar_attachment: :blob } })
-                                 .index_by(&:post_id)
-    end
-
-    asks = posts.select(&:prayer_status_prayer_pending?).map(&:id)
-    @feed_praying_faces = {}
-    return if asks.empty?
-
-    rows = PrayerIntercession.where(post_id: asks).where.not(user_id: current_user.blocked_user_ids)
-                             .includes(user: { profile: { avatar_attachment: :blob } }).order(created_at: :desc)
-    @feed_praying_faces = rows.group_by(&:post_id).transform_values { |list| list.first(3).map(&:user) }
+    extras = Feed::CardExtras.new(posts, viewer: current_user)
+    @feed_top_replies = extras.top_replies
+    @feed_praying_faces = extras.praying_faces
   end
 
   # Only the infinite-scroll stream skips the sidebar. A full page at ?page=2 (reload,
@@ -687,77 +529,24 @@ class FeedController < ApplicationController
     params[:page].to_i > 1 && request.format.turbo_stream?
   end
 
-  # Cached as ids (cheap to reload, safe across deploys) rather than whole records.
-  # If the cache store is unavailable (e.g. its table is missing in production),
-  # just compute the value: the feed must never fail because of caching.
-  def cached_ids(key, &block)
-    Rails.cache.fetch([ "feed-sidebar", key ], expires_in: SIDEBAR_TTL, &block)
-  rescue StandardError => e
-    Rails.logger.warn("[feed] cache unavailable (#{e.class}: #{e.message}); computing #{key} directly")
-    block.call
-  end
-
-  def load_by_ids(scope, ids)
-    records = scope.where(id: ids).index_by(&:id)
-    ids.filter_map { |id| records[id] }
-  end
-
+  # The side column (Feed::Sidebar). Only the infinite-scroll stream skips it.
   def load_sidebar_context
-    @prayer_room = Room.where(id: cached_ids(:prayer_room) { Room.prayers.public_rooms.ordered.limit(1).pluck(:id) }).first
-    prayer_room_ids = Room.prayers.select(:id)
-    prayer_posts = Post.published.where(room_id: prayer_room_ids).recent
-
-    @open_prayer_requests_count = cached_ids(:open_prayer_count) { prayer_posts.count }
-    @open_prayer_requests = load_by_ids(Post.includes(:user, :room), cached_ids(:open_prayers) { prayer_posts.limit(3).pluck(:id) })
-
-    @daily_verses  = load_by_ids(BibleVerse, cached_ids(:daily_verses) { BibleVerse.active.ordered.limit(20).pluck(:id) })
-    @daily_breaths = load_by_ids(GoldenBreath, cached_ids(:daily_breaths) { GoldenBreath.active.ordered.limit(20).pluck(:id) })
-    # Each card can be closed; it stays closed for that day (birthdays) or
-    # that month (work anniversaries), then the next ones show again.
-    @birthdays_key = "birthdays-#{Profile.today_for_birthdays.iso8601}"
-    @anniversaries_key = "work-anniv-#{Date.current.strftime('%Y-%m')}"
-    @my_anniversary_key = "my-work-anniv-#{Date.current.strftime('%Y-%m')}"
-    @birthdays_today = current_user.card_dismissed?(@birthdays_key) ? [] : current_user.brethren_birthdays_today.to_a
-    @work_anniversaries = current_user.card_dismissed?(@anniversaries_key) ? [] : current_user.brethren_work_anniversaries.to_a
-    @my_work_anniversary = (current_user.work_anniversary unless current_user.card_dismissed?(@my_anniversary_key))
-    @user_reading_plan = current_user.user_reading_plans.where(completed: false).order(updated_at: :desc).first
-
-    trending_ids = cached_ids(:trending) do
-      Post.published.where(published_at: 7.days.ago..)
-          .order(Arel.sql("(likes_count * 2 + comments_count * 3 + views_count * 0.1) DESC"))
-          .limit(4).pluck(:id)
-    end
-    @trending_breaths = load_by_ids(Post.includes(:user, :room), trending_ids)
-    # The sidebar lists are shared by everyone (cached); drop blocked people
-    # (never by an anonymous breath's hidden author) and closed rooms per viewer.
-    blocked = current_user.blocked_user_ids
-    hidden = ->(post) { (!post.anonymous? && blocked.include?(post.user_id)) || !post.room_accessible_by?(current_user) }
-    @trending_breaths = @trending_breaths.reject(&hidden)
-    @open_prayer_requests = @open_prayer_requests.reject(&hidden)
-
-    following_ids = current_user.following.pluck(:id) << current_user.id
-    # Named breaths only: an anonymous one mustn't make its author "active".
-    active_author_ids = Post.published.named
-                            .where(published_at: 30.days.ago..)
-                            .where.not(user_id: following_ids + current_user.blocked_user_ids)
-                            .group(:user_id)
-                            .order(Arel.sql("COUNT(*) DESC"))
-                            .limit(3)
-                            .pluck(:user_id)
-    @who_to_brethren = User.where(id: active_author_ids).includes(:profile).to_a
-
-    # Fallback: if no recent authors among non-followed, show 3 newest
-    # active members so the widget never disappears.
-    if @who_to_brethren.size < 3
-      need = 3 - @who_to_brethren.size
-      already_ids = following_ids + @who_to_brethren.map(&:id)
-      fillers = User.respond_to?(:active) ? User.active : User.all
-      fillers = fillers.where.not(id: already_ids).order(created_at: :desc).limit(need).includes(:profile)
-      @who_to_brethren += fillers.to_a
-    end
-
-    @release_announcement = Announcement.where(id: cached_ids(:release) { Announcement.latest_release&.id }).first
-    @new_member_announcements = load_by_ids(Announcement.includes(:user),
-                                            cached_ids(:new_members) { Announcement.recent_new_members(limit: 4).pluck(:id) })
+    sidebar = Feed::Sidebar.new(current_user)
+    @prayer_room = sidebar.prayer_room
+    @open_prayer_requests_count = sidebar.open_prayer_requests_count
+    @open_prayer_requests = sidebar.open_prayer_requests
+    @daily_verses  = sidebar.daily_verses
+    @daily_breaths = sidebar.daily_breaths
+    @birthdays_key = sidebar.birthdays_key
+    @anniversaries_key = sidebar.anniversaries_key
+    @my_anniversary_key = sidebar.my_anniversary_key
+    @birthdays_today = sidebar.birthdays_today(@birthdays_key)
+    @work_anniversaries = sidebar.work_anniversaries(@anniversaries_key)
+    @my_work_anniversary = sidebar.my_work_anniversary(@my_anniversary_key)
+    @user_reading_plan = sidebar.reading_plan
+    @trending_breaths = sidebar.trending_breaths
+    @who_to_brethren = sidebar.who_to_follow
+    @release_announcement = sidebar.release_announcement
+    @new_member_announcements = sidebar.new_member_announcements
   end
 end
