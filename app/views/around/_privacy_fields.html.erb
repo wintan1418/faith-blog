@@ -1,5 +1,5 @@
 <%# The opt-in switch, who can see my city, and the privacy promise.
-    Locals: profile, scope ("profile"). %>
+    Locals: profile, scope ("profile"), nearby_note (optional, shown under the switch). %>
 <% scope = local_assigns.fetch(:scope, "profile") %>
 <div class="ba-privacy">
   <p class="ba-label">Breathers around you</p>
@@ -19,10 +19,14 @@
       <span class="ba-switch">
         <input type="hidden" name="<%= scope %>[show_in_nearby]" value="0">
         <input type="checkbox" role="switch" id="<%= scope %>_show_in_nearby" name="<%= scope %>[show_in_nearby]" value="1"
-               <%= "checked" if profile.show_in_nearby? %>>
+               <%= "checked" if profile.show_in_nearby? %>
+               <% if local_assigns[:nearby_note].present? %>aria-describedby="<%= scope %>_nearby_note"<% end %>>
         <span class="ba-switch-knob" aria-hidden="true"></span>
       </span>
     </label>
+    <% if local_assigns[:nearby_note].present? %>
+      <p id="<%= scope %>_nearby_note" class="pse-field-note" role="alert" tabindex="-1" data-controller="attention"><%= nearby_note %></p>
+    <% end %>
   <% end %>
 
   <fieldset class="ba-radio-card" id="ba-visibility">

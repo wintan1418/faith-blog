@@ -129,6 +129,16 @@ class BreathersAroundTest < ActionDispatch::IntegrationTest
     refute @me.profile.show_in_nearby?, "picking a city must not opt you in"
   end
 
+  test "turning Show me on with no city keeps it off and says to pick one" do
+    @me.profile.update!(city: nil, location: nil, show_in_nearby: false)
+    patch around_path, params: { profile: { show_in_nearby: "1", city_visibility: "connections" } }
+
+    assert_redirected_to city_around_path
+    assert_equal Profile::NEARBY_NEEDS_CITY, flash[:alert]
+    refute @me.profile.reload.show_in_nearby?
+    assert @me.profile.city_shown_to_connections?
+  end
+
   test "Say hello to a connection sends a message; to anyone else it can't" do
     friend = placed("friend", cities(:akure))
     stranger = placed("stranger", cities(:akure))

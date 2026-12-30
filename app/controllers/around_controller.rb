@@ -39,6 +39,8 @@ class AroundController < ApplicationController
 
   def update
     if @profile.update(around_params)
+      return redirect_to(city_around_path, alert: Profile::NEARBY_NEEDS_CITY) if @profile.nearby_held_back?
+
       redirect_to around_path, notice: update_notice
     else
       redirect_to city_around_path, alert: @profile.errors.full_messages.to_sentence

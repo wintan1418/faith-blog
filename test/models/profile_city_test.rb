@@ -42,8 +42,10 @@ class ProfileCityTest < ActiveSupport::TestCase
 
   test "Show me needs a city first, without blocking other profile edits" do
     @profile.update!(birth_year: Date.current.year - 30)
-    refute @profile.update(show_in_nearby: true)
-    assert_includes @profile.errors.full_messages.join, "Pick your city first"
+    assert @profile.update(show_in_nearby: true, bio: "Saved anyway")
+    assert @profile.nearby_held_back?
+    refute @profile.reload.show_in_nearby?
+    assert_equal "Saved anyway", @profile.bio
 
     @profile.update_columns(show_in_nearby: true) # an older record switched on with no city
     assert @profile.reload.update(bio: "Still saves")

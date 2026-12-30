@@ -1,4 +1,5 @@
 <% content_for(:title) { "Edit Profile - Brethreign" } %>
+<% content_for(:head) { stylesheet_link_tag("profile_save") } %>
 
 <div class="mystic-shell py-8">
   <div class="mystic-container max-w-3xl">
@@ -18,13 +19,17 @@
 
       <div class="p-6">
         <%= form_with model: @profile, url: settings_profile_path, method: :patch, class: "space-y-6" do |f| %>
+          <%# Brought into view on load (attention_controller.js): the Save button is
+              far below, and on a phone the member would otherwise never see it. %>
           <% if @profile.errors.any? %>
-            <div class="rounded-2xl border border-red-200 bg-red-50 p-4">
-              <ul class="list-inside list-disc text-sm text-red-700">
+            <div id="profile_errors" class="pse-banner" role="alert" tabindex="-1" data-controller="attention">
+              <p class="pse-banner-title"><%= @photo_saved ? "Your new photo is saved, but the rest wasn't" : "Your changes weren't saved" %></p>
+              <ul class="pse-banner-list">
                 <% @profile.errors.full_messages.each do |message| %>
                   <li><%= message %></li>
                 <% end %>
               </ul>
+              <p class="pse-banner-hint">Fix <%= @profile.errors.count == 1 ? "this" : "these" %>, then tap Save Changes again.</p>
             </div>
           <% end %>
 
@@ -41,6 +46,7 @@
               <div>
                 <%= f.file_field :avatar, class: "text-sm text-faith-muted file:mr-4 file:rounded-full file:border-0 file:bg-white file:px-4 file:py-2 file:text-sm file:font-bold file:text-faith-green" %>
                 <p class="mt-1 text-xs text-faith-muted">JPG or PNG up to 5MB.</p>
+                <%= render "field_error", profile: @profile, attributes: [ :avatar ] %>
               </div>
             </div>
 
@@ -69,11 +75,13 @@
             <%= f.label :bio, class: "label" %>
             <%= f.text_area :bio, class: "input", rows: 4, placeholder: "Tell others a bit about yourself and your faith journey..." %>
             <p class="mt-1 text-xs text-faith-muted"><%= @profile.bio&.length || 0 %>/500 characters</p>
+            <%= render "field_error", profile: @profile, attributes: [ :bio ] %>
           </div>
 
           <%# City: a real place (for Breathers around you), kept in step with the location text. %>
           <div class="ba-settings-block">
             <%= render "around/city_picker", profile: @profile, field_id: "profile_location", label: "Where do you live?" %>
+            <%= render "field_error", profile: @profile, attributes: [ :location, :country_code ] %>
             <div class="pc-settings-country">
               <%= f.label :country_code, "Country", class: "label" %>
               <% if @profile.city_id %>
@@ -84,17 +92,21 @@
                 <p class="mt-1 text-xs text-faith-muted">People from home can find you on People. Who sees it follows the setting below.</p>
               <% end %>
             </div>
-            <%= render "around/privacy_fields", profile: @profile, scope: "profile" %>
+            <%= render "around/privacy_fields", profile: @profile, scope: "profile",
+                       nearby_note: (Profile::NEARBY_NEEDS_CITY if flash[:nearby_needs_city] || @profile.nearby_held_back?) %>
+            <%= render "field_error", profile: @profile, attributes: [ :show_in_nearby ] %>
           </div>
 
           <div>
             <%= f.label :faith_background, class: "label" %>
             <%= f.text_field :faith_background, class: "input", placeholder: "e.g. Baptist, Catholic, or Born again in 2019" %>
+            <%= render "field_error", profile: @profile, attributes: [ :faith_background ] %>
           </div>
 
           <div>
             <%= f.label :website, class: "label" %>
             <%= f.url_field :website, class: "input", placeholder: "https://yourblog.com" %>
+            <%= render "field_error", profile: @profile, attributes: [ :website ] %>
           </div>
 
           <%# Birthday: day and month are shared with your brethren; the year is optional and private. %>
@@ -110,6 +122,7 @@
             <label class="mt-2 flex items-center gap-2 text-sm text-faith-muted">
               <%= f.check_box :show_birthday %> Let my brethren see my birthday and celebrate with me
             </label>
+            <%= render "field_error", profile: @profile, attributes: [ :birth_month, :birth_day, :birth_year ] %>
           </div>
 
           <label class="flex items-center gap-2 border-t border-faith-green/10 pt-4 text-sm font-semibold text-faith-muted">

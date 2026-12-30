@@ -11,18 +11,41 @@ class Settings::ProfilesController < ApplicationController
     @profile = current_user.profile
 
     if @profile.update(profile_params)
-      recede_or_redirect_to user_path(current_user.username), notice: "Profile updated successfully!"
+      after_save_redirect
     else
-      forget_unsaved_avatar
+      keep_valid_photo
       render :edit, status: :unprocessable_entity
     end
   end
 
   private
 
+  # "Show me" was turned on with no city: everything else saved, so come back
+  # to the form, where a note by the switch says what to do.
+  def after_save_redirect
+    if @profile.nearby_held_back?
+      flash[:nearby_needs_city] = true
+      redirect_to edit_settings_profile_path, notice: "Profile saved."
+    else
+      recede_or_redirect_to user_path(current_user.username), notice: "Profile updated successfully!"
+    end
+  end
+
+  # Another field failing must not cost the member a good photo. An unsaved
+  # photo has no URL to show again, so a valid one is saved on its own (on a
+  # fresh copy of the profile, so the failed fields stay as typed and
+  # moderation runs as for any new photo). A refused one is dropped and the
+  # error says why.
+  def keep_valid_photo
+    return unless @profile.attachment_changes.key?("avatar")
+
+    photo_ok = @profile.errors[:avatar].empty?
+    forget_unsaved_avatar
+    @photo_saved = photo_ok && Profile.find(@profile.id).avatar.attach(profile_params[:avatar]).present?
+  end
+
   # A refused photo (too big, wrong type) is never stored, so it has no URL:
-  # showing it again would crash the page. Put the saved photo back and let
-  # the error message explain.
+  # showing it again would crash the page. Put the saved photo back.
   def forget_unsaved_avatar
     return unless @profile.attachment_changes.key?("avatar")
 

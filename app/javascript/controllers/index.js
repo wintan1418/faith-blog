@@ -28,6 +28,9 @@ application.register("around-hello", AroundHelloController)
 import AroundMapController from "./around_map_controller"
 application.register("around-map", AroundMapController)
 
+import AttentionController from "./attention_controller"
+application.register("attention", AttentionController)
+
 import AutoDismissController from "./auto_dismiss_controller"
 application.register("auto-dismiss", AutoDismissController)
 

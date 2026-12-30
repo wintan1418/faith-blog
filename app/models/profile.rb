@@ -144,8 +144,8 @@ class Profile < ApplicationRecord
   enum :city_visibility, { everyone: 0, connections: 1, only_me: 2 }, prefix: :city_shown_to
   ADULT_AGE = 18
   validate :old_enough_to_show_nearby, if: -> { show_in_nearby? && will_save_change_to_show_in_nearby? }
-  validate :city_before_showing_nearby
   before_save :sync_city_and_location
+  before_save :hold_back_nearby_without_city
   # Runs after sync_city_and_location, which can change the city from typed text.
   before_save :limit_city_changes, if: :will_save_change_to_city_id?
   after_save :record_city_change, if: :saved_change_to_city_id?
@@ -194,13 +194,19 @@ class Profile < ApplicationRecord
     errors.add(:show_in_nearby, "is for members 18 and over") if minor?
   end
 
-  # Turning "Show me" on without a city made members invisible without saying why.
-  # Checked only when it is being switched on, so other profile edits still save.
-  def city_before_showing_nearby
-    return unless show_in_nearby? && will_save_change_to_show_in_nearby? && city_id.blank?
+  # "Show me" without a city would leave the member invisible without saying why.
+  # It used to refuse the whole save, which also lost the photo, bio and birthday
+  # sent with it. Now the rest saves, the switch stays off and nearby_held_back?
+  # tells the page to say why. Runs after sync_city_and_location, so a typed
+  # location that names a city still counts.
+  NEARBY_NEEDS_CITY = "To show you to breathers near you, pick your city from the list, then turn this on again."
 
-    errors.add(:base, "Pick your city first so breathers near you can find you.")
+  def hold_back_nearby_without_city
+    @nearby_held_back = show_in_nearby? && will_save_change_to_show_in_nearby? && city_id.blank?
+    self.show_in_nearby = false if @nearby_held_back
   end
+
+  def nearby_held_back? = @nearby_held_back == true
 
   # May this viewer see the member's country? Same rule as the city: the
   # member's "Who can see my city and country" setting. Only a country the
