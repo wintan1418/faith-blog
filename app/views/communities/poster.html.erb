@@ -37,7 +37,7 @@
 </head>
 <body data-controller="poster-download" data-poster-download-name-value="<%= @community.slug %>-poster.png">
   <nav class="bar" aria-label="Poster actions">
-    <button type="button" class="primary" onclick="window.print()">Print or save as PDF</button>
+    <button type="button" class="primary" data-action="poster-download#print">Print or save as PDF</button>
     <button type="button" data-action="poster-download#download" data-poster-download-target="button" hidden>Download as image</button>
     <%= link_to "Back to #{@community.name}", community_path(@community) %>
     <p>Prints on A4. On a phone, use Download as image and share it.</p>
@@ -54,6 +54,6 @@
     <p class="brand"><i>B</i>brethreign</p>
   </main>
 
-  <%= javascript_include_tag "application", "data-turbo-track": "reload", type: "module" %>
+  <%= javascript_include_tag "application", "data-turbo-track": "reload", type: "module", nonce: true %>
 </body>
 </html>

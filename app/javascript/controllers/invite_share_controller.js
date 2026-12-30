@@ -21,6 +21,7 @@ export default class extends Controller {
     if (this.inApp) this.webOnlyTargets.forEach(el => { el.hidden = true })
   }
 
+  select(event) { event.target.select() }
   copyLink() { this.copy(this.urlValue, "Link copied") }
   copyMessage() { this.copy(this.textValue, "Message copied. Paste it anywhere.") }
   copyLinkedin() { this.copy(this.linkedinValue, "LinkedIn message copied") }

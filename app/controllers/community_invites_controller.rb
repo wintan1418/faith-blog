@@ -3,6 +3,8 @@
 # The owner pastes a list of email addresses and everyone gets the join link.
 class CommunityInvitesController < ApplicationController
   before_action :authenticate_user!
+  # Each batch can email many people (CommunityEmailInvite::DAILY_LIMIT caps the day); this caps the bursts.
+  member_rate_limit to: 10, within: 1.hour, only: :create, name: "community-invites"
 
   def create
     community = Community.find_by!(slug: params[:community_slug])

@@ -12,7 +12,8 @@
     <button type="button"
             class="fc-inline-thread-close"
             data-frame-id="<%= frame_id %>"
-            onclick="document.getElementById(this.dataset.frameId)?.classList.add('is-closed')"
+            data-controller="inline-thread-close"
+            data-action="inline-thread-close#close"
             aria-label="Close thread">
       <%= render_icon("x", classes: "h-4 w-4") %>
     </button>
