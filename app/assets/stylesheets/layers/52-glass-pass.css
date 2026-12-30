@@ -46,7 +46,10 @@ html.theme-dark .fc-composer-panel {
 .post-card {
   border-radius: 18px;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
-  animation: fc-card-in 360ms cubic-bezier(0.2, 0.8, 0.3, 1) both;
+  /* "backwards", not "both": a transform left on the card after the entrance
+     makes it a stacking context, so the share menu that opens down from its
+     action bar was drawn under the replies below it. */
+  animation: fc-card-in 360ms cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
 }
 
 .post-hero { border-radius: 14px; overflow: hidden; }
@@ -78,7 +81,8 @@ html.theme-dark .fc-composer-panel {
   padding: 0.55rem 0.65rem;
   margin-inline: -0.65rem;
   transition: background 180ms ease;
-  animation: fc-card-in 320ms cubic-bezier(0.2, 0.8, 0.3, 1) both;
+  /* "backwards" for the same reason as .post-card: no transform left behind. */
+  animation: fc-card-in 320ms cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
 }
 
 .fc-comment:hover {
