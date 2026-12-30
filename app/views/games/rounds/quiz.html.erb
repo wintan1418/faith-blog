@@ -26,7 +26,7 @@
                         data-theme="">
                   Any theme
                 </button>
-                <% @themes.each do |slug, label| %>
+                <% Ai::Bible::QuizGenerator::THEMES.each do |slug, label| %>
                   <button type="button"
                           class="fc-quiz-themepill"
                           data-theme="<%= slug %>">

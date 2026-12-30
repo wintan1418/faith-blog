@@ -11,6 +11,8 @@ module Ai
     class QuizGenerator
       class ParseError < StandardError; end
 
+      include Ai::RoundReply
+
       TASK_MARKER = "[TASK:BIBLE_QUIZ]"
 
       # Formation themes we want the quiz to be ABOUT — not "name the king
@@ -160,8 +162,6 @@ module Ai
         }
       PROMPT
 
-      REPLY_TOKENS = 2500
-
       Question = Struct.new(:kind, :prompt, :choices, :correct_index,
                             :reference, :explanation, :theme, :difficulty,
                             keyword_init: true)
@@ -180,10 +180,8 @@ module Ai
       end
 
       def call
-        # Five questions with explanations and theme links need far more than the
-        # default 600-token reply; at 600 the JSON was cut off mid-question.
-        raw = Ai::Moderation::Client.call(system: SYSTEM_PROMPT, user: user_prompt, max_tokens: REPLY_TOKENS)
-        payload = extract_payload(raw)
+        # One try: a broken reply raises ParseError straight away.
+        payload = fetch_payload(attempts: 1)
         questions = Array(payload["questions"]).first(5).filter_map do |q|
           choices = Array(q["choices"]).map(&:to_s).first(4)
           correct = q["correct_index"].to_i
@@ -255,13 +253,8 @@ module Ai
         PROMPT
       end
 
-      def extract_payload(raw)
-        text = Array(raw["content"]).find { |c| c["type"] == "text" }&.dig("text").to_s
-        text = text.sub(/\A```(?:json)?\s*/i, "").sub(/```\s*\z/, "").strip
-        JSON.parse(text)
-      rescue JSON::ParserError => e
-        raise ParseError, "could not parse quiz response: #{e.message} — body: #{text}"
-      end
+      def reply_error = ParseError
+      def reply_name = "quiz"
     end
   end
 end

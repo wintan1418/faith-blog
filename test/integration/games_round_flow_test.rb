@@ -57,6 +57,7 @@ class GamesRoundFlowTest < ActionDispatch::IntegrationTest
   end
 
   test "route names and paths are unchanged" do
+    assert_equal SUBMITS.keys.sort, Games::Round::ALL.keys.sort, "every round game has its three routes"
     SUBMITS.each_key do |game|
       assert_equal "/games/#{game}", send("games_#{game}_path")
       assert_equal "/games/#{game}/generate", send("games_#{game}_generate_path")

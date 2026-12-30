@@ -7,6 +7,8 @@ module Ai
     class HistoryQuiz
       class ParseError < StandardError; end
 
+      include Ai::RoundReply
+
       TASK_MARKER = "[TASK:CHURCH_HISTORY_QUIZ]"
 
       TOPICS = [
@@ -89,21 +91,6 @@ module Ai
 
       private
 
-      # Five questions with explanations need far more than the provider's
-      # default 600-token reply, which cut the JSON off mid-question and broke
-      # every round (Dec 2026; the other games were fixed the same way in Nov).
-      # Ask for room, and try once more if the reply still comes back broken.
-      REPLY_TOKENS = 2500
-
-      def fetch_payload(attempts: 2)
-        raw = Ai::Moderation::Client.call(system: SYSTEM_PROMPT, user: user_prompt, max_tokens: REPLY_TOKENS)
-        extract_payload(raw)
-      rescue ParseError
-        attempts -= 1
-        retry if attempts.positive?
-        raise
-      end
-
       def user_prompt
         <<~PROMPT
           #{TASK_MARKER}
@@ -112,13 +99,8 @@ module Ai
         PROMPT
       end
 
-      def extract_payload(raw)
-        text = Array(raw["content"]).find { |c| c["type"] == "text" }&.dig("text").to_s
-        text = text.sub(/\A```(?:json)?\s*/i, "").sub(/```\s*\z/, "").strip
-        JSON.parse(text)
-      rescue JSON::ParserError => e
-        raise ParseError, "could not parse history-quiz response: #{e.message} — body: #{text}"
-      end
+      def reply_error = ParseError
+      def reply_name = "history-quiz"
     end
   end
 end

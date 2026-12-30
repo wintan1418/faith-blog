@@ -10,6 +10,8 @@ module Ai
     class VerseMemoryRound
       class Error < StandardError; end
 
+      include Ai::RoundReply
+
       TASK_MARKER = "[TASK:VERSE_MEMORY]"
 
       # Rotating verse sets so consecutive rounds feel different. The lists
@@ -107,27 +109,8 @@ module Ai
         PROMPT
       end
 
-      # A round is five questions with explanations: the default 600-token reply
-      # cut it off mid-JSON (Nov 2026). Ask for room, and try once more if the
-      # reply still comes back broken.
-      REPLY_TOKENS = 2500
-
-      def fetch_payload(attempts: 2)
-        raw = Ai::Moderation::Client.call(system: SYSTEM_PROMPT, user: user_prompt, max_tokens: REPLY_TOKENS)
-        extract_payload(raw)
-      rescue Error
-        attempts -= 1
-        retry if attempts.positive?
-        raise
-      end
-
-      def extract_payload(raw)
-        text = Array(raw["content"]).find { |c| c["type"] == "text" }&.dig("text").to_s
-        text = text.sub(/\A```(?:json)?\s*/i, "").sub(/```\s*\z/, "").strip
-        JSON.parse(text)
-      rescue JSON::ParserError => e
-        raise Error, "could not parse verse-memory response: #{e.message} — body: #{text}"
-      end
+      def reply_error = Error
+      def reply_name = "verse-memory"
     end
   end
 end

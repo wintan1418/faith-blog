@@ -9,6 +9,8 @@ module Ai
     class CharacterMatchRound
       class ParseError < StandardError; end
 
+      include Ai::RoundReply
+
       TASK_MARKER = "[TASK:CHARACTER_MATCH]"
 
       BUCKETS = [
@@ -151,27 +153,8 @@ module Ai
         PROMPT
       end
 
-      # A round is five questions with explanations: the default 600-token reply
-      # cut it off mid-JSON (Nov 2026). Ask for room, and try once more if the
-      # reply still comes back broken.
-      REPLY_TOKENS = 2500
-
-      def fetch_payload(attempts: 2)
-        raw = Ai::Moderation::Client.call(system: SYSTEM_PROMPT, user: user_prompt, max_tokens: REPLY_TOKENS)
-        extract_payload(raw)
-      rescue ParseError
-        attempts -= 1
-        retry if attempts.positive?
-        raise
-      end
-
-      def extract_payload(raw)
-        text = Array(raw["content"]).find { |c| c["type"] == "text" }&.dig("text").to_s
-        text = text.sub(/\A```(?:json)?\s*/i, "").sub(/```\s*\z/, "").strip
-        JSON.parse(text)
-      rescue JSON::ParserError => e
-        raise ParseError, "could not parse character-match response: #{e.message} — body: #{text}"
-      end
+      def reply_error = ParseError
+      def reply_name = "character-match"
     end
   end
 end
