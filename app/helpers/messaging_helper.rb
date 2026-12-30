@@ -113,6 +113,14 @@ module MessagingHelper
     conversation_message_file_path(message.conversation_id, message, attachment.id, filename: attachment.filename.to_s)
   end
 
+  # A chat photo shown in the chat, resized, through brethreign.com: only the
+  # chat's members can load it and it stops working once the message is deleted
+  # (a file-store link would work for anyone, forever).
+  def message_photo_path(message, attachment, width: 900)
+    conversation_message_file_path(message.conversation_id, message, attachment.id,
+                                   filename: attachment.filename.to_s, inline: 1, w: width)
+  end
+
   # The same file, shown or played in place (voice notes) rather than saved.
   # Only the chat's members can open it, and it stops working once deleted.
   def message_file_inline_path(message, attachment)

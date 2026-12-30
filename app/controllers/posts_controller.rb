@@ -47,7 +47,8 @@ class PostsController < ApplicationController
       return
     end
 
-    likes = @post.likes.includes(user: { profile: { avatar_attachment: :blob } })
+    likes = @post.likes.where.not(user_id: current_user&.blocked_user_ids.to_a)
+                 .includes(user: { profile: { avatar_attachment: :blob } })
                  .order(created_at: :desc).to_a
     @total_reactions = likes.size
     @reaction_groups = likes.group_by(&:display_emoji)

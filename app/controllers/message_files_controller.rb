@@ -11,6 +11,8 @@ class MessageFilesController < ApplicationController
   include ActiveStorage::Streaming
 
   ATTACHMENT_NAMES = %w[images documents voice_note].freeze
+  # Chat photos are shown at these widths (?w=900), resized once and kept.
+  PHOTO_WIDTHS = [ 900, 1080 ].freeze
 
   before_action :authenticate_user!
   skip_after_action :track_page_view
@@ -21,11 +23,11 @@ class MessageFilesController < ApplicationController
     raise ActiveRecord::RecordNotFound if message.removed?
 
     attachment = ActiveStorage::Attachment.where(record: message, name: ATTACHMENT_NAMES).find(params[:id])
-    blob = attachment.blob
+    blob = resized_photo_blob(attachment) || attachment.blob
     # ?inline=1 plays a voice note in the chat (or shows a file) instead of
     # saving it. Players ask for byte ranges to seek, so answer those.
     disposition = params[:inline].present? ? :inline : :attachment
-    response.headers["Cache-Control"] = "private, max-age=300"
+    response.headers["Cache-Control"] = blob == attachment.blob ? "private, max-age=300" : "private, max-age=86400"
     if request.headers["Range"].present?
       send_blob_byte_range_data blob, request.headers["Range"], disposition: disposition
     else
@@ -33,5 +35,19 @@ class MessageFilesController < ApplicationController
       response.headers["Content-Length"] = blob.byte_size.to_s
       send_blob_stream blob, disposition: disposition
     end
+  end
+
+  private
+
+  # A chat photo shown in place: the resized copy, so the chat doesn't pull
+  # the full camera original. Falls back to the original if resizing fails.
+  def resized_photo_blob(attachment)
+    width = params[:w].to_i
+    return unless PHOTO_WIDTHS.include?(width) && attachment.blob.variable?
+
+    attachment.variant(resize_to_limit: [ width, width * 2 ]).processed.image.blob
+  rescue StandardError => e
+    Rails.logger.warn("[message_files] photo resize failed: #{e.class}: #{e.message}")
+    nil
   end
 end

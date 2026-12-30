@@ -277,14 +277,15 @@ class User < ApplicationRecord
 
   # Native Google / Apple callers verify email_verified before calling us (and
   # build an auth hash with no extra). The web Google callback carries Google's
-  # own flag in extra.raw_info / extra.id_info.
+  # own flag in extra.raw_info / extra.id_info; if a provider sends extra but no
+  # flag at all, the email counts as unverified.
   def self.oauth_email_verified?(auth)
     extra = auth.respond_to?(:extra) ? auth.extra : nil
     return true if extra.blank?
 
     flag = extra.dig("raw_info", "email_verified")
     flag = extra.dig("id_info", "email_verified") if flag.nil?
-    flag.nil? || [ true, "true" ].include?(flag)
+    [ true, "true" ].include?(flag)
   end
 
   # People this user has blocked, or who blocked them (a MessageBlock either

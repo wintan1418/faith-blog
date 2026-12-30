@@ -89,7 +89,7 @@
                 <% message.images.each do |img| %>
                   <%# Tapping opens the viewer (with Save); Download is also in the ⋯ menu. %>
                   <div class="msg-image-wrap">
-                    <%= image_tag photo_src(img, width: 900), class: "msg-image", loading: "lazy", alt: "Photo",
+                    <%= image_tag message_photo_path(message, img), class: "msg-image", loading: "lazy", alt: "Photo",
                                   data: { download: message_file_download_path(message, img),
                                           download_legacy: rails_blob_path(img, disposition: "attachment") } %>
                   </div>
@@ -202,7 +202,7 @@
                   title: "Forward", aria: { label: "Forward to another chat" }, data: { turbo_frame: "_top" } do %>
               <%= render_icon("forward", classes: "h-4 w-4") %>
             <% end %>
-            <% share_images = message.has_images? ? message.images.map { |img| photo_src(img, width: 1080) } : [] %>
+            <% share_images = message.has_images? ? message.images.map { |img| message_photo_path(message, img, width: 1080) } : [] %>
             <% share_docs = message.has_documents? ? message.documents.map { |d| { url: message_file_download_path(message, d), name: d.filename.to_s, type: d.content_type } } : [] %>
             <% if message.body.present? || message.has_scripture? || share_images.any? || share_docs.any? %>
               <button type="button" class="msg-action" title="Share" aria-label="Share outside Brethreign"

@@ -246,6 +246,69 @@ class AbuseSafetyTest < ActionDispatch::IntegrationTest
     assert_not ActiveStorage::Blob.exists?(blob.id)
   end
 
+  test "blocked members can't react to each other's breaths, and stay off the reactions list" do
+    mine = breath_by(@me)
+    theirs = breath_by(@them)
+    breath_by(@me).likes.create!(user: @them, reaction_type: :amen) # from before the block
+    MessageBlock.create!(blocker: @me, blocked: @them)
+
+    sign_in @them
+    assert_no_difference -> { Like.count } do
+      post likes_path(likeable_type: "Post", likeable_id: mine.id, reaction_type: "amen")
+    end
+    sign_in @me
+    assert_no_difference -> { Like.count } do
+      post likes_path(likeable_type: "Post", likeable_id: theirs.id, reaction_type: "amen")
+    end
+
+    reacted = Post.where(user: @me).joins(:likes).first
+    get reactions_post_path(reacted)
+    assert_response :success
+    assert_not_includes response.body, @them.username
+  end
+
+  test "an anonymous breath still takes a reaction from someone its author blocked" do
+    hidden = breath_by(@me)
+    hidden.update_columns(anonymous: true)
+    MessageBlock.create!(blocker: @me, blocked: @them)
+
+    sign_in @them
+    assert_difference -> { Like.count }, 1 do
+      post likes_path(likeable_type: "Post", likeable_id: hidden.id, reaction_type: "amen")
+    end
+  end
+
+  test "chat photos load through the members-only file route, resized" do
+    require "vips"
+    jpeg = Vips::Image.black(1600, 1200).jpegsave_buffer
+    conversation = Conversation.find_or_create_between!(@me, @them)
+    message = conversation.messages.new(sender: @them, body: "")
+    message.images.attach(io: StringIO.new(jpeg), filename: "IMG_1.jpeg", content_type: "image/jpeg")
+    message.save!
+    photo = message.images.first
+
+    sign_in @me
+    get conversation_path(conversation)
+    path = conversation_message_file_path(conversation, message, photo.id, filename: "IMG_1.jpeg", inline: 1, w: 900)
+    assert_select "img.msg-image[src=?]", path
+    assert_no_match %r{<img[^>]*class="msg-image"[^>]*src="[^"]*rails/active_storage}, response.body
+
+    sign_in @me
+    get path
+    assert_response :success
+    assert_equal 900, Vips::Image.new_from_buffer(response.body, "").width
+    assert_includes response.headers["Cache-Control"], "private"
+
+    sign_in create_member("photo_outsider")
+    get path
+    assert_response :not_found
+
+    message.update!(deleted_at: Time.current)
+    sign_in @me
+    get path
+    assert_response :not_found
+  end
+
   test "voice notes play through the members-only file route, with byte ranges" do
     conversation = Conversation.find_or_create_between!(@me, @them)
     message = conversation.messages.new(sender: @them, body: "")

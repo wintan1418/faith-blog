@@ -103,7 +103,6 @@ The application will be available at `http://localhost:3000`
 
 After seeding, you can log in with:
 
-- **Admin User**: See `LOGIN_CREDENTIALS.md` for details
 - **Regular Users**: Check seed file or create new account
 
 ## 📁 Project Structure
@@ -258,7 +257,6 @@ rails db:reset
 
 - `PRODUCTION_READINESS.md` - Production deployment checklist
 - `SCALABILITY.md` - Scaling and performance guide
-- `LOGIN_CREDENTIALS.md` - Default user credentials
 - `project.md` - Full project scope and requirements
 
 ## 🤝 Contributing

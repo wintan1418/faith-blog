@@ -249,8 +249,6 @@ application.register("guest-gate", GuestGateController)
 import GuestJoinBarController from "./guest_join_bar_controller"
 application.register("guest-join-bar", GuestJoinBarController)
 
-import HelloController from "./hello_controller"
-application.register("hello", HelloController)
 
 import HistoryArenaController from "./history_arena_controller"
 application.register("history-arena", HistoryArenaController)

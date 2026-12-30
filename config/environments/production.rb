@@ -71,11 +71,11 @@ Rails.application.configure do
   config.action_mailer.perform_deliveries = smtp_user_name.present? && smtp_password.present?
 
   smtp_settings = {
-    address: Rails.application.credentials.dig(:smtp, :address) || ENV.fetch("SMTP_ADDRESS", "smtp.gmail.com"),
+    address: Rails.application.credentials.dig(:smtp, :address) || ENV.fetch("SMTP_ADDRESS", "smtp-relay.brevo.com"),
     port: Rails.application.credentials.dig(:smtp, :port) || ENV.fetch("SMTP_PORT", "587").to_i,
     domain: Rails.application.credentials.dig(:smtp, :domain) || ENV.fetch("SMTP_DOMAIN", "brethreign.com"),
     enable_starttls_auto: true,
-    openssl_verify_mode: "none" # Use "peer" in production with proper SSL
+    openssl_verify_mode: "peer" # check the mail server's certificate
   }
 
   if smtp_user_name.present? && smtp_password.present?
