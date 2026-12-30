@@ -107,6 +107,22 @@ module MessagingHelper
     "#{prefix}#{text}"
   end
 
+  # The inbox search marks the letters it matched (InboxSearch).
+  def inbox_search_mark(text, search)
+    return text unless search&.active?
+
+    highlight(text, search.query, highlighter: '<mark class="msg-mark">\\1</mark>')
+  end
+
+  # A row's last line. A chat found by its messages shows the matching message,
+  # cut down to the words around the match so the match is on screen.
+  def inbox_search_preview(message, viewer, search, text_match: false)
+    text = conversation_preview(message, viewer)
+    return text unless text_match && search&.text?
+
+    inbox_search_mark(excerpt(text, search.query, radius: 40) || text, search)
+  end
+
   # Download link for a file in a chat: served from our own site, under the
   # file's original name, to the people in that conversation only.
   def message_file_download_path(message, attachment)

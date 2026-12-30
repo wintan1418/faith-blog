@@ -5,14 +5,14 @@ class ConversationsController < ApplicationController
   # Starting chats with one connection after another, fast, is a spam pattern.
   member_rate_limit to: 20, within: 10.minutes, only: :create, name: "conversation-start",
                     message: "You're starting a lot of new chats. Take a breath and try again in a few minutes."
+  # The inbox search asks again as the member types (debounced in
+  # inbox_search_controller.js): a fast typist is a few requests a second.
+  member_rate_limit to: 120, within: 1.minute, only: :filter, name: "inbox-filter",
+                    message: "You're searching very fast. Give it a moment and try again."
   before_action :set_conversation, only: [ :show, :archive, :mark_read, :earlier, :newer ]
 
   def index
-    @filter = params[:filter] == "unread" ? "unread" : "all"
-    @conversations = conversation_scope.reject { |c| c.last_message_at.nil? }
-    load_list_meta
-    @unread_total = @conversations.count { |c| @unread_by_conversation[c.id].to_i.positive? }
-    @conversations = @conversations.select { |c| @unread_by_conversation[c.id].to_i.positive? } if @filter == "unread"
+    load_index_list
     # Computers show the newest conversation beside the list. Phones and the
     # apps show the list only, so they don't get it: the hidden chat (its
     # messages, composer, emoji picker and live updates) was built on every
@@ -20,6 +20,20 @@ class ConversationsController < ApplicationController
     @conversation = @conversations.first if chat_beside_list?
     load_thread if @conversation
     load_status_strip
+  end
+
+  # GET /inbox/filter?q=: the inbox search, as the member types. Only the
+  # rows change; the box keeps its focus and caret.
+  def filter
+    load_index_list
+    active = @conversations.find { |c| c.id == params[:open].to_i } if params[:open].present?
+    respond_to do |format|
+      format.turbo_stream do
+        render turbo_stream: turbo_stream.update("msg_rows", partial: "conversations/rows",
+                                                             locals: { conversations: @conversations, filter: @filter, active: active })
+      end
+      format.html { redirect_to conversations_path(q: @search.query.presence, filter: (@filter if @filter == "unread")) }
+    end
   end
 
   # "New message": pick one of your connections.
@@ -141,10 +155,29 @@ class ConversationsController < ApplicationController
     @conversation = current_user.conversations.find(params[:id])
   end
 
+  # The inbox list: every chat with a message in it, or only the unread ones,
+  # narrowed by the search box (?q=).
+  def load_index_list
+    @filter = params[:filter] == "unread" ? "unread" : "all"
+    @conversations = conversation_scope.reject { |c| c.last_message_at.nil? }
+    load_list_meta
+    @unread_total = @conversations.count { |c| @unread_by_conversation[c.id].to_i.positive? }
+    @conversations = @conversations.select { |c| @unread_by_conversation[c.id].to_i.positive? } if @filter == "unread"
+    apply_search
+  end
+
   # Chats opened but never written in stay out of the list (except the one you're in).
   def load_sidebar
     @conversations = conversation_scope.reject { |c| c.last_message_at.nil? && c != @conversation }
     load_list_meta
+    apply_search
+  end
+
+  # A search keeps going as the member opens chats from its results (the rows
+  # link on with ?q=), so the list beside the chat stays narrowed.
+  def apply_search
+    @search = InboxSearch.new(current_user, params[:q])
+    @conversations = @search.filter(@conversations)
   end
 
   # Speed: open with the latest messages; "Load earlier messages" fetches the rest in pages.

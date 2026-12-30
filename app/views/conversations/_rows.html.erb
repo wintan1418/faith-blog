@@ -1,0 +1,44 @@
+<%# The rows of the inbox list (inside #msg_rows). The search box swaps these
+    in as the member types (conversations#filter), so they are their own partial. %>
+<% filter = local_assigns.fetch(:filter, "all") %>
+<% active = local_assigns[:active] %>
+<% search = @search %>
+<% searching = search&.active? %>
+<% if conversations.any? %>
+  <% conversations.each do |conversation| %>
+    <% if defined?(@latest_by_conversation) && @latest_by_conversation %>
+      <% match = search&.text_match_for(conversation) if searching %>
+      <%= render "conversations/conversation_row", conversation: conversation, active: active == conversation,
+                 latest: match || @latest_by_conversation[conversation.id], unread: @unread_by_conversation[conversation.id],
+                 search: (search if searching), text_match: match.present? %>
+    <% else %>
+      <%= render "conversations/conversation_row", conversation: conversation, active: active == conversation %>
+    <% end %>
+  <% end %>
+  <% if searching && search.text? %>
+    <div class="isr-more" id="msg_rows_more">
+      <%= link_to "See every message with \"#{search.query}\"", inbox_search_path(q: search.query), class: "isr-more-link" %>
+    </div>
+  <% end %>
+<% elsif searching %>
+  <div class="msg-empty isr-empty" id="msg_rows_empty" data-testid="inbox-search-empty">
+    <span class="msg-empty-icon"><%= render_icon("search", classes: "h-7 w-7") %></span>
+    <p class="msg-empty-title">No chats match "<%= search.query %>"</p>
+    <p class="msg-empty-text">
+      <%= search.text? ? "Try a name or a word from the chat." : "Keep typing to search names and messages." %>
+    </p>
+  </div>
+<% elsif filter == "unread" %>
+  <div class="msg-empty" id="msg_rows_empty">
+    <span class="msg-empty-icon"><%= render_icon("checkcheck", classes: "h-7 w-7") %></span>
+    <p class="msg-empty-title">You're all caught up</p>
+    <p class="msg-empty-text">No unread messages.</p>
+  </div>
+<% else %>
+  <div class="msg-empty es-empty" id="msg_rows_empty" data-testid="empty-inbox">
+    <%= empty_state_art(:plane) %>
+    <p class="msg-empty-title">No messages yet</p>
+    <p class="msg-empty-text">Reach out to a brother or sister: encourage them, pray with them, or just say hello.</p>
+    <%= link_to "Write a message", new_conversation_path, class: "msg-btn msg-btn-primary" %>
+  </div>
+<% end %>

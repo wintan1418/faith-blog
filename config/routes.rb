@@ -579,6 +579,8 @@ Rails.application.routes.draw do
   get "my-connections", to: "connection_requests#connections", as: :my_connections
 
   get "inbox/search", to: "conversations#search", as: :inbox_search
+  # The inbox search box, live as the member types (inbox_search_controller.js).
+  get "inbox/filter", to: "conversations#filter", as: :inbox_filter
   # The desktop Messages chip's drawer: recent chats (shared/_inbox_chip).
   get "inbox/drawer", to: "conversations#drawer", as: :inbox_drawer
   get "unread_counts", to: "unread_counts#show", as: :unread_counts

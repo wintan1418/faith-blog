@@ -8,13 +8,16 @@
 <% latest_message = local_assigns.key?(:latest) ? local_assigns[:latest] : conversation.messages.visible.order(created_at: :desc).first %>
 <% unread_count = local_assigns.key?(:unread) ? local_assigns[:unread].to_i : conversation.unread_count_for(viewer) %>
 <% preview_icon = conversation_preview_icon(latest_message) %>
+<%# search: the inbox search is on (InboxSearch). The row marks what matched and
+    its link carries the search on, so the list beside the chat stays narrowed. %>
+<% search = local_assigns[:search] %>
 
 <%# inbox-typing: a green "typing…" replaces the preview while they write.
     swipe-row: on a phone, swipe the row left for Read and Archive. The wrapper
     carries the row's id, so live updates replace the whole thing. %>
 <div id="<%= dom_id(conversation, :inbox_row) %>" class="msg-swipe" data-turbo-prefetch="false"
      data-controller="swipe-row" data-swipe-row-read-url-value="<%= mark_read_conversation_path(conversation, format: :json) %>">
-<%= link_to conversation_path(conversation),
+<%= link_to conversation_path(conversation, q: search&.query),
       class: "msg-row#{' is-active' if active}#{' is-unread' if unread_count.positive?}",
       style: chat_colour_style(other_user),
       aria: { current: (active ? "page" : nil) },
@@ -26,7 +29,7 @@
   <% end %>
   <span class="msg-row-main">
     <span class="msg-row-top">
-      <span class="msg-row-name<%= ' is-deleted' unless other_user %>"><%= other_user&.display_name || "Deleted account" %></span>
+      <span class="msg-row-name<%= ' is-deleted' unless other_user %>"><%= other_user ? inbox_search_mark(other_user.display_name, search) : "Deleted account" %></span>
       <%= member_clock(other_user, :inbox, viewer: viewer) if other_user %>
       <% shown_at = latest_message&.created_at || conversation.created_at %>
       <span class="msg-row-time"><%= local_time_tag(shown_at, "inbox", inbox_time(shown_at)) %></span>
@@ -42,7 +45,7 @@
             <span class="msg-row-stq" data-st-bg="<%= quote["bg"].presence || "evergreen" %>" aria-hidden="true"></span>
           <% end %>
         <% elsif preview_icon %><%= render_icon(preview_icon, classes: "msg-row-preview-icon") %><% end %>
-        <span class="msg-row-preview"><%= conversation_preview(latest_message, viewer) %></span>
+        <span class="msg-row-preview"><%= inbox_search_preview(latest_message, viewer, search, text_match: local_assigns[:text_match]) %></span>
       </span>
       <span class="msg-row-typing" aria-hidden="true">typing…</span>
       <% if unread_count.positive? %>
