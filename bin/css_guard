@@ -1,0 +1,50 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Fails when a change adds `!important` to the stylesheets or inline styles to
+# the views beyond the counts in config/css_guard.yml. Fix the cascade or use a
+# component stylesheet instead. When you remove some, lower the baseline:
+#
+#   bin/css_guard --update
+#
+# Runs in CI's lint job.
+
+require "yaml"
+
+ROOT = File.expand_path("..", __dir__)
+BASELINE = File.join(ROOT, "config/css_guard.yml")
+
+CHECKS = {
+  "important" => [ "app/assets/stylesheets/**/*.css", /!\s*important/i ],
+  "inline_styles" => [ "app/views/**/*", /style="|(?<![\w-])style:/ ]
+}.freeze
+
+def count(glob, pattern)
+  Dir.glob(File.join(ROOT, glob)).select { |path| File.file?(path) }
+     .sum { |path| File.read(path).scan(pattern).size }
+end
+
+counts = CHECKS.transform_values { |(glob, pattern)| count(glob, pattern) }
+
+if ARGV.include?("--update")
+  File.write(BASELINE, counts.to_yaml)
+  puts "css_guard: baseline set to #{counts}"
+  exit
+end
+
+baseline = YAML.load_file(BASELINE)
+failed = false
+
+counts.each do |name, now|
+  allowed = baseline.fetch(name)
+  if now > allowed
+    failed = true
+    puts "css_guard: #{name} went up from #{allowed} to #{now}. Remove the new ones."
+  elsif now < allowed
+    puts "css_guard: #{name} is down to #{now} (baseline #{allowed}). Run bin/css_guard --update to lock it in."
+  else
+    puts "css_guard: #{name} #{now} (baseline #{allowed})"
+  end
+end
+
+exit(failed ? 1 : 0)

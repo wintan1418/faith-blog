@@ -1,0 +1,79 @@
+#!/usr/bin/env node
+// Builds the stylesheets the layouts link.
+//
+// 1. Tailwind compiles app/assets/stylesheets/application.tailwind.css into
+//    app/assets/builds/application.css (as before).
+// 2. Each bundle in config/css_bundles.json is the listed files joined in that
+//    exact order (the order is the cascade), minified by esbuild, and written to
+//    app/assets/builds/<bundle>.css. esbuild only drops comments, spacing and
+//    exact duplicates; vendor prefixes and fallbacks stay.
+//
+// Usage: bin/build-css           build once (assets:precompile runs this)
+//        bin/build-css --watch   rebuild on every change (bin/dev)
+
+import { spawn } from "node:child_process"
+import fs from "node:fs"
+import path from "node:path"
+import { fileURLToPath } from "node:url"
+import * as esbuild from "esbuild"
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
+const stylesheets = path.join(root, "app/assets/stylesheets")
+const builds = path.join(root, "app/assets/builds")
+const manifestPath = path.join(root, "config/css_bundles.json")
+const watch = process.argv.includes("--watch")
+
+const tailwindArgs = [
+  "@tailwindcss/cli",
+  "-i", "./app/assets/stylesheets/application.tailwind.css",
+  "-o", "./app/assets/builds/application.css",
+  "--minify"
+]
+
+function sourceFor(name) {
+  return name === "application"
+    ? path.join(builds, "application.css")
+    : path.join(stylesheets, `${name}.css`)
+}
+
+function readManifest() {
+  const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"))
+  return Object.entries(manifest).filter(([name]) => !name.startsWith("_"))
+}
+
+async function buildBundles() {
+  for (const [bundle, files] of readManifest()) {
+    const css = files
+      .map(name => `/* ${name} */\n${fs.readFileSync(sourceFor(name), "utf8")}`)
+      .join("\n")
+    const { code, warnings } = await esbuild.transform(css, { loader: "css", minify: true })
+    for (const warning of warnings) console.warn(`css bundle ${bundle}: ${warning.text}`)
+    fs.writeFileSync(path.join(builds, `${bundle}.css`), code)
+    console.log(`css bundle: ${bundle}.css (${files.length} files, ${Math.round(code.length / 1024)} KB)`)
+  }
+}
+
+function runTailwind(extraArgs = []) {
+  return spawn("npx", [...tailwindArgs, ...extraArgs], { cwd: root, stdio: "inherit" })
+}
+
+// A full build first, so the bundles exist before anything is watched.
+const status = await new Promise(resolve => runTailwind().on("exit", resolve))
+if (status !== 0) process.exit(status ?? 1)
+await buildBundles()
+
+if (watch) {
+  const tailwind = runTailwind(["--watch"])
+  tailwind.on("exit", status => process.exit(status ?? 0))
+
+  let timer = null
+  const rebuild = () => {
+    clearTimeout(timer)
+    timer = setTimeout(() => buildBundles().catch(error => console.error(error.message)), 150)
+  }
+  const isSource = file => file && file.endsWith(".css") && !file.includes("_bundle")
+
+  fs.watch(stylesheets, (_event, file) => { if (isSource(file)) rebuild() })
+  fs.watch(builds, (_event, file) => { if (file === "application.css") rebuild() })
+  fs.watch(manifestPath, rebuild)
+}

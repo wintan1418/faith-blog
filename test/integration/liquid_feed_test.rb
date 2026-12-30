@@ -3,7 +3,7 @@
 require "test_helper"
 
 # The feed's motion layer (liquid_feed_controller.js) sits on its <main>, and
-# its stylesheet is loaded on every page.
+# its stylesheet is in the bundle every page loads.
 class LiquidFeedTest < ActionDispatch::IntegrationTest
   setup { ENV["AI_MODERATION_STUB"] = "1" }
   teardown { ENV.delete("AI_MODERATION_STUB") }
@@ -13,7 +13,9 @@ class LiquidFeedTest < ActionDispatch::IntegrationTest
     get feed_path
     assert_response :success
     assert_select "main.eg-main[data-controller~=liquid-feed] .eg-stream"
-    assert_select "link[href*='liquid_feed']"
+    assert_select "link[href*='app_bundle']"
+    bundles = JSON.parse(Rails.root.join("config/css_bundles.json").read)
+    assert_includes bundles["app_bundle"], "liquid_feed"
   end
 
   test "a profile's breaths get the same motion, without pull to refresh" do

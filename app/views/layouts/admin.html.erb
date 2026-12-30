@@ -26,13 +26,10 @@
 
 
     <%# Fonts are served from our own domain (no extra servers to reach). %>
-    <%= stylesheet_link_tag "fonts", "data-turbo-track": "reload" %>
-    <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
-    <%= stylesheet_link_tag "actiontext", "data-turbo-track": "reload" %>
-    <%# Royal Emerald polish: loaded last so it overrides the earlier passes. %>
-    <%= stylesheet_link_tag "brand_polish", "data-turbo-track": "reload" %>
-    <%# Evergreen design language: loaded last, on every page. %>
-    <%= stylesheet_link_tag "evergreen", "evergreen_feed", "evergreen_composer", "evergreen_inbox", "evergreen_games", "evergreen_admin", "data-turbo-track": "reload" %>
+    <%# Admin's stylesheets, in cascade order, in one minified file (bin/build-css;
+        the order lives in config/css_bundles.json). It leaves out the composer,
+        inbox and games styles, which no admin page uses. %>
+    <%= stylesheet_link_tag "admin_bundle", "data-turbo-track": "reload" %>
     <%= javascript_include_tag "application", "data-turbo-track": "reload", type: "module", nonce: true %>
   </head>
 
