@@ -71,6 +71,28 @@ module Ai
         RiskScorer.call(user: user)
         assert_equal "suspended", user.reload.risk_profile.risk_level
       end
+
+      test "three flagged reviews only put a Brethreign Team member on watch" do
+        user = make_user
+        user.update!(staff: true)
+        3.times { make_flagged_review_for(user) }
+        RiskScorer.call(user: user)
+
+        profile = user.reload.risk_profile
+        assert_equal "watch", profile.risk_level
+        assert_equal 3, profile.flagged_reviews_count
+        assert user.can_invite_by_link?
+      end
+
+      test "a restriction a moderator put on a team member stays" do
+        user = make_user
+        user.update!(staff: true)
+        3.times { make_flagged_review_for(user) }
+        user.risk_profile.update!(risk_level: :restricted)
+        RiskScorer.call(user: user)
+
+        assert_equal "restricted", user.reload.risk_profile.risk_level
+      end
     end
   end
 end
