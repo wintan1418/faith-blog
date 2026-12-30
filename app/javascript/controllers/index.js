@@ -273,6 +273,9 @@ application.register("inbox-refresh", InboxRefreshController)
 import InboxSplitController from "./inbox_split_controller"
 application.register("inbox-split", InboxSplitController)
 
+import InboxSearchController from "./inbox_search_controller"
+application.register("inbox-search", InboxSearchController)
+
 import InboxSignatureController from "./inbox_signature_controller"
 application.register("inbox-signature", InboxSignatureController)
 

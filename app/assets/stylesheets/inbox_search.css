@@ -1,0 +1,55 @@
+/* The inbox search box, live as you type (inbox_search_controller.js). */
+
+/* Our own clear button replaces the browser's, which looks different everywhere. */
+.msg-page .msg-search input[type="search"]::-webkit-search-cancel-button { display: none; }
+
+.isr-clear {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  margin-right: -8px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--fc-muted);
+  cursor: pointer;
+}
+.isr-clear:hover,
+.isr-clear:focus-visible {
+  background: var(--fc-accent-soft);
+  color: var(--fc-accent);
+}
+.isr-clear[hidden] { display: none; }
+
+/* While a search is on, the results come straight under the box: the
+   statuses, Active now and the privacy line step aside. */
+.msg-list.is-searching .msg-status,
+.msg-list.is-searching .msg-active,
+.msg-list.is-searching .ib-privacy { display: none; }
+
+/* "See every message with ...": the full message search, under the results. */
+.isr-more {
+  padding: 14px 20px 18px;
+  text-align: center;
+}
+.isr-more-link {
+  color: var(--fc-accent);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+.isr-more-link:hover { text-decoration: underline; }
+
+.isr-empty .msg-empty-title { overflow-wrap: anywhere; }
+
+/* A match inside a word ("Pray|ing") must not open a gap in it. */
+.msg-row .msg-mark { padding: 0; }
+
+/* Phones: a few results still fill the screen, so the list's paper doesn't
+   stop halfway down. */
+@media (max-width: 899px) {
+  .msg-page--index .msg-list.is-searching { min-height: 100dvh; }
+}

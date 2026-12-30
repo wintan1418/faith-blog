@@ -7,7 +7,12 @@
 <% chatting = conversations.filter_map { |c| (u = c.other_participant_for(current_user)) && u.visible_online? ? [ u, conversation_path(c) ] : nil }.uniq { |u, _| u.id } %>
 <% others = OnlinePresence.new(current_user).users.reject { |u| chatting.any? { |c, _| c.id == u.id } }.map { |u| [ u, user_path(u.username) ] } %>
 <% active_now = (chatting + others).first(12) %>
-<aside class="msg-list" aria-label="Conversations">
+<% searching = @search&.active? %>
+<% content_for(:head) { stylesheet_link_tag("inbox_search") } %>
+<%# inbox-search: the box narrows the rows as the member types. %>
+<aside class="msg-list<%= ' is-searching' if searching %>" aria-label="Conversations"
+       data-controller="inbox-search" data-inbox-search-url-value="<%= inbox_filter_path %>"
+       data-inbox-search-open-value="<%= active&.id %>">
   <header class="msg-list-head">
     <div class="ib-titles">
       <%# The time of day is the viewer's, so the inbox-signature controller fills it in. %>
@@ -20,9 +25,16 @@
   </header>
 
   <div class="msg-search-row">
-    <%= form_with url: inbox_search_path, method: :get, class: "msg-search", role: "search" do %>
+    <%= form_with url: conversations_path, method: :get, class: "msg-search", role: "search",
+                  data: { action: "submit->inbox-search#submit" } do %>
       <%= render_icon("search", classes: "h-5 w-5") %>
-      <input type="search" name="q" placeholder="Search messages" aria-label="Search messages" value="<%= local_assigns[:query] %>">
+      <input type="search" name="q" placeholder="Search chats" aria-label="Search chats" value="<%= @search&.query %>"
+             autocomplete="off" enterkeyhint="search" data-inbox-search-target="input"
+             data-action="input->inbox-search#type keydown->inbox-search#key">
+      <button type="button" class="isr-clear" aria-label="Clear search" data-inbox-search-target="clear"
+              data-action="inbox-search#clear" <%= "hidden" unless searching %>>
+        <%= render_icon("x", classes: "h-4 w-4") %>
+      </button>
     <% end %>
     <%# In the app the title row is hidden (the native bar shows "Messaging"), so New message sits here. %>
     <%= link_to new_conversation_path, class: "msg-new-btn msg-compose-inline", title: "New message", aria: { label: "New message" } do %>
@@ -71,29 +83,7 @@
   <%= turbo_stream_from current_user, :inbox %>
   <div class="msg-rows" id="msg_rows" data-controller="inbox-refresh" data-inbox-split-target="rows"
        data-action="click->inbox-refresh#opened click->inbox-split#pick">
-    <% if conversations.any? %>
-      <% conversations.each do |conversation| %>
-        <% if defined?(@latest_by_conversation) && @latest_by_conversation %>
-          <%= render "conversations/conversation_row", conversation: conversation, active: active == conversation,
-                     latest: @latest_by_conversation[conversation.id], unread: @unread_by_conversation[conversation.id] %>
-        <% else %>
-          <%= render "conversations/conversation_row", conversation: conversation, active: active == conversation %>
-        <% end %>
-      <% end %>
-    <% elsif filter == "unread" %>
-      <div class="msg-empty" id="msg_rows_empty">
-        <span class="msg-empty-icon"><%= render_icon("checkcheck", classes: "h-7 w-7") %></span>
-        <p class="msg-empty-title">You're all caught up</p>
-        <p class="msg-empty-text">No unread messages.</p>
-      </div>
-    <% else %>
-      <div class="msg-empty es-empty" id="msg_rows_empty" data-testid="empty-inbox">
-        <%= empty_state_art(:plane) %>
-        <p class="msg-empty-title">No messages yet</p>
-        <p class="msg-empty-text">Reach out to a brother or sister: encourage them, pray with them, or just say hello.</p>
-        <%= link_to "Write a message", new_conversation_path, class: "msg-btn msg-btn-primary" %>
-      </div>
-    <% end %>
+    <%= render "conversations/rows", conversations: conversations, filter: filter, active: active %>
   </div>
   <%# Computers only: the arrow keys move between chats (inbox-split). %>
   <p class="isp-keys" aria-hidden="true"><kbd>↑</kbd><kbd>↓</kbd> switch chats</p>
