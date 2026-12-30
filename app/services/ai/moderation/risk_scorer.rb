@@ -42,11 +42,15 @@ module Ai
       private
 
       # Never auto-demote moderator-set levels (suspended/banned).
+      # The Brethreign Team (staff) is still reviewed, but flags only put
+      # them on watch: restricting a teammate is a moderator's decision.
+      # Their banter with each other kept tripping the AI.
       def next_level(profile, flagged_count)
         return profile.risk_level if %w[suspended banned].include?(profile.risk_level)
 
         if flagged_count >= RESTRICTED_THRESHOLD
-          "restricted"
+          # A restriction a moderator already put on a teammate stays.
+          @user.try(:staff?) && !profile.restricted? ? "watch" : "restricted"
         elsif flagged_count >= WATCH_THRESHOLD
           "watch"
         else
