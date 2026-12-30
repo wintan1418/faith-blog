@@ -85,9 +85,15 @@ class SeoBasicsTest < ActionDispatch::IntegrationTest
     get root_path
     assert_select "title", text: /A kind community for everyday conversation/
     assert_select "link[rel=canonical][href=?]", root_url
-    assert_select "meta[property='og:image'][content$='/og/mint.jpg']"
+    assert_select "meta[property='og:image'][content$='/og/brethreign-world.jpg']"
     assert_select "script[type='application/ld+json']", text: /"Organization"/
-    assert File.exist?(Rails.root.join("public/og/mint.jpg"))
+    assert File.exist?(Rails.root.join("public/og/brethreign-world.jpg"))
+  end
+
+  test "a profile still shares the person's own accent card, not the site card" do
+    @ada.update_column(:accent_color, "coral")
+    get user_path(@ada.username)
+    assert_select "meta[property='og:image'][content$='/og/coral.jpg']"
   end
 
   test "a public breath with a picture shares a full image address" do
