@@ -22,6 +22,13 @@ require "zlib"
 # to yet) is ordered as if it were WAITING_LIFT newer, so it comes up the feed
 # and gets a chance at a first reply before it sinks.
 #
+# An entry marked { newcomer: true } (a member's own post in their first two
+# weeks on Brethreign) is ordered as if it were NEWCOMER_LIFT newer, so new
+# members get seen and followed. At most one lifted newcomer card goes in any
+# NEWCOMER_EVERY cards: one that would crowd another waits for room, or for
+# the place its real time gives it, whichever comes first. A post that is both waiting and new takes the larger
+# lift, not both.
+#
 # A chain posted in one go (parts of one series published within SERIES_BURST
 # of each other, e.g. "1/30" to "30/30") keeps the places the rules above gave
 # it, but its parts fill those places in part order: the reader meets part 1
@@ -34,6 +41,8 @@ class FeedMix
   MAX_IN_WINDOW = 3
   JITTER        = 45.minutes.to_i
   WAITING_LIFT  = 6.hours.to_i
+  NEWCOMER_LIFT = 18.hours.to_i
+  NEWCOMER_EVERY = 5
 
   def self.call(...) = new(...).call
 
@@ -54,10 +63,18 @@ class FeedMix
   private
 
   def shuffled
-    @entries.sort_by do |e|
-      fresh = @fresh_after && e[:at] > @fresh_after ? 0 : 1
-      [ fresh, -(e[:at].to_i - jitter(e) + (e[:waiting] ? WAITING_LIFT : 0)), e[:kind].to_s, -e[:id] ]
+    @entries.sort_by { |e| sort_key(e) }
+  end
+
+  def sort_key(entry)
+    (@sort_keys ||= {})[[ entry[:kind], entry[:id], entry[:newcomer] ]] ||= begin
+      fresh = @fresh_after && entry[:at] > @fresh_after ? 0 : 1
+      [ fresh, -(entry[:at].to_i - jitter(entry) + lift(entry)), entry[:kind].to_s, -entry[:id] ]
     end
+  end
+
+  def lift(entry)
+    [ entry[:waiting] ? WAITING_LIFT : 0, entry[:newcomer] ? NEWCOMER_LIFT : 0 ].max
   end
 
   def jitter(entry)
@@ -66,17 +83,42 @@ class FeedMix
 
   # Greedy: take the first (newest) entry that keeps the rules; if none does,
   # the first that at least avoids a third in a row; else just the next one.
+  # A lifted newcomer too close to the last one is held back until there is
+  # room again, or until its own time comes, when it drops its lift and takes
+  # its turn like any other card (the rules above still apply to it).
   def mix(ordered)
     remaining = ordered.dup
     out = []
     until remaining.empty?
-      index = remaining.index { |e| run_ok?(out, e) && window_ok?(out, e) } ||
-              remaining.index { |e| run_ok?(out, e) } ||
-              0
+      index = remaining.index { |e| !held?(out, e) && rules_ok?(out, e) }
+      due = remaining.index { |e| held?(out, e) && (index.nil? || (unlifted_key(e) <=> sort_key(remaining[index])) <= 0) }
+      if due
+        unlift(remaining, due)
+        next
+      end
+
+      index ||= remaining.index { |e| run_ok?(out, e) } || 0
       out << remaining.delete_at(index)
     end
     out
   end
+
+  def rules_ok?(out, entry) = run_ok?(out, entry) && window_ok?(out, entry)
+
+  # Moves a held newcomer to the place its own time gives it in the (sorted)
+  # remaining list, without the lift.
+  def unlift(remaining, index)
+    plain = remaining.delete_at(index).merge(newcomer: false)
+    key = sort_key(plain)
+    remaining.insert(remaining.bsearch_index { |e| (sort_key(e) <=> key) >= 0 } || remaining.size, plain)
+  end
+
+  # A lifted newcomer with another one in the last NEWCOMER_EVERY - 1 cards.
+  def held?(out, entry)
+    !@keep_order && entry[:newcomer] && out.last(NEWCOMER_EVERY - 1).any? { |e| e[:newcomer] }
+  end
+
+  def unlifted_key(entry) = sort_key(entry.merge(newcomer: false))
 
   # Parts of one series published together swap places among themselves so
   # the lowest part number comes first. Nobody else's card moves.

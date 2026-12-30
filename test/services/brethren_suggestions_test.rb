@@ -110,4 +110,26 @@ class BrethrenSuggestionsTest < ActiveSupport::TestCase
   ensure
     Rails.cache = original_cache
   end
+
+  test "someone new with few followers gets a small lift, but only if they already share something" do
+    settled = make_user("settled_lagos", location: "Lagos")
+    settled.update_column(:created_at, 3.months.ago)
+    newcomer = make_user("new_lagos", location: "Lagos")
+    newcomer.update_column(:created_at, 5.days.ago)
+    popular = make_user("popular_lagos", location: "Lagos")
+    popular.update_column(:created_at, 5.days.ago)
+    3.times { |i| make_user("fan_#{i}").follow(popular) }
+    stranger = make_user("stranger_far")
+    stranger.update_column(:created_at, 1.day.ago)
+
+    list = suggested(@me)
+    new_one = list.find { |s| s.user == newcomer }
+    settled_score = list.find { |s| s.user == settled }.score
+    assert_equal settled_score + BrethrenSuggestions::WEIGHTS[:newcomer], new_one.score
+    assert_includes new_one.reasons, [ "New to Brethreign", :newcomer ]
+    assert_equal :city, new_one.kind, "what they share still leads"
+    assert_equal settled_score, list.find { |s| s.user == popular }.score, "three followers is not quiet"
+    assert_operator list.index(new_one), :<, list.index { |s| s.user == settled }
+    assert_not_includes list.map(&:user), stranger, "no shared reason, no suggestion"
+  end
 end

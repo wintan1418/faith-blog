@@ -1,0 +1,37 @@
+<%# "New brethren": members who joined this week (NewBrethren), a little way
+    down page one, with one-tap Follow and a way to say welcome. Built on the
+    "Find your people" card (people_to_follow.css, ptf- prefix); its own bits
+    are in new_brethren.css (nbr- prefix). Closing it hides it for the week.
+    Locals: tiles (NewBrethren::Tile). %>
+<section class="ptf nbr" aria-labelledby="nbr-title" data-testid="new-brethren"
+         data-controller="dismiss-card" data-dismiss-card-key-value="<%= NewBrethren.dismiss_key %>">
+  <div class="ptf-head">
+    <div>
+      <h2 id="nbr-title" class="ptf-title">New brethren</h2>
+      <p class="ptf-sub">They joined this week. A follow or a hello helps them feel at home.</p>
+    </div>
+    <button type="button" class="ptf-close" data-action="dismiss-card#close" aria-label="Hide new brethren"><%= render_icon("x", classes: "h-4 w-4") %></button>
+  </div>
+
+  <div class="ptf-row">
+    <% tiles.each do |tile| %>
+      <% person = tile.user %>
+      <article class="ptf-card nbr-card">
+        <%= link_to user_path(person.username), class: "ptf-who" do %>
+          <%= image_tag avatar_src(person.profile, 160), class: "ptf-avatar #{avatar_shape_class(person)}", alt: "", loading: "lazy", decoding: "async" %>
+          <span class="ptf-name"><%= person.display_name %></span>
+          <span class="ptf-reason"><%= tile.line %></span>
+        <% end %>
+        <%= render "feed/people_to_follow_button", person: person %>
+        <% welcome = "Welcome to Brethreign, #{person.display_name}! Really glad you're here." %>
+        <% if tile.connected %>
+          <%= button_to "Say welcome", conversations_path(recipient_id: person.id, draft: welcome), method: :post,
+                        class: "nbr-welcome", form: { class: "nbr-welcome-form" }, data: { turbo_frame: "_top" } %>
+        <% elsif tile.welcome_post %>
+          <%= link_to "Say welcome", post_path(tile.welcome_post, anchor: "comment_form"), class: "nbr-welcome",
+                      data: { turbo_frame: "_top" }, aria: { label: "Say welcome to #{person.display_name} on their newest breath" } %>
+        <% end %>
+      </article>
+    <% end %>
+  </div>
+</section>

@@ -56,18 +56,31 @@ module Feed
     # (otherwise every bot Page and the official Page share one founder's turns and sink).
     # A member's breath nobody has answered in its first two days is "waiting":
     # FeedMix lifts it so it gets seen and replied to (never the viewer's own).
+    # A member's own post (not a Page's, not anonymous) in their first two
+    # weeks is "newcomer": FeedMix lifts that too, so new members get seen.
     def post_entries(posts)
       # Nothing from private rooms the viewer isn't in.
       posts = posts.in_rooms_visible_to(viewer).where(published_at: ..as_of)
       waiting_since = UnansweredBreaths::WINDOW.ago
-      posts.limit(POSTS_BUFFER)
-           .pluck(:id, :published_at, :created_at, :user_id, :page_id, :series_id, :series_position, :comments_count)
-           .map do |id, published_at, created_at, user_id, page_id, series_id, part, comments|
-             at = published_at || created_at
-             { kind: :post, id: id, at: at, author_id: FeedMix.author_key(user_id, page_id),
-               series_id: series_id, part: part,
-               waiting: page_id.nil? && comments.zero? && user_id != viewer.id && at > waiting_since }
-           end
+      rows = posts.limit(POSTS_BUFFER)
+                  .pluck(:id, :published_at, :created_at, :user_id, :page_id, :series_id, :series_position,
+                         :comments_count, :anonymous)
+      newcomers = newcomer_ids(rows.map { |row| row[3] })
+      rows.map do |id, published_at, created_at, user_id, page_id, series_id, part, comments, anonymous|
+        at = published_at || created_at
+        own = page_id.nil? && user_id != viewer.id
+        { kind: :post, id: id, at: at, author_id: FeedMix.author_key(user_id, page_id),
+          series_id: series_id, part: part,
+          waiting: own && comments.zero? && at > waiting_since,
+          newcomer: own && !anonymous && newcomers.include?(user_id) }
+      end
+    end
+
+    # Of these authors, the ones who joined in the last two weeks (one small query).
+    def newcomer_ids(user_ids)
+      return Set.new if user_ids.empty?
+
+      User.newcomers.where(id: user_ids.uniq).pluck(:id).to_set
     end
 
     # A repost is grouped with the author of the post it shares: that's whose words fill the card.

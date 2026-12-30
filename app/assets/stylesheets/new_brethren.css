@@ -1,0 +1,27 @@
+/* "New brethren" (feed/_new_brethren.html.erb, NewBrethren) and the
+   "New to Brethreign" tag on a new member's post card.
+   The strip is built on the "Find your people" card (people_to_follow.css):
+   only what it adds lives here. Feed colour tokens, so it follows the light
+   and dark themes. */
+
+/* ── A tile: name (the display name is the @username), a line, Follow,
+   Say welcome ─────────────────────────────────────────────────────── */
+.nbr .nbr-card { gap: 8px; }
+
+.nbr-welcome-form { margin: 0; }
+
+.nbr .nbr-welcome {
+  display: inline-block;
+  padding: 2px 4px;
+  border: 0;
+  background: transparent;
+  color: var(--fc-accent);
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+.nbr .nbr-welcome:hover { text-decoration: underline; }
+
+/* ── "New to Brethreign" on a post card ─────────────────────────────── */
+.eg-post-flag.is-newcomer { color: var(--fc-accent); }

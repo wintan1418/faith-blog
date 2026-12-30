@@ -5,7 +5,18 @@
 module User::Following
   extend ActiveSupport::Concern
 
+  # A member's first two weeks: their posts are lifted in the feed and carry
+  # a small "New to Brethreign" tag, so they get seen and followed.
+  NEWCOMER_FOR = 14.days
+  # Under this many followers a member counts as quiet (follow suggestions mix them in).
+  QUIET_FOLLOWERS = 3
+
   included do
+    scope :newcomers, ->(within = NEWCOMER_FOR) { where(created_at: within.ago..) }
+    scope :quiet, lambda {
+      where("(SELECT COUNT(*) FROM follows WHERE follows.following_id = users.id) < ?", QUIET_FOLLOWERS)
+    }
+
     has_many :suggestion_dismissals, dependent: :delete_all
     has_many :dismissed_as_suggestion, class_name: "SuggestionDismissal", foreign_key: :dismissed_user_id,
                                        dependent: :delete_all, inverse_of: :dismissed_user
@@ -33,6 +44,10 @@ module User::Following
 
   def following?(user)
     following.include?(user)
+  end
+
+  def newcomer?(now = Time.current)
+    created_at.present? && created_at > now - NEWCOMER_FOR
   end
 
   def followers_count
