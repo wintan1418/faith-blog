@@ -6,6 +6,7 @@
 # strongest first, and keeps the best reason to show on the card:
 #   same assembly · mutual brethren · same organisation · same profession ·
 #   shared skills · same city · nearby (Breathers around you) · same rooms
+# with a small lift for someone new with few followers (add_newcomers).
 # Only public information is used (the private Brethren Card is never read).
 class BrethrenSuggestions
   # reasons: up to three [text, kind], strongest first (reason/kind: the first).
@@ -18,7 +19,7 @@ class BrethrenSuggestions
     "church" => %i[assembly]
   }.freeze
 
-  WEIGHTS = { assembly: 40, organization: 25, profession: 15, mutual: 10, city: 8, nearby: 5, room: 3, skill: 4, country: 2 }.freeze
+  WEIGHTS = { assembly: 40, organization: 25, profession: 15, mutual: 10, city: 8, newcomer: 6, nearby: 5, room: 3, skill: 4, country: 2 }.freeze
   CAPS = { mutual: 50, room: 12, skill: 12 }.freeze
   # Each source (same assembly, city, skills, work, rooms, mutuals) reads at
   # most this many candidates, newest members first, so a big church or city
@@ -29,12 +30,16 @@ class BrethrenSuggestions
   # and blocks are re-checked on every read, so they apply at once.
   CACHE_TTL = 3.hours
   CACHED_CANDIDATES = 100
+  # A small lift for someone new and quiet (joined in the last NEWCOMER_WINDOW,
+  # fewer than User::QUIET_FOLLOWERS followers), only among people who already
+  # share something with the viewer: it never brings in strangers.
+  NEWCOMER_WINDOW = 21.days
   # Locations that say nothing about where someone is.
   VAGUE_CITIES = %w[online remote worldwide everywhere global earth].freeze
 
   def self.for(user, limit: 10, tab: nil) = new(user).call(limit, kinds: TABS[tab.to_s])
 
-  def self.cache_key(user_id) = "brethren_suggestions/v2/#{user_id}"
+  def self.cache_key(user_id) = "brethren_suggestions/v3/#{user_id}"
 
   def self.expire(*user_ids)
     user_ids.flatten.compact.uniq.each { |id| Rails.cache.delete(cache_key(id)) }
@@ -81,10 +86,13 @@ class BrethrenSuggestions
     add_country
     add_nearby
     add_rooms
+    add_newcomers
 
     ids = (@scores.keys - excluded_ids).sort_by { |id| -@scores[id] }.first(CACHED_CANDIDATES)
     ids.map do |id|
-      top = @reasons[id].sort_by { |points, _text, _kind| -points }.uniq { |_p, _t, kind| kind }.first(3)
+      # What they share leads; "New to Brethreign" only adds to it.
+      top = @reasons[id].sort_by { |points, _text, kind| [ kind == :newcomer ? 1 : 0, -points ] }
+                        .uniq { |_p, _t, kind| kind }.first(3)
       _points, reason, kind = top.first
       { id: id, score: @scores[id], reason: reason, kind: kind, mutual_ids: @mutual_ids[id].to_a.first(3),
         reasons: top.map { |_p, text, k| [ text, k ] } }
@@ -227,7 +235,15 @@ class BrethrenSuggestions
     end
   end
 
-  def my_connection_ids = @my_connection_ids ||= @user.connection_ids
+  # Runs last: only people who already scored can get it.
+  def add_newcomers
+    return if @scores.empty?
+
+    ids = User.newcomers(NEWCOMER_WINDOW).quiet.where(id: @scores.keys - excluded_ids).pluck(:id)
+    bump(ids.index_with(1), :newcomer) { "New to Brethreign" }
+  end
+
+  def my_connection_ids =@my_connection_ids ||= @user.connection_ids
 
   # Already connected, asked, dismissed, blocked, or yourself.
   def excluded_ids

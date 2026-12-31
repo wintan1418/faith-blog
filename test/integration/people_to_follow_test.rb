@@ -23,6 +23,26 @@ class PeopleToFollowTest < ActionDispatch::IntegrationTest
     assert_not_includes picks.map(&:user), @me
   end
 
+  test "quiet and new members take turns with the busiest breathers" do
+    quiet = create_member("ptf_quiet_new")
+    quiet.profile.avatar.attach(io: StringIO.new(file_fixture_or_png), filename: "a.png", content_type: "image/png")
+    popular = create_member("ptf_popular")
+    popular.profile.avatar.attach(io: StringIO.new(file_fixture_or_png), filename: "a.png", content_type: "image/png")
+    3.times { |i| create_member("ptf_fan_#{i}").follow(popular) }
+    settled = create_member("ptf_settled", last_seen_at: 2.days.ago)
+    settled.update_column(:created_at, 2.months.ago)
+    settled.profile.avatar.attach(io: StringIO.new(file_fixture_or_png), filename: "a.png", content_type: "image/png")
+
+    picks = PeopleToFollow.for(@me, limit: 12)
+    reasons = picks.to_h { |p| [ p.user.username, p.reason ] }
+    assert_equal "Breathing this week", reasons["ptf_breather"]
+    assert_equal "New to Brethreign", reasons["ptf_quiet_new"]
+    assert_equal "Say hello", reasons["ptf_settled"]
+    assert_not reasons.key?("ptf_popular"), "three followers is not quiet, and they haven't breathed"
+    users = picks.map(&:user)
+    assert_equal users.index(@breather) + 1, users.index(quiet), "the quiet ones take turns with the busy ones"
+  end
+
   test "people already followed, blocked or house accounts are never suggested" do
     @me.follow(@inviter)
     house = create_member("brethreign_stories")

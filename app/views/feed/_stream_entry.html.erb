@@ -26,6 +26,9 @@
 <% if index == 3 && @suggestions %>
   <%= render "shared/brethren_suggestions", suggestions: @suggestions, nudge: @suggestion_nudge %>
 <% end %>
+<% if @new_brethren.present? && (index == 6 || (index == @items.size - 1 && index < 6)) %>
+  <%= render "feed/new_brethren", tiles: @new_brethren %>
+<% end %>
 <% if @invite_card && (index == 7 || (index == @items.size - 1 && index < 7)) %>
   <%= render "invitations/feed_card" %>
 <% end %>

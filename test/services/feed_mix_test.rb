@@ -95,4 +95,37 @@ class FeedMixTest < ActiveSupport::TestCase
 
     assert_equal [ 3, 1, 2 ], FeedMix.call(parts, seed: "x", keep_order: true).map { |e| e[:part] }
   end
+
+  # ── New members are lifted, but never flood the feed ──
+
+  test "a new member's post is ordered as if it were about 18 hours newer" do
+    older_new = entry(2, :newbie, 12 * 60).merge(newcomer: true)
+    entries = [ entry(1, :regular, 60), older_new, entry(3, :other, 20 * 60) ]
+    assert_equal [ 2, 1, 3 ], FeedMix.call(entries, seed: "x").map { |e| e[:id] }
+    assert_equal [ 1, 2, 3 ], FeedMix.call(entries.map { |e| e.merge(newcomer: false) }, seed: "x").map { |e| e[:id] }
+  end
+
+  test "at most one lifted newcomer card in any five; the rest wait for room or their own time" do
+    newcomers = (1..6).map { |i| entry(i, "new#{i}", 3 * 60 + i).merge(newcomer: true) }
+    regulars = (1..30).map { |i| entry(100 + i, "reg#{i % 8}", i * 30) }
+    mixed = FeedMix.call(newcomers + regulars, seed: "x")
+
+    assert_equal (newcomers + regulars).map { |e| e[:id] }.sort, mixed.map { |e| e[:id] }.sort, "nothing lost or doubled"
+    lifted = mixed.each_index.select { |i| mixed[i][:newcomer] }
+    lifted.each_cons(2) { |a, b| assert_operator b - a, :>=, FeedMix::NEWCOMER_EVERY }
+    assert_operator lifted.size, :<, newcomers.size, "some went back to their own time"
+    assert_equal 0, lifted.first, "the first still comes to the top"
+  end
+
+  test "a post that is both waiting and new takes the larger lift, not both" do
+    both = entry(2, :newbie, 20 * 60).merge(newcomer: true, waiting: true)
+    entries = [ entry(1, :regular, 60), both ]
+    # 20h old with an 18h lift is 2h: behind the 1h-old post (a 24h lift would put it first).
+    assert_equal [ 1, 2 ], FeedMix.call(entries, seed: "x").map { |e| e[:id] }
+  end
+
+  test "keep_order lists (Trending) are not lifted" do
+    ranked = [ entry(1, :a, 5), entry(2, :b, 600).merge(newcomer: true), entry(3, :c, 9).merge(newcomer: true) ]
+    assert_equal [ 1, 2, 3 ], FeedMix.call(ranked, seed: "s", keep_order: true).map { |e| e[:id] }
+  end
 end

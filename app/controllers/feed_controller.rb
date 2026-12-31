@@ -26,6 +26,7 @@ class FeedController < ApplicationController
       load_country_prompt
       load_city_prompt
       load_suggestions
+      load_new_brethren
       load_around_card
       load_invite_card
       load_daily_bible
@@ -332,6 +333,15 @@ class FeedController < ApplicationController
   rescue StandardError => e
     Rails.logger.warn("[feed] suggestions failed: #{e.class}: #{e.message}")
     @suggestions = []
+  end
+
+  # "New brethren": members who joined this week, a little way down page one
+  # (NewBrethren). Not while "Find your people" shows: one follow card is enough.
+  def load_new_brethren
+    @new_brethren = @people_to_follow.present? ? [] : NewBrethren.for(current_user)
+  rescue StandardError => e
+    Rails.logger.warn("[feed] new brethren failed: #{e.class}: #{e.message}")
+    @new_brethren = []
   end
 
   # "N breathers live in Akure" (or "Add your city"), until closed.

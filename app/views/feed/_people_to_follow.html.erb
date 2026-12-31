@@ -25,10 +25,7 @@
           <span class="ptf-name"><%= person.display_name %></span>
           <span class="ptf-reason"><%= pick.reason %></span>
         <% end %>
-        <div id="<%= dom_id(person, :ptf_action) %>">
-          <%= button_to "Follow", people_to_follow_path(user_id: person.id), class: "ptf-follow",
-                        form: { class: "ptf-form" }, aria: { label: "Follow #{person.display_name}" } %>
-        </div>
+        <%= render "feed/people_to_follow_button", person: person %>
       </article>
     <% end %>
   </div>

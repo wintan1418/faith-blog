@@ -1,0 +1,6 @@
+<%# One-tap Follow for a person on a follow card ("Find your people", "New brethren").
+    PeopleToFollowController#create swaps it for feed/_people_to_follow_done. Locals: person. %>
+<div id="<%= dom_id(person, :ptf_action) %>">
+  <%= button_to "Follow", people_to_follow_path(user_id: person.id), class: "ptf-follow",
+                form: { class: "ptf-form" }, aria: { label: "Follow #{person.display_name}" } %>
+</div>
