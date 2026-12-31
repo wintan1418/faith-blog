@@ -8,6 +8,7 @@ class ProfileSupportButtonTest < ActionDispatch::IntegrationTest
     sign_in member
     get user_path(member.username), headers: { "User-Agent" => APP_UA }
     assert_select ".pa-menu a.pa-menu-give[href='https://www.brethreign.com/donation']", text: /Give to Brethreign/
+    assert_select ".pa-give[href='https://www.brethreign.com/donation']", text: /Support Brethreign/
     assert_select ".pa-menu a", text: "Create a page"
   end
 
@@ -25,7 +26,7 @@ class ProfileSupportButtonTest < ActionDispatch::IntegrationTest
     sign_in visitor
 
     get user_path(founder.username), headers: { "User-Agent" => APP_UA }
-    assert_select ".pa-actions a.pa-support[href='https://www.brethreign.com/donation']", text: /Support Brethreign/
+    assert_select "a.pa-give.pa-support[href='https://www.brethreign.com/donation']", text: /Support Brethreign/
     assert_select ".pa-menu a.pa-menu-give"
 
     get user_path(create_member("support_other").username)

@@ -396,6 +396,57 @@ html.theme-dark .pa-support {
   color: #ff8fb0;
 }
 
+/* ---- giving, under the buttons ---- */
+.pa-give {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 1rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: 1.1rem;
+  background: linear-gradient(120deg, rgba(255, 143, 176, 0.16), rgba(140, 207, 234, 0.18));
+  border: 1px solid rgba(180, 35, 79, 0.16);
+  color: var(--pa-ink);
+  text-align: left;
+  text-decoration: none;
+}
+
+.pa-give-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.85rem;
+  background: #b4234f;
+  color: #fff;
+}
+
+.pa-give-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.pa-give-text b {
+  font-size: 0.95rem;
+}
+
+.pa-give-text small {
+  font-size: 0.8rem;
+  color: var(--pa-muted);
+}
+
+html.theme-dark .pa-give {
+  border-color: rgba(255, 143, 176, 0.22);
+}
+
+html.theme-dark .pa-give-icon {
+  background: #ff8fb0;
+  color: #3a0816;
+}
+
 /* Connect / Message / Accept (users/_connection_actions) sit in the row. */
 .pa-connect {
   display: contents;

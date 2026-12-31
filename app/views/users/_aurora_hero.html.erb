@@ -113,13 +113,21 @@
         <%= render "users/follow_actions", user: user, follow_class: "pa-btn is-primary", following_class: "pa-btn" %>
         <%= render "users/connection_actions", user: user %>
       <% end %>
-      <% if user.super_admin? && !own %>
-        <%= link_to give_href, class: "pa-btn pa-support" do %><%= render_icon("heart", classes: "h-4 w-4") %> Support Brethreign<% end %>
-      <% end %>
       <% if user_signed_in? %>
         <%= render "users/profile_menu", user: user, own: own %>
       <% end %>
     </div>
-  </div>
 
+    <%# Giving, in plain sight: on your own profile and on the founder's. %>
+    <% if own || user.super_admin? %>
+      <%= link_to give_href, class: "pa-give pa-support" do %>
+        <span class="pa-give-icon" aria-hidden="true"><%= render_icon("heart", classes: "h-5 w-5") %></span>
+        <span class="pa-give-text">
+          <b>Support Brethreign</b>
+          <small>Help keep it free for everyone</small>
+        </span>
+        <%= render_icon("chevronright", classes: "h-4 w-4") %>
+      <% end %>
+    <% end %>
+  </div>
 </section>
