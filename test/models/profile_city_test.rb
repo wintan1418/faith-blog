@@ -57,7 +57,9 @@ class ProfileCityTest < ActiveSupport::TestCase
   test "minor? and its SQL twin agree on the edges" do
     today = Date.current
     cases = {
-      [ today.year - 18, nil, nil ] => true, # could still be 17 this year
+      # Born "in 2008" could still be 17, except on 31 December, when even a
+      # 31 December 2008 birthday has come round.
+      [ today.year - 18, nil, nil ] => !(today.month == 12 && today.day == 31),
       [ today.year - 19, nil, nil ] => false,
       [ (today - 18.years).year, (today - 18.years).month, (today - 18.years).day ] => false, # 18 today
       [ (today - 18.years + 1.day).year, (today - 18.years + 1.day).month, (today - 18.years + 1.day).day ] => true
