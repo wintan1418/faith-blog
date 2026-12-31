@@ -50,13 +50,13 @@ class ReelProcessingJobTest < ActiveJob::TestCase
     end
   end
 
-  test "a video longer than 90 seconds is refused with a reason" do
-    reel = reel_from(clip(seconds: 95, size: "64x112"))
+  test "a video longer than the limit is refused with a reason" do
+    reel = reel_from(clip(seconds: Reel::MAX_SECONDS + 5, size: "64x112"))
     ReelProcessingJob.perform_now(reel)
     reel.reload
 
     assert reel.state_failed?
-    assert_match(/up to 90 seconds/, reel.failure_reason)
+    assert_match(/up to #{Reel::MAX_SECONDS} seconds/, reel.failure_reason)
     assert_not reel.published?
   end
 end

@@ -6,7 +6,9 @@ module Wrapped
   YEAR = 2026
   OPENS = Date.new(2026, 12, 31)
   INVITE_UNTIL = Date.new(2027, 1, 31)
-  CARD_KEY = "wrapped-#{YEAR}".freeze
+  # A new key on 31 Dec 2026: the first one was also set on opening, so the
+  # card vanished after one look. Everyone gets it back once.
+  CARD_KEY = "year-one-#{YEAR}".freeze
 
   SHARE_PURPOSE = :year_one
 
