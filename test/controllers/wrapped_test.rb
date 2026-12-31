@@ -41,4 +41,23 @@ class WrappedTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_entity
     assert_match "Couldn't draw", response.parsed_body["error"]
   end
+  test "the card carries a public link that opens for anyone" do
+    sign_in @user
+    get wrapped_path
+    card = JSON.parse(css_select(".yr-page").first["data-year-recap-card-value"])
+    assert_match %r{/year-one/}, card["link"]
+    assert_includes card["share_text"], card["link"]
+
+    sign_out @user
+    get URI(card["link"]).path
+    assert_response :success
+    assert_select "[data-testid=year-one-share]"
+    assert_select "h1", /year on Brethreign/
+    assert_select "a", "Join Brethreign free"
+  end
+
+  test "a made-up Year One link is not found" do
+    get year_one_share_path("not-a-real-token")
+    assert_response :not_found
+  end
 end

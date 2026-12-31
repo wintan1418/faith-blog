@@ -10,6 +10,9 @@
 <% card = { name: current_user.display_name, username: current_user.username, year: Wrapped.year,
             type: type.name, breaths: s.breaths, prayedBy: s.prayed_by,
             verse: verses.first&.text, reference: verses.first&.reference } %>
+<% share_token = Wrapped.share_token(current_user) %>
+<% card[:link] = share_token ? year_one_share_url(share_token) : root_url %>
+<% card[:share_text] = "My #{Wrapped.year} on Brethreign: I was #{type.name}. See my Year One and make yours:\n#{card[:link]}" %>
 
 <div class="yr-page" data-controller="year-recap" data-year-recap-card-value="<%= card.to_json %>">
   <div class="yr-screen" data-year-recap-target="screen" data-action="click->year-recap#tap">
@@ -190,6 +193,7 @@
           <button type="submit" class="yr-btn is-light"><%= render_icon("sparkles", classes: "h-5 w-5") %> Share to my Status</button>
         <% end %>
         <button type="button" class="yr-btn" data-action="year-recap#shareCard"><%= render_icon("send", classes: "h-5 w-5") %> WhatsApp &amp; more</button>
+        <button type="button" class="yr-btn" data-action="year-recap#copyLink"><%= render_icon("link", classes: "h-5 w-5") %> Copy my link</button>
         <p class="yr-status" data-year-recap-target="status" role="status" aria-live="polite"></p>
       </div>
     </section>

@@ -294,6 +294,18 @@ export default class extends Controller {
     }
   }
 
+  // The public Year One link, for pasting anywhere the picture can't carry it.
+  async copyLink(event) {
+    event?.preventDefault()
+    const link = this.cardValue.link
+    try {
+      await navigator.clipboard.writeText(link)
+      this.say("Link copied. Paste it anywhere.")
+    } catch {
+      this.say(link, 8000)
+    }
+  }
+
   // Same flow as christmas_controller#shareStatus: draw the story card, post it.
   async shareStatus(event) {
     const form = event.target
