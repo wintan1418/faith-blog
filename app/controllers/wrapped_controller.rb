@@ -12,7 +12,6 @@ class WrappedController < ApplicationController
     @recap = YearRecap.for(current_user)
     @platform = YearRecap::Platform.totals
     @thank = @recap.thank_candidates
-    current_user.dismiss_card!(Wrapped::CARD_KEY) # opened: the feed card has done its job
   end
 
   # Same shape as ChristmasController#share_status: the page posts the card

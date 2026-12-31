@@ -13,14 +13,14 @@ class WrappedTest < ActionDispatch::IntegrationTest
     assert_redirected_to new_user_session_path
   end
 
-  test "the story opens, ends on the share card and closes the feed card" do
+  test "the story opens and ends on the share card, and the feed card stays until closed" do
     sign_in @user
     get wrapped_path
     assert_response :success
     assert_select ".yr-slide[aria-label='Breathe']"
     assert_select ".yr-slide[aria-label='Your card'] .yr-card"
     assert_select ".yr-choice", 3
-    assert @user.reload.card_dismissed?(Wrapped::CARD_KEY)
+    assert_not @user.reload.card_dismissed?(Wrapped::CARD_KEY)
   end
 
   test "the feed invites them from the 31st through January" do
