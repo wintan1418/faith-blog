@@ -851,10 +851,114 @@
 @keyframes yr-sheen { from { transform: translateX(-60%); } to { transform: translateX(60%); } }
 
 /* Same specificity as the motion rules above and later, so it wins. */
+/* Public Year One (/year-one/:token, year_one_shares/show.html.erb): the
+   page a shared card opens. A plain scrolling column in the same colours. */
+
+.yr-page.yr-public {
+  position: static;
+  display: block;
+  min-height: 100dvh;
+  padding-block: max(28px, env(safe-area-inset-top, 0px)) max(40px, env(safe-area-inset-bottom, 0px));
+  padding-inline: 16px;
+  background: linear-gradient(180deg, var(--yr-ink) 0 55%, #10261d);
+}
+
+.yr-public-col {
+  width: min(100%, 440px);
+  margin: 0 auto;
+  text-align: center;
+  container-type: inline-size;
+}
+
+.yr-public-top {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--yr-mint);
+}
+
+.yr-public-facts dt {
+  color: var(--yr-white);
+}
+
+.yr-public-title {
+  margin: 14px 0 26px;
+  font-family: var(--yr-display);
+  font-size: clamp(30px, 9cqw, 42px);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.yr-public-title span {
+  color: var(--yr-white);
+}
+
+.yr-public-card {
+  width: 62%;
+  animation: yr-card-in 1s cubic-bezier(0.2, 1.3, 0.4, 1) both, yr-tilt 5s ease-in-out 1s infinite;
+}
+
+.yr-public-facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 34px 0 0;
+}
+
+.yr-public-facts div {
+  padding: 14px 12px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.yr-public-facts dt {
+  font-size: 12px;
+  font-weight: 700;
+  opacity: 0.75;
+}
+
+.yr-public-facts dd {
+  margin: 4px 0 0;
+  font-size: 19px;
+  font-weight: 900;
+  line-height: 1.15;
+  color: var(--yr-sun);
+}
+
+.yr-public-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 30px;
+}
+
+.yr-public-actions .yr-btn {
+  text-decoration: none;
+}
+
+.yr-public-note {
+  margin: 22px auto 0;
+  max-width: 34ch;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--yr-white);
+  opacity: 0.75;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .yr-page .yr-slide.is-on *,
   .yr-page .yr-slide.is-on *::after,
-  .yr-page .yr-slide.is-entering {
+  .yr-page .yr-slide.is-entering,
+  .yr-page.yr-public .yr-public-card,
+  .yr-page.yr-public .yr-public-card::after {
     animation-duration: 0.01s;
     animation-delay: 0s;
     animation-iteration-count: 1;
