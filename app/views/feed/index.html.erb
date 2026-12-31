@@ -319,6 +319,8 @@
 
       <%= render "feed/first_day_path", path: @first_day if @first_day %>
 
+      <%= render "wrapped/feed_card" if @wrapped_card %>
+
       <%= render "engage/first_breath_card" if @first_breath_card %>
 
       <%# Getting started: first steps that tick themselves, until done or hidden. %>
