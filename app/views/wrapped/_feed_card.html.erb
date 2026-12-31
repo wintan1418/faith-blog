@@ -1,0 +1,11 @@
+<%# Feed: "Your Year One is ready", from 31 Dec through January until opened or closed (Wrapped.invite?). %>
+<section class="yr-feed-wrap" data-controller="onboarding" data-onboarding-key-value="fc:<%= Wrapped::CARD_KEY %>">
+  <%= link_to wrapped_path, class: "yr-feed-card", data: { turbo: false, testid: "wrapped-feed-card" } do %>
+    <span class="yr-feed-num" aria-hidden="true">YEAR<br>ONE</span>
+    <span>
+      <span class="yr-feed-title">Your <%= Wrapped.year %> on Brethreign is ready</span>
+      <span class="yr-feed-sub">Who prayed for you, what you shared, your breath type. Tap to open.</span>
+    </span>
+  <% end %>
+  <button type="button" class="yr-feed-x" data-action="click->onboarding#dismiss" aria-label="Hide this card"><%= render_icon("x", classes: "h-4 w-4") %></button>
+</section>

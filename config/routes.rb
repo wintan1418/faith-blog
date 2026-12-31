@@ -43,6 +43,8 @@ Rails.application.routes.draw do
   get "future", to: "future#show", as: :future
   # Christmas 2026: carols on the way and the 12 Days of Christmas (Christmas2026). Remove after the season.
   get  "christmas", to: "christmas#show", as: :christmas
+  get  "wrapped", to: "wrapped#show", as: :wrapped
+  post "wrapped/status", to: "wrapped#share_status", as: :wrapped_status
   post "christmas/status", to: "christmas#share_status", as: :christmas_status
   get "roadmap", to: redirect("/future", status: 301)
   get "give", to: "giving#show", as: :give

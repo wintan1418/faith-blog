@@ -575,3 +575,6 @@ application.register("inbox-chip", InboxChipController)
 
 import PeekController from "./peek_controller"
 application.register("peek", PeekController)
+
+import YearRecapController from "./year_recap_controller"
+application.register("year-recap", YearRecapController)

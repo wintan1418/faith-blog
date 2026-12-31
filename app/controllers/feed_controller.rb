@@ -33,6 +33,7 @@ class FeedController < ApplicationController
       load_feedback_prompt
       load_socials_card
       load_first_breath_card
+      load_wrapped_card
       # "Be the first to reply" is members' breaths: not for a mix without People.
       load_unanswered_breaths if @feed_filter.empty? || @feed_filter.include?("people")
       load_grateful_card
@@ -380,6 +381,14 @@ class FeedController < ApplicationController
   rescue StandardError => e
     Rails.logger.warn("[feed] invite card failed: #{e.class}: #{e.message}")
     @invite_card = false
+  end
+
+  # "Your 2026 on Brethreign is ready" (Wrapped.invite? decides when).
+  def load_wrapped_card
+    @wrapped_card = Wrapped.invite?(current_user)
+  rescue StandardError => e
+    Rails.logger.warn("[feed] wrapped card failed: #{e.class}: #{e.message}")
+    @wrapped_card = false
   end
 
   # A feedback survey's pop-up (FeedbackCampaign.prompt_for decides who and when).

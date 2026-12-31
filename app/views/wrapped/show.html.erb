@@ -1,0 +1,197 @@
+<%# Year One (/wrapped): the member's 2026 as a story to tap through. Counts
+    come from YearRecap; slides with nothing to say are left out. Motion and
+    timing live in year_recap_controller.js, colours in wrapped.css. %>
+<% recap = @recap %>
+<% s = recap.stats %>
+<% type = recap.breath_type %>
+<% verses = recap.verses %>
+<% content_for(:title) { "Your Year One · Brethreign" } %>
+<% content_for(:bare_page) { "1" } %>
+<% card = { name: current_user.display_name, username: current_user.username, year: Wrapped.year,
+            type: type.name, breaths: s.breaths, prayedBy: s.prayed_by,
+            verse: verses.first&.text, reference: verses.first&.reference } %>
+
+<div class="yr-page" data-controller="year-recap" data-year-recap-card-value="<%= card.to_json %>">
+  <div class="yr-screen" data-year-recap-target="screen" data-action="click->year-recap#tap">
+    <div class="yr-bars" data-year-recap-target="bars" aria-hidden="true"></div>
+    <div class="yr-top">
+      <%= brand_mark_svg("yr-top-mark") %>
+      <span>Year One · <%= Wrapped.year %></span>
+      <button type="button" class="yr-icon-btn" data-action="year-recap#togglePause" data-year-recap-target="pause" aria-label="Pause">
+        <%= render_icon("pause", classes: "h-4 w-4") %>
+      </button>
+      <%= link_to root_path, class: "yr-icon-btn", aria: { label: "Close" } do %><%= render_icon("x", classes: "h-4 w-4") %><% end %>
+    </div>
+    <canvas class="yr-fx" data-year-recap-target="fx" aria-hidden="true"></canvas>
+
+    <section class="yr-slide yr-s-mint" data-dur="8" aria-label="Breathe">
+      <div class="yr-rings" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="yr-core" data-year-recap-target="breath">breathe in</div>
+      <p class="yr-kick yr-under">Your Year One on Brethreign</p>
+    </section>
+
+    <% if (first = recap.first_breath) %>
+      <section class="yr-slide yr-s-sun" aria-label="Your first breath">
+        <span class="yr-kick yr-up">Where it started</span>
+        <div class="yr-date"><span class="yr-w"><%= first.date.strftime("%d") %></span> <span class="yr-w"><%= first.date.strftime("%b") %></span></div>
+        <p class="yr-say yr-typed" data-year-recap-target="typed" data-text="“<%= first.words %>”"></p>
+        <p class="yr-body yr-up yr-late">Your first breath of the year. Everything since grew from here.</p>
+      </section>
+    <% end %>
+
+    <% if s.breaths.positive? %>
+      <section class="yr-slide yr-s-blue" data-dur="9" data-fx="particles" data-number="<%= s.breaths %>" aria-label="<%= yr_count(s.breaths, "breath", "breaths") %>">
+        <span class="yr-kick yr-up yr-pin">You breathed</span>
+        <div class="yr-particle-room"><span class="yr-sr"><%= yr_number(s.breaths) %></span></div>
+        <%= yr_words(s.breaths == 1 ? "breath shared" : "breaths shared") %>
+        <% if s.reactions.positive? %>
+          <p class="yr-body yr-up yr-late"><%= yr_count(s.reacted_by, "person", "people") %> answered with <b><%= yr_count(s.reactions, "reaction", "reactions") %></b>.</p>
+        <% end %>
+      </section>
+    <% end %>
+
+    <% if s.prayed_by.positive? %>
+      <section class="yr-slide yr-s-night" data-dur="9" aria-label="Who prayed for you">
+        <div class="yr-sky" data-year-recap-target="sky" data-count="<%= [ s.prayed_by, 60 ].min %>" aria-hidden="true"></div>
+        <span class="yr-kick yr-up yr-later yr-gold">You were carried</span>
+        <%= yr_words("#{yr_count(s.prayed_by, "person", "people")} prayed for you") %>
+        <p class="yr-body yr-up yr-later">
+          <%= yr_count(s.prayers_received, "prayer", "prayers") %> over your <%= yr_count(s.prayer_requests, "request", "requests") %><% if s.prayer_countries > 1 %>, from <%= s.prayer_countries %> countries<% end %>.
+        </p>
+      </section>
+    <% end %>
+
+    <% if s.prayer_requests.positive? %>
+      <section class="yr-slide yr-s-coral" <%= "data-fx=confetti" if s.answered.positive? %> aria-label="Answered prayers">
+        <span class="yr-kick yr-up">Answered</span>
+        <div class="yr-columns" aria-hidden="true">
+          <% [ s.prayer_requests, 24 ].min.times do |i| %><i class="<%= "is-lit" if i < s.answered %>"></i><% end %>
+        </div>
+        <% if s.answered.positive? %>
+          <%= yr_words("#{yr_number(s.answered)} answered. #{yr_number(s.still_praying)} still being prayed.") %>
+        <% else %>
+          <%= yr_words("#{yr_count(s.prayer_requests, "prayer", "prayers")}, still being prayed.") %>
+          <p class="yr-body yr-up yr-late">When one is answered, mark it on the breath. It lights up here next year.</p>
+        <% end %>
+      </section>
+    <% end %>
+
+    <% gave = [ [ s.prayed_for_others, "prayers for others", "is-mint" ], [ s.replies, "replies", "is-sun" ], [ s.messages, "messages", "is-coral" ] ].select { |n, _| n.positive? } %>
+    <% if gave.any? %>
+      <section class="yr-slide yr-s-ink" aria-label="What you gave">
+        <div class="yr-ticker" aria-hidden="true"><span>PRAYED · REPLIED · SHOWED UP · PRAYED · REPLIED · SHOWED UP · </span></div>
+        <div class="yr-ticker is-reverse" aria-hidden="true"><span>KINDNESS · MESSAGES · KINDNESS · MESSAGES · KINDNESS · </span></div>
+        <span class="yr-kick yr-up">And you gave back</span>
+        <div class="yr-trio">
+          <% gave.each do |n, label, tone| %>
+            <div class="yr-up"><b class="<%= tone %>" data-count-to="<%= n %>"><%= yr_number(n) %></b><small><%= label %></small></div>
+          <% end %>
+        </div>
+      </section>
+    <% end %>
+
+    <% if s.gratitude.positive? %>
+      <section class="yr-slide yr-s-ice" aria-label="Gratitude">
+        <div class="yr-strata" aria-hidden="true"><% [ s.gratitude, 31 ].min.times do %><i></i><% end %></div>
+        <p class="yr-mega" data-count-to="<%= s.gratitude %>"><%= s.gratitude %></p>
+        <%= yr_words(s.gratitude == 1 ? "time you wrote down a thank you" : "times you wrote down a thank you", class_name: "yr-huge yr-smaller") %>
+      </section>
+    <% end %>
+
+    <% if s.bible_days.positive? %>
+      <section class="yr-slide yr-s-sun" aria-label="Days in the Word">
+        <span class="yr-kick yr-up">In the Word</span>
+        <div class="yr-tiles" aria-hidden="true"><% [ s.bible_days, 21 ].min.times do %><i><%= render_icon("bookopen", classes: "h-5 w-5") %></i><% end %></div>
+        <%= yr_words("#{yr_count(s.bible_days, "day", "days")} in the Bible") %>
+        <% if s.longest_bible_run > 1 %>
+          <p class="yr-body yr-up yr-late">Longest run: <%= s.longest_bible_run %> days in a row. Tomorrow is a good day one.</p>
+        <% end %>
+      </section>
+    <% end %>
+
+    <% if recap.worth_telling? %>
+      <section class="yr-slide yr-s-sunset" data-dur="8" aria-label="Your breath type">
+        <div class="yr-orbit yr-up" aria-hidden="true">
+          <div class="yr-orbit-ring"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="yr-orbit-core"><%= render_icon(type.icon, classes: "h-10 w-10") %></div>
+        </div>
+        <span class="yr-kick yr-up">You are</span>
+        <%= yr_words(type.name, class_name: "yr-mega yr-type") %>
+        <p class="yr-body yr-up yr-late"><%= type.line %><% if s.seeds.positive? %> Seeds this year: <%= yr_number(s.seeds) %>.<% end %></p>
+      </section>
+    <% end %>
+
+    <% if verses.any? %>
+      <section class="yr-slide yr-s-paper" data-dur="14" aria-label="Choose your verse">
+        <%= yr_words("Which verse was your year?", class_name: "yr-huge yr-smaller") %>
+        <div class="yr-choices yr-up yr-interact" role="radiogroup" aria-label="Verses">
+          <% verses.each_with_index do |verse, i| %>
+            <button type="button" class="yr-choice <%= "is-picked" if i.zero? %>" role="radio" aria-checked="<%= i.zero? %>"
+                    data-action="year-recap#pickVerse" data-verse="<%= verse.text %>" data-reference="<%= verse.reference %>">
+              <b><%= verse.reference %></b><span><%= verse.text.truncate(110, separator: " ") %></span>
+            </button>
+          <% end %>
+        </div>
+      </section>
+    <% end %>
+
+    <% if @thank.any? %>
+      <section class="yr-slide yr-s-pink" data-dur="12" aria-label="Thank someone">
+        <div class="yr-hearts" data-year-recap-target="hearts" aria-hidden="true"></div>
+        <%= yr_words("Who carried you this year?") %>
+        <p class="yr-body yr-up">Pick one person and send them a thank you, from you.</p>
+        <div class="yr-people yr-up yr-late yr-interact">
+          <% @thank.each do |person| %>
+            <%= button_to conversations_path, params: { recipient_id: person.id, draft: "Thank you for carrying me this year. You made my 2026 on Brethreign better. 🙏" },
+                          class: "yr-person", form: { data: { turbo: false } } do %>
+              <%= avatar_for(person, size: :medium) %>
+              <span><%= person.display_name %></span>
+            <% end %>
+          <% end %>
+        </div>
+      </section>
+    <% end %>
+
+    <section class="yr-slide yr-s-black" data-dur="12" aria-label="A quiet moment">
+      <div class="yr-dust" data-year-recap-target="dust" aria-hidden="true"></div>
+      <%= yr_words("Ten quiet seconds.", as: :p, class_name: "yr-say yr-big") %>
+      <p class="yr-body yr-up yr-late">Breathe. Thank God for one thing this year gave you, and one thing you are carrying into the next.</p>
+    </section>
+
+    <section class="yr-slide yr-s-mint" data-fx="confetti" aria-label="Brethreign's first year">
+      <span class="yr-kick yr-up">Together, in our first year</span>
+      <div class="yr-trio">
+        <div class="yr-up"><b data-count-to="<%= @platform.joined %>"><%= yr_number(@platform.joined) %></b><small>people joined</small></div>
+        <div class="yr-up"><b data-count-to="<%= @platform.breaths %>"><%= yr_number(@platform.breaths) %></b><small>breaths</small></div>
+        <div class="yr-up"><b data-count-to="<%= @platform.prayers %>"><%= yr_number(@platform.prayers) %></b><small>prayers prayed</small></div>
+      </div>
+      <p class="yr-body yr-up yr-late">
+        <% if @platform.answered.positive? %><%= yr_count(@platform.answered, "prayer", "prayers") %> marked answered. <% end %>You are part of every one of these numbers.
+      </p>
+    </section>
+
+    <section class="yr-slide yr-s-ink" data-dur="30" data-fx="confetti" aria-label="Your card">
+      <div class="yr-card" aria-hidden="true">
+        <div>
+          <p class="yr-card-verse" data-year-recap-target="cardVerse"><%= verses.first ? "“#{verses.first.text.truncate(120, separator: " ")}”" : "Year One" %></p>
+          <p class="yr-card-ref" data-year-recap-target="cardRef"><%= verses.first&.reference %></p>
+        </div>
+        <div>
+          <p class="yr-card-lines">
+            <%= type.name.upcase %><br>
+            <%= yr_count(s.breaths, "breath", "breaths").upcase %>
+            <% if s.prayed_by.positive? %><br><%= yr_number(s.prayed_by) %> PRAYED FOR ME<% end %>
+          </p>
+          <p class="yr-card-mark"><%= brand_mark_svg("yr-card-logo") %> Brethreign · Year One</p>
+        </div>
+      </div>
+      <div class="yr-share yr-up yr-late yr-interact">
+        <%= form_with url: wrapped_status_path, method: :post, data: { action: "submit->year-recap#shareStatus" } do %>
+          <button type="submit" class="yr-btn is-light"><%= render_icon("sparkles", classes: "h-5 w-5") %> Share to my Status</button>
+        <% end %>
+        <button type="button" class="yr-btn" data-action="year-recap#shareCard"><%= render_icon("send", classes: "h-5 w-5") %> WhatsApp &amp; more</button>
+        <p class="yr-status" data-year-recap-target="status" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+  </div>
+</div>
