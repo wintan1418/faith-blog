@@ -44,8 +44,8 @@ class UiPolishNov6Test < ActionDispatch::IntegrationTest
     @ada.profile ||= @ada.build_profile
     @ada.profile.update!(faith_background: "Saved 5 years ago")
     sign_in @ben
-    get user_path(@ada.username)
-    assert_select ".profile-meta", text: /Faith background:\s*Saved 5 years ago/
+    get user_path(@ada.username, tab: "about")
+    assert_select ".about-facts div", text: /Faith background\s*Saved 5 years ago/
   end
 
   test "the composer carries the Daily Breath question for phones" do

@@ -40,7 +40,7 @@ class DailyPromptAndBadgesTest < ActionDispatch::IntegrationTest
     assert note, "badge notification expected"
     assert_match(/First Breath/, note.message)
 
-    get user_path(@user.username)
+    get user_path(@user.username, tab: "about") # milestones live on About
     assert_match "First Breath", response.body
   end
 

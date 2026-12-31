@@ -1,19 +1,22 @@
 <% connection = current_user.connection_with(user) %>
 
-<div id="<%= dom_id(user, :connection_actions) %>" class="flex flex-wrap gap-3">
+<%# The profile card's connect buttons (users/_aurora_hero); the connection
+    request replies re-render this, so the classes live here. Follow is the
+    card's one filled button, so these are all glass. %>
+<div id="<%= dom_id(user, :connection_actions) %>" class="pa-connect">
   <% if current_user.brethren_card.blank? || !current_user.brethren_card.complete? %>
-    <%= link_to "Complete Brethren Card", edit_settings_brethren_card_path, class: "btn btn-primary" %>
+    <%= link_to "Complete Brethren Card", edit_settings_brethren_card_path, class: "pa-btn" %>
   <% elsif connection&.accepted? %>
-    <%= link_to "Brethren Card", brethren_card_path(user.username), class: "btn btn-secondary" %>
-    <%= button_to conversations_path(recipient_id: user.id), method: :post, class: "btn btn-primary" do %>
+    <%= link_to "Brethren Card", brethren_card_path(user.username), class: "pa-btn" %>
+    <%= button_to conversations_path(recipient_id: user.id), method: :post, class: "pa-btn" do %>
       Message
     <% end %>
   <% elsif connection&.pending? && connection.sender == current_user %>
-    <span class="btn btn-secondary cursor-not-allowed opacity-70">Request Sent</span>
+    <span class="pa-btn is-muted">Request Sent</span>
   <% elsif connection&.pending? && connection.receiver == current_user %>
-    <%= button_to "Accept Request", accept_connection_request_path(connection), method: :post, class: "btn btn-primary" %>
-    <%= button_to "Decline", decline_connection_request_path(connection), method: :post, class: "btn btn-secondary" %>
+    <%= button_to "Accept Request", accept_connection_request_path(connection), method: :post, class: "pa-btn" %>
+    <%= button_to "Decline", decline_connection_request_path(connection), method: :post, class: "pa-btn" %>
   <% else %>
-    <%= button_to "Can I Know You More?", connection_requests_path(receiver_id: user.id), method: :post, class: "btn btn-primary" %>
+    <%= button_to "Can I Know You More?", connection_requests_path(receiver_id: user.id), method: :post, class: "pa-btn" %>
   <% end %>
 </div>

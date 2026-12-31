@@ -68,7 +68,7 @@ class AmbassadorsTest < ActionDispatch::IntegrationTest
     patch admin_ambassador_application_path(application), params: { status: "active" }
     assert_equal member, application.reload.user
     assert member.user_badges.exists?(slug: "ambassador")
-    get user_path(member.username)
+    get user_path(member.username, tab: "about") # milestones live on About
     assert_select ".profile-badge.is-ambassador", text: /Brethreign Ambassador/
 
     patch admin_ambassador_application_path(application), params: { status: "contacted" }

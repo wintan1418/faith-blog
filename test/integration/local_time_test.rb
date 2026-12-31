@@ -65,7 +65,7 @@ class LocalTimeFlowTest < ActionDispatch::IntegrationTest
   test "the profile says how far ahead they are" do
     travel_to Time.utc(2026, 12, 24, 15, 15) do # 4:15 pm Lagos, 9:15 am Chicago
       sign_in @ben
-      get user_path(@ada.username)
+      get user_path(@ada.username, tab: "about") # local time is on About
       assert_select ".ltime--profile", text: /4:15 pm local time, 7 hours ahead of you/
     end
   end
@@ -73,11 +73,11 @@ class LocalTimeFlowTest < ActionDispatch::IntegrationTest
   test "signed-in strangers see it by default; guests never do" do
     stranger = create_member("ltf_stranger")
     sign_in stranger
-    get user_path(@ada.username)
+    get user_path(@ada.username, tab: "about")
     assert_select ".ltime--profile", count: 1
 
     @ada.update_columns(local_time_visibility: User.local_time_visibilities[:people_i_know])
-    get user_path(@ada.username)
+    get user_path(@ada.username, tab: "about")
     assert_select ".ltime", count: 0
 
     sign_out stranger

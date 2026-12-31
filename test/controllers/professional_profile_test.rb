@@ -26,7 +26,7 @@ class ProfessionalProfileTest < ActionDispatch::IntegrationTest
     post settings_educations_path, params: { education: { school: "University of Lagos", qualification: "BSc", start_year: 2012, end_year: 2016 } }
 
     get user_path(@user.username, tab: "professional")
-    assert_select ".profile-headline", text: "Engineer · Worship leader"
+    assert_select ".pa-headline", text: "Engineer · Worship leader"
     assert_select ".pro-card .pro-item-title", text: "University of Lagos"
     assert_select ".pro-skill", count: 2
   end
@@ -53,28 +53,28 @@ class ProfessionalProfileTest < ActionDispatch::IntegrationTest
     patch settings_professional_path, params: { profile: { assembly: "Living Faith Chapel, Lagos" } }
     get user_path(@user.username)
 
-    assert_select ".profile-assembly", text: /Living Faith Chapel/
+    assert_select ".pa-assembly", text: /Living Faith Chapel/
   end
 
   test "profile tabs: breaths by default, professional and about on request" do
     get user_path(@user.username)
-    assert_select "nav.profile-tabs a.profile-tab", count: 4 # the owner also sees Portfolio
-    assert_select "a.profile-tab.is-active", text: "Breaths"
+    assert_select "nav.pa-tabs a.pa-tab", count: 3 # Breaths, Work (professional + portfolio), About
+    assert_select "a.pa-tab.is-active", text: "Breaths"
     assert_select ".pro-card", count: 0
 
     get user_path(@user.username, tab: "professional")
-    assert_select "a.profile-tab.is-active", text: "Professional"
+    assert_select "a.pa-tab.is-active", text: "Work"
     assert_select "turbo-frame#profile_tab[target=_top]"
 
     get user_path(@user.username, tab: "about")
-    assert_select "a.profile-tab.is-active", text: "About"
+    assert_select "a.pa-tab.is-active", text: "About"
     assert_select ".about-facts dt", text: "Joined"
   end
 
   test "an unknown tab falls back to breaths" do
     get user_path(@user.username, tab: "secrets")
     assert_response :success
-    assert_select "a.profile-tab.is-active", text: "Breaths"
+    assert_select "a.pa-tab.is-active", text: "Breaths"
   end
 
   test "only the owner sees profile strength and their Brethren Card" do

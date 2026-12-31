@@ -3,6 +3,8 @@
 <% profile = user.profile %>
 <% name = user.display_name.presence || user.username %>
 
+<%= render "users/owner_panel", user: user if owner %>
+
 <section class="mystic-panel-strong pro-card about-card">
   <div class="pro-panel-head">
     <h2 class="pro-card-title">About</h2>
@@ -38,6 +40,9 @@
     <% end %>
     <div><dt>Joined</dt><dd><%= user.created_at.strftime("%B %Y") %></dd></div>
   </dl>
+  <%= member_clock(user, :profile) %>
 </section>
+
+<%= render "users/milestones", user: user %>
 
 <%= render "users/brethren_card_panel" if owner %>

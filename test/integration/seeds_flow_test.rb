@@ -77,13 +77,15 @@ class SeedsFlowTest < ActionDispatch::IntegrationTest
     give(@me, 40, anonymous: true)
     get user_path(@me.username)
     assert_select ".seed-rank--profile", text: /Sapling/
-    assert_select ".profile-stat-seeds", text: /200/
+    assert_select ".pa-stat-seeds", text: /200/
+    get user_path(@me.username, tab: "about") # progress is under "Just for you"
     assert_select ".seed-profile-progress .seed-progress"
 
     sign_in @author
     get user_path(@me.username)
     assert_select ".seed-rank--profile", text: /Sapling/
-    assert_select ".profile-stat-seeds", text: /160/
+    assert_select ".pa-stat-seeds", text: /160/
+    get user_path(@me.username, tab: "about")
     assert_select ".seed-profile-progress", 0
   end
 

@@ -178,7 +178,7 @@ class QaBoardFixesNov26Test < ActionDispatch::IntegrationTest
     assert_select "section.eg-walk h2", "Your walk"
 
     get user_path(@ben.username)
-    assert_select ".profile-actions a[href=?]", walk_path, text: /Your walk/
+    assert_select ".pa-actions a[href=?]", walk_path, text: /Your walk/
 
     sign_out @ben
     get walk_path

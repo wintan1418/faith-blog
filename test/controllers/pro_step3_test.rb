@@ -23,7 +23,7 @@ class ProStep3Test < ActionDispatch::IntegrationTest
 
     sign_in @ben
     get user_path(@ada.username)
-    assert_select ".profile-avatar-wrap.ot-ring.ot-ring--blue"
+    assert_select ".pa-avatar.pa-ring--blue"
     assert_select ".ot-badge", text: "Open to work"
     get user_path(@ada.username, tab: "professional")
     assert_select ".ot-card .ot-chip", count: 2
@@ -35,7 +35,7 @@ class ProStep3Test < ActionDispatch::IntegrationTest
     sign_in @ben
     get user_path(@ada.username)
     assert_select ".ot-badge", count: 0
-    assert_select ".profile-avatar-wrap.ot-ring", count: 0
+    assert_select ".pa-avatar[class*=pa-ring]", count: 0
 
     connect(@ada, @ben)
     get user_path(@ada.username)

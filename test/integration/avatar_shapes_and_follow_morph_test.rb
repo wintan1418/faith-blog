@@ -15,7 +15,7 @@ class AvatarShapesAndFollowMorphTest < ActionDispatch::IntegrationTest
     assert_equal "pebble", @member.profile.reload.avatar_shape
 
     get user_path(@member.username)
-    assert_select ".profile-avatar-wrap.ava-shape.ava-shape-pebble"
+    assert_select ".pa-avatar.ava-shape.ava-shape-pebble"
 
     sign_in @other
     get people_path
@@ -37,7 +37,7 @@ class AvatarShapesAndFollowMorphTest < ActionDispatch::IntegrationTest
 
     sign_in @other
     get user_path(@member.username)
-    assert_select ".profile-avatar-wrap.ava-shape", 0
+    assert_select ".pa-avatar.ava-shape", 0
   end
 
   test "the follow reply's button springs in" do

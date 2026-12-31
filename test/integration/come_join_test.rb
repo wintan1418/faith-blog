@@ -280,7 +280,7 @@ class ComeJoinTest < ActionDispatch::IntegrationTest
     assert_select invite_card, 0
 
     get user_path(@ada.username)
-    assert_select %(.profile-actions a[href="#{invite_friends_path}"])
+    assert_select %(.pa-menu a[href="#{invite_friends_path}"])
   end
 
   test "the seeds guide lists the invite reward" do

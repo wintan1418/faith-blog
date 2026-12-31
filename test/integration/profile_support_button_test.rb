@@ -3,18 +3,32 @@ require "test_helper"
 class ProfileSupportButtonTest < ActionDispatch::IntegrationTest
   APP_UA = "Mozilla/5.0 (iPhone) Hotwire Native iOS; Turbo Native iOS; BrethReign/1.0"
 
-  test "in the apps, Support Brethreign gets its own full row on your profile" do
+  test "in the apps, Give to Brethreign in the profile menu opens the phone's browser" do
     member = create_member("support_pill")
     sign_in member
     get user_path(member.username), headers: { "User-Agent" => APP_UA }
-    assert_select ".profile-owner-actions a.is-wide.profile-support-btn[href='https://www.brethreign.com/donation']", text: /Support Brethreign/
-    assert_select ".profile-owner-actions a.is-wide", text: "Create a page"
+    assert_select ".pa-menu a.pa-menu-give[href='https://www.brethreign.com/donation']", text: /Give to Brethreign/
+    assert_select ".pa-menu a", text: "Create a page"
   end
 
-  test "on the web the header has Give, so the profile has no support button" do
+  test "on the web the profile menu links to the giving page here" do
     member = create_member("support_web")
     sign_in member
     get user_path(member.username)
-    assert_select ".profile-support-btn", count: 0
+    assert_select ".pa-menu a.pa-menu-give[href=?]", donation_path
+  end
+
+  test "visitors find Give in the menu too, and the founder's profile has Support Brethreign" do
+    founder = create_member("support_founder")
+    founder.update_columns(role: User.roles.fetch("super_admin"))
+    visitor = create_member("support_visitor")
+    sign_in visitor
+
+    get user_path(founder.username), headers: { "User-Agent" => APP_UA }
+    assert_select ".pa-actions a.pa-support[href='https://www.brethreign.com/donation']", text: /Support Brethreign/
+    assert_select ".pa-menu a.pa-menu-give"
+
+    get user_path(create_member("support_other").username)
+    assert_select ".pa-support", count: 0
   end
 end
