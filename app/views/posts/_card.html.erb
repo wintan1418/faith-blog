@@ -175,6 +175,10 @@
       <%= render "posts/voice_note", post: post %>
     <% end %>
 
+    <% if post.reel_id %>
+      <%= render "posts/video", post: post %>
+    <% end %>
+
     <% if post.quote_repost? %>
       <%= render "posts/embedded_quote", quoted: post.quoted_post %>
     <% end %>

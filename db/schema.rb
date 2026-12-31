@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_30_210000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_31_210000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -1543,6 +1543,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_210000) do
     t.boolean "card", default: false, null: false
     t.jsonb "milestone"
     t.integer "flair"
+    t.bigint "reel_id"
+    t.date "release_on"
     t.index "\"left\"(search_title, 512)", name: "index_posts_search_title_exact", where: "((status = 1) AND (moderation_status = 0))"
     t.index ["featured"], name: "index_posts_on_featured"
     t.index ["flair"], name: "index_posts_on_flair", where: "(flair IS NOT NULL)"
@@ -1553,6 +1555,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_210000) do
     t.index ["published_at"], name: "index_posts_on_published_at"
     t.index ["published_at"], name: "index_posts_published_feed", order: :desc, where: "((status = 1) AND (moderation_status = 0))"
     t.index ["quoted_post_id"], name: "index_posts_on_quoted_post_id"
+    t.index ["reel_id"], name: "index_posts_on_reel_id"
+    t.index ["release_on"], name: "index_posts_on_release_on", where: "(release_on IS NOT NULL)"
     t.index ["room_id", "status", "published_at"], name: "index_posts_on_room_id_and_status_and_published_at"
     t.index ["scheduled_for"], name: "index_posts_on_scheduled_for", where: "(scheduled_for IS NOT NULL)"
     t.index ["search_title"], name: "index_posts_search_title_trgm", opclass: :gin_trgm_ops, where: "((status = 1) AND (moderation_status = 0))", using: :gin
@@ -2421,13 +2425,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_210000) do
     t.string "staff_title", limit: 40
     t.boolean "status_reshares_allowed", default: true, null: false
     t.string "staff_areas", default: [], null: false, array: true
+    t.boolean "quiet_hours_enabled", default: true, null: false
+    t.integer "quiet_hours_start", limit: 2, default: 22, null: false
+    t.integer "quiet_hours_end", limit: 2, default: 7, null: false
     t.string "time_zone", limit: 64
     t.boolean "time_zone_auto", default: true, null: false
     t.integer "local_time_visibility", default: 1, null: false
     t.boolean "lively_motion", default: false, null: false
-    t.boolean "quiet_hours_enabled", default: true, null: false
-    t.integer "quiet_hours_start", limit: 2, default: 22, null: false
-    t.integer "quiet_hours_end", limit: 2, default: 7, null: false
     t.datetime "conversations_nudged_at"
     t.index ["accent_color"], name: "index_users_on_accent_color"
     t.index ["android_app_version"], name: "index_users_on_android_app_version"
@@ -2622,6 +2626,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_210000) do
   add_foreign_key "post_tags", "tags"
   add_foreign_key "posts", "pages", on_delete: :nullify
   add_foreign_key "posts", "posts", column: "quoted_post_id", on_delete: :nullify
+  add_foreign_key "posts", "reels", on_delete: :nullify
   add_foreign_key "posts", "rooms"
   add_foreign_key "posts", "series", on_delete: :nullify
   add_foreign_key "posts", "users"

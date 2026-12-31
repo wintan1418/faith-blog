@@ -1,0 +1,15 @@
+<%# A breath's video (Post#video_reel): plays in place with sound on tap.
+    The feed gets the light 480p file, the breath's page the sharp one.
+    Styles: post_video.css. locals: post, sharp (false) %>
+<% reel = post.video_reel %>
+<% if reel %>
+  <% sharp = local_assigns.fetch(:sharp, false) %>
+  <% file = sharp || !reel.video_small.attached? ? reel.video : reel.video_small %>
+  <figure class="pv-video<%= ' is-wide' if reel.width.to_i > reel.height.to_i %>" data-testid="breath-video">
+    <video class="pv-video-el" controls playsinline preload="none"
+           poster="<%= url_for(resized_image_src(reel.poster, width: sharp ? 1280 : 720, crop: "limit")) if reel.poster.attached? %>"
+           aria-label="<%= post.title.presence || "Video from #{post.user.display_name}" %>">
+      <source src="<%= rails_blob_path(file) %>" type="video/mp4">
+    </video>
+  </figure>
+<% end %>
