@@ -1,12 +1,14 @@
 # frozen_string_literal: true
 
-# A reel: a short vertical video (up to 90 seconds) shown full screen in /reels.
+# A reel: a short vertical video (up to two minutes) shown full screen in /reels.
 # The uploaded file is converted on our server (ReelProcessingJob) into a sharp
 # 720p MP4 and a light 480p one, with a cover picture. The original is then
 # deleted, and the location and camera details in it never reach anyone.
 # Reels are in preview: only admins can post them for now (Reel.can_post?).
 class Reel < ApplicationRecord
-  MAX_SECONDS = 90
+  # Two minutes while only admins post (the podcast announcement runs 1:54).
+  # Think again about length when Reels open to everyone.
+  MAX_SECONDS = 120
   # Preview: at most this many reels on the site at once (removing one frees a
   # space; failed uploads don't count). Raise it when Reels open up.
   CAP = 6
