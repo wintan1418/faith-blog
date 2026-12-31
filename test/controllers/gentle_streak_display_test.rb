@@ -18,7 +18,7 @@ class GentleStreakDisplayTest < ActionDispatch::IntegrationTest
     get feed_path
     assert_select "[data-testid=gentle-streak] .gst-title", text: "1 day"
     assert_select "[data-testid=gentle-streak] .gst-private", text: /Only you see this/
-    get user_path(@me.username)
+    get user_path(@me.username, tab: "about") # "Just for you" on your About tab
     assert_select ".gst.is-profile .gst-title", text: "1 day"
   end
 

@@ -34,7 +34,7 @@ class RoomChampionsAndIdeasTest < ActionDispatch::IntegrationTest
     assert_select ".rmc-person .rmc-name", text: /rc_helper/
     assert_select ".rmc-flair", text: "★ Champion"
 
-    get user_path(@helper.username)
+    get user_path(@helper.username, tab: "about") # milestones live on About
     assert_select ".rmc-badge", text: /Champion · Career Talk/
   end
 

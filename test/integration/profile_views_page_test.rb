@@ -20,7 +20,7 @@ class ProfileViewsPageTest < ActionDispatch::IntegrationTest
     sign_out fan
 
     sign_in owner
-    get user_path(owner.username), headers: { "User-Agent" => BROWSER }
+    get user_path(owner.username, tab: "about"), headers: { "User-Agent" => BROWSER } # "Just for you"
     assert_select "[data-testid=profile-views-widget]", text: /1 profile view this week/
     assert_equal 1, ProfileView.where(viewed: owner).count, "own visits don't count"
 
