@@ -1,0 +1,52 @@
+<%# The page a shared Year One card opens (YearOneSharesController). Only the
+    card's own facts, then an invitation to make yours. Styles: wrapped.css,
+    "Public Year One". %>
+<% recap = @recap %>
+<% s = recap.stats %>
+<% type = recap.breath_type %>
+<% verse = recap.verses.first %>
+<% first_name = @owner.display_name.to_s.split.first.presence || @owner.username %>
+<% content_for(:title) { "#{first_name}'s Year One on Brethreign" } %>
+<% content_for(:og_description) { "#{first_name} was #{type.name} this year. See their #{Wrapped.year} and make your own." } %>
+<% content_for(:og_accent) { @owner.accent_color.to_s } %>
+<% content_for(:bare_page) { "1" } %>
+
+<main class="yr-page yr-public" data-testid="year-one-share">
+  <div class="yr-public-col">
+    <div class="yr-public-top"><%= brand_mark_svg("yr-top-mark") %> Year One · <%= Wrapped.year %></div>
+
+    <%# The span carries the colour: the light theme forces h1 and p colours. %>
+    <h1 class="yr-public-title"><span><%= first_name %>'s year on Brethreign</span></h1>
+
+    <div class="yr-card yr-public-card" aria-hidden="true">
+      <div>
+        <p class="yr-card-verse"><%= verse ? "“#{verse.text.truncate(120, separator: " ")}”" : "Year One" %></p>
+        <p class="yr-card-ref"><%= verse&.reference %></p>
+      </div>
+      <div>
+        <p class="yr-card-lines">
+          <%= type.name.upcase %><br>
+          <%= yr_count(s.breaths, "breath", "breaths").upcase %>
+        </p>
+        <p class="yr-card-mark"><%= brand_mark_svg("yr-card-logo") %> Brethreign · Year One</p>
+      </div>
+    </div>
+
+    <dl class="yr-public-facts">
+      <div><dt>Breath type</dt><dd><%= type.name %></dd></div>
+      <div><dt>Breaths shared</dt><dd><%= yr_number(s.breaths) %></dd></div>
+      <% if s.bible_days.positive? %><div><dt>Days in the Word</dt><dd><%= yr_number(s.bible_days) %></dd></div><% end %>
+      <% if s.gratitude.positive? %><div><dt>Thank-yous written</dt><dd><%= yr_number(s.gratitude) %></dd></div><% end %>
+    </dl>
+
+    <div class="yr-public-actions">
+      <% if user_signed_in? %>
+        <%= link_to "See your Year One", wrapped_path, class: "yr-btn is-light" %>
+      <% else %>
+        <%= link_to "Join Brethreign free", new_user_registration_path, class: "yr-btn is-light" %>
+        <%= link_to "I have an account", new_user_session_path, class: "yr-btn" %>
+      <% end %>
+    </div>
+    <div class="yr-public-note">Brethreign is a kind place to share what's on your heart, pray for each other and find your people.</div>
+  </div>
+</main>

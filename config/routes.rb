@@ -45,6 +45,7 @@ Rails.application.routes.draw do
   get  "christmas", to: "christmas#show", as: :christmas
   get  "wrapped", to: "wrapped#show", as: :wrapped
   post "wrapped/status", to: "wrapped#share_status", as: :wrapped_status
+  get  "year-one/:token", to: "year_one_shares#show", as: :year_one_share
   post "christmas/status", to: "christmas#share_status", as: :christmas_status
   get "roadmap", to: redirect("/future", status: 301)
   get "give", to: "giving#show", as: :give
