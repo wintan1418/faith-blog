@@ -1,0 +1,122 @@
+<%# The top of a profile: a frosted card over an icy sky (made from their
+    photo when they have one) with who they are, their numbers and what you
+    can do. The card carries the OWNER's accent, not the viewer's.
+    Local: user %>
+<% own = user_signed_in? && current_user == user %>
+<% name = user.display_name.presence || user.username %>
+<% profile = user.profile %>
+<% photo = profile&.avatar&.attached? %>
+
+<section class="pa-hero" data-profile-hero-target="hero" style="<%= AccentPalette.css_vars(user.accent_color) %>">
+  <div class="pa-sky" aria-hidden="true">
+    <% if photo %>
+      <%= image_tag avatar_src(profile, 400), alt: "", class: "pa-sky-photo" %>
+    <% end %>
+    <span class="pa-sky-glow"></span>
+    <svg class="pa-sky-ridge" viewBox="0 0 400 200" preserveAspectRatio="none" fill="none">
+      <path d="M0 150 L80 70 L140 120 L230 30 L300 100 L400 20" />
+      <path d="M0 190 L70 130 L160 170 L250 100 L330 150 L400 110" />
+    </svg>
+  </div>
+
+  <div class="pa-card">
+    <% ring = open_to_colour(user) %>
+    <div class="pa-avatar<%= " pa-ring--#{ring}" if ring %> <%= avatar_shape_class(user) %>">
+      <% if photo %>
+        <%= image_tag avatar_src(profile, 400), class: "pa-avatar-img", alt: name %>
+      <% else %>
+        <span class="pa-avatar-img pa-avatar-letter"><%= user.username.first.upcase %></span>
+      <% end %>
+      <%= open_to_badge(user, extra_class: "pa-open-badge") %>
+    </div>
+
+    <div class="pa-name-row">
+      <h1 class="pa-name<%= " is-long" if name.length > 16 %>"><%= name %></h1>
+      <%= link_to seed_rank_chip(user, extra_class: "seed-rank--profile"), seeds_guide_path, class: "seed-rank-link", aria: { label: "#{user.seeds_rank.name} rank. How seeds work" } %>
+      <%= team_badge(user) %>
+    </div>
+
+    <p class="pa-handle">
+      <span>@<%= user.username %></span>
+      <% if user.visible_online? %>
+        <span class="pa-online"><span class="pa-online-dot" aria-hidden="true"></span>Active now</span>
+      <% end %>
+    </p>
+
+    <% if (headline = user.professional_headline) %>
+      <p class="pa-headline"><%= headline %></p>
+    <% end %>
+
+    <% chips = [] %>
+    <% if user.super_admin? || user.admin? || user.moderator? %>
+      <% chips << tag.span(safe_join([ render_icon("shield", classes: "h-3.5 w-3.5"), (user.super_admin? ? "Founder" : (user.admin? ? "Admin" : "Moderator")) ]), class: "pa-chip is-role") %>
+    <% end %>
+    <% if profile&.assembly.present? %>
+      <% chips << tag.span(safe_join([ render_icon("church", classes: "h-3.5 w-3.5"), profile.assembly ]), class: "pa-chip pa-assembly") %>
+    <% end %>
+    <% if profile&.show_birthday && profile.birthday_today? %>
+      <% chips << tag.span(safe_join([ render_icon("cake", classes: "h-3.5 w-3.5"), "Birthday today" ]), class: "pa-chip is-gold") %>
+    <% end %>
+    <% if chips.any? %>
+      <div class="pa-chips"><%= safe_join(chips) %></div>
+    <% end %>
+
+    <% if profile&.bio.present? %>
+      <p class="pa-bio"><%= profile.bio %></p>
+      <% if profile.bio.length > 160 %>
+        <%= link_to "Read more", user_path(user.username, tab: "about"), class: "pa-more", data: { turbo_frame: "profile_tab", turbo_action: "advance" } %>
+      <% end %>
+    <% end %>
+
+    <% shown_seeds = own ? user.seeds_total : user.seed_events.public_board.sum(:points) %>
+    <% breaths = (own ? user.posts.published.personal : user.posts.published.personal.named).count %>
+    <div class="pa-stats">
+      <%= link_to followers_user_path(user.username), class: "pa-stat" do %>
+        <b data-profile-hero-target="count" data-count="<%= user.followers_count %>"><%= number_to_human(user.followers_count, format: "%n%u", units: { thousand: "k" }) %></b>
+        <small>Followers</small>
+      <% end %>
+      <%= link_to following_user_path(user.username), class: "pa-stat" do %>
+        <b data-profile-hero-target="count" data-count="<%= user.following_count %>"><%= number_to_human(user.following_count, format: "%n%u", units: { thousand: "k" }) %></b>
+        <small>Following</small>
+      <% end %>
+      <div class="pa-stat">
+        <b data-profile-hero-target="count" data-count="<%= breaths %>"><%= breaths %></b>
+        <small>Breaths</small>
+      </div>
+      <%= link_to leaderboard_path, class: "pa-stat pa-stat-seeds", title: "Seeds" do %>
+        <b><%= number_with_delimiter(shown_seeds) %></b>
+        <small>Seeds</small>
+      <% end %>
+    </div>
+
+    <% bible = user.bible_habit %>
+    <% streak = user.current_breath_streak.to_i %>
+    <% if streak.positive? || (bible&.show_streak? && bible.streak.positive?) %>
+      <div class="pa-streaks">
+        <% if streak.positive? %>
+          <span class="pa-chip is-gold pa-stat-streak" title="Current breath streak"><%= render_icon("flame", classes: "h-3.5 w-3.5") %> <%= streak %> <%= streak == 1 ? "day" : "days" %> streak</span>
+        <% end %>
+        <% if bible&.show_streak? && bible.streak.positive? %>
+          <span class="pa-chip pa-stat-bible" title="Days in a row reading the Bible"><%= render_icon("bookopen", classes: "h-3.5 w-3.5") %> <%= bible.streak %> <%= bible.streak == 1 ? "day" : "days" %> in the Word</span>
+        <% end %>
+      </div>
+    <% end %>
+
+    <div class="pa-actions">
+      <% if own %>
+        <%= link_to "Edit profile", edit_settings_profile_path, class: "pa-btn is-primary" %>
+        <%= link_to walk_path, class: "pa-btn" do %><%= render_icon("flame", classes: "h-4 w-4") %> Your walk<% end %>
+      <% elsif user_signed_in? %>
+        <%= render "users/follow_actions", user: user, follow_class: "pa-btn is-primary", following_class: "pa-btn" %>
+        <%= render "users/connection_actions", user: user %>
+      <% end %>
+      <% if user.super_admin? && !own %>
+        <%= link_to give_href, class: "pa-btn pa-support" do %><%= render_icon("heart", classes: "h-4 w-4") %> Support Brethreign<% end %>
+      <% end %>
+      <% if user_signed_in? %>
+        <%= render "users/profile_menu", user: user, own: own %>
+      <% end %>
+    </div>
+  </div>
+
+</section>

@@ -17,8 +17,14 @@ module OpenToHelper
 
   # "ot-ring ot-ring--green" for the avatar wrapper, or nil.
   def open_to_ring_class(user)
+    colour = open_to_colour(user)
+    "ot-ring ot-ring--#{colour}" if colour
+  end
+
+  # The colour of the first "Open to" this viewer may see ("green"), or nil.
+  def open_to_colour(user)
     first = visible_open_to(user).first
-    "ot-ring ot-ring--#{Profile::OPEN_TO[first][:colour]}" if first
+    Profile::OPEN_TO[first][:colour] if first
   end
 
   # The small pill under a photo ("Mentor", "Open to work").

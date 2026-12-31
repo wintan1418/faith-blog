@@ -1,0 +1,20 @@
+<%# Only on your own About tab: your rhythm, seeds and who viewed you.
+    Kept off the card so the profile reads the same as others see it. Local: user %>
+<section class="pa-owner" aria-label="Just for you">
+  <h2 class="pa-owner-title">Just for you</h2>
+  <% if user.profile.city_id.blank? && !user.profile.minor? %>
+    <%= link_to around_path, class: "ba-profile-prompt" do %>
+      <%= render_icon("mappin", classes: "h-4 w-4") %>
+      <span>Add your city to find breathers around you</span>
+      <%= render_icon("chevronright", classes: "h-4 w-4") %>
+    <% end %>
+  <% end %>
+  <% if @gentle_streak&.any? %>
+    <%= render "streaks/gentle", streak: @gentle_streak, variant: :profile %>
+  <% end %>
+  <div class="seed-profile-progress">
+    <%= render "seeds/progress", user: user %>
+    <%= link_to "How to earn seeds", seeds_guide_path, class: "seed-link" %>
+  </div>
+  <%= render "users/profile_views_widget", summary: @profile_views if @profile_views %>
+</section>

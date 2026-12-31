@@ -187,13 +187,13 @@ class DailyBibleTest < ActionDispatch::IntegrationTest
     h = BibleHabit.for(@member)
     h.update_columns(current_streak: 5, longest_streak: 5, last_read_on: h.today)
     get user_path(@member.username)
-    assert_select ".profile-stat-bible", text: /5\s+days in the Word/
+    assert_select ".pa-stat-bible", text: /5\s+days in the Word/
 
     sign_in @member
     patch settings_privacy_path, params: { profile: { public_profile: "1" }, bible: { show_streak: "0" } }
     refute habit.show_streak?
     get user_path(@member.username)
-    assert_select ".profile-stat-bible", count: 0
+    assert_select ".pa-stat-bible", count: 0
   end
 
   test "notification settings have an off switch and a time for the reminder" do

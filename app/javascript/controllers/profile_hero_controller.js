@@ -1,21 +1,23 @@
 import { Controller } from "@hotwired/stimulus"
 
-// Modern profile page behavior:
-//   1. Count-up stats — numbers rise from 0 with an ease-out curve.
-//   2. Sticky mini-bar — when the hero scrolls away, a compact bar with
-//      avatar + name + follow button slides in under the topbar.
-// Both respect prefers-reduced-motion.
+// Profile page behaviour:
+//   1. Count-up stats: numbers rise from 0 with an ease-out curve.
+//   2. Pinned tabs: --pa-tabs-top is the height of the site's top bar, so the
+//      glass tab bar sticks right under it (the apps have no top bar: 0).
+// Respects prefers-reduced-motion.
 export default class extends Controller {
-  static targets = ["hero", "minibar", "count"]
+  static targets = ["count"]
 
   connect() {
     this.reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
     this.countUp()
-    this.watchHero()
+    this.pinTabs = this.pinTabs.bind(this)
+    this.pinTabs()
+    window.addEventListener("resize", this.pinTabs)
   }
 
   disconnect() {
-    this.observer?.disconnect()
+    window.removeEventListener("resize", this.pinTabs)
   }
 
   countUp() {
@@ -42,15 +44,10 @@ export default class extends Controller {
     return String(n)
   }
 
-  watchHero() {
-    if (!this.hasHeroTarget || !this.hasMinibarTarget) return
-    if (!("IntersectionObserver" in window)) return
-
-    this.observer = new IntersectionObserver(entries => {
-      const heroVisible = entries[0].isIntersecting
-      this.minibarTarget.classList.toggle("is-visible", !heroVisible)
-    }, { rootMargin: "-56px 0px 0px 0px" })
-
-    this.observer.observe(this.heroTarget)
+  pinTabs() {
+    const bar = document.querySelector("nav.fc-topbar")
+    const pinned = bar && [ "sticky", "fixed" ].includes(getComputedStyle(bar).position)
+    const height = pinned ? Math.max(0, bar.getBoundingClientRect().bottom) : 0
+    this.element.style.setProperty("--pa-tabs-top", `${Math.round(height)}px`)
   }
 }

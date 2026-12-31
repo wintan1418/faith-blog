@@ -14,13 +14,13 @@ class ProfileFollowTest < ApplicationSystemTestCase
     login_as fan, scope: :user
     visit user_path(star.username)
 
-    within(".profile-actions") { click_button "Follow" }
-    within(".profile-actions") { assert_button "Following" }
+    within(".pa-actions") { click_button "Follow" }
+    within(".pa-actions") { assert_button "Following" }
     assert fan.reload.following?(star)
     assert_no_text "Content missing"
 
-    within(".profile-actions") { click_button "Following" }
-    within(".profile-actions") { assert_button "Follow" }
+    within(".pa-actions") { click_button "Following" }
+    within(".pa-actions") { assert_button "Follow" }
     assert_not fan.reload.following?(star)
   ensure
     Warden.test_reset!

@@ -1,0 +1,27 @@
+<%# The "..." on a profile: the less common things, kept off the card.
+    Your own: your card, pages, invites and giving. Someone else's: sharing
+    your contact and blocking. Local: user, own %>
+<div class="pa-menu" data-controller="dropdown">
+  <button type="button" class="pa-btn pa-btn-icon" aria-label="More options" data-action="dropdown#toggle">
+    <%= render_icon("more", classes: "h-5 w-5") %>
+  </button>
+  <div class="pa-menu-sheet hidden" data-dropdown-target="menu">
+    <% if own %>
+      <%= link_to "My card", card_path(user.username), class: "pa-menu-item" %>
+      <%= link_to "Create a page", new_org_page_path, class: "pa-menu-item" %>
+      <%= link_to "Invite friends", invite_friends_path, class: "pa-menu-item" %>
+      <%= link_to "How to earn seeds", seeds_guide_path, class: "pa-menu-item" %>
+      <%= link_to give_href, class: "pa-menu-item pa-menu-give" do %>
+        <%= render_icon("heart", classes: "h-4 w-4") %> Give to Brethreign
+      <% end %>
+    <% else %>
+      <div class="pa-menu-safety profile-safety">
+        <%= render "users/contact_share", user: user, style: :profile %>
+        <%= render "users/block_button", user: user, classes: "pa-menu-item is-danger" %>
+      </div>
+      <%= link_to give_href, class: "pa-menu-item pa-menu-give" do %>
+        <%= render_icon("heart", classes: "h-4 w-4") %> Give to Brethreign
+      <% end %>
+    <% end %>
+  </div>
+</div>

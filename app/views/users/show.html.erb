@@ -5,234 +5,34 @@
     coming back (or the app closing that page) should show it fresh. %>
 <% content_for(:head) { tag.meta(name: "turbo-cache-control", content: "no-cache") } if user_signed_in? && @user == current_user %>
 
-<div class="mystic-shell profile-page" data-controller="profile-hero">
-  <%# Sticky mini-bar: slides in when the hero scrolls out of view. %>
-  <div class="profile-minibar" data-profile-hero-target="minibar" style="<%= AccentPalette.css_vars(@user.accent_color) %>">
-    <div class="profile-minibar-inner">
-      <% if @user.profile&.avatar&.attached? %>
-        <%= image_tag avatar_src(@user.profile), class: "profile-minibar-avatar object-cover #{avatar_shape_class(@user)}", alt: @user.display_name %>
-      <% else %>
-        <span class="profile-minibar-avatar <%= avatar_shape_class(@user) %>" style="<%= avatar_tint_style(@user.username) %>"><%= @user.username.first.upcase %></span>
-      <% end %>
-      <span class="profile-minibar-name"><%= @user.display_name.presence || @user.username %></span>
-      <% if user_signed_in? && @user != current_user %>
-        <div class="profile-minibar-action">
-          <%= render "users/follow_actions", user: @user %>
-        </div>
-      <% end %>
-    </div>
-  </div>
+<div class="mystic-shell profile-page pa-page" data-controller="profile-hero">
+  <%= render "users/aurora_hero", user: @user %>
 
-  <section class="profile-hero" data-profile-hero-target="hero">
-    <div class="mystic-container max-w-6xl py-12">
-      <%# The hero carries the profile OWNER's accent, not the viewer's —
-          the cover, avatar ring, and badges tint to their chosen colour. %>
-      <div class="profile-hero-panel" style="<%= AccentPalette.css_vars(@user.accent_color) %>">
-        <div class="profile-cover" aria-hidden="true"></div>
-        <div class="profile-avatar-wrap <%= open_to_ring_class(@user) %> <%= avatar_shape_class(@user) %>">
-          <% if @user.profile&.avatar&.attached? %>
-            <%= image_tag avatar_src(@user.profile, 400), class: "profile-avatar object-cover", alt: @user.display_name %>
-          <% else %>
-            <span class="profile-avatar profile-avatar-fallback">
-              <%= @user.username.first.upcase %>
-            </span>
-          <% end %>
-          <%= open_to_badge(@user, extra_class: "ot-badge--hero") %>
-        </div>
-
-        <div class="min-w-0 flex-1">
-          <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-            <div>
-              <div class="flex flex-wrap items-center gap-3">
-                <% display_name = @user.display_name.presence || @user.username %>
-                <h1 class="profile-title<%= " is-long" if display_name.length > 13 %><%= " is-very-long" if display_name.length > 20 %>"><%= display_name %></h1>
-                <%= link_to seed_rank_chip(@user, extra_class: "seed-rank--profile"), seeds_guide_path, class: "seed-rank-link", aria: { label: "#{@user.seeds_rank.name} rank. How seeds work" } %>
-                <%= team_badge(@user) %>
-                <% if @user.super_admin? || @user.admin? || @user.moderator? %>
-                  <span class="profile-role-badge">
-                    <%= render_icon("shield", classes: "h-3.5 w-3.5") %>
-                    <%= @user.super_admin? ? "Super Admin" : (@user.admin? ? "Admin" : "Moderator") %>
-                  </span>
-                <% end %>
-              </div>
-              <p class="profile-handle">@<%= @user.username %></p>
-              <% if @user.visible_online? %>
-                <p class="profile-presence is-online"><span class="presence-pulse" aria-hidden="true"></span>Active now</p>
-              <% end %>
-              <% if @user.profile&.show_birthday && @user.profile.birthday_today? %>
-                <p class="profile-birthday-today"><%= render_icon("cake", classes: "h-4 w-4") %> Birthday today</p>
-              <% end %>
-              <% if (headline = @user.professional_headline) %>
-                <p class="profile-headline"><%= headline %></p>
-              <% end %>
-              <% if @user.profile&.assembly.present? %>
-                <p class="profile-assembly"><%= render_icon("church", classes: "h-4 w-4") %> <%= @user.profile.assembly %></p>
-              <% end %>
-            </div>
-
-            <% if user_signed_in? && @user == current_user %>
-              <div class="profile-owner-actions">
-                <%= link_to "Edit Profile", edit_settings_profile_path, class: "btn btn-secondary" %>
-                <%= link_to "My card", card_path(@user.username), class: "btn btn-secondary" %>
-                <%= link_to "Create a page", new_org_page_path, class: "btn btn-secondary#{' is-wide' if hotwire_native_app?}" %>
-                <%# The apps have no site header, so its Give button is missing there. The www
-                    address is a different host, which makes the app hand the giving page to
-                    the phone's browser instead of taking the gift inside the app. %>
-                <% if hotwire_native_app? %>
-                  <%= link_to "https://www.brethreign.com/donation", class: "btn btn-secondary is-wide profile-support-btn" do %>
-                    <%= render_icon("heart", classes: "h-4 w-4") %> Support Brethreign
-                  <% end %>
-                <% end %>
-              </div>
-            <% end %>
-          </div>
-
-          <% if @user.profile.bio.present? %>
-            <p class="profile-bio"><%= @user.profile.bio %></p>
-          <% end %>
-
-          <% if user_signed_in? && @user == current_user && @user.profile.city_id.blank? && !@user.profile.minor? %>
-            <%= link_to around_path, class: "ba-profile-prompt" do %>
-              <%= render_icon("mappin", classes: "h-4 w-4") %>
-              <span>Add your city to find breathers around you</span>
-              <%= render_icon("chevronright", classes: "h-4 w-4") %>
-            <% end %>
-          <% end %>
-
-          <div class="mt-5 flex flex-wrap gap-3">
-            <% if (shown_location = visible_location(@user.profile)) %>
-              <span class="profile-meta">
-                <%= render_icon("globe", classes: "w-4 h-4") %>
-                <%= shown_location %>
-              </span>
-            <% end %>
-            <%= member_clock(@user, :profile) %>
-            <% if @user.profile.faith_background.present? %>
-              <span class="profile-meta">
-                <%= render_icon("cross", classes: "w-4 h-4") %>
-                <%# Labelled: on its own, "Saved 5 years ago" read like a date something was saved.
-                    One span, so the label and the answer wrap together as a sentence. %>
-                <span><span class="profile-meta-label">Faith background:</span> <%= @user.profile.faith_background %></span>
-              </span>
-            <% end %>
-            <span class="profile-meta">
-              <%= render_icon("clock", classes: "w-4 h-4") %>
-              Joined <%= @user.created_at.strftime("%B %Y") %>
-            </span>
-          </div>
-
-          <% badges = @user.user_badges.order(:awarded_at).sort_by { |b| b.slug == AmbassadorApplication::BADGE ? 0 : 1 } %>
-          <% championships = @user.room_champions.current.joins(:room).merge(Room.public_rooms).includes(:room).to_a %>
-          <% if badges.any? || championships.any? %>
-            <div class="profile-badges" aria-label="Milestones">
-              <% championships.each do |champion| %>
-                <%= link_to room_path(champion.room), class: "profile-badge rmc-badge", title: "A champion in #{champion.room.name} this month" do %>
-                  <span class="profile-badge-emoji"><%= render_icon("star", classes: "h-3.5 w-3.5") %></span>
-                  <span class="profile-badge-name">Champion · <%= champion.room.name %></span>
-                <% end %>
-              <% end %>
-              <% badges.each do |badge| %>
-                <% info = badge.info %>
-                <span class="profile-badge<%= ' is-ambassador' if badge.slug == AmbassadorApplication::BADGE %>" title="<%= info[:name] %> — <%= info[:blurb] %>">
-                  <span class="profile-badge-emoji"><%= render_icon(info[:icon] || "trophy", classes: "h-3.5 w-3.5") %></span>
-                  <span class="profile-badge-name"><%= info[:name] %></span>
-                </span>
-              <% end %>
-            </div>
-          <% end %>
-
-          <div class="profile-stats">
-            <%= link_to followers_user_path(@user.username), class: "profile-stat" do %>
-              <span data-profile-hero-target="count" data-count="<%= @user.followers_count %>"><%= number_to_human(@user.followers_count, format: "%n%u", units: { thousand: "k" }) %></span>
-              <small>Followers</small>
-            <% end %>
-            <%= link_to following_user_path(@user.username), class: "profile-stat" do %>
-              <span data-profile-hero-target="count" data-count="<%= @user.following_count %>"><%= number_to_human(@user.following_count, format: "%n%u", units: { thousand: "k" }) %></span>
-              <small>Following</small>
-            <% end %>
-            <div class="profile-stat">
-              <% visible_breath_count = (user_signed_in? && current_user == @user ? @user.posts.published.personal : @user.posts.published.personal.named).count %><span data-profile-hero-target="count" data-count="<%= visible_breath_count %>"><%= visible_breath_count %></span>
-              <small>Breaths</small>
-            </div>
-            <%# Your own total is everything; others see seeds earned in the open
-                (never what an anonymous breath earned). %>
-            <% own_profile = user_signed_in? && current_user == @user %>
-            <% shown_seeds = own_profile ? @user.seeds_total : @user.seed_events.public_board.sum(:points) %>
-            <%= link_to leaderboard_path, class: "profile-stat profile-stat-seeds", title: "Seeds" do %>
-              <span><%= render_icon("sprout", classes: "h-4 w-4") %> <%= number_with_delimiter(shown_seeds) %></span>
-              <small>Seeds</small>
-            <% end %>
-            <% if @user.current_breath_streak.to_i.positive? %>
-              <div class="profile-stat profile-stat-streak" title="Current breath streak">
-                <span><%= render_icon("flame", classes: "h-4 w-4") %> <%= @user.current_breath_streak %></span>
-                <small><%= @user.current_breath_streak == 1 ? "day" : "days" %> streak</small>
-              </div>
-            <% end %>
-            <% bible = @user.bible_habit %>
-            <% if bible&.show_streak? && bible.streak.positive? %>
-              <div class="profile-stat profile-stat-streak profile-stat-bible" title="Days in a row reading the Bible">
-                <span><%= render_icon("bookopen", classes: "h-4 w-4") %> <%= bible.streak %></span>
-                <small><%= bible.streak == 1 ? "day" : "days" %> in the Word</small>
-              </div>
-            <% end %>
-          </div>
-
-          <% if own_profile && @gentle_streak&.any? %>
-            <%= render "streaks/gentle", streak: @gentle_streak, variant: :profile %>
-          <% end %>
-          <% if own_profile %>
-            <div class="seed-profile-progress">
-              <%= render "seeds/progress", user: @user %>
-              <%= link_to "How to earn seeds", seeds_guide_path, class: "seed-link" %>
-            </div>
-            <div class="profile-actions mt-4">
-              <%= link_to walk_path, class: "fc-btn" do %>
-                <%= render_icon("flame", classes: "h-4 w-4") %> Your walk
-              <% end %>
-              <%= link_to invite_friends_path, class: "fc-btn" do %>
-                <%= render_icon("userplus", classes: "h-4 w-4") %> Invite friends
-              <% end %>
-            </div>
-          <% end %>
-
-          <% if user_signed_in? && @user != current_user %>
-            <div class="profile-actions mt-6">
-              <%= render "users/follow_actions", user: @user %>
-              <%= render "users/connection_actions", user: @user %>
-            </div>
-            <div class="profile-safety mt-3 flex flex-wrap items-center gap-4 text-sm">
-              <%= render "users/contact_share", user: @user, style: :profile %>
-              <%= render "users/block_button", user: @user, classes: "inline-flex items-center gap-1.5 text-[var(--fc-muted)] hover:text-red-600" %>
-            </div>
-          <% end %>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <div class="mystic-container max-w-5xl pb-10 pt-2">
-    <%= render "users/profile_views_widget", summary: @profile_views if @profile_views %>
+  <div class="mystic-container max-w-5xl pb-10 pt-2 pa-body">
     <%= turbo_frame_tag "profile_tab", target: "_top" do %>
-      <nav class="profile-tabs" aria-label="Profile sections">
-        <% tabs = { "breaths" => "Breaths", "reels" => "Reels", "professional" => "Professional", "portfolio" => "Portfolio", "about" => "About" } %>
+      <nav class="pa-tabs" aria-label="Profile sections">
+        <%# Work holds the professional profile and the portfolio together. %>
+        <% tabs = { "breaths" => "Breaths", "reels" => "Reels", "professional" => "Work", "about" => "About" } %>
         <%# Reels shows once they've posted one. %>
         <% tabs.delete("reels") unless @user.reels.published.exists? %>
-        <%# Visitors only see Portfolio when there's work in it. %>
-        <% tabs.delete("portfolio") unless (user_signed_in? && current_user == @user) || @user.portfolio_items.visible.exists? %>
-        <% tabs.each do |key, label| %>
-          <%= link_to label, user_path(@user.username, tab: (key == "breaths" ? nil : key)),
-                      class: "profile-tab#{' is-active' if @tab == key}",
-                      aria: { current: (@tab == key ? "page" : nil) },
-                      data: { turbo_frame: "profile_tab", turbo_action: "advance" } %>
-        <% end %>
+        <div class="pa-seg">
+          <% tabs.each do |key, label| %>
+            <%= link_to label, user_path(@user.username, tab: (key == "breaths" ? nil : key)),
+                        class: "pa-tab#{' is-active' if @tab == key}",
+                        aria: { current: (@tab == key ? "page" : nil) },
+                        data: { turbo_frame: "profile_tab", turbo_action: "advance" } %>
+          <% end %>
+        </div>
       </nav>
 
       <div class="profile-tab-body">
         <% case @tab %>
         <% when "professional" %>
           <%= render "users/professional", user: @user, strength: @strength %>
-        <% when "portfolio" %>
-          <%= render "users/portfolio", user: @user %>
+          <%# Visitors only see the portfolio when there's work in it. %>
+          <% if (user_signed_in? && current_user == @user) || @user.portfolio_items.visible.exists? %>
+            <div id="portfolio" class="pa-work-portfolio"><%= render "users/portfolio", user: @user %></div>
+          <% end %>
         <% when "about" %>
           <%= render "users/about", user: @user %>
         <% when "reels" %>

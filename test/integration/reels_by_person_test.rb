@@ -80,10 +80,10 @@ class ReelsByPersonTest < ActionDispatch::IntegrationTest
   test "profiles get a Reels tab once someone has posted" do
     sign_in @member
     get user_path("rl_ada")
-    assert_select ".profile-tab", text: "Reels"
+    assert_select ".pa-tab", text: "Reels"
     get user_path("rl_ada", tab: "reels")
     assert_select "[data-testid=profile-reels] a.pf-reel", count: 2
     get user_path("rl_viewer")
-    assert_select ".profile-tab", text: "Reels", count: 0
+    assert_select ".pa-tab", text: "Reels", count: 0
   end
 end

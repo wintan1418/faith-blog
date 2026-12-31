@@ -47,9 +47,11 @@ class UsersController < ApplicationController
     @blocked = user_signed_in? && current_user.blocked_user_ids.include?(@user.id)
     @profile_private ||= @blocked
     @tab = PROFILE_TABS.include?(params[:tab]) ? params[:tab] : "breaths"
+    @tab = "professional" if @tab == "portfolio" # Work shows both
     record_profile_view
-    @profile_views = ProfileViews.week_summary(@user) if user_signed_in? && current_user == @user
-    @gentle_streak = GentleStreak.for(@user) if user_signed_in? && current_user == @user # only ever your own
+    own = user_signed_in? && current_user == @user
+    @profile_views = ProfileViews.week_summary(@user) if own && @tab == "about" # "Just for you", on your About tab
+    @gentle_streak = GentleStreak.for(@user) if own && @tab == "about" # only ever your own
     @strength = ProfessionalStrength.new(@user) if @tab == "professional" && @user == current_user
     @reels = @user.reels.published.includes(poster_attachment: :blob).order(created_at: :desc).limit(60) if @tab == "reels"
 

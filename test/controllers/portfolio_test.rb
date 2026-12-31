@@ -77,20 +77,19 @@ class PortfolioTest < ActionDispatch::IntegrationTest
     assert b
   end
 
-  test "the Portfolio tab: always for the owner, for visitors only when there's work" do
-    get user_path(@me.username)
-    assert_select "a.profile-tab", text: "Portfolio"
-    get user_path(@me.username, tab: "portfolio")
-    assert_select ".pf-card--add"
+  test "the portfolio sits in the Work tab: always for the owner, for visitors only when there's work" do
+    get user_path(@me.username, tab: "professional")
+    assert_select "a.pa-tab.is-active", text: "Work"
+    assert_select "#portfolio .pf-card--add"
 
     visitor = create_member("pf_visitor")
     sign_in visitor
-    get user_path(@me.username)
-    assert_select "a.profile-tab", text: "Portfolio", count: 0
+    get user_path(@me.username, tab: "professional")
+    assert_select "#portfolio", count: 0
 
     @me.portfolio_items.create!(title: "Youth camp", category: "Events")
-    get user_path(@me.username, tab: "portfolio")
-    assert_select "a.profile-tab.is-active", text: "Portfolio"
+    get user_path(@me.username, tab: "portfolio") # old links land on Work
+    assert_select "a.pa-tab.is-active", text: "Work"
     assert_select ".pf-card .pf-title", text: "Youth camp"
     assert_select ".pf-card--add", count: 0
   end
