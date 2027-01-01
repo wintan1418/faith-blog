@@ -24,6 +24,10 @@ export default class extends Controller {
     }
     this.syncTrailingAction()
     this.autosize()
+    // A greeting typed in for them (?draft=) is measured before layout and
+    // fonts settle, which cut its last line off: measure again once they have.
+    requestAnimationFrame(() => this.autosize())
+    document.fonts?.ready?.then(() => this.autosize())
   }
 
   disconnect() {

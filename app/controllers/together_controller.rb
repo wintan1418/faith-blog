@@ -14,7 +14,7 @@ class TogetherController < ApplicationController
     @day = params[:day].to_i
     @day = (@today.positive? ? @today : [ @open_through, 1 ].max) unless @day.between?(1, [ @open_through, 1 ].max)
     newly = user_signed_in? && @open_through.positive? ? Together.sync!(current_user, upto: @open_through, preview: @preview.present?) : []
-    @done = Together.done_days(current_user)
+    @done = Together.done_days(current_user).select { |n| n <= [ @open_through, 1 ].max } # not days an admin preview ticked early
     @stage = if @preview || Together.live? then :live
     elsif Together.over? then :over
     else :before

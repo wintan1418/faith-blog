@@ -981,3 +981,40 @@ export function renderReadingCard(data, opts) {
   }
   return canvas
 }
+
+// Frosted glass ("glacial") for share cards: a see-through panel with a cool
+// tint, a bright top edge, a soft diagonal sheen and a fine ice-light rim.
+// Drawn before the words that sit on it. Works on dark grounds.
+export function glassPanel(ctx, x, y, w, h, r, { tint = "rgba(214, 240, 255, 0.07)", rim = 0.34 } = {}) {
+  ctx.save()
+  roundRect(ctx, x, y, w, h, r)
+  ctx.clip()
+  ctx.fillStyle = tint
+  ctx.fillRect(x, y, w, h)
+  // Light from above: brighter at the top, fading down.
+  const top = ctx.createLinearGradient(0, y, 0, y + h * 0.55)
+  top.addColorStop(0, "rgba(255, 255, 255, 0.13)")
+  top.addColorStop(1, "rgba(255, 255, 255, 0)")
+  ctx.fillStyle = top
+  ctx.fillRect(x, y, w, h)
+  // A diagonal sheen, like light across ice.
+  const sheen = ctx.createLinearGradient(x, y, x + w, y + h)
+  sheen.addColorStop(0.28, "rgba(255, 255, 255, 0)")
+  sheen.addColorStop(0.38, "rgba(235, 248, 255, 0.09)")
+  sheen.addColorStop(0.44, "rgba(235, 248, 255, 0.03)")
+  sheen.addColorStop(0.52, "rgba(255, 255, 255, 0)")
+  ctx.fillStyle = sheen
+  ctx.fillRect(x, y, w, h)
+  ctx.restore()
+  // The rim: bright along the top, almost gone at the bottom.
+  ctx.save()
+  const edge = ctx.createLinearGradient(0, y, 0, y + h)
+  edge.addColorStop(0, `rgba(235, 248, 255, ${rim})`)
+  edge.addColorStop(0.5, `rgba(235, 248, 255, ${rim * 0.35})`)
+  edge.addColorStop(1, `rgba(235, 248, 255, ${rim * 0.15})`)
+  ctx.strokeStyle = edge
+  ctx.lineWidth = 2
+  roundRect(ctx, x + 1, y + 1, w - 2, h - 2, r)
+  ctx.stroke()
+  ctx.restore()
+}

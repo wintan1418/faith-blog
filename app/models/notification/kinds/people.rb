@@ -16,13 +16,13 @@ class Notification::Kinds::People < Notification::Kind
     "#{actor_name} accepted your connection request"
   end
 
-  kind :birthday, icon: "cake", path: -> { routes.user_path(actor.username) } do
+  kind :birthday, icon: "cake", path: :greeting_or_profile_path do
     "#{e("🎂 ")}It's #{actor_name('a brother or sister')}'s birthday today. Wish them well!"
   end
 
   # The 1st of the month (WorkAnniversaryNotificationsJob): notifiable is the
   # role (Experience). Your own reads as a nudge to celebrate it; a
-  # connection's opens their profile to say congratulations.
+  # connection's opens a chat with the congratulations typed in.
   kind :work_anniversary, icon: "award", path: :work_anniversary_path do
     if own_work_anniversary?
       "#{e("🎉 ")}You mark #{work_anniversary_years} at #{work_anniversary_org} this month. Celebrate it!"
@@ -69,10 +69,16 @@ class Notification::Kinds::People < Notification::Kind
   def work_anniversary_path
     if own_work_anniversary?
       routes.new_milestone_path(kind: "work_anniversary", years: work_anniversary_count, org: notifiable.try(:organization))
-    elsif actor
-      routes.user_path(actor.username)
     else
-      routes.notifications_path
+      greeting_or_profile_path
     end
+  end
+
+  # Birthdays and anniversaries: a chat with the greeting ready to send
+  # (GreetingsController); an unsaved alert (previews, tests) links the profile.
+  def greeting_or_profile_path
+    return routes.greeting_path(notification.id) if notification.persisted?
+
+    actor ? routes.user_path(actor.username) : routes.notifications_path
   end
 end

@@ -131,6 +131,37 @@ class MilestonesTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "tapping a congratulate or birthday alert opens the chat with the greeting typed in" do
+    ConnectionRequest.new(sender: @me, receiver: @friend, status: :accepted).save!(validate: false)
+    nurse = @friend.experiences.create!(title: "Nurse", organization: "City Hospital", start_on: Date.new(2023, 1, 1), current: true)
+    travel_to Time.zone.local(2027, 1, 1, 8) do
+      WorkAnniversaryNotificationsJob.perform_now
+      alert = @me.notifications.work_anniversary.find_by!(notifiable: nurse)
+      assert_equal "/greet/#{alert.id}", alert.kind.path
+
+      sign_in @me
+      get alert.kind.path
+      chat = Conversation.find_or_create_between!(@me, @friend)
+      assert_redirected_to conversation_path(chat, draft: "Congratulations on 4 years at City Hospital, #{@friend.display_name}! 🎉 More grace for the years ahead.")
+      assert alert.reload.read_at
+
+      birthday = Notification.create!(user: @me, actor: @friend, notifiable: @friend, notification_type: :birthday)
+      get birthday.kind.path
+      assert_redirected_to conversation_path(chat, draft: "Happy birthday, #{@friend.display_name}! 🎂 May this new year of yours be full of joy and grace.")
+    end
+  end
+
+  test "a greeting for someone you can't message opens their profile, and others' alerts are off limits" do
+    birthday = Notification.create!(user: @me, actor: @friend, notifiable: @friend, notification_type: :birthday)
+    sign_in @me
+    get greeting_path(birthday)
+    assert_redirected_to user_path(@friend.username)
+
+    sign_in @friend
+    get greeting_path(birthday)
+    assert_response :not_found
+  end
+
   test "the link preview leads with what is being celebrated" do
     breath = @me.posts.create!(content: "<div>Hello</div>", status: :published, moderation_status: :approved,
                                milestone: Milestone.build(kind: "graduation", title: "BSc Nursing", org: "UNILAG"))

@@ -581,6 +581,8 @@ Rails.application.routes.draw do
   end
   get "my-connections", to: "connection_requests#connections", as: :my_connections
 
+  # A birthday or work anniversary alert: a chat with the greeting typed in.
+  get "greet/:id", to: "greetings#show", as: :greeting
   get "inbox/search", to: "conversations#search", as: :inbox_search
   # The inbox search box, live as the member types (inbox_search_controller.js).
   get "inbox/filter", to: "conversations#filter", as: :inbox_filter
