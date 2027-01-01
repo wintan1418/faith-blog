@@ -1,5 +1,5 @@
 <%# The "..." on a profile: the less common things, kept off the card.
-    Your own: your card, pages, invites and giving. Someone else's: sharing
+    Your own: giving first, then your card, pages and invites. Someone else's: sharing
     your contact and blocking. Local: user, own %>
 <div class="pa-menu" data-controller="dropdown">
   <button type="button" class="pa-btn pa-btn-icon" aria-label="More options" data-action="dropdown#toggle">
@@ -7,13 +7,19 @@
   </button>
   <div class="pa-menu-sheet hidden" data-dropdown-target="menu">
     <% if own %>
+      <%# Giving comes first on your own menu: in the apps this is the way to it
+          (the app has no site header), and it opens in the phone's browser. %>
+      <%= link_to give_href, class: "pa-menu-item pa-menu-give is-first", data: { testid: "profile-menu-give" } do %>
+        <%= render_icon("heart", classes: "h-4 w-4") %>
+        <span class="pa-menu-give-text">
+          <span>Give to Brethreign</span>
+          <% if hotwire_native_app? %><small class="pa-menu-give-note">Opens in your browser</small><% end %>
+        </span>
+      <% end %>
       <%= link_to "My card", card_path(user.username), class: "pa-menu-item" %>
       <%= link_to "Create a page", new_org_page_path, class: "pa-menu-item" %>
       <%= link_to "Invite friends", invite_friends_path, class: "pa-menu-item" %>
       <%= link_to "How to earn seeds", seeds_guide_path, class: "pa-menu-item" %>
-      <%= link_to give_href, class: "pa-menu-item pa-menu-give" do %>
-        <%= render_icon("heart", classes: "h-4 w-4") %> Give to Brethreign
-      <% end %>
     <% else %>
       <div class="pa-menu-safety profile-safety">
         <%= render "users/contact_share", user: user, style: :profile %>
