@@ -113,7 +113,7 @@ class TogetherPageTest < ActionDispatch::IntegrationTest
       assert_select ".tg-week .tg-label", text: "Week 2 · Step out"
       assert_select "[data-testid=together-next-10]"
       assert_select "[data-testid=together-next-11]"
-      assert_select "[data-testid=together-mine]", text: "1 done · 0-day streak"
+      assert_select "[data-testid=together-mine]", text: "1 done"
       assert_select "[data-testid=together-people]", text: "1 person in"
     end
   end

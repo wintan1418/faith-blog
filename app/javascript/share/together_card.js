@@ -2,9 +2,10 @@
 // stories and feeds. Most days wear the "Join me." layout (an orbit of
 // people around YOU, the day's line in gold, the 21 days as dots); Day 1 and
 // the other faith days wear the sunrise ("God first. Then the year.",
-// Proverbs 16:3). Always dark: it's a picture. Loaded on demand.
+// Proverbs 16:3). Always dark: it's a picture, with frosted glass panels
+// (glassPanel) under the words and along the foot. Loaded on demand.
 
-import { roundRect } from "./card_renderer"
+import { roundRect, glassPanel } from "./card_renderer"
 
 export const WIDTH = 1080
 export const HEIGHT = 1350
@@ -147,10 +148,19 @@ function drawConnect(ctx, data) {
     circle(ctx, x, y, r, color, GROUND, 6)
   })
 
-  // Headline and the day's line.
+  // A cool ice light from the left, under the glass.
+  glow(ctx, 0, HEIGHT * 0.55, WIDTH * 0.6, HEIGHT * 0.3, "#9fdcff", 0.1)
+
+  // Headline and the day's line, on a pane of frosted glass that also holds the dots.
+  const gap = 8
+  const maxW = WIDTH - PAD_X * 2
+  const dot = (maxW - gap * 20) / 21
+  const dotsY = HEIGHT - 210 - dot
+  const footY = HEIGHT - 60 - 40
+  glassPanel(ctx, PAD_X - 32, 636, WIDTH - (PAD_X - 32) * 2, dotsY + dot + 30 - 636, 40)
+  glassPanel(ctx, PAD_X - 32, footY - 58, WIDTH - (PAD_X - 32) * 2, 116, 58, { rim: 0.24 })
   let y = 124 + 500 + 44 + 166
   text(ctx, "Join me.", PAD_X - 6, y, { font: `900 192px ${HEAD}`, color: INK, spacing: -9.6 })
-  const maxW = WIDTH - PAD_X * 2
   // Two lines at the design's size if it can, else three a little smaller.
   const words = data.line || data.share
   let line = fit(ctx, words, { weight: 800, family: HEAD, sizes: [60, 56, 52], maxWidth: maxW, maxLines: 2, spacing: -0.015 })
@@ -167,9 +177,6 @@ function drawConnect(ctx, data) {
 
   // The 21 days: done ones filled, today in gold.
   const done = new Set((data.days || []).map(Number))
-  const gap = 8
-  const dot = (maxW - gap * 20) / 21
-  const dotsY = HEIGHT - 60 - 80 - 28 - dot
   for (let n = 1; n <= 21; n++) {
     const x = PAD_X + (n - 1) * (dot + gap) + dot / 2
     const fill = done.has(n) ? (n === Number(data.day) ? GOLD : MINT) : "rgba(255,255,255,0.18)"
@@ -177,7 +184,6 @@ function drawConnect(ctx, data) {
   }
 
   // Foot: @handle · #21DaysTogether, and the address.
-  const footY = HEIGHT - 60 - 40
   const handle = data.username ? `@${data.username} · ` : ""
   const hw = text(ctx, handle, PAD_X, footY + 12, { font: `700 34px ${HEAD}`, color: INK })
   text(ctx, data.tag || "#21DaysTogether", PAD_X + hw, footY + 12, { font: `700 34px ${HEAD}`, color: MINT })
@@ -192,7 +198,7 @@ function drawFaith(ctx, data) {
   header(ctx, data, GOLD)
 
   // The sun rising behind the horizon line.
-  const top = 124 + 12, bandH = 480
+  const top = 124 + 12, bandH = 450
   const horizon = top + bandH - 56
   ctx.save()
   ctx.beginPath()
@@ -220,8 +226,14 @@ function drawFaith(ctx, data) {
   y += 126
   text(ctx, "Then the year.", PAD_X - 4, y, { font: `900 140px ${HEAD}`, color: GOLD, spacing: -6.3 })
   const verse = fit(ctx, "“Commit thy works unto the LORD, and thy thoughts shall be established.”",
-    { weight: 500, family: SERIF, sizes: [52, 48, 44], maxWidth: WIDTH - PAD_X * 2, maxLines: 3, italic: true })
-  y += 44
+    { weight: 500, family: SERIF, sizes: [52, 48, 44], maxWidth: WIDTH - PAD_X * 2 - 24, maxLines: 3, italic: true })
+  y += 52
+  // The verse on frosted glass, and a glass strip along the foot.
+  const verseH = verse.lines.length * verse.size * 1.25 + 30 + 34
+  const footY = HEIGHT - 60 - 40
+  glassPanel(ctx, PAD_X - 32, y - 2, WIDTH - (PAD_X - 32) * 2, verseH + 38, 40)
+  glassPanel(ctx, PAD_X - 32, footY - 58, WIDTH - (PAD_X - 32) * 2, 116, 58, { rim: 0.24 })
+  y += 12
   verse.lines.forEach((l) => {
     y += verse.size * 1.25
     text(ctx, l, PAD_X, y, { font: verse.font, color: "#f1f5f2" })
@@ -229,7 +241,6 @@ function drawFaith(ctx, data) {
   y += 30 + 34
   text(ctx, "PROVERBS 16:3", PAD_X, y, { font: `700 26px ${MONO}`, color: MINT, spacing: 3.6 })
 
-  const footY = HEIGHT - 60 - 40
   const lead = Number(data.day) === 1 ? "Start the 21 days with me" : "Do the 21 days with me"
   const handle = data.username ? ` · ` : ""
   const lw = text(ctx, lead + handle, PAD_X, footY + 12, { font: `700 34px ${HEAD}`, color: INK })

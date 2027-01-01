@@ -43,7 +43,7 @@
         <% end %>
       </div>
       <div class="tg-meter-row">
-        <span data-testid="together-mine"><%= @done.size %> done · <%= @streak %>-day streak</span>
+        <span data-testid="together-mine"><%= @done.size %> done<% if @streak.to_i.positive? %> · <%= @streak %>-day streak<% end %></span>
         <span data-testid="together-people"><%= @people %> <%= @people == 1 ? "person" : "people" %> in</span>
       </div>
     </div>

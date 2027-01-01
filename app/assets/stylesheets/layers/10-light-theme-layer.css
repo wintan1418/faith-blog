@@ -343,10 +343,10 @@ html.theme-light .featured-badge {
   color: var(--fc-accent-deep) !important;
 }
 
+/* The buttons only, not their icons and labels: on children this drew a
+   small shadowed box behind every icon. */
 html.theme-light .fc-btn-primary,
-html.theme-light .fc-btn-primary *,
 html.theme-light .btn-primary,
-html.theme-light .btn-primary *,
 html.theme-light a.fc-btn-primary,
 html.theme-light button.fc-btn-primary,
 html.theme-light .gradient-faith,
