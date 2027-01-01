@@ -480,6 +480,38 @@ html.theme-dark .pa-menu-give {
   color: #ff8fb0;
 }
 
+/* Your own menu: Give sits first, on a soft gold wash, above a line. */
+.pa-menu-give.is-first {
+  margin: 0 0 0.25rem;
+  border-top: 0;
+  border-radius: 0.75rem;
+  background: rgba(244, 183, 64, 0.16);
+  color: #8a5a00;
+  font-weight: 700;
+  min-height: 3.1rem;
+}
+
+.pa-menu-give.is-first:hover {
+  background: rgba(244, 183, 64, 0.26);
+}
+
+html.theme-dark .pa-menu-give.is-first {
+  background: rgba(244, 183, 64, 0.14);
+  color: #f4c766;
+}
+
+.pa-menu-give-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.pa-menu-give-note {
+  font-size: 0.75rem;
+  font-weight: 500;
+  opacity: 0.8;
+}
+
 /* ---- your own About tab: "Just for you" ---- */
 .pa-owner {
   display: flex;

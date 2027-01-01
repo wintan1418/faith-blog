@@ -9,6 +9,7 @@ class ProfileSupportButtonTest < ActionDispatch::IntegrationTest
     get user_path(member.username), headers: { "User-Agent" => APP_UA }
     assert_select ".pa-menu a.pa-menu-give[href='https://www.brethreign.com/donation']", text: /Give to Brethreign/
     assert_select ".pa-menu a", text: "Create a page"
+    assert_select ".pa-menu-sheet > a:first-child[data-testid=profile-menu-give]", text: /Opens in your browser/ # first, and says where it goes
   end
 
   test "on the web the profile menu links to the giving page here" do
@@ -16,6 +17,7 @@ class ProfileSupportButtonTest < ActionDispatch::IntegrationTest
     sign_in member
     get user_path(member.username)
     assert_select ".pa-menu a.pa-menu-give[href=?]", donation_path
+    assert_select "[data-testid=profile-menu-give]", text: /Opens in your browser/, count: 0
   end
 
   test "visitors find Give in the menu too, and the founder's profile has Support Brethreign" do

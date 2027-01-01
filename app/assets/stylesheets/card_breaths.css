@@ -20,6 +20,12 @@ html body .cbreath .fc-breath-copy, html body .cbreath .fc-social-text, html bod
   color: #f5f1e6 !important; font-size: 1.18rem; line-height: 1.5;
 }
 html body .cbreath .fc-breath-copy.is-untitled { font-size: 1.18rem; }
+/* In the feed: inset from the post's edges like the rest of the post, room under
+   the name and above the replies line, and breathing space inside. (The phone
+   feed's body padding, meant for plain breaths, otherwise squeezed it edge to
+   edge.) */
+html body .eg-post .fc-breath-body.eg-post-body.cbreath { margin: 14px 16px 12px; padding: 20px 20px 22px; }
+@media (min-width: 521px) { html body .eg-post .fc-breath-body.eg-post-body.cbreath { margin: 14px 20px 14px; padding: 24px 26px 26px; } }
 .cbreath p { margin: 0 0 0.7em; }
 .cbreath p:last-child { margin-bottom: 0; }
 html body .cbreath a:not(.cbreath-series) { color: #5fe6b0 !important; }
