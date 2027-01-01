@@ -1,12 +1,11 @@
-/* 21 Days Together: the /together page, its Done screen and the feed card.
+/* 21 Days Together: the /together page, its Done screen (the feed shows it as a circle in Happening now).
    Dark mode is the approved design (a deep green ground with gold and mint
    glows); light mode is the same page in mint and cream, with no dark
    blocks. Everything reads its colours from the tokens below. */
 
 /* ── Tokens ─────────────────────────────────────────────────────────── */
 
-.tg-page,
-.tgf {
+.tg-page {
   --tg-head: "Inter Tight", "Author", system-ui, -apple-system, "Segoe UI", sans-serif;
   --tg-mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
   --tg-serif: "Newsreader", "Fraunces", Georgia, serif;
@@ -54,8 +53,7 @@
   --tg-finish-glow: rgba(61, 220, 151, 0.28);
 }
 
-html.theme-dark .tg-page,
-html.theme-dark .tgf {
+html.theme-dark .tg-page {
   --tg-ground: #050d09;
   --tg-wash-gold: rgba(244, 183, 64, 0.18);
   --tg-wash-mint: rgba(40, 160, 105, 0.3);
@@ -262,8 +260,7 @@ html.theme-dark .tgf {
   gap: 10px;
 }
 
-.tg-bar,
-.tgf-bar {
+.tg-bar {
   display: grid;
   grid-template-columns: repeat(21, minmax(0, 1fr));
   gap: 3px;
@@ -522,8 +519,7 @@ html.theme-dark .tgf {
 .tg-btn:focus-visible,
 .tg-share-opt:focus-visible,
 .tg-door:focus-visible,
-.tg-back:focus-visible,
-.tgf:focus-visible {
+.tg-back:focus-visible {
   outline: 3px solid var(--tg-gold);
   outline-offset: 3px;
 }
@@ -1209,141 +1205,6 @@ a.tg-door:hover {
     opacity: 1;
     translate: 0 0;
   }
-}
-
-/* ── The feed card ──────────────────────────────────────────────────── */
-
-.tgf {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  margin: 0 0 12px;
-  padding: 16px;
-  border: 1.5px solid #bfe7d2;
-  border-radius: 22px;
-  background: linear-gradient(160deg, #e3f6ec, #fff6e0);
-  color: var(--tg-ink);
-  font-family: var(--tg-head);
-  text-decoration: none;
-}
-
-html.theme-dark .tgf {
-  border-color: rgba(244, 183, 64, 0.45);
-  background:
-    radial-gradient(70% 80% at 100% 0%, rgba(244, 183, 64, 0.18), transparent 70%),
-    radial-gradient(70% 80% at 0% 100%, rgba(40, 160, 105, 0.25), transparent 70%),
-    #08140f;
-}
-
-.tgf-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  font-family: var(--tg-mono);
-  font-size: 11.5px;
-  font-weight: 700;
-  text-transform: uppercase;
-}
-
-.tgf-kicker {
-  letter-spacing: 0.16em;
-  color: var(--tg-label);
-}
-
-.tgf-open {
-  padding: 4px 9px;
-  border-radius: 999px;
-  background: #ffe9b3;
-  color: #8a5a00;
-  letter-spacing: 0.1em;
-  white-space: nowrap;
-}
-
-html.theme-dark .tgf-open {
-  background: rgba(244, 183, 64, 0.18);
-  color: var(--tg-gold);
-}
-
-.tgf.is-done .tgf-open {
-  background: var(--tg-accent);
-  color: var(--tg-accent-ink);
-}
-
-.tgf-body {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-
-.tgf-door {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 62px;
-  height: 62px;
-  border-radius: 16px;
-  background: var(--tg-accent);
-  color: var(--tg-accent-ink);
-  font-size: 30px;
-  font-weight: 900;
-  box-shadow: 0 0 0 4px var(--tg-gold);
-}
-
-.tgf-check {
-  width: 28px;
-  height: 28px;
-  stroke-width: 3;
-}
-
-.tgf-text {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-
-.tgf-title {
-  font-size: 19px;
-  font-weight: 900;
-  line-height: 1.15;
-  color: var(--tg-ink);
-}
-
-.tgf-sub {
-  font-size: 13.5px;
-  color: var(--tg-muted);
-}
-
-.tgf-seg {
-  height: 6px;
-  border-radius: 3px;
-  background: var(--tg-seg-off);
-}
-
-.tgf-seg.is-done {
-  background: var(--tg-accent);
-}
-
-.tgf-seg.is-today {
-  background: var(--tg-gold);
-}
-
-.tgf-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 48px;
-  border-radius: 14px;
-  background: var(--tg-accent);
-  color: var(--tg-accent-ink);
-  font-size: 16px;
-  font-weight: 800;
-}
-
-.tgf.is-done .tgf-btn {
-  background: var(--tg-gold);
-  color: #1a160c;
 }
 
 /* ── Computers, small phones and reduced motion ─────────────────────── */

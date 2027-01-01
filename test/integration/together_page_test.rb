@@ -181,35 +181,38 @@ class TogetherPageTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "the feed's card shows today's door, then a tick once it's done" do
+  test "the feed shows 21 Days as a pulsing circle, then a tick once it's done" do
     travel_to Time.utc(2027, 1, 1, 12) do
       sign_in @me
       get feed_path
-      assert_select "a.tgf.is-todo[href=?]", together_path(anchor: "today") do
-        assert_select ".tgf-open", text: "Day 1 is open"
-        assert_select ".tgf-door", text: "1"
-        assert_select ".tgf-title", text: Together.day(1).title
-        assert_select ".tgf-btn", text: "Open Day 1"
-        assert_select ".tgf-seg", count: 21
+      assert_select "a.hn-item.is-together.is-todo[href=?]", together_path(anchor: "today") do
+        assert_select ".hn-num", text: "1"
+        assert_select ".hn-label", text: "21 Days"
       end
-      assert_select "a.hn-item.is-together", count: 0
+      assert_select "a.hn-pill.is-together.is-todo", count: 1
+      assert_select "[data-testid=together-moved]", minimum: 1
+      assert_select "a.tgf", count: 0
       Post.create!(user: @me, kind: :breath, status: :published, content: "Starting the year with God")
       get feed_path
-      assert_select "a.tgf.is-done .tgf-open", text: "Day 1 done"
-      assert_select "a.tgf.is-done .tgf-btn", text: "Share my card"
+      assert_select "a.hn-item.is-together.is-todo", count: 0
+      assert_select "a.hn-item.is-together .hn-check"
+      assert_select "a.hn-item.is-together .hn-sub", text: "Day 1 done"
       assert TogetherDay.exists?(user: @me, day: 1)
+      post dismissals_path, params: { key: "together-moved-2027" }
+      get feed_path
+      assert_select "[data-testid=together-moved]", count: 0
     end
   end
 
-  test "the feed's card only shows while it runs, or for admins with together_preview" do
+  test "the feed's circle only shows while it runs, or for admins with together_preview" do
     travel_to Time.utc(2026, 12, 29, 12) do
       sign_in @me
       get feed_path(together_preview: 3)
-      assert_select "a.tgf", count: 0
+      assert_select "a.hn-item.is-together", count: 0
       admin = create_member("together_feed_admin", role: :admin, welcomed_at: Time.current, tour_completed_at: Time.current)
       sign_in admin
       get feed_path(together_preview: 3)
-      assert_select "a.tgf[href=?] .tgf-open", together_path(anchor: "today", preview: 3), text: "Day 3 is open"
+      assert_select "a.hn-item.is-together[href=?] .hn-num", together_path(anchor: "today", preview: 3), text: "3"
     end
   end
 

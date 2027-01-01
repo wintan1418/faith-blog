@@ -76,13 +76,14 @@ class ReelsRedesignTest < ActionDispatch::IntegrationTest
     assert_response :unauthorized
   end
 
-  test "the rail has like, comments, share, save, more and the disc, no eye count" do
+  test "the rail has like, comments, share, save, more and the disc; views sit under the caption" do
     get reels_path
     item = css_select("#reel_#{@reel.id}").first
     labels = item.css(".rl-actions .rl-act").map { |b| b["aria-label"] }
     assert_equal [ "Like", "Comments", "Share", "Save", "More" ], labels
     assert item.at_css(".rl-actions .rl-disc")
-    assert_nil item.at_css("[data-testid=reel-views]")
+    assert_nil item.at_css(".rl-actions [data-testid=reel-views]")
+    assert item.at_css(".rl-info [data-testid=reel-views]")
     assert item.at_css(".rl-audio")
     assert_select "[data-testid=reel-more-sheet]"
   end

@@ -557,11 +557,7 @@ class FeedController < ApplicationController
     @daily_verses  = sidebar.daily_verses
     @daily_breaths = sidebar.daily_breaths
     @birthdays_key = sidebar.birthdays_key
-    @anniversaries_key = sidebar.anniversaries_key
-    @my_anniversary_key = sidebar.my_anniversary_key
     @birthdays_today = sidebar.birthdays_today(@birthdays_key)
-    @work_anniversaries = sidebar.work_anniversaries(@anniversaries_key)
-    @my_work_anniversary = sidebar.my_work_anniversary(@my_anniversary_key)
     @user_reading_plan = sidebar.reading_plan
     @trending_breaths = sidebar.trending_breaths
     @who_to_brethren = sidebar.who_to_follow

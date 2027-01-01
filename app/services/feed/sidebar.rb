@@ -2,9 +2,9 @@
 
 module Feed
   # What the feed's side column shows: the prayer room and its open requests,
-  # the day's verses and golden breaths, brethren's birthdays and work
-  # anniversaries, the reading plan in progress, trending breaths, who to
-  # follow, and the latest release and new-member announcements.
+  # the day's verses and golden breaths, brethren's birthdays, the reading
+  # plan in progress, trending breaths, who to follow, and the latest release
+  # and new-member announcements.
   #
   # The community-wide lists are the same for everyone, so they are cached as
   # ids for a few minutes; each viewer then drops what they mustn't see.
@@ -38,22 +38,11 @@ module Feed
       load_by_ids(GoldenBreath, cached_ids(:daily_breaths) { GoldenBreath.active.ordered.limit(20).pluck(:id) })
     end
 
-    # Each card can be closed; it stays closed for that day (birthdays) or
-    # that month (work anniversaries), then the next ones show again.
+    # The birthdays card can be closed; it stays closed for that day.
     def birthdays_key = "birthdays-#{Profile.today_for_birthdays.iso8601}"
-    def anniversaries_key = "work-anniv-#{Date.current.strftime('%Y-%m')}"
-    def my_anniversary_key = "my-work-anniv-#{Date.current.strftime('%Y-%m')}"
 
     def birthdays_today(key)
       viewer.card_dismissed?(key) ? [] : viewer.brethren_birthdays_today.to_a
-    end
-
-    def work_anniversaries(key)
-      viewer.card_dismissed?(key) ? [] : viewer.brethren_work_anniversaries.to_a
-    end
-
-    def my_work_anniversary(key)
-      viewer.work_anniversary unless viewer.card_dismissed?(key)
     end
 
     def reading_plan

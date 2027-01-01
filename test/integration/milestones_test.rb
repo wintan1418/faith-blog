@@ -108,36 +108,23 @@ class MilestonesTest < ActionDispatch::IntegrationTest
     assert_select "[data-testid=pathway-celebrate-2]", false
   end
 
-  test "work anniversaries show in the first week of the month: your own to celebrate, connections' to congratulate" do
+  test "work anniversaries arrive as notifications on the 1st, not as cards in the feed" do
     ConnectionRequest.new(sender: @me, receiver: @friend, status: :accepted).save!(validate: false)
-    @friend.experiences.create!(title: "Nurse", organization: "City Hospital", start_on: Date.new(2023, 12, 1), current: true)
-    @me.experiences.create!(title: "Designer", organization: "Kuda", start_on: Date.new(2024, 12, 1), current: true)
-    sign_in @me
+    nurse = @friend.experiences.create!(title: "Nurse", organization: "City Hospital", start_on: Date.new(2023, 12, 1), current: true)
+    mine = @me.experiences.create!(title: "Designer", organization: "Kuda", start_on: Date.new(2024, 12, 1), current: true)
 
-    travel_to Time.zone.local(2026, 12, 3, 10) do
-      get feed_path
-      assert_select "[data-testid=work-anniversaries]", text: /3 years at City Hospital/
-      assert_select "[data-testid=my-work-anniversary]", text: /You mark 2 years at Kuda/
-      assert_select "[data-testid=my-work-anniversary] a[href*=?]", "kind=work_anniversary"
-    end
-    travel_to Time.zone.local(2026, 12, 20, 10) do
-      get feed_path
-      assert_select "[data-testid=work-anniversaries]", false
-      assert_select "[data-testid=my-work-anniversary]", false
-    end
-  end
+    travel_to Time.zone.local(2026, 12, 1, 8) do
+      WorkAnniversaryNotificationsJob.perform_now
+      WorkAnniversaryNotificationsJob.perform_now # a second run doesn't repeat them
 
-  test "closed work anniversary cards stay closed for the month" do
-    ConnectionRequest.new(sender: @me, receiver: @friend, status: :accepted).save!(validate: false)
-    @friend.experiences.create!(title: "Nurse", organization: "City Hospital", start_on: Date.new(2023, 12, 1), current: true)
-    @me.experiences.create!(title: "Designer", organization: "Kuda", start_on: Date.new(2024, 12, 1), current: true)
-    sign_in @me
+      theirs = @me.notifications.work_anniversary.find_by!(notifiable: nurse)
+      assert_equal 1, @me.notifications.work_anniversary.where(notifiable: nurse).count
+      assert_equal "Congratulate #{@friend.display_name} on 3 years at City Hospital", theirs.kind.text(emoji: false)
+      own = @me.notifications.work_anniversary.find_by!(notifiable: mine)
+      assert_equal "You mark 2 years at Kuda this month. Celebrate it!", own.kind.text(emoji: false)
+      assert_includes own.kind.path, "kind=work_anniversary"
 
-    travel_to Time.zone.local(2026, 12, 3, 10) do
-      get feed_path
-      assert_select "[data-testid=work-anniversaries][data-dismiss-card-key-value=work-anniv-2026-12] .fc-birthdays-close"
-      post dismissals_path, params: { key: "work-anniv-2026-12" }
-      post dismissals_path, params: { key: "my-work-anniv-2026-12" }
+      sign_in @me
       get feed_path
       assert_select "[data-testid=work-anniversaries]", false
       assert_select "[data-testid=my-work-anniversary]", false

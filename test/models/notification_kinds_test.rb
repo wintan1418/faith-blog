@@ -90,6 +90,8 @@ class NotificationKindsTest < ActiveSupport::TestCase
       "direct_message/empty" => note(:direct_message, notifiable: Message.new(id: 4506, body: "")),
       "birthday" => note(:birthday, notifiable: @actor),
       "birthday/no actor" => note(:birthday, notifiable: @owner, actor: nil),
+      "work_anniversary" => note(:work_anniversary, notifiable: Experience.new(id: 4520, organization: "City Hospital", start_on: Date.new(2023, 1, 1))),
+      "work_anniversary/own" => note(:work_anniversary, notifiable: Experience.new(id: 4521, organization: "Kuda", start_on: Date.new(2025, 1, 1)), actor: @owner),
       "contact_shared" => note(:contact_shared, notifiable: ContactShare.new(id: 4507)),
       "skill_endorsed" => note(:skill_endorsed, notifiable: SkillEndorsement.new(id: 4508, skill: "Ruby")),
       "skill_endorsed/no skill" => note(:skill_endorsed, notifiable: SkillEndorsement.new(id: 4508)),

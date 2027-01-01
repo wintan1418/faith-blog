@@ -1,0 +1,7 @@
+<%# A one-time note that 21 Days Together moved from its big card into the
+    row above. Closing it remembers the choice on the account.
+    pills: true is the phone copy under the Today card's pills. %>
+<p class="hn-moved<%= ' is-pills' if local_assigns[:pills] %>" data-controller="dismiss-card" data-dismiss-card-key-value="together-moved-2027" data-testid="together-moved">
+  <span class="hn-moved-text">21 Days Together lives here now. Tap <b>21 Days</b> for today's step.</span>
+  <button type="button" class="hn-moved-close" data-action="dismiss-card#close" aria-label="Got it, hide this note">Got it</button>
+</p>

@@ -249,6 +249,16 @@ birthday/no actor:
   web_message: It's a brother or sister's birthday today. Wish them well!
   target_path: "/notifications"
   web_icon: cake
+work_anniversary:
+  message: "\U0001F389 Congratulate nk_actor on 4 years at City Hospital"
+  web_message: Congratulate nk_actor on 4 years at City Hospital
+  target_path: "/u/nk_actor"
+  web_icon: award
+work_anniversary/own:
+  message: "\U0001F389 You mark 2 years at Kuda this month. Celebrate it!"
+  web_message: You mark 2 years at Kuda this month. Celebrate it!
+  target_path: "/celebrate?kind=work_anniversary&org=Kuda&years=2"
+  web_icon: award
 contact_shared:
   message: nk_actor shared their contact details with you
   web_message: nk_actor shared their contact details with you

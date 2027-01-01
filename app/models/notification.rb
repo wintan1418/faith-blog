@@ -62,6 +62,7 @@ class Notification < ApplicationRecord
     people_near_you:        56, # someone in your city just joined, or the Sunday roundup
     profile_viewed:         57, # someone in your field, or hiring, viewed your profile
     profile_views_weekly:   58, # Monday: how many viewed your profile last week
+    work_anniversary:       59, # the 1st: a connection's (or your own) work anniversary this month
     # 80s: Rooms (numbers kept apart from other work landing at the same time)
     room_champion:          80, # a Room's hosts picked you as a champion this month
     room_idea_opened:       81, # the Room you suggested is open
@@ -91,7 +92,7 @@ class Notification < ApplicationRecord
     prayer_answered thread_new_voice community_breath community_prayer community_prayer_answered birthday skill_endorsed
     series_new_part page_invite page_mentioned contact_shared community_joined first_breath status_reaction
     community_reply community_mention community_event community_event_reminder
-    community_must_read community_join_request community_join_accepted profile_viewed
+    community_must_read community_join_request community_join_accepted profile_viewed work_anniversary
   ].freeze
 
   before_create :conceal_anonymous_author
@@ -217,7 +218,7 @@ class Notification < ApplicationRecord
     return unless user.email_notifications_enabled?
     return if direct_message? && !user.email_messages_enabled? # chat emails switched off on their own
     return if page_welcomed? # the founder's inbox note that goes with it is emailed
-    return if birthday? || skill_endorsed? || app_update? || rank_up? || bible_reminder? || page_new_follower? || page_mentioned? || feedback_request? || contact_shared? || live_event? || we_missed_you? || people_near_you? || profile_viewed? || profile_views_weekly? || friday_night_live? || first_breath? || status_reaction? || christmas_countdown? || together_day? || together_nudge? || community_pulse? || room_champion? || room_idea_opened? || quiz_duel_invite? || fellowship_invite? || fellowship_prayed? # a push and the alert are enough; no emails for these
+    return if birthday? || work_anniversary? || skill_endorsed? || app_update? || rank_up? || bible_reminder? || page_new_follower? || page_mentioned? || feedback_request? || contact_shared? || live_event? || we_missed_you? || people_near_you? || profile_viewed? || profile_views_weekly? || friday_night_live? || first_breath? || status_reaction? || christmas_countdown? || together_day? || together_nudge? || community_pulse? || room_champion? || room_idea_opened? || quiz_duel_invite? || fellowship_invite? || fellowship_prayed? # a push and the alert are enough; no emails for these
     return if notifiable.is_a?(Message) && notifiable.quiet? # e.g. the welcome note, which has its own email
     return hold_for_quiet_hours(QUIET_HELD_EMAIL) if user.in_quiet_hours?
 

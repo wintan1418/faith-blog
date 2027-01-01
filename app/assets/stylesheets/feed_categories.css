@@ -98,12 +98,13 @@ html.theme-dark .fcat-tile-icon { color: color-mix(in srgb, var(--fcat-c) 50%, #
    pills; the celebration card, Today's reading, Your walk and the inline
    composer step aside; the chips fold into the Filter sheet. Computers keep
    the fuller layout. */
-.hn-pills, .fcat-tune-label, .fcat-now, .fcat-one { display: none; }
+.hn-pills, .hn-moved.is-pills, .fcat-tune-label, .fcat-now, .fcat-one { display: none; }
 @media (max-width: 760px) {
   .eg-main > .cel-banner, .eg-main > .hn, .eg-main > .db-card, .eg-main > .eg-walkstrip,
   html .eg-feed .eg-main > .fc-panel.eg-composer { display: none !important; }
 
   .hn-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; position: relative; z-index: 1; }
+  .hn-moved.is-pills { display: flex; }
   .hn-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 4px; border-radius: 999px; text-decoration: none;
     background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.28); color: #fff !important; font: 700 12px/1 "Sora", sans-serif; }
   .hn-pill-face { display: grid; place-items: center; min-width: 22px; height: 22px; padding: 0 5px; border-radius: 999px; background: #fff; color: #0f6a4b; font: 800 11px/1 "Sora", sans-serif; }
@@ -154,6 +155,11 @@ html.theme-dark .fcat-tile-icon { color: color-mix(in srgb, var(--fcat-c) 50%, #
   .hn-pill.is-grateful { background: #fffdf7; color: #0b3d2e !important; }
   .hn-pill.is-grateful .hn-pill-face { background: #0f6a4b; color: #fff; }
   .hn-pill.is-rooms { background: #3cdb9d; color: #062a1d !important; }
+  .hn-pill.is-together { background: #0d6a4b; }
+  html body a.hn-pill.is-together .hn-pill-face { background: #f4b740; color: #14211b; }
+  /* The "moved here" note sits on the green Today card. */
+  .eg-today .hn-moved { background: rgba(255, 253, 247, 0.94); border-color: transparent; }
+  .eg-today .hn-moved-text { color: #0b3d2e; }
   .hn-pill.is-rooms .hn-pill-face { background: #062a1d; color: #3cdb9d; }
   /* Still waiting for you today: a gold ring on top of the pill's own colour. */
   .hn-pill.is-todo { box-shadow: 0 0 0 2px #ffe08a, 0 2px 0 rgba(0, 0, 0, 0.18); }
