@@ -19,6 +19,7 @@ class Post::Publication
   # The fire-once steps for a breath that just became publicly visible
   # without a save.
   def released!
+    release_video_reel
     fan_out
     alert_series_followers if post.series_id
     credit_author
@@ -86,4 +87,11 @@ class Post::Publication
   private
 
   attr_reader :post
+
+  # A breath's video waits out of /reels until the breath itself goes out
+  # (the New Year video stays a surprise until each member's midnight).
+  def release_video_reel
+    reel = post.reel
+    reel.update_columns(moderation_status: Reel.moderation_statuses[:approved]) if reel&.moderation_pending_review?
+  end
 end

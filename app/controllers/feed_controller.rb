@@ -43,7 +43,7 @@ class FeedController < ApplicationController
     end
     # Pinned breaths (admin-featured) lead the feed — a community noticeboard.
     # A category chip shows only that category, so nothing is pinned above it.
-    @pinned_posts = @category || @flair ? [] : feed_posts_scope.where(featured: true).recent.limit(2).to_a
+    @pinned_posts = @category || @flair ? [] : local_release_posts + feed_posts_scope.where(featured: true).recent.limit(2).to_a
 
     posts    = Post.published.where.not(id: @pinned_posts.map(&:id)).recent
     # #31DaysOfGrateful breaths are gathered into one card (load_grateful_card)
@@ -567,5 +567,14 @@ class FeedController < ApplicationController
     @who_to_brethren = sidebar.who_to_follow
     @release_announcement = sidebar.release_announcement
     @new_member_announcements = sidebar.new_member_announcements
+  end
+
+  # A breath opening at each member's own midnight (Post::LocalRelease), on
+  # top of the feed once their day has come. Never breaks the feed.
+  def local_release_posts
+    Post::LocalRelease.open_for(current_user).includes(Post::CARD_INCLUDES).order(:release_on).limit(1).to_a
+  rescue StandardError => e
+    Rails.logger.warn("[feed] local release: #{e.class}: #{e.message}")
+    []
   end
 end

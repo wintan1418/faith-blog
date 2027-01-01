@@ -92,6 +92,10 @@
             <% end %>
           <% end %>
 
+          <% if @post.reel_id %>
+            <%= render "posts/video", post: @post, sharp: true %>
+          <% end %>
+
           <% if @post.images.size > 1 %>
             <%= render "posts/slides", post: @post %>
           <% elsif @post.has_images? %>

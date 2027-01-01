@@ -110,6 +110,10 @@ class Post < ApplicationRecord
   # Written as a page (Page): shown as the page, while user_id keeps the
   # member who wrote it for moderation and audit.
   belongs_to :page, optional: true
+  # A video on the breath: a processed Reel (ReelTranscoder). Super admins
+  # only for now (Post::LocalRelease and the founder's announcements).
+  belongs_to :reel, optional: true
+  validate :video_only_from_super_admins
   has_many :scripture_citations, dependent: :delete_all
   has_many :comments, dependent: :destroy
   has_many :likes, as: :likeable, dependent: :destroy
@@ -182,6 +186,7 @@ class Post < ApplicationRecord
   CARD_INCLUDES = [
     :room, :tags, :rich_text_content, :ai_moderation_review, :voice_note_attachment,
     { images_attachments: :blob },
+    { reel: [ { video_attachment: :blob }, { video_small_attachment: :blob }, { poster_attachment: :blob } ] },
     { user: { profile: { avatar_attachment: :blob } } },
     :viewer_like, :reaction_tallies,
     { quoted_post: [ :user, :room, { page: { logo_attachment: :blob } } ] }, :series,
@@ -471,6 +476,13 @@ class Post < ApplicationRecord
   # The steps that follow going live (fan-out, streak, feed marker…), shared
   # by every way a breath is published.
   def publication = Post::Publication.new(self)
+  def local_release = Post::LocalRelease.new(self)
+
+  # The video plays once its reel is converted, even while the reel itself
+  # waits to go into /reels with the breath.
+  def video_reel
+    reel if reel&.state_ready? && reel.removed_at.nil? && reel.video.attached?
+  end
 
   def held_for_review?
     moderation_pending_review? || moderation_blocked? || legacy_held_for_review?
@@ -494,7 +506,7 @@ class Post < ApplicationRecord
   # that confirms the breath exists.
   # Breaths in a private room are for that room's members (and staff) only.
   def readable_by?(viewer)
-    (live? && room_accessible_by?(viewer)) || author_or_staff?(viewer)
+    (live? && room_accessible_by?(viewer)) || author_or_staff?(viewer) || local_release.open_for?(viewer)
   end
 
   def room_accessible_by?(viewer)
@@ -778,5 +790,11 @@ class Post < ApplicationRecord
     self.long_form = true if content.present? && content.to_plain_text.strip.length > SHORT_BREATH_LIMIT
     # A card is for a short thought: never a long breath, a thread or a prayer.
     self.card = false if card? && !card_allowed?
+  end
+
+  def video_only_from_super_admins
+    return if reel_id.nil? || !reel_id_changed?
+
+    errors.add(:reel, "can only be added by a super admin.") unless user&.super_admin?
   end
 end
