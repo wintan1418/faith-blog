@@ -109,6 +109,10 @@ production:
     class: BirthdayNotificationsJob
     schedule: every day at 7am Africa/Lagos
 
+  work_anniversary_notifications:
+    class: WorkAnniversaryNotificationsJob
+    schedule: "0 8 1 * * Africa/Lagos"
+
   weekly_digest:
     class: WeeklyDigestFanoutJob
     schedule: every day at 8am

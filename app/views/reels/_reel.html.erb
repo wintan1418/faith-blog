@@ -44,6 +44,8 @@
       <p class="rl-caption" data-reels-target="caption" data-action="click->reels#toggleCaption"><%= reel.caption %></p>
       <button type="button" class="rl-more" data-action="reels#toggleCaption" hidden>more</button>
     <% end %>
+    <%# Views on screen (they were only in the More sheet); the reels controller bumps it as you watch. %>
+    <div class="rl-views" data-testid="reel-views"><%= render_icon("eye", classes: "rl-audio-ico") %><span data-views-label><%= reel_count(reel.views_count) %> <%= reel.views_count == 1 ? "view" : "views" %></span></div>
     <p class="rl-audio"><%= render_icon("music", classes: "rl-audio-ico") %><span>Original audio · <%= author.display_name %></span></p>
   </div>
 

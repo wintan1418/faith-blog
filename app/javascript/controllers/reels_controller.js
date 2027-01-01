@@ -258,7 +258,10 @@ export default class extends Controller {
     const response = await this.post(item.dataset.viewUrl)
     if (!response?.ok) return
     const data = await response.json().catch(() => null)
-    if (data?.counted) item.dataset.views = compactCount(data.views)
+    if (!data?.counted) return
+    item.dataset.views = compactCount(data.views)
+    const label = item.querySelector("[data-views-label]")
+    if (label) label.textContent = `${item.dataset.views} ${data.views === 1 ? "view" : "views"}`
   }
 
   watchProgress(item) {

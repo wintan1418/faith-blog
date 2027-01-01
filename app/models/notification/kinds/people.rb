@@ -20,6 +20,17 @@ class Notification::Kinds::People < Notification::Kind
     "#{e("🎂 ")}It's #{actor_name('a brother or sister')}'s birthday today. Wish them well!"
   end
 
+  # The 1st of the month (WorkAnniversaryNotificationsJob): notifiable is the
+  # role (Experience). Your own reads as a nudge to celebrate it; a
+  # connection's opens their profile to say congratulations.
+  kind :work_anniversary, icon: "award", path: :work_anniversary_path do
+    if own_work_anniversary?
+      "#{e("🎉 ")}You mark #{work_anniversary_years} at #{work_anniversary_org} this month. Celebrate it!"
+    else
+      "#{e("🎉 ")}Congratulate #{actor_name('a brother or sister')} on #{work_anniversary_years} at #{work_anniversary_org}"
+    end
+  end
+
   kind :contact_shared, icon: "mail", path: -> { routes.brethren_card_path(actor.username) } do
     "#{actor_name} shared their contact details with you"
   end
@@ -40,5 +51,28 @@ class Notification::Kinds::People < Notification::Kind
 
   kind :people_near_you, icon: "mappin", path: -> { notifiable.try(:path).presence || routes.suggested_people_path } do
     notifiable.try(:message).presence || "Someone near you joined Brethreign"
+  end
+
+  private
+
+  def own_work_anniversary? = actor_id.present? && actor_id == notification.user_id
+
+  def work_anniversary_count
+    start = notifiable.try(:start_on)
+    start ? [ (created_at || Time.current).to_date.year - start.year, 1 ].max : 1
+  end
+
+  def work_anniversary_years = ActionController::Base.helpers.pluralize(work_anniversary_count, "year")
+
+  def work_anniversary_org = notifiable.try(:organization).presence || "work"
+
+  def work_anniversary_path
+    if own_work_anniversary?
+      routes.new_milestone_path(kind: "work_anniversary", years: work_anniversary_count, org: notifiable.try(:organization))
+    elsif actor
+      routes.user_path(actor.username)
+    else
+      routes.notifications_path
+    end
   end
 end
